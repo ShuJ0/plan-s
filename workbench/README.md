@@ -99,6 +99,22 @@ pnpm test:packaged-server   # 用打包后的 dist-server 起真服务
 代码侧依据：#23 的 `electron/startup-window.mjs`（冷启动恢复主窗口）+ `electron/startup-window.node-test.mjs`；
 打包产物已实测 `app.asar` 含 `electron/main.mjs` 与 `electron/startup-window.mjs`，且 `main.mjs` 有接线。
 
+## 已删功能的残留清理（#25）
+
+Postiz / Boat 的用户可见残留已清掉：key catalog、credential bridge、config-reload、社媒 bot 模板、
+analytics allowlist、locale 里的死 `native.*` 键与 Postiz 文案都不再保留。以下三处仍出现
+`postiz` / `Postiz`，都是有意保留：
+
+- 本页「删了什么」清单里的 `server/postiz/`：记录的是已删目录，不是现存功能。
+- `skills/social-posts/`（含 `SKILL.md` 与 manifest 触发词）：这是保留下来的社媒帖子预览技能，
+  用 `show_html` 排版 Instagram / LinkedIn / X 等平台；它把 Postiz 当作「用户自己接的 MCP app」的名称，
+  不依赖已删的 `server/postiz/` 集成。用户手动在 Apps → MCP servers 里接上 Postiz MCP 时，
+  `integrationSchema` 等工具仍由该技能指引使用。
+- `server/skill-social-posts.test.ts`：只测上面这个保留技能。
+
+`src/locales/source-hashes.json` 仍留有已删键的历史哈希：它是逐语言翻译基线的记录，按生成脚本的约定
+不随删键手改（`node scripts/generate-locale.mjs --check` 会忽略已不在英文源里的键）。
+
 ## 许可证与商标
 
 - 主体 Apache-2.0；`enterprise/` 已删除，本目录不含企业例外代码。

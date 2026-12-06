@@ -19,6 +19,14 @@ it("every native key main asks for is in the English catalog", () => {
   expect([...used].filter((key) => !Object.hasOwn(en, key))).toEqual([]);
 });
 
+it("the English catalog carries no native copy main no longer asks for", () => {
+  expect(Object.keys(en).filter((key) => key.startsWith("native.") && !used.has(key))).toEqual([]);
+});
+
+it("the English catalog carries none of the deleted Postiz card's copy", () => {
+  expect(Object.keys(en).filter((key) => /^(?:postiz|keys\.postiz|serverError\.postiz)\./.test(key))).toEqual([]);
+});
+
 it("main reads the same pack for each language code as the window does", () => {
   const { LOCALE_ALIASES, nativeLanguage } = createRequire(import.meta.url)("../../electron/native-text.cjs") as {
     LOCALE_ALIASES: Record<string, string>;

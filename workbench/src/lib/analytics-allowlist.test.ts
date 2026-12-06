@@ -18,7 +18,7 @@ const HOSTILE = [
 
 describe("allow", () => {
   it("passes a value only when its list has it", () => {
-    expect(allow("boat", KEY_PROVIDER)).toBe("boat");
+    expect(allow("anthropic", KEY_PROVIDER)).toBe("anthropic");
     expect(allow("gmail", APP)).toBe("gmail");
     for (const value of HOSTILE) expect(allow(value, KEY_PROVIDER), JSON.stringify(value) ?? "undefined").toBe("other");
   });
@@ -72,6 +72,11 @@ describe("app, role and key lists", () => {
     expect(BOT_TEMPLATE).toEqual(["assistant", "inbox", "research", "coder", "community", "ops"]);
   });
 
+  it("no longer allows the removed Boat and Postiz credential names", () => {
+    expect(credentialProvider("boxToken")).toBe("other");
+    expect(credentialProvider("postizApiKey")).toBe("other");
+  });
+
   it("names a provider for every Settings key row", () => {
     const rows = Object.fromEntries(KEY_CATALOG.flatMap((entry) => entry.target ? [[entry.id, entry.target.analytics]] : []));
     expect(rows).toEqual({
@@ -85,7 +90,7 @@ describe("app, role and key lists", () => {
 
   it("names a provider for every credential a bot can ask for in chat, and nothing else", () => {
     const expected = {
-      boxToken: "boat", xaiApiKey: "xai", opencodeGoApiKey: "opencode_go", ttsKey: "elevenlabs", fishAudioKey: "fish_audio", geminiTtsKey: "gemini_tts",
+      xaiApiKey: "xai", opencodeGoApiKey: "opencode_go", ttsKey: "elevenlabs", fishAudioKey: "fish_audio", geminiTtsKey: "gemini_tts",
       openaiImageApiKey: "openai_image",
       onePasswordToken: "onepassword", composioApiKey: "composio", openaiApiKey: "openai", anthropicApiKey: "anthropic",
       openrouterApiKey: "openrouter", mistralApiKey: "mistral", minimaxApiKey: "minimax", cerebrasApiKey: "cerebras", groqApiKey: "groq", greenferenceApiKey: "greenference", modelgoApiKey: "modelgo", metaApiKey: "meta",

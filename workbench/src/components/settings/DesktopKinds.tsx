@@ -73,7 +73,8 @@ export function DesktopKinds() {
     void read<{ configured: boolean; available: boolean }>("vps").then(setVps);
   }, [cloudHome]);
   useEffect(load, [load]);
-  const openKey = (id: "box" | "vps") => { requestKeyFocus(id); go("ai", KEYS_ANCHOR_FOR_FOCUS); };
+  // The Cloud desktop's provider seam has no key row of its own: its Set up opens the keys page, the VPS row focuses its key.
+  const openKey = (id?: "vps") => { requestKeyFocus(id); go("ai", KEYS_ANCHOR_FOR_FOCUS); };
   const summary = useAccountSummary();
   const others = useOtherPlaces("desktops");
   const myCloud = others.find((other) => other.kind === "cloud");
@@ -104,7 +105,7 @@ export function DesktopKinds() {
   return (
     <SettingsGroup label={t("settings.desktops.kinds")} block="desktops">
       <SettingsRows icons>
-        {row(cloudKind, t("settings.desktops.cloud"), t("settings.desktops.cloudLine"), <Cloud />, () => (ctx.plan && !cloud?.configured ? go("plan") : openKey("box")), "cloud")}
+        {row(cloudKind, t("settings.desktops.cloud"), t("settings.desktops.cloudLine"), <Cloud />, () => (ctx.plan && !cloud?.configured ? go("plan") : openKey()), "cloud")}
         {!cloudHome && row(privateKind, t("settings.desktops.private"), t("settings.desktops.privateLine"), <Laptop />, () => setSetup(true), "private")}
         {(ctx.advanced || vps?.configured) && row(serversKind, t("settings.desktops.servers"), t("settings.desktops.serversLine"), <Server />, () => openKey("vps"), "servers")}
       </SettingsRows>
