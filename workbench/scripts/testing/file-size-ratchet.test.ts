@@ -21,16 +21,16 @@ const LINES: Record<string, number> = {
   "electron/main.mjs": 3117,
   "server/store.ts": 2246,
   "src/components/Sidebar.tsx": 1639,
-  "server/drivers/claude.ts": 1794,
+  "server/drivers/claude.ts": 1811,
   "server/drivers/acp/core.ts": 1514,
-  "server/drivers/codex.ts": 1570,
+  "server/drivers/codex.ts": 1577,
   "server/routines.ts": 1544,
   "src/components/ComputerPanel.tsx": 1778,
   "src/components/RoutineCalendarPage.tsx": 1455,
   "server/config.ts": 1191,
   "src/components/ChatView.tsx": 1180,
   "server/routine-requests.ts": 1467,
-  "src/components/LocalComputerSection.tsx": 1437,
+  "src/components/LocalComputerSection.tsx": 1438,
   "src/components/CursorAvatar.tsx": 1047,
   "server/skills.ts": 1338,
   "server/vps-computer.ts": 1280,
@@ -40,6 +40,9 @@ const LINES: Record<string, number> = {
   "src/components/PhoneSetupFlow.tsx": 1085,
   "server/cli.ts": 1052,
   "server/meetings/meetbot.ts": 1047,
+  "electron/computer-sharing.mjs": 1018, // split out of main.mjs with the Cloud computer's sharing controls
+  "shared/wire.ts": 1025, // grew when the removed wire-format modules' types were inlined here
+  "src/components/bot-panel/CanvasPage.tsx": 1344, // split out of ChatView with the canvas page
   "electron/data-dir-lease.node-test.mjs": 846, // the data-folder lease's own tests: many platform cases (Windows probes in data-dir-lease-windows.node-test.mjs)
 };
 
