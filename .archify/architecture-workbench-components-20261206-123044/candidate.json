@@ -2,24 +2,30 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "个人模块化参数化工作台 · 组件边界与源码证据",
+    "title": "Workbench（工作台）· 组件边界与源码证据",
     "locale": "zh-CN",
     "output": ".archify/architecture-workbench-components-20261206-123044/workbench-components.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/ShuJ0/plan-s.git",
       "provider": "github",
-      "revision": "db9d4812d90f34d1da54884ea78c0fb30eef66bf"
+      "revision": "69f21ca1d21815e4e439156f8bff66267b7205e9"
     }
   },
-  "layout": { "mode": "auto" },
+  "layout": {
+    "mode": "auto"
+  },
   "components": [
     {
       "id": "session-shell",
       "type": "frontend",
       "label": "会话壳",
       "sublabel": "ChatView + bot 面板",
-      "sources": [{ "path": "workbench/src/components/bot-panel" }]
+      "sources": [
+        {
+          "path": "workbench/src/components/bot-panel"
+        }
+      ]
     },
     {
       "id": "canvas",
@@ -28,8 +34,12 @@
       "sublabel": "LiteGraph + DOM 卡片 + SVG 连线",
       "explanation": "ComfyUI 式画布：卡片可调参、可连线（线 = 数据流 + 执行顺序）、可存盘复用；从 bot 头像进入，占据聊天列。实现位于 workbench/src/components/bot-panel/canvas-proto/。",
       "sources": [
-        { "path": "workbench/src/components/bot-panel/canvas-proto" },
-        { "path": "workbench/src/components/bot-panel/canvas-proto/layout-a.tsx" }
+        {
+          "path": "workbench/src/components/bot-panel/canvas-proto"
+        },
+        {
+          "path": "workbench/src/components/bot-panel/canvas-proto/layout-a.tsx"
+        }
       ]
     },
     {
@@ -37,7 +47,11 @@
       "type": "frontend",
       "label": "右栏卡片库",
       "sublabel": "12 张单算子卡 · 4 组",
-      "sources": [{ "path": "workbench/src/components/bot-panel/canvas-proto/cards.ts" }]
+      "sources": [
+        {
+          "path": "workbench/src/components/bot-panel/canvas-proto/cards.ts"
+        }
+      ]
     },
     {
       "id": "card-factory",
@@ -45,7 +59,11 @@
       "label": "能力 → 卡适配器",
       "sublabel": "Capability → CardDef（v2）",
       "explanation": "插件/外部系统的能力归一化成 Capability，映射成画布卡片：技能→技能卡、MCP→会话+调用卡、媒体→引擎+生成卡。接口 cardsFor(capability)。",
-      "sources": [{ "path": "workbench/src/components/bot-panel/canvas-proto/card-factory.ts" }]
+      "sources": [
+        {
+          "path": "workbench/src/components/bot-panel/canvas-proto/card-factory.ts"
+        }
+      ]
     },
     {
       "id": "bot-runtime",
@@ -53,8 +71,12 @@
       "label": "bot 运行时",
       "sublabel": "会话 / board / 消息持久化",
       "sources": [
-        { "path": "workbench/server/board" },
-        { "path": "workbench/server/message-db.ts" }
+        {
+          "path": "workbench/server/board"
+        },
+        {
+          "path": "workbench/server/message-db.ts"
+        }
       ]
     },
     {
@@ -62,14 +84,22 @@
       "type": "backend",
       "label": "bot 互聊",
       "sublabel": "跨 bot 消息通道",
-      "sources": [{ "path": "workbench/server/bot-link" }]
+      "sources": [
+        {
+          "path": "workbench/server/bot-link"
+        }
+      ]
     },
     {
       "id": "decider",
       "type": "backend",
       "label": "路由决策",
       "sublabel": "消息 → 引擎 / 模型 / effort",
-      "sources": [{ "path": "workbench/server/decider" }]
+      "sources": [
+        {
+          "path": "workbench/server/decider"
+        }
+      ]
     },
     {
       "id": "acp-driver",
@@ -77,8 +107,18 @@
       "label": "ACP 引擎驱动",
       "sublabel": "spawn 本地 CLI 引擎子进程",
       "sources": [
-        { "path": "workbench/server/drivers/acp/deepseek.ts", "line": 376, "end_line": 378, "label": "spawnArgs --profile acp" },
-        { "path": "workbench/server/drivers/acp/core.ts", "line": 529, "end_line": 529, "label": "spawnCli stdio pipe" }
+        {
+          "path": "workbench/server/drivers/acp/deepseek.ts",
+          "line": 376,
+          "end_line": 378,
+          "label": "spawnArgs --profile acp"
+        },
+        {
+          "path": "workbench/server/drivers/acp/core.ts",
+          "line": 529,
+          "end_line": 529,
+          "label": "spawnCli stdio pipe"
+        }
       ]
     },
     {
@@ -87,8 +127,12 @@
       "label": "MCP 注册 / 代理",
       "sublabel": "工具 schema 与调用",
       "sources": [
-        { "path": "workbench/server/mcp-registry.ts" },
-        { "path": "workbench/server/mcp-bridge.ts" }
+        {
+          "path": "workbench/server/mcp-registry.ts"
+        },
+        {
+          "path": "workbench/server/mcp-bridge.ts"
+        }
       ]
     },
     {
@@ -96,7 +140,11 @@
       "type": "database",
       "label": "记忆存储",
       "sublabel": "记忆条目 / 分层 / 维护",
-      "sources": [{ "path": "workbench/server/memory-store.ts" }]
+      "sources": [
+        {
+          "path": "workbench/server/memory-store.ts"
+        }
+      ]
     },
     {
       "id": "executor",
@@ -104,7 +152,11 @@
       "label": "画布执行器",
       "sublabel": "run(workflow) seam · 拓扑排序 + 分派",
       "explanation": "deep module：接口 run(workflow)，内部藏输出卡强制、拓扑排序、驱动参数解析（线赢旋钮）、引擎分派。引擎是 adapter（DSH ACP + 测试假引擎）。",
-      "sources": [{ "path": "workbench/server/canvas-executor/runner.ts" }]
+      "sources": [
+        {
+          "path": "workbench/server/canvas-executor/runner.ts"
+        }
+      ]
     },
     {
       "id": "browser-pane",
@@ -112,8 +164,12 @@
       "label": "浏览器侧边栏",
       "sublabel": "WebContentsView + CDP",
       "sources": [
-        { "path": "workbench/server/browser/cdp" },
-        { "path": "workbench/electron/browser-pane-main.mjs" }
+        {
+          "path": "workbench/server/browser/cdp"
+        },
+        {
+          "path": "workbench/electron/browser-pane-main.mjs"
+        }
       ]
     },
     {
@@ -122,8 +178,12 @@
       "label": "VM / 本地机侧边栏",
       "sublabel": "noVNC + 本地应用启动",
       "sources": [
-        { "path": "workbench/server/local-apps" },
-        { "path": "workbench/src/components/DesktopViewer.tsx" }
+        {
+          "path": "workbench/server/local-apps"
+        },
+        {
+          "path": "workbench/src/components/DesktopViewer.tsx"
+        }
       ]
     },
     {
@@ -134,8 +194,18 @@
       "tag": "工作台 v1 · 新增",
       "explanation": "cloud 回合的机器来源统一走这个接口：默认 local provider 不连远端，本机 VM / 浏览器照常跑；要用自己的云电脑，实现 CloudComputerProvider 并 registerCloudComputerProviderFactory + configureCloudComputerProvider 选中即可。",
       "sources": [
-        { "path": "workbench/server/cloud-computer-provider.ts", "line": 180, "end_line": 209, "label": "CloudComputerProvider 接口" },
-        { "path": "workbench/server/cloud-computer-provider.ts", "line": 216, "end_line": 224, "label": "Selection / Factory 扩展点" }
+        {
+          "path": "workbench/server/cloud-computer-provider.ts",
+          "line": 180,
+          "end_line": 209,
+          "label": "CloudComputerProvider 接口"
+        },
+        {
+          "path": "workbench/server/cloud-computer-provider.ts",
+          "line": 216,
+          "end_line": 224,
+          "label": "Selection / Factory 扩展点"
+        }
       ]
     },
     {
@@ -146,9 +216,15 @@
       "tag": "re-home 后",
       "explanation": "原 packages/phone-protocol 名字误导，实为跨层共享协议（不是纯手机）；拆解时被整包删除，已把核心协议 re-home 进 workbench/shared/，渲染层与 server 共用。",
       "sources": [
-        { "path": "workbench/shared/wire.ts" },
-        { "path": "workbench/shared/widget.ts" },
-        { "path": "workbench/shared/board.ts" }
+        {
+          "path": "workbench/shared/wire.ts"
+        },
+        {
+          "path": "workbench/shared/widget.ts"
+        },
+        {
+          "path": "workbench/shared/board.ts"
+        }
       ]
     },
     {
@@ -158,7 +234,11 @@
       "sublabel": "自建 provider（接入后）",
       "tag": "扩展点 · 未接入",
       "sources": [
-        { "path": "workbench/server/cloud-computer-provider.ts", "line": 216, "end_line": 224 }
+        {
+          "path": "workbench/server/cloud-computer-provider.ts",
+          "line": 216,
+          "end_line": 224
+        }
       ]
     },
     {
@@ -166,10 +246,20 @@
       "type": "external",
       "label": "DSH 引擎",
       "sublabel": "dsh --profile acp 子进程",
-      "explanation": "OpenMausBot 不读 DSH 的 TCP 端口：spawn 本地 dsh CLI 当 ACP（JSON-RPC 2.0 over stdio）子进程。key 读 DEEPSEEK_API_KEY 或 ~/.dsh/.credentials.yaml。",
+      "explanation": "Workbench 不读 DSH 的 TCP 端口：spawn 本地 dsh CLI 当 ACP（JSON-RPC 2.0 over stdio）子进程。key 读 DEEPSEEK_API_KEY 或 ~/.dsh/.credentials.yaml。",
       "sources": [
-        { "path": "workbench/server/drivers/acp/deepseek.ts", "line": 7, "end_line": 8, "label": "DEEPSEEK_API_KEY / .credentials.yaml" },
-        { "path": "workbench/server/env-path.ts", "line": 215, "end_line": 215, "label": "harnessHome ~/.dsh" }
+        {
+          "path": "workbench/server/drivers/acp/deepseek.ts",
+          "line": 7,
+          "end_line": 8,
+          "label": "DEEPSEEK_API_KEY / .credentials.yaml"
+        },
+        {
+          "path": "workbench/server/env-path.ts",
+          "line": 215,
+          "end_line": 215,
+          "label": "harnessHome ~/.dsh"
+        }
       ]
     },
     {
@@ -185,41 +275,149 @@
     {
       "kind": "region",
       "label": "Electron 渲染进程 · React（聊天窗口 UI）",
-      "wraps": ["session-shell", "canvas", "card-library", "card-factory"]
+      "wraps": [
+        "session-shell",
+        "canvas",
+        "card-library",
+        "card-factory"
+      ]
     },
     {
       "kind": "region",
       "label": "Electron 主进程 + Node server（bot 运行时与侧栏引擎）",
-      "wraps": ["bot-runtime", "bot-link", "decider", "acp-driver", "mcp", "memory", "executor", "browser-pane", "vm-pane", "cloud-provider"]
+      "wraps": [
+        "bot-runtime",
+        "bot-link",
+        "decider",
+        "acp-driver",
+        "mcp",
+        "memory",
+        "executor",
+        "browser-pane",
+        "vm-pane",
+        "cloud-provider"
+      ]
     },
     {
       "kind": "region",
       "label": "共享协议层 · workbench/shared",
-      "wraps": ["shared-protocol"]
+      "wraps": [
+        "shared-protocol"
+      ]
     }
   ],
   "connections": [
-    { "from": "session-shell", "to": "canvas", "label": "点 bot 头像进入", "variant": "emphasis" },
-    { "from": "card-library", "to": "canvas", "label": "拖 / 点卡添加" },
-    { "from": "canvas", "to": "executor", "label": "保存的图 → 运行" },
-    { "from": "executor", "to": "acp-driver", "label": "派发 DSH 回合" },
-    { "from": "executor", "to": "cloud-provider", "label": "cloud 回合取执行机器" },
-    { "from": "cloud-provider", "to": "vm-pane", "label": "local 默认：本机 VM / 浏览器" },
-    { "from": "cloud-provider", "to": "own-cloud-vm", "label": "register + configure 后远程执行", "variant": "dashed" },
-    { "from": "executor", "to": "comfyui", "label": "v2 媒体算子 POST /prompt ⇄ ws", "variant": "dashed" },
-    { "from": "acp-driver", "to": "dsh", "label": "spawn dsh --profile acp · stdio JSON-RPC 2.0", "variant": "emphasis" },
-    { "from": "bot-runtime", "to": "decider", "label": "消息选路" },
-    { "from": "decider", "to": "acp-driver", "label": "选引擎 / 模型" },
-    { "from": "memory", "to": "bot-runtime", "label": "读 / 写记忆" },
-    { "from": "mcp", "to": "bot-runtime", "label": "工具调用" },
-    { "from": "bot-link", "to": "bot-runtime", "label": "bot↔bot 消息" },
-    { "from": "bot-runtime", "to": "browser-pane", "label": "CDP 控制 / 截图" },
-    { "from": "bot-runtime", "to": "vm-pane", "label": "启动 / 输入" },
-    { "from": "card-factory", "to": "card-library", "label": "能力 → 卡片" },
-    { "from": "comfyui", "to": "card-factory", "label": "/object_info 节点 schema", "variant": "dashed" },
-    { "from": "dsh", "to": "card-factory", "label": "插件能力清单（技能 / MCP）", "variant": "dashed" },
-    { "from": "shared-protocol", "to": "session-shell", "label": "wire 帧 / widget 定义" },
-    { "from": "shared-protocol", "to": "bot-runtime", "label": "协议类型共用" }
+    {
+      "from": "session-shell",
+      "to": "canvas",
+      "label": "点 bot 头像进入",
+      "variant": "emphasis"
+    },
+    {
+      "from": "card-library",
+      "to": "canvas",
+      "label": "拖 / 点卡添加"
+    },
+    {
+      "from": "canvas",
+      "to": "executor",
+      "label": "保存的图 → 运行"
+    },
+    {
+      "from": "executor",
+      "to": "acp-driver",
+      "label": "派发 DSH 回合"
+    },
+    {
+      "from": "executor",
+      "to": "cloud-provider",
+      "label": "cloud 回合取执行机器"
+    },
+    {
+      "from": "cloud-provider",
+      "to": "vm-pane",
+      "label": "local 默认：本机 VM / 浏览器"
+    },
+    {
+      "from": "cloud-provider",
+      "to": "own-cloud-vm",
+      "label": "register + configure 后远程执行",
+      "variant": "dashed"
+    },
+    {
+      "from": "executor",
+      "to": "comfyui",
+      "label": "v2 媒体算子 POST /prompt ⇄ ws",
+      "variant": "dashed"
+    },
+    {
+      "from": "acp-driver",
+      "to": "dsh",
+      "label": "spawn dsh --profile acp · stdio JSON-RPC 2.0",
+      "variant": "emphasis"
+    },
+    {
+      "from": "bot-runtime",
+      "to": "decider",
+      "label": "消息选路"
+    },
+    {
+      "from": "decider",
+      "to": "acp-driver",
+      "label": "选引擎 / 模型"
+    },
+    {
+      "from": "memory",
+      "to": "bot-runtime",
+      "label": "读 / 写记忆"
+    },
+    {
+      "from": "mcp",
+      "to": "bot-runtime",
+      "label": "工具调用"
+    },
+    {
+      "from": "bot-link",
+      "to": "bot-runtime",
+      "label": "bot↔bot 消息"
+    },
+    {
+      "from": "bot-runtime",
+      "to": "browser-pane",
+      "label": "CDP 控制 / 截图"
+    },
+    {
+      "from": "bot-runtime",
+      "to": "vm-pane",
+      "label": "启动 / 输入"
+    },
+    {
+      "from": "card-factory",
+      "to": "card-library",
+      "label": "能力 → 卡片"
+    },
+    {
+      "from": "comfyui",
+      "to": "card-factory",
+      "label": "/object_info 节点 schema",
+      "variant": "dashed"
+    },
+    {
+      "from": "dsh",
+      "to": "card-factory",
+      "label": "插件能力清单（技能 / MCP）",
+      "variant": "dashed"
+    },
+    {
+      "from": "shared-protocol",
+      "to": "session-shell",
+      "label": "wire 帧 / widget 定义"
+    },
+    {
+      "from": "shared-protocol",
+      "to": "bot-runtime",
+      "label": "协议类型共用"
+    }
   ],
   "cards": [
     {
@@ -233,20 +431,22 @@
     },
     {
       "dot": "emerald",
-      "title": "保留 vs 删除（#11/#12/#13 已落地）",
+      "title": "保留 vs 删除（#11–#29 已落地）",
       "items": [
         "已删：登录/账号 sign-in、营销（postiz/announcements/whop/whats-new）、手机配对（投屏/推送/中继）、团队（team-memory/slack/files/router）、云（cloud-home/power/lending/buy）、org/enterprise、home-pairing/home-window、boat 旧云",
-        "保留：会话壳、浏览器侧边栏、VM/本地机侧边栏、bot 互聊、记忆、路由、MCP、DSH 驱动、画布与执行器、密码库(Bitwarden/1Password)、handoff/computer-help、OS 登录",
-        "清理结果：workbench 全仓源码相对 + @/ 断引用 = 0（测试文件亦清）"
+        "保留：会话壳、浏览器侧边栏、VM/本地机侧边栏、bot 互聊、记忆、路由、MCP、DSH 驱动、画布与执行器、密码库、handoff/computer-help、OS 登录",
+        "#25：Postiz/Boat 残留（key catalog / credential bridge / 模板 / 102 个 native.* + Postiz 死 locale 键）清空，保留项写进 README",
+        "#28/#29：CI 清掉指向已删 relay/cloudflare/control-plane/companion 的 job 与常量；14 个基线红测试文件修复或删除"
       ]
     },
     {
       "dot": "cyan",
-      "title": "云端虚拟机接缝（#11 落地）",
+      "title": "云端虚拟机接缝（#11/#26 落地）",
       "items": [
         "CloudComputerProvider 接口：cloud 回合的机器来源统一走它 —— cloud-computer-provider.ts:180-209",
         "默认 local provider：不连远端，本机 VM / 浏览器照常跑；未接入时文案 “No cloud computer is connected here…” —— :211-214",
-        "接自选云电脑：实现 CloudComputerProvider + registerCloudComputerProviderFactory + configureCloudComputerProvider —— :216-224"
+        "接自选云电脑：实现 CloudComputerProvider + registerCloudComputerProviderFactory + configureCloudComputerProvider —— :216-224",
+        "无 Cloud 时由 server/host/cloud-lending-turns.ts（fail-open，不拦不记）与 team-setup-requests.ts（fail-closed，一律 blocked）顶上；/provide 503 兼容回执保留 —— ADR-0001"
       ]
     },
     {
@@ -275,6 +475,24 @@
         "执行器 run(workflow)：输出卡强制 + 拓扑排序 + 线赢旋钮 + 引擎分派（runner.test.ts）",
         "card-factory cardsFor(capability)：技能 / MCP / 媒体 → 卡片（card-factory.test.ts）",
         "Capability 归一化形状是 seam；两个 source adapter（DSH 插件清单 / ComfyUI /object_info）证明缝真实"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "冷启动与打包（#23/#24）",
+      "items": [
+        "冷启动：splash 不算工作区窗口，非 hiddenStart 才开主窗口 —— startup-window.mjs:4-8 · main.mjs:2304",
+        "打包：package:prepare 七步全可达，electron-builder 出 Workbench.app（arm64 实测 822 MB）；packaging.test.ts 钉住每一步与 build/ 资源",
+        "语音辅助 app 改名 Workbench Speech.app；packaged-server smoke 8/8"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "显示层品牌（#32）",
+      "items": [
+        "PRODUCT_NAME 与文档标题 = Workbench；macOS CFBundleDisplayName = 工作台，19 个语言包同步",
+        "appId com.openmausbot.app、openmausbot 协议、~/.openmausbot 与 userData（boot.mjs 钉住）不变，零迁移",
+        "图标未换（用户要求）；publish 仍指上游，与其余 workflow 收口留给 #31"
       ]
     }
   ]
