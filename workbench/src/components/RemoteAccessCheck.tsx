@@ -6,23 +6,13 @@ import { cn } from "@/lib/cn";
 import { copyText } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
 import {
-  diagnoseRemoteAccess,
   remoteAccessDiagnosisText,
   remoteAccessStepMark,
   type RemoteAccessDiagnosis,
-  type RemoteAccessFacts,
-} from "@/lib/remote-access-diagnosis";
+} from "@/lib/place-reach";
 import type { Device } from "@/lib/devices";
 import { placeDiagnosis } from "@/lib/place-reach";
-import type { CompanionAccountState } from "../types/ogb";
-import type { CompanionState } from "@/lib/companion-types";
-import { SettingsFoldRow } from "./SettingsPrimitives";
-
 const ICON = { ok: Check, failed: X, unchecked: Circle } as const;
-
-export function remoteAccessFacts(account: CompanionAccountState | null, state: CompanionState | null, setupTimedOut = false, accountWanted = false): RemoteAccessFacts {
-  return { account, companion: state, setupTimedOut, appVersion: desktopAppVersion(), accountWanted };
-}
 
 /** The steps, what to try, and Copy diagnostics: shown under a failure message and in Settings, never on its own. */
 export function RemoteAccessSteps({ diagnosis, className }: { diagnosis: RemoteAccessDiagnosis; className?: string }) {
@@ -67,23 +57,7 @@ export function RemoteAccessSteps({ diagnosis, className }: { diagnosis: RemoteA
   );
 }
 
-/** Under the pairing screen's failure message: the same model as Settings, without a second headline. */
-export function PairingFailureCheck({ account, state, setupTimedOut }: { account: CompanionAccountState | null; state: CompanionState | null; setupTimedOut: boolean }) {
-  return <RemoteAccessSteps className="mt-4" diagnosis={diagnoseRemoteAccess(remoteAccessFacts(account, state, setupTimedOut, true))} />;
-}
-
 /** Settings → Devices: a closed row whose value is the headline; open, the steps. */
-export function RemoteAccessCheckRow({ account, state }: { account: CompanionAccountState | null; state: CompanionState }) {
-  const [open, setOpen] = useState(false);
-  const diagnosis = diagnoseRemoteAccess(remoteAccessFacts(account, state));
-  return (
-    <SettingsFoldRow id="connection-check" title={t("remote.diagnosis.title")} open={open} onToggle={() => setOpen(!open)}
-      subtitle={<span data-remote-access-headline="" className={cn(diagnosis.failed && "text-danger")}>{diagnosis.headline}</span>}>
-      <div className="px-4 py-3"><RemoteAccessSteps diagnosis={diagnosis} /></div>
-    </SettingsFoldRow>
-  );
-}
-
 const hostOf = (address: string) => { try { return new URL(address).hostname.replace(/^\[|\]$/g, "").replace(/\.$/, "").toLowerCase(); } catch { return ""; } };
 
 /** Whether the private network lists the computer at `address` as online; undefined while it isn't asked or doesn't

@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { copyText } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
-import { placeDiagnosis, type PlaceReach } from "@/lib/place-reach";
-import { remoteAccessDiagnosisText } from "@/lib/remote-access-diagnosis";
+import { placeDiagnosis, remoteAccessDiagnosisText, type PlaceReach } from "@/lib/place-reach";
 import { serverFetch } from "@/lib/relay-server";
 import { SLOT, SettingsRows } from "../SettingsPrimitives";
 
