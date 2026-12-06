@@ -26,12 +26,12 @@ export function BotPickerList({
           key={b.id}
           onClick={() => onToggle(b.id)}
           role="checkbox"
-          aria-label={teamBotName(b, team)}
+          aria-label={b.name}
           aria-checked={picked.has(b.id)}
           className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-raised/50"
         >
           <BotAvatar bot={b} state="happy" size={28} animated={false} />
-          <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{teamBotName(b, team)}</span>
+          <span className="min-w-0 flex-1 truncate text-[14px] text-ink">{b.name}</span>
           <span
             className={cn(
               "flex size-[18px] shrink-0 items-center justify-center rounded-md border",

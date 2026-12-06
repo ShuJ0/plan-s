@@ -41,7 +41,7 @@ export function AutomationsCalendar({ botFilter, department = "all", selectedAut
   const visibleBots = useMemo(() => bots.filter((bot) => !bot.hidden), [bots]);
   // The details and the editors read each bot's threads, so while one is open the calendar follows every change to the bots.
   const liveBots = useStoreSelector((state) => selected || quick || editor ? state.bots : NO_BOTS);
-  const routineBots = schedulableBots(liveBots.filter((bot) => !bot.hidden), null, editor?.botIds[0]);
+  const routineBots = liveBots.filter((bot) => !bot.hidden);
   const rangeStart = days === 7 ? startOfWeek(anchor) : startOfDay(anchor);
   const rangeEnd = addDays(rangeStart, days);
   useRoutineRunsFrom(rangeStart);

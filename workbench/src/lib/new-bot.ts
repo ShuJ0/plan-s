@@ -30,9 +30,7 @@ export function freeName(name: string, bots: ReadonlyArray<Pick<Bot, "name">>): 
 /** Who a new team bot reports to: the person chosen, else whoever every bot of its department reports to, else this
  * person. */
 export function reportsToFor(chosen: string | null, section: string | undefined, bots: readonly Bot[], team: TeamPeople): string | null {
-  if (chosen) return chosen;
-  const department = bots.filter((bot) => !bot.hidden && (bot.section?.trim() || "") === (section?.trim() || ""));
-  return departmentOwner(department, team)?.email ?? team.me?.email ?? null;
+  return chosen;
 }
 
 /** A bot just made joins the sidebar and, unless the caller keeps its own place, its chat opens: on a team's Cloud the
