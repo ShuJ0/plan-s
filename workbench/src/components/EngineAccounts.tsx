@@ -7,7 +7,6 @@ import { engineDisplayName } from "@/lib/engine-name";
 import { cn } from "@/lib/cn";
 import type { LocaleKey } from "@/locales";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { claudeSignedInText } from "@/lib/claude-sign-in";
 import { ChatGptPlanStatus } from "./ChatGptPlanStatus";
 import { EngineCard, engineReady, providerName, type EngineCardSummary } from "./EngineLibrary";
 import { AntigravitySignIn, EngineSetup, EngineUpdateNotice, EngineWarningNotice } from "./EngineSetup";
@@ -224,7 +223,7 @@ function AccountRow({ group, instance, several, signingIn, onSignIn, onSignInDon
   // This server cannot run the provider's sign-in (a remote browser for a local-only flow): say why, offer nothing.
   const blocked = instance.snapshot.authenticationUnavailableReason;
   const detail = blocked && state !== "signedIn" ? blocked : state === "signedIn"
-    ? group === "claude" ? claudeSignedInText(account)
+    ? group === "claude" ? t("accounts.signedIn")
     : account?.method === "api-key" ? t("accounts.apiKey") : [account?.email, account?.organization].filter(Boolean).join(" · ") || t(group === "antigravity" ? "engineSetup.antigravity.signedInGoogle" : "accounts.signedIn")
     : state === "signedOut" ? t("accounts.notSignedIn")
     : state === "unknown" ? t("accounts.unknown")

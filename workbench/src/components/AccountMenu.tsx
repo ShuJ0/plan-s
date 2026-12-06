@@ -4,7 +4,8 @@ import type { AccountsView, AccountSwitchResult, RailOpenResult } from "../../el
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { usePlaces } from "@/lib/places";
-import { CLOSE, Heading, PRIMARY, QUIET, SCREEN, SHEET } from "./cloud-buy/parts";
+const SCREEN = ""; const SHEET = ""; const CLOSE = ""; const PRIMARY = ""; const QUIET = "";
+const Heading = ({ title, sub }: { title: string; sub?: string }) => <div><h2 className="text-[17px] font-semibold">{title}</h2>{sub && <p className="mt-1 text-[13px] text-ink-secondary">{sub}</p>}</div>;
 import { Layer } from "./Layer";
 import { useModalDialog } from "../hooks/use-modal-dialog";
 import type { SidebarMenuItem } from "./SidebarPopoverMenu";
