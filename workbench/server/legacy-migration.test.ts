@@ -1,4 +1,4 @@
-// Anything touching the new dir before ensureDirs() runs would make the ~/.openmausbot rename a no-op: this pins the order.
+// Anything touching the new dir before ensureDirs() runs would make the ~/.openmausbot copy a no-op: this pins the order.
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -59,9 +59,11 @@ afterAll(async () => {
 });
 
 describe("legacy data dir", () => {
-  it("is renamed to the new name on first boot, with its contents and a fresh environment id", () => {
+  it("is copied to the new name on first boot, keeping the old folder readable for a rollback", () => {
     const fresh = join(home, ".workbench");
-    expect(existsSync(join(home, ".openmausbot"))).toBe(false);
+    const legacy = join(home, ".openmausbot");
+    expect(existsSync(legacy)).toBe(true);
+    expect(readFileSync(join(legacy, "keep-me.txt"), "utf8")).toBe("carried over");
     expect(readFileSync(join(fresh, "keep-me.txt"), "utf8")).toBe("carried over");
     expect(readFileSync(join(fresh, "environment-id"), "utf8").trim()).toMatch(/^[0-9a-f-]{36}$/);
   });

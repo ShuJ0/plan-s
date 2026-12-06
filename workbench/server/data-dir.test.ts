@@ -1,10 +1,10 @@
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { defaultDataDir, migrateDefaultDataDir, moveLegacyDataDir, testRunSignal } from "./data-dir.ts";
+import { copyLegacyDataDir, defaultDataDir, migrateDefaultDataDir, testRunSignal } from "./data-dir.ts";
 
 const REAL = join("/fake-account", "person");
 const ELSEWHERE = join("/fake-temp", "omb-test-home-1");
@@ -48,7 +48,7 @@ describe("the default data folder", () => {
   });
 });
 
-describe("moving a legacy data folder", () => {
+describe("copying a legacy data folder", () => {
   const temporary = () => {
     const root = mkdtempSync(join(tmpdir(), "omb-data-dir-"));
     const dataDir = join(root, ".workbench");
@@ -57,13 +57,14 @@ describe("moving a legacy data folder", () => {
     return { root, dataDir, current, oldest };
   };
 
-  it("moves ~/.openmausbot once, with its contents", () => {
+  it("copies ~/.openmausbot once, with its contents, and keeps the old folder for a rollback", () => {
     const { root, dataDir, current, oldest } = temporary();
     mkdirSync(current);
     writeFileSync(join(current, "config.json"), "{}");
-    expect(moveLegacyDataDir(dataDir, [current, oldest])).toBe(current);
-    expect(existsSync(current)).toBe(false);
+    expect(copyLegacyDataDir(dataDir, [current, oldest])).toBe(current);
+    expect(readFileSync(join(current, "config.json"), "utf8")).toBe("{}");
     expect(readFileSync(join(dataDir, "config.json"), "utf8")).toBe("{}");
+    expect(readdirSync(root).filter((name) => name.includes(".migrating-"))).toEqual([]);
     rmSync(root, { recursive: true, force: true });
   });
 
@@ -72,7 +73,7 @@ describe("moving a legacy data folder", () => {
     mkdirSync(dataDir);
     mkdirSync(current);
     writeFileSync(join(current, "keep.json"), "old");
-    expect(moveLegacyDataDir(dataDir, [current, oldest])).toBeNull();
+    expect(copyLegacyDataDir(dataDir, [current, oldest])).toBeNull();
     expect(readFileSync(join(current, "keep.json"), "utf8")).toBe("old");
     rmSync(root, { recursive: true, force: true });
   });
@@ -81,28 +82,16 @@ describe("moving a legacy data folder", () => {
     const { root, dataDir, current, oldest } = temporary();
     mkdirSync(oldest);
     writeFileSync(join(oldest, "config.json"), "{}");
-    expect(moveLegacyDataDir(dataDir, [current, oldest])).toBe(oldest);
-    expect(existsSync(oldest)).toBe(false);
+    expect(copyLegacyDataDir(dataDir, [current, oldest])).toBe(oldest);
+    expect(existsSync(oldest)).toBe(true);
     expect(existsSync(join(dataDir, "config.json"))).toBe(true);
     rmSync(root, { recursive: true, force: true });
   });
 
   it("does nothing when there is no legacy folder", () => {
     const { root, dataDir, current, oldest } = temporary();
-    expect(moveLegacyDataDir(dataDir, [current, oldest])).toBeNull();
+    expect(copyLegacyDataDir(dataDir, [current, oldest])).toBeNull();
     expect(existsSync(dataDir)).toBe(false);
-    rmSync(root, { recursive: true, force: true });
-  });
-
-  it("copies when the old folder cannot be moved, and keeps the old folder", () => {
-    const { root, dataDir, current } = temporary();
-    mkdirSync(current);
-    writeFileSync(join(current, "keep.json"), "old");
-    const failing = { rename: (from: string, to: string) => { if (from === current) throw new Error("EXDEV"); renameSync(from, to); } };
-    expect(moveLegacyDataDir(dataDir, [current], failing)).toBe(current);
-    expect(readFileSync(join(current, "keep.json"), "utf8")).toBe("old");
-    expect(readFileSync(join(dataDir, "keep.json"), "utf8")).toBe("old");
-    expect(readdirSync(root).filter((name) => name.includes(".migrating-"))).toEqual([]);
     rmSync(root, { recursive: true, force: true });
   });
 
@@ -114,9 +103,9 @@ describe("moving a legacy data folder", () => {
     expect(migrateDefaultDataDir(explicit, dataDir, [current])).toBeNull();
     expect(readFileSync(join(current, "keep.json"), "utf8")).toBe("old");
     expect(existsSync(dataDir)).toBe(false);
-    // An empty OMB_DATA_DIR is unset, so the default folder still adopts the legacy one.
+    // An empty OMB_DATA_DIR is unset, so the default folder copies the legacy one and keeps it.
     expect(migrateDefaultDataDir({ OMB_DATA_DIR: "" }, dataDir, [current])).toBe(current);
-    expect(existsSync(current)).toBe(false);
+    expect(readFileSync(join(current, "keep.json"), "utf8")).toBe("old");
     expect(readFileSync(join(dataDir, "keep.json"), "utf8")).toBe("old");
     rmSync(root, { recursive: true, force: true });
   });
@@ -126,31 +115,25 @@ describe("moving a legacy data folder", () => {
     mkdirSync(current);
     writeFileSync(join(current, "keep.json"), "old");
     const failing = {
-      rename: () => { throw new Error("EXDEV"); },
       copy: (_from: string, to: string) => {
         mkdirSync(to);
         writeFileSync(join(to, "partial"), "x");
         throw new Error("ENOSPC");
       },
     };
-    expect(() => moveLegacyDataDir(dataDir, [current], failing)).toThrow(/refusing to start with an empty data folder/);
+    expect(() => copyLegacyDataDir(dataDir, [current], failing)).toThrow(/refusing to start with an empty data folder/);
     expect(existsSync(dataDir)).toBe(false);
     expect(readdirSync(root).filter((name) => name.includes(".migrating-"))).toEqual([]);
     expect(readFileSync(join(current, "keep.json"), "utf8")).toBe("old");
     rmSync(root, { recursive: true, force: true });
   });
 
-  it("cleans the staged copy when the completed copy cannot be put in place", () => {
+  it("cleans the staged copy when the completed copy cannot be placed", () => {
     const { root, dataDir, current } = temporary();
     mkdirSync(current);
     writeFileSync(join(current, "keep.json"), "old");
-    const failing = {
-      rename: (from: string) => {
-        if (!from.includes(".migrating-")) throw new Error("EXDEV");
-        throw new Error("EACCES");
-      },
-    };
-    expect(() => moveLegacyDataDir(dataDir, [current], failing)).toThrow(/refusing to start with an empty data folder/);
+    const failing = { rename: () => { throw new Error("EACCES"); } };
+    expect(() => copyLegacyDataDir(dataDir, [current], failing)).toThrow(/refusing to start with an empty data folder/);
     expect(existsSync(dataDir)).toBe(false);
     expect(readdirSync(root).filter((name) => name.includes(".migrating-"))).toEqual([]);
     expect(readFileSync(join(current, "keep.json"), "utf8")).toBe("old");

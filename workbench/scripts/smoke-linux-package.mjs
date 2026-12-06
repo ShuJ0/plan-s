@@ -272,17 +272,21 @@ async function stopProcess() {
 
 try {
   const result = await until(async () => smokeResult, "the packaged renderer smoke result");
-  // The fixture starts with the pre-rename ~/.openmausbot/config.json; the packaged server must carry it over and
-  // read it from ~/.workbench, never start beside it with an empty folder.
+  // The fixture starts with the pre-rename ~/.openmausbot/config.json; the packaged server must copy it over and
+  // read it from ~/.workbench, never start beside it with an empty folder, and keep the old folder for a rollback.
   if (!existsSync(path.join(home, ".workbench", "config.json"))) {
-    throw new Error("packaged server did not migrate ~/.openmausbot/config.json to ~/.workbench/config.json");
+    throw new Error("packaged server did not copy ~/.openmausbot/config.json to ~/.workbench/config.json");
   }
-  if (existsSync(path.join(home, ".openmausbot"))) {
-    throw new Error("packaged server left the pre-rename data folder after migrating it");
+  if (!existsSync(path.join(home, ".openmausbot", "config.json"))) {
+    throw new Error("packaged server removed the pre-rename data folder after migrating it");
   }
   const migratedConfig = JSON.parse(readFileSync(path.join(home, ".workbench", "config.json"), "utf8"));
+  const legacyConfig = JSON.parse(readFileSync(path.join(home, ".openmausbot", "config.json"), "utf8"));
   if (migratedConfig.instances?.ghost?.displayName !== "Ghost") {
-    throw new Error("packaged server did not read the migrated ~/.workbench/config.json");
+    throw new Error("packaged server did not read the copied ~/.workbench/config.json");
+  }
+  if (legacyConfig.instances?.ghost?.displayName !== "Ghost") {
+    throw new Error("packaged server changed the old ~/.openmausbot/config.json");
   }
   const {
     capabilities,

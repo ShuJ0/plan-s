@@ -85,7 +85,7 @@ import localOriginModule from "./local-origin.cjs";
 import { buildApplicationMenu } from "./menu.mjs"; import { createSettingsFile, localPageShown } from "./settings-file.mjs";
 import { createComputerSharing, isHomeFolder, validateSharedFolders } from "./computer-sharing.mjs"; import { isSystemDrive } from "./shared-drives.mjs"; import { installServerLending } from "./server-lending.mjs"; import { ownEnvironmentIds } from "./lent-mcp.mjs";
 import { createHostScreenLease } from "./host-screen-lease.mjs";
-import { acquireDataDirLease } from "./data-dir-lease.mjs";
+import { acquireDataDirLease, desktopLegacyDataDirs } from "./data-dir-lease.mjs";
 import { reviveAfterFailedSwitch, switchLocalEnvironment } from "./environment-switch.mjs";
 import { unreadBadgeIcon } from "./color-dot.mjs";
 import { createDesktopText, DESKTOP_PORTS, jsonFile, registerDesktopPrefs, relabelDesktop } from "./desktop-prefs.mjs";
@@ -1129,7 +1129,7 @@ function navigateMainWindow(url, keepingRecovery = false) {
 
 function acquireDataDirLeaseFor(dir) {
   return dir === desktopDataDir()
-    ? acquireDataDirLease(dir, { t: nativeT, legacyDataDir: [path.join(app.getPath("home"), ".openmausbot"), path.join(app.getPath("home"), ".opengrokbot")] })
+    ? acquireDataDirLease(dir, { t: nativeT, legacyDataDir: desktopLegacyDataDirs({ home: app.getPath("home") }) })
     : acquireDataDirLease(dir, { t: nativeT });
 }
 
@@ -2115,7 +2115,7 @@ app.whenReady().then(async () => { launchRecord.mark("ready");
     try { launchRecord.begin("lease");
       // Acquire before either plaintext credential migration touches config.json.
       desktopDataDirLease = acquireDataDirLease(bootDataDir, { t: nativeT,
-        legacyDataDir: [path.join(app.getPath("home"), ".openmausbot"), path.join(app.getPath("home"), ".opengrokbot")],
+        legacyDataDir: desktopLegacyDataDirs({ home: app.getPath("home") }),
       });
       runningDataDir = bootDataDir; launchRecord.end("lease"); launchRecord.mark("leaseTaken");
     } catch (error) {
@@ -2252,7 +2252,7 @@ app.whenReady().then(async () => { launchRecord.mark("ready");
       desktopDataDirLease = null;
       try {
         desktopDataDirLease = acquireDataDirLease(desktopDataDir(), { t: nativeT,
-          legacyDataDir: [path.join(app.getPath("home"), ".openmausbot"), path.join(app.getPath("home"), ".opengrokbot")],
+          legacyDataDir: desktopLegacyDataDirs({ home: app.getPath("home") }),
         });
         runningDataDir = desktopDataDir();
       } catch (error) {

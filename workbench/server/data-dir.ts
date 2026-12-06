@@ -64,15 +64,16 @@ export function defaultDataDir(env: Env = process.env, under: () => string = dat
  * never mutated by migration; the desktop's data-directory lease handles its own default folder separately.
  */
 export function migrateDefaultDataDir(env: Env, dataDir: string, legacyDirs: readonly string[]): string | null {
-  return env.OMB_DATA_DIR ? null : moveLegacyDataDir(dataDir, legacyDirs);
+  return env.OMB_DATA_DIR ? null : copyLegacyDataDir(dataDir, legacyDirs);
 }
 
 /**
- * Moves the first legacy folder over when the new folder does not exist yet. If it cannot be renamed (another file
- * system, a permission), it is copied to a staging folder and renamed into place, and the old folder is kept. When
- * even that fails it throws: the caller must not create an empty data folder while the person's data is still there.
+ * Copies the first legacy folder over when the new folder does not exist yet, and keeps the legacy folder so a
+ * release rolled back to the old name still starts on the person's data. The copy is staged beside the destination
+ * and renamed into place, so a partial copy cannot be mistaken for a migrated folder. When the copy cannot be
+ * placed this throws: the caller must not create an empty data folder while the person's data is still there.
  */
-export function moveLegacyDataDir(
+export function copyLegacyDataDir(
   dataDir: string,
   legacyDirs: readonly string[],
   io: {
@@ -89,26 +90,19 @@ export function moveLegacyDataDir(
   if (exists(dataDir)) return null;
   const legacy = legacyDirs.find((dir) => exists(dir));
   if (!legacy) return null;
+  const staging = `${dataDir}.migrating-${process.pid}-${randomUUID()}`;
   try {
-    rename(legacy, dataDir);
-    return legacy;
-  } catch (renameError) {
-    // Copy beside the destination and rename the completed copy into place, so a partial copy cannot be mistaken for
-    // a migrated folder on the next start.
-    const staging = `${dataDir}.migrating-${process.pid}-${randomUUID()}`;
-    try {
-      copy(legacy, staging, { recursive: true, errorOnExist: true, force: false });
-    } catch (copyError) {
-      try { remove(staging); } catch {}
-      throw new Error(`Could not move or copy the data folder ${legacy} to ${dataDir}; refusing to start with an empty data folder.`, { cause: copyError });
-    }
-    try {
-      rename(staging, dataDir);
-    } catch (placeError) {
-      try { remove(staging); } catch {}
-      if (exists(dataDir)) return null;
-      throw new Error(`Could not move the copied data folder into ${dataDir}; refusing to start with an empty data folder.`, { cause: placeError });
-    }
-    return legacy;
+    copy(legacy, staging, { recursive: true, errorOnExist: true, force: false });
+  } catch (copyError) {
+    try { remove(staging); } catch {}
+    throw new Error(`Could not copy the data folder ${legacy} to ${dataDir}; refusing to start with an empty data folder.`, { cause: copyError });
   }
+  try {
+    rename(staging, dataDir);
+  } catch (placeError) {
+    try { remove(staging); } catch {}
+    if (exists(dataDir)) return null;
+    throw new Error(`Could not put the copied data folder at ${dataDir}; refusing to start with an empty data folder.`, { cause: placeError });
+  }
+  return legacy;
 }

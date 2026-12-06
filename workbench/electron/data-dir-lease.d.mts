@@ -22,6 +22,11 @@ export declare function acquireDataDirLease(
   options?: { legacyDataDir?: string | readonly string[] },
 ): OwnedDataDirLease;
 
+export declare function desktopLegacyDataDirs(options: {
+  env?: NodeJS.ProcessEnv | Record<string, string | undefined>;
+  home: string;
+}): string[] | undefined;
+
 export declare function acquireDataDirLeaseForProcess(
   dataDir: string,
   environment?: NodeJS.ProcessEnv | Record<string, string | undefined>,
