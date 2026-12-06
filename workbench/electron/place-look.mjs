@@ -7,15 +7,14 @@ import nativeText from "./native-text.cjs";
 // the colour of any place it lists (a right-click on its circle), whatever that place's server runs: the same rules,
 // from this app's own page.
 import environments from "./environments.cjs";
-import { CLOUD_SWATCH_COLORS, CLOUD_SWATCHES, swatchColor } from "./cloud-list.mjs";
 
 /** The rail's id for a server of the person's own that signed in with their account and is not saved here. */
 export const SIGNED_IN = "signed-in:";
 
-/** The swatch a saved colour is offered as (CLOUD_SWATCH_COLORS the other way); null for none, or a colour no swatch has. */
+/** The swatch a saved colour is offered as: the colour itself, since this app keeps it. */
 export function swatchOf(color) {
   if (!environments.ENTRY_COLORS.includes(color)) return null;
-  return CLOUD_SWATCHES.find(swatch => CLOUD_SWATCH_COLORS[swatch] === color) ?? null;
+  return color;
 }
 
 /** The session's own word for a saved place: another Cloud of the person's by its id, a team's Cloud by its team, My
@@ -54,8 +53,8 @@ export function placeLook(entry, { clouds = null, homeOrigin = null } = {}) {
 /** A server of the person's own that signed in with their account, not saved here: its colour is the Admin's. */
 export function listedLook(cloud) {
   if (!cloud) return null;
-  const swatch = CLOUD_SWATCHES.includes(cloud.color) ? cloud.color : null;
-  const base = { name: cloud.name, color: swatchColor(swatch), swatch };
+  const swatch = environments.ENTRY_COLORS.includes(cloud.color) ? cloud.color : null;
+  const base = { name: cloud.name, color: swatch, swatch };
   return cloud.role === "member" ? { ...base, change: null, reason: "member" } : { ...base, change: "admin", cloudId: cloud.id };
 }
 
@@ -72,8 +71,8 @@ export function pageLook(look) {
 /**
  * The page's own place's colour (`workspaces:look`) and its change (`workspaces:color`, a swatch or null for none),
  * each behind main's window guard. `place()`: the place on screen (This computer included), which the guard made sure
- * the asking page is; `session()`: the verified session's Clouds and My Cloud's address; `setColor(cloudId, swatch)`:
- * the Admin's change (cloud-account.mjs setCloudColor); `save(id, color)`: this app's own record of that place, at
+ * the asking page is; `session()`: the verified session's places and My Cloud's address; `setColor(cloudId, swatch)`:
+ * the Admin's change; `save(id, color)`: this app's own record of that place, at
  * once, so its circle and the top of its sidebar follow before the session is read again. `rail`: the window's own
  * rail, which changes the colour of any place it lists with a colour to show (`workspaces:recolor`, its circle's id and
  * a swatch): `owns(event)` its page asks, `places()` railPlaces' list now, `saved(id)` that place (This computer's too).
@@ -82,7 +81,7 @@ export function installPlaceLook({ ipcMain, guard, place, session, setColor, sav
   const look = () => placeLook(place(), session());
   /** `entry`'s place (none: a server of theirs only the Admin lists) takes `swatch`; `now()` is its look at each step. */
   const recolor = async (entry, now, swatch) => {
-    if (!(swatch === null || CLOUD_SWATCHES.includes(swatch))) throw new Error(t("native.places.chooseColor"));
+    if (!(swatch === null || environments.ENTRY_COLORS.includes(swatch))) throw new Error(t("native.places.chooseColor"));
     const current = now();
     if (!current) throw new Error(t("native.places.noColor"));
     if (!current.change) return { outcome: "refused", look: pageLook(current) };
@@ -90,7 +89,7 @@ export function installPlaceLook({ ipcMain, guard, place, session, setColor, sav
       const result = await setColor(current.cloudId, swatch);
       if (result?.outcome !== "saved") return { outcome: result?.outcome === "refused" || result?.outcome === "unsupported" ? result.outcome : "failed", look: pageLook(now()) };
     }
-    if (entry) save(entry.id, swatchColor(swatch));
+    if (entry) save(entry.id, swatch);
     return { outcome: "saved", look: pageLook(now()) };
   };
   ipcMain.handle("workspaces:look", guard(() => pageLook(look())));

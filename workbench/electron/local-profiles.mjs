@@ -15,7 +15,6 @@ import { randomBytes } from "node:crypto";
 import nodeFs from "node:fs";
 import path from "node:path";
 
-import { CLOUD_SWATCHES, swatchColor } from "./cloud-list.mjs";
 import { DEFAULT_PROFILE, PROFILE_ID, profileDir, profilesDir } from "./clean-workspace.mjs";
 
 export const PROFILES_FILE = "profiles.json";
@@ -31,7 +30,7 @@ export function profileName(value) {
   return name || null;
 }
 
-const swatch = (value) => (CLOUD_SWATCHES.includes(value) ? value : null);
+const swatch = (value) => (typeof value === "string" && value ? value : null);
 const sameName = (a, b) => typeof a === "string" && typeof b === "string" && a.toLocaleLowerCase() === b.toLocaleLowerCase();
 
 /**
@@ -132,8 +131,7 @@ export function createProfileRegistry({ dataDir, fs = nodeFs, now = Date.now, ra
  *   sleep?(ms: number): Promise<void>,
  *   now?(): number,
  * }} deps `home()`: My Cloud is home ("cloud"), a server of the person's own is ("server"), no home but this computer
- * ("local"), or a move under way or a freeze with no such home (null). `window`: the home window's profile on screen
- * (home-window.mjs), and My Cloud shown again. `showLocal()`: the window onto this computer's page, LOCAL_ID active.
+ * ("local"), or a move under way or a freeze with no such home (null). `window`: the home window's profile on screen, and My Cloud shown again. `showLocal()`: the window onto this computer's page, LOCAL_ID active.
  * `showServer()`: the window back onto the server that is home, once a workspace of this computer's own stops. `onLocal()`:
  * this computer's page is on screen. `busy()`: what the server that runs now
  * still does (GET /api/move/freeze), null when nothing. `trash(dir)`: moves a folder to the computer's Trash. `reserved()`:
@@ -196,12 +194,12 @@ export function createLocalProfiles({ registry, clean, dataDir, home, window: sh
   }
 
   return {
-    /** The rail's rows (cloud-rail.mjs railPlaces `profiles`); `activeLocal`: this computer's page is the window's place. */
+    /** The rail's rows; `activeLocal`: this computer's page is the window's place. */
     places({ activeLocal }) {
       const mode = home();
       if (!allowed() || !mode) return [];
       const onScreen = activeLocal ? (mode === "cloud" ? shown.profile() : running()) : null;
-      return registry.list().filter((entry) => offered(entry.id)).map((entry) => ({ id: entry.id, name: entry.name, color: swatchColor(entry.color), swatch: entry.color,
+      return registry.list().filter((entry) => offered(entry.id)).map((entry) => ({ id: entry.id, name: entry.name, color: entry.color, swatch: entry.color,
         ...(entry.id === onScreen ? { active: true } : {}), ...(settling?.id === entry.id ? { settling: settling.name } : {}) }));
     },
     /** `home()` as it stands: `"cloud"`, `"server"`, `"local"`, or `null`. */
@@ -223,7 +221,7 @@ export function createLocalProfiles({ registry, clean, dataDir, home, window: sh
     },
     /** Another place was chosen: a switch still waiting ends. */
     cancel() { turn++; if (settling) { settling = null; tell(); } },
-    /** A new workspace's entry; the rail opens it next (cloud-rail.mjs), so a switch that waits shows on its circle. */
+    /** A new workspace's entry; the rail opens it next, so a switch that waits shows on its circle. */
     create({ name, color }) {
       if (!allowed() || home() === null) return { outcome: "failed" };
       const made = registry.create({ name, color, reserved: reserved() });

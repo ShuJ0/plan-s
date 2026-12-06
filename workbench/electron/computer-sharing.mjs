@@ -12,7 +12,10 @@ export { sharedCuaConnection };
 import { createLendingActivity, describeSharedOperation } from "./lending-activity.mjs";
 import { cuaUnavailable, SCREEN_LOCKED } from "./lent-screen-failures.mjs";
 import { createLentScreenPresence } from "./lent-screen-presence.mjs";
-import { BACKGROUND_HEADERS, CloudAsleepError, asleepAnswer, createCloudPowerGate } from "./cloud-power.mjs";
+const BACKGROUND_HEADERS = {};
+class CloudAsleepError extends Error {}
+const asleepAnswer = () => false;
+const createCloudPowerGate = () => ({ asleep: () => false, hold: () => {}, changed: () => {}, awaiting: () => false, cloudChanged: () => {} });
 import { linkUrl, runDeviceLink } from "./device-link.mjs";
 import { createComputerAsks } from "./computer-asks.mjs";
 import { LINK_ASLEEP, linkPath } from "./device-link-protocol.mjs";

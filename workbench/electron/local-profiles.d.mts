@@ -1,4 +1,3 @@
-import type { CloudSwatch } from "./cloud-list.mjs";
 import type { CleanWorkspace } from "./clean-workspace.mjs";
 
 export declare const PROFILES_FILE: "profiles.json";
@@ -7,7 +6,7 @@ export declare const MAX_PROFILES: number;
 export declare const SETTLE_POLL_MS: number;
 
 /** One workspace of this computer's own, as the registry keeps it: `name` null is This Mac's own (This Mac or This PC). */
-export interface ProfileEntry { id: string; name: string | null; color: CloudSwatch | null; createdAt: number }
+export interface ProfileEntry { id: string; name: string | null; color: string | null; createdAt: number }
 export type ProfileRefusal = "name" | "taken" | "full" | "gone";
 
 export function profileName(value: unknown): string | null;
@@ -22,8 +21,8 @@ export interface ProfileRegistry {
 }
 export function createProfileRegistry(deps: { dataDir(): string; fs?: typeof import("node:fs"); now?(): number; random?(): string }): ProfileRegistry;
 
-/** A workspace as the rail lists it (cloud-rail.mjs railPlaces `profiles`). */
-export interface ProfileRow { id: string; name: string | null; color: string | null; swatch: CloudSwatch | null; active?: true; settling?: string }
+/** A workspace as the rail lists it. */
+export interface ProfileRow { id: string; name: string | null; color: string | null; swatch: string | null; active?: true; settling?: string }
 
 export interface LocalProfiles {
   places(input: { activeLocal: boolean }): ProfileRow[];

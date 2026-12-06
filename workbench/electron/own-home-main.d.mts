@@ -1,5 +1,3 @@
-import type { OneHomeView } from "./one-home.mjs";
-
 /** A server of the person's own as their bots' home, chosen once. */
 export interface OwnHomeChoice { v: 1; id: string; origin: string; environmentId: string; name: string; at: number }
 /** A saved place, as main keeps it (environments.cjs). */
@@ -22,46 +20,3 @@ export function openServerSession(chosen: OwnHomeChoice, fetchImpl: typeof fetch
   fetch(route: string, init?: RequestInit): Promise<Response>;
   close(): Promise<void>;
 }>;
-
-export function installOwnHome(deps: {
-  /** This computer's server, as its owner. */
-  localRequest(route: string, init?: RequestInit): Promise<Response>;
-  /** This window's own requests, with its sign-ins. */
-  fetch: typeof fetch;
-  environments(): SavedPlace[];
-  t?(key: string, params?: Record<string, string | number>): string;
-  /** This computer's server's private port, which hands a moving secret to main alone. */
-  handoff(what: { kind: string; [key: string]: unknown }): Promise<any>;
-  journal: { read(): unknown; write(value: unknown): void };
-  choice: { read(): unknown; write(value: unknown): void };
-  sendState: { read(): unknown; write(value: unknown): void };
-  /** The move to My Cloud's journal. */
-  cloudJournal(): unknown;
-  lend?(projects: string[], place: SavedPlace | null): Promise<unknown>;
-  phone?: { paired(): boolean; stop(): Promise<void>; start(): Promise<void> };
-  openHome?(place: SavedPlace): void;
-  lastInput?(): number;
-  version?: string;
-  onChange?(): void;
-  now?(): number;
-  log?(line: string): void;
-}): {
-  kick(): Promise<void>;
-  view(): OneHomeView | null;
-  seen(): OneHomeView | null;
-  retry(): Promise<void>;
-  busy(): boolean;
-  away(): boolean;
-  active(): boolean;
-  origin(): string | null;
-  underWay(): { phase: string; name: string } | null;
-  home(): { id: string; origin: string; environmentId: string; name: string } | null;
-  /** A server connected by hand whose fresh word is that it is this person's alone. */
-  owns(place: unknown): boolean;
-  offers(place: unknown): boolean;
-  refresh(): void;
-  start(id: string): Promise<{ started: true }>;
-  close(): void;
-  journal(): unknown;
-  chosen(): OwnHomeChoice | null;
-};

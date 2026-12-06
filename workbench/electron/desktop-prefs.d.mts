@@ -4,8 +4,6 @@ export interface DesktopNoticesState {
   /** Notices this desktop has shown and someone closed, on whichever page of its window; This computer's own workspace
    * record counts too (an earlier close of the What's new popup). */
   seen: string[];
-  /** This desktop sells MausBot Cloud: the installed app, not a branded build, not connected to another computer. */
-  cloud: boolean;
 }
 /** On every page this desktop's window shows: this computer's, My Cloud's or another saved server's. */
 export interface DesktopNoticesBridge {
@@ -48,9 +46,6 @@ export interface DesktopPrefs {
   setLanguage(language: unknown): boolean;
   /** Random, made and saved on first use. */
   installId(): string;
-  updatesConsent(): import("./updates-consent.mjs").UpdatesConsentRecord | null;
-  /** False, and nothing saved, for a record updates-consent.mjs would not read back. */
-  setUpdatesConsent(value: unknown): boolean;
   /** True until switched off. */
   talkShortcut(): boolean;
   setTalkShortcut(enabled: boolean): void;
@@ -101,7 +96,6 @@ export declare function registerDesktopPrefs(options: {
   read?(): unknown;
   write?(value: unknown): void;
   page(event: unknown): "local" | "cloud" | "server" | null;
-  cloudOffered(): Promise<boolean>;
   localConfig?(): unknown;
   languageChanged?(language: string, sender: unknown): void;
   /** The pick changed: main redraws its own words in it ("" for the system's). */
@@ -111,10 +105,8 @@ export declare function registerDesktopPrefs(options: {
   /** The window's frame: `made()`, the frame the window was made with (null before it is); `restarts`, a change waits for
    * the app to start again; `changed()`, the pages hear it. */
   frame?: { made(): boolean | null; restarts: boolean; changed(): void } | null;
-  /** The MausBot Cloud sign-in client: with it, the product-updates question is asked and its answer kept here. */
-  cloudAccount?(): import("./updates-consent.mjs").UpdatesConsentClient | null;
   /** This run sends no analytics whatever the switch says: every page reads the switch as off. */
   silenced?(): boolean;
   now?: () => number;
   systemName?(): Promise<string | null>;
-}): import("./updates-consent.mjs").UpdatesConsent | null;
+}): void;
