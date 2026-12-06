@@ -6,13 +6,8 @@ import { t } from "@/lib/i18n";
 import type { SidebarDensity } from "@/lib/sidebar-preferences";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 
-import { AccountMoveStatus, useAccountMoveLine } from "./AccountMove";
-import { CloudRoomCard } from "./CloudRoomCard";
-import { CloudUsageCard } from "./CloudUsageMeter";
 import { endCloudHowTo, useWorkspacePlace, type WorkspacePlace } from "./DesktopWorkspaceSwitcher";
 import { SidebarBottomButtons, SidebarFooterNav, useAutomationsNeedYou } from "./SidebarFooterNav";
-import { phoneSettingsAction, SidebarPhoneButton } from "./SidebarPhoneButton";
-import { StorageNotice } from "./StorageNotice";
 import { SidebarProfileMenu, type ArchivedBots } from "./SidebarProfileMenu";
 import { UpdateIndicator } from "./UpdateIndicator";
 
@@ -49,17 +44,13 @@ function WorkbenchSettingsButton() {
 function SimpleSidebarFooter() {
   const cloudHome = useStoreSelector((state) => state.config?.cloudHome === true);
   const place = useSimplePlace();
-  const move = useAccountMoveLine(cloudHome);
+  const move = { kind: null, place: null, retry: () => {} };
   const footer = useRef<HTMLDivElement>(null);
   // The move's words open the account menu just below them, where the move's row is.
   const openAccount = () => footer.current?.querySelector("[data-sidebar-account]")?.closest("button")?.click();
   return (
     <div ref={footer} data-sidebar-footer="simple" className="px-4 pb-4 pt-2">
-      <CloudRoomCard />
-      <CloudUsageCard />
       <SidebarPlaceStatus place={place} className="mb-2 px-1" />
-      <StorageNotice className="mb-2 px-1" />
-      <AccountMoveStatus kind={move.kind} place={move.place} retry={move.retry} onOpen={openAccount} className="ps-1" />
       <div className="flex items-center gap-2 not-first:mt-2">
         <WorkbenchSettingsButton />
         <UpdateIndicator />
@@ -108,7 +99,6 @@ export function SidebarFooter({ density, simple = false, toolsCollapsed, onToggl
       {toolsOpen && <SidebarFooterNav density={density} collapsed={toolsCollapsed} onToggleCollapsed={onToggleTools} />}
       {icons ? (
         <>
-          <SidebarPhoneButton density={density} onOpen={() => dispatch(phoneSettingsAction())} />
           <div className="flex flex-col items-center justify-center gap-1">
             <UpdateIndicator />
             <SidebarProfileMenu iconOnly />
@@ -116,10 +106,7 @@ export function SidebarFooter({ density, simple = false, toolsCollapsed, onToggl
         </>
       ) : (
         <>
-          <CloudRoomCard />
-          <CloudUsageCard />
-          <StorageNotice className="px-2" />
-          <div className="flex items-center gap-1 not-first:mt-3">
+                  <div className="flex items-center gap-1 not-first:mt-3">
             <div className="min-w-0 flex-1">
               <SidebarProfileMenu />
             </div>
