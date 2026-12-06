@@ -23,7 +23,6 @@ import { createDialers, type Dialer, type Dialers } from "../bot-link/dial.ts";
 import type { BotLink } from "../bot-link/link.ts";
 import { BOTS_PATH, FILE_PATH, LEVEL_HEADER, PAIR_PATH, PROTOCOL_LEVEL, SEEN_MS, STATE_PATH, SYNC_PATH, cloudOriginAllowed, fileWay, levelOf, linkOriginAllowed, peerKey, placeSchema, syncRequest } from "../bot-link/protocol.ts";
 import { FILE_MAX_BYTES } from "../../shared/upload-limits.ts";
-import { answerAsleep } from "../cloud-power.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
@@ -78,7 +77,6 @@ export interface BotLinkRouteDeps {
   /** A sign-in for one computer's link alone, as the same person. */
   issue(auth: RequestAuth, label: string, computerId: string): { token: string; sessionId: string };
   revoke(sessionId: string): void;
-  power(): { sleeping(): boolean; sleepSignal(): AbortSignal } | null | undefined;
   /** The link was turned on here. */
   turnedOn?(): void;
   seenMs?: number;
@@ -227,7 +225,6 @@ export function createBotLinkRoutes(deps: BotLinkRouteDeps): RouteHandler {
     if (path === FILE_PATH) {
       const id = url.searchParams.get("id") ?? "", way = fileWay.safeParse(url.searchParams.get("way")), index = Number(url.searchParams.get("index")), fileName = url.searchParams.get("name") ?? "";
       if (!id || id.length > 200 || !way.success || !Number.isInteger(index) || !fileName || fileName.length > 255) { req.resume(); return json(res, 400, { error: "send id, way, index and name" }); }
-      if (deps.power()?.sleeping()) { req.resume(); return answerAsleep(res, json); }
       seen(peer);
       if (method === "GET" && url.searchParams.has("probe")) return json(res, 200, { have: link.holds(peer, id, way.data, index, fileName, Number(url.searchParams.get("bytes"))) });
       if (method === "GET") {
@@ -256,8 +253,6 @@ export function createBotLinkRoutes(deps: BotLinkRouteDeps): RouteHandler {
     if (method !== "POST") { req.resume(); return json(res, 405, { error: "method not allowed" }); }
     const body = syncRequest.safeParse(await readBody(req, 4 * 1024 * 1024));
     if (!body.success) return json(res, 400, { error: "send { ack, frames, wait }" });
-    const power = deps.power();
-    if (power?.sleeping()) return answerAsleep(res, json);
     seen(peer);
     // Each side says what its version reads; a computer on the first version says nothing and is sent only what that reads.
     link.setLevel(peer, levelOf(req.headers[LEVEL_HEADER]));
@@ -266,8 +261,7 @@ export function createBotLinkRoutes(deps: BotLinkRouteDeps): RouteHandler {
     link.receive(peer, body.data.frames);
     const linked = () => auth.kind === "session" && link.peerOfSession(auth.session.id) === peer;
     if (!linked()) { clearTimeout(gone.get(peer)); gone.delete(peer); return json(res, 200, { session, frames: [] }); }
-    if (body.data.wait > 0 && !link.hasOutgoing(peer, body.data.ack)) await hold(res, peer, body.data.ack, body.data.wait, power?.sleepSignal());
-    if (power?.sleeping()) return answerAsleep(res, json);
+    if (body.data.wait > 0 && !link.hasOutgoing(peer, body.data.ack)) await hold(res, peer, body.data.ack, body.data.wait);
     if (res.writableEnded || res.destroyed) return;
     if (!stillOwn()) return json(res, 403, { error: NOT_OWN });
     if (!linked()) return json(res, 403, { error: "This link is off. Turn it on again in the app." });

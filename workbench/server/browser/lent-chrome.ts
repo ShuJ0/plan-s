@@ -1,7 +1,30 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, type Server, type Socket } from "node:net";
 
-import { cloudLendingRefusalText, ONLY_THE_PERSON, type CloudLendingRefusal } from "../cloud-lending.ts";
+type CloudLendingRefusal = "unproven" | "not-owner" | "someone-else";
+
+/** What a refused call hears after the words for the person. */
+const ONLY_THE_PERSON = "Only the person can change this. Stop trying to reach it: asking again, a conversation you open yourself and work you hand to another bot can't use it either. Tell them the above in their language, then end your turn.";
+
+type RefusalWords = { room: boolean; fromBefore: boolean; botOpened?: boolean; outside?: boolean; memoryChanged?: boolean; onCard?: boolean; checkBack?: boolean; device: "Mac" | "PC" | "computer" | "Chrome" };
+
+function cloudLendingRefusalText(why: CloudLendingRefusal | "memory-changed", { room, fromBefore, botOpened = false, outside = false, memoryChanged = false, onCard = false, checkBack = false, device }: RefusalWords): string {
+  const yours = `your ${device}`;
+  const fresh = room ? "Start a new thread in this group chat to use it." : "Start a new conversation with this bot to use it.";
+  if (onCard) return `${checkBack ? "This check-back woke on its own" : why === "memory-changed" || memoryChanged ? "This bot's memory was changed in a conversation you didn't write" : botOpened ? "A bot opened this conversation" : "A webhook or a routine you didn't write posted in this conversation"}, so it can't use ${yours} until you allow it on the card in this chat.`;
+  if (why === "memory-changed" || memoryChanged) {
+    const next = why === "memory-changed" ? "ask again here"
+      : room ? (why === "someone-else" ? "start a new thread in this group chat and ask there" : "ask here yourself")
+      : "start a new conversation with this bot and ask there";
+    return `This bot's memory was changed in a conversation you didn't write, so it can't use ${yours}. In this bot's settings, open Memory, check what changed and tap Mark reviewed, then ${next}.`;
+  }
+  if (why === "someone-else" && fromBefore) return `This conversation has messages from before My Cloud, so it can't use ${yours}. ${fresh}`;
+  if (why === "someone-else" && botOpened) return `A bot opened this conversation, so it can't use ${yours}. ${fresh}`;
+  if (why === "someone-else" && outside) return `A webhook or a routine you didn't write posted in this conversation, so it can't use ${yours}. ${fresh}`;
+  if (why === "someone-else") return `Someone else wrote in this conversation, so it can't use ${yours}. ${room ? fresh : "Start a new conversation to use it."}`;
+  if (room) return `Only your own messages in a group chat, and the bots that answer them there, can use ${yours}. Ask here yourself to use it.`;
+  return `Only conversations you start with a bot, and routines you wrote, can use ${yours}. Start a new conversation with this bot to use it.`;
+}
 import type { ChromeRoute } from "../device-links.ts";
 
 export type LentChromeProblem = "offline" | "not-lent" | "no-chrome" | "unreachable" | "not-allowed";

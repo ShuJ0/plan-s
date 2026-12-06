@@ -1,7 +1,6 @@
 // /api/shared-computers: a desktop lending its computer to this server (on a Cloud home, to My Cloud). A main-process-only
 // secret binds poll, results and the device link to that desktop; with the feature off the family 404s like a build
 // without it.
-import { answerAsleep, type CloudPower } from "../cloud-power.ts";
 import type { DeviceLinks } from "../device-links.ts";
 import { requestSource, type RequestAuth } from "../request-auth.ts";
 import type { SessionRecord } from "../sessions.ts";
@@ -22,8 +21,6 @@ export function createSharedComputerRoutes(deps: {
   cloudHomeLender: string | null;
   principal: (auth: RequestAuth) => string | null;
   personKey: (session: SessionRecord) => string;
-  /** A Cloud home that agreed to sleep sends the desktop away until it wakes (server/cloud-power.ts). */
-  power: () => Pick<CloudPower, "sleeping" | "sleepSignal"> | null;
   /** A Cloud home's device links (a lent computer's internet connection); null elsewhere, where the path 404s. */
   links: DeviceLinks | null;
   upgrades: Upgrades;
@@ -46,7 +43,7 @@ export function createSharedComputerRoutes(deps: {
       const computer = deps.computers.linkable(link[1]!, auth.session.id, String(req.headers["x-omb-computer-secret"] ?? ""));
       if (pending.socket.destroyed) return;
       pending.release();
-      deps.links.accept({ req, socket: pending.socket, head: pending.head }, { ...computer, seenAs: requestSource(req) }, deps.power());
+      deps.links.accept({ req, socket: pending.socket, head: pending.head }, { ...computer, seenAs: requestSource(req) }, null);
       res.detachSocket(pending.socket);
       return;
     }
@@ -71,21 +68,16 @@ export function createSharedComputerRoutes(deps: {
       if (!auth.scopes.includes("admin")) return json(res, 403, { error: "Only your own computers can answer the Cloud's bots." });
       const parsed = desktopPresence.safeParse(body);
       if (!parsed.success) return json(res, 400, { error: "Invalid computer state" });
-      const power = deps.power();
-      if (power?.sleeping()) return answerAsleep(res, json);
       const { heard, answers, ...state } = parsed.data;
       const news = await deps.asks.present(state, answers, deps.answerer?.(auth) ?? { kind: "worker" }, heard,
-        power ? AbortSignal.any([responseGone(res), power.sleepSignal()]) : responseGone(res));
-      if (power?.sleeping()) return answerAsleep(res, json);
+        responseGone(res));
       return json(res, 200, news);
     }
     const route = /^\/api\/shared-computers\/([\w-]+)\/(poll|lease|result|disconnect)$/.exec(path);
     if (!route) return json(res, 404, { error: "not found" });
     const [, id, action] = route;
     if (action === "poll") {
-      const power = deps.power();
-      if (power?.sleeping()) return answerAsleep(res, json);
-      const job = await deps.computers.poll(id, auth.session.id, secret, power ? AbortSignal.any([responseGone(res), power.sleepSignal()]) : responseGone(res),
+      const job = await deps.computers.poll(id, auth.session.id, secret, responseGone(res),
         deps.cloudHomeLender ?? deps.personKey(auth.session));
       if (!job && power?.sleeping()) return answerAsleep(res, json);
       return json(res, 200, { job });

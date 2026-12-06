@@ -6,7 +6,6 @@ import { boatHealth } from "../boat-health.ts";
 import { mapComputerState, type ComputerFrames } from "../computer-frames.ts";
 import type { AppConfig } from "../config.ts";
 import { lastLocalVmStatus, type LocalVmTarget } from "../container-computer.ts";
-import { answerAsleep, backgroundWhileAsleep } from "../cloud-power.ts";
 import { shouldMountLocalComputer } from "../local-routing.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { BotRecord, Store } from "../store.ts";
@@ -163,7 +162,6 @@ export function botComputerRows(deps: BotComputersRouteDeps, visible: ReturnType
 export function createBotComputersRoute(deps: BotComputersRouteDeps): RouteHandler {
   return async ({ req, res, path, method, auth, json }) => {
     if (method !== "GET" || path !== BOT_COMPUTERS_PATH) return PASS;
-    if (backgroundWhileAsleep(path, req.headers)) return answerAsleep(res, json);
     res.setHeader("cache-control", "private, no-store");
     const payload: BotComputersPayload = { now: deps.now?.() ?? Date.now(), rows: botComputerRows(deps, deps.botComputers.visibleFor(auth)) };
     return json(res, 200, payload);
