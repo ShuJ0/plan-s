@@ -72,11 +72,11 @@ test("copyText forwards only the text over the explicit clipboard:write-text cha
 
 test("browser control forwards a separate per-device capability, not the cloud grant", async () => {
   const before = invocations.length;
-  await exposed.api.companion.browserControl("phone-1", true);
-  await exposed.api.companion.browserControl("phone-1", false);
+  await exposed.api.companion.browserControl("device-1", true);
+  await exposed.api.companion.browserControl("device-1", false);
   assert.deepEqual(invocations.slice(before), [
-    ["companion:browser-control", "phone-1", true],
-    ["companion:browser-control", "phone-1", false],
+    ["companion:browser-control", "device-1", true],
+    ["companion:browser-control", "device-1", false],
   ]);
 });
 

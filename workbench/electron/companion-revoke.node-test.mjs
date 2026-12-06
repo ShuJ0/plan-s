@@ -27,27 +27,27 @@ function revokeWith({ running, removeAtRest = () => true, control = async () => 
 
 test("Remove with the phone link asleep takes the phone out of the store it loads at start", async () => {
   const { revoke, calls } = revokeWith({ running: false });
-  await revoke("phone-1");
-  assert.deepEqual(calls, [["serialize"], ["port probe"], ["at rest", "phone-1"]]);
+  await revoke("device-1");
+  assert.deepEqual(calls, [["serialize"], ["port probe"], ["at rest", "device-1"]]);
 });
 
 test("asleep, a companion this app did not start keeps the phone: the removal is refused, the store untouched", async () => {
   const { revoke, calls } = revokeWith({ running: false, portServed: true });
-  await assert.rejects(revoke("phone-1"), /already serving another companion/);
+  await assert.rejects(revoke("device-1"), /already serving another companion/);
   assert.deepEqual(calls, [["serialize"], ["port probe"]]);
 });
 
 test("a removal that could not be saved while asleep is an error, never a quiet success", async () => {
   const { revoke } = revokeWith({ running: false, removeAtRest: () => { throw new Error("could not save"); } });
-  await assert.rejects(revoke("phone-1"), /could not save/);
+  await assert.rejects(revoke("device-1"), /could not save/);
 });
 
 test("Remove with the phone link running goes to the sidecar, and its failure reaches the page", async () => {
   const { revoke, calls } = revokeWith({ running: true });
-  await revoke("phone-1");
-  assert.deepEqual(calls, [["DELETE", "/devices/phone-1"]]);
+  await revoke("device-1");
+  assert.deepEqual(calls, [["DELETE", "/devices/device-1"]]);
   const failing = revokeWith({ running: true, control: async () => { throw new Error("companion control 500"); } });
-  await assert.rejects(failing.revoke("phone-1"), /companion control 500/);
+  await assert.rejects(failing.revoke("device-1"), /companion control 500/);
 });
 
 test("an id that could shape a path is refused in both states", async () => {

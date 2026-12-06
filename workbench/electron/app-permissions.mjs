@@ -72,7 +72,7 @@ export function remoteClipboardWriteAllowed(permission, requestingUrlOrOrigin, a
  *   activeRemoteMicrophone?: () => boolean, askRemoteMicrophone?: (origin: string) => Promise<unknown> | null,
  *   homeOrigin?: () => string | null }} context
  *   Every getter is read per request, so a sign-out or server switch withdraws access at once. `homeOrigin`: My Cloud
- *   once the person's bots moved there (home-window.mjs), whose page alone may show notifications besides this
+ *   once the person's bots moved there, whose page alone may show notifications besides this
  *   computer's and the active remote server's.
  */
 export function appPermissionHandlers({ rendererOrigin, mainContents, cloudHomeOrigin, cloudHomeRestoring = () => null, activeRemoteOrigin = () => null,

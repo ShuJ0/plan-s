@@ -62,7 +62,7 @@ test("the desktop holds its address on demand, read from the running companion",
 
   running = true;
   assert.equal(await options.managedEndpointNeeded(), false);
-  answer = async () => ({ enabled: true, devices: [{ id: "phone-1" }], pairing: null });
+  answer = async () => ({ enabled: true, devices: [{ id: "device-1" }], pairing: null });
   assert.equal(await options.managedEndpointNeeded(), true);
   answer = async () => ({ enabled: true, devices: [], pairing: null, devicesUnreadable: true });
   assert.equal(await options.managedEndpointNeeded(), null);

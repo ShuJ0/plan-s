@@ -206,7 +206,7 @@ function withOwnCloud(state, cloud, makeId) {
   return { ...state, environments: existing ? state.environments.map((entry) => (entry === existing ? next : entry)) : [...state.environments, next] };
 }
 
-/** The person's other own Clouds the verified session lists (cloud-list.mjs ownCloudPlaces), as saved places: one the
+/** The person's other own Clouds the verified session lists, as saved places: one the
  * session no longer lists is gone. Null (an Admin without the list, or no verified word) changes nothing. */
 function reconcileOwnClouds(state, clouds, makeId, homeOrigin = null) {
   if (!Array.isArray(clouds)) return state;
@@ -234,7 +234,7 @@ function placesLine({ cloudName = "My Cloud", onCloud, localBots, text = english
   return names ? text.t("native.places.hereWith", { cloud, names }) : text.t("native.places.hereNone", { cloud });
 }
 
-/** One line under My Cloud: what of this computer's is not on it yet, with Send (Send to My Cloud, cloud-send.mjs), or
+/** One line under My Cloud: what of this computer's is not on it yet, with Send (Send to My Cloud), or
  * the way to the side-by-side page when nothing waits. */
 function sendLine({ cloudName = "My Cloud", waiting }) {
   const total = waiting?.total ?? 0, bots = waiting?.bots ?? 0;

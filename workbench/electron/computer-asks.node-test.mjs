@@ -8,10 +8,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 
-import { ownCloud } from "./cloud-list.mjs";
 import { createComputerAsks, QUIET_AFTER_NOT_NOW_MS } from "./computer-asks.mjs";
 import { createComputerSharing } from "./computer-sharing.mjs";
-import { createLendingTarget } from "./lending-target.mjs";
 import { createAskPrompt } from "./ask-prompt.mjs";
 
 const HOME = "https://omb-u-fixture.fly.dev", TEAM = "https://omb-t-acme.fly.dev";
@@ -51,23 +49,13 @@ function cloudHome() {
   return state;
 }
 
-function session() {
-  const state = { status: "connected", account: { id: "acct_1" }, machine: { status: "ready", origin: HOME }, clouds: [
-    { id: "c-home", origin: HOME, teamId: null, role: "owner", primary: true },
-    { id: "c-team", origin: TEAM, teamId: "t-acme", role: "owner" },
-  ] };
-  return { state: () => state, isOwnCloud: origin => state.machine?.origin === origin || state.clouds.some(cloud => ownCloud(cloud) && cloud.origin === origin) };
-}
-
 async function computer(t, { homes, places = [myCloud], screen = () => READY, prompt = async () => null, startScreen = async () => READY, confirmTerminal = async () => false, file }) {
   const dir = await realpath(await mkdtemp(path.join(tmpdir(), "omb-computer-asks-")));
   t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }));
-  const account = session();
-  const target = createLendingTarget({ account: () => account, environments: () => places });
   const sharing = createComputerSharing({
     file: file ?? path.join(dir, "profile", "computer-sharing.json"), environments: () => places, enabled: async () => false, home: path.join(dir, "home"),
     fetch: (url, init) => homes[new URL(url).origin].fetch(url, init),
-    cloud: target.cloud, myCloud: target.environment, ownClouds: target.places, screen, prompt, startScreen, confirmTerminal,
+    screen, prompt, startScreen, confirmTerminal,
     hostControl: async () => ({ renew: async () => {}, release: async () => {} }),
     WebSocket: class { close() {} send() {} },
   });

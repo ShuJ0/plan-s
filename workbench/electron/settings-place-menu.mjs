@@ -2,7 +2,7 @@
 // chosen place's page has loaded.
 //
 // Security: a place's page learns only how many places there are to choose from, never their names or addresses (a
-// server connected by hand runs a page anyone may have written; see cloud-rail.mjs). It names a Settings page, never a
+// server connected by hand runs a page anyone may have written). It names a Settings page, never a
 // place; main builds the menu from its own list and opens only a place it listed.
 
 const SETTINGS_PAGE = /^[a-z-]{1,32}$/;

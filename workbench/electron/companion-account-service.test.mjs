@@ -1398,7 +1398,7 @@ describe("Companion account on demand", () => {
   it("reads the need from the running companion, and anything unclear as can't tell", () => {
     const answer = (overrides) => ({ enabled: true, devices: [], pairing: null, ...overrides });
     const pairing = { code: "123456", token: `omb_pair_${"a".repeat(43)}`, expiresAt: LAUNCH_AT };
-    expect(managedEndpointNeed(answer({ devices: [{ id: "phone-1", name: "Ada" }] }))).toBe(true);
+    expect(managedEndpointNeed(answer({ devices: [{ id: "device-1", name: "Ada" }] }))).toBe(true);
     expect(managedEndpointNeed(answer({ pairing }))).toBe(true);
     expect(managedEndpointNeed(answer())).toBe(false);
     for (const unclear of [
@@ -1582,7 +1582,7 @@ describe("Companion account on demand", () => {
     const installationChanged = vi.fn();
     const f = onDemandFixture({ initial: unfinished, installationChanged });
 
-    // The relay token's fetch reads this field (electron/companion-e2e-desktop.mjs, server/phone-relay.ts):
+    // The relay token's fetch reads this field (electron/companion-e2e-desktop.mjs, the server's relay):
     // until it exists, every fetch answers signed_out.
     expect(f.store.read()[COMPANION_INSTALLATION_CREDENTIAL_FIELD]).toBeUndefined();
     await expect(f.service.restore()).resolves.toMatchObject({ status: "ready", email: "ada@example.com" });
@@ -1904,7 +1904,7 @@ describe("Companion account on demand", () => {
   it("counts a paired phone as in use until 30 days after it was last seen, and an unknown time as in use", () => {
     const DAY_MS = 24 * HOUR_MS;
     const now = LAUNCH_AT;
-    const phone = (lastSeenAt, id = "phone-1") => ({ id, name: "Ada", lastSeenAt });
+    const phone = (lastSeenAt, id = "device-1") => ({ id, name: "Ada", lastSeenAt });
     const answer = (devices, overrides) => ({ enabled: true, devices, pairing: null, ...overrides });
     expect(PHONE_UNUSED_RELEASE_MS).toBe(30 * DAY_MS);
 
@@ -1915,9 +1915,9 @@ describe("Companion account on demand", () => {
     expect(managedEndpointNeed(answer([phone(now - 400 * DAY_MS)]), now)).toBe("unused");
 
     const old = phone(now - 90 * DAY_MS);
-    expect(managedEndpointNeed(answer([old, phone(now - DAY_MS, "phone-2")]), now)).toBe(true);
-    expect(managedEndpointNeed(answer([old], { connectedDeviceIds: ["phone-1"] }), now)).toBe(true);
-    expect(managedEndpointNeed(answer([old], { connectedDeviceIds: ["phone-2"] }), now)).toBe("unused");
+    expect(managedEndpointNeed(answer([old, phone(now - DAY_MS, "device-2")]), now)).toBe(true);
+    expect(managedEndpointNeed(answer([old], { connectedDeviceIds: ["device-1"] }), now)).toBe(true);
+    expect(managedEndpointNeed(answer([old], { connectedDeviceIds: ["device-2"] }), now)).toBe("unused");
     const pairing = { code: "123456", token: `omb_pair_${"a".repeat(43)}`, expiresAt: now };
     expect(managedEndpointNeed(answer([old], { pairing }), now)).toBe(true);
     expect(managedEndpointNeed(answer([]), now)).toBe(false);
@@ -1931,7 +1931,7 @@ describe("Companion account on demand", () => {
 
   it("holds the address while a phone was seen in the last 30 days, then gives it back paused", async () => {
     const seenAt = LAUNCH_AT - PHONE_UNUSED_RELEASE_MS + 3 * HOUR_MS;
-    const companionState = { enabled: true, devices: [{ id: "phone-1", name: "Ada", lastSeenAt: seenAt }], pairing: null };
+    const companionState = { enabled: true, devices: [{ id: "device-1", name: "Ada", lastSeenAt: seenAt }], pairing: null };
     const clock = { now: LAUNCH_AT };
     const f = onDemandFixture({
       managedEndpointNeeded: vi.fn(async () => managedEndpointNeed(companionState, clock.now)),
