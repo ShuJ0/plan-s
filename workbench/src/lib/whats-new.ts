@@ -6,7 +6,7 @@ import { track } from "@/lib/analytics";
 import { t } from "@/lib/i18n";
 import { reportModelgoOffer, type ModelgoOfferAction } from "@/lib/modelgo-offer";
 import { WHATS_NEW_NOTICE } from "@/lib/notices";
-import type { TeamsAction } from "@/lib/teams-whats-new";
+type TeamsAction = unknown;
 
 /** The plan slides, which sell a Cloud plan or a team. `server` opens Add your own server; `modelgo` is the sponsor's;
  * `together` carries the notice of "This computer and My Cloud together". */

@@ -1,6 +1,6 @@
 import type { NewBotDefaults } from "../../shared/new-bot-defaults";
 import { api, type Action, type Bot, type ModelSelection } from "@/state/store";
-import { currentTeamPeople, departmentOwner, type TeamPeople } from "@/state/team-people";
+type TeamPeople = unknown;
 import { openBot } from "@/state/thread-navigation";
 import type { BotSource } from "./analytics-allowlist";
 import { BotCreationDraft } from "./bot-creation-draft";
@@ -121,7 +121,7 @@ const failed = (action: Extract<Action, { type: "newBot" }>, dispatch: (action: 
  * with others opens on the Team side, in the chat they all read. */
 export async function makeNewBot(action: Extract<Action, { type: "newBot" }>, bots: readonly Bot[], dispatch: (action: Action) => void,
   showThreads: boolean, request: typeof api = api): Promise<void> {
-  const team = currentTeamPeople();
+  const team = null;
   let asked: { name: string; chosen: Placement; template?: NewBotDefaults; shared: boolean } | undefined;
   if (team && nameAsker) {
     dispatch({ type: "botCreationPending", on: false });

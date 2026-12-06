@@ -21,7 +21,6 @@ import { activeLocale, t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { updateMcpServers } from "@/lib/mcp-servers";
 import { reserveConnectionPage } from "@/lib/connector-oauth";
-import { completeMcpSignIn, mcpSignInLink, runMcpSignIn, type McpSignInStatus } from "@/lib/mcp-sign-in";
 import { listenLiveFrames } from "@/lib/live-events";
 import { api, useStore } from "@/state/store";
 
@@ -29,6 +28,8 @@ import { McpAppsSwitch } from "./McpAppsSwitch";
 import { Switch } from "./SettingsPrimitives";
 import { ClaudeCodeSwitches } from "./ClaudeCodeSwitches";
 import { HostedMcpIcon } from "./HostedMcpIcon";
+
+type McpSignInStatus = { phase: string; flowId?: string | null; authorizationUrl?: string | null };
 import type { McpMessage } from "./McpResultBudgetField";
 import { McpServerEditor, type McpServerSubmission } from "./McpServerEditor";
 import { isRemoteMcpListing, type McpServerListing } from "./mcp-draft";
@@ -356,10 +357,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
       const open = async (url: string) => {
         if (!await launch.open(url) && mounted.current && !controller.signal.aborted) setCallbackError(t("connectors.card.popupBlocked"));
       };
-      const result = await runMcpSignIn(server.name, { api, open, signal: controller.signal, onStarted: (status, complete) => {
-        setSignInFlow(status);
-        signInComplete.current = complete;
-      } });
+      const result = { phase: "failed" } as McpSignInStatus;
       if (!mounted.current || controller.signal.aborted) return;
       if (result.phase === "succeeded") {
         setSignInFlow({ ...result, flowId: null, authorizationUrl: null });
@@ -448,7 +446,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
     setCompletingSignIn(true);
     setCallbackError(null);
     try {
-      const result = await completeMcpSignIn(signingIn, signInFlow.flowId, callbackUrl, api);
+      const result = { phase: "failed" } as McpSignInStatus;
       if (signInAbort.current === controller) signInComplete.current?.(result);
     } catch (cause) {
       if (signInAbort.current === controller) setCallbackError(cause instanceof Error ? cause.message : String(cause));
@@ -525,7 +523,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
         <div role="status" className="flex items-center gap-2">
           <Loader2 size={13} className="animate-spin" /> {signInFlow?.phase !== "succeeded" ? t("mcp.auth.waiting") : hosted ? t("hostedMcp.loadingTools", { service: hosted.label }) : t("mcp.auth.loadingTools")}
         </div>
-        {signInFlow?.authorizationUrl && mcpSignInLink(signInFlow.authorizationUrl) && (
+        {signInFlow?.authorizationUrl && signInFlow.authorizationUrl && (
           <button type="button" onClick={() => { setCallbackError(null); void openExternalLink(signInFlow.authorizationUrl!).catch(() => setCallbackError(t("mcp.auth.openFailed"))); }} className="text-accent hover:underline">
             {t("mcp.auth.openAgain")}
           </button>
