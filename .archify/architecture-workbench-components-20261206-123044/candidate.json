@@ -37,6 +37,13 @@
       "tag": "新 · 工作树未提交"
     },
     {
+      "id": "card-factory",
+      "type": "frontend",
+      "label": "能力 → 卡适配器",
+      "sublabel": "Capability → CardDef（v2）",
+      "explanation": "插件/外部系统的能力归一化成 Capability，映射成画布卡片：技能→技能卡、MCP→会话+调用卡、媒体→引擎+生成卡。接口 cardsFor(capability)，已设计并测通（workbench/src/components/bot-panel/canvas-proto/card-factory.ts）。"
+    },
+    {
       "id": "bot-runtime",
       "type": "backend",
       "label": "bot 运行时",
@@ -92,9 +99,8 @@
       "id": "executor",
       "type": "backend",
       "label": "画布执行器",
-      "sublabel": "拓扑排序 · 按 executor 分派",
-      "tag": "v2 规划",
-      "explanation": "v1 只做模拟运行（无输出卡禁用）；v2 真跑：从输出卡倒着拓扑排序，按卡片的 executor 字段把任务分派给 DSH 或媒体执行器。"
+      "sublabel": "run(workflow) seam · 拓扑排序 + 分派",
+      "explanation": "deep module：接口 run(workflow)，内部藏输出卡强制、拓扑排序、驱动参数解析（线赢旋钮）、引擎分派。引擎是 adapter（DSH ACP + 测试假引擎）。已设计并测通（workbench/server/canvas-executor/runner.ts）。"
     },
     {
       "id": "browser-pane",
@@ -121,7 +127,7 @@
       "type": "external",
       "label": "DSH 引擎",
       "sublabel": "dsh --profile acp 子进程",
-      "explanation": "OpenMausBot 不读 DSH 的 TCP 端口：spawn 本地 dsh CLI 当 ACP（JSON-RPC 2.0 over stdio）子进程。API key 读 DEEPSEEK_API_KEY 或 ~/.dsh/.credentials.yaml。",
+      "explanation": "OpenMausBot 不读 DSH 的 TCP 端口：spawn 本地 dsh CLI 当 ACP（JSON-RPC 2.0 over stdio）子进程。API key 读 DEEPSEEK_API_KEY 或 ~/.dsh/.credentials.yaml。装在该 profile 的 DSH 插件（技能/MCP）也在此生效。",
       "sources": [
         { "path": "server/env-path.ts", "line": 215, "end_line": 216, "label": "harnessHome ~/.dsh" }
       ]
@@ -139,7 +145,7 @@
     {
       "kind": "region",
       "label": "Electron 渲染进程 · React 19（聊天窗口 UI）",
-      "wraps": ["session-shell", "canvas", "card-library"]
+      "wraps": ["session-shell", "canvas", "card-library", "card-factory"]
     },
     {
       "kind": "region",
@@ -160,7 +166,10 @@
     { "from": "mcp", "to": "bot-runtime", "label": "工具调用" },
     { "from": "bot-link", "to": "bot-runtime", "label": "bot↔bot 消息" },
     { "from": "bot-runtime", "to": "browser-pane", "label": "CDP 控制 / 截图" },
-    { "from": "bot-runtime", "to": "vm-pane", "label": "启动 / 输入" }
+    { "from": "bot-runtime", "to": "vm-pane", "label": "启动 / 输入" },
+    { "from": "card-factory", "to": "card-library", "label": "能力 → 卡片" },
+    { "from": "comfyui", "to": "card-factory", "label": "/object_info 节点 schema", "variant": "dashed" },
+    { "from": "dsh", "to": "card-factory", "label": "插件能力清单（技能 / MCP）", "variant": "dashed" }
   ],
   "cards": [
     {
@@ -188,15 +197,25 @@
         "卡片加 executor 字段（默认 dsh）；媒体卡指向外部执行器，Run 按 executor 分组派发",
         "端口类型加 IMAGE / VIDEO / AUDIO（本就是字符串，`*` 通配与文本/数字互通）",
         "图像/视频卡复用输出卡机制，结果作附件回会话",
-        "GPL-3.0 → 独立 HTTP 服务（/object_info + /prompt + websocket），不 vendor；v1 只保留字段与类型名"
+        "GPL-3.0 → 独立 HTTP 服务（/object_info + /prompt + websocket），不 vendor"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "v2 两个 seam（已测通）",
+      "items": [
+        "执行器 run(workflow)：输出卡强制 + 拓扑排序 + 线赢旋钮 + 引擎分派（runner.test.ts）",
+        "card-factory cardsFor(capability)：技能 / MCP / 媒体 → 卡片（card-factory.test.ts）",
+        "Capability 归一化形状是 seam；两个 source adapter（DSH 插件清单 / ComfyUI /object_info）证明缝真实，其中 DSH 侧需补「能力声明」约定（插件现为命令式注册）"
       ]
     },
     {
       "dot": "amber",
       "title": "原型代码状态",
       "items": [
-        "画布 / 卡片库是工作树新增（未提交）：src/components/bot-panel/CanvasPage.tsx · canvas-proto/cards.ts · CanvasHost.tsx · canvas-bridge.ts · lib/canvas-open.ts",
-        "本图 sources 只引用 HEAD 已提交字节；上面这些新文件以文字列出，不是已验证的源码证据"
+        "画布 / 卡片库是工作树新增：CanvasPage.tsx · canvas-proto/cards.ts · CanvasHost.tsx · canvas-bridge.ts · lib/canvas-open.ts",
+        "执行器与 card-factory 在 workbench/ pruned fork 里（server/canvas-executor/runner.ts · canvas-proto/card-factory.ts），各有测试",
+        "本图 sources 只引用 OpenMausBot @ f72c058 已提交字节；新文件以文字列出，不是已验证的源码证据"
       ]
     }
   ]
