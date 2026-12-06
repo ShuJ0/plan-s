@@ -4,7 +4,6 @@ import type { Bot } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
-import { MONITOR_HEIGHT, MONITOR_WIDTH } from "@/lib/team-canvas-computers";
 import type { MapComputer, MapComputerState } from "../../shared/map-computer";
 import { BotAvatar } from "./Avatar";
 
@@ -38,7 +37,7 @@ export const ComputerNode = memo(function ComputerNode({ computer, bots, frameUr
 }) {
   const live = state === "working";
   const name = computer.kind === "team" ? computer.name : t("mapComputer.botComputer", { name: computer.name });
-  return <div data-computer-node={computer.id} className="absolute" style={{ left: x, top: y, width: MONITOR_WIDTH, height: MONITOR_HEIGHT }}>
+  return <div data-computer-node={computer.id} className="absolute" style={{ left: x, top: y, width: 272, height: 208 }}>
     {live && <span aria-hidden className="pointer-events-none absolute -inset-[5px] animate-computer-glow rounded-[22px] border-2 border-success/70 shadow-[0_0_24px_rgba(52,199,89,0.35)]" />}
     <button type="button" onClick={onOpen} disabled={!onOpen} title={activity ? `${name} · ${activity}` : name}
       aria-label={t("mapComputer.open", { name, state: t(STATE_LABEL[state]) })}

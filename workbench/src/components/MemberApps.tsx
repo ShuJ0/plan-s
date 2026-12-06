@@ -8,7 +8,6 @@ import { AppsSection } from "./AppsSection";
 import { glassPopupFrameStyle } from "@/lib/glass-popup";
 import { ServiceIcon } from "./ServiceIcon";
 import { GithubAppCard } from "./github/GithubAppCard";
-import { useGithubShown } from "@/lib/github-sign-in";
 
 /** One app an admin made each person's own, as GET /api/team/my-connections lists it. */
 export interface OwnApp { slug: string; name: string; connected: boolean; reconnect?: boolean }
@@ -25,7 +24,7 @@ export function MemberApps() {
   const [signIn, setSignIn] = useState<{ slug: string; url: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const dialog = useRef<HTMLDivElement>(null);
-  const githubHidden = !useGithubShown();
+  const githubHidden = true;
   const said = (cause: unknown) => setError(cause instanceof Error ? cause.message : String(cause));
   const reads = useRef(0);
   const load = useCallback(() => {

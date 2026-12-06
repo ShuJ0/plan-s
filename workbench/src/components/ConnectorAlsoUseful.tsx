@@ -7,7 +7,6 @@ import { reserveConnectionPage } from "@/lib/connector-oauth";
 import { pollConnector } from "@/lib/connector-poll";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
-import { mcpSignInLink } from "@/lib/mcp-sign-in";
 import { connectorConnect } from "@/lib/product-events";
 import { api } from "@/state/store";
 import { ServiceIcon, type ToolkitCard } from "./ServiceIcon";
@@ -44,7 +43,7 @@ export function ConnectorAlsoUseful({ botId, slug }: { botId: string; slug: stri
     });
     try {
       const result = await api(`/api/connectors/${encodeURIComponent(card.slug)}/authorize`, { method: "POST" });
-      const url = mcpSignInLink(typeof result.url === "string" ? result.url : null);
+      const url = typeof result.url === "string" ? result.url : null;
       if (!url) throw new Error(t("connectors.invalidAuthorizationUrl"));
       if (!await launch.open(url)) setError({ key: "connectors.card.popupBlocked" });
       const stop = pollConnector(undefined, () => api(`/api/connectors?services=${encodeURIComponent(card.slug)}`).then((answer) => answer.services?.[card.slug]), (end) => {

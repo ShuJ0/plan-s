@@ -4,7 +4,6 @@ import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import type { Action } from "@/state/store";
 import type { CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
-import { cloudColor } from "@/lib/cloud-look";
 import { t } from "@/lib/i18n";
 import { railShown, usePlaces, windowPlaceName } from "@/lib/places";
 import { SIMPLE_RAIL_BUTTON } from "./SidebarSimpleTop";

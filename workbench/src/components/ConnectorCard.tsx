@@ -8,7 +8,6 @@ import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { AUTHORIZATION_LINK_MS, reserveConnectionPage, reusableConnectionUrl, type PendingAuthorization } from "@/lib/connector-oauth";
 import { accountAliasTaken, requiresAccountAlias } from "@/lib/connector-status";
-import { mcpSignInLink } from "@/lib/mcp-sign-in";
 import { cn } from "@/lib/cn";
 import { askPrimary, ASK_QUIET_BUTTON, AskCard, AskSettledLine } from "./AskCard";
 import { CardHint } from "./CardHint";
@@ -107,7 +106,7 @@ function AppConnectorCard({ botId, color, threadId, message }: ConnectorCardProp
           body: JSON.stringify(alias ? { threadId, alias } : { threadId }),
         });
       if (!isCurrent()) return;
-      const url = mcpSignInLink(typeof result.url === "string" ? result.url : null);
+      const url = typeof result.url === "string" ? result.url : null;
       if (!url) throw new Error(t("connectors.invalidAuthorizationUrl"));
       setAuthorization({ target, url, createdAt });
       if (!await launch.open(url) && isCurrent()) {
