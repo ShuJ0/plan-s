@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { APP_SITES, appForSite } from "./app-sites.ts";
-import { loginSite } from "./logins.ts";
+import { APP_SITES, appForSite, registrableDomain } from "./app-sites.ts";
 
 describe("the app a sign-in site belongs to", () => {
   it.each([
@@ -32,7 +31,7 @@ describe("the app a sign-in site belongs to", () => {
   });
 
   it("lists registrable domains only, so a match is never on a subdomain or a public suffix", () => {
-    for (const domain of Object.keys(APP_SITES)) expect(loginSite(domain)).toBe(domain);
+    for (const domain of Object.keys(APP_SITES)) expect(registrableDomain(domain)).toBe(domain);
   });
 
   it("ignores missing input", () => {

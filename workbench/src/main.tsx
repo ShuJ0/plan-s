@@ -14,14 +14,12 @@ import { applySoftwareRendering } from "./lib/software-rendering";
 import { loadTheme, startTheme } from "./lib/theme/runtime";
 import { settleInterfaceMode } from "./lib/new-look";
 import { BrowserSignInPage } from "./pair/BrowserSignInPage";
-import { PairPage, TeamLeftPage } from "./pair/PairPage";
-import { TEAM_LEFT_REFUSAL } from "../shared/cloud-hints";
+import { PairPage } from "./pair/PairPage";
 import { HomeScreen, SignedOutAtHome } from "./components/HomeScreen";
 import { PageBoundary } from "./components/PageBoundary";
 import { endedBeforeReload, forgetEndedSession } from "./lib/session-ended";
 import { signInGateShown } from "./lib/sign-in-gate";
 import { startDesktopLaunchMarks } from "./lib/launch-marks";
-import { serverFetch } from "./lib/relay-server";
 import "./styles.css";
 
 // Before first paint; settleInterfaceMode must run before applySkin writes omb-skin.
@@ -41,10 +39,6 @@ const loadApp = () => import("./App").catch((error: unknown) => ({ default: (): 
 const appPage = PAGES_WITHOUT_THE_APP.has(location.pathname) ? null : loadApp();
 if (appPage) startDesktopLaunchMarks();
 
-/** A team's name as its server describes itself to anyone (the descriptor's label), null when it can't say. */
-const teamName = () => serverFetch("/.well-known/openmausbot/environment").then((res) => res.json() as Promise<{ label?: unknown; capabilities?: { cloudTeam?: unknown } }>)
-  .then((descriptor) => (descriptor.capabilities?.cloudTeam === true && typeof descriptor.label === "string" ? descriptor.label : null), () => null);
-
 async function chooseRoot(): Promise<React.ReactNode> {
   const home = window.ogb?.home;
   await pageLanguage;
@@ -59,10 +53,6 @@ async function chooseRoot(): Promise<React.ReactNode> {
   }
   const session = await readSessionState();
   if (session.kind === "unauthenticated") {
-    if (session.errorKey === "serverError.auth.teamLeft" || session.error === TEAM_LEFT_REFUSAL) {
-      signInGateShown("team_left");
-      return <TeamLeftPage team={await teamName()} />;
-    }
     const ended = endedBeforeReload();
     signInGateShown(ended ? "session_ended" : "signed_out");
     const pair = (
