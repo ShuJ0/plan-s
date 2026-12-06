@@ -10,7 +10,7 @@ import { CODE, importGraph } from "./ci-import-graph.mjs";
 // where the event runs it), and the subsets in VITEST_SUBSETS.
 export const SELECTABLE_JOBS = [
   "build", "vitest", "behavior-evals", "packaged-server", "windows-cua", "electron-smokes", "cloudflared-linux-arm64",
-  "foss", "control-plane", "ui-smoke", "browser-identity", "package-linux", "browser-driver", "relay",
+  "foss", "ui-smoke", "browser-identity", "package-linux", "browser-driver",
 ];
 
 // The server imports Electron and renderer modules, and the macOS smokes run
@@ -20,11 +20,12 @@ const SERVER_CHECKS = [
   "build", "linux-tests", "host-tests", "behavior-evals", "packaged-server", "foss", "electron-smokes",
   "ui-smoke", "browser-identity", "browser-driver", "package-linux",
 ];
-const EVERY_CHECK = [...SERVER_CHECKS, "windows-cua", "cloudflared-linux-arm64", "control-plane", "relay"];
+const EVERY_CHECK = [...SERVER_CHECKS, "windows-cua", "cloudflared-linux-arm64"];
 
 /** What a pull request's change in each area can affect. */
 export const AREA_CHECKS = {
-  docs: ["docs-tests"],
+  // Documentation: no test reads it (the docs site went with the fork's trim), so only the static job runs.
+  docs: [],
   locales: ["build", "locale-tests"],
   // A renderer change runs the renderer's tests (the "web-tests" subset) on two shards, not the whole Linux suite.
   web: ["build", "web-tests", "ui-smoke"],
@@ -36,14 +37,6 @@ export const AREA_CHECKS = {
   desktop: SERVER_CHECKS,
   // The Windows CUA job starts these the way the installed app does, then lends the PC's screen through them.
   "windows-computer-control": [...SERVER_CHECKS, "windows-cua"],
-  "control-plane": ["control-plane"],
-  // The announcements file and its pictures: static validates them (scripts/check-announcements.mjs), and nothing else
-  // reads them but the server's bundled copy, which that check covers.
-  announcements: [],
-  // The relay is its own package with its own lockfile; nothing outside relay/ reaches it except the shared vectors,
-  // which it keeps a pinned copy of.
-  relay: ["relay"],
-  "e2e-vectors": [...SERVER_CHECKS, "relay"],
   everything: EVERY_CHECK,
 };
 
@@ -54,11 +47,9 @@ export const RENDERER_TESTS_ELSEWHERE = [
   "server/browser/chrome/host-setup.test.ts",
   "server/built-in-instances.test.ts",
   "server/cancelled-turn.e2e.test.ts",
-  "server/cloud-team-gateway-mcp.e2e.test.ts",
   "server/drafts.test.ts",
   "server/host/grok-handoff.test.ts",
   "server/index.test.ts",
-  "server/model-providers-docs.test.ts",
   "server/task-timeline.test.ts",
   "server/thread-page-frames.e2e.test.ts",
 ];
@@ -68,8 +59,7 @@ export const RENDERER_TESTS_ELSEWHERE = [
  * other than English (the renderer's files take about nine minutes in one
  * process), with the Electron node tests, which compare their own copy of some
  * strings with every catalog, and the server's tests of its lines in other
- * languages (they load server/server-line-packs.ts). Docs tests: every test that
- * reads the docs. */
+ * languages (they load server/server-line-packs.ts). */
 export const VITEST_SUBSETS = {
   "locale-tests": {
     part: "locale tests",
@@ -79,103 +69,16 @@ export const VITEST_SUBSETS = {
       "electron/cua-watch-restart.test.mjs",
       "electron/cua-windows-isolation.test.mjs",
       "electron/menu.test.mjs",
-      "electron/phone-key-credential.test.mjs",
-      "electron/updater.test.mjs",
       "scripts/generate-locale.test.mjs",
       "scripts/testing/bot-tools-ui.e2e.test.ts",
       "scripts/testing/key-readback.e2e.test.ts",
-      "scripts/testing/secret-card-descriptions.test.ts",
-      "scripts/testing/team-conversation-share-ui.e2e.test.ts",
-      "scripts/testing/team-own-chat.e2e.test.ts",
-      "scripts/testing/team-private-default-ui.e2e.test.ts",
-      "scripts/testing/team-reach-ui.e2e.test.ts",
-      "scripts/testing/team-side-switch-ui.e2e.test.ts",
-      "server/body-thread-guards.e2e.test.ts",
-      "server/check-work-team.e2e.test.ts",
-      "server/client-notifications.e2e.test.ts",
-      "server/cloud-connections.e2e.test.ts",
-      "server/cloud-lending-browser.e2e.test.ts",
-      "server/cloud-lending-chrome.e2e.test.ts",
-      "server/cloud-lending-memory.e2e.test.ts",
-      "server/cloud-lending.e2e.test.ts",
-      "server/cloud-lent-mcp.e2e.test.ts",
-      "server/cloud-personal-slack.e2e.test.ts",
-      "server/cloud-send-all-bots.e2e.test.ts",
-      "server/cloud-send-kinds.e2e.test.ts",
-      "server/cloud-send-move.e2e.test.ts",
-      "server/cloud-send-rooms.e2e.test.ts",
-      "server/cloud-send-routine-merge.e2e.test.ts",
-      "server/cloud-send-store.e2e.test.ts",
-      "server/cloud-send.e2e.test.ts",
-      "server/cloud-sync.e2e.test.ts",
-      "server/cloud-team-asker-owns.e2e.test.ts",
-      "server/cloud-team-away.e2e.test.ts",
-      "server/cloud-team-bitwarden.e2e.test.ts",
-      "server/cloud-team-board.e2e.test.ts",
-      "server/cloud-team-board-dispatch.e2e.test.ts",
-      "server/cloud-team-box-audience.e2e.test.ts",
-      "server/cloud-team-browser.e2e.test.ts",
-      "server/cloud-team-check-backs.e2e.test.ts",
-      "server/cloud-team-connections.e2e.test.ts",
-      "server/cloud-team-conversation-share.e2e.test.ts",
-      "server/cloud-team-engine-homes.e2e.test.ts",
-      "server/cloud-team-files.e2e.test.ts",
-      "server/cloud-team-gateway-mcp.e2e.test.ts",
-      "server/cloud-team-inbox.e2e.test.ts",
-      "server/cloud-team-inbox-reasons.e2e.test.ts",
-      "server/cloud-team-included-hosting.e2e.test.ts",
-      "server/cloud-team-mausbot-reach.e2e.test.ts",
-      "server/cloud-team-member-secrets.e2e.test.ts",
-      "server/cloud-team-network-connector.e2e.test.ts",
-      "server/cloud-team-new-chat-private.e2e.test.ts",
-      "server/cloud-team-onepassword.e2e.test.ts",
-      "server/cloud-team-open-reach.e2e.test.ts",
-      "server/cloud-team-own-key-apps.e2e.test.ts",
-      "server/cloud-team-owners.e2e.test.ts",
-      "server/cloud-team-people.e2e.test.ts",
-      "server/cloud-team-per-person.e2e.test.ts",
-      "server/cloud-team-phone-push.e2e.test.ts",
-      "server/cloud-team-phones.e2e.test.ts",
-      "server/cloud-team-pictures.e2e.test.ts",
-      "server/cloud-team-presence.e2e.test.ts",
-      "server/cloud-team-privacy-holes.e2e.test.ts",
-      "server/cloud-team-private-default.e2e.test.ts",
-      "server/cloud-team-private.e2e.test.ts",
-      "server/cloud-team-profile.e2e.test.ts",
-      "server/cloud-team-slack.e2e.test.ts",
-      "server/cloud-team-published-apps.e2e.test.ts",
-      "server/cloud-team-requests.e2e.test.ts",
-      "server/cloud-team-routines.e2e.test.ts",
-      "server/cloud-team-setup-request.e2e.test.ts",
-      "server/cloud-team-skills-all-bots.e2e.test.ts",
-      "server/cloud-team-templates.e2e.test.ts",
-      "server/cloud-team-tiers.e2e.test.ts",
-      "server/cloud-team.e2e.test.ts",
       "server/host/brief-words.test.ts",
       "server/host/lending-lifts.test.ts",
-      "server/lent-folders.e2e.test.ts",
-      "server/move-back.e2e.test.ts",
-      "server/move-chosen-bots.e2e.test.ts",
-      "server/one-home-keep.e2e.test.ts",
-      "server/one-home-outdated.e2e.test.ts",
-      "server/one-home-retry.e2e.test.ts",
-      "server/one-home-session.e2e.test.ts",
-      "server/one-home-trial-key.e2e.test.ts",
-      "server/one-home-two-desks.e2e.test.ts",
-      "server/one-home.e2e.test.ts",
       "server/parked-cards.e2e.test.ts",
-      "server/places/place-proxy.e2e.test.ts",
-      "server/question-cards.e2e.test.ts",
-      "server/recall-memory-layers.e2e.test.ts",
       "server/shared-computers.e2e.test.ts",
       "server/shared-computers.gate.test.ts",
-      "server/team-move.e2e.test.ts",
-      "server/team-welcome.e2e.test.ts",
-      "server/use-my-mac.e2e.test.ts",
-      "server/workspace-banner.e2e.test.ts",
       "scripts/server-locale-plugin.test.ts",
       "server/server-lines.test.ts",
-      "server/host/devs-reports.test.ts",
       "server/automation-reports.test.ts",
       "server/incidents.test.ts",
       "server/routine-run-card.test.ts",
@@ -192,42 +95,13 @@ export const VITEST_SUBSETS = {
       "server/routine-cron-text.test.ts",
       "server/routine-cron-text-zh.test.ts",
       "server/routine-requests.test.ts",
-      "server/cloud-send-arrived.test.ts",
-      "server/cloud-team-bot-access.e2e.test.ts",
-      "server/room-thread-summaries.e2e.test.ts",
-      "server/room-thread-close.e2e.test.ts",
-      "server/cloud-team-one-answer.e2e.test.ts",
-      "server/cloud-team-preference.e2e.test.ts",
-      "server/cloud-team-rules.e2e.test.ts",
-      "server/cloud-team-rules-running-turn.e2e.test.ts",
-      "server/outside-work-threads.e2e.test.ts",
-      "server/own-home.e2e.test.ts",
-      "server/places-elsewhere.e2e.test.ts",
-      "server/question-routing.e2e.test.ts",
-      "server/team-protocol.e2e.test.ts",
-      "server/team-small-fixes.e2e.test.ts",
-      "server/team-mausbot-followup.e2e.test.ts",
-      "server/team-no-ai.e2e.test.ts",
-      "server/team-phone-data.e2e.test.ts",
-      "server/team-refused-handoff.e2e.test.ts",
-      "server/two-places.e2e.test.ts",
       "scripts/ci-workflow.test.ts",
       "scripts/pre-push-check.test.ts",
       "server/host/wait-words.test.ts",
-      "server/place-inbox.e2e.test.ts",
-      "server/bot-api-team.e2e.test.ts",
-      "server/cloud-team-conversation-share.e2e.test.ts",
-      "server/cloud-team-first-look.e2e.test.ts",
-      "server/cloud-team-mausbot-own-chat.e2e.test.ts",
-      "server/connector-stayed.e2e.test.ts",
       "server/email/host.test.ts",
       "server/email/inline-images.test.ts",
-      "server/host/outside-lineage.test.ts",
       "server/memory-move.test.ts",
-      "server/outside-lineage.e2e.test.ts",
-      "server/same-name-mentions.e2e.test.ts",
       "server/skill-switch.test.ts",
-      "server/wait-follow-up-lineage.e2e.test.ts",
     ],
     shards: 2,
     nodeTests: true,
@@ -247,12 +121,6 @@ export const VITEST_SUBSETS = {
     shards: 2,
     // The Electron node tests read the renderer's notices and catalogs.
     nodeTests: true,
-  },
-  "docs-tests": {
-    part: "docs tests",
-    files: ["scripts/testing/analytics-docs.test.ts", "server/model-providers-docs.test.ts", "src/locales/vocabulary.test.ts"],
-    shards: 1,
-    nodeTests: false,
   },
 };
 
@@ -285,13 +153,9 @@ const AREAS = [
   [/^scripts\/.+\.test\.[cm]?[jt]sx?$/, "script-tests"],
   [/^src\/locales\/(?:(?!en\.json$)[^/]+\.json|[^/]+\.test\.ts)$/, "locales"],
   [/^(?:src|public)\/|^[^/]+-preview\.html$/, "web"],
-  [/^companion\/src\/e2e\/vectors\//, "e2e-vectors"],
-  [/^(?:server|shared|enterprise|companion|evals|skills|deploy|cloudflare\/composio-broker)\/|^(?:Dockerfile|\.dockerignore|compose\.yaml)$/, "server"],
+  [/^(?:server|shared|enterprise|evals|skills|deploy)\/|^(?:Dockerfile|\.dockerignore|compose\.yaml)$/, "server"],
   [/^electron\/(?:cua|cua-failure|cua-connection|capabilities|screen-status|shared-cua-connection|shared-computer-access|lent-screen-tools|lent-screen-failures|paced-typing)\.[cm]js$/, "windows-computer-control"],
   [/^(?:electron|build)\/|^(?:electron-builder\.yml|index\.html|rail\.html)$/, "desktop"],
-  [/^cloudflare\/control-plane\//, "control-plane"],
-  [/^announcements\//, "announcements"],
-  [/^relay\//, "relay"],
 ];
 
 export function areaOf(file) {
@@ -311,21 +175,21 @@ export const FULL_SCOPE = { areas: ["everything"], checks: [...EVERY_CHECK].sort
 export const MAIN_SCOPE = {
   areas: ["main"],
   checks: [
-    "behavior-evals", "browser-identity", "build", "control-plane", "electron-smokes", "foss", "host-tests", "linux-tests", "packaged-server",
+    "behavior-evals", "browser-identity", "build", "electron-smokes", "foss", "host-tests", "linux-tests", "packaged-server",
     "ui-smoke",
   ],
 };
 
-/** A push whose commit already passed the CI gate in the merge queue: only the control-plane checks the broker deploy needs. */
-export const QUEUED_SCOPE = { areas: ["tested in the merge queue"], checks: ["control-plane"] };
+/** A push whose commit already passed the CI gate in the merge queue: the queue tested every runtime job, so only the static checks run. */
+export const QUEUED_SCOPE = { areas: ["tested in the merge queue"], checks: [] };
 
 /** The test files each of these jobs runs, as its vitest filters in ci.yml (ci-scope.test.ts holds them equal). A change
  * to one of them selects its job whatever its area. */
 export const JOB_TESTS = {
   "ui-smoke": [
     "scripts/testing/control-omb-ui.e2e.test.ts", "scripts/testing/bot-tools-ui.e2e.test.ts", "scripts/testing/thinking-timer-ui.e2e.test.ts",
-    "scripts/testing/team-share-ui.e2e.test.ts", "scripts/testing/org-library-ui.e2e.test.ts", "scripts/testing/browser-evidence.e2e.test.ts",
-    "scripts/testing/browser-fill.e2e.test.ts", "scripts/testing/browser-input.e2e.test.ts", "scripts/testing/rich-table-composer-ui.e2e.test.ts",
+    "scripts/testing/browser-evidence.e2e.test.ts", "scripts/testing/browser-fill.e2e.test.ts", "scripts/testing/browser-input.e2e.test.ts",
+    "scripts/testing/rich-table-composer-ui.e2e.test.ts",
     "scripts/testing/computer-panel-focus-ui.e2e.test.ts", "scripts/testing/mobile-code-blocks-ui.e2e.test.ts",
     "scripts/testing/inline-page-height-ui.e2e.test.ts", "scripts/testing/room-pages-ui.e2e.test.ts", "scripts/testing/room-feed-ui.e2e.test.ts",
   ],

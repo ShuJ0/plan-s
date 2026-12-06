@@ -43,9 +43,6 @@ const EN_ALLOWED: Record<string, string> = {
   "botAccess.cloud.boat": "the own-key provider picker names its two providers, Boat and a VPS",
   "botAccess.cloud.hostedBackendDescription": "the own-key provider picker names its two providers, Boat and a VPS",
   "botAccess.cloud.vpsAutoDescription": "the own-key provider picker's VPS line names its Cloud choice",
-  "boatSignIn.button": "the owner's wording for signing in with a person's own Boat account",
-  "boatSignIn.signedInAs": "names the person's own Boat account, as the key row does",
-  "boatSignIn.signedIn": "names the person's own Boat account, as the key row does",
 };
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -56,7 +53,6 @@ const isSource = (name: string) => /\.(?:ts|tsx|mjs|cjs|js)$/.test(name) && !/\.
 
 /** No snippet keeps the word file-wide; otherwise only literals containing the snippet. */
 const ALLOWED: ReadonlyArray<{ file: string; snippet?: string; why: string }> = [
-  { file: "shared/credential-request.ts", snippet: "when Boat is selected", why: "the card that asks for a person's own Boat key" },
   { file: "server/workspace-backup.ts", snippet: "OMB-WORKSPACE-1", why: "a backup file's format marker" },
 ];
 
@@ -143,17 +139,14 @@ describe("one name per thing", () => {
     type Text = (key: string) => string;
     const label = (key: string) => (text: Text) => text(key);
     const settings = (...sections: string[]) => (text: Text) => [text("settings.title"), ...sections.map(text)].join(" → ");
-    const withoutEllipsis = (key: string) => (text: Text) => text(key).replace(/…$/, "");
     const pointers: Array<[string, Array<(text: Text) => string>]> = [
       ["cloudAccount.onCloudSignIn", [label("cloudAccount.signInAgain")]],
       ["cloudAccount.storageFailed", [label("settings.account.signOutShort")]],
       ["cloudAccount.codeExpired", [label("settings.account.signIn")]],
       ["computer.routines.offWarning", [label("routines.runsOn.boat")]],
-      ["native.dialog.org.consHosted", [label("native.menu.server")]],
       ["native.dialog.unreachable.detail", [label("native.menu.server")]],
       ["native.boot.folderMissing.body", [label("native.menu.server")]],
       ["native.boot.unhealthy.body", [label("native.menu.server")]],
-      ["native.dialog.connectFailed.detailOther", [withoutEllipsis("native.menu.connectOther")]],
       ["native.dialog.share.detail", [settings("settings.page.app", "settings.app.computers")]],
     ];
     const staleIn = (text: Text, prefix: string) => pointers.flatMap(([key, labels]) => labels.map((of) => of(text))

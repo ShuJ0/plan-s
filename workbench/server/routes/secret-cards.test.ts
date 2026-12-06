@@ -123,3 +123,49 @@ describe("Use a saved one: GET .../saved and POST .../use", () => {
     }
   });
 });
+
+// A phone that calls the sealed-envelope route hears why it can't be used here, instead of a bare 404 that reads as a
+// bug. The companion bridge and the phone pairing are not part of this build, so nothing is ever accepted.
+describe("POST /api/bots/<bot>/secret-cards/<card>/provide", () => {
+  const PATH = "/api/bots/atlas/secret-cards/card-1/provide";
+  function route(known = true) {
+    const secretMessage = vi.fn(() => (known ? { id: "card-1", secret: { label: "Stripe key" } } : undefined));
+    const phoneSecretSubmissionKey = vi.fn(() => "key");
+    const handler = createSecretCardRoutes({
+      cards: { secretMessage, phoneSecretSubmissionKey } as unknown as SecretCards,
+      phoneSecretSubmissions: { has: () => false },
+      threadVisible: () => true,
+      answerContext: () => team("p:ada", "p:ada"),
+    });
+    return { handler, secretMessage };
+  }
+  const context = (body: unknown, headers: Record<string, string> = {}): RouteContext => ({
+    req: { headers } as unknown as IncomingMessage, res: {} as ServerResponse,
+    path: PATH, method: "POST", url: new URL(PATH, "http://fixture.invalid"), auth: MEMBER,
+    readBody: vi.fn(async () => body), json: vi.fn(),
+  });
+  const PAIRED = { "x-openmausbot-companion": "1" };
+
+  it("refuses anything that is not a paired phone's companion request, without reading the card", async () => {
+    const { handler, secretMessage } = route();
+    const ctx = context({ threadId: "thread-1", envelope: "sealed" });
+    await handler(ctx);
+    expect(secretMessage).not.toHaveBeenCalled();
+    expect(ctx.json).toHaveBeenCalledExactlyOnceWith(ctx.res, 403, { error: "Secure phone entry must come from a paired phone" });
+  });
+
+  it("answers a paired phone's envelope for an unknown or other conversation with the ordinary missing-card refusal", async () => {
+    const { handler } = route(false);
+    const ctx = context({ threadId: "thread-1", envelope: "sealed" }, PAIRED);
+    await handler(ctx);
+    expect(ctx.json).toHaveBeenCalledExactlyOnceWith(ctx.res, 404, { error: "no such credential request", errorKey: "serverError.secret.missing" });
+  });
+
+  it("tells a paired phone that secure entry is unavailable in this build, and keeps the envelope out of the answer", async () => {
+    const { handler } = route();
+    const ctx = context({ threadId: "thread-1", envelope: "sealed-canary" }, PAIRED);
+    await handler(ctx);
+    expect(ctx.json).toHaveBeenCalledExactlyOnceWith(ctx.res, 503, { error: "Secure phone entry is unavailable in this build." });
+    expect(JSON.stringify(vi.mocked(ctx.json).mock.calls)).not.toContain("sealed-canary");
+  });
+});

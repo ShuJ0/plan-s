@@ -33,6 +33,7 @@ import { chatLinkFrom, chatLinkFromCommandLine } from "./chat-link.mjs"; import 
 import { windowBackground, windowChromeOptions } from "./window-chrome.mjs";
 import { createAllWindowsClosedQuit } from "./window-all-closed.mjs";
 import { createStartupScreen } from "./startup-screen.mjs";
+import { openStartupWindow } from "./startup-window.mjs";
 import { createSystemTray } from "./system-tray.mjs";
 import { createLendingIndicator } from "./lending-indicator.mjs";
 import { createLendingDialogs } from "./lending-dialogs.mjs";
@@ -2300,6 +2301,7 @@ app.whenReady().then(async () => { launchRecord.mark("ready");
   openWindowForLink = () => {
     if (!mainWindow || mainWindow.isDestroyed()) createWindow();
   };
+  openStartupWindow({ hiddenStart, windows: appWindows(), loadingWindow: startupScreen?.window, open: openWindowForLink });
   app.on("activate", () => {
     if (desktopTray?.show()) return;
     if (appWindows().length === 0) openWindowForLink();

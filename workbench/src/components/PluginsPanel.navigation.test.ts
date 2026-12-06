@@ -59,9 +59,6 @@ vi.mock("./XCard", () => ({
 vi.mock("./EmailCard", () => ({
   EmailCard: () => createElement("div", { "data-email-card": true }, "Email"),
 }));
-vi.mock("./PostizCard", () => ({
-  PostizCard: () => createElement("div", { "data-postiz-card": true }, "Postiz"),
-}));
 import { HOSTED_MCP_APPS } from "@/lib/hosted-mcp-apps";
 import { APPS_PREVIEW_COUNT, PluginsPanel, USED_BY_AVATAR_SIZE, botsUsingService } from "./PluginsPanel";
 import { AppTile, AppTileView, type AppTileProps } from "./AppTile";
@@ -527,7 +524,7 @@ describe("Apps pop-up", () => {
     ]);
     const { html, nodes: tree } = render();
     const headings = [...html.matchAll(/<h3 id="[^"]*"[^>]*>([^<]*)/g)].map((match) => match[1]);
-    // Social sits in the more-categories menu now that Postiz's own card is gone.
+    // Social sits in the more-categories menu.
     expect(headings).toEqual(["Connected", "Productivity", "Communication", "Analytics", "All apps"]);
     expect(tree.filter((node) => node.props["data-apps-category"]).map((node) => node.props["data-apps-category"])).toEqual(["Productivity", "Communication", "Analytics", "Design", "Files"]);
     expect(html).toContain('aria-label="More categories"');
