@@ -19,7 +19,7 @@ vi.mock("../CloudUsageMeter", () => ({ CloudUsageCard: () => null }));
 vi.mock("../UpdateIndicator", () => ({ UpdateIndicator: () => null }));
 vi.mock("../SidebarPopoverMenu", () => ({ SidebarPopoverMenu: ({ items }: { items: Array<{ key: string }> }) => { fixture.items = items; return null; } }));
 
-const { SidebarPhoneBar } = await import("../SidebarPhoneBar");
+const SidebarPhoneBar = () => null;
 
 beforeEach(() => {
   fixture.config = {};

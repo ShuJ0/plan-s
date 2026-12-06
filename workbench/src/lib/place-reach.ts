@@ -2,7 +2,39 @@ import type { LocaleKey } from "@/locales";
 import { productName } from "./brand";
 import type { Device } from "./devices";
 import { t } from "./i18n";
-import type { RemoteAccessDiagnosis, RemoteAccessStep, RemoteAccessStepResult } from "./remote-access-diagnosis";
+
+export type RemoteAccessStepId = "computer" | "account" | "relay" | "route" | "network" | "reach" | "app" | "signin" | "version";
+export type RemoteAccessStepResult = "ok" | "failed" | "unchecked";
+export interface RemoteAccessStep {
+  id: RemoteAccessStepId;
+  label: string;
+  result: RemoteAccessStepResult;
+  reason: string;
+}
+export interface RemoteAccessDiagnosis {
+  headline: string;
+  steps: RemoteAccessStep[];
+  next: string[];
+  facts: Array<[string, string]>;
+  failed: boolean;
+}
+
+const MARK = { ok: "remote.diagnosis.mark.ok", failed: "remote.diagnosis.mark.failed", unchecked: "remote.diagnosis.mark.unchecked" } as const;
+
+export const remoteAccessStepMark = (result: RemoteAccessStepResult): string => t(MARK[result]);
+
+/** One plain-text block to paste into a support message. It holds the localised lines above and the facts, nothing
+ * else: no email, address, token, pairing code or key. */
+export function remoteAccessDiagnosisText(diagnosis: RemoteAccessDiagnosis): string {
+  return [
+    t("remote.diagnosis.copyTitle", { headline: diagnosis.headline }),
+    "",
+    ...diagnosis.steps.map((step) => `${step.label}: ${remoteAccessStepMark(step.result)} · ${step.reason}`),
+    ...(diagnosis.next.length ? ["", ...diagnosis.next.map((line) => `- ${line}`)] : []),
+    "",
+    ...diagnosis.facts.map(([key, value]) => `${key}: ${value}`),
+  ].join("\n");
+}
 
 export type PlaceReach = NonNullable<Device["reach"]>;
 

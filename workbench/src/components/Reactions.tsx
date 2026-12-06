@@ -3,7 +3,6 @@ import { SmilePlus } from "lucide-react";
 import { REACTIONS, type Reaction } from "../../shared/reactions";
 import { ACTION_ICON, messageActionClass } from "@/components/MessageActions";
 import { usePopoverDismiss } from "@/hooks/use-popover-dismiss";
-import { useCanWriteIn, useReactor } from "@/lib/cloud-guest";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
@@ -35,7 +34,7 @@ let taps = 0;
 
 function useReaction(threadId: string, message: Message) {
   const { dispatch } = useStoreRef();
-  const me = useReactor();
+  const me = null;
   const latest = useRef(message);
   useLayoutEffect(() => { latest.current = message; });
   const own = message.reactions?.find((reaction) => reaction.by === me);
@@ -160,7 +159,7 @@ export function ReactAction({ threadId, message }: { threadId: string; message: 
   );
 }
 
-export const useCanReact = (threadId: string) => useCanWriteIn(threadId) !== false;
+export const useCanReact = (threadId: string) => true;
 
 type ChipProps = { threadId: string; message: Message; bots?: readonly Bot[]; align?: "start" | "end"; canReact?: boolean };
 

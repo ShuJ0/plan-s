@@ -2,7 +2,8 @@ import { AtSign, CheckCircle2, CircleAlert, UserCheck } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { relativeTime } from "@/lib/memory";
-import type { MyWorkItem, MyWorkReason } from "@/lib/team-work-queue";
+type MyWorkItem = unknown;
+type MyWorkReason = unknown;
 import { AttentionFace, isOpenThread, type AttentionThread, type BotFace, type OpenThread } from "../SidebarBotActivity";
 import { Select } from "../Select";
 

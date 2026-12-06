@@ -15,9 +15,9 @@ import {
   type JsonRpcError,
   type JsonRpcId,
   type JsonRpcMessage,
-} from "../../packages/phone-protocol/src/app-rpc.ts";
+} from "../app-rpc.ts";
 
-export * from "../../packages/phone-protocol/src/app-rpc.ts";
+export * from "../app-rpc.ts";
 
 export const APP_FRAME_LIMITS = {
   messageBytes: 1_000_000,

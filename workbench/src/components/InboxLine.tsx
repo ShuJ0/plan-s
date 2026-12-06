@@ -1,21 +1,19 @@
 // On a Team Cloud: a line in the person's inbox says who it is from and where it came from, with the way back there, and
 // what their assistant answered for them. An answer that came back from someone's inbox says who answered.
+type TeamPerson = { email: string; name: string; role: string };
 import { openThread, type Message } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
 import { useStoreSelector } from "@/state/store-select";
 import { isQuestionCard } from "@/lib/question-card";
 import { t } from "@/lib/i18n";
 import { useShowThreads } from "@/lib/thread-preferences";
-import type { TeamPerson } from "@/state/team-people";
 import { BotAvatar } from "./Avatar";
-import { PersonFace } from "./TeamOwner";
 
 const face = (person: { name: string; email: string }): TeamPerson => ({ email: person.email, name: person.name, role: "member" });
 
 /** The face of who a line is from: a teammate's picture, or the bot's avatar. */
 export function InboxSender({ from, size = 16 }: { from: NonNullable<Message["inbox"]>["from"]; size?: number }) {
   const bot = useStoreSelector((state) => (from.email ? undefined : state.bots.find((one) => one.id === from.botId)));
-  if (from.email) return <PersonFace person={face({ name: from.name, email: from.email })} size={size} />;
   return <BotAvatar bot={bot ?? { name: from.name, color: "blue" }} state="happy" size={size} motion="none" motionKey={0} animated={false} />;
 }
 
@@ -82,7 +80,6 @@ export function RelayLabel({ message }: { message: Message }) {
   if (!relay || relay.kind === "told") return null;
   return (
     <div className="mb-1 flex items-center gap-1.5 pl-0.5" data-relay={relay.kind}>
-      <PersonFace person={face(relay)} size={16} />
       <span className="text-[11px] font-medium text-ink-secondary">{t(relay.kind === "assistant" ? "relay.assistant" : "relay.reply", { name: relay.name })}</span>
     </div>
   );

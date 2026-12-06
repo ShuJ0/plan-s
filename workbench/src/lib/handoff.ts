@@ -1,7 +1,33 @@
-import { isHandoff, signInOutcome, signInWaits, type HandoffNeed } from "../../shared/sign-in-request";
-import type { SignInRequestCardData, Surface } from "../../shared/wire";
+import type { Surface } from "../../shared/wire";
 import type { LocaleKey } from "@/locales";
 import { t } from "./i18n";
+
+export type HandoffNeed = "sign_in" | "captcha" | "payment" | "approval" | "other";
+
+type SignInRequestCardData = {
+  instruction?: string;
+  done?: boolean;
+  cancelled?: boolean;
+  expired?: boolean;
+  answeredInChat?: boolean;
+  stopped?: boolean;
+  superseded?: boolean;
+};
+
+function signInOutcome(state: { done?: boolean; cancelled?: boolean; expired?: boolean }): "done" | "cancelled" | "expired" | null {
+  if (state.done === true) return "done";
+  if (state.cancelled === true) return "cancelled";
+  if (state.expired === true) return "expired";
+  return null;
+}
+
+function signInWaits(card: { done?: boolean; cancelled?: boolean; expired?: boolean; superseded?: boolean; answeredInChat?: boolean }): boolean {
+  return card.done !== true && card.cancelled !== true && card.expired !== true && card.superseded !== true && card.answeredInChat !== true;
+}
+
+function isHandoff(card: Pick<SignInRequestCardData, "instruction"> | undefined): boolean {
+  return typeof card?.instruction === "string" && card.instruction.length > 0;
+}
 
 /** The viewer's one control: what the person can do with the screen they look at. */
 export type ViewerPillState = "watching" | "control" | "control-request";

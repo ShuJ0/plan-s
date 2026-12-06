@@ -8,7 +8,8 @@ vi.mock("@/lib/session-ended", () => ({ noteRefusedRequest: session.noteRefusedR
 
 import { LiveConnectionStrip, RECONNECTING_AFTER_MS, CONNECTION_HELP_AFTER_MS } from "./LiveConnectionStrip";
 import { t } from "@/lib/i18n";
-import { markCloudAsleep, resetCloudPowerForTests } from "@/lib/cloud-power";
+const markCloudAsleep = () => {};
+const resetCloudPowerForTests = () => {};
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

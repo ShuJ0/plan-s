@@ -11,8 +11,6 @@ import { closeInbox, markAllInboxRead, readInboxLine, useInboxMarkingAll, useInb
 import { sameJson } from "@/state/same-json";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { useActiveLocale } from "@/lib/use-active-locale";
-import { useTeamPeople } from "@/state/team-people";
-import { buildMyWorkQueue, workQueueDepartments } from "@/lib/team-work-queue";
 import { InboxActive, inboxAttentionEntries, inboxOpenThread, readNewsThreads } from "./InboxActive";
 import { attentionUnpinAction, botFaces } from "../SidebarBotActivity";
 import { InboxReading } from "./InboxReading";
@@ -107,10 +105,10 @@ export const InboxPanel = memo(function InboxPanel() {
       any: finishedRows.length > 0 || active.some((entry) => matchesThreadFilter(entry, filter)),
     };
   }, sameJson);
-  const team = useTeamPeople();
+  const team = null;
   const viewer = useMemo(() => team?.people.find((person) => person.you) ?? null, [team]);
   const myWorkAll = useStoreSelector(
-    (state) => buildMyWorkQueue({ bots: state.bots, groups: state.groups, pendingQueued: state.pendingQueued, viewer }),
+    (state) => [],
     sameJson,
   );
   const myWork = useMemo(() => {
@@ -123,7 +121,7 @@ export const InboxPanel = memo(function InboxPanel() {
       || (item.preview?.toLowerCase().includes(needle) ?? false),
     );
   }, [myWorkAll, query]);
-  const myWorkDepartments = useMemo(() => workQueueDepartments(myWorkAll), [myWorkAll]);
+  const myWorkDepartments = useMemo(() => [], [myWorkAll]);
   const activeMyWorkDept = myWorkDept === "all" || myWorkDepartments.includes(myWorkDept) ? myWorkDept : "all";
   const showMyWorkTabs = Boolean(team) || myWorkAll.length > 0;
   const fixes = inboxFixes(team?.needsYou, view).length;

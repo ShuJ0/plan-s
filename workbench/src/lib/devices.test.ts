@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ServerStatus } from "../../electron/server-status.mjs";
-import type { CompanionState, PhoneDevice } from "./companion-types";
+type CompanionState = any;
+type PhoneDevice = any;
 import { vpsServerId, type BotComputerRow } from "../../shared/bot-computers";
 import { withBots } from "./device-bots";
 import { buildDevices, groupByKind, kindFromLabel, nameKey, privateNetwork, type DeviceSources } from "./devices";
 import { setLocale } from "./i18n";
 import { networkLine, networkShort } from "../components/devices/device-words";
-import type { PublicPhone } from "./phones";
+type PublicPhone = any;
 
 const NOW = 1_800_000_000_000;
 const here = { name: "This computer", kind: "computer" as const, version: "0.1.180", desktop: true };

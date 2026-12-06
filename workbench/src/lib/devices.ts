@@ -2,8 +2,6 @@ import { serverTransport, tailnetMismatch, tailnetSuffix } from "../../electron/
 import { vpsServerId, type BotComputerState } from "../../shared/bot-computers";
 import type { ServerInstall, ServerStatus } from "../../electron/server-status.mjs";
 import type { InstallInput, TunnelState } from "../../shared/server-setup.ts";
-import type { CompanionState, PhoneDevice } from "./companion-types";
-import type { PublicPhone } from "./phones";
 import { kindFromLabel, resolveSessionDeviceKind, type SessionDeviceKind } from "../../shared/session-device.ts";
 
 export { kindFromLabel };
@@ -121,8 +119,6 @@ export interface DeviceSources {
   statuses?: readonly ServerStatus[] | null;
   /** The saved places this desktop lets use it, as `computerSharing.servers()` says. */
   lending?: ReadonlyArray<{ id: string; enabled: boolean }> | null;
-  companion?: Pick<CompanionState, "devices" | "connectedDeviceIds" | "routes"> | null;
-  phoneApps?: readonly PublicPhone[] | null;
   sessions?: { sessions: readonly SignedInDevice[]; current: string | null } | null;
   lent?: readonly LentDevice[] | null;
   /** The servers bots reach over SSH: the SSH alias, and the name the person gave it. */
@@ -216,43 +212,6 @@ function fromPlace(entry: SavedPlace, status: ServerStatus | undefined, lends: b
     ...(tailnet ? { tailnet } : {}), ...(mismatch ? { tailnetMismatch: mismatch } : {}), ...(reach ? { reach } : {}),
     sources: [{ type: "place", id: entry.id }], canRunBots: true, canHostComputer: false, ...(entry.home ? { home: true as const } : {}),
     ...(lends ? { usesThisComputer: true } : {}), ...(state.status === "online" ? { live: true as const } : {}), actions,
-  };
-}
-
-/** The ways a phone may use to reach this computer right now; null where the phone link doesn't say (an older build). */
-function phoneWays(device: PhoneDevice, routes: CompanionState["routes"] | undefined): DeviceRoute[] | null {
-  if (!routes) return null;
-  const anywhere = device.routes !== "local";
-  return [
-    ...(anywhere && routes.relay?.on ? ["relay" as const] : []),
-    ...(routes.wifi?.on ? ["local" as const] : []),
-    ...(routes.tailscale?.on ? ["tailscale" as const] : []),
-    ...(anywhere && routes.https?.on ? ["internet" as const] : []),
-  ];
-}
-
-const RECORDED: Record<NonNullable<PhoneDevice["route"]>, DeviceRoute> = { wifi: "local", tailscale: "tailscale", relay: "relay" };
-
-function fromPhone(device: PhoneDevice, connected: ReadonlySet<string>, routes: CompanionState["routes"] | undefined): Device {
-  const ways = phoneWays(device, routes);
-  const recorded = device.route ? RECORDED[device.route] : null;
-  const route = recorded && (!ways || ways.includes(recorded)) ? recorded : ways?.[0] ?? "local";
-  const closed = ways?.length === 0 && !Object.values(routes ?? {}).some((way) => way.on);
-  const now = !closed && (connected.has(device.id) || Boolean(device.route));
-  return {
-    id: `phone:${device.id}`, kind: "phone", name: device.name, status: closed ? "attention" : now ? "online" : "offline", ...(closed ? { note: "no-way-in" as const } : {}),
-    ...(now ? { live: true as const } : {}), route, routes: ways?.length === 0 ? [] : [route], lastSeen: device.lastSeenAt, sources: [{ type: "phone", id: device.id }],
-    canRunBots: false, canHostComputer: false,
-    actions: [...(closed ? [{ type: "turn-on-way" as const }] : []), { type: "remove", source: { type: "phone", id: device.id } }],
-  };
-}
-
-function fromPhoneApp(phone: PublicPhone): Device {
-  return {
-    id: `phone-app:${phone.key}`, kind: "phone", name: phone.registration.name, status: phone.online ? "online" : "offline", ...(phone.online ? { live: true as const } : {}),
-    route: "paired", routes: ["paired"],
-    lastSeen: phone.seen, version: phone.registration.appVersion, sources: [{ type: "phone-app", id: phone.key }], canRunBots: false, canHostComputer: false,
-    actions: [{ type: "remove", source: { type: "phone-app", id: phone.key } }],
   };
 }
 
@@ -354,10 +313,7 @@ export function buildDevices(sources: DeviceSources): Device[] {
       if (entry.id) strongIds.set(device.id, [entry.id]);
       return device;
     });
-  const connected = new Set(sources.companion?.connectedDeviceIds ?? []);
-  const phones = (sources.companion?.devices ?? []).map((device) => fromPhone(device, connected, sources.companion?.routes));
-  const apps = (sources.phoneApps ?? []).map(fromPhoneApp);
-  const remote: DeviceRoute = here.kind === "computer" ? (sources.companion?.routes?.tailscale?.on ? "tailscale" : "local") : here.kind === "server" ? "internet" : "cloud";
+  const remote: DeviceRoute = here.kind === "computer" ? "local" : here.kind === "server" ? "internet" : "cloud";
   // A Cloud lists only the devices that can manage it: its chat-only sessions are teammates' (ServerPairingCard's rule).
   const signedIn = (sources.sessions?.sessions ?? [])
     .filter((session) => session.id !== sources.sessions?.current && !session.token && (here.kind === "computer" || here.kind === "server" || session.scopes.includes("admin")))
@@ -368,7 +324,7 @@ export function buildDevices(sources: DeviceSources): Device[] {
     return device;
   });
   const vps = (sources.vps ?? []).filter((server, index, all) => server.alias && all.findIndex((other) => other.alias === server.alias) === index).map(fromVps);
-  return [self, ...mergeAll([places, lent, phones, apps, signedIn, vps], aliases, strongIds)];
+  return [self, ...mergeAll([places, lent, signedIn, vps], aliases, strongIds)];
 }
 
 /** The private network as the map draws it. `unknown`: not asked yet, since the app asks Tailscale only when told to. */
@@ -394,10 +350,10 @@ export function privateNetwork(companion: Pick<CompanionState, "routes" | "tailn
 }
 
 /** The map's groups, by what a person calls each device. */
-export type DeviceGroup = "computers" | "servers" | "phones";
-export const GROUP_ORDER: readonly DeviceGroup[] = ["phones", "computers", "servers"];
+export type DeviceGroup = "computers" | "servers";
+export const GROUP_ORDER: readonly DeviceGroup[] = ["computers", "servers"];
 export const deviceGroup = (device: Device): DeviceGroup =>
-  device.kind === "phone" ? "phones" : device.kind === "laptop" || device.kind === "desktop" ? "computers" : "servers";
+  device.kind === "laptop" || device.kind === "desktop" ? "computers" : "servers";
 
 /** The groups around this place, in a fixed order; empty groups are left out unless `all` asks for them. */
 export function groupByKind(devices: readonly Device[], { all = false }: { all?: boolean } = {}): Array<{ group: DeviceGroup; devices: Device[] }> {

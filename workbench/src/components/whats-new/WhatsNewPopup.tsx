@@ -8,10 +8,6 @@ import serverDark from "@/assets/whats-new/server-dark.mp4";
 import serverDarkStill from "@/assets/whats-new/server-dark.webp";
 import serverLight from "@/assets/whats-new/server-light.mp4";
 import serverLightStill from "@/assets/whats-new/server-light.webp";
-import teamDark from "@/assets/whats-new/team-dark.mp4";
-import teamDarkStill from "@/assets/whats-new/team-dark.webp";
-import teamLight from "@/assets/whats-new/team-light.mp4";
-import teamLightStill from "@/assets/whats-new/team-light.webp";
 import { productName } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 import { useColorScheme } from "@/lib/color-scheme";
@@ -20,7 +16,7 @@ import { reducedMotion } from "@/lib/onboarding";
 import { newCloudUrl, startTeamUrl, type PlanSlide, type WhatsNewAction, type WhatsNewSlide, type WhatsNewView } from "@/lib/whats-new";
 import { MODELGO_URL } from "../../../shared/modelgo";
 import type { LocaleKey } from "@/locales";
-import { CLOSE, PRIMARY, QUIET, SHEET } from "../cloud-buy/parts";
+const CLOSE = ""; const PRIMARY = ""; const QUIET = ""; const SHEET = "";
 import { BotAvatar } from "../Avatar";
 import { LinkButton, NotNowButton } from "../NoticeCard";
 import { TogetherChoice } from "../TogetherChoice";
@@ -45,7 +41,7 @@ const TELLING: readonly WhatsNewSlide[] = ["together"];
 type Clip = { video: string; still: string };
 type Clips = { label: LocaleKey; focus: string; dark: Clip; light: Clip };
 /** `focus`: where a clip's pointer clicks, kept in view when a taller slide crops the clip's sides. */
-const TEAM_CLIP: Clips = { label: "whatsNew.team.videoLabel", focus: "object-[40%_50%]", dark: { video: teamDark, still: teamDarkStill }, light: { video: teamLight, still: teamLightStill } };
+const TEAM_CLIP: Clips = { label: "whatsNew.team.videoLabel", focus: "object-[40%_50%]", dark: { video: "", still: "" }, light: { video: "", still: "" } };
 const PICTURES: Record<"server" | "modelgo" | "team", Clips> = {
   server: { label: "whatsNew.server.videoLabel", focus: "object-[100%_50%]", dark: { video: serverDark, still: serverDarkStill }, light: { video: serverLight, still: serverLightStill } },
   modelgo: { label: "modelgoOffer.videoLabel", focus: "object-[80%_50%]", dark: { video: modelgoDark, still: modelgoDarkStill }, light: { video: modelgoLight, still: modelgoLightStill } },

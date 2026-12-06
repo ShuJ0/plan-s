@@ -11,7 +11,6 @@ import { pendingApprovals, PendingApprovalActions, PendingApprovalPanel } from "
 import { ConnectorCard } from "../ConnectorCard";
 import { QuestionCard } from "../QuestionCard";
 import { SecretRequestCard } from "../SecretRequestCard";
-import { SignInRequestCard } from "../SignInRequestCard";
 import { asMessage, singleQuestion, type InboxAnswerKind } from "./inbox-answer";
 import { InboxQuestionAnswer } from "./InboxQuestionAnswer";
 import { answerThread } from "./inbox-view";
@@ -60,8 +59,7 @@ function ConnectAnswer({ row, threadId, asker }: AnswerProps) {
 }
 
 function SignInAnswer({ row, threadId, asker }: AnswerProps) {
-  const botId = row.from.botId;
-  return botId && threadId ? <SignInRequestCard botId={botId} botName={asker?.name ?? row.from.name} color={asker?.color} threadId={threadId} message={asMessage(row)} /> : null;
+  return null;
 }
 
 function DoneButton({ view, row }: AnswerProps) {

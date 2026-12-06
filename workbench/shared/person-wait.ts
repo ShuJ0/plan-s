@@ -1,7 +1,6 @@
 // What a conversation waits on the person for: the one reading behind the sidebar's Waiting, the inbox, the phone's
 // Updates, what a "done" notification may say and what other bots are told.
 import { liveCardKind } from "./live-approval.ts";
-import { signInWaits } from "./sign-in-request.ts";
 import type { WireMessage } from "./wire.ts";
 
 export type PersonWaitKind = "approval" | "question" | "review" | "password" | "sign-in" | "connect";
@@ -26,14 +25,10 @@ type WaitRow = Pick<WireMessage, "id" | "at" | "kind" | "card" | "secret" | "sig
  * waits on nobody. */
 export function personWait(row: WaitRow): PersonWait | null {
   const own = { messageId: row.id, at: row.at, ...(row.from?.botId ? { botId: row.from.botId } : {}) };
-  const { secret, signIn, connector, card } = row;
+  const { secret, connector, card } = row;
   if (row.kind === "secret") {
     if (!secret || secret.provided || secret.dismissed || secret.superseded || secret.resumed || secret.stopped) return null;
     return { ...own, kind: "password", label: secret.label };
-  }
-  if (row.kind === "signin") {
-    if (!signIn || !signInWaits(signIn) || signIn.resumed || signIn.stopped) return null;
-    return { ...own, kind: "sign-in", label: signIn.instruction || signIn.site };
   }
   if (row.kind === "connector") {
     if (!connector || connector.status === "connected" || connector.dismissed || connector.superseded || connector.resumed || connector.stopped) return null;

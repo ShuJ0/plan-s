@@ -1,13 +1,13 @@
 // Security: the daily snapshot is counts, booleans and allowlisted words. Names, emails, ids, URLs, labels and
 // timestamps from the inputs never reach the event; only lengths, flags and allow() results do.
-import type { CloudAccountState, CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
+type CloudAccountState = any;
+type CloudPlanSnapshot = any;
 import { engineReady } from "@/components/EngineLibrary";
 import { analyticsEnabled, track } from "@/lib/analytics";
 import {
   allow, APP, CLOUD_TIER, CONNECTORS_MODE, DECIDER, EDITION, engineForDriver, LOCAL_VM_MODE, TRIAL_CREDIT, VOICE,
   type EventProps, type KeyProvider, type PropValue,
 } from "@/lib/analytics-allowlist";
-import { trialRunning } from "@/lib/cloud-plan";
 import { hasActiveConnection, type ConnectorStatus } from "@/lib/connector-status";
 import { addedServers } from "@/lib/openai-compat-endpoints";
 import type { Routine } from "@/lib/routines";
@@ -168,7 +168,7 @@ const tierPlan = (tier: string | undefined): CloudPlanFacts["plan"] => tier === 
 export function cloudPlanFromAccount(account: CloudAccountState | null | undefined): CloudPlanFacts {
   if (account?.status === "connected") {
     const paid = account.entitlement?.plan === "pro" && account.entitlement.status === "active";
-    return { plan: paid ? tierPlan(account.entitlement?.tier) : "none", trial: trialRunning(account.trial) };
+    return { plan: paid ? tierPlan(account.entitlement?.tier) : "none", trial: false };
   }
   if (account?.lastPlan) return { plan: account.lastPlan.active ? tierPlan(account.lastPlan.tier) : "none" };
   if (account?.account) return { plan: "none" };
@@ -194,8 +194,8 @@ async function settledAccount(read: () => Promise<CloudAccountState>, wait: (ms:
 }
 
 export function cloudPlanFromSnapshot(snapshot: CloudPlanSnapshot | null | undefined): CloudPlanFacts {
-  if (snapshot?.status === "paid") return { plan: tierPlan(snapshot.tier), trial: trialRunning(snapshot.trial) };
-  if (snapshot?.status === "none" || snapshot?.status === "attention") return { plan: "none", trial: trialRunning(snapshot.trial) };
+  if (snapshot?.status === "paid") return { plan: tierPlan(snapshot.tier), trial: false };
+  if (snapshot?.status === "none" || snapshot?.status === "attention") return { plan: "none", trial: false };
   return { plan: "unknown" };
 }
 

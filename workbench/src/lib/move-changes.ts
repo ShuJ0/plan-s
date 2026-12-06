@@ -1,6 +1,6 @@
 // The move step's lines in words (shared/move-changes.ts decides which apply).
 import type { MoveChangeLine, MoveFacts } from "../../shared/move-changes.ts";
-import { listOf } from "@/lib/cloud-send";
+const listOf = (names: string[]): string => names.join(", ");
 import { t } from "@/lib/i18n";
 
 /** At most this many names in one line; the rest are counted. */

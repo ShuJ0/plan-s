@@ -7,7 +7,6 @@ import { t } from "@/lib/i18n";
 import { listenLiveFrames } from "@/lib/live-events";
 import { usePageVisible } from "@/lib/page-visible";
 import { browserStreamAccess, createPreviewFramePainter, createPreviewStreamClient } from "@/lib/browser-stream-client";
-import { browserScope } from "@/lib/team-browser";
 import { api } from "@/state/store";
 import { useStoreSelector } from "@/state/store-select";
 
@@ -44,7 +43,7 @@ export function HandoffPreview({ botId, threadId, place, label, onOpen, disabled
     if (!streaming || !canvas.current) return;
     const painter = createPreviewFramePainter(canvas.current, () => setPhase("live"));
     const client = createPreviewStreamClient(
-      { access: browserStreamAccess(botId, window.location, browserScope(team, threadId)), maxWidth: 1120, maxHeight: 700, interactive: false },
+      { access: browserStreamAccess(botId, window.location, { threadId }), maxWidth: 1120, maxHeight: 700, interactive: false },
       { onFrame: (jpeg) => painter.paint(jpeg), onViewport: () => undefined, onConnectedChange: () => undefined, onUnauthorized: () => setPhase((now) => (now === "live" ? now : "none")) },
     );
     return () => { client.stop(); painter.stop(); };

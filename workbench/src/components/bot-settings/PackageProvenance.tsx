@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 
 import type { Bot } from "@/state/store";
-import { packageProvenance, type OrgLibraryInstall, type OrgLibraryListing } from "@/lib/org-library";
+type OrgLibraryInstall = unknown;
+type OrgLibraryListing = unknown;
+const packageProvenance = (_installedPackage: unknown, _installs: OrgLibraryInstall[]): unknown => undefined;
 import { useBotEditor } from "./BotEditorContext";
 
 export function PackageProvenance({ bot }: { bot: Bot }) {

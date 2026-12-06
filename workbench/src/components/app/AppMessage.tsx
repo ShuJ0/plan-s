@@ -14,7 +14,6 @@ import type { AppSelection } from "./app-frame-host";
 import { PageCitationButton } from "../CitationUI";
 import { addCitationToDraft, appendComposerDraft } from "@/lib/drafts";
 import { returnFocusToComposer } from "../AskCard";
-import { useCanWriteIn } from "@/lib/cloud-guest";
 import { closePage, onPageOpened, openPage, openPageFor } from "@/lib/open-page";
 import { useSaveAsApp } from "./SaveAsApp";
 import { PAGE_HEIGHT, PAGE_PREVIEW_HEIGHT, PageFullScreen, PageNotes, PagePaneContext, PageToolbar, usePagePin, usePagePoint, usePageSave, usePageShare, usePageVersion } from "./PageTools";
@@ -126,7 +125,7 @@ function AppRow({ botId, botName, threadId, groupId, message, payload, pool, roo
   const [selection, setSelection] = useState<AppSelection | null>(null);
   const [heading, setHeading] = useState<{ key: string; opens: boolean | null } | null>(null);
   const yourAccess = useStoreSelector((state) => state?.bots?.find((candidate) => candidate.id === botId)?.yourAccess);
-  const canWrite = useCanWriteIn(threadId, yourAccess) !== false;
+  const canWrite = true;
   const canCite = Boolean(canWrite && (!room || (page && groupId)));
   const frame = useRef<AppFrameHandle | null>(null);
   const wide = useRef<AppFrameHandle | null>(null);

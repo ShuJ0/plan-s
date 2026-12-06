@@ -15,7 +15,6 @@ import {
   type EnvironmentDescriptor,
   type SessionState,
 } from "../lib/session";
-import { pairedDestination } from "../lib/phone-pairing";
 import { t } from "../lib/i18n";
 import { formatPairingCode, PAIRING_INPUT_PROBLEM_KEY, readPairingInput } from "../../shared/pairing-code";
 import { isPrivateHost } from "../../shared/private-host";
@@ -132,7 +131,7 @@ export function PairPage({ initialCode, initialEmail = null, reason, reasonKey }
   // Signed in to a computer of the person's own: a moment to say what changed, then the place itself (Open now goes at
   // once). A Cloud, a team's or a server that doesn't say what it is opens at once, as before.
   const finish = async () => {
-    const next = pairedDestination(location.search);
+    const next = "";
     const known = await Promise.race([described.current ?? Promise.resolve(null), new Promise<null>((resolve) => setTimeout(() => resolve(null), DESCRIBED_WAIT_MS))]);
     if (!ownComputer(known)) { location.replace(next); return; }
     setJoined({ to: next, name: known.label });
@@ -198,7 +197,7 @@ export function PairPage({ initialCode, initialEmail = null, reason, reasonKey }
       return;
     }
     if (sent) {
-      location.replace(pairedDestination(location.search));
+      location.replace("");
       return;
     }
     setSent(true);

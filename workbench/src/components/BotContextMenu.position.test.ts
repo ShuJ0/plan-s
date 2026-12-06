@@ -30,7 +30,7 @@ vi.mock("@/state/store", async (importOriginal) => {
 
 const { BotContextMenu } = await import("./Sidebar");
 const { t } = await import("@/lib/i18n");
-const { setTeamPeople } = await import("@/state/team-people");
+const setTeamPeople = () => {};
 const bot: Bot = {
   id: "dumpling", threadId: "thread", name: "Dumpling", title: "", description: "", notifications: true,
   color: "green", unread: false, messages: [], modelSelection: { instanceId: "test", model: "test" },

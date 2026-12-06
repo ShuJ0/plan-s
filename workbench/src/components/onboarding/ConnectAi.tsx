@@ -9,12 +9,10 @@ import { useConnectAiPlace, useConnectAiSteps, useDialogOpened } from "@/lib/con
 import { t } from "@/lib/i18n";
 import { engineDisplayName } from "@/lib/engine-name";
 import { modelgoOfferable } from "@/lib/modelgo-offer";
-import { aiChoices, aiWorks, firstAis, organisationSignIn, signInFollows } from "@/lib/onboarding";
-import { claudeSignInWay } from "@/lib/claude-sign-in";
+import { aiChoices, aiWorks, firstAis, signInFollows } from "@/lib/onboarding";
 import { api, type InstanceInfo } from "@/state/store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { freeFallback } from "../../../shared/ai-ranking";
-import { OrganisationRow } from "./beats/OrganisationRow";
 import type { WelcomeAiNow } from "./welcome-ai";
 
 /** A local-model setup and a step finished in Terminal keep their own words; every other sign-in says the same plain line
@@ -53,7 +51,7 @@ function OtherWay({ instance, open, onToggle }: { instance: InstanceInfo; open: 
 export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boolean; tested: WelcomeAiNow | null; onChoose?: (instanceId: string) => void }) {
   const state = useStoreSelector((s) => ({ instances: s.instances, config: s.config }), sameFields);
   const dispatch = useStoreDispatch();
-  const organisation = organisationSignIn(window.ogb, { hosted });
+  const organisation = null;
   const [failed, setFailed] = useState(false);
   const [checking, setChecking] = useState(false);
   const [open, setOpen] = useState<string | null>(null);
@@ -66,7 +64,7 @@ export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boole
     try {
       const d = await api(fresh ? "/api/instances?fresh=1" : "/api/instances", { signal: AbortSignal.timeout(10_000) });
       if (request !== latestRequest.current) return;
-      dispatch({ type: "instances", instances: d.instances ?? [], claudeSignIn: claudeSignInWay(d.claudeSignIn) });
+      dispatch({ type: "instances", instances: d.instances ?? [], claudeSignIn: undefined });
       setFailed(false);
     } catch {
       if (request === latestRequest.current) setFailed(true);
@@ -148,13 +146,6 @@ export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boole
 
       {(organisation || otherRows.length > 0 || showModelgo) && (
         <div className="mt-3 w-full divide-y divide-hairline/40 overflow-hidden rounded-2xl bg-card text-left">
-          {organisation && (
-            <OrganisationRow
-              bridge={organisation}
-              onOpenSettings={() => dispatch({ type: "toggleAppSettings", open: true, section: "organization" })}
-              onConnected={() => void refresh()}
-            />
-          )}
           {showModelgo && <ModelgoOption open={open === "modelgo"} onToggle={() => {
             if (open !== "modelgo") step("chosen", { driverKind: "modelgo" });
             setOpen(open === "modelgo" ? null : "modelgo");

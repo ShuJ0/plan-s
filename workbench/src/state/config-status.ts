@@ -44,8 +44,6 @@ export interface ConfigStatus {
   toolGroups?: ToolGroup[];
   /** The person's own treg key for research: configured or not, never the key. */
   treg?: SavedKey;
-  /** The Postiz organisation API key, and the Postiz server it belongs to when it is not Postiz Cloud. */
-  postiz?: SavedKey & { url?: string };
   /** `everyClaudeBot`: the key runs every Claude bot, not only "Claude (API key)". */
   anthropic?: SavedKey & { everyClaudeBot?: boolean };
   openai?: SavedKey;
@@ -71,7 +69,7 @@ export interface ConfigStatus {
   billing?: { currency?: string; prices?: Record<string, { inputPerMillion: number; outputPerMillion: number; cachedInputPerMillion?: number }> };
   composio: SavedKey & { mode?: "managed" | "self-hosted" | "unavailable" };
   /** `included`: cloud computers come with Cloud Pro, no key is saved. */
-  box: SavedKey & { included?: boolean; /** A pasted API key is saved (`configured` is also true for a sign-in alone). */ keySaved?: boolean; signIn?: import("../../shared/boat-sign-in").BoatSignInStatus };
+  box: SavedKey & { included?: boolean; /** A pasted API key is saved (`configured` is also true for a sign-in alone). */ keySaved?: boolean };
   /** `servers`: named servers for the per-bot picker; empty for client sessions, missing from an older server. */
   vps: { configured: boolean; sshAlias: string; servers?: { name: string; sshAlias: string; memoryGb?: number; cpus?: number }[]; memoryGb?: number; cpus?: number };
   rooms: { turnTimeoutMinutes: number };

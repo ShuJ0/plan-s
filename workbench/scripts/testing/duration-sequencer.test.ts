@@ -149,14 +149,12 @@ describe("update-shard-weights", () => {
     const log = [
       "vitest (windows-latest, shard 4/4)\tUNKNOWN STEP\t2026-10-05T22:52:23.1Z  ✓ server/drivers/acp/acp.test.ts (150 tests) 41750ms",
       "2026-10-06T10:06:39.1Z  ^[[32m✓^[[39m server/a.e2e.test.ts ^[[2m(^[[22m39 tests | ^[[33m1 skipped^[[39m^[[2m)^[[22m^[[33m 316800^[[2mms^[[22m^[[39m",
-      "2026-10-06T10:03:21.1Z  ↓ scripts/testing/cloud-preview.e2e.test.ts (1 test | 1 skipped)",
       "2026-10-06T10:03:22.1Z    ❯ server/b.test.ts:12:3",
       "2026-10-06T10:03:23.1Z  × server/c.test.ts (3 tests | 1 failed) 9000ms",
     ].join("\n");
     expect(Object.fromEntries(parseVitestLog(log))).toEqual({
       "server/drivers/acp/acp.test.ts": 41.75,
       "server/a.e2e.test.ts": 316.8,
-      "scripts/testing/cloud-preview.e2e.test.ts": 0,
       "server/c.test.ts": 9,
     });
   });

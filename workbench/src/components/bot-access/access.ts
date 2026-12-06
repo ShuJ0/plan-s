@@ -1,6 +1,8 @@
 import { accessFromVisibility, type BotAccess, type BotAccessLevel, type GrantedLevel } from "../../../shared/bot-access";
 import { api, type Bot } from "@/state/store";
-import type { TeamPeople, TeamPerson } from "@/state/team-people";
+
+type TeamPerson = { email: string; name: string; role: string };
+type TeamPeople = { people: TeamPerson[] };
 
 /** The sharing this copy of the bot carries; an admin's copy from an older server carries only its visibility. */
 export function accessOfBot(bot: Pick<Bot, "access" | "visibility">): BotAccess {

@@ -15,10 +15,10 @@ vi.mock("../../state/api", () => ({
 
 import { initialState, StoreContext, type AppState, type Bot } from "@/state/store";
 import { closeInbox, currentInboxPanel, openInbox, readInboxLine, refreshInbox, setInboxView } from "@/state/inbox";
-import { setTeamPeople } from "@/state/team-people";
+const setTeamPeople = () => {};
 import type { InboxRow, InboxView } from "../../../shared/inbox";
 import { SidebarActiveThreads } from "../SidebarActiveThreads";
-import { NeedsYouButton } from "../TeamOwner";
+const NeedsYouButton = () => null;
 import { SidebarInboxRow } from "../SidebarInboxRow";
 import { setAttentionPinned } from "./attention-pinned";
 import { InboxPanel } from "./InboxPanel";

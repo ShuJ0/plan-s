@@ -11,7 +11,6 @@ const ROOT = new URL("../../", import.meta.url);
 
 const READS: Record<string, number> = {
   "src/App.tsx": 1,
-  "src/components/AppNotices.tsx": 1,
   "src/components/ArchivedBotsPanel.tsx": 1,
   "src/components/AwakeBotsPicker.tsx": 2,
   "src/components/BrowserPanel.tsx": 2,
@@ -57,7 +56,6 @@ const READS: Record<string, number> = {
   "src/components/TailnetComputers.tsx": 2,
   "src/components/TeamCanvas.tsx": 2,
   "src/components/TeamDialog.tsx": 1,
-  "src/components/TeamMapPage.tsx": 2,
   "src/components/TeamOwner.tsx": 3,
   "src/components/TeamSettingsDialog.tsx": 1,
   "src/components/UsageCaps.tsx": 1,

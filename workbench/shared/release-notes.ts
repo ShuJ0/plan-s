@@ -5,7 +5,17 @@
 // Markdown notes into an entry with `releaseFromMarkdown`, which drops everything else.
 import { z } from "zod";
 
-import { compareVersions } from "./announcements.ts";
+function versionParts(value: string): [number, number, number] | null {
+  const match = /^(\d{1,6})\.(\d{1,6})\.(\d{1,6})(?:[-+].*)?$/.exec(value.trim());
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+}
+
+function compareVersions(a: string, b: string): number | null {
+  const left = versionParts(a), right = versionParts(b);
+  if (!left || !right) return null;
+  for (let i = 0; i < 3; i++) if (left[i] !== right[i]) return left[i]! < right[i]! ? -1 : 1;
+  return 0;
+}
 
 export const RELEASES_FILE = "announcements/releases.json";
 export const RELEASES_SCHEMA_FILE = "announcements/releases.schema.json";

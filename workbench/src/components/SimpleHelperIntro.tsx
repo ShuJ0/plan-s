@@ -7,7 +7,6 @@ import { activeLocale, t } from "@/lib/i18n";
 import { detectSetupWithin, localSetupImport, setupImportApi } from "@/lib/setup-import";
 import { api, type Bot, type InstanceInfo, type Message } from "@/state/store";
 import { sameFields, useStoreSelector } from "@/state/store-select";
-import { useTeamPeople, type TeamPeople } from "@/state/team-people";
 import { freeFallback } from "../../shared/ai-ranking";
 import { greetingName } from "../../shared/greeting-name";
 import { followupText, type HelperFollowupFacts } from "../../shared/helper-followup";
@@ -127,7 +126,7 @@ export function SimpleHelperIntro({ botId, threadId, message, answered, followup
   const lines = introLines({ name: bot?.name ?? "MausBot", chief: Boolean(bot?.chiefOfStaff), person, team });
   const look = useLookAround(!answered);
   const ai = thinksWith(bot, state.instances);
-  const connects = whoConnectsAi(useTeamPeople());
+  const connects = whoConnectsAi(null);
 
   // A first run's intro plays once: it asks for the follow-up, which then stays in the conversation. One the person could
   // already see when the first run landed keeps its lines rather than vanishing to arrive again.

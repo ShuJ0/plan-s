@@ -12,7 +12,6 @@ import { sameFields, useStoreSelector } from "@/state/store-select";
 import type { LocaleKey } from "@/locales";
 import type { TraceList, TraceRootSummary } from "../../shared/usage-trace";
 import { BotAvatar } from "./Avatar";
-import { PlanUsage } from "./PlanUsage";
 import { Select } from "./Select";
 import { UsageBudgetCards, type BudgetState } from "./UsageBudget";
 import { UsageCapsCard, type UsageCapView } from "./UsageCaps";
@@ -357,7 +356,6 @@ export function UsageSection() {
             </SettingsRows>
           </SettingsGroup>
         </>}
-        <PlanUsage />
         <UsageCapsCard view={summary?.caps} onSaved={() => setVersion((value) => value + 1)} />
         <UsageBudgetCards budget={budget} />
       </div>
@@ -401,7 +399,6 @@ export function UsageSection() {
           </section>
         </>
       )}
-      <PlanUsage />
       <UsageCapsCard view={summary?.caps} onSaved={() => setVersion((value) => value + 1)} />
       <UsageBudgetCards budget={budget} />
     </div>

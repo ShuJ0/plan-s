@@ -3,7 +3,6 @@ import { personPin, type Place } from "@/lib/place";
 import type { Bot, Task } from "@/state/store";
 import { ApprovalChip, GoalToggle } from "./ComposerPlusMenu";
 import { ModelPicker } from "./ModelPicker"; import { isPlaceId } from "@/lib/place-chat"; import { PlacedModelPill } from "./PlacedBotMenu";
-import { PhonePlus } from "./PhonePlus";
 import { PlaceChip } from "./PlaceChip";
 import type { ApprovalChoice } from "./thread-approval";
 
@@ -29,10 +28,6 @@ export function ComposerAdvancedTools({ profile, bot, task, locked, remoteClient
   const ownLevel = approval && profile && bot && approvalModeFor(bot) !== approvalModeFor(profile);
   return (
     <div data-composer-tools className="flex min-w-0 flex-wrap items-center gap-1">
-      {!locked && (
-        <PhonePlus quiet onAttach={onAttach} goal={goal} teach={teach} callBotId={callBotId}
-          approval={approval && bot && { name: bot.name, choice: approval }} place={place} />
-      )}
       {bot && (isPlaceId(bot.id) ? <PlacedModelPill bot={bot} quiet /> : <ModelPicker key={bot.threadId} bot={bot} threadId={bot.threadId} quiet />)}
       {!locked && goal?.on && <GoalToggle {...goal} />}
       {!locked && ownLevel && <ApprovalChip choice={approval} quiet />}

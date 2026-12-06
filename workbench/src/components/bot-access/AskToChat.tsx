@@ -3,14 +3,13 @@ import { useState } from "react";
 import { botOwner } from "../../../shared/bot-owner";
 import { t } from "@/lib/i18n";
 import { api, type Bot } from "@/state/store";
-import { useTeamPeople } from "@/state/team-people";
 
 type Asked = Array<{ email: string; name: string }>;
 
 /** "Ask Ada to chat" for a team bot this person can only view: its owner gets an Allow / Not now card in their inbox (the
  * admins, when nobody on the team owns it), and Allow lets this person chat at once. */
 export function AskToChat({ bot }: { bot: Pick<Bot, "id" | "createdBy" | "reportsTo" | "defaultBot"> }) {
-  const team = useTeamPeople();
+  const team = null;
   const [asked, setAsked] = useState<Asked | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

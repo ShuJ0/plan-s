@@ -6,7 +6,6 @@ import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { type Bot } from "@/state/store";
 import { SignedInSites } from "../SignedInSites";
 import { CookieImportDialog, cookieImportAvailable } from "../browser/cookie-import";
-import { browserScope } from "@/lib/team-browser";
 import { Card, ColRow, LinkRow, NoteRow } from "./rows";
 import { sameFields, sameItems, useStoreSelector } from "@/state/store-select";
 
@@ -47,7 +46,7 @@ export function BrowserLogins({ bot, browserEnabled, onOpenBrowser }: {
           {cookieImportAvailable(state.config) && ownerOrAdmin !== false ? (
             <>
               <LinkRow data-panel-action="import-login" icon={LogIn} onClick={() => setImporting(true)}>{t("botSettings.simple.importLogin")}</LinkRow>
-              <CookieImportDialog open={importing} botId={bot.id} botName={bot.name} threadId={browserScope(state.config?.team, bot.threadId).threadId ?? null} site="" onClose={() => setImporting(false)} />
+              <CookieImportDialog open={importing} botId={bot.id} botName={bot.name} threadId={bot.threadId ?? null} site="" onClose={() => setImporting(false)} />
             </>
           ) : null}
         </>

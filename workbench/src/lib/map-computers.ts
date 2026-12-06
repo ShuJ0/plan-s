@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/state/store";
 import { listenLiveFrames } from "@/lib/live-events";
 import type { MapComputer, MapComputersPayload } from "../../shared/map-computer";
-import type { TeamComputers } from "./team-canvas-computers";
+
+type TeamComputers = { own: Map<string, string>; team?: { id: string; botIds: string[] } };
 
 export const MAP_COMPUTERS_POLL_MS = 2_000;
 const NO_COMPUTERS: MapComputer[] = [];

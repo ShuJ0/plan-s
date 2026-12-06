@@ -1,1 +1,1 @@
-export * from "../../packages/phone-protocol/src/cursor-face-data.ts";
+export * from "../../shared/cursor-face-data.ts";

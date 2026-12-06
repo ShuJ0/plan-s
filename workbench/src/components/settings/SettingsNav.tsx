@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { ArrowUpRight, ChevronRight, ChevronsUpDown, Laptop, Search, UserRound, X } from "lucide-react";
-import { cloudColor } from "@/lib/cloud-look";
 import { placeInitials } from "@/lib/places";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -14,7 +13,6 @@ import { profileInitials } from "../SidebarProfileMenu";
 import { Switch, SettingsTag } from "../SettingsPrimitives";
 import { accountLine, useAccountSummary, useYou } from "./account-summary";
 import { devicesDot, devicesPlaceKey, useDevicesSignal, type NavDot } from "./devices-signal";
-import { usePhonePlaceState } from "./phone-status";
 import type { SettingsPlace } from "./settings-context";
 import { OWNERS, pageById, type SearchHit, type SettingsContext, type SettingsOwner, type SettingsPage, type SettingsPageId } from "./settings-index";
 import { useUpdaterState } from "@/lib/updater";
@@ -27,7 +25,7 @@ export const NAV_ITEM = "relative flex h-8 w-full shrink-0 cursor-pointer items-
 /** A place's badge as its rail circle draws it; with no colour of its own (This computer, or a Cloud in a browser) it is a
  * quiet filled tile with an edge, so it never vanishes on the sheet. */
 export function PlaceBadge({ place, size }: { place: Pick<SettingsPlace, "kind" | "name" | "color"> & { named?: boolean }; size: number }) {
-  if (cloudColor(place.color)) {
+  if (false) {
     return <PlaceMark place={{ kind: place.kind === "server" ? "cloud" : place.kind, name: place.name, color: place.color, ...(place.named ? { named: true as const } : {}) }} size={size} />;
   }
   const glyph = size <= 14 ? 10 : size <= 20 ? 12 : 14;
@@ -109,15 +107,13 @@ type Dot = { tone: NavDot; label: string };
 
 /** The mark beside Devices, said in words too: amber while a device or the private network needs the person, green while
  * a phone is connected and nothing does. Before Devices has been read, the phones alone decide it. */
-function useDevicesDot(place: SettingsPlace, enabled: boolean): Dot | null {
-  const phone = usePhonePlaceState(enabled);
+function useDevicesDot(place: SettingsPlace, _enabled: boolean): Dot | null {
   const seen = useDevicesSignal(devicesPlaceKey(place));
   if (seen) {
     const tone = devicesDot(seen);
     return tone && { tone, label: t(tone === "warning" ? "settings.nav.devicesNeedYou" : "settings.nav.phoneConnectedAllClear") };
   }
-  if (phone.kind === "paired" && phone.connected) return { tone: "success", label: t("settings.nav.phoneConnected") };
-  return phone.kind === "attention" ? { tone: "warning", label: t("settings.nav.phoneNeedsYou") } : null;
+  return null;
 }
 
 function PageDot({ dot }: { dot: Dot }) {

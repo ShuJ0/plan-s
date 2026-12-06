@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { cloudWorkNow, cloudWorkTitle, noteCloudUnanswered, onCloudWork, type CloudWork } from "@/lib/cloud-work";
 import { t } from "@/lib/i18n";
 import { plainErrorLine } from "@/lib/plain-error";
 import type { AppState } from "@/state/store";
-import { useTeamPeople } from "@/state/team-people";
 
 export function ChatNotice({ notice }: { notice: AppState["notice"] }) {
   if (!notice) return null;
@@ -38,8 +36,8 @@ export function chatErrorShape(message: string | null, work: CloudWork | null, c
 }
 
 export function ChatErrorBanner({ message, onDismiss }: { message: string | null; onDismiss: () => void }) {
-  const member = useTeamPeople()?.admin === false;
-  const [work, setWork] = useState(cloudWorkNow);
+  const member = false;
+  const [work, setWork] = useState(null);
   const [calmFor, setCalmFor] = useState<string | null>(null);
   // Follows the window's word on an operation of ours (lib/cloud-work.ts), which lives outside React.
   useEffect(() => onCloudWork(setWork), []);
@@ -59,7 +57,7 @@ export function ChatErrorBanner({ message, onDismiss }: { message: string | null
     return (
       <div className="w-full px-5">
         <div role="status" data-chat-cloud-work className="mb-2 flex items-start gap-2 rounded-lg border border-hairline/40 bg-panel px-3 py-2 text-[13px] text-ink-secondary">
-          <p className="min-w-0 flex-1 break-words">{`${cloudWorkTitle(work, work.name ?? null)}. ${t("cloudWork.notSent")}`}</p>
+          <p className="min-w-0 flex-1 break-words">{`${""}. ${t("cloudWork.notSent")}`}</p>
           <button type="button" onClick={onDismiss} aria-label={t("chat.error.dismiss")} title={t("chat.error.dismiss")} className="shrink-0 rounded p-0.5 hover:bg-raised">
             <X size={13} />
           </button>

@@ -5,7 +5,14 @@
  * see a saved secret as a list row, never its value.
  */
 import { CUSTOM_SECRET_LABEL_MAX } from "./credential-request.ts";
-import type { LoginBots, OnePasswordItemRef } from "./logins.ts";
+
+/** Which bots may use a login: every bot, or the ones named. */
+export type LoginBots = "all" | string[];
+/** One 1Password item: `<vault id>:<item id>`, and whether it has bots of its own instead of its vault's. */
+export interface OnePasswordItemRef {
+  item: string;
+  ownBots: boolean;
+}
 
 /** One saved secret as Settings shows it. There is no value field, and no
  * route ever returns one: a saved value is only ever replaced. */

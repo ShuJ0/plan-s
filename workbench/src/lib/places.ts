@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import type { CloudSwatch } from "../../electron/cloud-list.mjs";
-import type { RailPlace, RailState } from "../../electron/cloud-rail.mjs";
+type CloudSwatch = string | null;
+type RailPlace = any;
+type RailState = any;
 import type { PlaceColorOutcome } from "../../electron/place-look.mjs";
-import type { CloudRemoveOutcome } from "../../electron/cloud-account.mjs";
-import { ipcErrorText } from "@/lib/cloud-send";
+type CloudRemoveOutcome = any;
+const ipcErrorText = (cause: unknown): string => cause instanceof Error ? cause.message : "";
 import { t } from "@/lib/i18n";
 
 const NONE: RailState = { places: [], add: { cloud: false, link: false, address: false } };

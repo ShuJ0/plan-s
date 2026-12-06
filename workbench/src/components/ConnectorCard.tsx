@@ -8,12 +8,10 @@ import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { AUTHORIZATION_LINK_MS, reserveConnectionPage, reusableConnectionUrl, type PendingAuthorization } from "@/lib/connector-oauth";
 import { accountAliasTaken, requiresAccountAlias } from "@/lib/connector-status";
-import { mcpSignInLink } from "@/lib/mcp-sign-in";
 import { cn } from "@/lib/cn";
 import { askPrimary, ASK_QUIET_BUTTON, AskCard, AskSettledLine } from "./AskCard";
 import { CardHint } from "./CardHint";
 import { ConnectorAlsoUseful } from "./ConnectorAlsoUseful";
-import { GithubChatCard } from "./github/GithubChatCard";
 
 const STATUS_CHECK_MS = 4_000;
 /** Composio marks an unfinished account EXPIRED shortly after its link lapses; the card keeps asking until it can say so. */
@@ -22,7 +20,7 @@ const STATUS_WATCH_MS = AUTHORIZATION_LINK_MS + 2 * 60 * 1_000;
 type ConnectorCardProps = { botId: string; color?: Bot["color"]; threadId: string; message: Message };
 
 export function ConnectorCard(props: ConnectorCardProps) {
-  return props.message.connector?.source === "github" ? <GithubChatCard {...props} /> : <AppConnectorCard {...props} />;
+  return <AppConnectorCard {...props} />;
 }
 
 function AppConnectorCard({ botId, color, threadId, message }: ConnectorCardProps) {
@@ -107,7 +105,7 @@ function AppConnectorCard({ botId, color, threadId, message }: ConnectorCardProp
           body: JSON.stringify(alias ? { threadId, alias } : { threadId }),
         });
       if (!isCurrent()) return;
-      const url = mcpSignInLink(typeof result.url === "string" ? result.url : null);
+      const url = typeof result.url === "string" ? result.url : null;
       if (!url) throw new Error(t("connectors.invalidAuthorizationUrl"));
       setAuthorization({ target, url, createdAt });
       if (!await launch.open(url) && isCurrent()) {

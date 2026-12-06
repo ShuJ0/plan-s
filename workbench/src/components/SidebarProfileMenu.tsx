@@ -33,50 +33,50 @@ import {
 
 import { accountMenuItems, AccountsSheet, useAccounts } from "./AccountMenu";
 import { accountLine, useAccountSummary } from "./settings/account-summary";
-import { usePhonePlaceState, type PhonePlaceState } from "./settings/phone-status";
+type PhonePlaceState = any;
+const usePhonePlaceState = (_open: boolean): PhonePlaceState => ({ kind: "none", connected: false });
 import { useSettingsPlace } from "./settings/settings-place";
-import { AccountMoveStatus, useAccountMove, type AccountMoveKind } from "./AccountMove";
+type AccountMoveKind = any;
+const AccountMoveStatus = (_p: any): null => null;
+const useAccountMove = (_cloudHome: unknown, _opts: unknown): { kind: AccountMoveKind | null; place: unknown } => ({ kind: null, place: null });
 import { InitialsAvatar } from "./Avatar";
 import { AboutDialog, SignOutConfirm } from "./lazy-views";
-import { CloudTile } from "./cloud-buy/parts";
-import { usageBridge } from "./CloudUsageMeter";
-import { useCloudPlanSnapshot } from "./CloudTrialNotice";
+const CloudTile = (_p: any): null => null;
+const usageBridge = (_cloudHome: unknown): null => null;
+const useCloudPlanSnapshot = (_bridge: unknown): null => null;
 import type { WorkspacePlace } from "./DesktopWorkspaceSwitcher";
 import { railShown, usePlaces } from "@/lib/places";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { useAutomationsNeedYou } from "./SidebarFooterNav";
-import { useCloudFilesReady } from "@/lib/cloud-files";
+const useCloudFilesReady = (): boolean => false;
 import { SidebarPopoverMenu, type SidebarMenuItem } from "./SidebarPopoverMenu";
 import { api, type Action, type AppSettingsSection } from "@/state/store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { serverCheckPhase, serverUpdateRow, type ServerUpdateCheck, type ServerUpdatePhase } from "@/lib/server-update";
-import type { CloudAccountBridge, CloudAccountState } from "../../electron/cloud-account.mjs";
+type CloudAccountBridge = any;
+type CloudAccountState = any;
 import { updaterMessage, useUpdaterState, type UpdaterState } from "@/lib/updater";
 import { productName } from "../lib/brand";
-import { cloudColor } from "@/lib/cloud-look";
+const cloudColor = (_color: unknown): boolean => false;
 import { cn } from "@/lib/cn";
 import { includedUsePercent, meterPercent, resetLine } from "@/lib/usage-meter";
-import type { CloudPlanSnapshot } from "../../electron/cloud-account.mjs";
+type CloudPlanSnapshot = any;
 import { activeLocale, t } from "@/lib/i18n";
-import { createTeamAction } from "@/lib/teams-whats-new";
+const createTeamAction = (_args: unknown): null => null;
 import { WHATS_NEW_SOURCES } from "@/lib/whats-new";
 import type { LocaleKey } from "@/locales";
-import { useTeamPeople } from "@/state/team-people";
 import { useTeamInviteLink } from "./InvitePeople";
 import { FEEDBACK_URL, HELP_CENTER_URL, RELEASES_URL, appVersion, openExternalLink } from "@/lib/app-links";
-import { pageIsThisComputer } from "@/lib/companion-bridge";
-import { cloudPlanLabel } from "@/lib/cloud-plan";
+const pageIsThisComputer = (): boolean => true;
 import { shortcutLabel } from "./ShortcutHint";
-import { useAnnouncements } from "./announcements/use-announcements";
+const useAnnouncements = (): { account: unknown; cloudBridge: unknown; branded: unknown; organization: unknown } => ({ account: null, cloudBridge: null, branded: null, organization: null });
 import { useOtherServerName } from "@/lib/other-server"; import { useFeature } from "@/lib/use-feature";
 import { isOwnerOrAdmin, profileForSession, readSessionState, type SessionState } from "@/lib/session";
-import {
-  cloudPhoneDestination,
-  phonePairingSettingsAction,
-  phonePairNowAction,
-  type CloudPhoneDestination,
-  type PhoneDestination,
-} from "@/lib/phone-pairing";
+type CloudPhoneDestination = any;
+type PhoneDestination = any;
+const cloudPhoneDestination = (_state: unknown): unknown => null;
+const phonePairingSettingsAction = (): { type: string } => ({ type: "noop" });
+const phonePairNowAction = (): { type: string } => ({ type: "noop" });
 
 export function profileInitials(profile?: { name?: string; email?: string }): string {
   const name = profile?.name?.trim();
@@ -647,7 +647,7 @@ export function usePlanEntry(session: SessionState | null): PlanEntry | null {
     : cloudHome && !hasTeam && isOwnerOrAdmin(session));
   if (!here) return null;
   const percent = snapshot?.status === "paid" && snapshot.usage?.meters.length ? includedUsePercent(snapshot.usage) : null;
-  const line = !desktop ? undefined : percent !== null ? t("sidebar.menu.plan.used", { plan: summary.plan ?? cloudPlanLabel(snapshot?.tier), percent })
+  const line = !desktop ? undefined : percent !== null ? t("sidebar.menu.plan.used", { plan: summary.plan ?? "", percent })
     : summary.signedIn === false || summary.plan === t("settings.account.free") ? t("sidebar.menu.plan.free") : summary.plan ?? undefined;
   return { ...(line ? { line } : {}), percent, open: () => dispatch({ type: "toggleAppSettings", open: true, section: "plan" }) };
 }
@@ -669,7 +669,7 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
   const simple = account !== undefined;
   const [menuOpen, setMenuOpen] = useState(false);
   const advancedMode = useAdvancedMode(), skillBurger = useFeature("skillBurger"), promotions = useFeature("promotions");
-  const teamRole = useTeamPeople()?.me?.role, invite = useTeamInviteLink();
+  const teamRole = null, invite = useTeamInviteLink();
   const automationsNeedYou = useAutomationsNeedYou();
   const phoneState = usePhonePlaceState(menuOpen);
   const place = useSettingsPlace();

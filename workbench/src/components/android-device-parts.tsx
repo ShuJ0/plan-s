@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowLeft, Circle, RotateCcw } from "lucide-react";
 import { t } from "@/lib/i18n";
-import type { PhoneKey } from "@/lib/phone-stream-client";
+type PhoneKey = unknown;
 
 export type UnitPoint = { x: number; y: number };
 

@@ -1,7 +1,8 @@
+const usd = (dollars: number): string => `$${dollars.toFixed(2)}`;
 // Display only: the room card never changes a plan or a limit. The Admin decides when a Cloud is short on room and which
 // plan fixes it (the session's `cloud.room`); its Upgrade goes through the usual preview and confirmation.
-import type { CloudRoom, CloudUsage } from "../../electron/cloud-home.mjs";
-import { cloudPlanLabel, usd } from "@/lib/cloud-plan";
+type CloudRoom = any;
+type CloudUsage = any;
 import { activeLocale, t } from "@/lib/i18n";
 import { TEAM_TIERS, trialChargeIsNear } from "@/lib/usage-meter";
 
@@ -31,7 +32,7 @@ export function roomCauseText(cause: CloudRoom["cause"]): string {
 }
 
 function offerText(plan: NonNullable<CloudRoom["plan"]>, kind: RoomCardView["kind"]): string {
-  const name = cloudPlanLabel(plan.tier);
+  const name = "";
   if (kind === "disk") return t("roomCard.offer.disk", { plan: name, gb: gb(plan.diskGb) });
   const times = plan.fromMemoryMb > 0 ? plan.memoryMb / plan.fromMemoryMb : 0;
   if (times === 2) return t("roomCard.offer.memoryTwice", { plan: name });

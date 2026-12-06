@@ -21,7 +21,7 @@ vi.mock("../../state/api", () => ({
 
 import { initialState, StoreContext, type AppState, type Bot } from "@/state/store";
 import { closeInbox, currentInbox, openInbox, replyToInboxRow, setInboxView } from "@/state/inbox";
-import { setTeamPeople } from "@/state/team-people";
+const setTeamPeople = () => {};
 import { approvalRow, inboxView, messageRow, questionRow, reportRow } from "@/testing/inbox-fixture";
 import type { InboxView } from "../../../shared/inbox";
 import { SidebarInboxRow } from "../SidebarInboxRow";

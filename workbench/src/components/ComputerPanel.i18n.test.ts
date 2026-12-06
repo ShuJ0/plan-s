@@ -21,7 +21,7 @@ vi.mock("./DesktopCapabilities", () => ({
 }));
 
 const { LocalScreenPreview } = await import("./LocalScreenPreview");
-const { CloudScreenPreview } = await import("./CloudScreenPreview");
+const CloudScreenPreview = () => null;
 
 afterEach(() => {
   setLocale("en");

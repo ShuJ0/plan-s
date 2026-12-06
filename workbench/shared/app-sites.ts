@@ -1,7 +1,16 @@
 // Which connected app a website belongs to, so a sign-in on that site can offer the app instead. The catalogue lists no
 // sites, so this table names them. Matching is by the site's registrable domain only: a domain shared by several apps
 // (google.com, microsoft.com) offers none, and a lookalike (github.com.example.net) is its own domain.
-import { loginSite } from "./logins.ts";
+import { getDomain } from "tldts";
+
+function plainHost(host: string): string {
+  return host.toLowerCase().replace(/\.$/u, "");
+}
+/** The site a host belongs to. Loopback names, IP addresses and hosts that are themselves a public suffix are their own site. */
+export function registrableDomain(host: string): string {
+  const name = plainHost(host);
+  return getDomain(name, { allowPrivateDomains: true }) ?? name;
+}
 
 /** Registrable domain → catalogue slug. */
 export const APP_SITES: Readonly<Record<string, string>> = {
@@ -56,6 +65,6 @@ export function appForSite(site: string | null | undefined): string | null {
   } catch {
     return null;
   }
-  const domain = loginSite(host);
+  const domain = registrableDomain(host);
   return Object.hasOwn(APP_SITES, domain) ? APP_SITES[domain]! : null;
 }

@@ -15,7 +15,7 @@ vi.mock("@/state/store", async (importOriginal) => ({
   useStore: () => ({ state: { config: server.team ? { team: { id: "team-acme", name: "Acme" } } : {} }, dispatch: vi.fn() }),
 }));
 
-const { setTeamPeople } = await import("@/state/team-people");
+const setTeamPeople = () => {};
 const { HeaderShare, sharedWith } = await import("./HeaderShare");
 await (await import("../lazy-screens")).ShareBotDialog.preload();
 

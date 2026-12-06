@@ -1,8 +1,6 @@
 import type { NewBotDefaults } from "../../shared/new-bot-defaults";
 import { api, type Action, type Bot, type ModelSelection } from "@/state/store";
-import { teamChats } from "@/state/team-chats";
-import { setTeamSide } from "@/state/team-side";
-import { currentTeamPeople, departmentOwner, type TeamPeople } from "@/state/team-people";
+type TeamPeople = unknown;
 import { openBot } from "@/state/thread-navigation";
 import type { BotSource } from "./analytics-allowlist";
 import { BotCreationDraft } from "./bot-creation-draft";
@@ -32,9 +30,7 @@ export function freeName(name: string, bots: ReadonlyArray<Pick<Bot, "name">>): 
 /** Who a new team bot reports to: the person chosen, else whoever every bot of its department reports to, else this
  * person. */
 export function reportsToFor(chosen: string | null, section: string | undefined, bots: readonly Bot[], team: TeamPeople): string | null {
-  if (chosen) return chosen;
-  const department = bots.filter((bot) => !bot.hidden && (bot.section?.trim() || "") === (section?.trim() || ""));
-  return departmentOwner(department, team)?.email ?? team.me?.email ?? null;
+  return chosen;
 }
 
 /** A bot just made joins the sidebar and, unless the caller keeps its own place, its chat opens: on a team's Cloud the
@@ -43,7 +39,7 @@ export function announceNewBot(dispatch: (action: Action) => void, bot: Bot, war
   { preserveSelection = false, showThreads, source, role, paused }: { preserveSelection?: boolean; showThreads: boolean; source: BotSource; role?: string; paused?: boolean }) {
   botCreated(source, role);
   dispatch({ type: "botAdded", bot, preserveSelection });
-  if (!preserveSelection && teamChats()) openBot(dispatch, bot, showThreads);
+  if (!preserveSelection) openBot(dispatch, bot, showThreads);
   if (warnings.length) dispatch({ type: "error", message: warnings.join("\n") });
   if (paused) showCreatedPaused(bot.id);
 }
@@ -123,7 +119,7 @@ const failed = (action: Extract<Action, { type: "newBot" }>, dispatch: (action: 
  * with others opens on the Team side, in the chat they all read. */
 export async function makeNewBot(action: Extract<Action, { type: "newBot" }>, bots: readonly Bot[], dispatch: (action: Action) => void,
   showThreads: boolean, request: typeof api = api): Promise<void> {
-  const team = currentTeamPeople();
+  const team = null;
   let asked: { name: string; chosen: Placement; template?: NewBotDefaults; shared: boolean } | undefined;
   if (team && nameAsker) {
     dispatch({ type: "botCreationPending", on: false });
@@ -147,7 +143,7 @@ export async function makeNewBot(action: Extract<Action, { type: "newBot" }>, bo
     failed(action, dispatch, cause);
     return;
   }
-  if (asked?.shared && !action.preserveSelection) setTeamSide("team");
+  
   announceNewBot(dispatch, made.bot, made.warnings, { preserveSelection: action.preserveSelection, showThreads, source: "blank", paused: made.paused });
   if (made.startsOnAsk) dispatch({ type: "notice", notice: { kind: "note", botName: null, text: t("newBot.startsOnAsk", { name: made.bot.name }) } });
   action.onCreated?.(made.bot);

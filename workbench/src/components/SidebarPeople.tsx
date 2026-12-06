@@ -13,9 +13,6 @@ import { openBot, openThread, type AppState, type Bot } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
 import { sameFields, useStoreSelector } from "@/state/store-select";
 import { openInbox } from "@/state/inbox";
-import { retryTeamPeople, useTeamPeople, useTeamPeopleStatus, type TeamPerson } from "@/state/team-people";
-import { PersonFace } from "./TeamOwner";
-import { HereDot } from "./TeamPresence";
 import { useTeamInviteLink } from "./InvitePeople";
 
 /** The bot that is this person's inbox: their own Chief, else their own MausBot. */
@@ -47,7 +44,7 @@ const teammateLabel = (person: TeamPerson, presence: boolean) =>
 
 /** While the people load, or when they could not: a quiet line in their place, with a way to try again. */
 function PeopleStatusLine({ compact }: { compact: boolean }) {
-  const status = useTeamPeopleStatus();
+  const status = "ready";
   if (compact || status === "ready") return null;
   return (
     <section aria-label={t("sidebar.people.title")} data-sidebar-people={status} className="px-2 pb-1">
@@ -55,7 +52,7 @@ function PeopleStatusLine({ compact }: { compact: boolean }) {
       {status === "loading" ? <div role="status" className="px-2 py-1 text-[13px] text-ink-tertiary">{t("sidebar.people.loading")}</div> : (
         <div role="alert" className="flex items-center gap-2 px-2 py-1 text-[13px] text-ink-secondary">
           <span className="min-w-0 flex-1 truncate">{t("sidebar.people.failed")}</span>
-          <button type="button" onClick={retryTeamPeople} data-people-retry className="shrink-0 rounded-md px-1.5 text-[12px] font-medium text-accent hover:bg-raised/60">{t("sidebar.people.retry")}</button>
+          <button type="button" onClick={() => {}} data-people-retry className="shrink-0 rounded-md px-1.5 text-[12px] font-medium text-accent hover:bg-raised/60">{t("sidebar.people.retry")}</button>
         </div>
       )}
     </section>
@@ -64,7 +61,7 @@ function PeopleStatusLine({ compact }: { compact: boolean }) {
 
 /** `onOpened`: a row was chosen (the phone's full-screen list closes then). */
 export function SidebarPeople({ compact, onOpened }: { compact: boolean; onOpened?: () => void }) {
-  const team = useTeamPeople();
+  const team = null;
   const store = useStoreRef();
   const showThreads = useShowThreads();
   const meEmail = team?.me?.email;
@@ -110,8 +107,6 @@ export function SidebarPeople({ compact, onOpened }: { compact: boolean; onOpene
               <button type="button" onClick={() => open(person)} aria-label={label} title={label} data-person={person.email}
                 className="relative flex rounded-full p-1 hover:bg-raised/60">
                 <span className="relative inline-flex shrink-0" data-person-here={here || undefined}>
-                  <PersonFace person={person} size={face} />
-                  {here && <HereDot size={face} />}
                 </span>
                 {person.you && waiting > 0 && (
                   <span aria-hidden="true" data-inbox-waiting={waiting}

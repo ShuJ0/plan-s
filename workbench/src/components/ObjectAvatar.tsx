@@ -2,9 +2,9 @@ import { memo, useEffect, useRef, useState } from "react";
 import type { MausState } from "@/lib/mascot";
 import { avatarMarks, type AvatarKind } from "@/lib/avatar-marks";
 import { mascotFaceInk, type MascotFaceColor, type MascotMaterial } from "../../shared/bot-avatar";
-import { mountAvatar, type AvatarOptions, type MountedAvatar } from "../../packages/phone-protocol/src/open-bot-avatar/dom/index.ts";
-import type { AvatarDefinition, AvatarMood, AvatarState } from "../../packages/phone-protocol/src/open-bot-avatar/types.ts";
-import { DONE_TURN_S } from "../../packages/phone-protocol/src/open-bot-avatar/motion.ts";
+import { mountAvatar, type AvatarOptions, type MountedAvatar } from "../../shared/open-bot-avatar/dom/index.ts";
+import type { AvatarDefinition, AvatarMood, AvatarState } from "../../shared/open-bot-avatar/types.ts";
+import { DONE_TURN_S } from "../../shared/open-bot-avatar/motion.ts";
 import { usePrefersReducedMotion } from "./mascot-clock";
 import { ACTIVE_STATES } from "./mascot-motion";
 

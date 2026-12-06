@@ -1,9 +1,7 @@
 import { Blocks, Clapperboard, CreditCard, Mail, PhoneCall, RadioTower, Smartphone, type LucideIcon } from "lucide-react";
 
 import bubblavLogo from "@/assets/bubblav/logo.png";
-import whopLogo from "@/assets/whop/logo.png";
 import type { LocaleKey } from "@/locales";
-import { POSTIZ_SERVER } from "../../shared/postiz";
 
 export interface HostedMcpApp {
   /** The card's id (`data-app-tile`) and the name the server is added under (then `-2`, `-3`…): a valid server name. */
@@ -27,15 +25,6 @@ export interface HostedMcpApp {
 /** The hosted MCP apps with a one-click card in Plugins. Adding one is adding a row: its card, Connect, Disconnect and
  * Bot access, its row in the MCP list, search, the Connected filter and the count all derive from this table. */
 export const HOSTED_MCP_APPS = [
-  {
-    id: "whop",
-    label: "Whop",
-    url: "https://mcp.whop.com/mcp",
-    icon: { image: whopLogo },
-    description: "whop.description",
-    notice: "whop.notice",
-    keywords: "whop checkout memberships",
-  },
   {
     id: "agentcard",
     label: "Agentcard",
@@ -159,9 +148,9 @@ export function hostedConnections(
   ])) as HostedConnections;
 }
 
-/** A server of the person's own: a hosted app's, and Postiz's, show as their own cards instead. */
+/** A server of the person's own: a hosted app's shows as its own card instead. */
 export function ownMcpServer(server: ServerAddress & { name: string }): boolean {
-  return server.url === undefined || !(hostedMcpApp(server) || server.name === POSTIZ_SERVER);
+  return server.url === undefined || !hostedMcpApp(server);
 }
 
 /** The one rule for "connected" for such a server: on, and signed in if it takes a sign-in. */

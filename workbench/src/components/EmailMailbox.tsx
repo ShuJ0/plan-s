@@ -5,7 +5,6 @@ import { api } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { reserveConnectionPage } from "@/lib/connector-oauth";
-import { mcpSignInLink } from "@/lib/mcp-sign-in";
 import { Select } from "./Select";
 import { outgoingFieldsOf, type EmailAccountView, type EmailOutgoingAnswer, type EmailOutgoingFields, type EmailSignInHint, type EmailTestAnswer } from "../../shared/email";
 
@@ -79,7 +78,7 @@ export function EmailSignInNote({ hint }: { hint: EmailSignInHint }) {
     setError(null);
     try {
       const result = await api(`/api/connectors/${slug}/authorize`, { method: "POST" }) as { url?: unknown };
-      const url = mcpSignInLink(typeof result.url === "string" ? result.url : null);
+      const url = typeof result.url === "string" ? result.url : null;
       if (!url) throw new Error(t("connectors.invalidAuthorizationUrl"));
       if (!await launch.open(url)) setError(t("connectors.popupBlockedContinue"));
     } catch (cause) { setError(message(cause)); }

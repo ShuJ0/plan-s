@@ -7,7 +7,8 @@ import { botOwner } from "../../../shared/bot-owner";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { type Bot } from "@/state/store";
-import { mayChangeOwner, ownerChanged, ownerOf, useTeamPeople, type TeamPeople, type TeamPerson } from "@/state/team-people";
+type TeamPerson = { email: string; name: string; role: string };
+type TeamPeople = { people: TeamPerson[] };
 import { MENU_SHEET } from "../menu-recipe";
 import { accessOfBot, addablePeople, canShare, levelWhenAdded, nameOf, personOf, saveAccess, saveOwner, withPerson } from "./access";
 import { choiceItem, EntryFace, PersonMenu, QuietMenu } from "./ShareControls";
@@ -25,16 +26,16 @@ export function ShareBotDialog({ bot, teamName, onClose, onChanged, headerMenu }
   onChanged: (change: AccessChange) => void;
   headerMenu?: ReactNode;
 }) {
-  const team = useTeamPeople();
+  const team = null;
   const dispatch = useStoreDispatch();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [newOwner, setNewOwner] = useState<TeamPerson | null>(null);
   const access = accessOfBot(bot);
-  const owner = team ? ownerOf(bot, team) : null;
+  const owner = null;
   const editable = canShare(bot);
-  const handsOver = mayChangeOwner(bot, team);
+  const handsOver = false;
   // Security: a department's people see every bot filed there that is not open to everyone, so for such a bot the
   // narrowest choice is that department, never "only people added".
   const department = bot.defaultBot?.person ? undefined : bot.section?.trim() || undefined;
@@ -66,7 +67,7 @@ export function ShareBotDialog({ bot, teamName, onClose, onChanged, headerMenu }
   });
   const handOver = (person: TeamPerson) => run(async () => {
     dispatch({ type: "botPatched", bot: await saveOwner(bot.id, person.email) });
-    ownerChanged();
+    
     setNewOwner(null);
   });
 

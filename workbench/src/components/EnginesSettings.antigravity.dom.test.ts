@@ -39,38 +39,6 @@ vi.mock("@/state/store", async (original) => ({
   },
 }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
-vi.mock("@/state/team-people", async (original) => ({ ...await original<typeof import("@/state/team-people")>(), useTeamPeople: () => null }));
-import { AiSignInSettings, EnginesSettings } from "./EnginesSettings";
-
-function google(instanceId: string, displayName: string, snapshot: Partial<InstanceInfo["snapshot"]> = {}, extra: Partial<InstanceInfo> = {}): InstanceInfo {
-  return {
-    instanceId, driverKind: "antigravityAgent", displayName, cliDefault: "agy_acp_server",
-    snapshot: { state: "available", authenticated: true, ...snapshot }, models: { default: "gemini", options: [] },
-    install: { managed: { label: "Install Antigravity", downloadBytes: 1 } },
-    authentication: { method: "callback-url", signOut: true }, ...extra,
-  } as InstanceInfo;
-}
-const other = (instanceId: string, displayName: string): InstanceInfo => ({
-  instanceId, driverKind: "opencodeGo", displayName, cliDefault: instanceId,
-  snapshot: { state: "available", authenticated: true }, models: { default: "m", options: [] },
-} as InstanceInfo);
-
-let container: HTMLDivElement, root: Root;
-beforeEach(() => {
-  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  vi.stubGlobal("open", (url: string) => { fixture.opened.push(url); return null; });
-  setLocale("en");
-  fixture.state = { instances: [google("antigravity", "Google Gemini (Antigravity)", { account: { email: "me@example.test" } })], bots: [], config: {} };
-  fixture.calls = [];
-  fixture.startGate = null;
-  fixture.completeGate = null;
-  fixture.cancelGate = null;
-  fixture.refreshGate = null;
-  fixture.opened = [];
-  fixture.cancelFails = false;
-  fixture.modelsFail = false;
-  container = document.createElement("div"); document.body.append(container); root = createRoot(container);
-});
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
 
 const more = { id: "more", open: false, onToggle: () => {} };

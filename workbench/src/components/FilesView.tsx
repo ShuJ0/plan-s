@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Folder, FolderOpen, MoreHorizontal } from "lucide-react";
-import type { CloudFilesBridge, CloudFilesDisk, CloudFilesState, FolderCheck, SharedFolder } from "../../electron/cloud-sync.mjs";
+type CloudFilesBridge = any;
+type CloudFilesDisk = any;
+type CloudFilesState = any;
+type FolderCheck = any;
+type SharedFolder = any;
 import { cn } from "@/lib/cn";
-import { cloudFilesBridge, useCloudFiles } from "@/lib/cloud-files";
 import { activeLocale, t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
@@ -58,7 +61,7 @@ export function failureText(error: unknown): string {
 /** Security: main decides every path; this page shows main's state and passes the person's choices (tokens, folder ids). */
 export function FilesView() {
   const { dragProps } = useCaptionChrome();
-  const bridge = cloudFilesBridge();
+  const bridge = null;
   return <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-app text-ink">
     <header {...dragProps} className="flex shrink-0 items-center gap-2.5 border-b border-hairline/40 px-6 py-4 max-md:pl-12">
       <FolderOpen size={18} className="text-ink-secondary" />

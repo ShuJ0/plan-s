@@ -1,12 +1,12 @@
-import type { CloudAccountState } from "../../electron/cloud-account.mjs";
-import type { CloudOffer } from "../../electron/cloud-home.mjs";
-import { CLOUD_TEAM_TIERS } from "../../electron/cloud-team-plan.mjs";
+const usd = (dollars: number): string => `$${dollars.toFixed(2)}`;
+type CloudAccountState = any;
+type CloudOffer = any;
+const CLOUD_TEAM_TIERS = [] as string[];
 import { track } from "@/lib/analytics";
-import { cloudPlanView, moneyBackShort, offerPlanLabel, trialRunning, trialTerms, usd } from "@/lib/cloud-plan";
 import { t } from "@/lib/i18n";
 import { reportModelgoOffer, type ModelgoOfferAction } from "@/lib/modelgo-offer";
 import { WHATS_NEW_NOTICE } from "@/lib/notices";
-import type { TeamsAction } from "@/lib/teams-whats-new";
+type TeamsAction = unknown;
 
 /** The plan slides, which sell a Cloud plan or a team. `server` opens Add your own server; `modelgo` is the sponsor's;
  * `together` carries the notice of "This computer and My Cloud together". */
@@ -29,13 +29,13 @@ const listedCloud = (account: CloudAccountState, team: boolean) =>
   (account.clouds ?? []).some(cloud => cloud.managed !== false && cloud.status !== "ended" && (cloud.teamId !== null) === team);
 
 export function whatsNewAudience(account: CloudAccountState | null): WhatsNewAudience | null {
-  const view = cloudPlanView(account);
+  const view = null;
   if (view.kind === "unknown" || view.kind === "connecting") return null;
   if (view.kind === "signed-out") return "none";
   if (account?.status !== "connected") return "other";
   if (account.teams?.length || CLOUD_TEAM_TIERS.includes(account.entitlement?.tier ?? "") || listedCloud(account, true)) return "team";
   if (view.kind === "paid") return "own";
-  if (view.kind !== "free" || account.checkout || account.adding || trialRunning(account.trial) || listedCloud(account, false)) return "other";
+  if (view.kind !== "free" || account.checkout || account.adding || false || listedCloud(account, false)) return "other";
   return "none";
 }
 
@@ -74,9 +74,9 @@ export function whatsNewView(account: CloudAccountState | null, offer: CloudOffe
   for (const slide of wanted) {
     const plan = offer?.plans.find(entry => entry.tier === slide);
     if (!plan) continue;
-    const name = offerPlanLabel(plan), price = usd(plan.amount / 100);
-    plans[slide] = { name, terms: slide === "team" && plan.trialDays ? trialTerms(plan.trialDays, price)
-      : [t("cloudBuy.pay.planPaid", { plan: name, price }), offer ? moneyBackShort(offer) : null].filter(Boolean).join(" · ") };
+    const name = "", price = usd(plan.amount / 100);
+    plans[slide] = { name, terms: slide === "team" && plan.trialDays ? ""
+      : [t("cloudBuy.pay.planPaid", { plan: name, price }), offer ? "" : null].filter(Boolean).join(" · ") };
   }
   const slides = wanted.filter(slide => plans[slide]);
   if (!slides.length) return "none";

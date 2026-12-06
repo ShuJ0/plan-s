@@ -13,21 +13,6 @@ vi.mock("./DesktopCapabilities", () => ({
   useCaptionChrome: () => ({}),
 }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
-vi.mock("@/lib/cloud-guest", async (importOriginal) => ({ ...await importOriginal<typeof import("@/lib/cloud-guest")>(), useReactor: () => viewer.reactor }));
-
-const { Transcript } = await import("./GroupView");
-
-const ada = { id: "ada", name: "Ada", color: "blue" } as Bot;
-const kai = { id: "kai", name: "Kai", color: "orange" } as Bot;
-const room = {
-  id: "room", threadId: "room-thread", name: "Planning", memberIds: ["ada", "kai"],
-  defaultResponder: { kind: "mentions" }, bulletin: "", unread: false, createdAt: 1, messages: [],
-} as Group;
-
-const at = 1_700_000_000_000;
-const line = (id: string, role: "user" | "bot", body: string, from?: { botId: string; name: string; color: "blue" | "orange" }): Message => ({
-  id, role, kind: "text", at, text: body, ...(from ? { from } : {}),
-});
 
 function markup(messages: Message[]) {
   return renderToStaticMarkup(createElement(Transcript, {

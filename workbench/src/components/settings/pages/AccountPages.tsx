@@ -1,3 +1,4 @@
+const useCloudUsageSettings = (): { usage: unknown; upgrade: unknown; dialog: unknown } => ({ usage: null, upgrade: null, dialog: null });
 import { ArrowUpRight } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { CLOUD_PLAN_URL } from "@/lib/app-links";
@@ -8,13 +9,9 @@ import { useState } from "react";
 import { InertRow, useSwitchToComputer } from "../inert";
 import { PlaceBadge, YouAvatar } from "../SettingsNav";
 import { SignOutConfirm } from "../SignOutConfirm";
-import { CloudAccountSettings } from "../../CloudAccountSettings";
-import { useCloudUsageSettings } from "../../CloudUsageMeter";
-import { OrganizationSettings } from "../../OrganizationSettings";
 import { useSheetOffered } from "../../AccountMenu";
 import { PlacesTogetherSwitch } from "../../PlacesTogetherSwitch";
 import { SettingRow, SettingsGroup, SettingsLinkRow, SettingsRows } from "../../SettingsPrimitives";
-import { UpdatesConsentRow } from "../../UpdatesConsent";
 import { useAccountSummary, useYou } from "../account-summary";
 import { useSettingsShell } from "../settings-shell";
 import { SpentRow } from "../plan-parts";
@@ -73,7 +70,6 @@ export function AccountPage() {
     )}
     {ctx.organization ? (
       <SettingsGroup label={t("settings.section.organization")} block="organization">
-        <OrganizationSettings simple={!ctx.advanced} />
       </SettingsGroup>
     ) : elsewhere && ctx.advanced && (
       // The organization sign-in is This computer's: it stays in place on a Cloud's page, inert, with the way there.
@@ -83,7 +79,6 @@ export function AccountPage() {
     )}
     {ctx.desktop && !ctx.client && window.ogb?.updatesConsent && (
       <SettingsGroup label={t("settings.account.emails", { app: productName() })} block="emails">
-        <SettingsRows><UpdatesConsentRow /></SettingsRows>
       </SettingsGroup>
     )}
   </>;

@@ -4,7 +4,6 @@ import { botOwner } from "../../../shared/bot-owner";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { Bot } from "@/state/store";
-import { useTeamPeople } from "@/state/team-people";
 import { ELEVATED_FLOAT, ELEVATED_HOVER } from "../elevated";
 import { accessOfBot, canShare } from "./access";
 import { PeopleStack } from "./PeopleStack";
@@ -41,7 +40,7 @@ const WIDE_ONLY = "flex @max-[30rem]/chathead:hidden";
  * On a narrow header the faces fold into one count and that mark stands in for Share, so the bot's name keeps its room. */
 export function HeaderShare({ bot }: { bot: Bot }) {
   const teamName = useTeamName();
-  const team = useTeamPeople();
+  const team = null;
   if (!teamName || bot.defaultBot?.person) return null;
   const shared = sharedWith(bot);
   const marker = (label: string, tone: string, open: () => void) => (

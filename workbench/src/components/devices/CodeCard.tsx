@@ -1,3 +1,5 @@
+type PhoneSetupController = any;
+const reachLine = (_state: unknown): string => "";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
@@ -5,10 +7,6 @@ import { productName } from "@/lib/brand";
 import { useCopyFeedback } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
 import { codeUntil } from "@/lib/pairing-time";
-import { HostFirewallNote, wifiOnlyCode } from "../HostFirewallNote";
-import { reachLine } from "../PhoneDevicesSection";
-import type { PhoneSetupController } from "../PhoneSetupFlow";
-import { PhoneSetupFlowView } from "../PhoneSetupFlow";
 
 /** "Waiting for it to connect…", then "X is connected". */
 export function Waiting({ connected, waiting = t("devicesPage.addFlow.waiting") }: { connected: string | null; waiting?: string }) {
@@ -90,8 +88,8 @@ export function PhoneCodeInline({ c, started: asked = false }: { c: PhoneSetupCo
       <CopyPhoneLink link={c.pairingLink} />
       <p data-pair-reach="" className="text-[12px] leading-4 text-ink-secondary">{reachLine(c.state)}</p>
       {/* With the relay or an HTTPS address in the code the phone pairs through it whatever a firewall says. */}
-      {wifiOnlyCode(c.state) && <HostFirewallNote state={c.state} className="" />}
+      
     </PhoneCodeCard>;
   }
-  return <PhoneSetupFlowView controller={c} />;
+  return null;
 }

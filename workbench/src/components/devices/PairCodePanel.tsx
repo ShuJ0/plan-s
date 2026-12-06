@@ -1,3 +1,10 @@
+type PairingOffer = any;
+const canPairDevices = (_state: unknown): boolean => false;
+const computerLink = (_offer: any, _address: string): { link: string; address: string } | null => null;
+const pairingBlockedReason = (_session: unknown): string => "";
+const phoneSecretNote = (_offer: any): string => "";
+const phoneRefusedHost = (_url: string): string | null => null;
+const sameWifiOnlyLink = (_url: string): boolean => false;
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronRight, Copy, Loader2 } from "lucide-react";
 import { productName } from "@/lib/brand";
@@ -9,9 +16,7 @@ import type { SessionState } from "@/lib/session";
 import { readSharedSessionState } from "@/lib/shared-session";
 import { api } from "@/state/api";
 import { useStoreSelector } from "@/state/store-select";
-import { canPairDevices, computerLink, pairingBlockedReason, phoneRefusedHost, phoneSecretNote, sameWifiOnlyLink, type PairingOffer } from "../ServerPairingCard";
 import { Select } from "../Select";
-import { TeamPhoneCard } from "../TeamPhoneCard";
 import { PhoneCodeCard, TypedCode, Waiting } from "./CodeCard";
 
 /** One copyable line to run on a new server: the sign-in a tunnel needs, then the server, in one go. */

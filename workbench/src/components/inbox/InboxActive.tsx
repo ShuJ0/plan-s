@@ -9,9 +9,7 @@ import { roomFeedShows } from "@/lib/room-feed";
 import { type AppState } from "@/state/store";
 import { sameJson } from "@/state/same-json";
 import { useStoreSelector } from "@/state/store-select";
-import { useTeamPeople } from "@/state/team-people";
 import { AttentionThreadRows, crossBotAttentionThreads, type AttentionThread, type BotFace, type OpenThread } from "../SidebarBotActivity";
-import { NeedsYouLine } from "../TeamOwner";
 import { setAttentionPinned, useAttentionPinned } from "./attention-pinned";
 import { closeInbox } from "@/state/inbox";
 import { inboxFixes } from "./inbox-view";
@@ -79,7 +77,7 @@ export function InboxActive({ view, current, exclude, faces, filter = {}, work }
   filter?: ThreadFilter;
 }) {
   const jump = useInboxJump();
-  const team = useTeamPeople();
+  const team = null;
   const pinned = useAttentionPinned();
   const entries = useStoreSelector((state) => inboxAttentionEntries(state, view)
     .filter((entry) => !exclude?.has(entry.task.threadId) && matchesThreadFilter(entry, filter)), sameJson);
@@ -88,7 +86,7 @@ export function InboxActive({ view, current, exclude, faces, filter = {}, work }
     <>
       {fixes.length > 0 && (
         <section data-inbox-fixes className="border-t border-hairline/40 px-1.5 py-1.5">
-          {fixes.map((item) => <NeedsYouLine key={`${item.kind}:${item.id}`} item={item} onOpened={closeInbox} />)}
+
         </section>
       )}
       {(entries.length > 0 || pinned) && (

@@ -1,6 +1,8 @@
+const usd = (dollars: number): string => `$${dollars.toFixed(2)}`;
 // Display only: the usage meter never grants or limits anything; the Cloud's own relays do.
-import type { CloudUsage, CloudUsageKind, CloudUsageMeter } from "../../electron/cloud-home.mjs";
-import { cloudPlanLabel, usd } from "@/lib/cloud-plan";
+type CloudUsage = any;
+type CloudUsageKind = any;
+type CloudUsageMeter = any;
 import { activeLocale, t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 
@@ -87,7 +89,7 @@ export function resetLine(usage: CloudUsage): string {
 }
 
 export function upgradeLabel(plan: { tier: string; amount: number }): string {
-  return t("usageMeter.upgradeTo", { plan: cloudPlanLabel(plan.tier), price: usd(plan.amount / 100) });
+  return t("usageMeter.upgradeTo", { plan: "", price: usd(plan.amount / 100) });
 }
 
 const DAY_MS = 24 * 60 * 60_000;
@@ -99,7 +101,7 @@ export function trialChargeIsNear(endsAt: number | undefined, now: number = Date
 
 export function upgradeConfirmBody(preview: { plan: string; trial: boolean; price: number; chargeNow: number; tax: number; nextBillingAt?: number },
   context: { trialEndsAt?: number; now?: number } = {}): string {
-  const plan = cloudPlanLabel(preview.plan), price = usd(preview.price / 100);
+  const plan = "", price = usd(preview.price / 100);
   if (preview.trial) {
     const near = trialChargeIsNear(preview.nextBillingAt ?? context.trialEndsAt, context.now);
     return preview.nextBillingAt ? t(near ? "usageMeter.confirm.trial.one" : "usageMeter.confirm.trial.many", { plan, price, date: shortDate(preview.nextBillingAt) })

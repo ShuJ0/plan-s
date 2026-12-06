@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, LogOut, Plus, UserRound, X } from "lucide-react";
-import type { AccountsView, AccountSwitchResult, RailOpenResult } from "../../electron/cloud-account.mjs";
+type AccountsView = any;
+type AccountSwitchResult = any;
+type RailOpenResult = any;
 import { cn } from "@/lib/cn";
-import { blockedProblem, type CloudSignInPhase } from "@/lib/cloud-plan";
 import { t } from "@/lib/i18n";
 import { usePlaces } from "@/lib/places";
-import { CLOSE, Heading, PRIMARY, QUIET, SCREEN, SHEET } from "./cloud-buy/parts";
-import { codeDigits, SignInScreen } from "./cloud-buy/SignInScreen";
+const SCREEN = ""; const SHEET = ""; const CLOSE = ""; const PRIMARY = ""; const QUIET = "";
+const Heading = ({ title, sub }: { title: string; sub?: string }) => <div><h2 className="text-[17px] font-semibold">{title}</h2>{sub && <p className="mt-1 text-[13px] text-ink-secondary">{sub}</p>}</div>;
 import { Layer } from "./Layer";
 import { useModalDialog } from "../hooks/use-modal-dialog";
 import type { SidebarMenuItem } from "./SidebarPopoverMenu";
@@ -124,7 +125,7 @@ function AddAccount({ start, onDone, onBack }: { start: string; onDone: (note: s
     setBusy(true);
     void bridge.addStart(email).then((result) => {
       if (result.outcome === "sent") { setPhase({ step: "code", intent: false, email: result.email, resendAt: result.resendAt, problem: null, triesLeft: null, ...(result.signupOpen === false ? { signupOpen: false } : {}) }); setCode(""); }
-      else setPhase({ step: "email", intent: false, problem: result.outcome === "blocked" ? blockedProblem(result) : result.outcome });
+      else setPhase({ step: "email", intent: false, problem: result.outcome === "blocked" ? null : result.outcome });
     }, () => setPhase({ step: "email", intent: false, problem: "failed" })).finally(() => setBusy(false));
   };
   const verify = (digits: string) => {
@@ -137,7 +138,7 @@ function AddAccount({ start, onDone, onBack }: { start: string; onDone: (note: s
       else if (result.outcome === "already") onDone(t("accounts.already", { email: result.email ?? email }));
       else {
         if (result.outcome !== "failed") setCode("");
-        setPhase({ ...at, problem: result.outcome === "blocked" ? blockedProblem(result) : result.outcome, triesLeft: result.outcome === "wrong-code" ? result.triesLeft : null });
+        setPhase({ ...at, problem: result.outcome === "blocked" ? null : result.outcome, triesLeft: result.outcome === "wrong-code" ? result.triesLeft : null });
       }
     }, () => setPhase({ ...at, problem: "failed", triesLeft: null })).finally(() => setBusy(false));
   };
@@ -159,10 +160,7 @@ function AddAccount({ start, onDone, onBack }: { start: string; onDone: (note: s
     <Heading title={t("accounts.browserTitle")} sub={t("accounts.browserBody")} />
     <button type="button" className={QUIET} onClick={() => { void bridge?.addReopen().catch(() => {}); }}>{t("accounts.browserOpen")}</button>
   </div>;
-  return <SignInScreen phase={phase} email={email} code={code} profileEmail={null} busy={busy} now={now} onBack={onBack} onEmail={setEmail} onSend={send}
-    onChangeEmail={() => { setPhase(EMAIL_STEP); void bridge?.addCancel().catch(() => {}); }}
-    onCode={(value) => { const digits = codeDigits(value); setCode(digits); if (digits.length === 8 && !busy) verify(digits); }}
-    onResend={send} onBrowser={() => { setBusy(true); void bridge?.addBrowser().then((result) => { if (result.outcome === "browser") setBrowser(true); else setPhase({ step: "email", intent: false, problem: "failed" }); }, () => setPhase({ step: "email", intent: false, problem: "failed" })).finally(() => setBusy(false)); }} />;
+  return null;
 }
 
 /** Over any place's page, on the rail's own page, or over this computer's: who is signed in here and Sign out, or a plain line

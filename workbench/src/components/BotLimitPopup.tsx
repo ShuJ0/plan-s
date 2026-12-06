@@ -3,14 +3,11 @@ import { createPortal } from "react-dom";
 import { ArrowUpRight, X } from "lucide-react";
 import { CLOUD_PLAN_URL } from "@/lib/app-links";
 import { botRoom, closeBotLimit, planRefusal, showBotLimit, useBotLimitReason, useCreatedPausedBot, type BotLimitReason } from "@/lib/bot-limit";
-import { cloudPlanLabel } from "@/lib/cloud-plan";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { sameFields, useStoreSelector } from "@/state/store-select";
 import { MausAvatar } from "./Avatar";
 import { AwakeBotsPicker } from "./AwakeBotsPicker";
-import { useCloudPlanSnapshot } from "./CloudTrialNotice";
-import { NoteLine, UpgradeButton, usageBridge, useUpgrade } from "./CloudUsageMeter";
 import { LinkButton, NotNowButton, PRIMARY_BUTTON } from "./NoticeCard";
 
 const POPUP = "[data-bot-limit-popup]";
@@ -44,12 +41,12 @@ function BotLimitDialog({ reason, created, onClose }: { reason: BotLimitReason; 
     }),
     sameFields,
   );
-  const bridge = usageBridge(cloudHome);
-  const plan = useCloudPlanSnapshot(bridge);
+  const bridge = null;
+  const plan = null;
   const usage = plan?.status === "paid" ? plan.usage ?? null : null;
   const [upgraded, setUpgraded] = useState<string | null>(null);
   const [planFailed, setPlanFailed] = useState(false);
-  const upgrade = useUpgrade(bridge, usage, "app_usage", setUpgraded, LAYER);
+  const upgrade = { busy: false, note: null, start: () => {} };
   const confirming = upgrade.confirming;
   // The Admin tells this Cloud about a new plan within a minute; until then the plan page and this Cloud disagree.
   const goingThrough = plan?.tier !== undefined && plan.tier !== "starter";
@@ -80,7 +77,7 @@ function BotLimitDialog({ reason, created, onClose }: { reason: BotLimitReason; 
     return () => window.removeEventListener("keydown", onKey, true);
   }, [onClose]);
 
-  const title = upgraded ? t("usageMeter.done", { plan: cloudPlanLabel(upgraded) })
+  const title = upgraded ? t("usageMeter.done", { plan: "" })
     : goingThrough ? t("usageMeter.pending")
       : reason === "tasks" ? t("botLimit.tasks.title", { count: runningTurns })
         : reason === "created" ? t("botLimit.created.title", { name: createdName })
@@ -104,7 +101,6 @@ function BotLimitDialog({ reason, created, onClose }: { reason: BotLimitReason; 
             <button type="button" onClick={onClose} className={cn(PRIMARY_BUTTON, "mt-5 w-full justify-center")}>{t("roomCard.gotIt")}</button>
           ) : usage ? (
             <div className="mt-5 w-full">
-              <UpgradeButton usage={usage} upgrade={{ busy: upgrade.busy, note: upgrade.note, onUpgrade: upgrade.start }} className="w-full justify-center" />
             </div>
           ) : !bridge ? (
             <div className="mt-5 w-full [&>div]:w-full"><LinkButton url={CLOUD_PLAN_URL} label={t("botLimit.openPlan")} className={cn(PRIMARY_BUTTON, "w-full justify-center")} /></div>
@@ -114,7 +110,6 @@ function BotLimitDialog({ reason, created, onClose }: { reason: BotLimitReason; 
             </button>
           ) : null}
           {planFailed && <p role="alert" className="mt-2 text-[12px] text-danger">{t("notice.openFailed")}</p>}
-          {upgrade.note && !upgraded && <div className="mt-2"><NoteLine note={upgrade.note} /></div>}
           {!settled && <div className="mt-1"><NotNowButton onClick={onClose} /></div>}
           <button type="button" onClick={onClose} aria-label={t("common.close")} className="ui-icon-button absolute end-3 top-3"><X size={16} /></button>
         </div>

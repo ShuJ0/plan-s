@@ -13,11 +13,10 @@ import { api } from "@/state/store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { MENU_ROW, MENU_SHEET } from "./menu-recipe";
 import { SidebarPopoverMenu } from "./SidebarPopoverMenu";
-import { PersonFace } from "./TeamOwner";
 
 const NOBODY: DepartmentPerson[] = [];
 
-const face = (name: string, email: string, size: number) => <PersonFace person={{ name, email, role: "" }} size={size} />;
+const face = (_name: string, _email: string, _size: number) => null;
 
 type Choice = { kind: "member"; member: OrganizationMember } | { kind: "invite"; person: DepartmentPerson };
 

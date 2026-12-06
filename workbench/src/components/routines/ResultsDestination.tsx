@@ -3,9 +3,7 @@ import { useId } from "react";
 import { RESULTS_JUST_ME } from "../../../shared/routines";
 import { t } from "@/lib/i18n";
 import type { Bot } from "@/state/store";
-import { useTeamPeople } from "@/state/team-people";
 import { Select } from "../Select";
-import { sharedChatAudience, sharedDepartmentName } from "../TeamPrivateChatsLine";
 
 /** What of the app's state says where a routine's form was opened. */
 export interface RoutinePlace {
@@ -38,7 +36,7 @@ export function RoutineAudience({ team, bot, value, madeIn }: { team?: { name: s
   if (!team || !bot) return null;
   const mine = onlyMine(bot, value, madeIn), Icon = mine ? Lock : Users;
   return <p role="note" data-routine-audience={mine ? "me" : "shared"} className="mt-2 flex items-center gap-1 text-[12px] leading-4 text-ink-secondary">
-    <Icon size={12} aria-hidden="true" className="shrink-0" /><span>{mine ? t("team.privateHeader") : sharedChatAudience(team.name, bot.onlyPeopleAdded, undefined, sharedDepartmentName(bot), bot.departmentPlusPeople)}</span>
+    <Icon size={12} aria-hidden="true" className="shrink-0" /><span>{mine ? t("team.privateHeader") : ""}</span>
   </p>;
 }
 
@@ -59,7 +57,7 @@ export function ResultsDestination({ bot, value, allowCurrent = false, team, las
   team?: boolean;
   onChange: (threadId: string | null | undefined) => void;
 }) {
-  const id = useId(), people = useTeamPeople();
+  const id = useId(), people = null;
   if (team ?? people !== null) return <TeamResultsDestination id={id} bot={bot} value={value} allowCurrent={allowCurrent} onChange={onChange} />;
   const tasks = (bot?.tasks ?? []).filter(availableThread);
   const lastTitle = tasks.find((task) => task.threadId === lastReportedThreadId)?.title;
