@@ -22,7 +22,7 @@ interface IntroProps {
   followup?: Message;
 }
 
-/** MausBot's first message: Simple mode's few short bubbles and follow-up, or Advanced mode's one bubble with asks. */
+/** Workbench's first message: Simple mode's few short bubbles and follow-up, or Advanced mode's one bubble with asks. */
 export function HelperIntro(props: IntroProps) {
   return useAdvancedMode() ? <AdvancedHelperIntro {...props} /> : <SimpleHelperIntro {...props} />;
 }
@@ -35,7 +35,7 @@ function AdvancedHelperIntro({ botId, threadId, message, answered }: IntroProps)
     teamName: s.config?.team?.name,
   }), sameFields);
   const dispatch = useStoreDispatch();
-  const name = bot?.name ?? "MausBot";
+  const name = bot?.name ?? "Workbench";
   const team = bot?.defaultBot?.person ? teamName : undefined;
   const ask = (key: LocaleKey) => dispatch({ type: "answerCard", botId, threadId, messageId: message.id, answer: t(key) });
   return (

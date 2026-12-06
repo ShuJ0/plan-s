@@ -14,7 +14,7 @@ describe("video-studio skill guide", () => {
   const ids = (text: string) => selectBundledSkills(text, [], skills).map((each) => each.manifest.id);
 
   it("mounts when a bot is asked to make or edit a video, and stays out of calls and talk about videos", () => {
-    for (const text of ["Make me a 30 second UGC ad for MausBot", "make a video for our launch", "I need a video ad for Instagram",
+    for (const text of ["Make me a 30 second UGC ad for Workbench", "make a video for our launch", "I need a video ad for Instagram",
       "can you create a video about our new feature?", "a promo video for the bake sale", "Turn this into a video", "animate this image",
       "edit my video so it's shorter", "stitch these clips together", "show me the storyboard first", "Render the storyboard in videos/tally/project.json"]) {
       expect(ids(text), text).toContain("video-studio");

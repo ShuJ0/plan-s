@@ -1,10 +1,10 @@
-# workbench — OpenMausBot 拆解后的保留代码（pruned fork）
+# workbench — 工作台（Workbench）
 
-我们需要的部分（保留模块）的完整源码，从 OpenMausBot 全量 clone 中拆出来。
+个人模块化参数化工作台的桌面端源码：从上游桌面客户端拆出、按 #1 决策裁剪后的保留模块。
 
 ## 基线
 
-- 上游：`milind-soni/OpenMausBot`（Electron + TypeScript，主体 Apache-2.0，`enterprise/` 例外）
+- 上游基线：一个 Apache-2.0 的 Electron + TypeScript 桌面客户端（只读参考克隆在 `reference/openmausbot`）
 - 基提交：`f72c0581f2ba3f580129ae3d10eb51da5e3b2ff2`
 - 本目录 = 上游工作树（含我们的画布原型改动）**删除「不要的部分」后的结果**，约 8544 个源文件。
 
@@ -62,22 +62,22 @@ CSC_IDENTITY_AUTO_DISCOVERY=false pnpm exec electron-builder --mac dmg --arm64 -
 | `build:cloudflared` | `dist-native/cloudflared/{darwin-arm64,darwin-x64}/` | `Resources/cloudflared/` |
 | `build:browser` | `dist-native/browser/{darwin-arm64,darwin-x64}/` | `Resources/browser-engine/` |
 | `build:duckdb` | `dist-native/duckdb/{darwin-arm64,darwin-x64}/node_modules/` | `Resources/duckdb/node_modules/` |
-| `build:speech` | `electron/resources/OpenMausBot Speech.app` | `Resources/OpenMausBot Speech.app` |
+| `build:speech` | `electron/resources/Workbench Speech.app` | `Resources/Workbench Speech.app` |
 | `build:cua` | `dist-native/{arm64,x64}/{cua-driver,cua-sdk}/` | `Resources/cua-driver`、`Resources/cua-sdk/` |
 
 产物（`directories.output: release`，版本号取 `package.json`）：
 
-- `release/mac-arm64/OpenMausBot.app` —— 未签名 arm64 `.app`，实测 783 MB
-- `release/OpenMausBot-<version>-arm64.dmg` —— 未签名 arm64 dmg，实测 310 MB（另有 `.blockmap`、`latest-mac.yml`）
-- `pnpm package:mac` 另出 `release/mac/OpenMausBot.app`（x64）与两架构的 dmg/zip
+- `release/mac-arm64/Workbench.app` —— 未签名 arm64 `.app`，实测 783 MB
+- `release/Workbench-<version>-arm64.dmg` —— 未签名 arm64 dmg，实测 310 MB（另有 `.blockmap`、`latest-mac.yml`）
+- `pnpm package:mac` 另出 `release/mac/Workbench.app`（x64）与两架构的 dmg/zip
 
 `Resources/` 应含：`ui/`、`server/`、`skills/`、`cua-driver`、`cua-sdk/`、`browser-engine/`、
-`duckdb/node_modules/`、`cloudflared/`、`OpenMausBot Speech.app`、`android-platform-tools/`、`licenses/`；
+`duckdb/node_modules/`、`cloudflared/`、`Workbench Speech.app`、`android-platform-tools/`、`licenses/`；
 `app.asar` 内应含 `electron/boot.mjs`、`electron/main.mjs`、`electron/startup-window.mjs`。
 无头自查：
 
 ```sh
-ls release/mac-arm64/OpenMausBot.app/Contents/Resources
+ls release/mac-arm64/Workbench.app/Contents/Resources
 pnpm test:packaged-server   # 用打包后的 dist-server 起真服务
 ```
 
@@ -94,7 +94,7 @@ pnpm test:packaged-server   # 用打包后的 dist-server 起真服务
 
 施工与 CI 都不允许打开 GUI，所以「产物能冷启动出主窗口」留作人工验收：
 
-1. `open release/mac-arm64/OpenMausBot.app`
+1. `open release/mac-arm64/Workbench.app`
 2. 确认工作台主窗口出现（不是只有启动画面或空白）。
 
 代码侧依据：#23 的 `electron/startup-window.mjs`（冷启动恢复主窗口）+ `electron/startup-window.node-test.mjs`；
@@ -122,4 +122,4 @@ analytics allowlist、locale 里的死 `native.*` 键与 Postiz 文案都不再�
 ## 许可证与商标
 
 - 主体 Apache-2.0；`enterprise/` 已删除，本目录不含企业例外代码。
-- fork 产品需**自起名**，避开 OpenMausBot / MausBot 商标（Apache-2.0 不授予商标权）。
+- 上游品牌与图标仅作对照；本 fork 已改名 Workbench/工作台，图标按需自行替换（Apache-2.0 不授予商标权）。

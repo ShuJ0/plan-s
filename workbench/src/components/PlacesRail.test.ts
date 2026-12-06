@@ -272,20 +272,20 @@ it("Connect to another computer says how another computer's desktop app is opene
   const serverChoice = document.querySelector('[data-place-add-choice="server"]');
   if (serverChoice) await click(serverChoice);
   const form = document.querySelector('[data-place-add="own-server"]')!;
-  expect(form.querySelector("[data-connect-other-computer]")?.textContent).toBe("For another computer running the MausBot app: on that computer, open Settings → Devices → Add a device and choose Computer, then paste the link it makes here.");
+  expect(form.querySelector("[data-connect-other-computer]")?.textContent).toBe("For another computer running the Workbench app: on that computer, open Settings → Devices → Add a device and choose Computer, then paste the link it makes here.");
   await type(form.querySelector("[data-own-server-link]"), "192.168.1.30:8799");
   await settle();
   const line = form.querySelector("[data-connect-problem]")?.textContent ?? "";
-  expect(line).toContain("192.168.1.30:8799 is a MausBot desktop app. To open it from here, open Settings → Devices → Add a device on it and choose Computer, then paste the link it makes.");
+  expect(line).toContain("192.168.1.30:8799 is a Workbench desktop app. To open it from here, open Settings → Devices → Add a device on it and choose Computer, then paste the link it makes.");
   expect(line).toContain("My Cloud");
-  expect(line).not.toMatch(/can't connect to another|isn't a MausBot server/);
+  expect(line).not.toMatch(/can't connect to another|isn't a Workbench server/);
   expect((form.querySelector("[data-own-server-connect]") as HTMLButtonElement).disabled).toBe(true);
   await type(form.querySelector("[data-own-server-link]"), "123456");
   await settle();
   const code = form.querySelector("[data-connect-problem]")?.textContent ?? "";
   expect(code).toContain("That code is for the phone app. To open that computer from here, open Settings → Devices → Add a device on it and choose Computer, then paste the link it makes.");
   expect(code).toContain("My Cloud");
-  expect(code).not.toMatch(/can't connect to another|older MausBot/);
+  expect(code).not.toMatch(/can't connect to another|older Workbench/);
 });
 
 it("an address typed key by key stays in its box; a pasted one moves on to the code", async () => {
@@ -333,7 +333,7 @@ it("Connect to another computer takes an address and a code typed apart: a code 
   await type(form.querySelector("[data-own-server-link]"), "192.168.1.20:8799");
   await settle();
   expect(probe).toHaveBeenLastCalledWith("192.168.1.20:8799", "ABCD-EFGH-JKLM");
-  expect(form.querySelector("[data-connect-found]")?.textContent).toBe("✓ kitchen-box · MausBot 0.1.147 · Private network, not encrypted. Fine on your own network or Tailscale.");
+  expect(form.querySelector("[data-connect-found]")?.textContent).toBe("✓ kitchen-box · Workbench 0.1.147 · Private network, not encrypted. Fine on your own network or Tailscale.");
   expect(form.querySelector("[data-connect-problem]")).toBeNull();
   const button = form.querySelector("[data-own-server-connect]") as HTMLButtonElement;
   expect([button.disabled, button.textContent]).toEqual([false, "Connect to kitchen-box"]);
@@ -387,7 +387,7 @@ it("a server of the person's own that signed in: a small server mark, the offlin
   expect(workspaces.open.mock.calls).toHaveLength(1);
   const connect = document.querySelector('[data-place-add="connect-server"]')!;
   expect(connect.textContent).toContain("Connect Render VPS");
-  expect(connect.textContent, "it runs OpenMausBot already: only its pairing link is left").not.toContain("npx");
+  expect(connect.textContent, "it runs OpenWorkbench already: only its pairing link is left").not.toContain("npx");
   await type(connect.querySelector("[data-own-server-link]"), "https://render.example.test/#pair=xyz");
   await submit(connect);
   expect(workspaces.add.mock.calls).toEqual([["link", "https://render.example.test/#pair=xyz", ""]]);

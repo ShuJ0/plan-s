@@ -1,4 +1,4 @@
-// Grok Build through OpenMausBot's ACP runtime: the real engine process (bridge.ts) on a fake `@cursor/sdk`.
+// Grok Build through Workbench's ACP runtime: the real engine process (bridge.ts) on a fake `@cursor/sdk`.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -223,7 +223,7 @@ describe("Grok Build sign-in", () => {
     expect(existsSync(credentialPath(directory))).toBe(true);
     expect(existsSync(pendingCredentialPath(directory))).toBe(false);
     if (process.platform !== "win32") expect(statSync(credentialPath(directory)).mode & 0o777).toBe(0o600);
-    expect(log().find((entry) => entry.call === "login")).toMatchObject({ openBrowser: false, apiKeyName: "OpenMausBot", store: true });
+    expect(log().find((entry) => entry.call === "login")).toMatchObject({ openBrowser: false, apiKeyName: "Workbench", store: true });
     expect(await instance!.snapshot()).toMatchObject({ authenticated: true, account: { method: "login", email: "person@example.com" } });
 
     await instance!.signOut!();

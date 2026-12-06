@@ -70,7 +70,7 @@ export interface PlanAccount {
   driver: PlanDriver;
   environment: Record<string, string | undefined>;
   configDir?: string;
-  /** No usage reading: a ChatGPT plan signed in through OpenMausBot has no CLI login on disk, a Claude instance that runs on its own API key has no plan to read, and a Claude instance whose config sets `usageMeter: false` keeps its login unread (a refused turn still fails over). */
+  /** No usage reading: a ChatGPT plan signed in through Workbench has no CLI login on disk, a Claude instance that runs on its own API key has no plan to read, and a Claude instance whose config sets `usageMeter: false` keeps its login unread (a refused turn still fails over). */
   noUsage?: true;
 }
 

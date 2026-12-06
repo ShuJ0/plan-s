@@ -45,7 +45,7 @@ export function replyRoom(window: number): number {
   return Math.round(Math.min(Math.max(8_192, window * 0.15), window / 4, 32_768));
 }
 
-export const CUT_OFF_NOTE = "[OpenMausBot: your last reply was cut off before it finished: the model ran out of room for it. Earlier tool output was shortened to make room. If you were writing your answer, continue exactly where it stopped. If you were calling a tool, nothing ran: call it again, and write any large content in smaller parts, several tool calls that each write one part.]";
+export const CUT_OFF_NOTE = "[Workbench: your last reply was cut off before it finished: the model ran out of room for it. Earlier tool output was shortened to make room. If you were writing your answer, continue exactly where it stopped. If you were calling a tool, nothing ran: call it again, and write any large content in smaller parts, several tool calls that each write one part.]";
 
 export function cutOffMessage(window: number | undefined, usage: { input: number; output: number } | null): string {
   const output = window && usage && usage.input + usage.output < window * 0.9;

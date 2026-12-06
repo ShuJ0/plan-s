@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The first run: straight into MausBot's chat, unless no AI works yet, when one screen asks for one first. What it saves,
+// The first run: straight into Workbench's chat, unless no AI works yet, when one screen asks for one first. What it saves,
 // where it lands, and that someone new gets no What's new.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -36,7 +36,7 @@ const freeOpenCode: InstanceInfo = {
 const notInstalledOpenCode = { ...freeOpenCode, snapshot: { state: "unavailable" }, aiTest: undefined,
   install: { docsUrl: "https://example.test", server: { standalone: { version: "1", downloadBytes: 1 } } } } as InstanceInfo;
 const signIn = (): InstanceInfo => ({ ...claude(false), snapshot: { state: "available", authenticated: false }, authentication: { method: "paste-code" } } as InstanceInfo);
-const maus = { id: "maus", threadId: "t", name: "MausBot", title: "", description: "", notifications: true, color: "chrome", unread: false,
+const maus = { id: "maus", threadId: "t", name: "Workbench", title: "", description: "", notifications: true, color: "chrome", unread: false,
   modelSelection: { instanceId: "claude", model: "m" }, messages: [], defaultBot: {}, chiefOfStaff: true };
 const whatsNew = [WHATS_NEW_NOTICE, ...WHATS_NEW_COVERS];
 
@@ -81,9 +81,9 @@ afterEach(async () => {
 });
 
 describe("a new install with an AI working", () => {
-  it("lands straight in MausBot's chat: no screens, no test message, the greeting arriving part by part", async () => {
+  it("lands straight in Workbench's chat: no screens, no test message, the greeting arriving part by part", async () => {
     await show();
-    for (const gone of ["Meet MausBot", "Next", "Introducing your Chief of Staff", "Create Chief of Staff", "Hand off any task"]) expect(text()).not.toContain(gone);
+    for (const gone of ["Meet Workbench", "Next", "Introducing your Chief of Staff", "Create Chief of Staff", "Hand off any task"]) expect(text()).not.toContain(gone);
     expect(host.querySelector("h1, [role=dialog], [data-demo-composer]")).toBeNull();
     expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
     expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "maus", patch: { welcomed: true } });
@@ -94,7 +94,7 @@ describe("a new install with an AI working", () => {
     expect(saved()).toEqual([{ onboarding: expect.objectContaining({ version: WELCOME_VERSION, hintsSeen: [MET_CHIEF_HINT, ...whatsNew] }) }]);
   });
 
-  it("makes MausBot the Chief where there is none, and puts it back in the sidebar", async () => {
+  it("makes Workbench the Chief where there is none, and puts it back in the sidebar", async () => {
     f.state = { ...f.state, bots: [{ ...maus, chiefOfStaff: false, sidebarHidden: true }] };
     await show();
     expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "maus", patch: { welcomed: true, sidebarHidden: false, chiefOfStaff: true } });
@@ -112,7 +112,7 @@ describe("a new install with an AI working", () => {
     expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
   });
 
-  it("opens the chat that is there where MausBot met the person already, another bot is the Chief, or there is no MausBot", async () => {
+  it("opens the chat that is there where Workbench met the person already, another bot is the Chief, or there is no Workbench", async () => {
     for (const bots of [[{ ...maus, welcomed: true }], [{ ...maus, chiefOfStaff: false }, { ...maus, id: "research", defaultBot: undefined, chiefOfStaff: true }], []]) {
       f.onDone.mockReset();
       f.dispatch.mockReset();
@@ -203,7 +203,7 @@ describe("with no AI working yet", () => {
   it("shows one screen with the sign-ins and nothing that looks like it works but doesn't", async () => {
     f.state = { ...f.state, instances: [signIn()] };
     await show();
-    expect(host.querySelector("h1")?.textContent).toBe("Welcome to MausBot");
+    expect(host.querySelector("h1")?.textContent).toBe("Welcome to Workbench");
     expect(text()).toContain("Connect an AI to start.");
     expect(host.querySelector("[data-demo-composer]")).toBeNull();
     expect(button("Next")).toBeUndefined();
@@ -214,7 +214,7 @@ describe("with no AI working yet", () => {
     expect(f.track).toHaveBeenCalledWith("onboarding_step", { step: "meet", replay: false });
   });
 
-  it("Set up later lands in MausBot's chat as well", async () => {
+  it("Set up later lands in Workbench's chat as well", async () => {
     f.state = { ...f.state, instances: [signIn()] };
     await show();
     await press("Set up later");

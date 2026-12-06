@@ -1,5 +1,5 @@
 // Codex turns on a ChatGPT plan or a direct endpoint carry no hosted tool_search, so every MCP tool they are handed loads up
-// front. Each server past the core gets OpenMausBot's own search (its remote proxy, or a gate for a command server), and
+// front. Each server past the core gets Workbench's own search (its remote proxy, or a gate for a command server), and
 // the tool menu decides from the lists those mounts recorded last time which of them search from the start; a server with
 // no record yet searches only once it alone is too big to list.
 import { join } from "node:path";

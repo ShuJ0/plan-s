@@ -67,7 +67,7 @@ export function keepWarmSettings(settings: Record<string, unknown> | null, denyC
   };
 }
 
-export const KEEP_WARM_DENY_HOOK = `process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "OpenMausBot keep-warm ping: no tools" } }));\n`;
+export const KEEP_WARM_DENY_HOOK = `process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: "Workbench keep-warm ping: no tools" } }));\n`;
 
 const count = (value: unknown): number => typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
 
@@ -170,7 +170,7 @@ export async function runForkedPrompt<T>(opts: {
       options: {
         ...keepWarmOptions(contract, { sessionId: opts.sessionId, settingsPath, mcpConfigPath }, opts.persist), env, cwd: contract.cwd,
         mcpServers: { [ASK_SERVER]: ask },
-        canUseTool: async () => ({ behavior: "deny", message: "OpenMausBot keep-warm ping: no tools" }),
+        canUseTool: async () => ({ behavior: "deny", message: "Workbench keep-warm ping: no tools" }),
       },
       spawn: forkSpawnOptions(contract, dir), timeoutMs: opts.timeoutMs, signal: opts.signal, maxOutputBytes: 1_000_000,
       timedOut: `the ${what} timed out`, aborted: `the ${what} was interrupted`,

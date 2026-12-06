@@ -70,7 +70,7 @@ test("inherited Object names are not install commands", () => {
 test("a staged path that is gone is not used", () => {
   const workspace = mkdtempSync(join(tmpdir(), "omb-staged-"));
   try {
-    const present = join(workspace, "OpenMausBot.deb");
+    const present = join(workspace, "Workbench.deb");
     writeFileSync(present, "x");
     const missing = join(workspace, "gone.deb");
 
@@ -117,7 +117,7 @@ test("the quoted path survives a shell round-trip", { skip: posixShell }, () => 
 });
 
 test("the whole command parses into the arguments apt-get would receive", { skip: posixShell }, () => {
-  const file = "/home/o'brien/.cache/openmausbot-updater/pending/OpenMausBot-0.1.44-amd64.deb";
+  const file = "/home/o'brien/.cache/openmausbot-updater/pending/Workbench-0.1.44-amd64.deb";
   const command = packageInstallCommand("deb", file);
 
   // The privileged verb is replaced with a printer, so the shell shows exactly the flags and the one path it would pass.
@@ -131,7 +131,7 @@ test("the whole command parses into the arguments apt-get would receive", { skip
 });
 
 test("the rpm command picks a dependency-resolving package manager and passes only the file", { skip: posixShell }, () => {
-  const file = "/home/o'brien/.cache/openmausbot-updater/pending/OpenMausBot-0.1.44-x86_64.rpm";
+  const file = "/home/o'brien/.cache/openmausbot-updater/pending/Workbench-0.1.44-x86_64.rpm";
   const command = packageInstallCommand("rpm", file);
 
   // Fake package managers on PATH announce themselves and print their arguments; a bare rpm would resolve

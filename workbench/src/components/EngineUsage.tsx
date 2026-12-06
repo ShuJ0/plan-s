@@ -126,7 +126,7 @@ export function UsageRing({ limit, className }: { limit: EngineLimit; className?
 }
 
 /** Accounts whose provider gives this app no remaining usage: each one's own usage page shows it. ChatGPT keeps the plan's
- * usage across every app signed in with it on its Usage page; Cursor's dashboard shows a Grok Build account's. MausBot never
+ * usage across every app signed in with it on its Usage page; Cursor's dashboard shows a Grok Build account's. Workbench never
  * reads the Grok CLI's own sign-in, so Grok (SuperGrok) has no usage here and no page to point to. */
 const USAGE_ELSEWHERE: Record<"chatgpt" | "grokBuild" | "superGrok", { why: LocaleKey; url?: string; link?: LocaleKey }> = {
   chatgpt: { url: "https://chatgpt.com/#settings/Usage", why: "limits.chatGptPlanUnavailable", link: "limits.chatGptPlanUsageLink" },
@@ -136,7 +136,7 @@ const USAGE_ELSEWHERE: Record<"chatgpt" | "grokBuild" | "superGrok", { why: Loca
 type UnavailableUsage = EngineLimit & { usageUnavailable: true; usageElsewhere: keyof typeof USAGE_ELSEWHERE };
 const isUnavailableUsage = (limit: EngineLimit): limit is UnavailableUsage => "usageUnavailable" in limit && limit.usageUnavailable === true;
 
-/** Direct ChatGPT OAuth has no supported quota endpoint, and MausBot does not read Grok Build's. Show the signed-in
+/** Direct ChatGPT OAuth has no supported quota endpoint, and Workbench does not read Grok Build's. Show the signed-in
  * account, never another account's numbers. */
 function unavailableUsage(instances: readonly InstanceInfo[], limits: readonly EngineLimit[]): UnavailableUsage[] {
   const listed = new Set(limits.map((limit) => limit.engine));

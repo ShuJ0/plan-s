@@ -75,7 +75,7 @@ posixOnly("a steered message does not lift the unattended mark on its own", () =
         claude: {
           driver: "claudeAgent",
           environment: { FAKE_CLAUDE_MODE: "slow", FAKE_CLAUDE_SLOW_FINISH_GATE: finishGate, FAKE_CLAUDE_DUMP: join(home, "dump.json") },
-          // acceptEdits: a Bash ask reaches OpenMausBot through the SDK, as a real tool call's would.
+          // acceptEdits: a Bash ask reaches Workbench through the SDK, as a real tool call's would.
           config: { cli: FAKE_CLAUDE, permissionMode: "acceptEdits" },
         },
       },

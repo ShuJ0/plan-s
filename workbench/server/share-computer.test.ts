@@ -27,7 +27,7 @@ describe("a link made for the home network", () => {
     const opened = sessions.openPairing({ homeAddress: "192.168.1.23", audience: "own" });
     expect(sessions.homeAddresses()).toEqual(["192.168.1.23"]);
     expect(sessions.openPairings()[0]).toMatchObject({ reach: "lan", audience: "own" });
-    const paired = sessions.exchange({ code: opened.code, label: "MausBot on Mac", source: "192.168.1.30" });
+    const paired = sessions.exchange({ code: opened.code, label: "Workbench on Mac", source: "192.168.1.30" });
     if (!paired.ok) throw new Error("pairing failed");
     expect(paired.session).toMatchObject({ reach: "lan", audience: "own" });
     expect(sessions.openPairings()).toEqual([]);
@@ -51,10 +51,10 @@ describe("a link made for the home network", () => {
 
 describe("the same device paired again", () => {
   it("ends its previous session and marks the new one, so the list keeps one row", () => {
-    const first = sessions.exchange({ code: sessions.openPairing().code, label: "MausBot on Mac", source: "a" });
+    const first = sessions.exchange({ code: sessions.openPairing().code, label: "Workbench on Mac", source: "a" });
     if (!first.ok) throw new Error("first pairing failed");
     clock += 60_000;
-    const again = sessions.exchange({ code: sessions.openPairing().code, label: "MausBot on Mac", source: "a" });
+    const again = sessions.exchange({ code: sessions.openPairing().code, label: "Workbench on Mac", source: "a" });
     if (!again.ok) throw new Error("second pairing failed");
     sessions.pairedAgain(first.session.id, again.session.id);
     const listed = sessions.list();
@@ -64,7 +64,7 @@ describe("the same device paired again", () => {
   });
 
   it("changes nothing when the cookie was already this session's", () => {
-    const only = sessions.exchange({ code: sessions.openPairing().code, label: "MausBot on Mac", source: "a" });
+    const only = sessions.exchange({ code: sessions.openPairing().code, label: "Workbench on Mac", source: "a" });
     if (!only.ok) throw new Error("pairing failed");
     sessions.pairedAgain(only.session.id, only.session.id);
     expect(sessions.list()).toHaveLength(1);

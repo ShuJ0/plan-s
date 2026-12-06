@@ -12,7 +12,7 @@ export interface GrokBuildSdk {
   JsonlLocalAgentStore: new (rootDir: string) => NonNullable<NonNullable<AgentOptions["local"]>["store"]>;
 }
 
-/** How a process's agents may act, fixed for the process: OpenMausBot's approval level decides it. */
+/** How a process's agents may act, fixed for the process: Workbench's approval level decides it. */
 export interface GrokBuildPolicy {
   /** The SDK's own filesystem sandbox for shell commands (none exists on Windows). */
   sandbox: boolean;
@@ -122,7 +122,7 @@ export class AgentHost {
     return {
       apiKey: this.apiKey,
       model: { id: model },
-      name: "OpenMausBot",
+      name: "Workbench",
       mcpServers,
       local: {
         cwd,

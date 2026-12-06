@@ -1,4 +1,4 @@
-export const APP_NAME = "OpenMausBot";
+export const APP_NAME = "Workbench";
 export const APP_REPOSITORY = "https://github.com/milind-soni/OpenMausBot";
 export const DOCS_URL = `${APP_REPOSITORY}/tree/main/docs`;
 export const HELP_CENTER_URL = DOCS_URL;
@@ -19,7 +19,7 @@ export const TEAM_PEOPLE_PAGES = { invite: "people?do=invite", seats: "people?do
 export function teamPeoplePage(team: { id: string; cloudPage?: string } | null | undefined, open: keyof typeof TEAM_PEOPLE_PAGES = "invite"): string | null {
   return team?.cloudPage ? `${team.cloudPage}/team/${encodeURIComponent(team.id)}/${TEAM_PEOPLE_PAGES[open]}` : null;
 }
-/** The team's admin pages on MausBot Cloud: people, apps, usage, rules and settings. */
+/** The team's admin pages on Workbench Cloud: people, apps, usage, rules and settings. */
 export function teamAdminPage(team: { id: string; cloudPage?: string } | null | undefined): string | null {
   return team?.cloudPage ? `${team.cloudPage}/team/${encodeURIComponent(team.id)}` : null;
 }

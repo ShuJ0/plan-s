@@ -13,8 +13,8 @@ export interface AccountSummary {
   paid: boolean;
 }
 
-/** Who is signed in to MausBot on this device, as far as this page may know. The Cloud account bridges are gone, so it
- * has nothing to read: a page shows the MausBot line until the server session knows a name. */
+/** Who is signed in to Workbench on this device, as far as this page may know. The Cloud account bridges are gone, so it
+ * has nothing to read: a page shows the Workbench line until the server session knows a name. */
 export function useAccountSummary(): AccountSummary {
   return { signedIn: null, email: null, plan: null, paid: false };
 }

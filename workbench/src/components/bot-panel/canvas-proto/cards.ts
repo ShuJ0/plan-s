@@ -100,7 +100,7 @@ export const CARD_DEFS: CardDef[] = [
     inputs: [["人设正文", "TEXT", "body"]],
     outputs: [["人设", "PERSONA"]],
     params: [
-      { name: "body", label: "人设", kind: "longtext", value: "你是 MausBot，我的参谋长。先听我说完，再动手。" },
+      { name: "body", label: "人设", kind: "longtext", value: "你是 Workbench，我的参谋长。先听我说完，再动手。" },
       { name: "strict", label: "严格", kind: "toggle", value: false },
     ],
     bodyHeight: 150,

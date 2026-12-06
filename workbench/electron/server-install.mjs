@@ -1,4 +1,4 @@
-// Add a server from Settings → Devices with no terminal: over the person's own ssh, check the machine, install MausBot's
+// Add a server from Settings → Devices with no terminal: over the person's own ssh, check the machine, install Workbench's
 // server in their home folder, keep it running as their user, open a tunnel to it and pair this app through that tunnel.
 // Each step is safe to run again, so running the whole thing again repairs or updates what is there.
 import {
@@ -143,7 +143,7 @@ export function createServerInstall({ client, tunnels, environments, save, fetch
     if (!verdict.ok) throw new Stop(`machine-${verdict.blocker}`);
     for (const note of verdict.notes) emit({ type: "note", note });
     emit({ type: "step", step: "install" });
-    // A newer MausBot there (set up from a newer app) is kept, never put back to this app's version: repaired as it is.
+    // A newer Workbench there (set up from a newer app) is kept, never put back to this app's version: repaired as it is.
     const there = validVersion(facts.installed) ? facts.installed : null;
     const kept = there && compareVersions(there, version) === 1 ? there : null;
     if (kept) { emit({ type: "note", note: "kept" }); emit({ type: "detail", detail: "kept" }); }

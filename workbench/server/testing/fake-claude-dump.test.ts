@@ -112,7 +112,7 @@ it("keeps a new bot's setup answers out of every turn and one-shot capture, fail
   const textLog = join(home, "text.jsonl");
   const setupDump = join(home, "setup.json");
   const setupFile = join(home, "setup.txt");
-  const prompt = "You write the answer options for the first message of a new bot in OpenMausBot.";
+  const prompt = "You write the answer options for the first message of a new bot in Workbench.";
   const ask = (extra: Record<string, string> = {}) => oneShot(home, prompt, {
     FAKE_CLAUDE_MODE: "happy", FAKE_CLAUDE_DUMP: dump, FAKE_CLAUDE_TEXT_DUMP: textDump,
     FAKE_CLAUDE_TEXT_LOG: textLog, FAKE_CLAUDE_TEXT_FILE: join(home, "missing"), FAKE_CLAUDE_SETUP_DUMP: setupDump, FAKE_CLAUDE_SETUP_FILE: setupFile, ...extra,

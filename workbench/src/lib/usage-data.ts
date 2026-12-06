@@ -33,7 +33,7 @@ export function usageDataOn(): boolean {
   return server?.usageData !== false && localUsageChoice();
 }
 
-/** Off the grid is on for this page's server: MausBot sends nothing about the person, whatever the detailed switches say. */
+/** Off the grid is on for this page's server: Workbench sends nothing about the person, whatever the detailed switches say. */
 export const offTheGrid = (): boolean => server?.offTheGrid === true;
 
 /** The server's environment variable holding usage data off for every page of it, if one does. */

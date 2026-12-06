@@ -12,7 +12,7 @@
 //     the one of the engine account the process runs is masked, as are the folders only the server reads (sign-in-masks.ts);
 //   - put back inside that empty folder: this turn's working folder, the bot's own folder (workspaces/<bot>) and what the
 //     caller names (the turn's permission socket, a read-only file the command line points at); and, read-only, the
-//     bot's own SOUL.md (bots/<bot>/SOUL.md, which it may read but never write) and the engines OpenMausBot installed
+//     bot's own SOUL.md (bots/<bot>/SOUL.md, which it may read but never write) and the engines Workbench installed
 //     there, whole, since npm's bin links point into the prefix by relative paths; on a Team Cloud a turn that is not the
 //     team's has the bot's own folder read-only and of a process its conversations share only those it may read
 //     (BoxAudience);
@@ -45,7 +45,7 @@ export interface BoxSetup {
   home: string;
   /** Folders of code the box may read: the server's own files, the bots' browser. */
   codeRoots: readonly string[];
-  /** Folders of engine code OpenMausBot installed in the data folder, read-only at their own paths; absent ones are skipped. */
+  /** Folders of engine code Workbench installed in the data folder, read-only at their own paths; absent ones are skipped. */
   engineRoots: readonly string[];
   /** Host unix sockets bridged to loopback ports inside the box, when the box has its own network. */
   bridges: readonly BoxBridge[];
@@ -88,7 +88,7 @@ export interface BoxRequest {
    * the link reaches it and an engine can rename a refresh into it. */
   signInFolders?: ReadonlyArray<{ source: string; target: string }>;
   /** The command, its arguments and its environment are a server someone configured (an MCP server a bot may have
-   * added), not ones OpenMausBot built. Security: none of them puts anything of the data folder in the box but the
+   * added), not ones Workbench built. Security: none of them puts anything of the data folder in the box but the
    * bot's own folders, so an environment value naming a folder there is not made writable. */
   configured?: boolean;
   /** A host unix socket the box dials out to, so the server can reach a port the engine listens on inside the box's own

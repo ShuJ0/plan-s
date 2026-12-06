@@ -1,4 +1,4 @@
-// What the desktop runs on a machine of the person's own to install MausBot's server there over ssh: the host list from
+// What the desktop runs on a machine of the person's own to install Workbench's server there over ssh: the host list from
 // ~/.ssh/config, the checks, the install, start, uninstall scripts, and how to read what they print. Pure: no processes.
 //
 // Security invariant: the remote login shell only ever sees the constant command `sh -s`. Each script goes over stdin,
@@ -433,9 +433,9 @@ export function serviceLayout({ home, folder = DEFAULT_INSTALL_FOLDER, port }) {
 /** A systemd user unit: runs as the person, needs no root, starts with their user manager (at boot once linger is on). */
 export function userSystemdUnit(layout) {
   return [
-    "# Written by the MausBot app. Setting the server up again from the app rewrites it.",
+    "# Written by the Workbench app. Setting the server up again from the app rewrites it.",
     "[Unit]",
-    "Description=MausBot server",
+    "Description=Workbench server",
     "After=network-online.target",
     "",
     "[Service]",

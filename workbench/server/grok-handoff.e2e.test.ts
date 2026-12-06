@@ -20,7 +20,7 @@ type Shown = { link?: { url: string; reach: string }; arrived: Array<{ text: str
 
 // Everything but Cloudflare is real: the server's own link module dials the connected-apps service's Worker code (its
 // routes, its table and the relay its Durable Object runs) over a real socket, and Grok Bot's calls go to that service.
-describe("a task Grok Bot hands MausBot over the hosted link", () => {
+describe("a task Grok Bot hands Workbench over the hosted link", () => {
   let broker: BrokerFake;
   let fixture: VerificationServer;
   let again: ChildProcess | undefined;
@@ -117,7 +117,7 @@ describe("a task Grok Bot hands MausBot over the hosted link", () => {
     const document = { format: GROK_EXPORT_FORMAT, version: 1, bots: [{ name: "Tango", instructions: "x".repeat(GROK_EXPORT_MAX_CHARS - envelope) }] };
     expect(JSON.stringify(document)).toHaveLength(GROK_EXPORT_MAX_CHARS);
     const sent = await call("send_export", { document });
-    expect(sent.text).toContain("Arrived in MausBot. Tango");
+    expect(sent.text).toContain("Arrived in Workbench. Tango");
     expect(sent.isError).toBe(false);
     const arrived = (await app("GET", `${CONNECTOR}?after=0`)).body.arrived as Array<{ seq: number; text: string }>;
     expect(JSON.parse(arrived.at(-1)!.text)).toMatchObject({ bots: [{ name: "Tango" }] });
@@ -132,7 +132,7 @@ describe("a task Grok Bot hands MausBot over the hosted link", () => {
     const SOURCE = "import { Page, Text } from \"grok/canvas\";\nexport default function Canvas() { return <Page><Text>12, 18 sold</Text></Page>; }";
     const archive = Buffer.alloc(3 * 1024 * 1024, 7);
     expect(await call("send_page", { bot: "Pager", title: "Sales board", page: PAGE, source: SOURCE })).toEqual({ isError: false, text: expect.stringContaining("the page \"Sales board\" for Pager") });
-    expect(await call("send_file", { bot: "Pager", path: "data/archive.bin", base64: archive.toString("base64") })).toEqual({ isError: false, text: "Arrived in MausBot: data/archive.bin for Pager." });
+    expect(await call("send_file", { bot: "Pager", path: "data/archive.bin", base64: archive.toString("base64") })).toEqual({ isError: false, text: "Arrived in Workbench: data/archive.bin for Pager." });
     expect(await call("send_file", { bot: "Pager", path: "keys/id_rsa", text: "x" })).toEqual({ isError: true, text: expect.stringContaining("is named like a key or password file") });
     expect((await call("move_status", {})).text).toContain("1 page and 1 file received so far");
 
@@ -171,7 +171,7 @@ describe("a task Grok Bot hands MausBot over the hosted link", () => {
     await waitForExit(fixture.child, { signal: "SIGTERM" });
 
     const closed = await call("move_status", {});
-    expect(closed).toEqual({ isError: true, text: expect.stringContaining("MausBot isn't open on the person's computer") });
+    expect(closed).toEqual({ isError: true, text: expect.stringContaining("Workbench isn't open on the person's computer") });
     expect((await mcp("initialize", {})).protocolVersion).toBe("2025-06-18");
     expect((await mcp("tools/list")).tools).toHaveLength(6);
 
@@ -183,7 +183,7 @@ describe("a task Grok Bot hands MausBot over the hosted link", () => {
     }
     expect(state?.link, "the same address, with nothing asked of the person").toEqual({ url: link, reach: "connected" });
     const back = await call("move_status", {});
-    expect(back).toEqual({ isError: false, text: expect.stringContaining("Connected to MausBot.") });
+    expect(back).toEqual({ isError: false, text: expect.stringContaining("Connected to Workbench.") });
     const handed = await call("hand_off_task", { task: TASK });
     expect(handed.isError).toBe(false);
     const taskId = /task_id: (task_[\w-]+)/.exec(handed.text)?.[1] ?? "";

@@ -17,7 +17,7 @@ export interface DepartmentPerson {
 export type DepartmentCoordinationMode = "all" | "chiefs";
 
 /** How bots in different departments reach each other on their own: every bot, only through each department's Chief, or
- * not at all. A person's own messages, the rooms people make and a person's own MausBot are never limited by it. */
+ * not at all. A person's own messages, the rooms people make and a person's own Workbench are never limited by it. */
 export type DepartmentReach = "open" | "chiefs" | "closed";
 export const DEPARTMENT_REACHES: readonly DepartmentReach[] = ["open", "chiefs", "closed"];
 

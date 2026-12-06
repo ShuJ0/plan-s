@@ -52,7 +52,7 @@ export function claudeCliUpdate(version: string | null, cli: string, toolSearch 
       title: "Update Claude Code for smaller turns",
       message:
         `Claude Code ${parsed.join(".")} predates ${CLAUDE_TOOL_DEFER_FLOOR.join(".")}, so every Claude turn sends all of ` +
-        "OpenMausBot's tools in full instead of loading rarely used ones on demand. Update it, then refresh Engines.",
+        "Workbench's tools in full instead of loading rarely used ones on demand. Update it, then refresh Engines.",
       command,
     };
   }
@@ -60,7 +60,7 @@ export function claudeCliUpdate(version: string | null, cli: string, toolSearch 
   const missing = (Object.keys(CLAUDE_FLAG_FLOORS) as (keyof typeof CLAUDE_FLAG_FLOORS)[])
     .filter((flag) => !claudeCliSupports(parsed, flag));
   const effects = [
-    ...(missing.includes("--autocompact") ? ["no compaction window picked by OpenMausBot"] : []),
+    ...(missing.includes("--autocompact") ? ["no compaction window picked by Workbench"] : []),
     ...(missing.includes("--setting-sources") ? ["bots still see this machine's own Claude Code setup"] : []),
     ...(missing.includes("--system-prompt-snapshot") ? ["resumed turns cannot refresh stale system prompts"] : []),
   ];

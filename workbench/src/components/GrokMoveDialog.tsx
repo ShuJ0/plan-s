@@ -74,7 +74,7 @@ export function GrokMoveLines({ paused, history = null, files = null, apps, move
 const NO_CONNECTOR: Pick<GrokConnector, "available" | "connectorUrl" | "reach"> = { available: false };
 const POLL_MS = 3_000;
 
-/** The other way over: a link Grok Bot is given once, which the MausBot bot there sends every Bot through. */
+/** The other way over: a link Grok Bot is given once, which the Workbench bot there sends every Bot through. */
 function ConnectGrokBot({ url, reach, names, error, busy, onConnect, onUse }: {
   url: string | undefined; reach: GrokConnector["reach"]; names: readonly string[]; error: boolean; busy: boolean; onConnect: () => void; onUse: () => void;
 }) {

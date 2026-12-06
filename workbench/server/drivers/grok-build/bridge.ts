@@ -1,5 +1,5 @@
 // The Grok Build engine process: an ACP agent on stdio (newline-delimited JSON-RPC) whose sessions run on the official
-// `@cursor/sdk`. OpenMausBot starts it like any ACP engine, so the bot box, engine homes and its MCP servers apply.
+// `@cursor/sdk`. Workbench starts it like any ACP engine, so the bot box, engine homes and its MCP servers apply.
 //   bridge.js [--sandbox on|off] [--auto-review on|off] [--settings user,team,…] [--model <id>] [--sdk-dir <dir>]
 //   bridge.js login [--sdk-dir <dir>]   the SDK's own browser sign-in; the minted key goes to $OMB_GROK_BUILD_DIR/pending.json only
 import { chmodSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -19,7 +19,7 @@ interface SdkModule extends GrokBuildSdk {
   Cursor: { auth: { login(options: Record<string, unknown>): Promise<{ apiKey: string; email?: string; apiKeyExpiresAtMs: number }> } };
 }
 
-/** The SDK from OpenMausBot's native module folder (outside the app archive), else beside this file. A test's fake module
+/** The SDK from Workbench's native module folder (outside the app archive), else beside this file. A test's fake module
  * is only ever named by the test harness itself. */
 function loadSdk(sdkDir: string | undefined, fake: string | undefined): SdkModule {
   if (fake) return createRequire(import.meta.url)(fake) as SdkModule;
@@ -48,7 +48,7 @@ async function login(sdk: SdkModule, directory: string | undefined): Promise<voi
   if (!directory) throw new Error("login needs OMB_GROK_BUILD_DIR");
   const out = join(directory, "pending.json");
   // The SDK's own login: browser sign-in, then one named, expiring API key minted for this sign-in. The key is written
-  // to OpenMausBot's file for this instance and nowhere else (not the SDK's default ~/.cursor/sdk/auth.json).
+  // to Workbench's file for this instance and nowhere else (not the SDK's default ~/.cursor/sdk/auth.json).
   const store = {
     load: async () => undefined,
     clear: async () => { rmSync(out, { force: true }); },
@@ -63,7 +63,7 @@ async function login(sdk: SdkModule, directory: string | undefined): Promise<voi
   await sdk.Cursor.auth.login({
     store,
     openBrowser: false,
-    apiKeyName: "OpenMausBot",
+    apiKeyName: "Workbench",
     onLoginUrl: (url: string) => { process.stdout.write(`${LOGIN_LINK_PREFIX}${url}\n`); },
   });
   process.stdout.write("Signed in.\n");
@@ -88,7 +88,7 @@ async function serve(sdk: SdkModule, options: { sandbox: boolean; autoReview: bo
             mcpCapabilities: { http: true, sse: true },
             _meta: { "grokBuild.steer": true },
           },
-          authMethods: [{ id: "openmausbot-key", name: "OpenMausBot", description: "The key OpenMausBot holds for this Grok Build account." }],
+          authMethods: [{ id: "openmausbot-key", name: "Workbench", description: "The key Workbench holds for this Grok Build account." }],
         };
       case "authenticate":
         host.authenticate(params?._meta?.apiKey);

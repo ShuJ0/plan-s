@@ -133,7 +133,7 @@ test("running it again on a server already up to date skips the restart and keep
   assert.equal(net.calls.some((call) => call.url.endsWith("/api/auth/pairing")), false, "still signed in: no new sign-in there");
 });
 
-test("a MausBot already answering there that this app didn't set up is left alone: installed beside it", async () => {
+test("a Workbench already answering there that this app didn't set up is left alone: installed beside it", async () => {
   const facts = LINUX.map((fact) => (fact === "running=no" ? "running=yes" : fact));
   const { install, client, saved, settled } = setup({ client: fakeClient({ facts, install: ["@@fact port=8801", "@@fact version=0.1.193", "@@done"] }) });
   install.start({ target: "box" });

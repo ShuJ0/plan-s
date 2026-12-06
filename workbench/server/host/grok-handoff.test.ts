@@ -22,7 +22,7 @@ type Turn = { botId: string; text: string; opts: { threadId: string; automationS
 /** A real store and the real outside-lineage record; the engine is the test's: a turn runs until the test ends it. */
 function place(options: { main?: "default" | "chief" | "none"; startTurn?: () => Promise<unknown> } = {}) {
   const store = new Store(() => sonnet);
-  const main = store.createBot({ name: "MausBot", title: "Chief of Staff" });
+  const main = store.createBot({ name: "Workbench", title: "Chief of Staff" });
   if ((options.main ?? "default") === "default") store.patchBot(main.id, { defaultBot: {} });
   if (options.main === "chief") store.setChiefOfStaff(main.id);
   if (options.main === "none") store.setChiefOfStaff(null);
@@ -58,7 +58,7 @@ describe("a task an outside agent hands off", () => {
   it("opens a conversation of its own on the main bot, titled from the task, and starts its turn as an outside event", async () => {
     const { store, main, lineage, turns, host } = place();
     const made = await host.handOff({ task: "Draft the launch post for Friday and send it to me for review please", from: "Claude Code", toBot: "Scout", context: "It ships Friday." });
-    expect(made).toEqual({ taskId: expect.stringMatching(/^task_[\w-]{16}$/), bot: "MausBot", title: "From Claude Code: Draft the launch post for Friday and send" });
+    expect(made).toEqual({ taskId: expect.stringMatching(/^task_[\w-]{16}$/), bot: "Workbench", title: "From Claude Code: Draft the launch post for Friday and send" });
     expect(turns).toHaveLength(1);
     const [turn] = turns;
     expect(turn!.botId).toBe(main.id);
@@ -103,9 +103,9 @@ describe("a task an outside agent hands off", () => {
     expect(handoffTitle(`[From x] ${"word ".repeat(40)}`, "x".repeat(60)).length).toBeLessThanOrEqual(80);
   });
 
-  it("goes to the place's own MausBot, else its Chief of Staff, and is refused plainly where there is neither", async () => {
+  it("goes to the place's own Workbench, else its Chief of Staff, and is refused plainly where there is neither", async () => {
     const chief = place({ main: "chief" });
-    expect((await chief.host.handOff({ task: "Tidy up" })).bot).toBe("MausBot");
+    expect((await chief.host.handOff({ task: "Tidy up" })).bot).toBe("Workbench");
     expect(chief.turns[0]!.botId).toBe(chief.main.id);
     const none = place({ main: "none" });
     await expect(none.host.handOff({ task: "Tidy up" })).rejects.toThrow(HandoffRefused);
@@ -114,15 +114,15 @@ describe("a task an outside agent hands off", () => {
   });
 
   it("refuses, and leaves no empty conversation, when the bot cannot start; a turn that fails later reads as failed", async () => {
-    const paused = place({ startTurn: async () => { throw new Error("MausBot is paused"); } });
-    await expect(paused.host.handOff({ task: "Tidy up" })).rejects.toThrow("MausBot could not start: MausBot is paused");
+    const paused = place({ startTurn: async () => { throw new Error("Workbench is paused"); } });
+    await expect(paused.host.handOff({ task: "Tidy up" })).rejects.toThrow("Workbench could not start: Workbench is paused");
     expect(paused.store.tasks(paused.main.id)).toHaveLength(1);
     expect(paused.host.recent()).toEqual([]);
 
     let fail = (_error: Error) => {};
     const slow = place({ startTurn: () => new Promise((_done, rejected) => { fail = rejected; }) });
     const made = await slow.host.handOff({ task: "Tidy up" });
-    expect(await slow.host.status(made.taskId, 0)).toMatchObject({ state: "working", on: ["MausBot"] });
+    expect(await slow.host.status(made.taskId, 0)).toMatchObject({ state: "working", on: ["Workbench"] });
     fail(new Error("the cloud computer didn't start in time"));
     await new Promise((done) => setTimeout(done, 5));
     expect(await slow.host.status(made.taskId, 0)).toMatchObject({ state: "failed", detail: "the cloud computer didn't start in time" });
@@ -132,7 +132,7 @@ describe("a task an outside agent hands off", () => {
     const { store, main, scout, rows, turns, host, reply } = place();
     const made = await host.handOff({ task: "Find three venues" });
     const threadId = turns[0]!.opts.threadId;
-    expect(await host.status(made.taskId, 0)).toEqual({ title: made.title, state: "working", on: ["MausBot"] });
+    expect(await host.status(made.taskId, 0)).toEqual({ title: made.title, state: "working", on: ["Workbench"] });
 
     const root: Assignment = {
       id: "root", rootId: "root", depth: 0, origin: { kind: "outside", source: "webhook" }, requester: { kind: "person", threadId, botId: main.id },
@@ -142,11 +142,11 @@ describe("a task an outside agent hands off", () => {
     const child: Assignment = { ...root, id: "child", parentId: "root", depth: 1, status: "running", assignee: { botId: scout.id, destination: { kind: "standing_thread", threadId: scout.threadId } } };
     rows.push(root, child);
     reply(threadId, "Scout is looking.");
-    expect(await host.status(made.taskId, 0)).toEqual({ title: made.title, state: "working", on: ["MausBot", "Scout"], result: "Scout is looking." });
+    expect(await host.status(made.taskId, 0)).toEqual({ title: made.title, state: "working", on: ["Workbench", "Scout"], result: "Scout is looking." });
 
     rows.splice(0, 2, { ...root, status: "completed" }, { ...child, status: "completed" });
     reply(threadId, "Three venues: A, B and C.");
-    expect(await host.status(made.taskId, 0)).toEqual({ title: made.title, state: "done", on: ["MausBot", "Scout"], result: "Three venues: A, B and C." });
+    expect(await host.status(made.taskId, 0)).toEqual({ title: made.title, state: "done", on: ["Workbench", "Scout"], result: "Three venues: A, B and C." });
     expect(host.recent()).toEqual([{ title: made.title, state: "done", botId: main.id, threadId, at: 1_000 }]);
     expect(store.taskByThread(main.id, threadId)?.outside).toBe(true);
   });
@@ -191,7 +191,7 @@ describe("a task an outside agent hands off", () => {
 
   it("knows only the tasks it handed off, lists the bots a person can see by name and job, and shows the last five", async () => {
     const { store, main, turns, host, tick } = place();
-    expect(host.bots()).toEqual([{ name: "Scout", job: "Finds things out on the web" }, { name: "MausBot", job: "Chief of Staff" }]);
+    expect(host.bots()).toEqual([{ name: "Scout", job: "Finds things out on the web" }, { name: "Workbench", job: "Chief of Staff" }]);
     expect(await host.status("task_made-up", 0)).toBeNull();
     expect(await host.status(main.threadId, 0)).toBeNull();
     for (let count = 0; count < 7; count += 1) {

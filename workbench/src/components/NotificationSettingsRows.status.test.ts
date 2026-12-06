@@ -93,14 +93,14 @@ it("in a browser, a test shows a banner and says where to look if it didn't appe
   permission = "granted";
   await mount();
   await click("Send a test");
-  expect(shown).toEqual([{ title: "MausBot can notify you", options: expect.objectContaining({ tag: "openmausbot:test", silent: false }) }]);
+  expect(shown).toEqual([{ title: "Workbench can notify you", options: expect.objectContaining({ tag: "openmausbot:test", silent: false }) }]);
   expect(container.textContent).toContain("Test sent. Didn't see it?");
 });
 
 it("in a browser that blocks the site, says so with no button that can't help", async () => {
   permission = "denied";
   await mount();
-  expect(container.textContent).toContain("This browser is blocking MausBot's notifications");
+  expect(container.textContent).toContain("This browser is blocking Workbench's notifications");
   expect(container.textContent, "said once, by the status").not.toContain("Notifications are blocked for this site");
   expect(button("Send a test")).toBeUndefined();
   expect(button("Allow notifications")).toBeUndefined();
@@ -112,7 +112,7 @@ it("in the desktop app, reads what macOS said without showing anything, and open
   await mount();
   expect(bridge.status).toHaveBeenCalled();
   expect(bridge.test).not.toHaveBeenCalled();
-  expect(container.textContent).toContain("macOS isn't showing MausBot's notifications");
+  expect(container.textContent).toContain("macOS isn't showing Workbench's notifications");
   expect(button("Send a test")).toBeUndefined();
   await click("Open System Settings");
   expect(bridge.openSettings).toHaveBeenCalledOnce();
@@ -133,14 +133,14 @@ it("in the desktop app, a test the system showed turns the row on, and one it re
   expect(container.textContent).toContain("Check that notifications reach you");
   expect(container.textContent).not.toContain("aren't on yet");
   await click("Send a test");
-  expect(bridge.test).toHaveBeenCalledWith({ title: "MausBot can notify you", body: expect.any(String), silent: false });
+  expect(bridge.test).toHaveBeenCalledWith({ title: "Workbench can notify you", body: expect.any(String), silent: false });
   expect(prefs.setFinishedNotifications, "a test never turns a switch the person set").not.toHaveBeenCalled();
   expect(container.textContent).toContain("Notifications are on");
   expect(container.textContent).toContain("Test sent.");
 
   bridge.test.mockResolvedValueOnce({ state: "blocked", settings: true, tested: "failed", detail: "Notifications are not allowed for this application" });
   await click("Send a test");
-  expect(container.textContent).toContain("macOS isn't showing MausBot's notifications");
+  expect(container.textContent).toContain("macOS isn't showing Workbench's notifications");
   expect(container.querySelector("[data-notification-detail]")?.textContent).toBe("Notifications are not allowed for this application");
   expect(button("Open System Settings")).toBeDefined();
 });

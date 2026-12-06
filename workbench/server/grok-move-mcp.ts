@@ -147,7 +147,7 @@ export interface MoveLink { inbox: MoveInbox; host: MoveHost; tasks: Set<string>
 export const createMoveLink = (seq: () => number, host: MoveHost = NO_MOVE_HOST): MoveLink =>
   ({ inbox: createMoveInbox(seq), host, tasks: new Set(), handoffs: [] });
 
-// The names and inputs are fixed: the published MausBot bot in Grok Bot calls them. The descriptions are all that bot
+// The names and inputs are fixed: the published Workbench bot in Grok Bot calls them. The descriptions are all that bot
 // knows of this place.
 const tools = (app = productName()) => [
   {
@@ -241,7 +241,7 @@ function refusal(error: GrokImportError): string {
   }
 }
 
-/** What MausBot can use of one Bot, and what it cannot: a skill or routine without its text creates nothing. */
+/** What Workbench can use of one Bot, and what it cannot: a skill or routine without its text creates nothing. */
 function received(bot: GrokBot): string {
   const skills = bot.skills.filter((skill) => skill.instructions).length;
   const routines = bot.routines.filter((routine) => routine.instruction).length;

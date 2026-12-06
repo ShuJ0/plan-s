@@ -53,7 +53,7 @@ export function notificationStatus({ browser, desktop, platform, browserTestFail
   return browserTestFailed ? { kind: "blocked", system: "computer", settings: false } : { kind: "on", system: "browser", settings: false };
 }
 
-/** Whether MausBot's intro offers to turn notifications on: only when they are known to be off and one click can help. */
+/** Whether Workbench's intro offers to turn notifications on: only when they are known to be off and one click can help. */
 export const offersNotificationChip = (status: NotificationStatus | null): boolean =>
   status !== null && (status.kind === "ask" || status.kind === "check" || status.kind === "asking" || (status.kind === "blocked" && status.settings));
 

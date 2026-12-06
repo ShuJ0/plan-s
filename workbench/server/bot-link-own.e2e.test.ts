@@ -15,7 +15,7 @@ it("a server that is one person's alone takes their links, and ends them once so
     const takesLinks = async () => ((await (await fetch(`${base}/.well-known/openmausbot/environment`)).json()) as { capabilities: { botLink?: number } }).capabilities.botLink;
     const exchange = (token: string) => post(SYNC_PATH, { fresh: true, ack: 0, frames: [], wait: 0 }, token, { "x-omb-bot-link": "3" });
     // `openmausbot pair` on that server, then the link opened in the owner's app: a session of the admin scope.
-    const owner = (await post("/api/auth/pair", { code: (await post("/api/auth/pairing", { label: "My desktop" })).body.code, label: "OpenMausBot app" })).body.token as string;
+    const owner = (await post("/api/auth/pair", { code: (await post("/api/auth/pairing", { label: "My desktop" })).body.code, label: "Workbench app" })).body.token as string;
     const computer = { id: "desk-environment", name: "Desk" };
 
     expect(await takesLinks()).toBe(3);

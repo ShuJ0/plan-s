@@ -107,7 +107,7 @@ describe("the Grok Bot link", () => {
     call(dials[0]!, "c1", "send_export", { document: { format: GROK_EXPORT_FORMAT, version: 1, bots: [{ name: "Tango", memories: ["likes cheese"] }] } });
     expect(frames(dials[0]!)[1]).toEqual({ t: "got", id: "c1" });
     await vi.waitFor(() => expect(answered(dials[0]!, "c1")).toBeDefined());
-    expect(answered(dials[0]!, "c1")).toMatchObject({ status: 200, body: { id: 1, result: { content: [{ text: expect.stringContaining("Arrived in MausBot. Tango") }] } } });
+    expect(answered(dials[0]!, "c1")).toMatchObject({ status: 200, body: { id: 1, result: { content: [{ text: expect.stringContaining("Arrived in Workbench. Tango") }] } } });
     const looked = move.look(0);
     expect(JSON.parse(looked.arrived[0]!.text)).toMatchObject({ bots: [{ name: "Tango" }] });
     expect(move.taken(looked.arrived[0]!.seq).arrived).toEqual([]);
@@ -121,10 +121,10 @@ describe("the Grok Bot link", () => {
   it("holds a task_status without keeping other calls waiting, and turns away a ninth call at once", async () => {
     const held: Array<() => void> = [];
     const host: GrokMoveHost = {
-      bots: () => [{ name: "MausBot" }],
+      bots: () => [{ name: "Workbench" }],
       recent: () => [],
-      handOff: async () => ({ taskId: "task_1", bot: "MausBot", title: "From an outside agent: wait" }),
-      status: (_taskId, waitMs) => (waitMs ? new Promise((done) => held.push(() => done({ title: "From an outside agent: wait", state: "done", on: ["MausBot"], result: "Finished." }))) : Promise.resolve(null)),
+      handOff: async () => ({ taskId: "task_1", bot: "Workbench", title: "From an outside agent: wait" }),
+      status: (_taskId, waitMs) => (waitMs ? new Promise((done) => held.push(() => done({ title: "From an outside agent: wait", state: "done", on: ["Workbench"], result: "Finished." }))) : Promise.resolve(null)),
     };
     const { dials, on, call, answered } = harness({ host });
     await on();
@@ -142,7 +142,7 @@ describe("the Grok Bot link", () => {
     expect(answered(socket!, "s1"), "the others still wait").toBeUndefined();
     call(socket!, "quick", "move_status");
     await vi.waitFor(() => expect(answered(socket!, "quick")).toBeDefined());
-    expect(answered(socket!, "quick")!.body!.result.content[0]!.text).toContain("Connected to MausBot.");
+    expect(answered(socket!, "quick")!.body!.result.content[0]!.text).toContain("Connected to Workbench.");
     for (const done of held.splice(0)) done();
   });
 
