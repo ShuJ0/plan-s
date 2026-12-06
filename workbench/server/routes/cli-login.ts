@@ -6,11 +6,27 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { z } from "zod";
 
-import { CLI_LOGIN_PATH, type CliLoginWire } from "../../shared/cli-login.ts";
 import { json, readBody } from "../harness/http.ts";
 import { fromBrowser, isLoopbackHost, isProxied, ownerOrAdmin, requestSource } from "../request-auth.ts";
 import { PAIRING_CODE_ALPHABET, type PublicSession, type SessionRegistry } from "../sessions.ts";
 import { PASS, type RouteHandler } from "./table.ts";
+
+/** Where `openmausbot login` asks and polls; Allow and Deny are under it. */
+const CLI_LOGIN_PATH = "/api/auth/cli-login";
+
+/** A terminal's `openmausbot login` waiting for the owner or an admin, as their window shows it: never its poll secret or a token. */
+export interface CliLoginWire {
+  id: string;
+  /** Shown in the terminal too, so the person allows the terminal they are looking at. */
+  code: string;
+  label: string;
+  scopes: Array<"admin" | "client">;
+  /** Asked from this computer rather than over the network. */
+  local: boolean;
+  source: string;
+  createdAt: number;
+  expiresAt: number;
+}
 
 export const CLI_LOGIN_TTL_MS = 10 * 60_000;
 /** How long an allowed session waits for its terminal to collect it before it is revoked unused. */

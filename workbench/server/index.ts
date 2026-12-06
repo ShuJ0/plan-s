@@ -106,7 +106,16 @@ import { finishedWithoutSummaryLine, ROOM_SUMMARY_REASK, roomTurnNarrationIds, r
 import { chosenPlace, pickComputer } from "./computer-selection.ts";
 import * as cloudComputer from "./cloud-computer-provider.ts"; import { keyHint, keyStatus, nestedKeyStatus, withoutKeyHints } from "./key-hint.ts";
 import { localRoutineAuthors, type RoutineAuthors } from "./routine-authors.ts";
-import { CLOUD_COMPUTER_REPLACING, CLOUD_COMPUTER_RESTARTING, CLOUD_COMPUTER_RESTORING, CLOUD_COMPUTER_WAKING, RUN_COMPUTER_LINES } from "../shared/cloud-computer-recovery.ts";
+/** The cloud computer lines a waiting turn is told while its machine restores, restarts or is replaced. */
+const CLOUD_COMPUTER_REPLACING =
+  "This bot's cloud computer still did not answer after a restart, so MausBot is setting it aside, with its files, and giving this bot a new one. This call was not performed. Repeat it in a minute.";
+const CLOUD_COMPUTER_RESTARTING =
+  "This bot's cloud computer stopped responding and MausBot is restarting it; its files are kept. This call was not performed. Try again in a minute.";
+const CLOUD_COMPUTER_RESTORING =
+  "This bot's cloud computer is awake but still restoring its disk, so it is not answering yet. This call was not performed. Try again in a minute.";
+const CLOUD_COMPUTER_WAKING =
+  "The cloud computer is awake but not answering yet; MausBot keeps waiting for it. This call was not performed. Repeat it in a moment.";
+const RUN_COMPUTER_LINES = { waking: "Waiting for its cloud computer to wake and answer" } as const;
 import { chartRenderer, compileChart, dataEngine, validateVegaLite } from "./data/deps.ts";
 import { DATA_INTERNAL_MCP_PATH, dataRpc } from "./data/rpc.ts";
 import { removeRetiredAppFiles } from "./retired-apps.ts"; import { createEmailRoutes } from "./routes/email.ts"; import { createEmailHost, EMAIL_INTERNAL_MCP_PATH, emailAccess } from "./email/host.ts"; import { createEmailService } from "./email/service.ts";
@@ -118,7 +127,7 @@ import { isEffortLevel, offeredEffortLevels, type AuthPairResponse, type CardAns
 import { newRoomName, newRoomResponder } from "../shared/new-room.ts";
 import { isPersistentQuestionCard } from "../shared/ask-question.ts";
 import { parseToolScope } from "../shared/tool-scope.ts";
-import type { TeamComputersPayload } from "../shared/team-computer.ts";
+
 import { liveDecisionRefusal } from "../shared/live-approval.ts"; import type { PersonWaitKind } from "../shared/person-wait.ts";
 import * as composio from "./composio.ts"; import { createConnectorListingRoutes } from "./routes/connectors-listing.ts"; import { createComposioUserRoutes } from "./routes/composio-users.ts"; import { switchUser as switchComposioUser, usersState as composioUsersState } from "./composio-users.ts"; import { createGhTools } from "./github/gh-cli.ts"; import { createGithubSignIn } from "./github/sign-in.ts"; import { provideGithubSignIn } from "./github/token.ts"; import { createGitCredentialRoutes } from "./github/git-credential.ts"; import { gitAudience } from "./github/git-access.ts"; import { createGithubSignInRoutes, githubAudience } from "./routes/github-sign-in.ts"; import { createGithubSignInCards, isGithubSignInCard } from "./host/github-sign-in-cards.ts"; import { provideGithubSignInCards } from "./github/sign-in-card.ts";
 import { appSandboxRule, connectorCallFromFrame, connectorRefusalText, connectorScopeRefusalText, connectorUnrecognizedText, evaluateConnectorTools } from "./connector-verdict.ts";
@@ -5611,6 +5620,21 @@ function assertTeamComputerChangeIdle(before: BotRecord, after: BotRecord): void
       [previous, next].some(computer => computer && (teamComputerInUse(computer) || cloudLifecycleBusyBots.has(teamComputerOwner(computer.id))))) {
     throw Object.assign(new Error("Stop the affected team's work and release computer control before changing its computer access"), { status: 409 });
   }
+}
+
+interface TeamComputerPayloadRow {
+  id: string;
+  name: string;
+  section: string | null;
+  state: string;
+  held: boolean;
+  problem?: string;
+}
+
+interface TeamComputersPayload {
+  computers: TeamComputerPayloadRow[];
+  configured: boolean;
+  problem?: string;
 }
 
 async function teamComputersPayload(): Promise<TeamComputersPayload> {
