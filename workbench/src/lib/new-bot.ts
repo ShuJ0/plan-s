@@ -1,7 +1,5 @@
 import type { NewBotDefaults } from "../../shared/new-bot-defaults";
 import { api, type Action, type Bot, type ModelSelection } from "@/state/store";
-import { teamChats } from "@/state/team-chats";
-import { setTeamSide } from "@/state/team-side";
 import { currentTeamPeople, departmentOwner, type TeamPeople } from "@/state/team-people";
 import { openBot } from "@/state/thread-navigation";
 import type { BotSource } from "./analytics-allowlist";
@@ -43,7 +41,7 @@ export function announceNewBot(dispatch: (action: Action) => void, bot: Bot, war
   { preserveSelection = false, showThreads, source, role, paused }: { preserveSelection?: boolean; showThreads: boolean; source: BotSource; role?: string; paused?: boolean }) {
   botCreated(source, role);
   dispatch({ type: "botAdded", bot, preserveSelection });
-  if (!preserveSelection && teamChats()) openBot(dispatch, bot, showThreads);
+  if (!preserveSelection) openBot(dispatch, bot, showThreads);
   if (warnings.length) dispatch({ type: "error", message: warnings.join("\n") });
   if (paused) showCreatedPaused(bot.id);
 }
@@ -147,7 +145,7 @@ export async function makeNewBot(action: Extract<Action, { type: "newBot" }>, bo
     failed(action, dispatch, cause);
     return;
   }
-  if (asked?.shared && !action.preserveSelection) setTeamSide("team");
+  
   announceNewBot(dispatch, made.bot, made.warnings, { preserveSelection: action.preserveSelection, showThreads, source: "blank", paused: made.paused });
   if (made.startsOnAsk) dispatch({ type: "notice", notice: { kind: "note", botName: null, text: t("newBot.startsOnAsk", { name: made.bot.name }) } });
   action.onCreated?.(made.bot);

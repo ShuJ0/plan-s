@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type RFB from "@novnc/novnc";
 import { openDesktop, socketUrl, typeOnDesktop } from "@/lib/desktop-connection";
 import { t } from "@/lib/i18n";
-import { withBrowserScope } from "@/lib/team-browser";
 
 /** The server's close codes for this view (server/browser/desktop/views.ts): the browser runs without a display, or
  * another person holds it. */
@@ -43,7 +42,7 @@ export function BrowserDesktop({ botId, scope, controlling, label, onUnavailable
   useEffect(() => {
     const controller = new AbortController();
     let retry: ReturnType<typeof setTimeout> | undefined;
-    const socket = new WebSocket(socketUrl(withBrowserScope(`/api/bots/${encodeURIComponent(botId)}/browser/desktop`, Object.fromEntries(new URLSearchParams(scopeKey)))));
+    const socket = new WebSocket(socketUrl(`/api/bots/${encodeURIComponent(botId)}/browser/desktop`));
     socket.binaryType = "arraybuffer";
     socket.addEventListener("close", (event) => {
       if (controller.signal.aborted) return;

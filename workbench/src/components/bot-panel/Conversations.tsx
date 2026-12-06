@@ -9,7 +9,6 @@ import { lastLine } from "../sidebar-preview";
 import { isArchived, mainThreadFirst, orderedThreadList, SidebarThreadRow, stampClock, threadRecency, threadRowActions, useRelativeNow } from "../SidebarThreadRow";
 import { FolderIcon } from "../BotProjects";
 import { filterTasks, groupThreadTasks } from "../TaskPicker";
-import { tasksOfSide } from "@/state/team-side";
 import { MENU_HEADING } from "../menu-recipe";
 import { CardLabel, panelActionCls } from "./rows";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
@@ -190,7 +189,7 @@ export function BotConversations({ bot }: { bot: Bot }) {
 
   const side = undefined;
   const tasks = bot.tasks ?? [{ threadId: bot.threadId, title: t("task.newShort"), createdAt: 0 }];
-  const threads = (side ? tasksOfSide({ ...bot, tasks }, side) : tasks)
+  const threads = tasks
     .filter((task) => !task.routineRunId)
     .map((task) => {
       const thread = currentTaskBot(bot, task.threadId);

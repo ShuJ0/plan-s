@@ -3,8 +3,6 @@ import { UserPlus, Users } from "lucide-react";
 
 import { t } from "@/lib/i18n";
 import { useStoreSelector } from "@/state/store-select";
-import { teamChats } from "@/state/team-chats";
-import { setTeamSide } from "@/state/team-side";
 import { ConfirmDialog } from "../ConfirmDialog";
 import { Select } from "../Select";
 import { UndoToast, useTeamName } from "../bot-access/ShareBotButton";
@@ -59,7 +57,7 @@ function ShareConversation({ dialog, botName, teamName }: { dialog: Conversation
   }, [dialog.kind, dialog.botId, dialog.threadId]);
   const share = (to: "team" | { email: string }) => run(async () => {
     await shareConversation(dialog, to);
-    setTeamSide("team", teamChats());
+    
   });
   const failed = error && <span role="alert" className="mt-3 block text-danger">{error}</span>;
 
