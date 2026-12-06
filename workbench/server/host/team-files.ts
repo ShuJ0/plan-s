@@ -28,8 +28,7 @@ const USAGE_TTL_MS = 10_000;
 /** Uploads arrive here first, outside the folder a bot can write (and out of backups, which leave tmp/ out). */
 const STAGING = join("tmp", "team-files-uploads");
 
-import type { TeamFileAction } from "../../shared/team-files.ts";
-export type { TeamFileAction };
+export type TeamFileAction = "uploaded" | "added" | "changed" | "deleted" | "renamed" | "folder";
 
 /** One change: who (a person, a bot working for a person, or a bot alone), what and when. */
 export interface TeamFileChange {

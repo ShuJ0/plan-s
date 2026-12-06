@@ -1,10 +1,10 @@
-// GitHub sign-in (server/github/sign-in.ts; shapes in shared/github-sign-in.ts). Whose sign-in a request reaches:
+// GitHub sign-in (server/github/sign-in.ts; shapes in server/github/sign-in-types.ts). Whose sign-in a request reaches:
 //   - off a Team Cloud, the server's one, for its owner or an admin (ownerOrAdmin): a client session gets 403;
 //   - on a Team Cloud, the session's own member's (sessionMember → personKey of their address), so these paths are in
 //     CLIENT_ALLOW; the loopback, a device session and anyone without a membership get 403, and no request ever reaches
 //     another person's or the team's.
 // No answer ever carries a token. Changes must come from this server's own page.
-import { GITHUB_SIGN_IN_PATH } from "../../shared/github-sign-in.ts";
+import { GITHUB_SIGN_IN_PATH } from "../github/sign-in-types.ts";
 import { GithubSignInError, type GithubSignIn } from "../github/sign-in.ts";
 import { personKey } from "../person-key.ts";
 import { fromBrowser, isSameOrigin, ownerOrAdmin, type RequestAuth } from "../request-auth.ts";

@@ -45,7 +45,7 @@ import { CLOUD_COMPUTER_BUSY_ERROR } from "../shared/computer-contention.ts";
 import { failedTurnTool } from "../shared/failed-turn.ts";
 import { assistantTranscript, errorTranscript } from "../shared/client-cancel.ts"; import { PersonStops, stoppedTurnRow } from "./person-stops.ts"; import { LiveTurns } from "./live-turns.ts";
 import { TAGGED_ANSWER_PROMPT, taggedAnswerRow } from "./tagged-answer.ts"; import { phonePairingLink } from "../shared/pairing-link.ts"; import { personTagNames, withoutPersonTags } from "../shared/person-mention.ts";
-import { canWorkOnCloud, type CloudEngine } from "../shared/cloud-computer.ts";
+import { canWorkOnCloud, type CloudEngine } from "./cloud-computer.ts";
 import {
   approvalModeFor,
   modelSwitchNeedsAsk,

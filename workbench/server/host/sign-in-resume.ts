@@ -4,7 +4,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { SIGNED_IN_AGAIN, signInNotice } from "../../shared/sign-in-notice.ts";
 import { sameModelSelection } from "../../shared/thread-model.ts";
 import type { ModelSelection } from "../../shared/wire.ts";
 import { writeFileAtomic } from "../atomic.ts";
@@ -45,6 +44,14 @@ const savedNotice = (row: unknown): row is SignedOutNotice => {
   const notice = row as Partial<SignedOutNotice> | null;
   return Boolean(notice) && text(notice!.instanceId) && text(notice!.threadId) && text(notice!.messageId) && Number.isFinite(notice!.at);
 };
+
+const SIGNED_IN_AGAIN = "chat.notice.signedInAgain";
+
+/** A signed-out notice (signing in fixes it), or the same row once its AI is signed in again: Retry stays on the turn it
+ * follows. */
+function signInNotice(row: { kind: string; tool?: { name: string; setup?: boolean; nameCode?: string } }): boolean {
+  return row.kind === "activity" && Boolean(row.tool) && (row.tool!.nameCode === SIGNED_IN_AGAIN || (row.tool!.setup === true && row.tool!.name.startsWith("notice:")));
+}
 
 export interface SignInResumeDeps {
   file?: string;

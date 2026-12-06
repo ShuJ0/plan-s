@@ -3,7 +3,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 
-import type { GithubSignInStatus } from "../../shared/github-sign-in.ts";
+import type { GithubSignInStatus } from "../github/sign-in-types.ts";
 import type { WireMessage as Message } from "../../shared/wire.ts";
 import { raiseGithubSignInCard, provideGithubSignInCards } from "../github/sign-in-card.ts";
 import { personKey } from "../person-key.ts";

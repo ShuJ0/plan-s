@@ -36,10 +36,6 @@ import { VAULT_VALUE_MAX_BYTES } from "../vault/value-limits.ts";
 import { linkedSecretNames } from "../vault/providers.ts";
 import type { BotRecord, GroupRecord, Message, Store } from "../store.ts";
 import { serverLine } from "../server-lines.ts";
-import { phoneSecretEnvelopeSchema } from "../../shared/phone-secret-envelope.ts";
-
-export { phoneSecretEnvelopeSchema };
-
 export interface SecretCardsDeps {
   store: Pick<Store, "activePath" | "appendMessage" | "patchMessage" | "messagesFor" | "botByThread" | "groupByThread" | "onChange">;
   cfg: AppConfig;
