@@ -71,6 +71,13 @@ const ask = (path: string, init: RequestInit = {}, owner: string | null = OWNER)
   fetch(`${localUrl}${path}`, { ...init, headers: { ...(owner ? { "x-workbench-desktop-owner": owner } : {}), ...(init.body ? { "content-type": "application/json" } : {}), ...init.headers } });
 
 describe("the conversation of a My Cloud bot, through this computer's server", () => {
+  it("accepts the desktop owner header an older app sends", async () => {
+    const legacy = await fetch(`${localUrl}/api/bots/cloud%3Ascout`, { headers: { "x-openmausbot-desktop-owner": OWNER } });
+    expect(legacy.status).toBe(200);
+    const wrong = await fetch(`${localUrl}/api/bots/cloud%3Ascout`, { headers: { "x-openmausbot-desktop-owner": "x".repeat(43) } });
+    expect(wrong.status).not.toBe(200);
+  });
+
   it("reads it in My Cloud's ids and hands it back in the page's, files included, with no session or cookie in it", async () => {
     const answer = await ask("/api/bots/cloud%3Ascout?messages=80");
     expect(answer.status).toBe(200);

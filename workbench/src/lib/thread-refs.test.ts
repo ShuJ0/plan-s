@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  looksLikeThreadRefUrl,
+  parseBotRefUrl,
   parseThreadRefUrl,
   remarkThreadRefs,
   resolveThreadRefAddress,
@@ -176,6 +178,22 @@ describe("canonical thread links", () => {
     ]) {
       expect(parseThreadRefUrl(miss)).toBeNull();
     }
+  });
+
+  it("still reads links written with the old scheme, in any case, and keeps generating the new one", () => {
+    expect(threadRefUrl({ botId: "scout", threadId: uuid })).toBe(`workbench://thread/${uuid}?bot=scout`);
+    for (const legacy of [`openmausbot://thread/${uuid}?bot=scout`, `OpenMausBot://THREAD/${uuid}?bot=scout`]) {
+      expect(parseThreadRefUrl(legacy)).toEqual({ threadId: uuid, botId: "scout" });
+      expect(looksLikeThreadRefUrl(legacy)).toBe(true);
+    }
+    expect(parseThreadRefUrl(`openmausbot://thread/${uuid}`)).toEqual({ threadId: uuid });
+    expect(parseBotRefUrl("openmausbot://bot/scout")).toEqual({ botId: "scout" });
+    expect(parseBotRefUrl("OpenMausBot://BOT/scout")).toEqual({ botId: "scout" });
+    expect(splitThreadRefsForDisplay("[Release notes](openmausbot://thread/release?bot=ada)", threads)).toEqual([
+      { text: "Release notes", ref: expect.objectContaining({ threadId: "release", botId: "ada" }) },
+    ]);
+    expect(splitThreadRefsForDisplay("[Gone](openmausbot://thread/dead?bot=ada)", threads))
+      .toEqual([{ text: "[Gone](openmausbot://thread/dead?bot=ada)" }]);
   });
 
   it("turns a pasted link or raw UUID into the title token, and leaves unknown ids plain", () => {

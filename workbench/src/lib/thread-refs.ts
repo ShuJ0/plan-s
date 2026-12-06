@@ -113,6 +113,9 @@ export interface ThreadRefAddress {
 
 const THREAD_URL_PREFIX = "workbench://thread/";
 const BOT_URL_PREFIX = "workbench://bot/";
+/** Links written before the scheme changed; messages keep them, so parsing still reads them. */
+const LEGACY_THREAD_URL_PREFIXES = ["openmausbot://thread/"] as const;
+const LEGACY_BOT_URL_PREFIXES = ["openmausbot://bot/"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ID_LIMIT = 256;
 
@@ -155,9 +158,14 @@ export function takeThreadLinkFromLocation(): string | null {
   return THREAD_URL_PREFIX + encodeURIComponent(thread) + (bot === null ? "" : "?bot=" + encodeURIComponent(bot));
 }
 
+const hasPrefix = (raw: string, prefixes: readonly string[]): boolean => {
+  const lower = raw.toLowerCase();
+  return prefixes.some((prefix) => lower.startsWith(prefix));
+};
+
 export function parseThreadRefUrl(value: string): ThreadRefAddress | null {
   const raw = value.trim();
-  if (!raw.toLowerCase().startsWith(THREAD_URL_PREFIX)) return null;
+  if (!hasPrefix(raw, [THREAD_URL_PREFIX, ...LEGACY_THREAD_URL_PREFIXES])) return null;
   let url: URL;
   try {
     url = new URL(raw);
@@ -185,7 +193,7 @@ export function parseThreadRefUrl(value: string): ThreadRefAddress | null {
 
 export function parseBotRefUrl(value: string): { botId: string } | null {
   const raw = value.trim();
-  if (!raw.toLowerCase().startsWith(BOT_URL_PREFIX)) return null;
+  if (!hasPrefix(raw, [BOT_URL_PREFIX, ...LEGACY_BOT_URL_PREFIXES])) return null;
   let url: URL;
   try {
     url = new URL(raw);
@@ -208,7 +216,7 @@ export function parseBotRefUrl(value: string): { botId: string } | null {
 
 /** Even a link that fails strict parsing must never reach the shell as an external link. */
 export function looksLikeThreadRefUrl(value: string): boolean {
-  return value.trim().toLowerCase().startsWith(THREAD_URL_PREFIX);
+  return hasPrefix(value.trim(), [THREAD_URL_PREFIX, ...LEGACY_THREAD_URL_PREFIXES]);
 }
 
 export function isThreadUuid(value: string): boolean {
