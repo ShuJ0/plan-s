@@ -29,10 +29,11 @@
 | CUA host bundle id | `com.openmausbot.app` | `com.shuj0.workbench` | 与 appId 同步；driver 参数由本进程传入 | 同上 |
 | 语音助手 bundle id | `com.openmausbot.app.speech-helper` | `com.shuj0.workbench.speech-helper` | 与 appId 同步 | 同上 |
 | 深链 scheme | `openmausbot://` | `workbench://` | 过渡期**双注册 + 双解析**；新链接只生成 `workbench://`；macOS/Linux/Windows 都注册两个 scheme | 回退后旧 scheme 继续可用 |
-| Electron userData | `<appData>/openmausbot` | `<appData>/workbench` | 新目录不存在且旧目录存在时 rename；rename 失败则复制并保留旧目录；两边都在时保留两者、只读新目录；两者都失败时继续用旧目录，绝不空启动 | 旧目录未被删除（rename 成功后是移动，可用备份恢复；复制/失败路径旧目录原样保留） |
-| 服务端数据目录默认值 | `~/.openmausbot` | `~/.workbench` | `OMB_DATA_DIR` 仍最优先；新目录不存在时依次尝试 `~/.openmausbot`、`~/.opengrokbot` 一次性 rename；新目录已存在则保留所有旧目录 | 旧目录保留时可直接指回；显式 `OMB_DATA_DIR` 不受影响 |
+| Electron userData | `<appData>/openmausbot` | `<appData>/workbench` | 新目录不存在且旧目录存在时 rename；rename 失败则复制到 staging 并原子改名（旧目录保留）；复制/落位也失败时**本启动继续用旧目录**并清理 staging，下次启动重试，绝不空启动；两边都在时保留两者、只读新目录 | 旧目录未被删除（rename 成功后是移动，可用备份恢复；复制/失败路径旧目录原样保留） |
+| 服务端数据目录默认值 | `~/.openmausbot` | `~/.workbench` | `OMB_DATA_DIR` 仍最优先；新目录不存在时依次尝试 `~/.openmausbot`、`~/.opengrokbot`；先 rename，失败则复制到 staging 并原子改名（旧目录保留）；复制/落位也失败时**启动报错**，不创建空目录；新目录已存在则保留所有旧目录 | 旧目录保留时可直接指回；显式 `OMB_DATA_DIR` 不受影响 |
 | launcher 标记 | `OpenMausBotLocalApp` / `X-OpenMausBot-LocalApp` | `WorkbenchLocalApp` / `X-Workbench-LocalApp` | **只写新标记**；读取时同时识别两个旧标记，已安装 launcher 在下次安装/清理时被识别并重写 | 旧 launcher 仍被旧版本识别；新版本不会把旧 launcher 当作“别人的”删掉 |
 | npm 包名 | `openmausbot` | `@shuj0/workbench`（`workbench` 已被 npm 占用） | CLI 二进制名保留 `openmausbot`，因此已安装用户的命令不变；发版脚本与文档改用 scoped 包名 | 回退后旧包名仍可发布；新包名需要另行 deprecate |
+| Linux DEB/RPM 包名 | `openmausbot` | **保留 `openmausbot`** | `electron-builder.yml` 的 `linux.packageName` 显式钉住，升级仍替换同一包；应用显示名/可执行文件名不受影响 | 无需回滚；若将来改名需另写升级迁移 |
 | 更新源 | `milind-soni/OpenMausBot` | `ShuJ0/plan-s` | electron-builder `publish.owner/repo`、`update-check.ts` 的 latest/stable URL、release notes URL 全部改指自有仓库 | 回退只改回 URL；不涉及本机数据 |
 | desktop owner capability header | `x-openmausbot-desktop-owner` | `x-workbench-desktop-owner` | 服务端同时接受旧 header 一个过渡版本；客户端只发新 header | 旧 header 兼容读取可直接删 |
 | `OMB_*` 环境变量前缀 | `OMB_*` | **保留** | 历史前缀，文档说明；不新增 `WORKBENCH_*` | 无需回滚 |
@@ -45,7 +46,7 @@
 - **launcher**：兼容读取的落点在 `electron/app-install/launchers.mjs`；写入函数只写新 key。
 - **数据目录**：迁移发生在 `ensureDirs()`（服务端）与 `acquireDataDirLease()`（桌面租约）之前，
   避免“先创建新目录把旧目录 rename 变成 no-op”。桌面 userData 的迁移在 `electron/boot.mjs` 调 `app.setPath()` 之前。
-- **旧数据永不静默丢**：只要任一旧目录存在，迁移失败就保留旧目录并继续使用/复制，不以空目录启动。
+- **旧数据永不静默丢**：桌面 userData 的复制/落位失败时保留旧目录、清理 staging，下次启动重试；服务端与租约的复制/落位失败时抛错，绝不 `mkdir` 空目录顶替旧数据。
 
 ### 3. 更新源与发布链路的真实状态
 
@@ -67,7 +68,7 @@
 
 1. **升级桌面 app**：首次启动时 `boot.mjs` 在 `setPath("userData")` 前把 `<appData>/openmausbot` 搬到
    `<appData>/workbench`。若两个目录都在（例如手动回滚过一次），不删除旧目录，继续用新目录。
-2. **升级数据目录**：`~/.workbench` 不存在时，优先 `~/.openmausbot`，其次 `~/.opengrokbot`，一次性 rename。
+2. **升级数据目录**：`~/.workbench` 不存在时，优先 `~/.openmausbot`，其次 `~/.opengrokbot`；先 rename，失败则复制到 staging 并原子改名（旧目录保留）；复制/落位失败时服务端启动报错（桌面 userData 继续用旧目录并重试），不让空目录顶替旧数据。
    若 `~/.workbench` 已存在，保留旧目录不动（可回滚）。
 3. **旧深链**：邮件/聊天里的旧 `openmausbot://...` 链接在过渡期继续打开；新复制出去的链接是 `workbench://...`。
 4. **旧 launcher**：已安装的 `~/Applications/Workbench Apps/*.app`、Linux desktop entry 由安装器按旧标记识别，
@@ -84,7 +85,7 @@
 git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
 ```
 
-本 ADR 提交后的剩余命中为 **26 个文件 / 59 处**，全部是下列白名单：
+本 ADR 提交后的剩余命中为 **27 个文件 / 61 处**，全部是下列白名单：
 
 | 文件 | 处 | 为什么保留 |
 | --- | --- | --- |
@@ -103,6 +104,7 @@ git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
 | `electron/app-link.node-test.mjs` | 1 | 旧 scheme 大小写混写的解析回归。 |
 | `electron/chat-link.node-test.mjs` | 1 | 旧 scheme chat link 的解析回归。 |
 | `src/components/ChatMarkdown.renderers.test.ts` | 1 | 旧 scheme 链接仍渲染为聊天气泡链接的回归。 |
+| `src/lib/thread-refs.test.ts` | 2 | 旧 `openmausbot://thread|bot/...`（含大写）解析回归。 |
 | `src/locales/vocabulary.test.ts` | 3 | 词汇表必须拿旧品牌当“已退休词”才能断言它不再出现；这是测试数据，不是 UI 文案。 |
 
 `third_party/` 的 29 处分文件：
@@ -155,6 +157,7 @@ https://github.com/milind-soni/OpenMausBot/releases/download/browser-engine-v0.3
 - Bonjour 服务 `_openmausbot._tcp`（手机/局域网发现兼容）；
 - 保存的 app 图标目录 `.../icons/mausbot-apps` 与代码内的 `mausbot-app-` 文件名；
 - CLI 二进制名 `openmausbot`（已安装用户与脚本兼容）；
+- Linux DEB/RPM 包名 `openmausbot`（升级替换同一包；`electron-builder.yml` 的 `linux.packageName` 固定）；
 - npm 包内部模块/文件名、`server/openmausbot.ts`、`skills/openmausbot-docs/` 等内部路径。
 
 已知缺口：

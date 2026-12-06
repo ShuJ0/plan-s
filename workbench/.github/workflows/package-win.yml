@@ -100,6 +100,8 @@ jobs:
           fi
           [ -f "$res/app-update.yml" ] || { echo "::error::missing $res/app-update.yml"; fail=1; }
           if [ -f "$res/app-update.yml" ]; then
+            grep -Eq '^owner: ShuJ0$' "$res/app-update.yml" || {
+              echo "::error::app-update.yml has the wrong update owner"; fail=1; }
             grep -Eq '^repo: plan-s$' "$res/app-update.yml" || {
               echo "::error::app-update.yml does not point at ShuJ0/plan-s"; fail=1; }
             # while the build is unsigned, a publisherName makes

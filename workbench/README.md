@@ -36,7 +36,7 @@
 
 - **appId** `com.shuj0.workbench`（`desktopName` `com.shuj0.workbench.desktop`；CUA、语音助手、通知与 Linux desktop entry 跟随）。
 - **深链** `workbench://` 为主；过渡期同时注册并解析旧 `openmausbot://`（旧聊天里的链接仍然可用），新生成的链接只写新 scheme。
-- **数据目录** `~/.workbench`（Electron `userData` = `<appData>/workbench`）。首次启动时，新目录不存在而旧 `~/.openmausbot` / `<appData>/openmausbot` 存在，就一次性 rename；两边都在时保留旧目录、绝不删除。`OMB_DATA_DIR` 仍然优先。
+- **数据目录** `~/.workbench`（Electron `userData` = `<appData>/workbench`）。首次启动时，新目录不存在而旧 `~/.openmausbot` / `<appData>/openmausbot` 存在，就 rename；rename 失败会复制到 staging 后原子改名。复制也失败时桌面继续用旧目录（下次启动重试），服务端启动报错，不会用空目录顶替旧数据；两边都在时保留旧目录、绝不删除。`OMB_DATA_DIR` 仍然优先。
 - **启动器标记** macOS `WorkbenchLocalApp`、Linux `X-Workbench-LocalApp`。安装器识别旧标记的 launcher，并在下一次安装时改写为新标记。
 - **npm 包** `@shuj0/workbench`；CLI 二进制名仍是 `openmausbot`（历史命令，保留），`OMB_*` 环境变量前缀也保留为兼容前缀。
 - **更新/发布源** 指向自有仓库 `ShuJ0/plan-s`。Windows 浏览器引擎冷启动修复所钉的上游二进制是唯一保留的上游 release asset，逐项理由见 ADR。

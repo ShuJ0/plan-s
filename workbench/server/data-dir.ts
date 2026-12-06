@@ -1,4 +1,5 @@
-import { existsSync, mkdtempSync, realpathSync, renameSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { cpSync, existsSync, mkdtempSync, realpathSync, renameSync, rmSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -59,23 +60,47 @@ export function defaultDataDir(env: Env = process.env, under: () => string = dat
 }
 
 /**
- * Moves the first legacy folder over when the new folder does not exist yet. The old folder is never deleted when the
- * new one already exists (the person can still roll back), and a failed move changes nothing.
+ * Moves the first legacy folder over when the new folder does not exist yet. If it cannot be renamed (another file
+ * system, a permission), it is copied to a staging folder and renamed into place, and the old folder is kept. When
+ * even that fails it throws: the caller must not create an empty data folder while the person's data is still there.
  */
 export function moveLegacyDataDir(
   dataDir: string,
   legacyDirs: readonly string[],
-  io: { exists?: (path: string) => boolean; rename?: (from: string, to: string) => void } = {},
+  io: {
+    exists?: (path: string) => boolean;
+    rename?: (from: string, to: string) => void;
+    copy?: (from: string, to: string, options: { recursive: boolean; errorOnExist: boolean; force: boolean }) => void;
+    remove?: (path: string) => void;
+  } = {},
 ): string | null {
   const exists = io.exists ?? existsSync;
   const rename = io.rename ?? renameSync;
+  const copy = io.copy ?? cpSync;
+  const remove = io.remove ?? ((path: string) => rmSync(path, { recursive: true, force: true }));
   if (exists(dataDir)) return null;
   const legacy = legacyDirs.find((dir) => exists(dir));
   if (!legacy) return null;
   try {
     rename(legacy, dataDir);
     return legacy;
-  } catch {
-    return null;
+  } catch (renameError) {
+    // Copy beside the destination and rename the completed copy into place, so a partial copy cannot be mistaken for
+    // a migrated folder on the next start.
+    const staging = `${dataDir}.migrating-${process.pid}-${randomUUID()}`;
+    try {
+      copy(legacy, staging, { recursive: true, errorOnExist: true, force: false });
+    } catch (copyError) {
+      try { remove(staging); } catch {}
+      throw new Error(`Could not move or copy the data folder ${legacy} to ${dataDir}; refusing to start with an empty data folder.`, { cause: copyError });
+    }
+    try {
+      rename(staging, dataDir);
+    } catch (placeError) {
+      try { remove(staging); } catch {}
+      if (exists(dataDir)) return null;
+      throw new Error(`Could not move the copied data folder into ${dataDir}; refusing to start with an empty data folder.`, { cause: placeError });
+    }
+    return legacy;
   }
 }

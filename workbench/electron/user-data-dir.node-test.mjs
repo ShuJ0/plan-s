@@ -8,7 +8,7 @@ const appData = "/Users/person/Library/Application Support";
 const next = join(appData, USER_DATA_NAME);
 const legacy = join(appData, LEGACY_USER_DATA_NAMES[0]);
 
-function fakeFs(files, { renameFails = false, copyFails = false } = {}) {
+function fakeFs(files, { renameFails = false, copyFails = false, partialCopy = false } = {}) {
   const present = new Set(files);
   const calls = [];
   return {
@@ -17,14 +17,19 @@ function fakeFs(files, { renameFails = false, copyFails = false } = {}) {
     existsSync: (path) => present.has(path),
     renameSync: (from, to) => {
       calls.push(["rename", from, to]);
-      if (renameFails) throw new Error("EXDEV");
+      if (renameFails && !from.includes(".migrating-")) throw new Error("EXDEV");
       present.delete(from);
       present.add(to);
     },
     cpSync: (from, to, options) => {
       calls.push(["copy", from, to, options]);
+      if (partialCopy) present.add(to);
       if (copyFails) throw new Error("EACCES");
       present.add(to);
+    },
+    rmSync: (path) => {
+      calls.push(["rm", path]);
+      for (const key of [...present]) if (key === path || key.startsWith(path + "/")) present.delete(key);
     },
   };
 }
@@ -55,6 +60,7 @@ test("copies rather than starts empty when a rename is impossible, and keeps the
   assert.equal(resolveUserDataDir(appData, { fs, log: (line) => lines.push(line) }), next);
   assert.ok(fs.present.has(legacy));
   assert.ok(fs.present.has(next));
+  assert.equal([...fs.present].some((path) => path.includes(".migrating-")), false);
   assert.match(lines.join("\n"), /copied/);
 });
 
@@ -65,4 +71,16 @@ test("keeps using the old folder, with a reason, when neither moving nor copying
   assert.ok(fs.present.has(legacy));
   assert.equal(fs.present.has(next), false);
   assert.match(lines.join("\n"), /could not move/);
+});
+
+test("removes a partial copy, so the next launch still reads the old folder", () => {
+  const lines = [];
+  const fs = fakeFs([legacy], { renameFails: true, copyFails: true, partialCopy: true });
+  assert.equal(resolveUserDataDir(appData, { fs, log: (line) => lines.push(line) }), legacy);
+  assert.equal(fs.present.has(next), false);
+  assert.equal([...fs.present].some((path) => path.includes(".migrating-")), false);
+  assert.match(lines.join("\n"), /could not move/);
+  // The next launch sees no new folder and no staging folder, and keeps using the complete legacy one.
+  assert.equal(resolveUserDataDir(appData, { fs, log: (line) => lines.push(line) }), legacy);
+  assert.equal(fs.present.has(next), false);
 });

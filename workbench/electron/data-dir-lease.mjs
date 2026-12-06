@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, linkSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir, hostname, uptime } from "node:os";
 import { dirname, join, posix } from "node:path";
 
@@ -582,20 +582,52 @@ function validateDataDir(dataDir) {
   return dataDir;
 }
 
+function removePath(path) {
+  try { rmSync(path, { recursive: true, force: true }); } catch {}
+}
+
+/**
+ * Moves the first legacy folder over when the new one does not exist; if it cannot be renamed, it is copied beside
+ * the destination and renamed into place (the old folder stays). When neither works this throws: acquiring a lease
+ * must never leave the server with an empty data folder while the person's data is still in the legacy one.
+ */
+export function moveLegacyDataDirForLease(dataDir, legacyDirs, io = {}) {
+  const exists = io.exists ?? existsSync;
+  const rename = io.rename ?? renameSync;
+  const copy = io.copy ?? cpSync;
+  const remove = io.remove ?? removePath;
+  if (exists(dataDir)) return null;
+  const legacy = legacyDirs.find((dir) => exists(dir));
+  if (legacy === undefined) return null;
+  try {
+    rename(legacy, dataDir);
+    return legacy;
+  } catch (renameError) {
+    const staging = `${dataDir}.migrating-${process.pid}-${randomUUID()}`;
+    try {
+      copy(legacy, staging, { recursive: true, errorOnExist: true, force: false });
+    } catch (copyError) {
+      remove(staging);
+      throw leaseError(`Workbench could not move or copy ${legacy} to ${dataDir}; refusing to start with an empty data folder.`, copyError);
+    }
+    try {
+      rename(staging, dataDir);
+    } catch (placeError) {
+      remove(staging);
+      if (exists(dataDir)) return null;
+      throw leaseError(`Workbench could not put the copied data folder at ${dataDir}; refusing to start with an empty data folder.`, placeError);
+    }
+    return legacy;
+  }
+}
+
 function prepareDataDir(dataDir, legacyDataDir) {
   validateDataDir(dataDir);
   if (legacyDataDir !== undefined) {
     const legacyDirs = Array.isArray(legacyDataDir) ? legacyDataDir : [legacyDataDir];
     for (const legacy of legacyDirs) validateDataDir(legacy);
     // Before acquiring: creating the new directory first would turn the one-time legacy rename into a no-op.
-    // Newest legacy name first; only the first one that exists is a candidate.
-    const legacy = existsSync(dataDir) ? undefined : legacyDirs.find((dir) => existsSync(dir));
-    if (legacy !== undefined) {
-      try {
-        renameSync(legacy, dataDir);
-      } catch {
-      }
-    }
+    moveLegacyDataDirForLease(dataDir, legacyDirs);
   }
   try {
     mkdirSync(dataDir, { recursive: true, mode: 0o700 });

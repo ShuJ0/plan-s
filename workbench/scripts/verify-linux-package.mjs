@@ -75,7 +75,7 @@ function requireUpdaterTarget(resources, label) {
   const updateFile = path.join(resources, "app-update.yml");
   requireFile(updateFile);
   const update = readFileSync(updateFile, "utf8");
-  if (!/^owner: ShuJ0$/m.test(update) || !/^repo: Workbench$/m.test(update)) {
+  if (!/^owner: ShuJ0$/m.test(update) || !/^repo: plan-s$/m.test(update)) {
     fail(`${label} app-update.yml does not point at ShuJ0/plan-s`);
   }
 }
@@ -473,7 +473,7 @@ const fields = execFileSync(
 for (const expected of [
   "Package: openmausbot",
   "Architecture: amd64",
-  "Maintainer: Milind Soni",
+  "Maintainer: ShuJ0",
   "Section: utils",
   "Priority: optional",
 ]) {

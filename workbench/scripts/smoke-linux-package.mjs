@@ -272,6 +272,18 @@ async function stopProcess() {
 
 try {
   const result = await until(async () => smokeResult, "the packaged renderer smoke result");
+  // The fixture starts with the pre-rename ~/.openmausbot/config.json; the packaged server must carry it over and
+  // read it from ~/.workbench, never start beside it with an empty folder.
+  if (!existsSync(path.join(home, ".workbench", "config.json"))) {
+    throw new Error("packaged server did not migrate ~/.openmausbot/config.json to ~/.workbench/config.json");
+  }
+  if (existsSync(path.join(home, ".openmausbot"))) {
+    throw new Error("packaged server left the pre-rename data folder after migrating it");
+  }
+  const migratedConfig = JSON.parse(readFileSync(path.join(home, ".workbench", "config.json"), "utf8"));
+  if (migratedConfig.instances?.ghost?.displayName !== "Ghost") {
+    throw new Error("packaged server did not read the migrated ~/.workbench/config.json");
+  }
   const {
     capabilities,
     cuaRuntime,
@@ -336,7 +348,7 @@ try {
   if (sessionBlocked) {
     await waitForExit();
     if (existsSync(marker)) throw new Error("release safety block still invoked a CUA executable");
-    const activeUserData = ["openmausbot", "Workbench"]
+    const activeUserData = ["workbench", "openmausbot", "Workbench"]
       .map((name) => path.join(xdgConfig, name))
       .find((directory) => existsSync(path.join(directory, "cua-connection.json")));
     if (!activeUserData) throw new Error("release safety smoke could not locate the CUA descriptor");
@@ -383,7 +395,7 @@ try {
     if (existsSync(marker)) {
       throw new Error(`packaged app invoked the ambient driver:\n${readFileSync(marker, "utf8")}`);
     }
-    const userData = ["openmausbot", "Workbench"]
+    const userData = ["workbench", "openmausbot", "Workbench"]
       .map((name) => path.join(xdgConfig, name))
       .find((directory) => existsSync(path.join(directory, "cua-connection.json")));
     if (!userData) throw new Error("bundled smoke could not locate the CUA descriptor");
@@ -479,7 +491,7 @@ try {
       await delay(50);
     }
     if (staleHealth?.ok) throw new Error("embedded harness survived hard Electron death");
-    const userData = ["openmausbot", "Workbench"]
+    const userData = ["workbench", "openmausbot", "Workbench"]
       .map((name) => path.join(xdgConfig, name))
       .find((directory) => existsSync(path.join(directory, "cua-connection.json")));
     if (!userData) throw new Error("hard-death smoke could not locate the CUA descriptor");

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir, uptime as osUptime } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -13,6 +13,7 @@ import {
   clearRecordsFromOtherMachines,
   inMacSyncedFolder,
   macMountIsLocal,
+  moveLegacyDataDirForLease,
 } from "./data-dir-lease.mjs";
 
 const MODULE_URL = new URL("./data-dir-lease.mjs", import.meta.url).href;
@@ -399,6 +400,53 @@ test("moves the first legacy folder in the list, and leaves the rest alone", () 
   } finally {
     lease.release();
   }
+});
+
+test("copies a legacy data folder it cannot rename, and keeps the old one", () => {
+  const root = mkdtempSync(path.join(tmpdir(), "omb-electron-legacy-copy-"));
+  roots.push(root);
+  const legacy = path.join(root, ".openmausbot");
+  const dataDir = path.join(root, ".workbench");
+  mkdirSync(legacy);
+  writeFileSync(path.join(legacy, "keep-me.txt"), "kept");
+
+  const moved = moveLegacyDataDirForLease(dataDir, [legacy], {
+    rename: (from, to) => {
+      if (!from.includes(".migrating-")) throw new Error("EXDEV");
+      renameSync(from, to);
+    },
+  });
+  assert.equal(moved, legacy);
+  assert.equal(readFileSync(path.join(dataDir, "keep-me.txt"), "utf8"), "kept");
+  assert.equal(readFileSync(path.join(legacy, "keep-me.txt"), "utf8"), "kept");
+  assert.deepEqual(readdirSync(root).filter((name) => name.includes(".migrating-")), []);
+});
+
+test("refuses an empty data folder when a legacy folder cannot be copied either", () => {
+  const root = mkdtempSync(path.join(tmpdir(), "omb-electron-legacy-copy-fail-"));
+  roots.push(root);
+  const legacy = path.join(root, ".openmausbot");
+  const dataDir = path.join(root, ".workbench");
+  mkdirSync(legacy);
+  writeFileSync(path.join(legacy, "keep-me.txt"), "kept");
+
+  assert.throws(
+    () => moveLegacyDataDirForLease(dataDir, [legacy], {
+      rename: () => { throw new Error("EXDEV"); },
+      copy: (_from, to) => {
+        mkdirSync(to);
+        writeFileSync(path.join(to, "partial"), "x");
+        throw new Error("ENOSPC");
+      },
+    }),
+    (error) => {
+      assert.match(error.message, /refusing to start with an empty data folder/i);
+      return true;
+    },
+  );
+  assert.equal(existsSync(dataDir), false);
+  assert.deepEqual(readdirSync(root).filter((name) => name.includes(".migrating-")), []);
+  assert.equal(readFileSync(path.join(legacy, "keep-me.txt"), "utf8"), "kept");
 });
 
 test("process entry API remains compatible with a standalone server", () => {
