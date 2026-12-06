@@ -116,7 +116,7 @@ pnpm test:packaged-server   # 用打包后的 dist-server 起真服务
   未签名产物仅供本机验收，不要分发。
 - `electron-builder.yml` 的 `publish.owner/repo` 指向 `ShuJ0/plan-s`；因为仓库私有且尚无 release，
   `app-update.yml` / `latest-mac.yml` 的自动更新在首个 release 前不可用（见上文「自动更新的真实状态」）。
-- 图标按 #34 要求保持上游原样，不在本次改名范围内；`build/icon.svg` 的 `<title>` 仍是上游名，属 ADR 0002 白名单。
+- 图标按 #34 要求保持上游原样，不在本次改名范围内（所有图标文件相对 `0613032` 零改动）；`build/icon.svg` 与 `public/app-icon.svg` 的 `<title>` 仍是上游名，属 ADR 0002 白名单。
 
 ### 冷启动验收（需可见窗口，人工一步）
 

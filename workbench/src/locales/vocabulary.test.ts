@@ -10,6 +10,7 @@ import { locales } from "./index";
 
 const RETIRED: ReadonlyArray<readonly [string, RegExp, string]> = [
   ["OMB Cloud", /OMB Cloud/i, "Workbench Cloud"],
+  ["OpenMausBot Cloud", /OpenMausBot Cloud/i, "Workbench Cloud"],
   ["MausBot Cloud", /MausBot Cloud/i, "Workbench Cloud"],
   ["MausBot Pro", /MausBot Pro\b/, "Workbench Cloud"],
   // \b before "_" fails, so environment names such as OMB_PUBLIC_IPV4 pass.

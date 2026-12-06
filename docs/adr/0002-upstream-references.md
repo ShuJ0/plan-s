@@ -9,7 +9,8 @@
 
 #32 只改了用户可见的显示名，仓库里仍留有大量上游 `OpenMausBot` / `MausBot` 文本与运行时身份。
 #34 的实测基线（`main@0613032`）是：`git grep -e 'OpenMausBot' -e '\bMausBot\b'` 命中
-**250 个文件 / 854 处**；仅 `workbench/` 内就有 **759 处**；另有 75 个文件含 `milind-soni` 上游链接。
+**250 个文件 / 854 处**；仅 `workbench/` 内就有 **821 处**；另有 75 个文件含 `milind-soni` 上游链接。
+（基线按 `git grep -o` 的次数计，收口白名单按 `git grep -n` 的行数计。）
 
 本 ADR 记录两件事：
 
@@ -97,7 +98,7 @@
 git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
 ```
 
-本 ADR 提交后的剩余命中为 **27 个文件 / 61 处**，全部是下列白名单：
+本 ADR 提交后的剩余命中为 **29 个文件 / 64 行**（`git grep -n`），全部是下列白名单：
 
 | 文件 | 处 | 为什么保留 |
 | --- | --- | --- |
@@ -106,9 +107,11 @@ git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
 | `CLA.md` | 3 | 上游贡献者协议的正式文本；`.github/workflows/contributors.yml` 的 CLA 链接已改指自有仓库。 |
 | `public/novnc-NOTICE.txt` | 1 | noVNC 的第三方声明。 |
 | `build/icon.svg` | 1 | 图标按本次要求**保持不动**；其 `<title>` 仍是上游名，属明确例外。 |
+| `public/app-icon.svg` | 1 | 同理：用户明确要求图标不变，已回退到 `0613032` 的版本。 |
 | `third_party/**` | 29 | 第三方组件的来源、版本、签名与再分发声明；逐文件列在下方。 |
 | `server/browser-engine-release.ts` | 1 | 唯一保留的上游二进制 release asset URL（见下一节）。 |
 | `server/browser-engine.test.ts` | 1 | 上述 URL 的 pin 断言，保证不会被静默改掉。 |
+| `server/tool-schema-profile.ts` | 1 | 上游 issue 链接 `milind-soni/OpenMausBot#7341`；AGENTS 明确允许引用上游 issue，它是 64K 工具 JSON 预算的实测来源，改指自有仓库会指向不存在的 issue。 |
 | `shared/package-fixtures/legacy-botmrr.v1.md` | 2 | 旧版 BotMRR 包 fixture；`author.name` 与正文模拟上游生成的包，用于迁移/导入覆盖。 |
 | `shared/package-fixtures/legacy-team.v1.json` | 1 | 与上一条成对，测试 v1 JSON 与 Markdown 读成同一个 v2 文档；保留上游作者名使 fixture 真实。 |
 | `electron/app-install/launchers.mjs` | 2 | 旧 launcher 标记的兼容读取常量（只读，不写）。 |
@@ -117,7 +120,7 @@ git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
 | `electron/chat-link.node-test.mjs` | 1 | 旧 scheme chat link 的解析回归。 |
 | `src/components/ChatMarkdown.renderers.test.ts` | 1 | 旧 scheme 链接仍渲染为聊天气泡链接的回归。 |
 | `src/lib/thread-refs.test.ts` | 2 | 旧 `openmausbot://thread|bot/...`（含大写）解析回归。 |
-| `src/locales/vocabulary.test.ts` | 3 | 词汇表必须拿旧品牌当“已退休词”才能断言它不再出现；这是测试数据，不是 UI 文案。 |
+| `src/locales/vocabulary.test.ts` | 4 | 词汇表必须拿旧品牌当“已退休词”才能断言它不再出现；这是测试数据，不是 UI 文案。 |
 
 `third_party/` 的 29 处分文件：
 
