@@ -7,7 +7,6 @@ import { parseToolScope, toolScopeWidens } from "../shared/tool-scope.ts"; impor
 import { reorderInPlace } from "../shared/bot-order.ts"; import { trimOutboundPolicy } from "../shared/outbound.ts";
 import { botOwner, chiefConflict, chiefScope, ownerEmail } from "../shared/bot-owner.ts"; import { reshowWhenMoved } from "../shared/default-bot.ts";
 import { ensureSections, readSections, changeEmptySection, reorderSectionNames } from "./section-context.ts"; import { grantNewDepartments } from "./department-grants.ts";
-import type { TeamComputers } from "./team-computers.ts";
 import { removeBotFolder, soulFile, soulHash, writeSoulMirror } from "./bot-folder.ts"; import { ACTIVITY_BUSY, RoomActivities } from "./room-activities.ts";
 import type { BotProfilePatch } from "./bot-profile.ts";
 import { DATA_DIR, EVENTS_DIR, NATIVE_DIR, loadBrowserProfileIdAliases } from "./config.ts";
@@ -24,7 +23,6 @@ import { AVATAR_FOCUS_CENTER, AVATAR_ZOOM_MIN, botAvatarProfile, clampAvatarFocu
 import { approvalModeFor, botLevelOnItsEngine, isApprovalMode, modelSwitchNeedsAsk, threadApproval, type ApprovalMode } from "../shared/approval-mode.ts";
 import { lastChangeRequestUrl } from "../shared/thread-link.ts";
 import { REMOVED_COMPUTER_DRIVER, type ComputerEngineMove } from "./computer-engine-removal.ts";
-import type { TeamSetupRequest, TeamSetupResult } from "../shared/team-setup.ts";
 import type { GroupGoalRunCardData } from "../shared/group-goal-run.ts";
 import { tagsEveryone } from "../shared/everyone-mention.ts"; import { resolveMentions } from "../shared/room-mentions.ts"; import { departmentMentions, taggableDepartments } from "../shared/department-mention.ts";
 import type { HandedState } from "./delta-context.ts";
@@ -166,12 +164,11 @@ export interface BotRecord extends Omit<WireBot, "avatarUrl" | "tasks"> {
     allThreads?: true;
   };
   lastProfileRequestId?: string;
-  lastTeamSetupReceipt?: { requestId: string; result: TeamSetupResult };
   packageBase?: Partial<Record<AgentPart, PartPair>>;
   assignedSkills?: string[];
 }
 
-export type BotWirePrivateKeys = "resumeCursors" | "home" | "mainThreadChoice" | "mainThreadKept" | "tasks" | "avatarUrl" | "approvalGrant" | "lastProfileRequestId" | "lastTeamSetupReceipt" | "packageBase" | "assignedSkills";
+export type BotWirePrivateKeys = "resumeCursors" | "home" | "mainThreadChoice" | "mainThreadKept" | "tasks" | "avatarUrl" | "approvalGrant" | "lastProfileRequestId" | "packageBase" | "assignedSkills";
 export type BotWireProjection = Pick<BotRecord, Exclude<keyof BotRecord, BotWirePrivateKeys>>;
 export type BotWireProjectionIsExact = AssertExact<Omit<WireBot, "avatarUrl" | "tasks">, BotWireProjection> & AssertSameKeys<Omit<WireBot, "avatarUrl" | "tasks">, BotWireProjection>;
 export const botWireProjectionIsExact: BotWireProjectionIsExact = true;
@@ -657,12 +654,12 @@ export class Store {
     }
   }
 
-  renameSection(name: string, nextName: string, computers?: TeamComputers): string | undefined {
+  renameSection(name: string, nextName: string): string | undefined {
     if (!name || !this.sections.includes(name)) return "No such department";
     nextName = nextName.trim();
     if (!nextName || nextName.length > 60 || [...nextName].some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) return "Department name must be 1 to 60 characters without control characters";
     if (name === nextName) return undefined;
-    if (this.sections.includes(nextName) || computers?.forSection(nextName)) return "A department with that name already exists";
+    if (this.sections.includes(nextName)) return "A department with that name already exists";
     const members = this.bots.filter(bot => sectionKey(bot.section) === name);
     const rooms = this.groups.filter(group => sectionKey(group.section) === name);
     const affected = this.bots.filter(bot => members.includes(bot) || bot.managedSections?.some(section => sectionKey(section) === name));
@@ -670,23 +667,20 @@ export class Store {
       return "Stop this department's active work before renaming it";
     }
     // Removing an empty identity revokes its old grants, so recreating it cannot restore access.
-    if (!members.length && !rooms.length && !computers?.forSection(name)) return this.changeEmptySection(name, nextName);
+    if (!members.length && !rooms.length) return this.changeEmptySection(name, nextName);
     const nextBots = this.bots.map(bot => ({ ...bot,
       ...(members.includes(bot) ? { section: nextName } : {}),
       ...(bot.managedSections ? { managedSections: [...new Set(bot.managedSections.map(section => sectionKey(section) === name ? nextName : section))] } : {}),
     }));
     const nextGroups = this.groups.map(group => rooms.includes(group) ? { ...group, section: nextName, ...(group.defaultKind === "department" && group.name === name ? { name: nextName } : {}) } : group);
-    let computerChanged = false;
     try {
       // Register the new name only after saving, or the registry's duplicate-name check rejects this rename.
       this.saveBots(nextBots, false);
       this.saveGroups(nextGroups, false);
-      computerChanged = computers?.renameSection(name, nextName) ?? false;
       changeEmptySection(name, nextName);
     } catch (error) {
       this.saveBots(this.bots, false);
       this.saveGroups(this.groups, false);
-      if (computerChanged) computers!.renameSection(nextName, name);
       throw error;
     }
     // Mutate in place: schedulers and other consumers hold these objects.
@@ -1310,70 +1304,6 @@ export class Store {
     return bot;
   }
 
-  applyTeamSetup(request: TeamSetupRequest, newBotApproval?: Exclude<ApprovalMode, "custom">): TeamSetupResult {
-    const chief = this.own(request.botId);
-    if (!chief) throw new Error("The requesting Chief no longer exists");
-    if (chief.lastTeamSetupReceipt?.requestId === request.requestId) return chief.lastTeamSetupReceipt.result;
-    const managedSections = [...new Set([...(chief.managedSections ?? []), ...request.newTeams])];
-    if (managedSections.length > 100 || managedSections.some((name) => name.trim() !== name || name.length > 60) ||
-        request.newTeams.some((name) => !name) || (request.newTeams.length && !chief.chiefOfStaff)) throw new Error("Invalid reviewed Chief team scope");
-    const nextBots = [...this.bots];
-    const changed: BotRecord[] = [];
-    for (const operation of request.operations) {
-      const at = nextBots.findIndex((bot) => bot.id === operation.botId);
-      let next: BotRecord;
-      if (operation.action === "create") {
-        if (at >= 0 || !operation.threadId || !operation.fields.name || !operation.fields.modelSelection) throw new Error("Invalid new bot in team setup");
-        const createdAt = Date.now();
-        const modelSelection = this.newBotSelection(operation.fields.modelSelection);
-        next = { id: operation.botId, threadId: operation.threadId, name: operation.fields.name,
-          title: "", description: "", soul: "", notifications: true, color: rotationColor(nextBots.length), unread: false,
-          resumeCursors: {}, createdAt, ...operation.fields, modelSelection,
-          ...(newBotApproval ? { approvalMode: newBotApproval } : {}), autoApprove: newBotApproval === "auto",
-          ...sharedAsMaker(chief),
-          // A Chief's new specialist reports to the Chief's own person.
-          ...(botOwner(chief) ? { createdBy: botOwner(chief)! } : {}),
-          tasks: [{ threadId: operation.threadId, title: UNTITLED_THREAD, createdAt, updatedAt: createdAt, resumeCursors: {},
-            unread: false, activity: "idle", busy: false }],
-        };
-        Object.assign(next, appsFromCreator(chief, next));
-        if (!next.cwd) delete next.cwd;
-        nextBots.unshift(next);
-      } else {
-        if (at < 0) throw new Error("A setup target no longer exists");
-        const previous = nextBots[at];
-        next = { ...previous, ...reshowWhenMoved(previous, operation.fields) };
-        if (operation.fields.modelSelection) { next.tasks = this.withDefaultModel(previous, operation.fields.modelSelection); delete next.newThreadModel; }
-        nextBots[at] = next;
-      }
-      if (operation.fields.chiefOfStaff === false) delete next.managedSections; if (!Array.isArray(next.mcpServers)) delete next.mcpServers; // Undo's "every enabled server"
-      next.section = sectionKey(next.section) || undefined;
-      if (operation.fields.soul !== undefined) { next.soulHash = soulHash(operation.fields.soul); next.soulDrift = false; }
-      changed.push(next);
-    }
-    const result: TeamSetupResult = { state: "applied", newTeams: request.newTeams, bots: changed.map((bot, index) => ({
-      id: bot.id, name: bot.name, section: bot.section, modelSelection: structuredClone(bot.modelSelection), chiefOfStaff: Boolean(bot.chiefOfStaff),
-      action: request.operations[index].action === "create" ? "created" : "updated",
-    })) };
-    const chiefAt = nextBots.findIndex((bot) => bot.id === chief.id);
-    const nextChief = { ...nextBots[chiefAt], lastTeamSetupReceipt: { requestId: request.requestId, result } };
-    // Only new teams the human review named may extend this Chief's reach.
-    if (request.newTeams.length && nextChief.chiefOfStaff) {
-      nextChief.managedSections = managedSections;
-    }
-    nextBots[chiefAt] = nextChief;
-    this.saveBots(nextBots);
-    this.bots = nextBots;
-    for (const bot of changed) {
-      try { writeSoulMirror(bot.id, bot.soul ?? ""); } catch (error) {
-        console.warn(`[bot-folder] could not refresh reviewed setup mirror for ${bot.id}: ${(error as Error).message}`);
-      }
-      this.emit({ type: "bot", botId: bot.id });
-    }
-    this.emit({ type: "bot", botId: chief.id });
-    return result;
-  }
-
   private switchNeedsAsk(botId: string, threadId: string, from: ModelSelection, to: ModelSelection): boolean {
     if (from.instanceId === to.instanceId) return false;
     const thread = this.projectBotForTask(botId, threadId);
@@ -1400,19 +1330,11 @@ export class Store {
     return next;
   }
 
-  deleteBot(id: string, setupRequest?: TeamSetupRequest): boolean {
+  deleteBot(id: string): boolean {
     const bot = this.own(id);
     if (!bot) return false;
     if (bot.defaultBot) throw Object.assign(new Error(defaultBotRefusal(bot.name)), { status: 409 });
     let nextBots = this.bots.filter((b) => b.id !== id); this.threadsGoing([bot.threadId, ...(bot.tasks ?? []).map((t) => t.threadId)]);
-    if (setupRequest) {
-      const chief = this.own(setupRequest.botId);
-      if (!chief || chief.id === id || setupRequest.deletion?.botId !== id) throw new Error("The reviewed deletion no longer has a valid owner");
-      const lastTeamSetupReceipt: NonNullable<BotRecord["lastTeamSetupReceipt"]> = { requestId: setupRequest.requestId, result: { state: "applied", newTeams: [], bots: [
-        { id: bot.id, name: bot.name, action: "deleted" },
-      ] } };
-      nextBots = nextBots.map((candidate) => candidate.id === chief.id ? { ...candidate, lastTeamSetupReceipt } : candidate);
-    }
     // Persist removal before deleting data: a failed save must leave the bot recoverable.
     this.registry.deleteOwner({ kind: "bot", id }, () => this.saveBots(nextBots));
     this.bots = nextBots;

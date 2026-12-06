@@ -6,7 +6,6 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { writeFileAtomic } from "./atomic.ts";
-import type { CloudOwner } from "./cloud-owner-lines.ts";
 import { customMcpServers, type AppConfig } from "./config.ts";
 import type { RequestAuth } from "./request-auth.ts";
 import type { BotRecord } from "./store.ts";
@@ -68,7 +67,7 @@ export function desktopMainMover(auth: RequestAuth, place: { desktopManaged: boo
 }
 
 /** The person on their own computer, as a move into it names them: nothing they wrote is stamped with it (`here`). */
-export const thisComputerOwner = (name: string | undefined): CloudOwner => ({ person: "this-computer", name: name?.trim() || "User", here: true });
+export const thisComputerOwner = (name: string | undefined): { person: string; name: string; here: boolean } => ({ person: "this-computer", name: name?.trim() || "User", here: true });
 
 /** The MCP servers this server would mount for the bot, and which of them run a command on this machine. */
 export function mcpServersHere(cfg: AppConfig, botId: string): { all: string[]; command: string[] } {

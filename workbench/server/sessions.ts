@@ -4,7 +4,6 @@ import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, un
 import { dirname } from "node:path";
 import { z } from "zod";
 import { writeFileAtomic } from "./atomic.ts";
-import { teamSessionExpiresAt, type TeamMember, type TeamRole } from "./cloud-team.ts";
 import {
   formatPairingCode,
   normalizePairingCode,
@@ -38,6 +37,11 @@ export const SESSION_MAX_AGE_MS = daysMs(process.env.OMB_SESSION_MAX_DAYS, 180);
 export const SESSION_RENEW_WHEN_LEFT_MS = SESSION_TTL_MS / 2;
 /** A team session the roster check keeps alive was used within this long. */
 const TEAM_ACTIVE_MS = 60 * 60_000;
+
+type TeamRole = "owner" | "admin" | "member";
+type TeamMember = { email: string; role: TeamRole };
+/** A team session ends at most an active period after its last membership check, whatever its nominal expiry. */
+const teamSessionExpiresAt = (checkedAt: number, proposed: number): number => Math.min(checkedAt + TEAM_ACTIVE_MS, proposed);
 
 export function cookieMaxAgeSeconds(session: { expiresAt: number }, now = Date.now()): number {
   return Math.max(1, Math.floor((session.expiresAt - now) / 1000));

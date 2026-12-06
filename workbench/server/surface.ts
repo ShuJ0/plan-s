@@ -1,10 +1,18 @@
 import type { Surface } from "../shared/wire.ts";
-import { canWorkOnCloud, type CloudEngine } from "../shared/cloud-computer.ts";
 import { canUseMcpServer } from "../shared/tool-scope.ts";
 import { placeRowText, type PlaceRow, type PlaceSource } from "../shared/place-view.ts";
 import { PLAIN_WORDS } from "./local-computer-guidance.ts";
 import { theirComputer, type LentPlatform } from "./lent-computers.ts";
 export type { Surface, PlaceSource };
+
+/** An engine with computer tools can work on a remote computer (a self-hosted VPS). */
+export interface CloudEngine {
+  computerMcp?: boolean;
+}
+
+export function canWorkOnCloud(engine: CloudEngine | undefined): boolean {
+  return engine?.computerMcp === true;
+}
 
 /** The bot's "Works on" setting; undefined = Auto. */
 export type Destination = Surface | "off" | undefined;

@@ -5,12 +5,11 @@ import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
 import { isLayerId, layerAudience } from "./audience.ts";
-import { CLOUD_NOBODY_KEY, CLOUD_OUTSIDE_KEY } from "./cloud-sharing.ts";
 import { readRegistryFolder, type RegistryFolder, type RegistryPart } from "./registry-folder.ts";
 import { routineHome } from "./routine-home.ts";
 
 const PERSON = /^p_[\w-]{22}$/;
-const MARKERS: ReadonlySet<string> = new Set([CLOUD_NOBODY_KEY, CLOUD_OUTSIDE_KEY]);
+const MARKERS: ReadonlySet<string> = new Set(["nobody", "outside"]);
 const IN_CHUNK = 500;
 
 export interface TeamPrivacy {
