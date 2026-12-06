@@ -61,9 +61,9 @@ const typeInto = (field: HTMLTextAreaElement, value: string) => {
 
 describe("the browser desktop view", () => {
   it("opens the desktop route of the conversation's browser, view-only while the person watches", () => {
-    render({ controlling: false, scope: { threadId: "room-1" } });
+    render({ controlling: false });
     expect(opened).toHaveLength(1);
-    expect(opened[0]!.socket.url).toBe("ws://app.test/api/bots/scout/browser/desktop?threadId=room-1");
+    expect(opened[0]!.socket.url).toBe("ws://app.test/api/bots/scout/browser/desktop");
     expect(opened[0]!.socket.binaryType).toBe("arraybuffer");
     expect(opened[0]!.client.viewOnly).toBe(true);
     expect(host.querySelector("[data-browser-desktop]")?.getAttribute("aria-label")).toBe("Scout's page");

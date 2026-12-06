@@ -38,12 +38,10 @@ const usePhonePlaceState = (_open: boolean): PhonePlaceState => ({ kind: "none",
 import { useSettingsPlace } from "./settings/settings-place";
 type AccountMoveKind = any;
 const AccountMoveStatus = (_p: any): null => null;
-const useAccountMove = (_cloudHome: unknown, _opts: unknown): { kind: AccountMoveKind | null; place: unknown } => ({ kind: null, place: null });
+const useAccountMove = (_cloudHome: unknown, _opts: unknown): { kind: AccountMoveKind | null; place: unknown; items: SidebarMenuItem[] } => ({ kind: null, place: null, items: [] });
 import { InitialsAvatar } from "./Avatar";
 import { AboutDialog, SignOutConfirm } from "./lazy-views";
 const CloudTile = (_p: any): null => null;
-const usageBridge = (_cloudHome: unknown): null => null;
-const useCloudPlanSnapshot = (_bridge: unknown): null => null;
 import type { WorkspacePlace } from "./DesktopWorkspaceSwitcher";
 import { railShown, usePlaces } from "@/lib/places";
 import { useAdvancedMode } from "@/lib/interface-mode";
@@ -54,29 +52,27 @@ import { api, type Action, type AppSettingsSection } from "@/state/store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { serverCheckPhase, serverUpdateRow, type ServerUpdateCheck, type ServerUpdatePhase } from "@/lib/server-update";
 type CloudAccountBridge = any;
-type CloudAccountState = any;
 import { updaterMessage, useUpdaterState, type UpdaterState } from "@/lib/updater";
 import { productName } from "../lib/brand";
 const cloudColor = (_color: unknown): boolean => false;
 import { cn } from "@/lib/cn";
-import { includedUsePercent, meterPercent, resetLine } from "@/lib/usage-meter";
+import { meterPercent, resetLine } from "@/lib/usage-meter";
 type CloudPlanSnapshot = any;
 import { activeLocale, t } from "@/lib/i18n";
-const createTeamAction = (_args: unknown): null => null;
+const createTeamAction = (_args: unknown): { inApp: boolean; url: string } | null => null;
 import { WHATS_NEW_SOURCES } from "@/lib/whats-new";
 import type { LocaleKey } from "@/locales";
 import { useTeamInviteLink } from "./InvitePeople";
 import { FEEDBACK_URL, HELP_CENTER_URL, RELEASES_URL, appVersion, openExternalLink } from "@/lib/app-links";
 const pageIsThisComputer = (): boolean => true;
 import { shortcutLabel } from "./ShortcutHint";
-const useAnnouncements = (): { account: unknown; cloudBridge: unknown; branded: unknown; organization: unknown } => ({ account: null, cloudBridge: null, branded: null, organization: null });
+const useAnnouncements = (): { account: unknown; cloudBridge: unknown; branded: unknown; organization: unknown; unread: boolean } => ({ account: null, cloudBridge: null, branded: null, organization: null, unread: false });
 import { useOtherServerName } from "@/lib/other-server"; import { useFeature } from "@/lib/use-feature";
-import { isOwnerOrAdmin, profileForSession, readSessionState, type SessionState } from "@/lib/session";
+import { profileForSession, readSessionState, type SessionState } from "@/lib/session";
 type CloudPhoneDestination = any;
 type PhoneDestination = any;
-const cloudPhoneDestination = (_state: unknown): unknown => null;
-const phonePairingSettingsAction = (): { type: string } => ({ type: "noop" });
-const phonePairNowAction = (): { type: string } => ({ type: "noop" });
+const phonePairingSettingsAction = (): Extract<Action, { type: "toggleAppSettings" }> => ({ type: "toggleAppSettings", open: true, section: "phone" });
+const phonePairNowAction = (): Extract<Action, { type: "toggleAppSettings" }> => ({ type: "toggleAppSettings", open: true, section: "phone" });
 
 export function profileInitials(profile?: { name?: string; email?: string }): string {
   const name = profile?.name?.trim();
@@ -274,25 +270,12 @@ export function useServerUpdateItem(enabled: boolean): UpdateEntry | null {
   };
 }
 
-export function useCloudPhoneDestination(enabled: boolean): { cloud: CloudPhoneDestination; bridge?: CloudAccountBridge } {
-  const bridge = enabled && !window.ogb?.remoteClient?.active ? window.ogb?.cloudAccount : undefined;
-  const [account, setAccount] = useState<CloudAccountState | null>(null);
-  useEffect(() => {
-    if (!bridge) return;
-    let active = true, updated = false;
-    const unsubscribe = bridge.onState((next) => { updated = true; if (active) setAccount(next); });
-    void bridge.state().then((next) => { if (active && !updated) setAccount(next); }).catch(() => {});
-    return () => { active = false; unsubscribe(); };
-  }, [bridge]);
-  return bridge ? { cloud: cloudPhoneDestination(account), bridge } : { cloud: null };
+export function useCloudPhoneDestination(_enabled: boolean): { cloud: CloudPhoneDestination; bridge?: CloudAccountBridge } {
+  return { cloud: null };
 }
 
-export function selectPhoneDestination(destination: PhoneDestination, { bridge, dispatch }: { bridge?: Pick<CloudAccountBridge, "connectHomeForPhone">; dispatch: (action: Action) => void }): void {
-  if (destination.id !== "cloud" || !bridge) {
-    dispatch(phonePairingSettingsAction());
-    return;
-  }
-  void bridge.connectHomeForPhone().catch(() => dispatch({ type: "toggleAppSettings", open: true, section: "cloudAccount" }));
+export function selectPhoneDestination(_destination: PhoneDestination, { dispatch }: { bridge?: Pick<CloudAccountBridge, "connectHomeForPhone">; dispatch: (action: Action) => void }): void {
+  dispatch(phonePairingSettingsAction());
 }
 
 /** The menu row's line under Devices: where a phone goes and how it is doing there, in a few words. */
@@ -636,20 +619,8 @@ export interface PlanEntry {
 }
 
 /** Plan & billing, where this window can show it: the desktop app with a Cloud account or plan, or a Cloud's owner in a browser. */
-export function usePlanEntry(session: SessionState | null): PlanEntry | null {
-  const { cloudHome, hasTeam } = useStoreSelector((state) => ({ cloudHome: state.config?.cloudHome === true, hasTeam: Boolean(state.config?.team) }), sameFields);
-  const dispatch = useStoreDispatch();
-  const remote = window.ogb?.remoteClient?.active === true;
-  const desktop = Boolean(window.ogb);
-  const snapshot = useCloudPlanSnapshot(usageBridge(cloudHome) ?? (remote ? undefined : window.ogb?.cloudPlan));
-  const summary = useAccountSummary();
-  const here = !remote && (desktop ? Boolean(window.ogb?.cloudAccount || (window.ogb?.cloudPlan && cloudHome))
-    : cloudHome && !hasTeam && isOwnerOrAdmin(session));
-  if (!here) return null;
-  const percent = snapshot?.status === "paid" && snapshot.usage?.meters.length ? includedUsePercent(snapshot.usage) : null;
-  const line = !desktop ? undefined : percent !== null ? t("sidebar.menu.plan.used", { plan: summary.plan ?? "", percent })
-    : summary.signedIn === false || summary.plan === t("settings.account.free") ? t("sidebar.menu.plan.free") : summary.plan ?? undefined;
-  return { ...(line ? { line } : {}), percent, open: () => dispatch({ type: "toggleAppSettings", open: true, section: "plan" }) };
+export function usePlanEntry(_session: SessionState | null): PlanEntry | null {
+  return null;
 }
 
 /** Whether the window rail's foot holds Plan & billing, Announcements and Help, so the account menu leaves them out. Not
@@ -694,7 +665,7 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
   const move = useAccountMove(cloudHome, { onOpen: () => openSettings("plan"), onPairPhone: () => dispatch(phonePairingSettingsAction()) });
   const accounts = useAccounts();
   const news = useAnnouncements();
-  const openSource = desktop && !window.ogb?.cloudAccount && !window.ogb?.cloudPlan;
+  const openSource = desktop;
   const createTeam = createTeamAction({ team: hasTeam, account: news.account, canAddCloud: news.cloudBridge, branded: news.branded, organization: news.organization, promotions, remote });
 
   const items = profileMenuItems({
@@ -742,9 +713,8 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
     // Every Sign out asks first: "Sign out of MausBot?" and what keeps running.
     signOut: accounts.view?.active ? null
       : !desktop && session?.kind === "session" ? () => setSigningOut("browser")
-      : desktop && !remote && window.ogb?.cloudAccount && summary.signedIn ? () => setSigningOut("desktop")
       : null,
-    signOutElsewhere: desktop && !remote && !here && !window.ogb?.cloudAccount && summary.signedIn && openComputer
+    signOutElsewhere: desktop && !remote && !here && summary.signedIn && openComputer
       ? { place: t("rail.thisComputer"), open: () => void openComputer("account").catch(() => {}) } : null,
     sidebarShortcuts,
   });
@@ -825,10 +795,8 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
       />
       {help.dialog}
       {signingOut && <SignOutConfirm browser={signingOut === "browser"} here={signingOut === "browser" ? place.name : t("rail.thisComputer")}
-        cloud={signingOut === "desktop" && summary.plan ? t("cloudSetup.myCloud") : null} onClose={() => setSigningOut(null)}
-        onConfirm={() => signingOut === "browser"
-          ? api("/api/auth/logout", { method: "POST" }).finally(() => location.reload())
-          : window.ogb?.cloudAccount?.signOut()} />}
+        cloud={null} onClose={() => setSigningOut(null)}
+        onConfirm={() => api("/api/auth/logout", { method: "POST" }).finally(() => location.reload())} />}
       {accounts.sheet && <AccountsSheet adding={accounts.sheet.email} note={accounts.sheet.note} onClose={accounts.closeSheet} />}
     </>
   );

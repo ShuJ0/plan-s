@@ -47,7 +47,7 @@ vi.mock("@/state/store", async (importOriginal) => {
 import { initialState, reducer } from "@/state/store";
 import { BOTS_SECTION_ID, CHANNELS_SECTION_ID, PINNED_SECTION_ID, UNREAD_SECTION_ID, userSectionId } from "@/lib/sidebar-layout";
 import { SIDEBAR_COLLAPSED_SECTIONS_KEY, SIDEBAR_DENSITY_KEY, SIDEBAR_SECTION_ORDER_KEY, SIDEBAR_WIDTH_KEY, SIMPLE_SIDEBAR_SECTION_ORDER_KEY, SIMPLE_SIDEBAR_WIDTH_KEY, setSidebarDensity } from "@/lib/sidebar-preferences";
-const NewBotItems = () => null;
+import { NewBotItems } from "./NewBotItems";
 import { Sidebar, TeamMenuItems } from "./Sidebar";
 import type { BotRowDrag } from "./SidebarBotDrag";
 const drawSidebar = (Sidebar as unknown as { type: (props: import("react").ComponentProps<typeof Sidebar>) => import("react").ReactNode }).type;
@@ -376,7 +376,6 @@ describe("Simple-mode sidebar layout", () => {
     expect(item("New chat"), "a new conversation starts from the bot panel").toBeUndefined();
     expect(nodes(top().props.children).some((node) => node.type === NewBotItems), "New bot is its own item").toBe(true);
     expect(item("New group chat")).toBeDefined();
-    expect(item("Templates")).toBeDefined();
     edge(render().tree)!.onAvatars(false);
     expect(fixture.storage.get(SIDEBAR_DENSITY_KEY)).toBe("comfortable");
     expect(render().tree.some((node) => node.type === SimpleRailFooter)).toBe(false);
@@ -399,7 +398,6 @@ describe("Simple-mode sidebar layout", () => {
     fixture.advanced = true;
     const item = openMenu();
     expect(item("Add department")).toBeDefined();
-    expect(item("Templates")).toBeDefined();
     (item("New bot")!.props.onNewBot as () => void)();
     expect(fixture.dispatch.mock.calls.map(([action]) => action)).toEqual([{ type: "newBot" }]);
   });

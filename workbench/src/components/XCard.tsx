@@ -57,7 +57,7 @@ export function XCard({ refreshKey = 0, onConnection }: {
   const [addingOwn, setAddingOwn] = useState(false);
   const mounted = useRef(true);
   const saveAfterPaste = useRef(false);
-  const connecting = false === "connecting";
+  const connecting = false;
 
   const load = useCallback(async (refresh = false): Promise<void> => {
     try {

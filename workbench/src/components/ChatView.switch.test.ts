@@ -22,6 +22,24 @@ vi.mock("@/lib/after-paint", () => ({ afterPaint: (callback: () => void) => {
     if (at >= 0) painted.splice(at, 1);
   };
 } }));
+vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => true, setAdvancedMode: vi.fn() }));
+
+class FixtureEventSource {
+  static opened: FixtureEventSource[] = [];
+  onopen: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  onmessage: ((event: { data: string; lastEventId?: string }) => void) | null = null;
+  constructor(readonly url: string) { FixtureEventSource.opened.push(this); }
+  close() {}
+  send(frame: object, id?: string) { this.onmessage?.({ data: JSON.stringify(frame), lastEventId: id }); }
+}
+
+const announced = (id: string, name: string): BotAnnouncement => ({
+  id, threadId: `${id}-thread`, name, title: "", description: "", notifications: true, unread: false, color: "green",
+  modelSelection: { instanceId: "test", model: "m" },
+  tasks: [{ threadId: `${id}-thread`, title: "Chat", createdAt: 1, approvalMode: "ask" },
+    { threadId: `${id}-fork`, title: "Fork", createdAt: 2, approvalMode: "ask", origin: { threadId: `${id}-thread`, messageId: `${id}-answer-22` } }],
+});
 
 const start = Date.UTC(2026, 10, 1, 9);
 /** 120 rows: asks, answers with a link and a list, folded tool steps and work summaries. */

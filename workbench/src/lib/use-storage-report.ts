@@ -35,12 +35,12 @@ function statusOf(error: unknown): number | null {
 }
 
 /** Reads the answer again. `background`: a poll nobody asked for, which never wakes a sleeping Cloud. */
-export function loadStorage(background: boolean): Promise<void> {
+export function loadStorage(_background: boolean): Promise<void> {
   if (loading) return loading;
   const asked = generation, origin = pageOrigin();
   const current = () => asked === generation && origin === pageOrigin();
   const settle = (next: StorageState) => { if (!current()) return; stateOrigin = origin; set(next); };
-  const read: Promise<void> = api<StorageAnswer>(STORAGE_PATH, { background })
+  const read: Promise<void> = api<StorageAnswer>(STORAGE_PATH)
     .then((answer) => settle(answer?.storage ? { status: "ready", answer, fetchedAt: Date.now() } : { status: "none" }))
     .catch((error: unknown) => {
       const status = statusOf(error);

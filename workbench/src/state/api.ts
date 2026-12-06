@@ -1,4 +1,5 @@
-// The renderer's JSON request helper.
+// The renderer's JSON request helper. A poll nobody asked for just now is marked
+// `x-omb-background` so the server's bot-link dial knows it is not someone using the app.
 import { lacksAdminScope } from "../lib/admin-scope";
 import { isBotLimitRefusal, isBotPausedRefusal, showBotLimit } from "../lib/bot-limit";
 import { noteRefusedRequest } from "../lib/session-ended";
@@ -17,13 +18,16 @@ export class ApiError extends Error {
   }
 }
 
-type ApiInit = RequestInit & { timeoutMs?: number };
+const BACKGROUND_HEADER = "x-omb-background";
+
+type ApiInit = RequestInit & { timeoutMs?: number; background?: boolean };
 
 /** `api` sends a JSON request and turns a non-JSON answer into `{}`. A write, or whatever made the server refuse, may
  * have changed who is signed in or what they may do: no session answer from before it is served again. */
 export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
-  const { timeoutMs, signal, headers, ...rest } = init ?? {};
+  const { timeoutMs, signal, background, headers, ...rest } = init ?? {};
   const sent = new Headers(headers ?? { "content-type": "application/json" });
+  if (background) sent.set(BACKGROUND_HEADER, "1");
   const writes = (rest.method ?? "GET").toUpperCase() !== "GET";
   if (writes) forgetSharedSession();
   const res = await serverFetch(path, {

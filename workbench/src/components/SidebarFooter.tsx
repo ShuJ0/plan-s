@@ -1,5 +1,4 @@
 import { ChevronDown, ChevronRight, Settings as SettingsIcon } from "lucide-react";
-import { useRef } from "react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -42,14 +41,9 @@ function WorkbenchSettingsButton() {
 }
 
 function SimpleSidebarFooter() {
-  const cloudHome = useStoreSelector((state) => state.config?.cloudHome === true);
   const place = useSimplePlace();
-  const move = { kind: null, place: null, retry: () => {} };
-  const footer = useRef<HTMLDivElement>(null);
-  // The move's words open the account menu just below them, where the move's row is.
-  const openAccount = () => footer.current?.querySelector("[data-sidebar-account]")?.closest("button")?.click();
   return (
-    <div ref={footer} data-sidebar-footer="simple" className="px-4 pb-4 pt-2">
+    <div data-sidebar-footer="simple" className="px-4 pb-4 pt-2">
       <SidebarPlaceStatus place={place} className="mb-2 px-1" />
       <div className="flex items-center gap-2 not-first:mt-2">
         <WorkbenchSettingsButton />
@@ -88,7 +82,6 @@ export function SidebarFooter({ density, simple = false, toolsCollapsed, onToggl
   toolsCollapsed: boolean;
   onToggleTools?: () => void;
 }) {
-  const dispatch = useStoreDispatch();
   const automationsNeedYou = useAutomationsNeedYou();
   if (simple) return <SimpleSidebarFooter />;
   const icons = density === "icons";

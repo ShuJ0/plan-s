@@ -21,9 +21,8 @@ export const deviceMapShown = () => shownOverride ?? SHOW_DEVICE_MAP;
 const LINE = "border-ink-secondary/35";
 const away = (devices: readonly Device[]) => devices.length > 0 && devices.every((device) => device.status === "offline");
 
-const GROUP: Record<DeviceGroup, LocaleKey> = { phones: "devicesPage.group.phones", computers: "devicesPage.group.computers", servers: "devicesPage.map.servers" };
+const GROUP: Record<DeviceGroup, LocaleKey> = { computers: "devicesPage.group.computers", servers: "devicesPage.map.servers" };
 const COUNT: Record<DeviceGroup, [LocaleKey, LocaleKey]> = {
-  phones: ["devicesPage.map.phonesOne", "devicesPage.map.phonesMany"],
   computers: ["devicesPage.map.computersOne", "devicesPage.map.computersMany"],
   servers: ["devicesPage.map.serversOne", "devicesPage.map.serversMany"],
 };

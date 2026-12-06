@@ -47,11 +47,15 @@ export function mausBotWelcomeDue(input: { bot: Pick<Bot, "welcomed" | "hidden">
 
 /** On a team a member never gets the card: the team's welcome is their introduction. Its admins get it, never over that
  * welcome (`welcome`: their record of it, undefined while it is read) nor a run under way. */
+/** This build has no teams: nobody is welcomed into one. */
+type TeamWelcomeRecord = { welcomedAt: number | null };
+const useTeamWelcomeRecord = (_teamId: string | null): TeamWelcomeRecord | null => null;
+
 export function teamQuiet(state: { config?: { team?: unknown } | null; bots: ReadonlyArray<{ busy?: boolean }> }, viewer: WelcomeViewer | null,
   welcome: TeamWelcomeRecord | null | undefined): boolean {
+  // This build has no teams, so the first-launch card never shows one.
   if (!state.config?.team) return false;
-  const welcomeFirst = false && (welcome === undefined || welcome?.welcomedAt === null);
-  return viewer?.canSave === false || welcomeFirst || true || state.bots.some((candidate) => candidate.busy);
+  return viewer?.canSave === false || welcome !== undefined || state.bots.some((candidate) => candidate.busy);
 }
 
 /** MausBot's first-launch card is due now (mausBotWelcomeDue), and, like the Cloud Pro popup and the product-updates
@@ -67,8 +71,7 @@ export function useMausBotWelcomeDue(viewer: WelcomeViewer | null): { bot: Bot |
     firstReply: firstReplyPending(s),
     anyBusy: s.bots.some((candidate) => candidate.busy),
   }), sameFields);
-  const teamId = config?.team?.id ?? null;
-  const teamWelcome = useTeamWelcomeRecord(teamId && viewer?.canSave && false ? teamId : null);
+  const teamWelcome = useTeamWelcomeRecord(null);
   // The app tour runs only when Settings starts it; one never taken does not hold this back.
   const touring = tourOpen;
   const onboardingDue = !viewer || welcomeDue(config, {

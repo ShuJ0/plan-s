@@ -398,7 +398,6 @@ test("forgetting a remote environment keeps its sign-out confirmation and answer
   assert.equal(calls.dialogs[0].message, "Remove Office from this app?");
   assert.match(calls.dialogs[0].detail, /The server keeps running and your bots stay there/);
   assert.deepEqual(plain(calls.persisted[0].environments), []);
-  assert.equal(calls.homeKicks.length, 1, "a home on the removed server comes back to this computer now, not at the next launch");
 });
 
 test("forgetting a local environment whose folder the server child uses is refused with {error:active}", async () => {

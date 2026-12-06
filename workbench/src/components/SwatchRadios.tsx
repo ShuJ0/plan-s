@@ -1,9 +1,20 @@
-type CloudSwatch = string | null;
 import { cn } from "@/lib/cn";
-const CLOUD_SWATCH_LABEL = {} as Record<string, string>;
-const CLOUD_SWATCH_ORDER = [] as string[];
-const swatchFill = (_option: string): string | undefined => undefined;
 import { t } from "@/lib/i18n";
+import type { LocaleKey } from "@/locales";
+
+type CloudSwatch = string | null;
+
+/** The colour each Admin swatch is drawn in (electron/cloud-list.mjs CLOUD_SWATCH_COLORS), as the skin's identity tone. */
+export const SWATCH_COLOR: Record<string, string | null> = { blue: "blue", green: "teal", amber: "yellow", rose: "red", violet: "purple", slate: null };
+/** The Admin's swatches in the order the sheet offers them, each with the name of the colour this app draws it in. */
+export const CLOUD_SWATCH_LABEL: Record<string, LocaleKey> = {
+  blue: "cloudBuy.color.blue", green: "cloudBuy.color.teal", amber: "cloudBuy.color.yellow", rose: "cloudBuy.color.red", violet: "cloudBuy.color.purple", slate: "cloudBuy.color.slate",
+};
+export const CLOUD_SWATCH_ORDER = Object.keys(CLOUD_SWATCH_LABEL);
+export const swatchFill = (option: NonNullable<CloudSwatch>): string => {
+  const color = SWATCH_COLOR[option] ?? null;
+  return color ? `var(--identity-${color})` : "var(--color-raised)";
+};
 
 const RING_OFFSET = { panel: "ring-offset-panel", card: "ring-offset-card", menu: "ring-offset-menu" } as const;
 
@@ -13,10 +24,10 @@ const RING_OFFSET = { panel: "ring-offset-panel", card: "ring-offset-card", menu
 export function SwatchRadios({ value, onChange, label, disabled = false, offset = "panel", none = false }: {
   value: CloudSwatch | null; onChange: (swatch: CloudSwatch) => void; label: string; disabled?: boolean; offset?: keyof typeof RING_OFFSET; none?: boolean;
 }) {
-  const plain = (option: CloudSwatch) => none && option === "slate";
+  const plain = (option: NonNullable<CloudSwatch>) => none && option === "slate";
   // With None offered it comes first, and it is the choice while there is no colour.
-  const order = none ? (["slate", ...CLOUD_SWATCH_ORDER.filter((option) => option !== "slate")] as CloudSwatch[]) : CLOUD_SWATCH_ORDER;
-  const chosen = (option: CloudSwatch) => option === value || (none && value === null && option === "slate");
+  const order: NonNullable<CloudSwatch>[] = none ? ["slate", ...CLOUD_SWATCH_ORDER.filter((option) => option !== "slate")] : CLOUD_SWATCH_ORDER;
+  const chosen = (option: NonNullable<CloudSwatch>) => option === value || (none && value === null && option === "slate");
   const focusable = value ?? order[0];
   return <div role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} className="flex flex-wrap gap-2.5 in-data-[settings-look=simple]:gap-2">
     {order.map((option) => <button key={option} type="button" role="radio" aria-checked={chosen(option)}

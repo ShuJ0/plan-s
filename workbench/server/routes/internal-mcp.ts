@@ -447,7 +447,6 @@ async function probe(deps: Deps, name: string, server: StoredMcpServer, signal: 
   const result = await deps.config.test(name, {
     signal,
     asBot: { id: deps.sender.id, cwd: deps.ownCwd() },
-    person: (url) => deps.testAs(name, url),
     lender: deps.lender?.() ?? null,
   });
   if ("error" in result) return { text: `Not tested: ${result.error}`, line: ["server.mcp.testFailed"] };

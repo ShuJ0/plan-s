@@ -1,6 +1,5 @@
 // On a Team Cloud: a line in the person's inbox says who it is from and where it came from, with the way back there, and
 // what their assistant answered for them. An answer that came back from someone's inbox says who answered.
-type TeamPerson = { email: string; name: string; role: string };
 import { openThread, type Message } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
 import { useStoreSelector } from "@/state/store-select";
@@ -8,8 +7,6 @@ import { isQuestionCard } from "@/lib/question-card";
 import { t } from "@/lib/i18n";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { BotAvatar } from "./Avatar";
-
-const face = (person: { name: string; email: string }): TeamPerson => ({ email: person.email, name: person.name, role: "member" });
 
 /** The face of who a line is from: a teammate's picture, or the bot's avatar. */
 export function InboxSender({ from, size = 16 }: { from: NonNullable<Message["inbox"]>["from"]; size?: number }) {

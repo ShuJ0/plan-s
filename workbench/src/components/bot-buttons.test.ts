@@ -22,7 +22,7 @@ const { t } = await import("@/lib/i18n");
 const { pendingApprovals, PendingApprovalActions } = await import("./PendingApproval");
 const { QuestionCard } = await import("./QuestionCard");
 const { SecretRequestCard } = await import("./SecretRequestCard");
-const SignInRequestCard = () => null;
+const { SignInRequestCard } = await import("./SignInRequestCard");
 const { ConnectorCard } = await import("./ConnectorCard");
 
 afterAll(() => vi.unstubAllGlobals());

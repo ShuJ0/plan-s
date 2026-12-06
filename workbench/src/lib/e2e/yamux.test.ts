@@ -17,7 +17,7 @@ import {
   type Role,
 } from "./yamux.ts";
 
-const v = JSON.parse(readFileSync(new URL("../../../companion/src/e2e/vectors/v1.json", import.meta.url), "utf8"));
+const v = JSON.parse(readFileSync(new URL("./vectors/v1.json", import.meta.url), "utf8"));
 const bytes = (hex: string) => Uint8Array.from(Buffer.from(hex, "hex"));
 const hex = (data: Uint8Array) => Buffer.from(data).toString("hex");
 

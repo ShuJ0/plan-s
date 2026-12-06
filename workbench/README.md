@@ -18,9 +18,12 @@
 
 会话壳（`src/components/bot-panel/` + `server/board/` + `server/message-db.ts`）、节点画布（`src/components/bot-panel/CanvasPage.tsx` + `canvas-proto/`）、浏览器侧边栏（`server/browser/cdp/`）、VM/本地机侧边栏（`server/local-apps/` + `src/components/DesktopViewer.tsx`）、bot 互聊（`server/bot-link/`）、路由决策（`server/decider/`）、ACP 引擎驱动（`server/drivers/acp/`）、MCP（`server/mcp-*.ts`）、记忆（`server/memory-*.ts`）、动态效果（`src/mascot-preview.tsx` + `scripts/gen-mascot-bodies.ts`）。
 
-## 状态：**结构已拆开，尚未能跑**
+## 状态：**结构已拆开，typecheck + 测试已收口**
 
-删除模块后，保留代码里仍有约 900 处引用指向已删模块（cloud/boat/companion/phone/team/org 等），需要逐处清理才能通过类型检查与测试。这是下一阶段（spec → 施工）的工作，本目录是它的基线。
+指向已删模块的引用已逐处清理（#14）：`pnpm typecheck`（src 与 server 两个 tsconfig）0 错误，
+`pnpm test`（vitest、electron node tests、packaged server smoke）可运行且全绿。
+保留功能里被连带裁掉的部分（引擎登录、MCP OAuth 登录、部门/分组对话框、sign-in 卡）已从上游恢复。
+接下来是画布/卡片/执行器的施工票（#15–#18）。
 
 ## 许可证与商标
 

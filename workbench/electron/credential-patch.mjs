@@ -30,7 +30,6 @@ export const CREDENTIAL_PATCH = {
   geminiImageApiKey: (value) => ({ imageGen: { geminiKey: value } }),
   openaiLiveKey: (value) => ({ live: { key: value } }),
   tregApiKey: (value) => ({ treg: { key: value } }),
-  postizApiKey: (value) => ({ postiz: { key: value } }),
 };
 
 /** The providers a paired phone may set a key for, by credential name. Never openaiCompat: its patch carries the URL the key goes to. */

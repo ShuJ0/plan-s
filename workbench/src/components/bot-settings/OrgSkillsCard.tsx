@@ -3,8 +3,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Bot } from "@/state/store";
 import { t } from "@/lib/i18n";
-type OfferedOrgSkill = unknown;
 import { useBotEditor } from "./BotEditorContext";
+
+/** A skill an organization offers its bots (the org library the Team plan carried). */
+interface OfferedOrgSkill {
+  installId: string;
+  name: string;
+  description: string;
+  packageName: string;
+  release: string;
+  publisher: string;
+  added: boolean;
+}
 
 export function OrgSkillsCard({ bot, onAdded }: { bot: Bot; onAdded: () => void }) {
   const { request, draft } = useBotEditor();

@@ -1,4 +1,4 @@
-import { ONBOARDING_CLOUD_HINT, WELCOME_VERSION } from "../../electron/onboarding-record.mjs";
+import { WELCOME_VERSION } from "../../electron/onboarding-record.mjs";
 import { freeFallback, rankAis, type AiTestState, type RankableAi } from "../../shared/ai-ranking";
 
 export interface OnboardingStatus {
@@ -9,7 +9,9 @@ export interface OnboardingStatus {
   firstTurnAt?: string;
 }
 
-export { ONBOARDING_CLOUD_HINT, WELCOME_VERSION };
+export { WELCOME_VERSION };
+/** The first run's one-time "My Cloud" hint id, which older records carry; the Cloud sheet itself is gone. */
+export const ONBOARDING_CLOUD_HINT = "onboarding-cloud-v1";
 
 export const EMPTY_ONBOARDING: OnboardingStatus = {
   completedAt: "",
@@ -89,16 +91,17 @@ export function hintSeen(record: OnboardingStatus | undefined, id: string): bool
   return (record?.hintsSeen ?? []).includes(id);
 }
 
+/** Whether an older first run was already offered My Cloud, so a later release never offers it again. */
+export function onboardingCloudOffered(record: OnboardingStatus | undefined): boolean {
+  return hintSeen(record, ONBOARDING_CLOUD_HINT);
+}
+
 export function hintSeenPatch(
   record: OnboardingStatus | undefined,
   id: string,
 ): { onboarding: { hintsSeen: string[] } } | null {
   if (hintSeen(record, id)) return null;
   return { onboarding: { hintsSeen: [...(record?.hintsSeen ?? []), id] } };
-}
-
-export function onboardingCloudOffered(record: OnboardingStatus | undefined): boolean {
-  return hintSeen(record, ONBOARDING_CLOUD_HINT);
 }
 
 let welcomeShown = 0;

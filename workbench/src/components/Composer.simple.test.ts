@@ -32,6 +32,74 @@ vi.mock("@/state/store", async (importOriginal) => {
   }) };
 });
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
+vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.admin }));
+vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => fixture.advanced, setAdvancedMode: vi.fn() }));
+vi.mock("./CallView", () => ({ CallButton: (props: Record<string, unknown>) => {
+  fixture.call = props;
+  return null;
+} }));
+vi.mock("./GroupCallView", () => ({ GroupCallButton: (props: Record<string, unknown>) => {
+  fixture.groupCall = props;
+  return null;
+} }));
+
+import { Composer } from "./Composer";
+
+const bot: Bot = {
+  id: "atlas", threadId: "atlas-thread", name: "Atlas", title: "", description: "",
+  color: "purple", notifications: false, unread: false, busy: false, messages: [], approvalMode: "ask",
+  modelSelection: { instanceId: ENGINE, model: "fake" },
+};
+const peer: Bot = { ...bot, id: "juniper", threadId: "juniper-thread", name: "Juniper", color: "teal" };
+const room: Group = {
+  id: "room", threadId: "room-thread", name: "Launch planning", memberIds: [bot.id, peer.id],
+  defaultResponder: { kind: "member", botId: bot.id }, bulletin: "", unread: false,
+  createdAt: 1, setupCompletedAt: 1, messages: [],
+};
+
+let root: Root;
+let container: HTMLDivElement;
+const render = (props: Parameters<typeof Composer>[0]) => flushSync(() => root.render(createElement(Composer, props)));
+const plus = () => container.querySelector<HTMLElement>("[data-composer-plus]")?.closest("button") ?? null;
+const menu = () => document.body.querySelector<HTMLElement>("[data-composer-menu]");
+const popover = () => document.body.querySelector<HTMLElement>('[data-sidebar-popover-menu="anchored"]');
+const item = (key: string) => document.body.querySelector<HTMLButtonElement>(`[data-menu-key="${key}"]`);
+const click = (element: Element | null) => {
+  if (!element) throw new Error("nothing to click");
+  flushSync(() => (element as HTMLElement).click());
+};
+/** The bot's own button: its bubble's fill and ink, with the darker hover and press steps. */
+function expectBotButton(button: HTMLElement | null, color: Bot["color"]) {
+  const tone = botButtonTone(color);
+  expect(button?.className.split(" ")).toContain(BOT_BUTTON);
+  expect(button?.style.getPropertyValue("--bot-button")).toBe(tone.fill);
+  expect(button?.style.getPropertyValue("--bot-button-ink")).toBe(tone.ink);
+  expect(button?.style.getPropertyValue("--bot-button-hover")).toBe(tone.hover);
+  expect(button?.style.getPropertyValue("--bot-button-pressed")).toBe(tone.pressed);
+}
+const sendButton = () => container.querySelector<HTMLButtonElement>('button[aria-label="Send message"]');
+
+function openPlus() {
+  click(plus());
+  expect(menu()).not.toBeNull();
+}
+
+beforeEach(() => {
+  fixture.advanced = false;
+  fixture.admin = true;
+  fixture.agentsMcp = true;
+  fixture.liveCall = null;
+  fixture.config = undefined;
+  setCallMode("turns");
+  fixture.call = null;
+  fixture.groupCall = null;
+  vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+  vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+  for (const id of [`bot:${bot.id}:${bot.threadId}`, `group:${room.id}:${room.threadId}`]) restoreComposerDraft(id, { text: "", attachments: [] });
+  container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+});
 afterEach(() => {
   flushSync(() => root.unmount());
   container.remove();
@@ -201,18 +269,6 @@ describe("the Simple composer in a bot chat", () => {
     expect(chip.className.split(" ")).toEqual(expect.arrayContaining(["h-7", "gap-1", "px-2.5", "text-[13px]"]));
     click(chip);
     expect(container.querySelector("[data-goal-chip]")).toBeNull();
-  });
-});
-
-describe("the composer after Set me up", () => {
-  it("asks for the job and shows a chip to stop it while the conversation waits, and neither once it does not", () => {
-    render({ bot: { ...bot, tasks: [{ threadId: bot.threadId, title: "New thread", createdAt: 1, setupRequest: { at: 2 } }] } });
-    expect(container.querySelector("textarea")!.getAttribute("placeholder")).toBe("Tell Atlas what you'd like help with");
-    expect(container.querySelector("[data-setup-request]")?.textContent).toContain("Atlas is ready to be set up");
-    expect(container.querySelector(`[aria-label="Stop setting up Atlas"]`)).not.toBeNull();
-    render({ bot: { ...bot, tasks: [{ threadId: bot.threadId, title: "New thread", createdAt: 1 }] } });
-    expect(container.querySelector("textarea")!.getAttribute("placeholder")).toBe("Message Atlas");
-    expect(container.querySelector("[data-setup-request]")).toBeNull();
   });
 });
 

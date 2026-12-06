@@ -131,8 +131,6 @@ const { LibraryTab } = await import("./bot-panel/LibraryTab");
 const { BotKeeps } = await import("./bot-panel/Keeps");
 const { ApprovalChip } = await import("./ComposerPlusMenu");
 const { callMode, setCallMode } = await import("@/lib/call-mode");
-const CloudBackendPicker = () => null;
-const { CloudPreference } = await import("./bot-settings/AccessSection");
 const { ComputerTab, WherePage } = await import("./bot-panel/ComputerTab");
 const { PageBody, AppsPage, RoutinesPage, MemoryPage, SkillsPage, FolderPage, BrowserPage } = await import("./bot-panel/pages");
 const { BrowserLogins } = await import("./bot-panel/browser-logins");
@@ -1078,19 +1076,6 @@ describe("the Where it works page", () => {
     .map((node) => [node.props["data-panel-choice"], node.props.title, Boolean(node.props.disabled), node.props.checked]);
   const choose = (rendered: Rendered, value: string) => click(find(rendered, "data-panel-choice", value));
 
-  it.each([undefined, "cloud"] as const)("offers the hosted desktop backend for an existing bot kept on %s", (computer) => {
-    fixture.storeState = { ...fixture.storeState, config: { vps: { sshAlias: "fixture-vps" } } };
-    const bot = makeBot({ computer, cloudBackend: "box" });
-    const preference = ofType(where(bot), CloudPreference);
-    expect(preference).toBeDefined();
-    expect(preference!.props).toMatchObject({ bot, patch });
-    expect(where(bot).html).toContain("Self-hosted VPS");
-    const picker = ofType(capture(() => CloudPreference({ bot, patch })), CloudBackendPicker)!;
-    (picker.props.onChange as (backend: string) => void)("vps");
-    expect(patch).toHaveBeenLastCalledWith({ cloudBackend: "vps" });
-    (picker.props.onChange as (backend: string) => void)("box");
-    expect(patch).toHaveBeenLastCalledWith({ cloudBackend: "box" });
-  });
 
   it.each(["local", "browser", "vm", "off"] as const)("does not offer a hosted backend for a bot kept on %s", (computer) => {
     expect(where(makeBot({ computer })).html).not.toContain("Self-hosted VPS");

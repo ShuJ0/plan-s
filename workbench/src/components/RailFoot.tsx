@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CreditCard, Megaphone } from "lucide-react";
+import { CreditCard } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -34,29 +34,23 @@ export function UsageDial({ percent, size = 36 }: { percent: number; size?: numb
 
 interface FootView {
   plan: PlanEntry | null;
-  unread: boolean;
 }
 
 function FootButtons({ view }: { view: FootView }) {
-  const { plan, unread } = view;
+  const { plan } = view;
   const planLabel = plan?.line ? `${t("settings.page.plan")} · ${plan.line}` : t("settings.page.plan");
-  const newsLabel = unread ? `${t("announcements.title")} · ${t("announcements.new")}` : t("announcements.title");
   return (
     <div data-rail-shortcuts="" className="flex shrink-0 flex-col items-center gap-2">
       {plan && <button type="button" data-sidebar-shortcut="plan" aria-label={planLabel} title={planLabel} onClick={() => railAct("plan")} className={buttonClass()}>
         <CreditCard size={16} aria-hidden="true" />
         {plan.percent !== null && <UsageDial percent={plan.percent} size={28} />}
       </button>}
-      <button type="button" data-sidebar-shortcut="announcements" aria-label={newsLabel} title={newsLabel} onClick={() => railAct("announcements")} className={buttonClass()}>
-        <Megaphone size={16} aria-hidden="true" />
-        {unread && <span aria-hidden="true" data-shortcut-dot="" className="absolute end-0.5 top-0.5 size-2 rounded-full bg-danger ring-2 ring-(--rail-surface)" />}
-      </button>
     </div>
   );
 }
 
 /** What the foot asks the page beside it to open; main accepts only these (RAIL_ACTIONS, electron/chrome-rail.mjs). */
-type RailAction = "plan" | "announcements" | "shortcuts" | "about";
+type RailAction = "plan" | "shortcuts" | "about";
 const railAct = (action: RailAction) => void window.ogb?.rail?.act?.(action)?.catch(() => {});
 
 /** The window rail's foot, on the rail's own page: what it opens, it asks the page beside it to open (RailFootRelay), and
@@ -68,12 +62,8 @@ export function RailFoot({ onMenu }: { onMenu: (open: boolean) => void }) {
 
 function RailFootButtons({ onMenu }: { onMenu: (open: boolean) => void }) {
   const plan = usePlanEntry(useSessionState());
-  // Null until the page beside says it can open what these buttons ask for (RailFootRelay): none on an older Cloud's
-  // page, or before a page is past its sign-in. That page's own account menu keeps them meanwhile.
-  const [unread, setUnread] = useState<boolean | null>(null);
-  useEffect(() => window.ogb?.rail?.onUnread?.(setUnread), []);
-  useEffect(() => { if (unread === null) onMenu(false); }, [unread, onMenu]);
-  return unread === null ? null : <FootButtons view={{ plan, unread }} />;
+  useEffect(() => { onMenu(false); }, [onMenu]);
+  return <FootButtons view={{ plan }} />;
 }
 
 /** On the page beside the window's rail: opens what the rail's foot asks for, and tells the rail when there is news. */
@@ -85,6 +75,5 @@ export function RailFootRelay() {
     else if (action === "shortcuts") dispatch({ type: "toggleShortcuts", open: true });
     else setAbout(true);
   }), [dispatch]);
-  useEffect(() => { void window.ogb?.rail?.setUnread?.(unread)?.catch(() => {}); }, [unread]);
   return about ? <AboutDialog open onClose={() => setAbout(false)} /> : null;
 }

@@ -104,11 +104,6 @@ describe("Your MCP servers inside the Apps pop-up", () => {
     expect(html).not.toContain("Paste config");
   });
 
-  it("explains Whop's admin access on its card", () => {
-    fixture.servers = [];
-    expect(render(true, true)).toContain("admin access across businesses");
-  });
-
   it.each(HOSTED_MCP_APPS)("recognizes an existing $label URL under any name and exposes access and disconnect", (app) => {
     fixture.servers = [{ name: "business", type: "http", url: app.url, headerKeys: [], enabled: true, auth: "signed-in" }];
     const html = render(true);
@@ -138,13 +133,13 @@ describe("Your MCP servers inside the Apps pop-up", () => {
   });
 
   it.each([true, false])("shows the paste step openly only when the browser cannot come back (pasteBack %s)", (pasteBack) => {
-    fixture.servers = [{ name: "whop", type: "http", url: "https://mcp.whop.com/mcp", headerKeys: [], enabled: true, auth: "needs-sign-in" }];
+    fixture.servers = [{ name: "agentcard", type: "http", url: "https://mcp.agentcard.sh/mcp", headerKeys: [], enabled: true, auth: "needs-sign-in" }];
     fixture.seeded = {
-      [SIGNING_IN]: "whop",
+      [SIGNING_IN]: "agentcard",
       [SIGN_IN_FLOW]: { phase: "waiting", flowId: "00000000-0000-4000-8000-000000000000", authorizationUrl: "https://whop.example/authorize", ...(pasteBack ? { pasteBack } : {}) },
     };
     for (const html of [render(true, true), render(true)]) {
-      expect(html).toContain('id="mcp-callback-whop"');
+      expect(html).toContain('id="mcp-callback-agentcard"');
       if (pasteBack) {
         expect(html).toContain("your browser shows a page that can&#x27;t load. Copy that page&#x27;s full address and paste it here.");
         expect(html).not.toContain("Signing in from another computer?");

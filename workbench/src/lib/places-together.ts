@@ -1,11 +1,72 @@
-// "This computer and My Cloud together" was a feature of the removed Cloud: its electron bridge is gone, so
+// "This computer and My Cloud together" needs an electron bridge this build does not ship, so
 // every read is "no other place". The module stays as a shim so the sidebar, one list and place rows keep their shapes.
 
-export type ArrangedBot = any;
-export type BotHome = any;
-export type PlaceBotRow = any;
-export type PlacesTogetherState = any;
-export type NewBotChoice = any;
+/** Where a bot lives: this computer, or the person's My Cloud. */
+export type BotHome = "computer" | "cloud";
+export type OwnPlaceKey = BotHome | `s${string}`;
+export type OwnPlaceState = "ready" | "asleep" | "waking" | "reconnecting" | "offline" | "signed-out" | "outdated";
+export interface OwnPlaceRow extends Omit<PlaceBotRow, "home"> { home: OwnPlaceKey }
+export interface OwnPlace {
+  key: OwnPlaceKey;
+  kind: "this-computer" | "my-cloud" | "own-server" | "home-computer";
+  name: string | null;
+  environmentId: string | null;
+  state: OwnPlaceState;
+  lastSeenAt: number | null;
+  bots: OwnPlaceRow[];
+  sections: string[];
+  newBot: boolean;
+  here?: true;
+  home?: true;
+  off?: true;
+}
+/** A bot of the other place, as the sidebar draws it. */
+export interface PlaceBotRow {
+  home: BotHome;
+  id: string;
+  address?: string;
+  threadId: string;
+  name: string;
+  title?: string;
+  color?: string;
+  mascotBody?: string;
+  mascotFaceColor?: string;
+  mascotBodyColor?: string;
+  mascotMaterial?: string;
+  chief?: true;
+  waiting?: true;
+  working?: true;
+  unread?: true;
+  preview?: string;
+  chat?: string;
+  section?: string;
+  lastAt?: number;
+}
+export interface PlacesTogetherState {
+  v: 1;
+  available: boolean;
+  on: boolean;
+  here: BotHome;
+  home?: BotHome;
+  other: {
+    home: BotHome;
+    state: "ready" | "loading" | "asleep" | "waking" | "offline" | "signin";
+    bots: PlaceBotRow[];
+    sections?: string[];
+    newBot?: boolean;
+  } | null;
+  places?: OwnPlace[];
+  arranged?: ArrangedBot[];
+  notice?: true;
+  profileHome?: true;
+  commands?: boolean;
+}
+export interface ArrangedBot { key: string; section: string; after: string | null }
+export interface NewBotChoice {
+  home: BotHome;
+  state: NonNullable<PlacesTogetherState["other"]>["state"];
+  ais: Array<{ name: string; kind: string }> | null;
+}
 
 export const placedKey = (home: BotHome, id: string): string => `${home}:${id}`;
 
@@ -56,7 +117,7 @@ export function openOtherPlaceBot(_id: string): void {}
 
 export function resetPlacesTogetherForTest(): void {}
 
-export function newBotDifference(_hereAis: readonly string[], choice: (Pick<NewBotChoice, "home" | "state"> & { ais: readonly string[] | null }) | null):
+export function newBotDifference(_hereAis: readonly string[], _choice: (Pick<NewBotChoice, "home" | "state"> & { ais: readonly string[] | null }) | null):
   { kind: "asleep" } | { kind: "noAi" } | { kind: "ais"; onlyThere: string[]; onlyHere: string[] } | null {
   return null;
 }

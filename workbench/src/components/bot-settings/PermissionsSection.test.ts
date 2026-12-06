@@ -9,8 +9,6 @@ vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => false }));
 
 const { BotEditorStore, initialState } = await import("@/state/store");
 const { PermissionsSection } = await import("./PermissionsSection");
-const setTeamPeople = () => {};
-const { t } = await import("@/lib/i18n");
 type Derived = Parameters<typeof PermissionsSection>[0]["derived"];
 
 const base: Bot = {
@@ -126,46 +124,6 @@ describe("Full access in bot settings", () => {
   });
 });
 
-describe("on a team", () => {
-  const chief: Bot = { ...base, chiefOfStaff: true, managedSections: ["Sales"] };
-  afterEach(() => setTeamPeople(null));
-
-  it("offers the Chief of Staff card to an admin for a team bot, never to a member or for a person's own MausBot", () => {
-    render(chief);
-    expect(host.textContent).toContain(t("permissions.chief.title"));
-    expect(host.textContent).toContain(t("botAccess.teams.title"));
-    setTeamPeople({ people: [], me: null, admin: true, needsYou: [] });
-    render(chief);
-    expect(host.textContent).toContain(t("permissions.chief.title"));
-    expect(host.textContent).toContain(t("botAccess.teams.title"));
-    render({ ...chief, defaultBot: { person: "ada@acme.test" } } as Bot);
-    expect(host.textContent).not.toContain(t("permissions.chief.title"));
-    expect(host.textContent).not.toContain(t("botAccess.teams.title"));
-    setTeamPeople({ people: [], me: null, admin: false, needsYou: [] });
-    render(chief);
-    expect(host.textContent).not.toContain(t("permissions.chief.title"));
-    expect(host.textContent).not.toContain(t("botAccess.teams.title"));
-  });
-});
-
-describe("PermissionsSection parts", () => {
-  it("leaves Chief of Staff out of a page that asks only for approvals", () => {
-    const derived = {
-      patch: vi.fn(), engine: { instanceId: "claude", driverKind: "claudeAgent", displayName: "Claude" },
-      canCoordinate: true, approvalMode: "ask", trustedModesAvailable: false, sectionName: "General", currentChief: undefined,
-    } as unknown as Derived;
-    flushSync(() => root.render(createElement(BotEditorStore, {
-      value: { state: { ...initialState, bots: [base] }, dispatch,
-        flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} },
-      children: createElement(PermissionsSection, { bot: base, derived, parts: ["approval", "outbound"] }),
-    })));
-    expect(host.textContent).toContain("Approval level");
-    expect(host.textContent).toContain("Sending on your behalf");
-    expect(host.textContent).not.toContain("Chief of Staff");
-    render(base);
-    expect(host.textContent).toContain("Chief of Staff");
-  });
-});
 
 describe("Sending on your behalf", () => {
   const option = (label: string) => [...host.querySelectorAll("button")].find((candidate) => candidate.textContent === label);

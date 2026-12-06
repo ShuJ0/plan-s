@@ -25,6 +25,22 @@ vi.mock("./DesktopCapabilities", async (importOriginal) => ({
   useDesktopCapabilities: () => ({ capabilities: { dictation: { available: false }, host: { packaged: true, platform: "other" }, localComputer: { available: false } }, ready: true }),
 }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
+
+class FixtureEventSource {
+  static opened: FixtureEventSource[] = [];
+  onopen: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  onmessage: ((event: { data: string; lastEventId?: string }) => void) | null = null;
+  constructor(readonly url: string) { FixtureEventSource.opened.push(this); }
+  close() {}
+  send(frame: object, id?: string) { this.onmessage?.({ data: JSON.stringify(frame), lastEventId: id }); }
+}
+
+const announced = (id: string, name: string): BotAnnouncement => ({
+  id, threadId: `${id}-thread`, name, title: "", description: "", notifications: true, unread: false, color: "green",
+  modelSelection: { instanceId: "test", model: "m" },
+  tasks: [{ threadId: `${id}-thread`, title: "Chat", createdAt: 1, approvalMode: "ask" }],
+});
 const at = Date.UTC(2026, 10, 11, 12);
 const history: Message[] = Array.from({ length: 120 }, (_, i) => i % 2 === 0
   ? { id: `m${i}`, role: "user", kind: "text", at: at + i, text: `Question ${i}` } as Message

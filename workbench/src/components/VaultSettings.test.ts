@@ -336,7 +336,7 @@ describe("Settings → Vault: logins", () => {
   });
 
   it("says this computer in a sentence's own words, and any other place by its name", async () => {
-    (window as { ogb?: unknown }).ogb = { companion: {} };
+    (window as { ogb?: unknown }).ogb = { app: { ownPage: true } };
     try {
       fixture.api.mockResolvedValueOnce({ logins: [], onePassword: OFF });
       await render();

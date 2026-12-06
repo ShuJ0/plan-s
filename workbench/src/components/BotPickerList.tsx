@@ -15,7 +15,6 @@ export function BotPickerList({
   onToggle: (id: string) => void;
   emptyHint: string;
 }) {
-  const team = null;
   // A My Cloud bot open in place is in this page's store but not this computer's: no room, team or routine here takes it.
   const bots = offered.filter((bot) => !isPlaceId(bot.id));
   return (

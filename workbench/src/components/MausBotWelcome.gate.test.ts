@@ -56,16 +56,6 @@ it("says it has a Chief of Staff's powers, off a team", async () => {
   expect(document.body.textContent).toContain("Has a Chief of Staff's powers over your bots.");
 });
 
-it("on a team, never opens for a member, and tells the Owner nothing about a Chief of Staff", async () => {
-  f.state = { ...f.state, config: { ...(f.state.config as object), team: { id: "team-acme", name: "Acme" } } };
-  await showAs({ hosted: false, canSave: false, cloudHome: true, teamRole: "member" });
-  expect(opened()).toBe(false);
-  await showAs({ hosted: false, canSave: true, cloudHome: true, teamRole: "owner" });
-  expect(opened()).toBe(true);
-  expect(document.body.textContent).toContain("Your helper for everything in the app.");
-  expect(document.body.textContent).not.toContain("Chief of Staff");
-});
-
 it("claims the launch when it opens, so the Cloud Pro popup and the updates question wait for a later one", async () => {
   await show();
   expect(launchDialogShown()).toBe("mausbot");

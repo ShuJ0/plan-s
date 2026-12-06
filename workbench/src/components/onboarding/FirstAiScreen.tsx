@@ -11,6 +11,7 @@ import type { InstanceInfo } from "@/state/store";
 import { sameFields, useStoreSelector } from "@/state/store-select";
 import { freeFallback } from "../../../shared/ai-ranking";
 import { ConnectAiDialog } from "./ConnectAi";
+import { SignInPill, useSignInPill } from "./SignInPill";
 import { aiRuns, useWelcomeAi } from "./welcome-ai";
 
 const MASCOT_SIZE = 72;
@@ -47,9 +48,9 @@ export function FirstAiScreen({ onConnected, onLater, usageData, onUsageData }: 
   const choice = (kind: FirstAiKind) => first.find((entry) => entry.kind === kind)?.instance;
   const lead = first.length ? undefined : recommended;
   const pills = {
-    claude: { error: null } as { error: string | null },
-    chatgpt: { error: null } as { error: string | null },
-    opencode: { error: null } as { error: string | null },
+    claude: useSignInPill(choice("claude") ?? lead, "meet"),
+    chatgpt: useSignInPill(choice("chatgpt"), "meet"),
+    opencode: useSignInPill(choice("opencode"), "meet"),
   };
   const shown = first.length ? first : [{ kind: "claude" as const, instance: lead }];
   const [dialog, setDialog] = useState(false);
@@ -76,7 +77,13 @@ export function FirstAiScreen({ onConnected, onLater, usageData, onUsageData }: 
         </h1>
         <p className="mt-2 max-w-[420px] text-[14px] leading-5 text-ink-secondary">{t("onboarding.welcome.connect")}</p>
         <div data-first-ais="" className="mt-8 flex w-[320px] max-w-full flex-col items-center gap-2">
-          {null}
+          {shown.map(({ kind, instance }, index) => (
+            <SignInPill key={kind} pill={pills[kind]} instance={instance} quiet={index > 0}
+              name={kind === "chatgpt" ? t("cloudSignIn.codex") : undefined}
+              setUp={kind === "chatgpt" && instance?.snapshot.state !== "available"}
+              waiting={(testing !== null && instance?.instanceId === waitsFor) || settling(instance)}
+              onDialog={() => setDialog(true)} onPick={instance && (() => setChosen(instance.instanceId))} />
+          ))}
         </div>
         <p className="mt-3 text-[13px] leading-[18px] text-ink-secondary">
           <button type="button" onClick={() => setDialog(true)} className="rounded transition-colors hover:text-ink">{t("onboarding.meet.otherWays")}</button>

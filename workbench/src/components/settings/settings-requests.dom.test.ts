@@ -88,13 +88,10 @@ const close = async () => {
 };
 
 describe("opening Settings on Overview", () => {
-  it("asks for the session once, and once each for what the phone row needs", async () => {
+  it("asks for the session once, and nothing the phone row used to need", async () => {
     expect(seen.config, "the store holds the config before Settings opens").not.toBeNull();
     await open();
     expect(gets("/api/auth/session")).toBe(1);
-    expect(gets("/api/auth/sessions")).toBe(1);
-    expect(gets("/api/config")).toBe(1);
-    expect(document.querySelector("[data-glance='devices']")?.textContent).toContain("Not set up");
     await close();
   });
 

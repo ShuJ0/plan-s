@@ -58,7 +58,7 @@ export async function choosePlaceColor(swatch: CloudSwatch | null): Promise<Plac
 
 /** The sidebar's tint for a place's colour: that colour in the skin's own tone (styles.css .place-tint fades it out);
  * none without a colour, so the sidebar looks as it always did. */
-export function placeTint(color: unknown): { "--place-tint": string } | null {
+export function placeTint(_color: unknown): { "--place-tint": string } | null {
   const known = null;
   return known ? { "--place-tint": `var(--identity-${known})` } : null;
 }

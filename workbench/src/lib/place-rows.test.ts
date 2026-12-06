@@ -1,11 +1,9 @@
 // @vitest-environment happy-dom
-import { act, createElement } from "react";
-import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot } from "@/state/store";
 import { setLocale } from "./i18n";
-import { isPlacedBot, otherPlaceDispatch, useOtherPlaceBots, placedBot, placedLine, placeMark, placeOfHome, resetPlaceRowsForTest, type Place } from "./place-rows";
-import { resetPlacesTogetherForTest, type PlaceBotRow, type PlacesTogetherState } from "./places-together";
+import { isPlacedBot, placedBot, placedLine, placeMark, placeOfHome, resetPlaceRowsForTest, type Place } from "./place-rows";
+import { resetPlacesTogetherForTest, type PlaceBotRow } from "./places-together";
 
 const row = (home: "computer" | "cloud", id: string, over: Partial<PlaceBotRow> = {}): PlaceBotRow => ({ home, id, threadId: `t-${id}`, name: id, color: "blue", ...over });
 const own = (id: string, over: Partial<Bot> = {}): Bot => ({ id, name: id, threadId: `${id}-t`, title: "", description: "", color: "green", unread: false,
@@ -80,24 +78,6 @@ describe("a row of the other place as a bot of the one list", () => {
   });
 });
 
-describe("what a row of the other place does", () => {
-  it("choosing it opens its bot where it lives, by its own id there, once per click; nothing else is sent anywhere", async () => {
-    const open = vi.fn(async () => true);
-    window.ogb = { placesTogether: { open } } as never;
-    const bot = placedBot(row("cloud", "scout"), "ready");
-    const send = otherPlaceDispatch(bot);
-    expect(otherPlaceDispatch(bot)).toBe(send);
-    send({ type: "select", id: bot.id });
-    send({ type: "switchTask", botId: bot.id, threadId: bot.threadId });
-    expect(open.mock.calls).toEqual([["scout"]]);
-    await Promise.resolve();
-    send({ type: "updateBot", botId: bot.id, patch: { name: "Renamed" } } as never);
-    send({ type: "newTask", botId: bot.id } as never);
-    expect(open).toHaveBeenCalledTimes(1);
-    send({ type: "select", id: bot.id });
-    expect(open.mock.calls).toEqual([["scout"], ["scout"]]);
-  });
-});
 
 describe("the device mark", () => {
   it("names where the bot lives, on hover and keyboard focus only, while there is nothing more to say", () => {
@@ -126,54 +106,3 @@ describe("the device mark", () => {
   });
 });
 
-describe("a steady list", () => {
-  it("a later answer that brings no rows only because the place is asleep, waking, loading or unreachable keeps the rows it had", async () => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    let changed = () => {};
-    let said: PlacesTogetherState = { v: 1, available: true, on: true, here: "computer", other: { home: "cloud", state: "ready", bots: [row("cloud", "scout"), row("cloud", "nova")] } };
-    window.ogb = { placesTogether: { state: async () => said, onChanged: (callback: () => void) => { changed = callback; return () => {}; } } } as never;
-    const seen: Array<readonly Bot[]> = [];
-    const Probe = () => { seen.push(useOtherPlaceBots("")); return null; };
-    const host = document.createElement("div"), root = createRoot(host);
-    await act(async () => root.render(createElement(Probe)));
-    await act(async () => { await Promise.resolve(); });
-    for (const state of ["loading", "asleep", "waking", "offline"] as const) {
-      said = { ...said, other: { home: "cloud", state, bots: [] } };
-      await act(async () => changed());
-      await act(async () => { await Promise.resolve(); });
-      expect(seen.at(-1)!.map((bot) => bot.id), state).toEqual(["cloud:scout", "cloud:nova"]);
-    }
-    said = { ...said, other: { home: "cloud", state: "signin", bots: [] } };
-    await act(async () => changed());
-    await act(async () => { await Promise.resolve(); });
-    expect(seen.at(-1)).toEqual([]);
-    await act(async () => root.unmount());
-  });
-
-
-  it("main answering again with the same rows keeps the same list and the same bots, so no row is drawn again; a changed row is new", async () => {
-    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-    let changed = () => {};
-    const answer = (bots: PlaceBotRow[]): PlacesTogetherState => ({ v: 1, available: true, on: true, here: "computer", other: { home: "cloud", state: "ready", bots } });
-    let said = answer([row("cloud", "scout"), row("cloud", "nova")]);
-    window.ogb = { placesTogether: { state: async () => ({ ...said, other: { ...said.other!, bots: said.other!.bots.map((bot) => ({ ...bot })) } }), onChanged: (callback: () => void) => { changed = callback; return () => {}; } } } as never;
-    const seen: Array<readonly Bot[]> = [];
-    const Probe = () => { seen.push(useOtherPlaceBots("")); return null; };
-    const host = document.createElement("div"), root = createRoot(host);
-    await act(async () => root.render(createElement(Probe)));
-    await act(async () => { await Promise.resolve(); });
-    const first = seen.at(-1)!;
-    expect(first.map((bot) => bot.id)).toEqual(["cloud:scout", "cloud:nova"]);
-    await act(async () => changed());
-    await act(async () => { await Promise.resolve(); });
-    expect(seen.at(-1)).toBe(first);
-    said = answer([row("cloud", "scout"), row("cloud", "nova", { unread: true })]);
-    await act(async () => changed());
-    await act(async () => { await Promise.resolve(); });
-    const next = seen.at(-1)!;
-    expect(next).not.toBe(first);
-    expect(next[0]).toBe(first[0]);
-    expect(next[1]).not.toBe(first[1]);
-    await act(async () => root.unmount());
-  });
-});

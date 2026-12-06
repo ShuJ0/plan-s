@@ -28,7 +28,7 @@ const ROUTE_INLINE: Partial<Record<DeviceRoute, LocaleKey>> = {
 export const routeList = (routes: readonly DeviceRoute[]): string =>
   routes.map((route, index) => (index > 0 && ROUTE_INLINE[route] ? t(ROUTE_INLINE[route], { app: productName() }) : routeLabel(route))).join(", ");
 
-const GROUP: Record<DeviceGroup, LocaleKey> = { computers: "devicesPage.group.computers", servers: "devicesPage.group.servers", phones: "devicesPage.group.phonesTablets" };
+const GROUP: Record<DeviceGroup, LocaleKey> = { computers: "devicesPage.group.computers", servers: "devicesPage.group.servers" };
 export const groupLabel = (group: DeviceGroup): string => t(GROUP[group]);
 
 /** One short line: how it is, or the one thing it needs. */

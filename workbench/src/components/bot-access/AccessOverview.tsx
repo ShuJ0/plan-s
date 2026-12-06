@@ -9,6 +9,10 @@ import { t } from "@/lib/i18n";
 import { type Bot } from "@/state/store";
 type TeamPerson = { email: string; name: string; role: string };
 type TeamPeople = { people: TeamPerson[] };
+/** This build has no teams: no page has a team to list. */
+const useTeamPeople = (): TeamPeople | null => null;
+/** Who looks after a bot in a team: the team bridge kept it, and it is gone too. */
+const ownerOf = (_bot: Bot, _team: TeamPeople): TeamPerson | null => null;
 import { BotAvatar } from "../Avatar";
 import { useTeamInviteLink } from "../InvitePeople";
 import { accessOfBot, saveAccess, withPerson } from "./access";
@@ -30,7 +34,7 @@ export const sharedBots = (bots: readonly Bot[]): Bot[] =>
 const hasAccess = (bot: Bot, email: string): boolean => botOwner(bot) === email || sharedLevel(accessOfBot(bot), email) !== "none";
 
 const ownerLine = (bot: Bot, team: TeamPeople): string => {
-  const owner = null;
+  const owner = ownerOf(bot, team);
   return owner ? t("lookedAfter.line", { name: owner.name }) : t("lookedAfter.nobody");
 };
 
@@ -40,7 +44,7 @@ const includes = (wanted: string, ...parts: Array<string | undefined>): boolean 
  * A person's stored level stays as it is; the page shows who is added and lets them be removed. */
 export function AccessOverview() {
   const allBots = useStoreSelector((s) => s.bots);
-  const team = null;
+  const team = useTeamPeople();
   const teamName = useTeamName();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [listing, setListing] = useState<Listing>("bot");
@@ -100,7 +104,7 @@ export function AccessOverview() {
           </div>
         </div>
         {listing === "bot"
-          ? <BotList bots={bots.filter((bot) => !wanted || includes(wanted, bot.name, undefined, botOwner(bot) ?? undefined))} anyBots={bots.length > 0} team={team} onOpen={setSharingId} />
+          ? <BotList bots={bots.filter((bot) => !wanted || includes(wanted, bot.name, ownerOf(bot, team)?.name, botOwner(bot) ?? undefined))} anyBots={bots.length > 0} team={team} onOpen={setSharingId} />
           : <PeopleList people={members.filter((member) => !wanted || includes(wanted, member.name, member.email))} anyPeople={members.length > 0} bots={bots} onOpen={setPersonEmail} />}
         <p className="ps-4 text-[12px] text-ink-secondary">{t("botAccess.admins")}</p>
       </>}

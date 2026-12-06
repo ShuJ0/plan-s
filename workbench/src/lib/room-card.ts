@@ -1,8 +1,13 @@
 const usd = (dollars: number): string => `$${dollars.toFixed(2)}`;
 // Display only: the room card never changes a plan or a limit. The Admin decides when a Cloud is short on room and which
 // plan fixes it (the session's `cloud.room`); its Upgrade goes through the usual preview and confirmation.
-type CloudRoom = any;
-type CloudUsage = any;
+type CloudUsage = { tier: string; trialEndsAt?: number; upgrades: { tier: string; amount: number }[] };
+type CloudRoom = {
+  id: string;
+  cause: { kind: "memory"; waits: number; waitMinutes: number; stopped: number } | { kind: "disk"; usedGb: number; capGb: number };
+  plan?: { tier: string; amount: number; memoryMb: number; fromMemoryMb: number; diskGb: number; fromDiskGb: number };
+  tip?: true;
+};
 import { activeLocale, t } from "@/lib/i18n";
 import { TEAM_TIERS, trialChargeIsNear } from "@/lib/usage-meter";
 

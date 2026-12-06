@@ -36,7 +36,7 @@ import { runFleetCommand, type FleetInput } from "./fleet-cli.ts";
 import { startFleetAgent } from "./fleet-agent.ts";
 import { fleetLayout } from "./fleet.ts";
 import { clearLeftoverTailscaleServe, DEFAULT_HTTPS_SERVE_PORTS, explainTailscaleFailure, tailnetListenFallback, tailscaleServe, tailscaleStatus, type TailscaleStatus } from "./tailscale.ts";
-import { defaultSetupIo, SetupCancelled, type SetupIo } from "./cli-prompts.ts";
+import { SetupCancelled } from "./cli-prompts.ts";
 import { routeCli, usage } from "./cli-usage.ts"; import { savedSessionHeaders } from "./headless/saved-servers.ts";
 import { browserSignInLines, desktopOwnedRefusal, formatSessions, pairingBlock } from "./cli-pairing.ts";
 import { cliCommand, cliPrefix } from "./cli-invocation.ts"; import { defaultDataDir, type DataHomes } from "./data-dir.ts";
@@ -67,14 +67,19 @@ import {
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
+/** A saved address to open the workspace at, from anywhere: an HTTPS origin without a password, path or query. */
 const normalizePhoneOrigin = (value: string | undefined): string | null => {
-  const trimmed = value?.trim().replace(/\/+$/, "");
-  if (!trimmed) return null;
+  const raw = (value ?? "").trim();
+  // Reject control characters before URL parsing can silently remove them.
+  // eslint-disable-next-line no-control-regex
+  if (!/^https:\/\/[^/]/i.test(raw) || /[\s\u0000-\u001f\u007f\\?#@]/.test(raw)) return null;
   try {
-    const url = new URL(trimmed);
-    if (url.username || url.password || url.search || url.hash) return null;
-    if (url.protocol === "https:" || (url.protocol === "http:" && ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname))) return url.origin;
-    return null;
+    const url = new URL(raw);
+    const host = url.hostname.toLowerCase().replace(/\.$/, "");
+    if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/") return null;
+    if (!host || host === "localhost" || host.endsWith(".localhost") || host === "0.0.0.0" || host.startsWith("127.")) return null;
+    if (host === "[::]" || host === "[::1]" || /^\[::ffff:(?:0:0|7f[0-9a-f]{2}:[0-9a-f]+)\]$/.test(host)) return null;
+    return url.origin;
   } catch {
     return null;
   }
@@ -330,17 +335,6 @@ export function applyStartupPreferences(options: CliOptions, saved: AppConfig["c
     tunnel: saved.access === "tunnel", tailscale: saved.access === "tailscale",
     publicUrl: saved.access === "public-url" ? saved.publicUrl : undefined,
     phone: saved.access === "local" ? undefined : saved.phone,
-  };
-}
-
-function startupPreferences(options: CliOptions): NonNullable<AppConfig["cliStartup"]> {
-  const access = options.local ? "local" : options.tunnel ? "tunnel" : options.tailscale ? "tailscale" : options.publicUrl ? "public-url" : "local";
-  const publicUrl = access === "public-url" ? normalizePhoneOrigin(options.publicUrl!) : null;
-  if (access === "public-url" && !publicUrl) throw new Error("Use an HTTPS origin without a password, path or query for saved phone access. The address was not saved.");
-  return {
-    access,
-    ...(publicUrl ? { publicUrl } : {}),
-    ...(!options.local && options.phone ? { phone: options.phone } : {}),
   };
 }
 
@@ -919,7 +913,7 @@ export async function runOnboardingCommand(
   options: CliOptions,
   io: CliIo = defaultIo(),
   startServer: (options: CliOptions) => Promise<number> = serveUntilStopped,
-  flow: { prompts?: SetupIo; running?: typeof isWorkspaceRunning; open?: typeof openDashboard } = {},
+  flow: { running?: typeof isWorkspaceRunning; open?: typeof openDashboard } = {},
 ): Promise<number> {
   const interactive = process.stdin.isTTY === true && process.stdout.isTTY === true;
   if (options.command === "setup" && !interactive) {
@@ -937,8 +931,7 @@ export async function runOnboardingCommand(
     if (interactive && options.open !== false) await (flow.open ?? openDashboard)(options.port);
     return 0;
   }
-  const { runSetup, isSetupComplete, readCliStartup, saveCliStartup } = await import("./cli-setup.ts");
-  const prompts = flow.prompts ?? defaultSetupIo();
+  const { runSetup, isSetupComplete, readCliStartup } = await import("./cli-setup.ts");
   try {
     if (options.command === "setup" || !(await isSetupComplete(options.dataDir))) {
       if (!interactive) {

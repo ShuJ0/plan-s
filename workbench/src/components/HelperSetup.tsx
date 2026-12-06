@@ -26,7 +26,7 @@ export function setupAction(step: SetupStep): Action {
     case "ai": return { type: "toggleAppSettings", open: true, section: "engines" };
     case "bots": return { type: "newBot" };
     case "apps": return { type: "togglePlugins", open: true, surface: "apps" };
-    case "phone": return { type: "noop" };
+    case "phone": return { type: "toggleAppSettings", open: true, section: "phone" };
     case "cloud": return { type: "openCloudAdd", source: "app_onboarding" };
   }
 }
@@ -83,7 +83,7 @@ export function chipAction(chip: Exclude<IntroChip, "ai">): Action {
   switch (chip) {
     case "apps": return { type: "togglePlugins", open: true, surface: "apps" };
     case "import": return { type: "toggleAppSettings", open: true, section: "import" };
-    case "phone": return { type: "noop" };
+    case "phone": return { type: "toggleAppSettings", open: true, section: "phone" };
     case "notify": return { type: "toggleAppSettings", open: true, section: "notifications" };
     case "cloud": return { type: "openCloudAdd", source: "app_onboarding" };
   }

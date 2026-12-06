@@ -20,6 +20,19 @@ import { formatPairingCode, PAIRING_INPUT_PROBLEM_KEY, readPairingInput } from "
 import { isPrivateHost } from "../../shared/private-host";
 import { serverFetch } from "../lib/relay-server";
 
+/** Where a signed-in page goes next: a path of this same server named by `next`, a linked thread, else home. */
+function pairedDestination(search: string): string {
+  const params = new URLSearchParams(search);
+  const next = params.get("next");
+  if (next && /^\/(?!\/)/.test(next) && !next.startsWith("/pair") && !/[\\\s]/.test(next)) return next;
+  const thread = params.get("thread");
+  if (thread === null) return "/";
+  const keep = new URLSearchParams({ thread });
+  const bot = params.get("bot");
+  if (bot !== null) keep.set("bot", bot);
+  return `/?${keep}`;
+}
+
 const input = "mt-1 w-full rounded-md border border-hairline/40 bg-inset px-3 py-2 text-[14px] text-ink outline-none focus:border-accent-border";
 const button = "mt-5 w-full rounded-md bg-accent px-4 py-2 text-[14px] font-medium text-accent-ink disabled:opacity-50";
 const fieldLabel = "mt-4 block text-[12px] font-medium text-ink-secondary";
@@ -131,7 +144,7 @@ export function PairPage({ initialCode, initialEmail = null, reason, reasonKey }
   // Signed in to a computer of the person's own: a moment to say what changed, then the place itself (Open now goes at
   // once). A Cloud, a team's or a server that doesn't say what it is opens at once, as before.
   const finish = async () => {
-    const next = "";
+    const next = pairedDestination(location.search);
     const known = await Promise.race([described.current ?? Promise.resolve(null), new Promise<null>((resolve) => setTimeout(() => resolve(null), DESCRIBED_WAIT_MS))]);
     if (!ownComputer(known)) { location.replace(next); return; }
     setJoined({ to: next, name: known.label });
@@ -197,7 +210,7 @@ export function PairPage({ initialCode, initialEmail = null, reason, reasonKey }
       return;
     }
     if (sent) {
-      location.replace("");
+      location.replace(pairedDestination(location.search));
       return;
     }
     setSent(true);

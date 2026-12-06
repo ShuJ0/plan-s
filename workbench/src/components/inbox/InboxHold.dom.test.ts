@@ -21,7 +21,6 @@ vi.mock("../../state/api", () => ({
 
 import { initialState, StoreContext, type AppState, type Bot } from "@/state/store";
 import { closeInbox, currentInbox, openInbox, replyToInboxRow, setInboxView } from "@/state/inbox";
-const setTeamPeople = () => {};
 import { approvalRow, inboxView, messageRow, questionRow, reportRow } from "@/testing/inbox-fixture";
 import type { InboxView } from "../../../shared/inbox";
 import { SidebarInboxRow } from "../SidebarInboxRow";
@@ -146,11 +145,6 @@ describe("reading a line in the inbox", () => {
     expect(group("activity")).toEqual([reportRow.id]);
     expect(document.querySelector("[data-inbox-tab-count]")).toBeNull();
 
-    await act(async () => { setTeamPeople({ people: [], me: null, admin: true, needsYou: [{ kind: "connection", id: "c", at: 1, app: "github", botIds: ["reporter"], threadId: "rep-main", text: "Reconnect GitHub" }] }); });
-    expect(document.querySelector("[data-inbox-caught-up]"), "a fix further down is for the person").toBeNull();
-    expect(document.querySelector("[data-inbox-tab-count]"), "on a team the tabs carry the numbers, not the title").toBeNull();
-    expect(document.querySelector('[data-inbox-view-count="all"]')?.textContent).toBe("1");
-    await act(async () => { setTeamPeople(null); });
   });
 });
 

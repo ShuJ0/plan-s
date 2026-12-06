@@ -10,6 +10,8 @@ import { pollConnector } from "@/lib/connector-poll";
 import { reserveConnectionPage } from "@/lib/connector-oauth";
 import type { ConnectorStatus } from "@/lib/connector-status";
 import { t } from "@/lib/i18n";
+import { mcpSignInLink } from "@/lib/mcp-sign-in";
+import { answerSignIn } from "@/lib/sign-in";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { cookieImportAvailable } from "./browser/cookie-import";
 import { api } from "@/state/store";
@@ -61,9 +63,9 @@ export function useSuggestedApp(site: string, botId: string): { card: ToolkitCar
 
 /** Whether the desktop app offers to bring the person's own sign-in for this site into the bot's browser (never for
  * Google, never into a temporary browser); the scope the import names. */
-export function useSignInImport(botId: string, threadId: string, site: string): { site: string; threadId: string | null } | null {
+export function useSignInImport(botId: string, _threadId: string, site: string): { site: string; threadId: string | null } | null {
   const ready = useStoreSelector((state) => cookieImportAvailable(state.config) && state.bots.find((bot) => bot.id === botId)?.browserProfile !== "guest");
-  const scope = useStoreSelector((state) => threadId ?? null);
+  const scope = null;
   const [offered, setOffered] = useState<string | null>(null);
   useEffect(() => {
     setOffered(null);
@@ -103,7 +105,7 @@ export function HandoffSuggestion({ app, status, request, botName, initialPhase 
       if (Object.keys(patch).length) dispatch({ type: "updateBot", botId: bot.id, patch });
     }
     setPhase("connected");
-    await Promise.resolve().catch(() => undefined);
+    await answerSignIn(request, "done", `connected ${app.label} instead`).catch(() => undefined);
   };
 
   const connect = async () => {
@@ -113,7 +115,7 @@ export function HandoffSuggestion({ app, status, request, botName, initialPhase 
     setPhase("starting");
     try {
       const result = await api(`/api/connectors/${encodeURIComponent(app.slug)}/authorize`, { method: "POST" });
-      const url = (typeof result.url === "string" ? result.url : null);
+      const url = mcpSignInLink(typeof result.url === "string" ? result.url : null);
       if (!url) throw new Error("no link");
       setLink(url);
       if (!await launch.open(url)) { setPhase("blocked"); return; }

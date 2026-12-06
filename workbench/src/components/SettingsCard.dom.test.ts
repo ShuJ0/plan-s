@@ -53,42 +53,14 @@ async function show(row: Message = message) {
   await vi.waitFor(() => expect(host.querySelector("[data-settings-card] [data-route-row], [data-settings-card-elsewhere], p")).not.toBeNull());
   return host;
 }
-const rowOf = (within: ParentNode) => within.querySelector('[data-settings-block="computers"]');
 
 describe("a settings card in chat", () => {
   it("is drawn as a card row, not as the bot's text", () => {
     expect(richRowKind(message)).toBe("widget");
   });
 
-  it("draws Let my other computers connect as a Settings row, with its switch", async () => {
-    const chat = await show();
-    const inChat = rowOf(chat)!;
-    expect(inChat).not.toBeNull();
-    expect(chat.querySelector('[data-settings-card="other-computers"][data-settings-look="simple"]')).not.toBeNull();
-    expect(chat.textContent).not.toContain(TEXT);
-    expect(inChat.textContent).toContain("Let my other computers connect");
-    expect(inChat.textContent).toContain("Needs Tailscale on both.");
-    const toggle = inChat.querySelector<HTMLButtonElement>('[data-route-row="tailscale-computers"] [role="switch"]')!;
-    expect(toggle.getAttribute("aria-checked")).toBe("false");
-    toggle.click();
-    expect(f.act).toHaveBeenCalledTimes(1);
-  });
 
-  it("shows the state the app has now when the row is drawn again later", async () => {
-    f.state = state({ on: true, since: 1, name: "macmini.tail1234.ts.net", computers: true }, { tailnetShare: { on: true, origin: "http://macmini.tail1234.ts.net:8799", https: false, problem: null } });
-    const chat = await show();
-    expect(chat.querySelector('[data-route-row="tailscale-computers"] [role="switch"]')!.getAttribute("aria-checked")).toBe("true");
-    expect(chat.querySelector('[data-pairing-card="computer"]')).not.toBeNull();
-  });
 
-  it("on a Cloud's page, a browser or another computer's window, says where it is set and draws no switch", async () => {
-    f.here = false;
-    const chat = await show();
-    expect(chat.querySelector("[data-settings-card-elsewhere]")!.textContent).toBe("This is set on the computer itself: open MausBot there, then Settings → Devices → Private network → Let my other computers connect.");
-    expect(chat.querySelector('[role="switch"]')).toBeNull();
-    expect(chat.querySelector("button")).toBeNull();
-    expect(rowOf(chat)).toBeNull();
-  });
 
   it("falls back to the row's own words for a card this version does not know", async () => {
     const chat = await show({ ...message, settingsCard: { id: "phone-pairing" } } as unknown as Message);

@@ -444,7 +444,7 @@ export function useThreadRowMenu({ task, displayTitle, ownerId, folders, main = 
     setWebLink(null);
     if (!menu) return;
     let active = true;
-    void api<{ publicUrl?: string | null }>("/api/settings/custom-domain", { background: true }).then((domain) => {
+    void api<{ publicUrl?: string | null }>("/api/settings/custom-domain").then((domain) => {
       if (active) setWebLink(domain.publicUrl ? threadWebRefUrl({ botId: ownerId, threadId: task.threadId }, domain.publicUrl) : null);
     }).catch(() => { if (active) setWebLink(null); });
     return () => { active = false; };

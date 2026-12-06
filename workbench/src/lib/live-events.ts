@@ -291,6 +291,8 @@ export function openLiveEvents(
 
   let connect: () => void;
   const scheduleReconnect = () => {
+    // The phase says why the stream is not open (offline, hidden), or "retrying" while a retry waits.
+    if (!stopped) livePhaseNow = holdReason(platform) ?? "retrying";
     if (stopped || retryTimer !== null || !platform.isOnline() || !platform.isVisible()) return;
     const exponent = Math.min(retryAttempt, 20);
     const delay = Math.min(retryMaxMs, retryMinMs * 2 ** exponent);

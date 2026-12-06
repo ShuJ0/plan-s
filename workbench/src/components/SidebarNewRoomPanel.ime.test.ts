@@ -17,7 +17,7 @@ vi.mock("@/state/store", async (importOriginal) => {
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 
 import { NewRoomPanel } from "./SidebarNewRoomPanel";
-const TeamDialog = () => null;
+import { TeamDialog } from "./TeamDialog";
 
 const bot: Bot = {
   id: "ime-bot", threadId: "ime-thread", name: "Atlas", title: "", description: "",

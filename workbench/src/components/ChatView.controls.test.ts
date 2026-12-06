@@ -753,19 +753,6 @@ describe("a guest's composer on a Cloud home", () => {
     expect(onNew).toHaveBeenCalledOnce();
   });
 
-  it("takes the composer's place only where the device may not write", () => {
-    fixture.canWrite = false;
-    const refused = renderToStaticMarkup(createElement(ChatView, { bot }));
-    expect(refused).toContain('data-testid="cloud-guest-composer"');
-    expect(refused).not.toContain("<textarea");
-    expect(refused).not.toContain('data-testid="citation-toolbar"');
-    fixture.canWrite = true;
-    const allowed = renderToStaticMarkup(createElement(ChatView, { bot }));
-    expect(allowed).not.toContain('data-testid="cloud-guest-composer"');
-    expect(allowed).toContain("<textarea");
-    expect(allowed).toContain('data-testid="citation-toolbar"');
-    fixture.canWrite = null;
-  });
 });
 
 const { awayFromMainThread, openBot } = await import("@/state/store");

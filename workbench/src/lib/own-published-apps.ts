@@ -11,7 +11,7 @@ const asked = new Set<string>();
 
 async function load(): Promise<void> {
   loading = true;
-  const list = await Promise.resolve().then(() => api<PublishedAppsList>("/api/published-apps", { background: true })).catch(() => null);
+  const list = await Promise.resolve().then(() => api<PublishedAppsList>("/api/published-apps")).catch(() => null);
   if (Array.isArray(list?.apps)) rememberPublishedApps(list.apps);
   loading = false;
   loadedAt = Date.now();

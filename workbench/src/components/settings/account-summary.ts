@@ -1,6 +1,4 @@
 import { useEffect, useState } from "react";
-type CloudAccountState = any;
-type CloudPlanSnapshot = any;
 import { t } from "@/lib/i18n";
 import { profileForSession, type SessionState } from "@/lib/session";
 import { readSharedSessionState } from "@/lib/shared-session";
@@ -15,45 +13,10 @@ export interface AccountSummary {
   paid: boolean;
 }
 
-function fromAccount(account: CloudAccountState | null): AccountSummary {
-  const view = null;
-  if (!account || view?.kind === "unknown") return { signedIn: null, email: null, plan: null, paid: false };
-  const signedIn = ["connected", "unavailable", "reauth-required"].includes(account.status);
-  const email = signedIn && "account" in account ? account.account?.email ?? null : null;
-  const plan = view?.kind === "paid" ? view.label : view?.kind === "free" ? t("settings.account.free") : signedIn ? null : null;
-  return { signedIn, email, plan, paid: view?.kind === "paid" };
-}
-
-function fromPlan(plan: CloudPlanSnapshot | null): AccountSummary {
-  if (!plan) return { signedIn: null, email: null, plan: null, paid: false };
-  const paid = plan.status === "paid";
-  return { signedIn: plan.status !== "none" && plan.status !== "signin", email: null, plan: paid ? "" : null, paid };
-}
-
-/** Who is signed in to MausBot on this device, as far as this page may know. */
+/** Who is signed in to MausBot on this device, as far as this page may know. The Cloud account bridges are gone, so it
+ * has nothing to read: a page shows the MausBot line until the server session knows a name. */
 export function useAccountSummary(): AccountSummary {
-  const account = typeof window === "undefined" || window.ogb?.remoteClient?.active ? undefined : window.ogb?.cloudAccount;
-  const planBridge = account ? undefined : typeof window === "undefined" ? undefined : window.ogb?.cloudPlan;
-  const sheet = account || typeof window === "undefined" ? undefined : window.ogb?.accountSheet;
-  const [summary, setSummary] = useState<AccountSummary>({ signedIn: null, email: null, plan: null, paid: false });
-  useEffect(() => {
-    let alive = true;
-    if (account) {
-      const off = account.onState((next) => { if (alive) setSummary(fromAccount(next)); });
-      void account.state().then((next) => { if (alive) setSummary(fromAccount(next)); }).catch(() => {});
-      return () => { alive = false; off(); };
-    }
-    // Main says who is signed in to another place's page of the person's own; the plan, to a Cloud's.
-    const who = sheet?.who?.().catch(() => null) ?? Promise.resolve(null);
-    const plan = planBridge?.state().then(fromPlan).catch(() => null) ?? Promise.resolve(null);
-    void Promise.all([who, plan]).then(([person, fromCloud]) => {
-      if (!alive || (!person && !fromCloud)) return;
-      const base = fromCloud ?? { signedIn: null, email: null, plan: null, paid: false };
-      setSummary(person ? { ...base, signedIn: person.signedIn, email: person.email ?? base.email } : base);
-    });
-    return () => { alive = false; };
-  }, [account, planBridge, sheet]);
-  return summary;
+  return { signedIn: null, email: null, plan: null, paid: false };
 }
 
 /** The name and photo the chrome shows for you, and the server session they came from. */

@@ -52,7 +52,7 @@ export function useBotExchanges(threadId: string | undefined, since: number | un
         if (!first && !hold && failures === 0) return;
         const path = hold ? `${base}${join}wait=${HOLD_MS}&version=${encodeURIComponent(known!.version)}` : base;
         try {
-          const job = await api<JobRead>(path, { signal: abort.signal, background: true, timeoutMs: HOLD_MS + 10_000 });
+          const job = await api<JobRead>(path, { signal: abort.signal, timeoutMs: HOLD_MS + 10_000 });
           if (abort.signal.aborted) return;
           failures = 0;
           if (Array.isArray(job?.nodes)) setRead({ key, job });
@@ -80,7 +80,7 @@ export function useEarlierExchange(threadId: string | undefined, id: string | un
   useEffect(() => {
     if (!threadId || !id || since === undefined || covered) return;
     const abort = new AbortController();
-    api<JobRead>(`/api/threads/${encodeURIComponent(threadId)}/job?since=${since}`, { signal: abort.signal, background: true }).then((job) => {
+    api<JobRead>(`/api/threads/${encodeURIComponent(threadId)}/job?since=${since}`, { signal: abort.signal }).then((job) => {
       const entry = Array.isArray(job?.nodes) ? exchangesOf(job, teammate).find((candidate) => candidate.id === id) : undefined;
       if (entry && !abort.signal.aborted) setFound({ id, entry });
     }, () => {});

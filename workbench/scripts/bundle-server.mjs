@@ -53,8 +53,6 @@ const ENTRY_POINTS = [
   "workspace-backup.worker.ts",
   // the stall watch's thread (perf/stall-watch.ts)
   "stall-watch.worker.ts",
-  // a Cloud server's backup runs it in the home before it packs the volume (cloud-backup-stage.ts)
-  "cloud-backup-db-snapshot.ts",
   // the container image's entry point
   "server-launcher.ts",
   // Imported directly by the packaged smoke probes.
@@ -71,7 +69,6 @@ const ENTRY_POINTS = [
   "harness-mcp-proxy.ts",
   "drivers/agents-proxy.ts",
   "drivers/dweb-proxy.ts",
-  "drivers/phone-proxy.ts",
   "drivers/chatgpt-plan-token-command.ts",
   // Grok Build's engine process: it loads @cursor/sdk from the native module tree at run time
   "drivers/grok-build/bridge.ts",
@@ -83,8 +80,6 @@ const ENTRY_POINTS = [
 // executed inside isolated sandboxes (box-bridge/box-probe), or run as root
 // with file-level trust checks (cloud-home-start).
 const STANDALONE_ENTRIES = [
-  // the OMB Cloud Pro home image's entry point
-  "cloud-home-start.ts",
   // the bot box (server/bot-box): the in-box bridge and the probe run inside a box
   "bot-box/box-bridge.ts",
   "bot-box/box-probe.ts",

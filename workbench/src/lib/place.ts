@@ -6,8 +6,10 @@ export type Place = "cloud" | "vm" | "local" | "browser";
 export const PLACES: readonly Place[] = ["cloud", "vm", "local", "browser"];
 export type EffectivePlace = Place | "auto" | "off";
 
-export function placeOffered(_place: Place, _config: { cloudHome?: boolean } | null | undefined): boolean {
-  return true;
+export function placeOffered(place: Place, config: { cloudHome?: boolean } | null | undefined): boolean {
+  // A Cloud home is a headless Linux server: This computer would be the server itself, and a Local VM needs a runtime it
+  // cannot run. Bots there work in the built-in browser and on cloud computers.
+  return !config?.cloudHome || (place !== "local" && place !== "vm");
 }
 
 export function effectivePlace(bot: Pick<Bot, "computer">, task?: Pick<Task, "surface"> | null): EffectivePlace {

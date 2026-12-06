@@ -86,7 +86,7 @@ function place(label: string, bots: Bot[], kind?: PlaceKind, version?: number) {
   };
   async function listen(): Promise<string> {
     const routes = createBotLinkRoutes({
-      link, dialer, dialers, environmentId: `${label}-environment`, seenMs: 900, power: () => null, single: () => single, ...(version ? { level: version } : {}),
+      link, dialer, dialers, environmentId: `${label}-environment`, seenMs: 900, single: () => single, ...(version ? { level: version } : {}),
       local: (who) => who.kind === "loopback", owner: (who) => who.kind === "session" && who.session.id === "owner-session",
       issue: () => { const token = `link-token-${label}-${++minted}-0123456789`; issued.set(token, `link-session-${minted}`); return { token, sessionId: issued.get(token)! }; },
       revoke: (sessionId) => { for (const [token, id] of issued) if (id === sessionId) issued.delete(token); },

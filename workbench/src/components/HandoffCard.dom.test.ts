@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { SignInRequestCardData } from "../../shared/wire";
 import { initialState, StoreContext, type AppState, type Bot, type Message } from "@/state/store";
 import { HandoffSuggestion } from "./HandoffSuggestion";
-const SignInRequestCard = () => null;
+const { SignInRequestCard } = await import("./SignInRequestCard");
 import { ViewerPill } from "./ViewerPill";
 
 let container: HTMLDivElement, root: Root;

@@ -13,7 +13,7 @@ let asked = false;
 function ask(): void {
   if (asked) return;
   asked = true;
-  void api<{ email?: unknown }>("/api/auth/session", { timeoutMs: 10_000, background: true })
+  void api<{ email?: unknown }>("/api/auth/session", { timeoutMs: 10_000 })
     .then((session) => { email = typeof session.email === "string" ? session.email.trim().toLowerCase() : null; })
     .catch(() => { email = null; })
     .finally(() => { for (const listener of listeners) listener(); });

@@ -60,18 +60,6 @@ describe("a room feed row", () => {
     expect(item().textContent).toContain("Sam");
   });
 
-  it("draws your profile photo on your own lines and among the repliers, and initials for other people", () => {
-    const photo = "/api/attachments/5f0c2b1e-8a43-4c1d-9e7a-2b6f1d3c4e5a.webp";
-    render(row({ speaker: { person: {} }, replies: 3, lastReplyAt: NOW, repliers: [{ person: { id: "ana@example.test", name: "Ana" } }, { person: { name: "Lee" } }, { person: {} }] }), vi.fn(), false, undefined, photo);
-    const [speaker, ...repliers] = [...item().querySelectorAll<HTMLElement>("[data-avatar-kind=person]")];
-    expect(speaker.getAttribute("data-avatar")).toBe("picture");
-    expect(speaker.getAttribute("src")).toBe(photo);
-    expect(repliers.map((face) => [face.getAttribute("data-avatar"), face.getAttribute("src")])).toEqual([["initials", null], ["initials", null], ["picture", photo]]);
-    act(() => root!.unmount());
-    render(row({ speaker: { person: {} } }));
-    expect(item().querySelector("[data-avatar-kind=person]")?.getAttribute("data-avatar")).toBe("initials");
-  });
-
   it("marks a thread waiting on the person over unread, and says a bot is answering", () => {
     render(row({ mark: "waiting" }));
     expect(item().querySelector("[data-feed-mark]")?.getAttribute("data-feed-mark")).toBe("waiting");

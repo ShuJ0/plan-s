@@ -1,8 +1,7 @@
-// ＋ at the end of the rail: one sheet of choices. A new workspace on this computer (named here, then main opens it), a new
-// organization on the Team plan the person pays for (when they run one), buy a Cloud (the buying sheet: another Cloud right
-// here, or the first one on this computer's own sheet), or connect to another computer of the person's own.
+// ＋ at the end of the rail: one sheet of choices. A new workspace on this computer (named here, then main opens it), or
+// connect to another computer of the person's own.
 import { useEffect, useEffectEvent, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { Building2, Check, CircleAlert, Cloud, Copy, Laptop, Loader2, Server, UserRound, X } from "lucide-react";
+import { Check, ChevronLeft, CircleAlert, Copy, Laptop, Loader2, Server, X } from "lucide-react";
 type CloudSwatch = string | null;
 type RailAddChoices = any;
 type RailPlace = any;
@@ -11,28 +10,35 @@ import { CONNECT_PROBLEM_KEYS, type ServerProbe, type ServerProbeProblem } from 
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { nameKey } from "@/lib/devices";
-const CLOUD_LIST_NAME_LIMIT = 64;
-const CLOUD_SWATCH_ORDER = [] as string[];
-const SWATCH_COLOR = {} as Record<string, string>;
-const swatchFill = (_option: string): string | undefined => undefined;
+/** A Cloud's name as the Admin keeps it: up to 40 characters. */
+const CLOUD_LIST_NAME_LIMIT = 40;
 import { useCopyFeedback } from "@/lib/copy-text";
 import { productName } from "@/lib/brand";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { computerName, createLocal, placeInitials, suggestedLocalName } from "@/lib/places";
-import { lazyScreen } from "./lazy-screens";
-const BackLink = (): null => null;
-const FIELD = "";
-const Heading = ({ title, sub }: { title: string; sub?: string }) => <div><h2>{title}</h2>{sub && <p>{sub}</p>}</div>;
-const PRIMARY_WIDE = "";
 import { Layer, useIsTopLayer } from "./Layer";
-import { SwatchRadios } from "./SwatchRadios";
+import { CLOUD_SWATCH_ORDER, SWATCH_COLOR, SwatchRadios, swatchFill } from "./SwatchRadios";
 import { AddFormLendSwitch } from "./LendComputerSwitch";
 import { SETTINGS_INPUT } from "./SettingsPrimitives";
 
-/** The buy and new-organization flows load when the sheet first shows one. */
-export const AddCloudFlow = (_props: any): null => null;
-export const NewOrganization = (_props: any): null => null;
+const FIELD = "h-9 w-full rounded-[8px] border border-ink/15 bg-transparent px-3 text-[14px] text-ink outline-none transition-[border-color] duration-150 placeholder:text-ink-tertiary disabled:opacity-60 motion-reduce:transition-none";
+const PRIMARY = "ui-button ui-button-primary ui-button-pill";
+const PRIMARY_WIDE = `${PRIMARY} ui-button-lg w-full`;
+
+function Heading({ title, sub }: { title: string; sub?: ReactNode }) {
+  return <div className="flex flex-col gap-1 pe-10">
+    <h2 id="cloud-add-title" tabIndex={-1} className="text-[17px] font-medium leading-6 tracking-[-0.008em] text-ink outline-none! [text-wrap:balance]">{title}</h2>
+    {sub && <p className="text-[14px] leading-5 text-ink-secondary [text-wrap:pretty]">{sub}</p>}
+  </div>;
+}
+
+function BackLink({ label, onClick }: { label: string; onClick: () => void }) {
+  return <button type="button" onClick={onClick}
+    className="-ms-1.5 inline-flex items-center gap-0.5 self-start rounded-full py-1 pe-2.5 ps-1 text-[13px] leading-[18px] text-ink-secondary transition-colors hover:bg-ink/[0.06] hover:text-ink motion-reduce:transition-none">
+    <ChevronLeft size={16} aria-hidden="true" className="rtl:-scale-x-2" />{label}
+  </button>;
+}
 
 const PAIR_COMMAND = "npx openmausbot pair";
 
@@ -297,7 +303,7 @@ export function NewLocalWorkspace({ places, onBack, onDone }: { places: readonly
     </div>
     <div className="flex items-center gap-3 rounded-xl border border-hairline/70 bg-card/70 px-4 py-3">
       <span aria-hidden="true" className={cn("relative grid size-10 shrink-0 place-items-center rounded-[12px] text-[14px] font-semibold", color === "slate" ? "bg-raised text-ink" : "text-white")}
-        style={color === "slate" ? undefined : { background: swatchFill(color) }}>{placeInitials(shown || t("rail.localWork"))}
+        style={color === null || color === "slate" ? undefined : { background: swatchFill(color) }}>{placeInitials(shown || t("rail.localWork"))}
         <span className="absolute -bottom-1 -right-1 grid size-4 place-items-center rounded-full border border-hairline bg-panel text-ink-secondary"><Laptop size={9} strokeWidth={2.25} /></span>
       </span>
       <span className="min-w-0">
@@ -323,31 +329,19 @@ export function NewLocalFromMenu() {
   </RailSheet>;
 }
 
-export function PlaceAddSheet({ choices, places = [], connect = null, onClose, onAccount }: { choices: RailAddChoices; places?: readonly RailPlace[]; connect?: { name: string } | null; onClose: () => void; onAccount?: () => void }) {
-  const server = choices.link, organization = choices.organization === true, account = choices.account === true && Boolean(onAccount), local = choices.local === true;
-  const several = [local, organization, choices.cloud, server, account].filter(Boolean).length > 1;
-  const [view, setView] = useState<"choose" | "local" | "cloud" | "server" | "organization">(connect ? "server" : several ? "choose" : local ? "local" : organization ? "organization" : choices.cloud ? "cloud" : "server");
-  const [wide, setWide] = useState(false);
-  const workspaces = window.ogb?.workspaces;
-  const firstCloud = () => {
-    track("rail_add", { step: "cloud" });
-    onClose();
-    void workspaces?.add?.("cloud").catch(() => {});
-  };
-  return <RailSheet wide={view === "cloud" && wide} focusKey={view} onClose={onClose}>
+export function PlaceAddSheet({ choices, places = [], connect = null, onClose }: { choices: RailAddChoices; places?: readonly RailPlace[]; connect?: { name: string } | null; onClose: () => void }) {
+  const server = choices.link, local = choices.local === true;
+  const several = [local, server].filter(Boolean).length > 1;
+  const [view, setView] = useState<"choose" | "local" | "server">(connect ? "server" : several ? "choose" : local ? "local" : "server");
+  return <RailSheet focusKey={view} onClose={onClose}>
     {view === "choose" && <div data-place-add="choose" className="flex flex-col gap-5 px-[30px] pb-[26px] pt-7">
       <Heading title={t(local ? "rail.addAny" : "rail.add")} />
       {local && <Choice kind="local" icon={<Laptop size={19} />} title={t("rail.local")} sub={t("rail.localSub")} onClick={() => setView("local")} />}
       <div className="flex flex-col gap-3 sm:flex-row">
-        {organization && <Choice kind="organization" icon={<Building2 size={19} />} title={t("rail.org")} sub={t("rail.orgSub")} onClick={() => setView("organization")} />}
-        {choices.cloud && <Choice kind="cloud" icon={<Cloud size={19} />} title={t("rail.buy")} sub={t("rail.buySub")} onClick={() => setView("cloud")} />}
         {server && <Choice kind="server" icon={<Server size={19} />} title={t("connect.otherTitle")} sub={t("connect.otherChoiceSub", { app: productName() })} onClick={() => setView("server")} />}
-        {account && <Choice kind="account" icon={<UserRound size={19} />} title={t("accounts.add")} sub={t("rail.accountSub")} onClick={() => onAccount!()} />}
       </div>
     </div>}
     {view === "local" && <NewLocalWorkspace places={places} onBack={several ? () => setView("choose") : null} onDone={onClose} />}
     {view === "server" && <OwnServerLink onBack={several && !connect ? () => setView("choose") : null} onConnected={onClose} connect={connect} />}
-    {view === "cloud" && <AddCloudFlow onClose={onClose} onFirstCloud={firstCloud} onWide={setWide} onBack={several ? () => setView("choose") : null} />}
-    {view === "organization" && <NewOrganization onClose={onClose} onBack={several ? () => setView("choose") : null} />}
   </RailSheet>;
 }

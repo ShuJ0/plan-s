@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { closeInbox, openInbox, useInboxPanel, useInboxSupport, useInboxView } from "@/state/inbox";
 import { useStoreSelector } from "@/state/store-select";
-import { activityUnread, forYouCount, inboxFixes } from "./inbox/inbox-view";
+import { activityUnread, forYouCount } from "./inbox/inbox-view";
 import { inboxAttentionEntries, unreadConversations } from "./inbox/InboxActive";
 
 export function SidebarInboxRow({ icons, large, running, onOpened }: {
@@ -18,9 +18,8 @@ export function SidebarInboxRow({ icons, large, running, onOpened }: {
 }) {
   const support = useInboxSupport();
   const view = useInboxView();
-  const team = null;
   const { open } = useInboxPanel();
-  const count = forYouCount(view) + inboxFixes(team?.needsYou, view).length;
+  const count = forYouCount(view);
   const hasUnreadActivity = activityUnread(view);
   const hasUnreadConversations = useStoreSelector((state) => (
     support !== "no" && count === 0 && !hasUnreadActivity && unreadConversations(inboxAttentionEntries(state, view), view) > 0

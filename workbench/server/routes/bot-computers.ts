@@ -159,7 +159,7 @@ export function botComputerRows(deps: BotComputersRouteDeps, visible: ReturnType
 
 /** GET /api/computers/bots → BotComputersPayload. Admin-only like every computer route; rows only for what the caller sees. */
 export function createBotComputersRoute(deps: BotComputersRouteDeps): RouteHandler {
-  return async ({ req, res, path, method, auth, json }) => {
+  return async ({ res, path, method, auth, json }) => {
     if (method !== "GET" || path !== BOT_COMPUTERS_PATH) return PASS;
     res.setHeader("cache-control", "private, no-store");
     const payload: BotComputersPayload = { now: deps.now?.() ?? Date.now(), rows: botComputerRows(deps, deps.botComputers.visibleFor(auth)) };

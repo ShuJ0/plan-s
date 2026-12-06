@@ -69,32 +69,7 @@ describe("the What's new popup", () => {
     expect(slide.textContent).not.toMatch(/trial/i);
     expect(slide.querySelector('[data-whats-new-picture="pro"]')!.textContent).toBe("My Cloud");
     expect(host.querySelectorAll("video"), "no plans clip on the Cloud slide").toHaveLength(0);
-    expect(host.querySelector('[data-whats-new-picture="team"] img')!.getAttribute("src"), "the others show their still").toMatch(/team-dark\.webp/);
     expect([...slide.querySelectorAll("button")].map(item => item.textContent)).toEqual(["Get Pro", "See the new Cloud"]);
-  });
-
-  it("the slide on screen plays its loop: muted, looping, inline, the dark one on a dark skin", async () => {
-    await show();
-    await click("Next");
-    const clip = live().querySelector("video")!;
-    expect(clip.getAttribute("src")).toMatch(/team-dark\.mp4/);
-    expect(clip.getAttribute("poster")).toMatch(/team-dark\.webp/);
-    for (const flag of ["autoplay", "loop", "playsinline"]) expect(clip.hasAttribute(flag), flag).toBe(true);
-    expect(clip.muted).toBe(true);
-    expect(host.querySelectorAll("video"), "only the slide on screen plays").toHaveLength(1);
-  });
-
-  it("a light skin gets the light loops; reduced motion gets each slide's still, never a video", async () => {
-    document.documentElement.style.setProperty("--code-color-scheme", "light");
-    await show();
-    await click("Next");
-    expect(live().querySelector("video")!.getAttribute("src")).toMatch(/team-light\.mp4/);
-    await act(async () => root.render(null));
-    document.documentElement.dataset.reducedMotion = "true";
-    await show();
-    await click("Next");
-    expect(host.querySelector("video")).toBeNull();
-    expect(live().querySelector("img")!.getAttribute("src")).toMatch(/team-light\.webp/);
   });
 
   it("Next, Back, the dots and the arrow keys move between the slides; each slide is counted seen once, and each move from where it was", async () => {

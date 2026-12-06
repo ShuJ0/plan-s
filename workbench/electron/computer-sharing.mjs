@@ -12,10 +12,25 @@ export { sharedCuaConnection };
 import { createLendingActivity, describeSharedOperation } from "./lending-activity.mjs";
 import { cuaUnavailable, SCREEN_LOCKED } from "./lent-screen-failures.mjs";
 import { createLentScreenPresence } from "./lent-screen-presence.mjs";
+// My Cloud's power is not part of this build; this gate never sleeps, but keeps the surface
+// computer-sharing.mjs calls: asleep/hold/changed/awaiting/signal/wait.
 const BACKGROUND_HEADERS = {};
 class CloudAsleepError extends Error {}
 const asleepAnswer = () => false;
-const createCloudPowerGate = () => ({ asleep: () => false, hold: () => {}, changed: () => {}, awaiting: () => false, cloudChanged: () => {} });
+function createCloudPowerGate() {
+  const napping = new AbortController();
+  return {
+    asleep: () => false,
+    hold: () => {},
+    changed: () => {},
+    awaiting: () => false,
+    signal: () => napping.signal,
+    wait: (signal) => new Promise((resolve) => {
+      if (signal?.aborted) { resolve(); return; }
+      signal?.addEventListener("abort", resolve, { once: true });
+    }),
+  };
+}
 import { linkUrl, runDeviceLink } from "./device-link.mjs";
 import { createComputerAsks } from "./computer-asks.mjs";
 import { LINK_ASLEEP, linkPath } from "./device-link-protocol.mjs";

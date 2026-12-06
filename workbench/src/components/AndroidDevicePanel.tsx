@@ -16,7 +16,7 @@ export type AndroidUsbDevicesStatus = AndroidDeviceStatus & {
 
 async function readServerPhones(): Promise<AndroidDeviceStatus> {
   try {
-    const answer = await api<AndroidDeviceStatus>("/api/usb-phones", { background: true });
+    const answer = await api<AndroidDeviceStatus>("/api/usb-phones");
     return Array.isArray(answer.devices) ? answer : EMPTY_STATUS;
   } catch (cause) {
     if (cause instanceof ApiError && cause.status === 404) return EMPTY_STATUS;
@@ -159,7 +159,7 @@ export function AndroidDevicePanel({ status, serverPhones = false }: { status: A
   const keyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     const named = ANDROID_KEY_NAMES[event.key];
-    if (named) {
+    if (typeof named === "string") {
       event.preventDefault();
       send({ type: "key", key: named });
     } else if (/^[A-Za-z0-9 _.,@-]$/.test(event.key)) {

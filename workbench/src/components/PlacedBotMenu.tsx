@@ -4,12 +4,12 @@
 // PlaceChatKeeper lets the bot open in place go once the person chooses anything else.
 import { useEffect, useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { ExternalLink, MoreHorizontal, X } from "lucide-react";
+import { ExternalLink, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { closePlaceBot, isPlaceId, noteChosen, placeOwnId } from "@/lib/place-chat";
 import { openOtherPlaceBot } from "@/lib/places-together";
-import { isPlacedBot, type PlacedBot } from "@/lib/place-rows";
+import { type PlacedBot } from "@/lib/place-rows";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { sidePanelCls } from "./bot-panel/side-panel";
@@ -32,20 +32,9 @@ export function openPlacedMenu(menu: MenuState): void {
   if (bot) set({ menu, ownId: bot.placedFrom.id, name: bot.name });
 }
 
-/** The ⋯ button on a My Cloud row of this computer's page. Elsewhere (My Cloud's own page lists this computer's bots)
- * its row keeps no menu, as before. */
-export function PlacedRowActions({ bot, selected, simpleRow }: { bot: Bot; selected: boolean; simpleRow: boolean }) {
-  const placed = isPlacedBot(bot) && bot.placedFrom.place.kind === "my-cloud" && Boolean(window.ogb?.placesTogether?.openInPlace) ? bot : null;
-  useEffect(() => {
-    if (!placed) return;
-    rows.set(placed.id, placed);
-    return () => { if (rows.get(placed.id) === placed) rows.delete(placed.id); };
-  }, [placed]);
-  if (!placed) return null;
-  return <button type="button" data-placed-actions={placed.id} aria-label={t("sidebar.bot.actions", { name: placed.name })} title={t("sidebar.bot.actions", { name: placed.name })} aria-haspopup="menu"
-    onClick={(event) => { const rect = event.currentTarget.getBoundingClientRect(); openPlacedMenu({ botId: placed.id, x: rect.left, y: rect.bottom }); }}
-    className={cn("absolute top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded text-ink-secondary hover:bg-raised hover:text-ink", simpleRow ? "end-[3px] top-1.5 size-6 translate-y-0 rounded-lg" : "right-1",
-      selected && !simpleRow ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100 max-md:pointer-events-auto max-md:opacity-70 touch:pointer-events-auto touch:opacity-70")}><MoreHorizontal size={16} /></button>;
+/** The ⋯ button on another place's row. This build has no places-together bridge, so no row has one. */
+export function PlacedRowActions(_props: { bot: Bot; selected: boolean; simpleRow: boolean }) {
+  return null;
 }
 
 /** The menu itself, drawn once for the whole list. */

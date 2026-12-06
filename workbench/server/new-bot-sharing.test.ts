@@ -1,13 +1,12 @@
 import { rmSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { TeamSetupRequest } from "./team-setup.ts";
 import { accessOf, memberLevel } from "./bot-visibility.ts";
 import { DATA_DIR } from "./config.ts";
 import type { ModelSelection } from "./contracts.ts";
 import { createDefaultBot } from "./default-bot.ts";
 import { memberDeleteRefusal, SHARED_BOT_DELETE_REFUSAL } from "./host/member-bots.ts";
-import { privateUntilShared, sharedAsMaker, sharedUnlessRestricted, teamCreator } from "./new-bot-sharing.ts";
+import { privateUntilShared, sharedUnlessRestricted, teamCreator } from "./new-bot-sharing.ts";
 import { memberBotCreateViolation, memberBotPatchViolation, requiredScope, type RequestAuth } from "./request-auth.ts";
 import { Store, type BotRecord } from "./store.ts";
 
@@ -16,10 +15,6 @@ const ADA = "ada@acme.test", RUI = "rui@acme.test", MARTA = "marta@acme.test";
 const PRIVATE = { everyone: "none", people: {} };
 
 const teamStore = () => Object.assign(new Store(selection), { newBotSharing: privateUntilShared });
-const setup = (chief: BotRecord, botId: string): TeamSetupRequest => ({ version: 1, requestId: `setup-${botId}`, botId: chief.id, threadId: chief.threadId,
-  reason: "Requested", createdAt: 1, requesterRevision: "fixture", newTeams: [], operations: [
-    { action: "create", botId, threadId: `${botId}-thread`, fields: { name: botId, section: chief.section, modelSelection: selection() } },
-  ] });
 
 describe("how a new bot is shared", () => {
   beforeEach(() => { rmSync(DATA_DIR, { recursive: true, force: true }); });
@@ -80,21 +75,6 @@ describe("how a new bot is shared", () => {
     store.seedIfEmpty({ defaultBot: false });
     expect(accessOf(store.bots[0]!)).toEqual({ everyone: "chat", people: {} });
     expect(memberLevel(store.bots[0]!, MARTA)).toBe("chat");
-  });
-
-  it("a bot a Chief makes is shared exactly as the Chief is, so the two can reach each other", () => {
-    const store = teamStore();
-    const mine = store.createBot({ name: "Ada's Chief", section: "Sales", createdBy: ADA });
-    store.patchBot(mine.id, { chiefOfStaff: true });
-    store.applyTeamSetup(setup(store.bot(mine.id)!, "private-helper"));
-    expect(store.bot("private-helper")).toMatchObject({ access: PRIVATE, visibility: { people: [ADA] }, createdBy: ADA });
-    expect(memberLevel(store.bot("private-helper")!, MARTA)).toBe("none");
-
-    const shared = store.createBot({ name: "Team Chief", section: "Ops", createdBy: RUI, visibility: "everyone" });
-    store.patchBot(shared.id, { chiefOfStaff: true, access: { everyone: "none", people: { [MARTA]: "chat" } }, visibility: { people: [RUI, MARTA] } });
-    store.applyTeamSetup(setup(store.bot(shared.id)!, "shared-helper"));
-    expect(store.bot("shared-helper")).toMatchObject({ access: { everyone: "none", people: { [MARTA]: "chat" } }, visibility: { people: [RUI, MARTA] } });
-    expect(sharedAsMaker({})).toEqual({});
   });
 
   it("bots saved before this keep reading from their visibility: nothing shared becomes private", () => {

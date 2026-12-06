@@ -171,8 +171,8 @@ export function ShareComputerPanel({ network, advanced, onBack, onShareTailnet, 
       if (document.visibilityState === "hidden") return;
       setNow(Date.now());
       void Promise.all([
-        api<{ sessions?: Array<{ id: string; label: string; person?: string }> }>("/api/auth/sessions", { background: true }),
-        api<{ pairings?: Array<{ id: string }> }>("/api/auth/pairing", { background: true }),
+        api<{ sessions?: Array<{ id: string; label: string; person?: string }> }>("/api/auth/sessions"),
+        api<{ pairings?: Array<{ id: string }> }>("/api/auth/pairing"),
       ]).then(([body, codes]) => {
         if ((codes.pairings ?? []).some((pairing) => pairing.id === offer.id)) {
           known.current = new Set([...(known.current ?? []), ...(body.sessions ?? []).map((one) => one.id)]);

@@ -261,7 +261,7 @@ export function createBotLinkRoutes(deps: BotLinkRouteDeps): RouteHandler {
     link.receive(peer, body.data.frames);
     const linked = () => auth.kind === "session" && link.peerOfSession(auth.session.id) === peer;
     if (!linked()) { clearTimeout(gone.get(peer)); gone.delete(peer); return json(res, 200, { session, frames: [] }); }
-    if (body.data.wait > 0 && !link.hasOutgoing(peer, body.data.ack)) await hold(res, peer, body.data.ack, body.data.wait);
+    if (body.data.wait > 0 && !link.hasOutgoing(peer, body.data.ack)) await hold(res, peer, body.data.ack, body.data.wait, undefined);
     if (res.writableEnded || res.destroyed) return;
     if (!stillOwn()) return json(res, 403, { error: NOT_OWN });
     if (!linked()) return json(res, 403, { error: "This link is off. Turn it on again in the app." });

@@ -30,7 +30,6 @@ vi.mock("@/state/store", async (importOriginal) => {
 
 const { BotContextMenu } = await import("./Sidebar");
 const { t } = await import("@/lib/i18n");
-const setTeamPeople = () => {};
 const bot: Bot = {
   id: "dumpling", threadId: "thread", name: "Dumpling", title: "", description: "", notifications: true,
   color: "green", unread: false, messages: [], modelSelection: { instanceId: "test", model: "test" },
@@ -49,7 +48,7 @@ beforeEach(() => {
     removeEventListener: (name: string) => listeners.delete(name),
   });
 });
-afterEach(() => { vi.unstubAllGlobals(); setTeamPeople(null); });
+afterEach(() => vi.unstubAllGlobals());
 
 function render(x = 990, y = 795) {
   return renderToStaticMarkup(createElement(BotContextMenu, {
@@ -123,7 +122,7 @@ describe("bot actions menu viewport placement", () => {
   it("keeps Advanced's flat list of bot actions, drawn on the shared menu sheet", () => {
     fixture.advanced = true;
     const html = render();
-    for (const key of ["task.newShort", "folder.new", "task.deleteAll", "sidebar.bot.pin", "sidebar.bot.makeChief", "sidebar.bot.moveToSection", "sidebar.bot.markUnread", "sidebar.bot.editProfile", "sidebar.bot.duplicate", "sidebar.copyConversationId", "sidebar.bot.archive", "common.delete"] as const) {
+    for (const key of ["task.newShort", "folder.new", "task.deleteAll", "sidebar.bot.pin", "sidebar.bot.moveToSection", "sidebar.bot.markUnread", "sidebar.bot.editProfile", "sidebar.bot.duplicate", "sidebar.copyConversationId", "sidebar.bot.archive", "common.delete"] as const) {
       expect(html, key).toContain(t(key));
     }
     expect(html).not.toContain(t("sidebar.bot.more"));
@@ -131,18 +130,6 @@ describe("bot actions menu viewport placement", () => {
     expect(html).not.toContain("shadow-2xl");
   });
 
-  it("offers the Chief of Staff crown on a team only to its admins", () => {
-    fixture.advanced = true;
-    setTeamPeople({ people: [{ email: "ada@acme.test", name: "Ada", role: "admin", you: true }], me: { email: "ada@acme.test", name: "Ada", role: "admin", you: true }, admin: true, needsYou: [] });
-    expect(render()).toContain(t("sidebar.bot.makeChief"));
-    setTeamPeople({ people: [{ email: "bo@acme.test", name: "Bo", role: "member", you: true }], me: { email: "bo@acme.test", name: "Bo", role: "member", you: true }, admin: false, needsYou: [] });
-    const html = render();
-    expect(html).not.toContain(t("sidebar.bot.makeChief"));
-    expect(html).toContain(t("sidebar.bot.pin"));
-    setTeamPeople(null);
-    fixture.effects = [];
-    expect(render()).toContain(t("sidebar.bot.makeChief"));
-  });
 
   it("shows the platform New thread shortcut hint only for the selected bot", () => {
     expect(render()).not.toContain("<kbd");
