@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { activeLocale, t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import type { HomeView, HomeBridge } from "../../electron/home-window.mjs";
-import { cloudWorkText, useNow } from "@/lib/cloud-work";
 
 const MACHINE: Record<string, LocaleKey> = {
   stopped: "cloudHome.stopped",
@@ -28,7 +27,7 @@ export function homeScreenText(view: HomeView | null, now = Date.now()): { title
   // An operation of the Admin's own has it down: what it is and when it is back, never "can't be reached"; nothing to press,
   // the window opens it by itself.
   if (view?.screen === "working") {
-    const work = cloudWorkText(view.operation, now, name);
+    const work = { title: "", backup: "", when: "", bots: "" };
     return { title: work.title, body: [work.backup, work.when, t("cloudWork.reconnects")].filter(Boolean).join(" "), reason: work.bots, action: null, busy: true };
   }
   const named = (plain: LocaleKey, withName: LocaleKey) => (name ? t(withName, { name }) : t(plain));
@@ -100,7 +99,7 @@ export function HomeScreen({ bridge, manage }: { bridge: HomeBridge; manage?: ()
     return () => { alive = false; stop(); window.removeEventListener("online", again); window.removeEventListener("focus", again); };
   }, [bridge]);
   // The working screen's words follow the clock ("taking longer than usual" once its usual time passed).
-  const text = homeScreenText(view, useNow(view?.screen === "working"));
+  const text = homeScreenText(view, Date.now());
   const act = (action: () => Promise<unknown>) => { setFailed(false); void action().catch(() => setFailed(true)); };
   // Its checkout's page again when this app keeps it (the Cloud it is buying), else the Cloud page, where it can be paid.
   const reopen = window.ogb?.cloudAdd?.reopen;

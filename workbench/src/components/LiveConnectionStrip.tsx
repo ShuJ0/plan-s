@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { CloudOff, Loader2 } from "lucide-react";
-import { cloudWorkLine, useCloudWork, useNow } from "@/lib/cloud-work";
 import { t } from "@/lib/i18n";
 import { retryLiveEvents } from "@/lib/live-events";
 import { noteRefusedRequest } from "@/lib/session-ended";
@@ -40,14 +39,14 @@ export function LiveConnectionStrip({ connected, hydrated }: { connected: boolea
   }, [connected, asleep, online]);
   // Asked only once the drop is long enough to say so (or a send got no answer), then less and less often (lib/cloud-work.ts).
   const work = useCloudWork(!connected && !asleep && online, late);
-  const now = useNow(Boolean(work));
+  const now = Date.now();
   if (asleep) return null;
   const notice = !online ? "offline" : !connected && work ? "working" : !connected && late && (hydrated || help) ? "reconnecting" : null;
   if (!notice) return null;
   if (notice === "working" && work) {
     return <div role="status" data-live-connection="working" className="flex flex-wrap items-center justify-center gap-2 border-b border-hairline/40 bg-panel px-3 py-1.5 text-[13px] text-ink-secondary">
       <Loader2 size={14} className="shrink-0 animate-spin" aria-hidden="true" />
-      <span>{cloudWorkLine(work, now)}</span>
+      <span>{""}</span>
     </div>;
   }
   return <div role="status" data-live-connection={notice} className="flex flex-wrap items-center justify-center gap-2 border-b border-hairline/40 bg-panel px-3 py-1.5 text-[13px] text-ink-secondary">

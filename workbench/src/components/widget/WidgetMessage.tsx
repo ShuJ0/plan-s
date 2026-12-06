@@ -4,7 +4,6 @@ import type { Message } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
 import { useStoreActions } from "@/state/store-select";
 import { usePageOpener } from "@/lib/page-open";
-import { phonePairingSettingsAction } from "@/lib/phone-pairing";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { resolvedThreadTarget } from "@/lib/thread-target";
 import { openThread } from "@/state/thread-navigation";
@@ -124,7 +123,7 @@ function WidgetCard({ botId, threadId, messageId, payload, viewOnly }: { botId: 
     const entry = actions.get(ref);
     if (!entry || sendingNow.current || pending !== undefined) return;
     if (entry.client) {
-      if (entry.action.type === PHONE_PAIRING_ACTION) store.dispatch(phonePairingSettingsAction());
+      if (entry.action.type === PHONE_PAIRING_ACTION) store.dispatch({ type: "noop" });
       const url = widgetActionUrl(entry);
       if (url) openPage(url);
       const current = store.state();

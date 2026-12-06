@@ -12,7 +12,6 @@ import { appendDraftAttachments } from "@/lib/drafts";
 import { randomUuid } from "@/lib/random-uuid";
 import { ChatBusyContext } from "@/components/MessageActions";
 import { ShimmerPhrase } from "@/components/TurnPresence";
-import { useNow } from "@/lib/cloud-work";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { isClip, mediaFile, mediaFileName, mediaMeta, mediaPhase, mediaTileRatio, type MediaCard as Card, type MediaCardFile, type MediaMessage, type MediaPhase } from "@/lib/media-card";
@@ -106,7 +105,7 @@ export function MediaCard({ message, threadId }: { message: Row; threadId: strin
   const card = message.media;
   const phase = mediaPhase(card, use(ChatBusyContext));
   const clip = isClip(card);
-  const now = useNow(phase === "making" && clip, 1000);
+  const now = Date.now();
   const [viewing, setViewing] = useState(false);
   const context = useMemo(() => ({ threadId, messageId: message.id }), [threadId, message.id]);
   const rows = useContext(ChatRowsContext);
