@@ -1,7 +1,8 @@
 # One-button releases: builds macOS (arm64 + x64, signed, notarized, stapled),
 # Windows, and Ubuntu from ONE commit, assembles a complete draft in this
-# repository with verified feeds, and mirrors it to the legacy releases repo
-# so already-installed builds can cross the updater migration safely.
+# repository with verified feeds, and, when LEGACY_RELEASES_REPO is set,
+# mirrors it to the legacy releases repo so already-installed builds can cross
+# the updater migration safely.
 #
 # Every gate below exists because its absence shipped (or nearly shipped) a
 # broken build from a laptop:
@@ -724,16 +725,21 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           # The bridge build points at the canonical feed. Publish and verify
-          # that destination before making the build visible to legacy clients.
+          # that destination; the legacy mirror is optional and is published
+          # only when the repository variable names it.
           GH_TOKEN="$CANONICAL_TOKEN" gh release edit "v$VERSION" \
             --repo "$GITHUB_REPOSITORY" --draft=false --latest
           GH_TOKEN="$CANONICAL_TOKEN" gh release view "v$VERSION" \
             --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft | grep -q false
-          GH_TOKEN="$LEGACY_TOKEN" gh release edit "v$VERSION" \
-            --repo ${{ vars.LEGACY_RELEASES_REPO }} --draft=false --latest
-          GH_TOKEN="$LEGACY_TOKEN" gh release view "v$VERSION" \
-            --repo ${{ vars.LEGACY_RELEASES_REPO }} --json isDraft --jq .isDraft | grep -q false
-          echo "v$VERSION is live on the canonical feed and its legacy updater bridge"
+          if [ -n "$LEGACY_REPO" ]; then
+            GH_TOKEN="$LEGACY_TOKEN" gh release edit "v$VERSION" \
+              --repo "$LEGACY_REPO" --draft=false --latest
+            GH_TOKEN="$LEGACY_TOKEN" gh release view "v$VERSION" \
+              --repo "$LEGACY_REPO" --json isDraft --jq .isDraft | grep -q false
+            echo "v$VERSION is live on the canonical feed and its legacy updater bridge"
+          else
+            echo "v$VERSION is live on the canonical feed; no legacy updater bridge is configured"
+          fi
           # Publishing created the tag with this workflow's token, and GitHub
           # starts no workflow from events that token creates. Start the
           # tag-driven publishes by hand, on the tag, so they see refs/tags/v*.
