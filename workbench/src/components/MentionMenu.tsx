@@ -1,7 +1,7 @@
+type TeamPerson = { email: string; name: string; role: string };
 import { Fragment, type RefObject } from "react";
 import { Users } from "lucide-react";
 import type { Bot } from "@/state/store";
-import type { TeamPerson } from "@/state/team-people";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { normalizeState } from "@/lib/mascot";

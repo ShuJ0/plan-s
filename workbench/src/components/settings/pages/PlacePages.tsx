@@ -79,7 +79,7 @@ export function OverviewPage() {
   const engines = useStoreSelector((state) => state.instances.filter((instance) => instance.snapshot.state === "available").length);
   const [note, dismiss] = useGroupedNote();
   const phone = usePhonePlaceState(!ctx.client);
-  const teamOwner = useTeamPeople()?.me?.role === "owner";
+  const teamOwner = false;
   const phoneValue = phone.kind === "paired" || phone.kind === "attention" ? t("settings.glance.phonePaired", { count: phone.count })
     : phone.kind === "none" ? t("settings.glance.notSetUp") : undefined;
   const apps = useConnectedAppCount();

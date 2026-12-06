@@ -1,6 +1,5 @@
 import { Check } from "lucide-react";
 import type { Bot } from "@/state/store";
-import { teamBotName, useTeamPeople } from "@/state/team-people";
 import { BotAvatar } from "./Avatar";
 import { cn } from "@/lib/cn";
 import { isPlaceId } from "@/lib/place-chat";
@@ -16,7 +15,7 @@ export function BotPickerList({
   onToggle: (id: string) => void;
   emptyHint: string;
 }) {
-  const team = useTeamPeople();
+  const team = null;
   // A My Cloud bot open in place is in this page's store but not this computer's: no room, team or routine here takes it.
   const bots = offered.filter((bot) => !isPlaceId(bot.id));
   return (

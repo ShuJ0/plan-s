@@ -7,7 +7,8 @@ import { openExternalLink } from "@/lib/app-links";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { type Bot } from "@/state/store";
-import { ownerOf, useTeamPeople, type TeamPeople, type TeamPerson } from "@/state/team-people";
+type TeamPerson = { email: string; name: string; role: string };
+type TeamPeople = { people: TeamPerson[] };
 import { BotAvatar } from "../Avatar";
 import { useTeamInviteLink } from "../InvitePeople";
 import { accessOfBot, saveAccess, withPerson } from "./access";
@@ -29,7 +30,7 @@ export const sharedBots = (bots: readonly Bot[]): Bot[] =>
 const hasAccess = (bot: Bot, email: string): boolean => botOwner(bot) === email || sharedLevel(accessOfBot(bot), email) !== "none";
 
 const ownerLine = (bot: Bot, team: TeamPeople): string => {
-  const owner = ownerOf(bot, team);
+  const owner = null;
   return owner ? t("lookedAfter.line", { name: owner.name }) : t("lookedAfter.nobody");
 };
 
@@ -39,7 +40,7 @@ const includes = (wanted: string, ...parts: Array<string | undefined>): boolean 
  * A person's stored level stays as it is; the page shows who is added and lets them be removed. */
 export function AccessOverview() {
   const allBots = useStoreSelector((s) => s.bots);
-  const team = useTeamPeople();
+  const team = null;
   const teamName = useTeamName();
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [listing, setListing] = useState<Listing>("bot");
@@ -99,7 +100,7 @@ export function AccessOverview() {
           </div>
         </div>
         {listing === "bot"
-          ? <BotList bots={bots.filter((bot) => !wanted || includes(wanted, bot.name, ownerOf(bot, team)?.name, botOwner(bot) ?? undefined))} anyBots={bots.length > 0} team={team} onOpen={setSharingId} />
+          ? <BotList bots={bots.filter((bot) => !wanted || includes(wanted, bot.name, undefined, botOwner(bot) ?? undefined))} anyBots={bots.length > 0} team={team} onOpen={setSharingId} />
           : <PeopleList people={members.filter((member) => !wanted || includes(wanted, member.name, member.email))} anyPeople={members.length > 0} bots={bots} onOpen={setPersonEmail} />}
         <p className="ps-4 text-[12px] text-ink-secondary">{t("botAccess.admins")}</p>
       </>}

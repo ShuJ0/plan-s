@@ -1,8 +1,8 @@
+type TeamPerson = { email: string; name: string; role: string };
 import { AtSign, Check, ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
-import type { TeamPerson } from "@/state/team-people";
 import { SidebarPopoverMenu, type SidebarMenuItem } from "../SidebarPopoverMenu";
 
 const gutter = (checked: boolean) => (checked ? <Check size={14} aria-hidden="true" /> : <span aria-hidden="true" />);
