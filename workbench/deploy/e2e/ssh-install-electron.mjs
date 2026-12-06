@@ -46,7 +46,7 @@ function stage(version) {
   cpSync(join(ROOT_DIR, "electron"), join(app, "electron"), { recursive: true, filter: (source) => !/\.test\.|node-test\.|[\\/]node_modules([\\/]|$)/.test(source) });
   mkdirSync(join(app, "src", "locales"), { recursive: true });
   for (const file of readdirSync(join(ROOT_DIR, "src", "locales"))) if (file.endsWith(".json") && file !== "source-hashes.json") cpSync(join(ROOT_DIR, "src", "locales", file), join(app, "src", "locales", file));
-  writeFileSync(join(app, "package.json"), JSON.stringify({ name: "openmausbot-ssh-e2e", productName: "OpenMausBot SSH e2e", version, type: "module", main: "entry.mjs" }));
+  writeFileSync(join(app, "package.json"), JSON.stringify({ name: "openmausbot-ssh-e2e", productName: "Workbench SSH e2e", version, type: "module", main: "entry.mjs" }));
   cpSync(join(ROOT_DIR, "deploy", "e2e", "ssh-install-electron-entry.mjs"), join(app, "entry.mjs"));
   const portsFile = join(app, "electron", "desktop-ports.mjs");
   const ports = readFileSync(portsFile, "utf8");

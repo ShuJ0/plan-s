@@ -72,7 +72,7 @@ test("desktop entry and Windows shortcut carry the link, quoted executable and i
   assert.match(entry, /^Name=My\\nNotes$/m);
   assert.match(entry, /^Exec="\/home\/u\/My Apps\/100%%\\\\\$x\\\\\\\\y\.AppImage" "openmausbot:\/\/app\/la_notes00000000000\?window=1"$/m);
   assert.match(entry, /^Icon=\/home\/u\/\.local\/share\/icons\/mausbot-apps\/i\.png$/m);
-  assert.match(entry, /^X-OpenMausBot-LocalApp=la_notes00000000000$/m);
+  assert.match(entry, /^X-Workbench-LocalApp=la_notes00000000000$/m);
   assert.match(entry, /^Terminal=false$/m);
   assert.deepEqual(windowsShortcut({ id: L("notes"), name: "Notes", executable: "C:\\P\\Workbench.exe", iconPath: "C:\\i.ico" }), {
     target: "C:\\P\\Workbench.exe", args: launcherLink(L("notes")), description: "Notes", icon: "C:\\i.ico", iconIndex: 0, appUserModelId: windowsAppUserModelId(L("notes")),
@@ -97,7 +97,7 @@ test("icons: PNG checks, a one-image .ico, and a letter tile", () => {
   assert.deepEqual(pngSize(letterTilePng({ id: L("x"), name: "日本", size: 32 })), { width: 32, height: 32 });
 });
 
-test("macOS: a bundle in ~/Applications/MausBot Apps with its plist, script and icon", async () => {
+test("macOS: a bundle in ~/Applications/Workbench Apps with its plist, script and icon", async () => {
   const { fs, calls, installer, dir } = mac();
   const result = await installer.installApp({ id: L("notes"), name: "Notes", iconPng: PNG });
   assert.deepEqual(result, { ok: true, app: { id: L("notes"), name: "Notes", path: `${dir}/Notes.app`, desktop: false } });

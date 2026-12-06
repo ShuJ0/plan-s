@@ -43,7 +43,7 @@ function fixture(options = {}) {
     nativeImage: { createFromPath: () => ({ resize: () => ({}) }) }, iconPath,
     getWindow: () => active, onQuit: () => calls.push("quit") });
   const splash = createStartupScreen({ BrowserWindow: Window, iconPath, platform: "win32",
-    isQuitting: () => false, onQuit: () => calls.push("quit"), onHide: win => tray.hide(win),
+    t: nativeText.englishText.t, isQuitting: () => false, onQuit: () => calls.push("quit"), onHide: win => tray.hide(win),
     isHidden: () => tray.isHidden(), onShow: win => tray.windowShown(win),
     onFinished: () => calls.push("finished"), ...options });
   active = splash.window;

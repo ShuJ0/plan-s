@@ -7,7 +7,7 @@ umask 077
 unit=openmausbot.service
 state_dir=/var/lib/openmausbot-npm-update
 journal=$state_dir/pending.json
-stable_url=https://raw.githubusercontent.com/milind-soni/OpenMausBot/channels/stable.json
+stable_url=https://raw.githubusercontent.com/ShuJ0/plan-s/channels/stable.json
 local_url=http://127.0.0.1:8799
 version_pattern='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 restore_inode=
@@ -178,7 +178,7 @@ restore_previous() {
 failed_update() {
   printf '%s\n' "$*" >&2
   if restore_previous; then
-    die "OpenMausBot $old_version is running again. Update files are in $data_work and $package_work."
+    die "Workbench $old_version is running again. Update files are in $data_work and $package_work."
   fi
   die "Recovery is incomplete. See $journal and $data_work, then run this script with --rollback."
 }
@@ -229,9 +229,9 @@ if [[ -f $journal ]]; then
   read_pending
   [[ $mode == rollback ]] ||
     die "An update to $target_version stopped at $phase. See $journal and $data_work. Use --rollback to restore $old_version."
-  printf 'Recovering OpenMausBot %s from %s.\n' "$old_version" "$data_work"
+  printf 'Recovering Workbench %s from %s.\n' "$old_version" "$data_work"
   restore_previous || die "Recovery is incomplete. Check $journal and journalctl -u $unit, then retry --rollback."
-  printf 'OpenMausBot %s is running again.\n' "$old_version"
+  printf 'Workbench %s is running again.\n' "$old_version"
   exit 0
 fi
 [[ $mode == update ]] || die "There is no interrupted update to recover."
@@ -244,26 +244,26 @@ for dir in "$package_dir" "$data_dir"; do
 done
 [[ $(as_service /usr/bin/readlink -f -- "$cli") == "$package_dir/cli.js" ]] ||
   die "The service CLI does not point into the fixed npm prefix."
-old_version=$(package_version "$package_dir") || die "Can't read the installed OpenMausBot package."
+old_version=$(package_version "$package_dir") || die "Can't read the installed Workbench package."
 [[ $old_version =~ $version_pattern ]] || die "Unsupported installed version: $old_version"
 target_version=$(curl --disable -fsS --proto '=https' --max-time 15 --max-filesize 65536 "$stable_url" |
   jq -er '.version | strings') || die "Can't read the stable release. The service was not stopped."
 [[ $target_version =~ $version_pattern ]] || die "The stable channel returned an invalid version."
 if [[ $target_version == "$old_version" ||
   $(printf '%s\n' "$old_version" "$target_version" | LC_ALL=C sort -V | tail -n 1) != "$target_version" ]]; then
-  printf 'OpenMausBot %s is already at or ahead of stable (%s).\n' "$old_version" "$target_version"
+  printf 'Workbench %s is already at or ahead of stable (%s).\n' "$old_version" "$target_version"
   exit 0
 fi
-healthy "$old_version" || die "Can't verify that $unit is serving OpenMausBot $old_version on port 8799."
+healthy "$old_version" || die "Can't verify that $unit is serving Workbench $old_version on port 8799."
 
 run_slot=$(mktemp -d "$state_dir/run.XXXXXXXX")
 run_id=${run_slot##*.}
 rmdir -- "$run_slot"
 set_work_paths
 as_service /usr/bin/mkdir -m 0700 -- "$data_work" "$package_work"
-printf 'Staging OpenMausBot %s for %s.\n' "$target_version" "$unit"
+printf 'Staging Workbench %s for %s.\n' "$target_version" "$unit"
 as_service npm install --global --prefix "$package_work/install" --no-audit --no-fund "openmausbot@$target_version" ||
-  die "npm could not stage OpenMausBot $target_version. The service was not stopped."
+  die "npm could not stage Workbench $target_version. The service was not stopped."
 [[ $(package_version "$staged_package") == "$target_version" ]] ||
   die "The staged package did not report version $target_version. The service was not stopped."
 physical_dir "$staged_package" || die "npm staged the package at an unexpected path."
@@ -286,8 +286,8 @@ if ! as_service /usr/bin/mv -T -- "$package_dir" "$package_work/previous" ||
   ! as_service /usr/bin/mv -T -- "$staged_package" "$package_dir" ||
   ! as_service /usr/bin/sync -f "$package_dir" ||
   ! systemctl start "$unit" || ! wait_healthy "$target_version"; then
-  failed_update "OpenMausBot $target_version could not be started successfully."
+  failed_update "Workbench $target_version could not be started successfully."
 fi
 clear_journal
-printf 'OpenMausBot %s is running. Backup: %s/snapshot. Previous package: %s/previous.\n' \
+printf 'Workbench %s is running. Backup: %s/snapshot. Previous package: %s/previous.\n' \
   "$target_version" "$data_work" "$package_work"

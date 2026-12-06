@@ -9795,7 +9795,7 @@
   "pair.intro.code": "サーバーのペアリングコードを入力してください。1 回だけ、10 分間使えます。",
   "pair.openingCloud": "Cloud を開いています…",
   "pair.connectingTo": "{name} に接続しています…",
-  "pair.thisOpenMausBot": "この {app}",
+  "pair.thisWorkbench": "この {app}",
   "pair.version": "{platform} のバージョン {version}。",
   "pair.expired": "このリンクは期限切れか、すでに使用されています。コンピューターの {app} アプリで「設定 → {section}」を開き、{open} を選んでください。",
   "pair.alreadyConnected": "このブラウザーはすでに接続されています。",

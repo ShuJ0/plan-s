@@ -64,7 +64,7 @@ async function main() {
     "node",
     major >= 24 ? "ok" : "error",
     `v${process.versions.node}`,
-    major >= 24 ? null : "OpenMausBot requires Node >= 24 (see package.json engines).",
+    major >= 24 ? null : "Workbench requires Node >= 24 (see package.json engines).",
   );
 
   const pnpm = await checkBinary("pnpm", ["--version"]);
@@ -81,7 +81,7 @@ async function main() {
     `port:${ombPort}`,
     portProbe.free ? "ok" : "warn",
     portProbe.free ? "free on 127.0.0.1" : `in use (${portProbe.code})`,
-    portProbe.free ? null : "Another OpenMausBot server may already be running; set OMB_PORT to run a second instance.",
+    portProbe.free ? null : "Another Workbench server may already be running; set OMB_PORT to run a second instance.",
   );
 
   const install = tailscaleInstall();
@@ -126,7 +126,7 @@ async function main() {
             ? `busy ports: ${serve.busy.join(", ")}; next available HTTPS port: ${serve.nextAvailable ?? "none"}`
             : `ports ${DEFAULT_HTTPS_SERVE_PORTS.join(", ")} available`,
           serve.busy.includes(443) && serve.nextAvailable
-            ? `Port 443 is busy; OpenMausBot can fall back to HTTPS port ${serve.nextAvailable}.`
+            ? `Port 443 is busy; Workbench can fall back to HTTPS port ${serve.nextAvailable}.`
             : null,
         );
       }
@@ -140,7 +140,7 @@ async function main() {
     console.log(JSON.stringify({ ok: !hasError, checks }, null, 2));
   } else {
     const icon = { ok: "[OK]  ", warn: "[WARN]", info: "[INFO]", error: "[FAIL]" };
-    console.log("OpenMausBot Developer Doctor\n");
+    console.log("Workbench Developer Doctor\n");
     for (const check of checks) {
       console.log(`${icon[check.level]} ${check.name.padEnd(20)} ${check.detail}`);
       if (check.hint) console.log(`       -> ${check.hint}`);

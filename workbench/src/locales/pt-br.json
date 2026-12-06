@@ -9819,7 +9819,7 @@
   "pair.intro.code": "Digite o código de pareamento do servidor. Ele funciona uma vez, por dez minutos.",
   "pair.openingCloud": "Abrindo o Cloud…",
   "pair.connectingTo": "Conectando a {name}…",
-  "pair.thisOpenMausBot": "este app {app}",
+  "pair.thisWorkbench": "este app {app}",
   "pair.version": "Versão {version} em {platform}.",
   "pair.expired": "Este link expirou ou já foi usado. No app {app} no seu computador, abra Configurações → {section} e escolha “{open}”.",
   "pair.alreadyConnected": "Este navegador já está conectado.",

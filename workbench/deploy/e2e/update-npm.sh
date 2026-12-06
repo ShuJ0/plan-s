@@ -71,7 +71,7 @@ chmod 755 "$home/.local/bin/npm"
 chown "$account:$account" "$home/.local/bin/npm"
 cat >/usr/sbin/curl <<'EOF'
 #!/bin/bash
-if [[ "${!#}" == https://raw.githubusercontent.com/milind-soni/OpenMausBot/channels/stable.json ]]; then
+if [[ "${!#}" == https://raw.githubusercontent.com/ShuJ0/plan-s/channels/stable.json ]]; then
   cat /var/lib/omb-npm-update-fixture/stable.json
 else
   exec /usr/bin/curl "$@"
@@ -82,7 +82,7 @@ chmod 755 /usr/sbin/curl /usr/sbin/sleep
 
 cat >"$unit_file" <<EOF
 [Unit]
-Description=OpenMausBot npm update fixture
+Description=Workbench npm update fixture
 
 [Service]
 User=$account
@@ -143,7 +143,7 @@ new_pid=$(health pid)
 [[ $(health pid) == "$new_pid" ]]
 
 stable 0.1.3
-expect_failure 'OpenMausBot 0.1.2 is running again'
+expect_failure 'Workbench 0.1.2 is running again'
 [[ $(health version) == 0.1.2 && ! -e $home/.openmausbot/0.1.3 && ! -e $journal ]]
 compgen -G "$home/.openmausbot-update.*/failed-data.*/data/0.1.3" >/dev/null
 

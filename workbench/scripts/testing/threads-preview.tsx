@@ -31,8 +31,8 @@ if (!new URLSearchParams(location.search).has("teamsPopup")) localStorage.setIte
 if (!new URLSearchParams(location.search).has("whatsNew")) localStorage.setItem(WHATS_NEW_NOTICE, "1");
 // And for the once-per-person ModelGo sponsor card, with ?modelgoCard=1: it sits over the sidebar's foot, where tests click.
 if (!new URLSearchParams(location.search).has("modelgoCard")) localStorage.setItem(MODELGO_CARD_NOTICE, "1");
-// And for the once-per-desktop MausBot Cloud popup. ?cloudOffer=1 plays this computer's page in the desktop app for someone
-// signed out of MausBot Cloud (the popup due); ?cloudOffer=seen the same page with it closed before. The offer is a
+// And for the once-per-desktop Workbench Cloud popup. ?cloudOffer=1 plays this computer's page in the desktop app for someone
+// signed out of Workbench Cloud (the popup due); ?cloudOffer=seen the same page with it closed before. The offer is a
 // stand-in for the Admin's public config, in its shape.
 const cloudOffer = new URLSearchParams(location.search).get("cloudOffer");
 if (cloudOffer !== "1") localStorage.setItem(CLOUD_OFFER_NOTICE, "1");
