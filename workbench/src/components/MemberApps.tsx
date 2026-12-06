@@ -7,7 +7,6 @@ import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { AppsSection } from "./AppsSection";
 import { glassPopupFrameStyle } from "@/lib/glass-popup";
 import { ServiceIcon } from "./ServiceIcon";
-import { GithubAppCard } from "./github/GithubAppCard";
 
 /** One app an admin made each person's own, as GET /api/team/my-connections lists it. */
 export interface OwnApp { slug: string; name: string; connected: boolean; reconnect?: boolean }
@@ -97,7 +96,6 @@ export function MemberApps() {
           {apps === null ? <div className="flex items-center justify-center py-16 text-ink-secondary"><Loader2 size={14} className="animate-spin" /></div>
             : apps.length === 0 && githubHidden ? <p data-member-apps-none className="py-10 text-center text-[13px] text-ink-secondary">{t("memberApps.none", { team })}</p>
             : <AppsSection id="member-apps-yours" title={t("memberApps.yours")}>
-                <GithubAppCard />
                 {apps.map((app) => (
                   <div key={app.slug} data-app-tile={app.slug} className="flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40">
                     <div className="flex items-center gap-3">
