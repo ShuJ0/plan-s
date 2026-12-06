@@ -7,7 +7,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, Group } from "@/state/store";
 import { restoreComposerDraft } from "@/lib/drafts";
-const setTeamPeople = () => {};
 
 const fixture = vi.hoisted(() => ({ dispatch: vi.fn() }));
 const ENGINE = "claude-3f0c2b1e-9d1a-4c55-8a51-0a3a6f1e2b7c";
@@ -140,18 +139,6 @@ describe("the @ list's shape", () => {
     expect(container.textContent).not.toContain("devs");
   });
 
-  it("puts teammates first, under People", () => {
-    const olive = { email: "olive@acme.test", name: "Olive", role: "admin", you: true as const };
-    const mira = { email: "mira@acme.test", name: "Mira", role: "member" };
-    flushSync(() => setTeamPeople({ people: [olive, mira], me: olive, admin: true, needsYou: [] }));
-    try {
-      type(drafts[2]!, "@");
-      expect([...container.querySelectorAll("[data-mention-section]")].map((heading) => heading.textContent)).toEqual(["People", "Bots", "Groups"]);
-      expect(options()[0]!.textContent).toContain("Mira");
-    } finally {
-      flushSync(() => setTeamPeople(null));
-    }
-  });
 
   it("says in one line that no one has the name typed, and Enter still sends", () => {
     type(drafts[2]!, "@Eng");

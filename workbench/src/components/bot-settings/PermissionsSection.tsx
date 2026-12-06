@@ -30,7 +30,6 @@ export function PermissionsSection({
   parts?: readonly PermissionsPart[];
 }) {
   const { patch, engine, canCoordinate, approvalMode, trustedModesAvailable, sectionName, currentChief } = derived;
-  const team = null;
   const teams = useStoreSelector((s) => ["", ...(s.sections ?? []), ...[...s.bots, ...s.groups].map(member => member.section?.trim() || "")], sameItems), dispatch = useStoreDispatch();
   const ownerOrAdmin = useOwnerOrAdmin();
   const { draft } = useBotEditor();
@@ -95,7 +94,7 @@ export function PermissionsSection({
               : !canCoordinate
                 ? t("permissions.chief.unsupported")
                 : currentChief
-                  ? t("permissions.chief.replace", { section: displaySectionName, current: currentChief.name })
+                  ? t("permissions.chief.replace", { section: displaySectionName, current: currentChief?.name ?? "" })
                   : t("permissions.chief.make", { section: displaySectionName })}
         </div>
         <ProposalStatus bot={bot} kind="chief" />

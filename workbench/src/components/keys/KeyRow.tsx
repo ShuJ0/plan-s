@@ -167,15 +167,12 @@ export function KeyRow({
   const editing = !saved.configured || replacing;
   const fieldShown = editing && (!saved.included || saved.configured || ownKey);
   const other = fieldShown && draft ? looksLikeOtherKey(row, draft) : null;
-  // The Boat row offers "Sign in with Boat" first, wherever the server and this page allow it; the key field stays beneath.
-  const boatSignIn = null;
 
   const status: KeyStatus = busy === "saving" ? { tone: "busy", text: t("keys.row.saving") }
     : busy === "removing" ? { tone: "busy", text: t("keys.row.removing") }
       : busy === "checking" ? { tone: "busy", text: t("common.checking") }
         : failure && (saved.configured || !fieldShown) ? { tone: "bad", text: t("keys.row.didntWork") }
           : saved.configured ? { tone: "ok", text: target.test || target.verifiedOnSave || works ? t("keys.connected") : t("common.saved") }
-            : boatSignIn?.state === "connected" ? { tone: "ok", text: t("keys.connected") }
             : saved.included ? { tone: "ok", text: t("keys.includedWithCloudPro") }
               : null;
 

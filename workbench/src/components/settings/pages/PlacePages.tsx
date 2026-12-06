@@ -4,7 +4,6 @@ import { t } from "@/lib/i18n";
 import { productName } from "@/lib/brand";
 import { skillsLibraryEnabled } from "@/lib/feature-flags";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
-const useTeamPeople = (): null => null;
 import { AdminOnly } from "../../AdminOnly";
 import { AutomaticRecoverySettings } from "../../AutomaticRecoverySettings";
 import { ContinueAfterLimitSetting } from "../../ContinueAfterLimitSetting";
@@ -12,8 +11,7 @@ import { AwayEmailsSetting } from "../../AwayEmailsSetting";
 import { PausedBotsButton } from "../../AwakeBotsPicker";
 import { BrowserIdleTimeoutRow, BrowserProxyRow, BuiltInBrowserRow, NewBrowserSettings, ServerSitesRow } from "../../BrowserSettingsRows";
 import { CacheKeepWarmSettings } from "../../CacheKeepWarmSettings";
-const TeamPeopleCard = (_p: any): null => null;
-const CloudKeepHere = (_p: any): null => null;
+const TeamPeopleCard = (_props: { team: { cloudPage?: string }; admin: boolean; owner: boolean }): null => null;
 import { CustomDomainSettings } from "../../CustomDomainSettings";
 import { preloadConnectedApps } from "@/lib/connected-apps";
 import { DecisionModelSettings } from "../../DecisionModelSettings";
@@ -38,7 +36,7 @@ import { DesktopKinds } from "../DesktopKinds";
 import { SkillsSection } from "../../SkillsSection";
 const TeammateSkillsSettings = (): null => null;
 import { ThreadConcurrencySettings } from "../../ThreadConcurrencySettings";
-const usePhonePlaceState = (_open: boolean): unknown => ({ kind: "none", connected: false });
+const usePhonePlaceState = (_open: boolean): { kind: string; connected: boolean; count: number } => ({ kind: "none", connected: false, count: 0 });
 import { KeysPage } from "../../keys/KeysPage";
 import { KEYS_ANCHOR_FOR_FOCUS } from "../../keys/key-focus";
 import { BrowserProfilesRow, ExperimentalFeaturesRow, NewBotEffortRow } from "../../AppSettingsRows";
@@ -216,7 +214,5 @@ export function DesktopsPage() {
 }
 
 export function MoveSection() {
-  const { ctx } = useSettingsShell();
-  if (!ctx.here || !window.ogb?.cloudSendPage) return null;
-  return <CloudKeepHere bridge={window.ogb.cloudSendPage} />;
+  return null;
 }

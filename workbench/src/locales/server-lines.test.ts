@@ -343,6 +343,10 @@ const readTree = (path: string) => (existsSync(path) ? readFileSync(path, "utf8"
 const ALLOWED: ReadonlyArray<{ file: string; snippet: string; why: string }> = [
   { file: "server/host/helper-suggestion.ts", snippet: "Want me to sort your email for free?", why: "the app draws this suggestion in its own words (setupSuggestion)" },
   { file: "shared/client-cancel.ts", snippet: "You stopped this.", why: "a stopped turn's marker: the app says it in the reader's language (chat.turnStopped)" },
+  // Moved out of the deleted packages/phone-protocol into shared/, where this guard now reads them.
+  { file: "shared/first-reply-rescue.ts", snippet: "hasn't heard back from", why: "the rescue row's tool name is a whole sentence, so a client that only prints tool names still reads it" },
+  { file: "shared/live-call.ts", snippet: "Call with ", why: "a call row's plain-text fallback, for a client that does not know kind call" },
+  { file: "shared/plain-time-zone.ts", snippet: "every day", why: "weekday words in a routine card's human line" },
 ];
 
 /** Lines written before this guard, by area: a file and the line's words (" … " where a value goes). Only shrinks. */
@@ -398,7 +402,6 @@ const PENDING: Readonly<Record<string, ReadonlyArray<readonly [file: string, sni
     ["server/store.ts", "reached its turn limit"],
   ],
   "AI engines and limits": [
-    ["server/cloud-credit-moves.ts", "notice:  …  is connected, so this conversation uses it now instead of"],
     ["server/computer-engine-removal.ts", "The Computer choice in the model list was removed."],
     ["server/computer-engine-removal.ts", "This conversation now uses  … ."],
     ["server/computer-engine-removal.ts", "…  now uses  … ; this conversation keeps its own model."],
@@ -494,10 +497,6 @@ const PENDING: Readonly<Record<string, ReadonlyArray<readonly [file: string, sni
     ["server/skill-request-card.ts", "Assignments, sharing and its files move with it."],
     ["server/index.ts", "Skill \" … \" renamed to \" … \""],
     ["server/skill-request-card.ts", "… \n\nAdds one line to the prompt index; the body is read only when used"],
-    ["server/team-memory-requests.ts", "Remembered for the team"],
-    ["server/team-memory-requests.ts", "Remember this for the team?"],
-    ["server/team-setup-requests.ts", "Team setup applied"],
-    ["server/team-setup-requests.ts", "Team setup not applied"],
   ],
   "restarts, stops and context": [
     ["server/drivers/acp/quiet-status.ts", "hit a rate limit (HTTP 429)"],

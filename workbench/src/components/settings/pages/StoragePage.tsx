@@ -13,9 +13,7 @@ export function StoragePage() {
   const { ctx } = useSettingsShell();
   const read = useStorageReport({ enabled: ctx.admin && !ctx.client, everyMs: WHILE_RUNNING_MS, whileRunning: true });
   const bots = useStoreSelector((state) => state.bots);
-  const teamPeople = null;
-  const me = teamPeople?.me?.email ?? null;
-  const names = useMemo(() => storageBotNames(bots, ctx.team ? { me } : null), [bots, ctx.team, me]);
+  const names = useMemo(() => storageBotNames(bots, null), [bots]);
   const [measuring, setMeasuring] = useState(false);
   const [now, setNow] = useState(Date.now);
   const answer = read.status === "ready" ? read.answer : null;

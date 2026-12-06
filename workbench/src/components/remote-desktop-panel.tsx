@@ -83,7 +83,6 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
   const [view, setView] = useState<"desktop" | "browser">(() => takeComputerPanelBrowserView(bot.id) ? "browser" : "desktop");
   const [signIn, setSignIn] = useState<BrowserSignIn>();
   const help = state.computerControl[bot.id]?.help ?? null;
-  const asker = help ? state.bots.find((candidate) => candidate.id === help.botId)?.name ?? bot.name : bot.name;
   const requestedSignIn = state.signInFocus?.botId === bot.id ? state.signInFocus : undefined;
   useEffect(() => {
     if (!requestedSignIn || requestedSignIn.consumed) return;

@@ -4,13 +4,22 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRightLeft, Check, Cloud, Loader2, X } from "lucide-react";
-type BotMoveState = any;
-type BotMoveView = any;
+type BotMoveState = { available?: boolean; moving: string[] };
+type BotMoveView = { phase: string; commandsError?: string };
+type BotMovePage = {
+  botChoices?: () => Promise<{ bots: ReadonlyArray<{ id: string; name: string }> }>;
+  moveEverything?: () => Promise<unknown>;
+  moveBots?: (bots: string[], choice?: { commands: boolean; together: boolean }) => Promise<unknown>;
+  botMoveState?: () => Promise<BotMoveState>;
+  openMyCloud?: () => Promise<void>;
+  botMoveRetry?: () => Promise<BotMoveView | null>;
+  dismiss?: (key: string) => Promise<unknown>;
+};
 const CHOOSER_PAGE = 50;
 const MY_CLOUD_TEAM = "";
-const filterBots = (bots: Array<{ name: string }>, query: string) => { const q = query.trim().toLowerCase(); return q ? bots.filter((b) => b.name.toLowerCase().includes(q)) : bots; };
+const filterBots = <T extends { name: string }>(bots: readonly T[], query: string): T[] => { const q = query.trim().toLowerCase(); return q ? bots.filter((b) => b.name.toLowerCase().includes(q)) : [...bots]; };
 const ipcErrorText = (cause: unknown): string => cause instanceof Error ? cause.message : "";
-const botMoveLine = (_move: unknown): string => "";
+const botMoveLine = (_move: BotMoveView): { kind: string; text: string } => ({ kind: "", text: "" });
 import { t } from "@/lib/i18n";
 import { useListedOnMyCloud } from "@/lib/place-rows";
 import type { Bot } from "@/state/store";
@@ -20,7 +29,7 @@ import { NotNowButton, PRIMARY_BUTTON } from "./NoticeCard";
 
 type MenuItem = (icon: ReactNode, label: string, onClick?: () => void, opts?: { disabled?: boolean; hint?: string }) => ReactNode;
 
-const bridge = () => (!window.ogb?.remoteClient?.active ? window.ogb?.cloudSendPage : undefined);
+const bridge = (): BotMovePage | undefined => undefined;
 
 /** Which bots go to My Cloud: any of them, found by name, or everything with one press. */
 export function MoveChooser({ onClose }: { onClose: () => void }) {
@@ -181,6 +190,6 @@ export function BotMoveLine({ move, onChange }: { move: BotMoveView; onChange(ne
     {move.commandsError && <span dir="auto" role="alert" data-bot-move-commands-failed="" className="text-danger">{t("cloudSend.botMove.commandsFailed", { error: move.commandsError })}</span>}
     {line.kind === "done" && page?.openMyCloud && <button type="button" className={link} onClick={() => { void page.openMyCloud!().catch(() => {}); }}>{t("cloudSend.botMove.open")}</button>}
     {line.kind === "failed" && page?.botMoveRetry && <button type="button" className={link} onClick={() => { void page.botMoveRetry!().then(onChange).catch(() => {}); }}>{t("cloudSend.strip.retry")}</button>}
-    {line.kind !== "sending" && <button type="button" className="hover:text-ink" onClick={() => { void page?.dismiss("bot-move").then(() => onChange(null)).catch(() => {}); }}>{t("cloudSend.strip.close")}</button>}
+    {line.kind !== "sending" && <button type="button" className="hover:text-ink" onClick={() => { const dismiss = page?.dismiss; if (!dismiss) return; void dismiss("bot-move").then(() => onChange(null)).catch(() => {}); }}>{t("cloudSend.strip.close")}</button>}
   </div>;
 }

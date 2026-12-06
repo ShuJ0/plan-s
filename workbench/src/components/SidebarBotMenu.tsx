@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Archive, BellDot, Check, CheckCheck, ChevronRight, ClipboardCopy, Copy, Crown, FolderMinus, FolderOpen, FolderPlus, Loader2, MessagesSquare, MoreHorizontal, Pause, Pencil, Pin, PinOff, Play, SquarePen, Star, Trash2, Upload, Users } from "lucide-react";
+import { Archive, BellDot, Check, CheckCheck, ChevronRight, ClipboardCopy, Copy, FolderMinus, FolderOpen, FolderPlus, Loader2, MessagesSquare, MoreHorizontal, Pause, Pencil, Pin, PinOff, Play, SquarePen, Star, Trash2, Upload } from "lucide-react";
 import { isBotHeld, isEveryBotPaused, isPausedHere, setEveryBotPaused, setPaused } from "@/lib/bot-pause";
 import { api, openBot, type Bot } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
@@ -77,7 +77,7 @@ export function BotContextMenu({
   const shown = motion.value;
   const store = useStoreRef();
   const dispatch = useStoreDispatch();
-  const { bot, deleting, engine, visibleBotCount, selectedIsBot, config } = useStoreSelector((state) => {
+  const { bot, deleting, visibleBotCount, selectedIsBot, config } = useStoreSelector((state) => {
     if (!shown) return { bot: undefined, deleting: false, engine: undefined, visibleBotCount: 0, selectedIsBot: false, config: undefined };
     const found = state.bots.find((b) => b.id === shown.botId);
     return {
@@ -97,7 +97,7 @@ export function BotContextMenu({
   const admin = useOwnerOrAdmin();
   const member = admin === false;
   const mayMove = useMayMoveBots();
-  const clearThreads = useDeleteAllThreads(simpleMenu), moveToTeam = { dialog: null as any, items: () => [] as any[] };
+  const clearThreads = useDeleteAllThreads(simpleMenu);
   const moveToCloud = useMoveToMyCloud();
   const publishChoices = usePublishChoices();
   const remoteClient = window.ogb?.remoteClient?.active === true;
@@ -176,25 +176,17 @@ export function BotContextMenu({
     sheetOut.style.top = `${place.top}px`;
   });
 
-  if (!motion.shown || !bot || !shown) return <>{clearThreads.dialog}{moveToTeam.dialog}{moveToCloud.dialog}</>;
-  const canCoordinate = engine?.capabilities?.agentsMcp === true;
+  if (!motion.shown || !bot || !shown) return <>{clearThreads.dialog}{moveToCloud.dialog}</>;
   const archiveBlocked = Boolean(bot.chiefOfStaff) || visibleBotCount <= 1;
   const archiveHint = bot.chiefOfStaff
     ? t("sidebar.bot.archiveBlockedChief")
     : visibleBotCount <= 1
       ? t("sidebar.bot.archiveBlockedLast")
       : undefined;
-  const user = { duplicate: false }, ownEdit = false;
+  const user: { duplicate: boolean; delete?: "own" | "shared" } = { duplicate: false }, ownEdit = false;
   const ownDelete = () => !team || !user.delete ? []
     : user.delete === "shared" ? [item(<Trash2 size={16} />, t("common.delete"), undefined, { danger: true, disabled: true, hint: t("sidebar.bot.deleteSharedAdminOnly") })]
       : [<BotDeleteMenuItem key="delete" deleting={deleting} className={MENU_ITEM} onClick={() => { onClose(); onDelete(bot); }} />];
-  const chiefItem = () => item(
-    <Crown size={16} className={bot.chiefOfStaff ? "text-accent" : "text-ink-secondary"} />,
-    bot.chiefOfStaff ? t("sidebar.bot.removeChief") : t("sidebar.bot.makeChief"),
-    () => dispatch({ type: "updateBot", botId: bot.id, patch: { chiefOfStaff: !bot.chiefOfStaff } }),
-    member ? { disabled: true, hint: t("sidebar.bot.chiefAdminOnly") }
-      : { disabled: !bot.chiefOfStaff && !canCoordinate, hint: !bot.chiefOfStaff && !canCoordinate ? t("sidebar.bot.chiefNeedsEngine") : undefined },
-  );
   const openForSettings = () => {
     if (selectedIsBot) dispatch({ type: "select", id: bot.id });
     else openBot(dispatch, bot, showThreads);
@@ -337,7 +329,6 @@ export function BotContextMenu({
       openForSettings();
       if (!store.state().settingsOpen) dispatch({ type: "toggleSettings", open: true });
     });
-    const owner = false ? item(<Users size={16} className="text-ink-secondary" />, "", () => {}) : null;
     const rows = member ? [] : allThreadRows(bot);
     const threadDeletes = [
       ...(rows.length >= 2 ? [item(<Trash2 size={16} />, t("task.deleteAllConversations"), () => clearThreads.ask(bot.id), { danger: true })] : []),
@@ -352,14 +343,12 @@ export function BotContextMenu({
         { disabled: readingBotId !== null, keepOpen: true },
       )
       : item(<BellDot size={16} className="text-ink-secondary" />, t("sidebar.bot.simple.markUnread"), () => dispatch({ type: "markUnread", botId: bot.id }));
-    const moreItems = remoteClient ? [editProfile, owner, ...deleteAll] : [
+    const moreItems = remoteClient ? [editProfile, ...deleteAll] : [
       editProfile,
       pause,
       pauseAll,
       null,
       member && !ownEdit ? null : item(<Copy size={16} className="text-ink-secondary" />, t("sidebar.bot.duplicate"), () => dispatch({ type: "duplicateBot", botId: bot.id })),
-      owner,
-      ...moveToTeam.items(bot, item),
       ...moveToCloud.items(bot, item),
       ...deleteAll,
     ];
@@ -381,7 +370,7 @@ export function BotContextMenu({
       item(<Archive size={16} className="text-ink-secondary" />, t("sidebar.bot.archive"), () => onArchive(bot), { disabled: archiveBlocked, hint: archiveHint }),
       <BotDeleteMenuItem key="delete" deleting={deleting} className={MENU_ITEM} onClick={() => { onClose(); onDelete(bot); }} />,
     ];
-    return <>{clearThreads.dialog}{moveToTeam.dialog}{moveToCloud.dialog}{createPortal(
+    return <>{clearThreads.dialog}{moveToCloud.dialog}{createPortal(
       <div
         ref={menuRef}
         data-bot-menu
@@ -415,7 +404,7 @@ export function BotContextMenu({
     )}{flyoutSheet({ more: moreItems, move: moveItems, publish: publishItems })}</>;
   }
 
-  return <>{clearThreads.dialog}{moveToTeam.dialog}{moveToCloud.dialog}{createPortal(
+  return <>{clearThreads.dialog}{moveToCloud.dialog}{createPortal(
     <div
       ref={menuRef}
       data-bot-menu
@@ -435,7 +424,6 @@ export function BotContextMenu({
       {!member && item(<Trash2 size={16} />, t("task.deleteAll"), () => clearThreads.ask(bot.id), { danger: true })}
       {!member && closedThreadRows(allThreadRows(bot)).length > 0 && item(<Trash2 size={16} />, t("task.deleteClosed"), () => clearThreads.ask(bot.id, "closed"), { danger: true })}
       {divider("threads")}
-      {false && item(<Users size={16} className="text-ink-secondary" />, "", () => {})}
       {remoteClient ? [
         mayMove && item(<FolderPlus size={16} className="text-ink-secondary" />, t("sidebar.bot.moveToSection"), () => {
           onClose();
@@ -484,7 +472,7 @@ export function BotContextMenu({
         item(<ClipboardCopy size={16} className="text-ink-secondary" />, t("sidebar.copyConversationId"), () => {
           void copyText(bot.threadId);
         }),
-        divider("d3"), ...moveToTeam.items(bot, item), ...moveToCloud.items(bot, item),
+        divider("d3"), ...moveToCloud.items(bot, item),
         ...(bot.defaultBot ? [<HideDefaultBotItem key="hide" bot={bot} onDone={onClose} className={MENU_ITEM} />, ...(member ? [] : [<DemoteDefaultBotItem key="demote" bot={bot} onDone={onClose} className={MENU_ITEM} />])] : member ? ownDelete() : [
           item(<Archive size={16} className="text-ink-secondary" />, t("sidebar.bot.archive"), () => onArchive(bot), { disabled: archiveBlocked, hint: archiveHint }),
           <BotDeleteMenuItem key="delete" deleting={deleting} className={MENU_ITEM} onClick={() => { onClose(); onDelete(bot); }} />,

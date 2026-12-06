@@ -64,7 +64,7 @@ export function ConnectAi({ hosted = false, tested, onChoose }: { hosted?: boole
     try {
       const d = await api(fresh ? "/api/instances?fresh=1" : "/api/instances", { signal: AbortSignal.timeout(10_000) });
       if (request !== latestRequest.current) return;
-      dispatch({ type: "instances", instances: d.instances ?? [], claudeSignIn: undefined });
+      dispatch({ type: "instances", instances: d.instances ?? [] });
       setFailed(false);
     } catch {
       if (request === latestRequest.current) setFailed(true);

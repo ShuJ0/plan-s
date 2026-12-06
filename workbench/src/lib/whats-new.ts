@@ -1,12 +1,22 @@
 const usd = (dollars: number): string => `$${dollars.toFixed(2)}`;
-type CloudAccountState = any;
-type CloudOffer = any;
-const CLOUD_TEAM_TIERS = [] as string[];
+type CloudAccountState = {
+  status?: string;
+  clouds?: { managed?: boolean; status?: string; teamId?: string | null }[];
+  teams?: unknown[];
+  entitlement?: { tier?: string };
+  checkout?: unknown;
+  adding?: unknown;
+  staging?: boolean;
+};
+interface CloudOfferPlan { tier: string; amount: number; trialDays?: number }
+interface CloudOffer { plans: CloudOfferPlan[] }
+const CLOUD_TEAM_TIERS: readonly string[] = [];
 import { track } from "@/lib/analytics";
 import { t } from "@/lib/i18n";
 import { reportModelgoOffer, type ModelgoOfferAction } from "@/lib/modelgo-offer";
 import { WHATS_NEW_NOTICE } from "@/lib/notices";
-type TeamsAction = unknown;
+/** What the Team slide may start (src/lib/teams-whats-new.ts), kept for the popup's shapes. */
+type TeamsAction = { kind: "invite"; url: string } | { kind: "got-it" } | { kind: "start"; inApp: boolean; url?: string };
 
 /** The plan slides, which sell a Cloud plan or a team. `server` opens Add your own server; `modelgo` is the sponsor's;
  * `together` carries the notice of "This computer and My Cloud together". */
@@ -29,7 +39,7 @@ const listedCloud = (account: CloudAccountState, team: boolean) =>
   (account.clouds ?? []).some(cloud => cloud.managed !== false && cloud.status !== "ended" && (cloud.teamId !== null) === team);
 
 export function whatsNewAudience(account: CloudAccountState | null): WhatsNewAudience | null {
-  const view = null;
+  const view: { kind: "unknown" | "connecting" | "signed-out" | "paid" | "free" } = { kind: "free" };
   if (view.kind === "unknown" || view.kind === "connecting") return null;
   if (view.kind === "signed-out") return "none";
   if (account?.status !== "connected") return "other";

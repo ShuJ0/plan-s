@@ -20,7 +20,7 @@ export function forgetSharedSession(): void {
 function watchDesktopAccount(): void {
   if (watching || typeof window === "undefined") return;
   watching = true;
-  window.ogb?.cloudAccount?.onState?.(forgetSharedSession);
+  // electron/cloud-account.mjs is gone: nothing on the bridge changes the signed-in account now.
 }
 
 /** One session read for readers that ask together: they share the request under way, and its answer serves those that

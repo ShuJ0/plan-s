@@ -20,38 +20,3 @@ describe("where a routine runs, said where it is scheduled", () => {
   });
 });
 
-describe("the note's way to My Cloud", () => {
-  it("says it in plain words with Open the Cloud as the link, and asks before leaving the routine being edited", async () => {
-    const { createElement } = await import("react");
-    const { renderToStaticMarkup } = await import("react-dom/server");
-    const { vi } = await import("vitest");
-    vi.resetModules();
-    const connectHome = vi.fn(async () => ({}));
-    const confirm = vi.fn(() => false);
-    vi.stubGlobal("window", { ogb: { cloudAccount: { connectHome } }, confirm });
-    vi.doMock("@/state/store", () => ({ useStore: () => ({ state: { config: { cloudHome: false } }, dispatch: vi.fn() }) }));
-    vi.doMock("./ProIntroduction", () => ({ useCloudPlan: () => ({ view: { kind: "paid", label: "Pro", checking: false }, account: { machine: { status: "ready" } } }) }));
-    vi.doMock("./onboarding/WelcomeGate", () => ({ localDesktopPage: () => true }));
-    vi.doMock("@/lib/brand", () => ({ brandStatus: () => ({ source: "default" }), productName: () => "MausBot" }));
-    const { RoutineScheduleNote } = await import("./RoutineScheduleNote");
-    const html = renderToStaticMarkup(createElement(RoutineScheduleNote));
-    expect(html.replace(/<[^>]+>/g, "")).toContain("To run routines 24/7, create them in the Cloud. Open the Cloud");
-    expect(html.match(/<button[^>]*>([^<]*)<\/button>/)?.[1]).toBe("Open the Cloud");
-    const tree = RoutineScheduleNote() as { props: { children: unknown } };
-    const find = (node: unknown): { props: { onClick(): void } } | undefined => {
-      if (!node || typeof node !== "object") return undefined;
-      if (Array.isArray(node)) return node.map(find).find(Boolean);
-      const element = node as { type?: unknown; props?: { children?: unknown; onClick?: () => void } };
-      if (element.type === "button") return element as { props: { onClick(): void } };
-      return find(element.props?.children);
-    };
-    find(tree)!.props.onClick();
-    expect(confirm).toHaveBeenCalledWith("Open the Cloud? This routine isn't saved, so it closes without saving.");
-    expect(connectHome).not.toHaveBeenCalled();
-    confirm.mockReturnValue(true);
-    find(tree)!.props.onClick();
-    expect(connectHome).toHaveBeenCalledOnce();
-    vi.unstubAllGlobals();
-    vi.doUnmock("@/state/store"); vi.doUnmock("./ProIntroduction"); vi.doUnmock("./onboarding/WelcomeGate"); vi.doUnmock("@/lib/brand");
-  });
-});

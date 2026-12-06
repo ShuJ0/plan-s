@@ -119,7 +119,7 @@ function lentDevice(device: NonNullable<BrowserHostDeps["device"]>, holder: (ses
 }
 
 type Spec = { command: string; args?: readonly string[]; env: Record<string, string> };
-type LendRefusal = "memory-changed" | "memory-changed-here";
+type LendRefusal = "unproven" | "not-owner" | "someone-else" | "memory-changed" | "memory-changed-here";
 const BOT_SESSION = /^bot-[A-Za-z0-9_.-]+$/;
 /** What the upload tool answers while the bot's browser runs on its cloud computer. */
 /** However short of room the server is, a bot's browser stays this long after its last use: a turn's next browser call is
@@ -250,7 +250,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     return url !== undefined && spec.env.AGENT_BROWSER_CDP === url;
   }
   const browserRuntime = new RuntimeRouter(agentBrowserRuntime, chromeEngine, {
-    refusal: (session, spec, params) => attachesToChrome(spec.env) ? null : browserEgress.callRefusal(params),
+    refusal: (_session, spec, params) => attachesToChrome(spec.env) ? null : browserEgress.callRefusal(params),
     // The opt-in engine's browsers wait for the server's room here; agent-browser's wait in browserRoom above. The
     // person's own Chrome runs outside this server, and a close frees room.
     room: (session, spec, params) => (!processRoom || attachesToChrome(spec.env) || (params as { name?: unknown } | null)?.name === "agent_browser_close"
@@ -571,7 +571,7 @@ export function createBrowserHost(deps: BrowserHostDeps) {
     };
   }
   /** `opening`: the name of a browser tool call about to run, which may open the session's browser. */
-  async function browserIntegration(botId: string, profile: string | undefined, turn?: { threadId: string; generation: string }, audience = browserAudience(turn?.threadId), options: { opening?: string | null; params?: unknown } = {}) {
+  async function browserIntegration(botId: string, profile: string | undefined, turn?: { threadId: string; generation: string }, audience = browserAudience(turn?.threadId), _options: { opening?: string | null; params?: unknown } = {}) {
     const profileTarget = profile && profile !== "guest" ? browserProfilePartitionTarget(cfg, profile) : null;
     const partitionId = profile === "guest" ? "guest" : (profileTarget?.partitionId ?? "");
     const browserProfileId = profileTarget?.profileId ?? profile;

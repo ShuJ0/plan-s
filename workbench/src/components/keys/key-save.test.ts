@@ -37,13 +37,11 @@ describe("saving an AI provider key", () => {
     expect(fixture.api).toHaveBeenCalledExactlyOnceWith("/api/config", { method: "PUT", body: JSON.stringify(keyEntry(id).target!.patch("fixture-key", false)) });
   });
 
-  it("sends a provider key to the host's server from a desktop paired to it, but not a key the host keeps encrypted", async () => {
+  it("sends a provider key to the host's server from a desktop paired to it", async () => {
     const setCredential = vi.fn().mockResolvedValue({});
     vi.stubGlobal("window", { ogb: { setCredential, remoteClient: { active: true } } });
     await saveKey(keyEntry("openai").target!, "fixture-key", false);
     expect(setCredential).not.toHaveBeenCalled();
     expect(fixture.api).toHaveBeenCalledOnce();
-    await saveKey(keyEntry("box").target!, "fixture-key", false);
-    expect(setCredential).toHaveBeenCalledExactlyOnceWith("boxToken", "fixture-key");
   });
 });

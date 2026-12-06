@@ -41,6 +41,9 @@ export function followupLine(facts: HelperFollowupFacts): string {
   return followupText(facts, (key, params) => t(key, params), (items) => new Intl.ListFormat(activeLocale(), { style: "long", type: "conjunction" }).format(items));
 }
 
+/** The team people bridge is gone with teams: the list is empty, so this never names someone. */
+type TeamPeople = { admin?: boolean; people: Array<{ role: string; name: string }> };
+
 /** Who a User reads connects the AI, once the team's people are known; nothing for someone who can connect one themselves. */
 export function whoConnectsAi(team: Pick<TeamPeople, "people" | "admin"> | null): string | undefined {
   return team && !team.admin ? team.people.find((person) => person.role === "owner")?.name ?? "" : undefined;

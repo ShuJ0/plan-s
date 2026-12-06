@@ -48,13 +48,13 @@ export function useDevices({ here, client, name, kind }: { here: boolean; client
       environments?.state().then((next) => { if (alive.current) setPlaces(next); }),
       environments?.status?.().then((next) => { if (alive.current) setStatuses(next); }),
       (here ? window.ogb?.computerSharing?.servers?.() : undefined)?.then((next) => { if (alive.current) setLending(next); }),
-      admin ? api<{ sessions?: SignedInDevice[]; current?: string | null }>("/api/auth/sessions", { background: true })
+      admin ? api<{ sessions?: SignedInDevice[]; current?: string | null }>("/api/auth/sessions")
         .then((body) => { if (alive.current) setSessions({ sessions: Array.isArray(body.sessions) ? body.sessions : [], current: typeof body.current === "string" ? body.current : null }); }) : undefined,
       // Which computer each bot works on: an admin route too, read in the background so a sleeping Cloud stays asleep.
-      admin ? fetchBotComputers({ background: true })
+      admin ? fetchBotComputers()
         .then((body) => { if (alive.current) setBotRows(Array.isArray(body.rows) ? body.rows : null); }, () => { if (alive.current) setBotRows(null); }) : undefined,
       // A 404 is a place that lends no computers (the family is off for this request).
-      api<{ known?: LentDevice[] }>("/api/shared-computers", { background: true })
+      api<{ known?: LentDevice[] }>("/api/shared-computers")
         .then((body) => { if (alive.current) setLent(Array.isArray(body.known) ? body.known : []); }, () => { if (alive.current) setLent(null); }),
     ]);
     if (alive.current) setAnswered(true);

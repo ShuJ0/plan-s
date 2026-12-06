@@ -1,6 +1,6 @@
 type PairingOffer = any;
 const canPairDevices = (_state: unknown): boolean => false;
-const computerLink = (_offer: any, _address: string): { link: string; address: string } | null => null;
+const computerLink = (_offer: any, _address: string | null): { link: string; address: string } | null => null;
 const pairingBlockedReason = (_session: unknown): string => "";
 const phoneSecretNote = (_offer: any): string => "";
 const phoneRefusedHost = (_url: string): string | null => null;
@@ -142,8 +142,8 @@ export function PairCodePanel({ kind, address, onConnected, cloudHome = false, a
       if (document.visibilityState === "hidden") return;
       setNow(Date.now());
       void Promise.all([
-        api<{ sessions?: Array<{ id: string; label: string; person?: string }> }>("/api/auth/sessions", { background: true }),
-        api<{ pairings?: Array<{ id: string }> }>("/api/auth/pairing", { background: true }),
+        api<{ sessions?: Array<{ id: string; label: string; person?: string }> }>("/api/auth/sessions"),
+        api<{ pairings?: Array<{ id: string }> }>("/api/auth/pairing"),
       ]).then(([body, codes]) => {
         // Another device signing in meanwhile is not this one: while this code is still open, every session is known.
         if ((codes.pairings ?? []).some((pairing) => pairing.id === offer.id)) {
@@ -174,9 +174,6 @@ export function PairCodePanel({ kind, address, onConnected, cloudHome = false, a
   const link = offer ? (kind === "computer" ? computerLink(offer, address) : offer.url ? { link: offer.url, address: "" } : null) : null;
   const { state: copied, copy } = useCopyFeedback(link?.link ?? "");
 
-  if (session?.kind === "session" && session.team && config?.team?.name) {
-    return <TeamPhoneCard team={config.team.name} blocked={config.managedPolicy?.remoteAccess === false ? t("policy.teamRemoteBlocked", { organization: config.managedPolicy.organizationName }) : null} />;
-  }
   if (session && !canPairDevices(session)) {
     return <p data-pair-blocked="" className="text-[13px] leading-[18px] text-ink-secondary">{t(pairingBlockedReason(session) === "chat-only" ? "remote.serverPairing.chatOnlyShort" : "devicesPage.addFlow.adminOnly")}</p>;
   }

@@ -68,6 +68,9 @@ function sameRow(previous: RoomTextMessageProps, next: RoomTextMessageProps): bo
 
 /** One text message in a room: drawn again only when its own props or the store slices it shows change, or, while it
  * streams, its words. */
+// Team peers were removed with the Team Cloud feature; one shared empty object keeps memo deps stable.
+const NO_TEAMMATES = { people: [], peers: [] };
+
 export const RoomTextMessage = memo(function RoomTextMessage({
   groupId,
   threadId,
@@ -109,7 +112,7 @@ export const RoomTextMessage = memo(function RoomTextMessage({
   useEffect(() => { if (focusedSearch && collapsible) setExpanded(true); }, [focusedSearch, collapsible, focusNonce]);
   const simple = !useAdvancedMode();
   const speakerBot = members.find((member) => member.id === m.from?.botId);
-  const botText = rawText; const teammates = { people: [], peers: [] }; const peers = useMemo(() => [...members, ...(dm ? [] : departmentChoices(members)), ...teammates.peers], [members, dm, teammates]);
+  const botText = rawText; const peers = useMemo(() => [...members, ...(dm ? [] : departmentChoices(members)), ...NO_TEAMMATES.peers], [members, dm]);
   const pin = roomPin({ id: groupId, pinnedMessageId: pinned ? m.id : undefined }, m, dispatch);
   const forkAction = !phone && !dm && m.kind === "text" && !m.id.startsWith("optimistic-")
     ? [forkMessageItem({ kind: "group", ownerId: groupId, threadId, messageId: m.id }, dispatch, working)] : [];

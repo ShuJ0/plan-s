@@ -5,7 +5,6 @@ import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Action, AppState, Bot, InstanceInfo } from "@/state/store";
-import { viewerClosedRelease } from "./computer-takeover";
 
 const fixture = vi.hoisted(() => ({
   advanced: false,
@@ -190,11 +189,8 @@ function pressEscape() {
 }
 
 describe("taking control of a Local VM", () => {
-  it.each([
-    ["Local VM", { computer: "vm" }],
-    ["VPS", { computer: "cloud", cloudBackend: "vps" }],
-    ["provider-hosted cloud", { computer: "cloud" }],
-  ] as const)("Advanced watches %s full screen without taking control", async (_label, config) => {
+  it("Advanced watches a Local VM full screen without taking control", async () => {
+    const config = { computer: "vm" } as const;
     fixture.advanced = true;
     await open(makeBot(config));
     await press("Full screen");
@@ -212,45 +208,6 @@ describe("taking control of a Local VM", () => {
     expect(fixture.controls.map((control) => control.action)).toEqual(["take"]);
   });
 
-  it.each(["before opening", "while watching"] as const)("Advanced can watch a Local VM full screen when sign-in is requested %s", async (timing) => {
-    fixture.advanced = true;
-    await open(makeBot({ computer: "vm" }));
-    const watch = () => document.querySelector<HTMLElement>("[data-watch-full-screen]");
-    const trigger = button("Full screen")!;
-    trigger.focus();
-    if (timing === "while watching") {
-      await press("Full screen");
-      expect(watch()).not.toBeNull();
-    }
-
-    state = {
-      ...state,
-      computerControl: {
-        ...state.computerControl,
-        scout: {
-          held: false,
-          helpReason: "Sign in to the fixture",
-          help: { botId: "scout", threadId: "thread", messageId: "sign-in", site: "fixture.invalid", place: "vm" },
-        },
-      },
-    };
-    draw();
-    await settle();
-    expect(document.querySelector('[data-testid="sign-in-banner"]')?.textContent).toContain("fixture.invalid");
-    expect(fixture.controls).toEqual([]);
-    if (timing === "before opening") await press("Full screen");
-    expect(watch()).not.toBeNull();
-    expect(fixture.controls).toEqual([]);
-
-    pressEscape();
-    await settle();
-    expect(watch()).toBeNull();
-    expect(document.activeElement).toBe(trigger);
-    expect(fixture.controls).toEqual([]);
-    const takeButtons = [...document.querySelectorAll("button")].filter((candidate) => candidate.textContent?.trim() === "Take control");
-    expect(takeButtons).toHaveLength(1);
-    expect(takeButtons[0]!.closest('[data-testid="sign-in-banner"]')).not.toBeNull();
-  });
 
   it("turns the panel's own picture into the live desktop at once; no window or tab opens", async () => {
     await open(makeBot({ computer: "vm" }));
@@ -458,42 +415,5 @@ describe("taking control of a Local VM", () => {
     expect(releases()).toHaveLength(1);
     expect(liveDesktop()).toBeNull();
     expect(document.body.textContent).toContain("MausBot couldn't open the live desktop. Try again.");
-  });
-});
-
-describe("taking control of other computers", () => {
-  it("a VPS is driven in place too, and handing back closes its viewer tunnel", async () => {
-    await open(makeBot({ computer: "cloud", cloudBackend: "vps" }));
-    await press("Take control");
-    await shownLive();
-    expect(liveDesktop()!.dataset.target).toBe("vps/scout");
-    expect(fixture.controls[0]).toMatchObject({ action: "take", target: "vps/scout" });
-    expect(window.ogb!.desktopViewer!.open).not.toHaveBeenCalled();
-    await press("Hand control back");
-    expect(fixture.beacons.some((beacon) => beacon.url.startsWith("/api/bots/scout/computer/viewer-close"))).toBe(true);
-  });
-
-  it("a cloud computer's provider-hosted desktop still opens in the app's own viewer window", async () => {
-    await open(makeBot({ computer: "cloud" }));
-    await press("Take control");
-    expect(liveDesktop()).toBeNull();
-    expect(fixture.posts).toContain("/api/bots/scout/computer/join");
-    expect(window.ogb!.desktopViewer!.open).toHaveBeenCalledWith("https://desktop.invalid/scout", "Scout's live desktop", "scout");
-  });
-
-  it("closing a cloud computer's viewer window gives back the hold its open took, by that lease", async () => {
-    await open(makeBot({ computer: "cloud" }));
-    await press("Take control");
-    expect(viewerClosedRelease("scout")).toEqual({ action: "release", controlLeaseId: fixture.controls[0]!.controlLeaseId });
-  });
-
-  it("a cloud computer's desktop is taken before it opens even while the bot shows a hold another device has elsewhere", async () => {
-    fixture.held = true;
-    heldElsewhere(true);
-    await open(makeBot({ computer: "cloud" }));
-    await press("Full screen");
-    expect(fixture.controls).toEqual([{ action: "take", controlLeaseId: expect.stringMatching(/^[0-9a-f]{36}$/) }]);
-    expect(fixture.controlPaths.at(-1)).toContain("threadId=thread");
-    expect(window.ogb!.desktopViewer!.open).toHaveBeenCalledWith("https://desktop.invalid/scout", "Scout's live desktop", "scout");
   });
 });

@@ -9,7 +9,8 @@ import { moveChangeText } from "@/lib/move-changes";
 import { usePlacesTogether } from "@/lib/places-together";
 import { Switch } from "./SettingsPrimitives";
 
-const bridge = () => (!window.ogb?.remoteClient?.active ? window.ogb?.cloudSendPage : undefined);
+type CloudSendPage = { moveChanges?: (ids: string[]) => Promise<{ facts: MoveFacts; lending: Omit<MoveLending, "together"> }> };
+const bridge = (): CloudSendPage | undefined => undefined;
 
 type Known = { facts: MoveFacts; lending: Omit<MoveLending, "together"> };
 

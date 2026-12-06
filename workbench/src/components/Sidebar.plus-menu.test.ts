@@ -41,7 +41,7 @@ vi.mock("@/state/store", async (importOriginal) => {
 });
 
 import { Sidebar } from "./Sidebar";
-const NewBotItems = () => null;
+import { NewBotItems } from "./NewBotItems";
 const drawSidebar = (Sidebar as unknown as { type: (props: import("react").ComponentProps<typeof Sidebar>) => import("react").ReactNode }).type;
 
 type Props = { children?: ReactNode; onClick?: () => void; role?: string; className?: string; [key: string]: unknown };
@@ -78,12 +78,7 @@ function plusMenu(admin: boolean | null, team = false) {
 
 describe("the sidebar's + menu", () => {
   it("offers a new bot, a department, templates and Import… to someone who can make one, and while that isn't known yet", () => {
-    for (const admin of [true, null]) expect(plusMenu(admin)).toEqual(["New bot", "New group chat", "Add department", "Templates", "Import…"]);
-  });
-
-  it("offers a team's User a new bot of their own, and departments, templates and Import… only to its admins", () => {
-    expect(plusMenu(false, true)).toEqual(["New bot", "New group chat"]);
-    expect(plusMenu(true, true)).toEqual(["New bot", "New group chat", "Add department", "Templates", "Import…"]);
+    for (const admin of [true, null]) expect(plusMenu(admin)).toEqual(["New bot", "New group chat", "Add department", "Import…"]);
   });
 
   it("makes the new bot where the person is, as before", () => {
@@ -139,7 +134,7 @@ describe("the sidebar's + menu with a room open", () => {
 
   it("offers a new thread in that room first, keeps New group chat, and starts it the way the room's own + does", () => {
     const items = withRoom().filter(item);
-    expect(items.map(itemWords)).toEqual(["New thread in Launch room", "New bot", "New group chat", "Add department", "Templates", "Import…"]);
+    expect(items.map(itemWords)).toEqual(["New thread in Launch room", "New bot", "New group chat", "Add department", "Import…"]);
     fixture.dispatch.mockClear();
     items[0]!.props.onClick!();
     expect(fixture.dispatch.mock.calls).toEqual([[{ type: "newGroupTask", groupId: "room" }]]);

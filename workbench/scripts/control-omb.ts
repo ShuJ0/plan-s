@@ -2,7 +2,7 @@
 // The openmausbot headless verbs for verifying an isolated fixture. A verb that
 // changes something never runs on a server it merely found.
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, copyFileSync, mkdirSync, mkdtempSync, openSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -138,6 +138,17 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
     if (value && platformKeys.has(normalized)) childEnv[normalized] = value;
   }
   const fixtureTemp = join(dataDir, "tmp");
+  // A node of the fixture's own, not the folder node happens to sit in: a machine
+  // whose node lives beside its own engine CLIs (a dsh next to node) would otherwise
+  // leak them into every fixture, which #2035's blindness assertion covers too.
+  const fixtureBin = join(dataDir, "bin");
+  mkdirSync(fixtureBin, { recursive: true });
+  const nodeName = process.platform === "win32" ? "node.exe" : "node";
+  try {
+    symlinkSync(process.execPath, join(fixtureBin, nodeName));
+  } catch {
+    copyFileSync(process.execPath, join(fixtureBin, nodeName));
+  }
   Object.assign(childEnv, {
     HOME: dataDir,
     USERPROFILE: dataDir,
@@ -158,7 +169,7 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
     FAKE_CLAUDE_DUMP: join(dataDir, "fake-claude-dump.json"),
     // POSIX resolves the fake CLI's `#!/usr/bin/env node` shebang through PATH;
     // Windows resolves it through spawnCli without a shell.
-    PATH: dirname(process.execPath),
+    PATH: fixtureBin,
     // Without it the server also scans /opt/homebrew/bin, /usr/local/bin and the
     // login shell's PATH, finding a developer's own engine CLIs that CI lacks.
     OMB_TEST_SEALED_PATH: "1",

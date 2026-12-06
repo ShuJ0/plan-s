@@ -179,14 +179,5 @@
   "windowControls",
   "windowFrame",
   "workspaces"
- ],
- "homePage": [
-  "callActive",
-  "exportDiagnostics",
-  "onChatLink",
-  "onOpenAppSettings",
-  "onPackageInstall",
-  "openAtLogin",
-  "openLogsFolder"
  ]
 }

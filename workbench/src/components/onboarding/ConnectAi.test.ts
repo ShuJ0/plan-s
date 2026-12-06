@@ -2,7 +2,6 @@
 import { act, createElement, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-type ManagedDesktopBridge = any;
 import { setLocale } from "@/lib/i18n";
 import type { InstanceInfo } from "@/state/store";
 
@@ -50,7 +49,6 @@ const engine = (instanceId: string, driverKind: string, displayName: string, rea
 const openCode = (): InstanceInfo => ({ ...engine("opencodeGo", "opencodeGo", "OpenCode", false),
   install: { docsUrl: "https://example.test", server: { standalone: { version: "1", downloadBytes: 1 } } } } as InstanceInfo);
 const freeOpenCode = (): InstanceInfo => ({ ...openCode(), snapshot: { state: "available", authenticated: true, freeFallback: true } });
-const bridge = { onState: vi.fn(), state: vi.fn() } as unknown as ManagedDesktopBridge;
 let host: HTMLDivElement, root: Root;
 const text = () => host.textContent ?? "";
 const show = async (extra: { hosted?: boolean } = {}) => {
@@ -243,21 +241,6 @@ describe("connecting an AI on the first screen", () => {
     f.instances = [engine("claude", "claudeAgent", "Claude", false), engine("codex", "codex", "Codex", true), plan];
     await show();
     expect([...host.querySelectorAll("[data-ai-recommended]")].map((node) => node.getAttribute("data-ai-recommended"))).toEqual(["claude"]);
-  });
-
-  it("offers the organization sign-in under Other ways on this computer's own window only", async () => {
-    await show();
-    await otherWays();
-    expect(f.row).toBeNull();
-    vi.stubGlobal("ogb", { organization: bridge });
-    window.ogb = { organization: bridge } as unknown as typeof window.ogb;
-    await show({ hosted: true });
-    expect(f.row).toBeNull();
-    await show();
-    expect(f.row?.bridge).toBe(bridge);
-    f.row!.onOpenSettings();
-    expect(f.dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "organization" });
-    delete window.ogb;
   });
 
   it("opens as the Connect an AI dialog, which Escape and a click outside close", async () => {

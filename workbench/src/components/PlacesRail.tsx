@@ -17,7 +17,7 @@ import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { activeLocale, t } from "@/lib/i18n";
 import { localizedRelativeTime } from "@/lib/relative-time";
-import { REACH_SHORT } from "@/lib/place-reach";
+import { REACH_SHORT, type PlaceReach } from "@/lib/place-reach";
 import { productName } from "@/lib/brand";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { useBesideFramed } from "@/lib/chrome-rail";
@@ -53,7 +53,7 @@ function placeStatus(place: RailPlace, now: number): string {
   if (place.progress !== undefined) return t("rail.settingUp", { name });
   if (place.attention) return t("rail.attention", { name });
   if (place.ended) return t("rail.ended", { name });
-  const status = place.reach ? t("rail.reach", { name, state: t(REACH_SHORT[place.reach], { app: productName() }) })
+  const status = place.reach ? t("rail.reach", { name, state: t(REACH_SHORT[place.reach as PlaceReach], { app: productName() }) })
     : place.offline
     ? place.lastSeenAt ? t("rail.lastSeen", { name, when: localizedRelativeTime(place.lastSeenAt, activeLocale(), now) }) : t("rail.offline", { name })
     : place.pairs ? t("rail.notConnected", { name }) : name;
@@ -107,13 +107,12 @@ function ProgressRing({ value = 0, waiting = false }: { value?: number; waiting?
 }
 
 /** What a place's mark draws: its kind, its name's letters and its colour, faded while it is offline or has ended. */
-type MarkedPlace = Pick<RailPlace, "kind" | "name" | "offline" | "ended"> & Partial<Pick<RailPlace, "named">> & { color: unknown };
+type MarkedPlace = Pick<RailPlace, "kind" | "name"> & Partial<Pick<RailPlace, "offline" | "ended" | "named">> & { color: unknown };
 
 export function PlaceMark({ place, size = TILE }: { place: MarkedPlace; size?: number }) {
-  const color = null;
   return <span aria-hidden="true" data-rail-offline={place.offline ? "" : undefined} data-rail-ended={place.ended ? "" : undefined}
-    className={cn("grid shrink-0 place-items-center font-semibold leading-none", color ? "text-white" : "bg-card text-ink", (place.offline || place.ended) && "opacity-55 grayscale")}
-    style={{ width: size, height: size, borderRadius: tileRadius(size), fontSize: Math.round(size * 0.4), ...(color ? { background: cloudColorFill(color) } : {}) }}>
+    className={cn("grid shrink-0 place-items-center bg-card font-semibold leading-none text-ink", (place.offline || place.ended) && "opacity-55 grayscale")}
+    style={{ width: size, height: size, borderRadius: tileRadius(size), fontSize: Math.round(size * 0.4) }}>
     {place.kind === "computer" && !place.named ? <Laptop size={Math.round(size * 0.46)} /> : place.kind === "account" ? <UserRound size={Math.round(size * 0.5)} /> : placeInitials(place.name)}
   </span>;
 }
@@ -429,7 +428,7 @@ export function PlacesRail({ chrome = false }: { chrome?: boolean }) {
   const click = (next: { id: string; from: string | null } | null) => { lastClick.current = next; setClicked(next); };
   // The place last asked for, until main lists it on screen: the one still marked meanwhile can be clicked to stay.
   const asked = useRef<string | null>(null);
-  useEffect(() => { if (asked.current && state.places.find((place) => place.id === asked.current)?.active) asked.current = null; }, [state.places]);
+  useEffect(() => { if (asked.current && state.places.find((place: RailPlace) => place.id === asked.current)?.active) asked.current = null; }, [state.places]);
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!more && !menu) return;
@@ -440,7 +439,7 @@ export function PlacesRail({ chrome = false }: { chrome?: boolean }) {
     window.addEventListener("mousedown", away);
     return () => window.removeEventListener("mousedown", away);
   }, [more, menu]);
-  const going = clicked && clicked.id !== clicked.from ? state.places.find((place) => place.id === clicked.id) ?? null : null;
+  const going = clicked && clicked.id !== clicked.from ? state.places.find((place: RailPlace) => place.id === clicked.id) ?? null : null;
   const veil = chrome && going?.settling === undefined ? going : null;
   const covering = more || adding || connecting !== null || menu !== null || accounts !== null || veil !== null || footMenu || homeAsk !== null;
   useEffect(() => { if (chrome) void window.ogb?.rail?.expand?.(covering)?.catch(() => {}); }, [chrome, covering]);
@@ -448,7 +447,7 @@ export function PlacesRail({ chrome = false }: { chrome?: boolean }) {
   const bridge = window.ogb?.workspaces;
   const open = (place: RailPlace) => {
     if (!place.opens) { if (place.pairs) setConnecting(place.name); return; }
-    const onScreen = state.places.find((entry) => entry.active)?.id ?? null;
+    const onScreen = state.places.find((entry: RailPlace) => entry.active)?.id ?? null;
     if (place.id === lastClick.current?.id || (place.id === onScreen && (asked.current === null || asked.current === place.id))) return;
     asked.current = place.id;
     const mine = ++clicks.current;
@@ -506,11 +505,11 @@ export function PlacesRail({ chrome = false }: { chrome?: boolean }) {
     {chrome && <div data-rail-foot className="mt-auto flex flex-col items-center pb-3 pt-2" style={noDrag}><RailFoot onMenu={setFootMenu} /></div>}
     {/* The list is read again while it is open: the menu shows the place as main lists it now. */}
     {menu && <div ref={menuRef} style={noDrag}>
-      <PlaceMenu key={menu.place.id} place={state.places.find((entry) => entry.id === menu.place.id) ?? menu.place} top={menu.top} onClose={() => setMenu(null)}
+      <PlaceMenu key={menu.place.id} place={state.places.find((entry: RailPlace) => entry.id === menu.place.id) ?? menu.place} top={menu.top} onClose={() => setMenu(null)}
         onMakeHome={(place) => { setMenu(null); setHomeAsk(place); }} />
     </div>}
     <MakeHomeConfirm id={homeAsk?.id ?? null} name={homeAsk?.name ?? ""} open={homeAsk !== null} onCancel={() => setHomeAsk(null)} onStarted={() => setHomeAsk(null)} />
-    {adding && <PlaceAddSheet choices={state.add} places={state.places} onClose={() => setAdding(false)} onAccount={() => { setAdding(false); setAccounts({ adding: "", note: null }); }} />}
+    {adding && <PlaceAddSheet choices={state.add} places={state.places} onClose={() => setAdding(false)} />}
     {accounts && <AccountsSheet adding={accounts.adding} note={accounts.note} onClose={() => setAccounts(null)} />}
     {connecting !== null && <PlaceAddSheet choices={state.add} connect={{ name: connecting }} onClose={() => setConnecting(null)} />}
     {veil && <div role="status" data-rail-veil style={drag} className="absolute inset-y-0 left-full z-40 flex w-[calc(100vw-2.25rem)] flex-col items-center justify-center gap-3 bg-panel text-[13px] text-ink-secondary">

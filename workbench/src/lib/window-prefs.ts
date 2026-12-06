@@ -80,10 +80,8 @@ const PREFS: { [I in WindowPrefId]: Pref<I> } = {
     read: async () => { const state = await ogb()?.talkShortcut?.state(); return state?.available ? { enabled: state.enabled, key: state.key } : undefined; },
     write: (change) => ogb()?.talkShortcut?.set(change),
   },
-  "account.productEmails": {
-    read: async () => { const state = await ogb()?.updatesConsent?.state(); return state?.available ? state.status === "opted_in" : undefined; },
-    write: (on) => ogb()?.updatesConsent?.choose({ status: on ? "opted_in" : "withdrawn" }),
-  },
+  // electron/updates-consent.mjs is gone: no bridge asks, so the preference reads as not here.
+  "account.productEmails": { read: async () => undefined, write: () => undefined },
   "remote.wifi": { read: async () => undefined, write: () => undefined },
   "remote.relay": { read: async () => undefined, write: () => undefined },
   "remote.tailscale": { read: async () => undefined, write: () => undefined },

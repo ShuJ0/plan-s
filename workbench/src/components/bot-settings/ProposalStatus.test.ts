@@ -177,15 +177,6 @@ describe("Edit Profile boundary markers in sections", () => {
     expect(markup).not.toContain(OWNER_COPY);
   });
 
-  it("marks the managed-teams group owner-only inside the Chief card", () => {
-    fixture.bots = [makeBot({ chiefOfStaff: true }), makeBot({ id: "chief-1", chiefOfStaff: true })];
-    const markup = renderToStaticMarkup(
-      createElement(StoreProvider, null, createElement(PermissionsSection, { bot: makeBot({ chiefOfStaff: true }), derived: makeDerived() })),
-    );
-    expect(markup).toContain(CHIEF_COPY);
-    expect(markup).toContain(OWNER_COPY);
-  });
-
   it("shows no Permissions markers without a covering Chief", () => {
     fixture.bots = [makeBot({ chiefOfStaff: true })];
     const markup = renderToStaticMarkup(

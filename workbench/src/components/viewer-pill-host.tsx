@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { signInWaits } from "../../shared/sign-in-request";
 import type { ComputerHelpRef } from "../../shared/wire";
 import { viewerPillState } from "@/lib/handoff";
+import { answerSignIn } from "@/lib/sign-in";
 import type { Bot } from "@/state/store";
 import { useStoreSelector } from "@/state/store-select";
 import { ViewerPill } from "./ViewerPill";
@@ -14,7 +16,7 @@ export function useWaitingHelp(botId: string, browser: boolean): ComputerHelpRef
     const focus = state.signInFocus;
     if (!focus?.threadId || focus.botId !== botId || (focus.place === "browser") !== browser) return null;
     const card = state.bots.find((bot) => bot.id === botId)?.messages.find((row) => row.id === focus.messageId)?.signIn;
-    return card && card.stopped !== true ? { botId, threadId: focus.threadId, messageId: focus.messageId, site: focus.site, place: focus.place } : null;
+    return card && card.stopped !== true && signInWaits(card) ? { botId, threadId: focus.threadId, messageId: focus.messageId, site: focus.site, place: focus.place } : null;
   }, (a, b) => a?.messageId === b?.messageId && a?.threadId === b?.threadId);
   if (opened) return opened;
   return help && (help.place === "browser") === browser ? help : null;
@@ -26,7 +28,7 @@ function useDone(help: ComputerHelpRef | null, onCollapse: () => void) {
   const done = () => {
     if (!help || busy) return;
     setBusy(true);
-    Promise.resolve().then(onCollapse, () => undefined).finally(() => setBusy(false));
+    answerSignIn(help, "done").then(onCollapse, () => undefined).finally(() => setBusy(false));
   };
   return { busy, done };
 }

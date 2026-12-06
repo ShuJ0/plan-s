@@ -33,22 +33,6 @@ const open = () => {
 const menuItem = (label: string) => [...document.querySelectorAll<HTMLButtonElement>("[data-thread-overlay] button")].find((button) => button.textContent?.trim() === label);
 
 describe("the heading of a room thread beside its feed", () => {
-  it("on a team, says who reads the thread only when its room's own header is not beside it", () => {
-    fixture.team = true;
-    try {
-      for (const roomShown of [true, false]) {
-        root = createRoot(document.body.appendChild(document.createElement("header")));
-        act(() => root!.render(createElement(ThreadPanelHeading, { group, task, messages: [], working: false, onClose: vi.fn(), roomShown })));
-        expect(document.querySelectorAll("[data-room-audience]").length, `room shown: ${roomShown}`).toBe(roomShown ? 0 : 1);
-        act(() => root!.unmount());
-        document.body.innerHTML = "";
-      }
-    } finally {
-      fixture.team = false;
-      root = null;
-    }
-  });
-
   it("says where its piece of work stands after the room's name, and nothing for a thread that is not one", () => {
     show({ kind: "needs", label: "Needs Mira" });
     expect(document.querySelector("header p")!.textContent).toBe("Launch room · Needs Mira");

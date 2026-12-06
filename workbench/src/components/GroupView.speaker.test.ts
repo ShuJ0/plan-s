@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, Group, Message } from "@/state/store";
 
-const viewer = vi.hoisted(() => ({ reactor: "user" }));
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return { ...original, useStore: () => ({ state: original.initialState, dispatch: vi.fn() }) };
@@ -13,6 +12,20 @@ vi.mock("./DesktopCapabilities", () => ({
   useCaptionChrome: () => ({}),
 }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
+
+const { Transcript } = await import("./GroupView");
+
+const ada = { id: "ada", name: "Ada", color: "blue" } as Bot;
+const kai = { id: "kai", name: "Kai", color: "orange" } as Bot;
+const room = {
+  id: "room", threadId: "room-thread", name: "Planning", memberIds: ["ada", "kai"],
+  defaultResponder: { kind: "mentions" }, bulletin: "", unread: false, createdAt: 1, messages: [],
+} as Group;
+
+const at = 1_700_000_000_000;
+const line = (id: string, role: "user" | "bot", body: string, from?: { botId: string; name: string; color: "blue" | "orange" }): Message => ({
+  id, role, kind: "text", at, text: body, ...(from ? { from } : {}),
+});
 
 function markup(messages: Message[]) {
   return renderToStaticMarkup(createElement(Transcript, {
@@ -30,7 +43,6 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  viewer.reactor = "user";
   vi.unstubAllGlobals();
 });
 
@@ -79,18 +91,4 @@ describe("room speaker names", () => {
     expect(html.match(/→/g)).toHaveLength(1);
   });
 
-  it("names another person's line on a shared server without a team, and never the viewer's own", () => {
-    const said = (sender: { name: string; id: string }, text: string): Message => ({ ...line(text, "user", text), sender });
-    const messages = [said({ name: "Olive", id: "p_olive" }, "can you check the draft"), said({ name: "Ada", id: "p_ada" }, "on my side too")];
-    viewer.reactor = "p_ada";
-    const shared = markup(messages);
-    expect(shared).toContain(">Olive<");
-    expect(shared).not.toContain(">Ada<");
-    const nameClasses = shared.match(/class="([^"]*)">Olive</)![1].split(" ");
-    expect(nameClasses).toEqual(expect.arrayContaining(["text-[13px]", "font-semibold", "text-ink-secondary"]));
-    viewer.reactor = "user";
-    const solo = markup(messages);
-    expect(solo).not.toContain(">Olive<");
-    expect(solo).not.toContain(">Ada<");
-  });
 });

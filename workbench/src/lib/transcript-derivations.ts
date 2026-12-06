@@ -4,6 +4,11 @@ import { isReceipt } from "@/lib/receipts";
 import { noticeText } from "@/lib/activity-text";
 import type { ServerTextParams } from "../../shared/server-text";
 
+/** As shared/sign-in-notice.ts: a signed-out notice (signing in fixes it), or the same row once its AI is signed in again. */
+function signInNotice(row: { kind: string; tool?: { name: string; setup?: boolean; nameCode?: string } }): boolean {
+  return row.kind === "activity" && Boolean(row.tool) && (row.tool!.nameCode === "chat.notice.signedInAgain" || (row.tool!.setup === true && row.tool!.name.startsWith("notice:")));
+}
+
 export interface TranscriptLookups {
   editVersions(message: Message): readonly Message[] | undefined;
   replyTarget(message: Message): Message | undefined;
@@ -23,7 +28,7 @@ export function transcriptLookups(all: readonly Message[], branch: readonly Mess
     else forks.set(parent, [message]);
   }
   for (const siblings of forks.values()) siblings.sort((a, b) => a.at - b.at);
-  const retryableId = branch.findLast((message) => !isReceipt(message))?.id;
+  const retryableId = branch.findLast((message) => !isReceipt(message) && !signInNotice(message))?.id;
   const lastCompaction = branch.findLast((message) => message.kind === "compaction");
   return {
     editVersions(message) {

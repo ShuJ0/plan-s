@@ -22,6 +22,94 @@ vi.mock("./DesktopCapabilities", async (importOriginal) => ({
 }));
 vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => true, setAdvancedMode: vi.fn() }));
+vi.mock("./CitationUI", async (importOriginal) => ({
+  ...await importOriginal<typeof import("./CitationUI")>(),
+  CitationSelectionToolbar: () => createElement("span"),
+}));
+vi.mock("./ModelPicker", () => ({ ModelPicker: (_props: ComponentProps<typeof ModelPicker>) => createElement("span") }));
+vi.mock("./ApprovalModeSelector", () => ({ ApprovalModeSelector: (_props: ComponentProps<typeof ApprovalModeSelector>) => createElement("span") }));
+vi.mock("@/components/Avatar", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@/components/Avatar")>(),
+  MausAvatar: () => null,
+}));
+// The tour's text, without measuring an anchor on screen.
+vi.mock("./onboarding/Spotlight", () => ({ Spotlight: ({ children }: { children: ReactNode }) => createElement("div", null, children) }));
+
+const { Composer } = await import("./Composer");
+const { ChatView } = await import("./ChatView");
+const { CitationBadge } = await import("./CitationUI");
+const { GuidedTour } = await import("./onboarding/GuidedTour");
+const { setSendKey } = await import("@/lib/send-key");
+const { setFollowUpDefault } = await import("@/lib/follow-up");
+const { setLocale } = await import("@/lib/i18n");
+const { api } = await import("@/state/store");
+const { addCitationToDraft, changeDraftAttachmentPending } = await import("@/lib/drafts");
+const { uploadDraftImage } = await import("@/lib/composer-uploads");
+
+const bot: Bot = {
+  id: "bot", threadId: "selected", name: "Pepper", title: "", description: "", color: "green",
+  notifications: true, unread: false, busy: false, messages: [],
+  modelSelection: { instanceId: "test", model: "profile-default" },
+  tasks: [{ threadId: "selected", title: "Selected", createdAt: 1, busy: false, activity: "idle",
+    modelSelection: { instanceId: "test", model: "thread-model" }, approvalMode: "ask" }],
+};
+const room = {
+  id: "room", threadId: "room-thread", name: "Launch", memberIds: ["bot"],
+  defaultResponder: { kind: "member", botId: "bot" }, bulletin: "", unread: false,
+  createdAt: 1, messages: [],
+} as unknown as Group;
+
+let host: HTMLDivElement;
+let root: Root;
+const render = (element: ReactElement) => flushSync(() => root.render(element));
+const textarea = (selector = "textarea") => host.querySelector<HTMLTextAreaElement>(selector)!;
+
+function type(input: HTMLTextAreaElement, value: string) {
+  const setValue = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+  flushSync(() => {
+    setValue.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
+/** A keydown as the browser delivers it; prevented means the box sent. */
+function press(input: Element, init: KeyboardEventInit & { keyCode?: number } = {}) {
+  const event = new KeyboardEvent("keydown", { key: "Enter", keyCode: 13, bubbles: true, cancelable: true, ...init });
+  flushSync(() => input.dispatchEvent(event));
+  return event;
+}
+
+const sends = () => fixture.dispatch.mock.calls.map(([action]) => action).filter((action) => ["send", "sendGroup", "editMessage"].includes(action.type));
+
+function expectSendKey(mode: SendKey, input: () => HTMLTextAreaElement, sent: () => number) {
+  const ime = [{ isComposing: true }, { keyCode: 229 }, { isComposing: true, shiftKey: true }, { keyCode: 229, shiftKey: true }, { isComposing: true, ctrlKey: true }, { keyCode: 229, metaKey: true }];
+  for (const init of ime) {
+    expect(press(input(), init).defaultPrevented, JSON.stringify(init)).toBe(false);
+  }
+  expect(sent()).toBe(0);
+  const newLines = mode === "enter" ? [{ shiftKey: true }] : mode === "shift-enter" ? [{}] : [{}, { shiftKey: true }];
+  for (const init of newLines) {
+    expect(press(input(), init).defaultPrevented, JSON.stringify(init)).toBe(false);
+  }
+  expect(sent()).toBe(0);
+  const send = mode === "enter" ? {} : mode === "shift-enter" ? { shiftKey: true } : { ctrlKey: true };
+  expect(press(input(), send).defaultPrevented).toBe(true);
+  expect(sent()).toBe(1);
+}
+
+beforeEach(() => {
+  fixture.dispatch.mockClear();
+  vi.mocked(api).mockClear();
+  fixture.instances = [];
+  fixture.config = undefined;
+  fixture.tourOpen = false;
+  setSendKey("enter");
+  setFollowUpDefault("steer");
+  vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 200, headers: { "content-type": "application/json" } })));
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+});
 afterEach(() => {
   flushSync(() => root.unmount());
   host.remove();
@@ -120,16 +208,6 @@ describe.each(SEND_KEYS)("in %s mode", (mode) => {
     expect(sends()).toEqual([expect.objectContaining({ type: "send", text: expect.stringContaining("the quote") })]);
   });
 
-  it("the Cloud's first job starts on the same key", () => {
-    setPendingIntent("Watch my inbox");
-    render(createElement(CloudIntent));
-    const job = () => textarea('textarea[aria-label="What should the Cloud do while you\'re away?"]');
-    expect(job().value).toBe("Watch my inbox");
-    const given = () => vi.mocked(api).mock.calls.filter(([, init]) => String(init?.body).includes("cloud-intent-given")).length;
-    expectSendKey(mode, job, given);
-    expect(given()).toBe(1);
-    setPendingIntent(null);
-  });
 });
 
 describe("an input method in the composer's menus", () => {
@@ -202,11 +280,6 @@ describe("the send key in hints", () => {
     expect(document.body.textContent).toContain(`Type anything and press ${label}. Every chat`);
   });
 
-  it("names the key on the Cloud's first-job button", () => {
-    setSendKey("mod-enter");
-    render(createElement(CloudIntent));
-    expect(host.querySelector('button[aria-label="Start setting it up"]')?.getAttribute("title")).toBe("Start setting it up (Ctrl+Enter)");
-  });
 });
 
 describe("a message sent while a one-to-one bot works", () => {

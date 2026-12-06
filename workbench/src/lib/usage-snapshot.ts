@@ -13,6 +13,11 @@ import { addedServers } from "@/lib/openai-compat-endpoints";
 import type { Routine } from "@/lib/routines";
 import type { AppState, Bot, ConfigStatus, Group, InstanceInfo } from "@/state/store";
 
+/** As src/lib/cloud-plan.ts (pruned with the Cloud billing UI): a trial that is still running. */
+function trialRunning(trial: { state?: string } | undefined): boolean {
+  return trial?.state === "active" || trial?.state === "ending" || trial?.state === "processing";
+}
+
 export const SNAPSHOT_CHECK_MS = 60 * 60 * 1_000;
 const SOURCE_TIMEOUT_MS = 60_000;
 const DAY_KEY = "omb-analytics-snapshot-day";
@@ -168,7 +173,7 @@ const tierPlan = (tier: string | undefined): CloudPlanFacts["plan"] => tier === 
 export function cloudPlanFromAccount(account: CloudAccountState | null | undefined): CloudPlanFacts {
   if (account?.status === "connected") {
     const paid = account.entitlement?.plan === "pro" && account.entitlement.status === "active";
-    return { plan: paid ? tierPlan(account.entitlement?.tier) : "none", trial: false };
+    return { plan: paid ? tierPlan(account.entitlement?.tier) : "none", trial: trialRunning(account.trial) };
   }
   if (account?.lastPlan) return { plan: account.lastPlan.active ? tierPlan(account.lastPlan.tier) : "none" };
   if (account?.account) return { plan: "none" };
@@ -194,8 +199,8 @@ async function settledAccount(read: () => Promise<CloudAccountState>, wait: (ms:
 }
 
 export function cloudPlanFromSnapshot(snapshot: CloudPlanSnapshot | null | undefined): CloudPlanFacts {
-  if (snapshot?.status === "paid") return { plan: tierPlan(snapshot.tier), trial: false };
-  if (snapshot?.status === "none" || snapshot?.status === "attention") return { plan: "none", trial: false };
+  if (snapshot?.status === "paid") return { plan: tierPlan(snapshot.tier), trial: trialRunning(snapshot.trial) };
+  if (snapshot?.status === "none" || snapshot?.status === "attention") return { plan: "none", trial: trialRunning(snapshot.trial) };
   return { plan: "unknown" };
 }
 

@@ -124,7 +124,6 @@ function AppRow({ botId, botName, threadId, groupId, message, payload, pool, roo
   // Text the person selected in the page, to cite in the composer as chat text is (pages only in rooms).
   const [selection, setSelection] = useState<AppSelection | null>(null);
   const [heading, setHeading] = useState<{ key: string; opens: boolean | null } | null>(null);
-  const yourAccess = useStoreSelector((state) => state?.bots?.find((candidate) => candidate.id === botId)?.yourAccess);
   const canWrite = true;
   const canCite = Boolean(canWrite && (!room || (page && groupId)));
   const frame = useRef<AppFrameHandle | null>(null);

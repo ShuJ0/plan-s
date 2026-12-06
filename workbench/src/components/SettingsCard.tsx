@@ -11,7 +11,7 @@ import { SettingsLook } from "./SettingsPrimitives";
 const AiSignIn = lazy(() => import("./EnginesSettings").then((module) => ({ default: module.AiSignInSettings })));
 
 const CARDS: Record<SettingsCardId, { here: () => boolean; control: () => ReactNode }> = {
-  "other-computers": { here: true, control: () => null },
+  "other-computers": { here: () => true, control: () => null },
   "ai-sign-in": { here: () => true, control: () => <AiSignIn /> },
 };
 

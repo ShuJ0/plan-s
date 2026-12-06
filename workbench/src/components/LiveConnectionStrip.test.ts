@@ -8,7 +8,6 @@ vi.mock("@/lib/session-ended", () => ({ noteRefusedRequest: session.noteRefusedR
 
 import { LiveConnectionStrip, RECONNECTING_AFTER_MS, CONNECTION_HELP_AFTER_MS } from "./LiveConnectionStrip";
 import { t } from "@/lib/i18n";
-const markCloudAsleep = () => {};
 const resetCloudPowerForTests = () => {};
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -63,13 +62,13 @@ it.each([true, false])("offers help and a retry after a prolonged connection fai
   expect(container.querySelector("button")).toBeNull();
 });
 
-it("does not offer a network retry while offline or while a Cloud is asleep", async () => {
+it("does not offer a network retry while offline", async () => {
   draw(false);
   await act(async () => { await vi.advanceTimersByTimeAsync(CONNECTION_HELP_AFTER_MS); });
   act(() => { window.dispatchEvent(new Event("offline")); });
   expect(container.textContent).toBe(t("liveConnection.offline"));
   expect(container.querySelector("button")).toBeNull();
-  act(() => { window.dispatchEvent(new Event("online")); markCloudAsleep(); });
+  act(() => { window.dispatchEvent(new Event("online")); });
   expect(container.textContent).toBe("");
 });
 
@@ -88,13 +87,9 @@ it("asks again when the help text appears, in case the first probe could not rea
   expect(session.noteRefusedRequest).toHaveBeenCalledTimes(2);
 });
 
-it("never asks an offline device or a sleeping Cloud", async () => {
+it("never asks an offline device", async () => {
   draw(false);
   act(() => { window.dispatchEvent(new Event("offline")); });
-  await act(async () => { await vi.advanceTimersByTimeAsync(CONNECTION_HELP_AFTER_MS); });
-  expect(session.noteRefusedRequest).not.toHaveBeenCalled();
-  act(() => { window.dispatchEvent(new Event("online")); markCloudAsleep(); });
-  draw(false);
   await act(async () => { await vi.advanceTimersByTimeAsync(CONNECTION_HELP_AFTER_MS); });
   expect(session.noteRefusedRequest).not.toHaveBeenCalled();
 });

@@ -84,7 +84,7 @@ function needsYouVersion(bots: readonly { id: string; activity?: string; tasks?:
   return `${bots.map(bot).join("|")}|${groups.filter((group) => group.unread).length}|${notifications.length}:${notifications.filter((entry) => !entry.read).length}`;
 }
 
-function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
+function Shell({ viewer: _viewer }: { viewer: WelcomeViewer | null }) {
   const { state, dispatch } = useStore();
   const needsYou = needsYouVersion(state.bots, state.groups, state.notifications);
   useInboxLoader(`${inboxVersion(state.bots) ?? ""}|${needsYou}`);
@@ -157,7 +157,6 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
     notifications: notificationFeed && state.notificationsOpen,
     wide: (Boolean(bot) && (state.computerOpen || state.inspectorOpen || state.activityOpen)) || Boolean(state.forkPanel),
   };
-  const panelOpen = anySidePanel(sidePanels);
   const calendarFocus = state.activeView === "routines" && state.routinesFocus.view === "calendar";
   // A 320 panel leaves room for the open sidebar from 1040 up; a wider one from 1280. Narrower, the sidebar folds.
   const collapseSidebar = sidebarFoldsForPanel(sidePanels, { wide: sidebarAndPanelFit, narrow: sidebarAndNarrowPanelFit });

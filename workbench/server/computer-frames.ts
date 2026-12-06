@@ -52,6 +52,8 @@ export function mapComputerState(machine: FrameMachine | undefined, working: boo
   if (!machine) return "off";
   if (RUNNING.has(machine.state)) return working ? "working" : "idle";
   if (STARTING.has(machine.state)) return "starting";
+  // A sleeping cloud computer keeps its screen: the states Boat called sleeping (server/boat.ts is gone with it).
+  if (machine.state === "archived" || machine.state === "archiving") return "asleep";
   if (FAILED.has(machine.state)) return "problem";
   return "off";
 }

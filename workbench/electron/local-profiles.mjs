@@ -30,7 +30,11 @@ export function profileName(value) {
   return name || null;
 }
 
-const swatch = (value) => (typeof value === "string" && value ? value : null);
+/** The rail's swatches, and the saved colour (environments.cjs ENTRY_COLORS) each is shown in; slate is the plain one.
+ * The Admin's Cloud list carried this map (cloud-list.mjs); workspaces keep it for the rail's circles. */
+const SWATCH_COLORS = Object.freeze({ blue: "blue", green: "teal", amber: "yellow", rose: "red", violet: "purple", slate: null });
+const swatch = (value) => (Object.hasOwn(SWATCH_COLORS, value) ? value : null);
+const swatchColor = (value) => (Object.hasOwn(SWATCH_COLORS, value) ? SWATCH_COLORS[value] : null);
 const sameName = (a, b) => typeof a === "string" && typeof b === "string" && a.toLocaleLowerCase() === b.toLocaleLowerCase();
 
 /**
@@ -199,7 +203,7 @@ export function createLocalProfiles({ registry, clean, dataDir, home, window: sh
       const mode = home();
       if (!allowed() || !mode) return [];
       const onScreen = activeLocal ? (mode === "cloud" ? shown.profile() : running()) : null;
-      return registry.list().filter((entry) => offered(entry.id)).map((entry) => ({ id: entry.id, name: entry.name, color: entry.color, swatch: entry.color,
+      return registry.list().filter((entry) => offered(entry.id)).map((entry) => ({ id: entry.id, name: entry.name, color: swatchColor(entry.color), swatch: entry.color,
         ...(entry.id === onScreen ? { active: true } : {}), ...(settling?.id === entry.id ? { settling: settling.name } : {}) }));
     },
     /** `home()` as it stands: `"cloud"`, `"server"`, `"local"`, or `null`. */

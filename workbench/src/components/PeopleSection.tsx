@@ -11,10 +11,21 @@ import { readMembership, type Membership } from "../lib/membership";
 import type { SessionState } from "../lib/session";
 import { readSharedSessionState } from "../lib/shared-session";
 const canPairDevices = (_state: unknown): boolean => false;
-type SignInLists = unknown;
-const normalizeAccessEntry = (draft: unknown): unknown => draft;
-const withEntry = (lists: unknown, entry: unknown, role: unknown): unknown => lists;
-const withoutEntry = (lists: unknown, entry: unknown): unknown => lists;
+interface SignInLists { admins: string[]; members: string[] }
+function normalizeAccessEntry(raw: string): string | null {
+  const value = raw.trim().toLowerCase();
+  if (!value || /\s/.test(value)) return null;
+  if (value.startsWith("@")) return /^@[^@\s]+\.[^@\s]+$/.test(value) ? value : null;
+  return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value) ? value : null;
+}
+function withEntry(lists: SignInLists, entry: string, role: "admin" | "member"): SignInLists {
+  const admins = lists.admins.filter((item) => item !== entry);
+  const members = lists.members.filter((item) => item !== entry);
+  return role === "admin" ? { admins: [...admins, entry], members } : { admins, members: [...members, entry] };
+}
+function withoutEntry(lists: SignInLists, entry: string): SignInLists {
+  return { admins: lists.admins.filter((item) => item !== entry), members: lists.members.filter((item) => item !== entry) };
+}
 import { Card } from "./SettingsPrimitives";
 import { Select } from "./Select";
 import { serverFetch } from "@/lib/relay-server";

@@ -67,7 +67,7 @@ export function useLicenceState(enabled: boolean): LicenceState | null {
       return;
     }
     let live = true;
-    void api("/api/license", { background: true }).then((value) => { if (live) setState(readLicenceState(value)); }).catch(() => { if (live) setState(null); });
+    void api("/api/license").then((value) => { if (live) setState(readLicenceState(value)); }).catch(() => { if (live) setState(null); });
     return () => { live = false; };
   }, [enabled, round]);
   return state;

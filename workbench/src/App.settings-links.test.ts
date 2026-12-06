@@ -49,15 +49,3 @@ it("main's request for This computer's pages opens Settings; the account page it
     ]);
   } finally { done(); }
 });
-
-it("main's request for the phone page opens the phone pairing, as the phone link does", () => {
-  const done = renderAt("/");
-  try {
-    fromMain?.("phone");
-    expect(settingsOpened()).toEqual([{ type: "toggleAppSettings", open: true, section: "phone", phonePairing: true }]);
-  } finally { done(); }
-  const linked = renderAt("/?desktop-settings=phone");
-  try {
-    expect(settingsOpened()).toEqual([{ type: "toggleAppSettings", open: true, section: "phone", phonePairing: true }]);
-  } finally { linked(); }
-});

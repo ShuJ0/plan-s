@@ -2,10 +2,23 @@ import { AtSign, CheckCircle2, CircleAlert, UserCheck } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { relativeTime } from "@/lib/memory";
-type MyWorkItem = unknown;
-type MyWorkReason = unknown;
 import { AttentionFace, isOpenThread, type AttentionThread, type BotFace, type OpenThread } from "../SidebarBotActivity";
 import { Select } from "../Select";
+
+/** A row of the inbox's My work tab, as the team work queue shaped it. */
+type MyWorkReason = "approval" | "assigned" | "mention";
+
+interface MyWorkItem {
+  key: string;
+  reason: MyWorkReason;
+  title: string;
+  ownerLabel: string;
+  department?: string;
+  entry: AttentionThread;
+  updatedAt: number;
+  preview?: string;
+  ownerName?: string;
+}
 
 const REASON_META: Record<
   MyWorkReason,

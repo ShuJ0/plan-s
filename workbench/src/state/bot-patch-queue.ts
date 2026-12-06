@@ -57,7 +57,6 @@ export type BotUpdatePatch = Partial<
   computer?: Bot["computer"] | null;
   connectorTools?: Bot["connectorTools"] | null;
   connectorScopes?: Bot["connectorScopes"] | null;
-  phoneApps?: Bot["phoneApps"] | null;
   liveOverride?: Bot["liveOverride"] | null;
   /** null demotes a default bot to a regular one; the server clears the mark. Body only: bot state drops the field. */
   defaultBot?: Bot["defaultBot"] | null;
@@ -73,13 +72,12 @@ export type BotUpdatePatch = Partial<
 
 export type BotStatePatch = Omit<
   BotUpdatePatch,
-  "computer" | "connectorTools" | "connectorScopes" | "phoneApps" | "liveOverride" | "defaultBot" | "acknowledgeLocalAuto" | "applyToAllThreads" | "keepThreadModels" | "threadId" | "mainThreadChoice"
+  "computer" | "connectorTools" | "connectorScopes" | "liveOverride" | "defaultBot" | "acknowledgeLocalAuto" | "applyToAllThreads" | "keepThreadModels" | "threadId" | "mainThreadChoice"
 > & {
   mainThreadId?: string;
   computer?: Bot["computer"];
   connectorTools?: Bot["connectorTools"];
   connectorScopes?: Bot["connectorScopes"];
-  phoneApps?: Bot["phoneApps"];
   liveOverride?: Bot["liveOverride"];
   defaultBot?: Bot["defaultBot"];
 };
@@ -139,8 +137,7 @@ const stateOverlay = (patch: BotUpdatePatch): BotStatePatch => {
     computer,
     connectorTools,
     connectorScopes,
-    phoneApps,
-    liveOverride,
+      liveOverride,
     defaultBot,
     ...fields
   } = patch;
@@ -153,8 +150,6 @@ const stateOverlay = (patch: BotUpdatePatch): BotStatePatch => {
   else if (connectorTools !== undefined) normalized.connectorTools = connectorTools;
   if (connectorScopes === null) normalized.connectorScopes = undefined;
   else if (connectorScopes !== undefined) normalized.connectorScopes = connectorScopes;
-  if (phoneApps === null) normalized.phoneApps = undefined;
-  else if (phoneApps !== undefined) normalized.phoneApps = phoneApps;
   if (liveOverride !== undefined) normalized.liveOverride = liveOverride ?? undefined;
   // A pending choice shows as the bot's main thread, so a broadcast during the save does not revert it.
   if (typeof mainThreadChoice === "string") normalized.mainThreadId = mainThreadChoice;

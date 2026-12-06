@@ -4,7 +4,9 @@ type RailPlace = any;
 type RailState = any;
 import type { PlaceColorOutcome } from "../../electron/place-look.mjs";
 type CloudRemoveOutcome = any;
-const ipcErrorText = (cause: unknown): string => cause instanceof Error ? cause.message : "";
+/** The words of a refused bridge call: the Electron wrapper's own prefix stripped, or null when there is no message. */
+const ipcErrorText = (cause: unknown): string | null =>
+  cause instanceof Error && cause.message ? cause.message.replace(/^Error invoking remote method '[^']*':\s*(?:\w*Error:\s*)?/u, "") : null;
 import { t } from "@/lib/i18n";
 
 const NONE: RailState = { places: [], add: { cloud: false, link: false, address: false } };

@@ -31,8 +31,7 @@ vi.mock("../SettingsPrimitives", async (importOriginal) => {
 import { SettingsModal } from "../SettingsModal";
 import { profileMenuItems } from "../SidebarProfileMenu";
 
-const COMPANION = { state: () => new Promise(() => {}) };
-const desktopHere = (extra: Record<string, unknown> = {}) => ({ ogb: { platform: "darwin", companion: COMPANION, environments: { state: () => new Promise(() => {}) }, ...extra } });
+const desktopHere = (extra: Record<string, unknown> = {}) => ({ ogb: { platform: "darwin", app: { ownPage: true }, environments: { state: () => new Promise(() => {}) }, ...extra } });
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -71,22 +70,6 @@ describe("the Settings window", () => {
   it("says which place a place page changes, and that app pages stay the same", () => {
     expect(render("ai")).toContain("This computer");
     expect(render("appearance")).toContain("MausBot on this device");
-  });
-
-  const SIMPLE_NAV = ["overview", "ai", "vault", "usage", "app", "plan", "appearance"];
-  const SIMPLE_PEOPLE: Array<[string, () => void]> = [
-    ["a person with only this computer", () => vi.stubGlobal("window", desktopHere({ cloudAccount: { state: () => new Promise(() => {}), onState: () => () => {} } }))],
-    ["This computer's rail, with My Cloud", () => vi.stubGlobal("window", desktopHere({ cloudAccount: { state: () => new Promise(() => {}), onState: () => () => {} }, workspaces: { state: () => new Promise(() => {}), places: () => new Promise(() => {}) } }))],
-    ["My Cloud's rail in the desktop window", () => { vi.stubGlobal("window", { ogb: { platform: "darwin", cloudPlan: { state: () => new Promise(() => {}) }, workspaces: { state: () => new Promise(() => {}), places: () => new Promise(() => {}) } } }); fixture.config = { cloudHome: true }; }],
-    ["My Cloud in a browser", () => { vi.stubGlobal("window", {}); fixture.config = { cloudHome: true }; }],
-  ];
-  it.each(SIMPLE_PEOPLE)("shows Simple's seven entries for %s", (_who, set) => {
-    set();
-    fixture.advanced = false;
-    expect(navPages(render("overview"))).toEqual(SIMPLE_NAV);
-    fixture.advanced = true;
-    const advanced = navPages(render("overview"));
-    for (const page of ["bots", "desktops", "data", "general"]) expect(advanced).toContain(page);
   });
 
   it("keeps the rows a Simple person needs: language and notifications on This app", () => {
@@ -152,14 +135,6 @@ describe("the Settings window", () => {
     expect(general).toContain("Saved in this browser");
     expect(general).not.toContain("Open at login");
     expect(render("appearance")).not.toContain("Window frame");
-  });
-
-  it("offers a team's member no AI page (an old link lands on Overview and says so)", () => {
-    vi.stubGlobal("window", {});
-    fixture.config = { cloudHome: true, team: { name: "Acme" } };
-    fixture.admin = false;
-    expect(render("ai")).toContain("AI isn&#x27;t on Acme.");
-    expect(navPages(render("overview"))).not.toContain("ai");
   });
 
   it("opens an old page's link on its new page", () => {

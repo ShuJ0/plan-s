@@ -5,13 +5,11 @@ import { McpOAuthError, McpSignInError, mcpCallbackOrigin } from "../mcp-oauth.t
 import { isRemoteMcpServer, mcpServerBody, mcpServerNotFound, mcpServerServes, parseMcpServerMutation, parseMcpServersImport, parseStoredMcpServer, type StoredMcpServer } from "../mcp-registry.ts";
 import type { McpProbeResult } from "../mcp-probe.ts";
 import { isVaultItemId } from "../vault/mcp-keys.ts";
-import { personKey } from "../person-key.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { toolBudgetOf } from "../tool-budgets.ts";
 import { isLoopbackHost, isProxied, provesSameOrigin, requestOrigin } from "../request-auth.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 import type { json } from "../harness/http.ts";
-import { sessionMember } from "./team-connections.ts";
 
 type ListedMcpServer = { name: string; enabled: boolean; bot?: string; offFor?: readonly string[] };
 
@@ -34,7 +32,15 @@ const vaultKeysOf = (body: unknown, ownsVault: boolean): string[] | undefined =>
   return ownsVault && Array.isArray(keys) ? keys.filter(isVaultItemId) : undefined;
 };
 
-export interface McpServerRouteDeps extends Pick<McpConfigDeps, "cfg" | "sessions" | "mcpOAuth" | "teamConnections" | "cloudHome" | "fallbackPublicUrl" | "savedCustomDomain" | "appCatalog"> {
+export interface McpServerRouteDeps extends Pick<McpConfigDeps, "cfg" | "mcpOAuth" | "appCatalog"> {
+  /** Live sessions on this server: a sign-in or import is refused once the session that asked has ended. */
+  sessions: { isLive(id: string): boolean };
+  /** A Team Cloud's team connections; none off a team, where no server is anyone's own. */
+  teamConnections?: { personMcp(): readonly string[] };
+  /** This Cloud home's public address, where the server has one. */
+  cloudHome?: { publicOrigin?: string } | null;
+  fallbackPublicUrl?: string | null;
+  savedCustomDomain?: () => string | null;
   config: McpConfig;
   bot(id: string): { id: string; mcpServers?: readonly string[] | null } | null;
   /** Secrets as booleans, sign-in state attached. */
@@ -59,7 +65,7 @@ export function createMcpServerRoutes(deps: McpServerRouteDeps): RouteHandler {
     const hasApps = deps.appCatalog?.hasApps;
     const servers = (body as { servers?: unknown }).servers;
     if (!Array.isArray(servers)) return body;
-    const personal = deps.teamConnections.personMcp();
+    const personal = deps.teamConnections?.personMcp() ?? [];
     return {
       ...body,
       servers: servers.map((server: { name?: unknown }) => {
@@ -106,10 +112,6 @@ export function createMcpServerRoutes(deps: McpServerRouteDeps): RouteHandler {
         const name = mcpTest[1]!;
         const result = await config.test(name, {
           signal: controller.signal,
-          person: (url) => {
-            const member = auth.kind === "session" ? sessionMember(auth.session) : null;
-            return member ? deps.teamConnections.people.connection(personKey({ id: "", email: member.member.email }), name, url) : null;
-          },
           lender: deps.lender?.(auth) ?? null,
         });
         if ("body" in result && result.status === 200) void deps.connectionHealth?.tested(name, result.body as McpProbeResult).catch(() => {});
@@ -156,7 +158,7 @@ export function createMcpServerRoutes(deps: McpServerRouteDeps): RouteHandler {
           const remote = auth.kind === "session" && (isProxied(req) || !isLoopbackHost(req.headers.host));
           const origin = remote
             ? mcpCallbackOrigin(provesSameOrigin(req) ? requestOrigin(req) : null,
-              [CLOUD_HOME?.publicOrigin, hostedWorkspaceConfiguration()?.tenant.origin, savedCustomDomain(), FALLBACK_PUBLIC_URL])
+              [CLOUD_HOME?.publicOrigin, hostedWorkspaceConfiguration()?.tenant.origin, savedCustomDomain?.() ?? null, FALLBACK_PUBLIC_URL])
             : null;
           const started = await mcpOAuth.start(name!, url, undefined, owner, { remote, origin });
           if (auth.kind === "session" && !sessions.isLive(auth.session.id)) {

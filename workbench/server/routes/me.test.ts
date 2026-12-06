@@ -21,7 +21,6 @@ function selfHosted(names: MeRouteDeps["names"]) {
   const changed = vi.fn();
   const routes = createMeRoutes({
     team: null, session: (auth) => (auth.kind === "session" ? auth.session : null), changed, names,
-    welcome: { read: () => { throw new Error("no welcome off a team"); }, save: () => { throw new Error("no welcome off a team"); } },
     profile: () => { throw new Error("no member profile off a team"); }, save: () => { throw new Error("no member profile off a team"); },
     seed: () => { throw new Error("no member profile off a team"); }, seeded: () => [],
   });

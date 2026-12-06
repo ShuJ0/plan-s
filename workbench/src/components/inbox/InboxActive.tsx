@@ -11,8 +11,6 @@ import { sameJson } from "@/state/same-json";
 import { useStoreSelector } from "@/state/store-select";
 import { AttentionThreadRows, crossBotAttentionThreads, type AttentionThread, type BotFace, type OpenThread } from "../SidebarBotActivity";
 import { setAttentionPinned, useAttentionPinned } from "./attention-pinned";
-import { closeInbox } from "@/state/inbox";
-import { inboxFixes } from "./inbox-view";
 import { useInboxJump } from "./use-inbox-actions";
 import { matchesThreadFilter, type ThreadFilter } from "./thread-filter";
 
@@ -77,18 +75,11 @@ export function InboxActive({ view, current, exclude, faces, filter = {}, work }
   filter?: ThreadFilter;
 }) {
   const jump = useInboxJump();
-  const team = null;
   const pinned = useAttentionPinned();
   const entries = useStoreSelector((state) => inboxAttentionEntries(state, view)
     .filter((entry) => !exclude?.has(entry.task.threadId) && matchesThreadFilter(entry, filter)), sameJson);
-  const fixes = inboxFixes(team?.needsYou, view);
   return (
     <>
-      {fixes.length > 0 && (
-        <section data-inbox-fixes className="border-t border-hairline/40 px-1.5 py-1.5">
-
-        </section>
-      )}
       {(entries.length > 0 || pinned) && (
         <section data-inbox-active aria-label={t("attention.title")} className="border-t border-hairline/40 px-1.5 py-1.5">
           <div className="flex items-center gap-1 px-2 py-0.5">

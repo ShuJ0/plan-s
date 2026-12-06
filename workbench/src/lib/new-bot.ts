@@ -1,7 +1,7 @@
 import type { NewBotDefaults } from "../../shared/new-bot-defaults";
 import { api, type Action, type Bot, type ModelSelection } from "@/state/store";
-type TeamPeople = unknown;
-import { openBot } from "@/state/thread-navigation";
+/** The team side of a new bot (src/state/team-*.ts) is gone; off a team the server fills these in itself. */
+type TeamPeople = { admin?: boolean } | null;
 import type { BotSource } from "./analytics-allowlist";
 import { BotCreationDraft } from "./bot-creation-draft";
 import { isBotLimitRefusal, showCreatedPaused } from "./bot-limit";
@@ -29,17 +29,19 @@ export function freeName(name: string, bots: ReadonlyArray<Pick<Bot, "name">>): 
 
 /** Who a new team bot reports to: the person chosen, else whoever every bot of its department reports to, else this
  * person. */
-export function reportsToFor(chosen: string | null, section: string | undefined, bots: readonly Bot[], team: TeamPeople): string | null {
+/** The team side of a new bot is gone (src/state/team-people.ts): there is never a team here. */
+const currentTeamPeople = (): TeamPeople => null;
+
+export function reportsToFor(chosen: string | null, _section: string | undefined, _bots: readonly Bot[], _team: TeamPeople): string | null {
   return chosen;
 }
 
 /** A bot just made joins the sidebar and, unless the caller keeps its own place, its chat opens: on a team's Cloud the
  * creator's own conversation, never the main chat every member reads. One that starts paused offers to swap it in. */
 export function announceNewBot(dispatch: (action: Action) => void, bot: Bot, warnings: readonly string[],
-  { preserveSelection = false, showThreads, source, role, paused }: { preserveSelection?: boolean; showThreads: boolean; source: BotSource; role?: string; paused?: boolean }) {
+  { preserveSelection = false, source, role, paused }: { preserveSelection?: boolean; showThreads?: boolean; source: BotSource; role?: string; paused?: boolean }) {
   botCreated(source, role);
   dispatch({ type: "botAdded", bot, preserveSelection });
-  if (!preserveSelection) openBot(dispatch, bot, showThreads);
   if (warnings.length) dispatch({ type: "error", message: warnings.join("\n") });
   if (paused) showCreatedPaused(bot.id);
 }
@@ -119,7 +121,8 @@ const failed = (action: Extract<Action, { type: "newBot" }>, dispatch: (action: 
  * with others opens on the Team side, in the chat they all read. */
 export async function makeNewBot(action: Extract<Action, { type: "newBot" }>, bots: readonly Bot[], dispatch: (action: Action) => void,
   showThreads: boolean, request: typeof api = api): Promise<void> {
-  const team = null;
+  /** The team side (src/state/team-people.ts) is gone: a new bot is never made for a team. */
+  const team = currentTeamPeople();
   let asked: { name: string; chosen: Placement; template?: NewBotDefaults; shared: boolean } | undefined;
   if (team && nameAsker) {
     dispatch({ type: "botCreationPending", on: false });
@@ -143,7 +146,7 @@ export async function makeNewBot(action: Extract<Action, { type: "newBot" }>, bo
     failed(action, dispatch, cause);
     return;
   }
-  
+
   announceNewBot(dispatch, made.bot, made.warnings, { preserveSelection: action.preserveSelection, showThreads, source: "blank", paused: made.paused });
   if (made.startsOnAsk) dispatch({ type: "notice", notice: { kind: "note", botName: null, text: t("newBot.startsOnAsk", { name: made.bot.name }) } });
   action.onCreated?.(made.bot);

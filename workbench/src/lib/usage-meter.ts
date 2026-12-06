@@ -1,8 +1,14 @@
 const usd = (dollars: number): string => `$${dollars.toFixed(2)}`;
 // Display only: the usage meter never grants or limits anything; the Cloud's own relays do.
-type CloudUsage = any;
-type CloudUsageKind = any;
-type CloudUsageMeter = any;
+export type CloudUsageKind = "computerHours" | "voice" | "decisions" | "x" | "research" | "storage";
+export interface CloudUsageMeter { kind: CloudUsageKind; used: number; max: number; usedUp?: true }
+export interface CloudUsage {
+  tier: string;
+  resetsAt: number;
+  trialEndsAt?: number;
+  meters: CloudUsageMeter[];
+  upgrades: { tier: "starter" | "personal" | "pro" | "max"; amount: number }[];
+}
 import { activeLocale, t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 

@@ -296,7 +296,7 @@ function mergeAll(lists: Device[][], aliases: ReadonlyMap<string, string[]>, str
 export function buildDevices(sources: DeviceSources): Device[] {
   const now = sources.now ?? Date.now();
   const { here } = sources;
-  const activeTailnet = sources.activeTailnet ?? tailnetSuffix(sources.companion?.routes?.tailscale?.name);
+  const activeTailnet = sources.activeTailnet ?? null;
   const self: Device = {
     id: "here", kind: here.kind === "computer" ? "laptop" : here.kind === "server" ? "server" : "cloud", name: here.name, status: "online", route: "here", routes: ["here"],
     ...(here.version ? { version: here.version } : {}), sources: [], canRunBots: true, canHostComputer: here.kind === "computer" && here.desktop, here: true, actions: [],
@@ -338,8 +338,11 @@ export interface PrivateNetwork {
   shared: boolean;
 }
 
+/** The private network's routes, as the removed phone companion bridge used to report them. */
+export interface PrivateNetworkLink { routes?: { tailscale?: { on?: boolean; name?: string | null; computers?: boolean } } }
+export type PrivateNetworkProblem = "not-installed" | "no-cli" | "not-running" | "needs-permission" | "needs-approval" | "signed-out" | "magicdns" | "custom-name";
 /** `problem`: the reason the last Turn on or Check again gave, which only that answer carries. */
-export function privateNetwork(companion: Pick<CompanionState, "routes" | "tailnetShare"> | null | undefined, problem: CompanionState["tailscaleProblem"] | null): PrivateNetwork | null {
+export function privateNetwork(companion: PrivateNetworkLink | null | undefined, problem: PrivateNetworkProblem | null): PrivateNetwork | null {
   if (!companion) return null;
   const route = companion.routes?.tailscale;
   const shared = route?.on === true && route.computers === true;

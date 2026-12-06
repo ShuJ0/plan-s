@@ -1,7 +1,9 @@
 // The move step's lines in words (shared/move-changes.ts decides which apply).
 import type { MoveChangeLine, MoveFacts } from "../../shared/move-changes.ts";
-const listOf = (names: string[]): string => names.join(", ");
-import { t } from "@/lib/i18n";
+import { activeLocale, t } from "@/lib/i18n";
+
+/** Names joined the way the reader's language lists things: "A, B and C". */
+const listOf = (names: string[]): string => new Intl.ListFormat(activeLocale(), { type: "conjunction" }).format(names);
 
 /** At most this many names in one line; the rest are counted. */
 const NAMES_SHOWN = 3;

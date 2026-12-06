@@ -81,6 +81,19 @@ export function createSecretCardRoutes(deps: SecretCardRouteDeps): RouteHandler 
         : deps.cards.saveCustomSecret(m[1]!, threadId, m[2]!, fields.value);
       return json(res, result.status, result.body);
     }
+    // A paired phone's sealed envelope needs the companion bridge this build does not ship: answer both cases here, so a
+    // phone that still calls this route is told why instead of reading a bare 404.
+    m = path.match(/^\/api\/bots\/([\w-]+)\/secret-cards\/([\w-]+)\/provide$/);
+    if (m && method === "POST") {
+      if (req.headers["x-openmausbot-companion"] !== "1") {
+        return json(res, 403, { error: "Secure phone entry must come from a paired phone" });
+      }
+      const envelope = await readBody(req);
+      const threadId = envelope && typeof envelope === "object" && !Array.isArray(envelope) && typeof envelope.threadId === "string"
+        ? envelope.threadId : "";
+      if (!secretMessage(m[1], threadId, m[2])) return json(res, 404, { ...userError("serverError.secret.missing") });
+      return json(res, 503, { error: "Secure phone entry is unavailable in this build." });
+    }
     // Desktop credential cards never send the credential through this route: Electron saves it to the OS-backed store first.
     m = path.match(/^\/api\/bots\/([\w-]+)\/secret-cards\/([\w-]+)\/(provided|resume|dismiss)$/);
     if (m && method === "POST") {

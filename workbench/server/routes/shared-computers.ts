@@ -79,7 +79,6 @@ export function createSharedComputerRoutes(deps: {
     if (action === "poll") {
       const job = await deps.computers.poll(id, auth.session.id, secret, responseGone(res),
         deps.cloudHomeLender ?? deps.personKey(auth.session));
-      if (!job && power?.sleeping()) return answerAsleep(res, json);
       return json(res, 200, { job });
     }
     if (action === "lease") return json(res, 200, { active: deps.computers.liveJob(id, auth.session.id, secret, String(body?.jobId)) });

@@ -31,7 +31,6 @@ async function cloud(options: { sleeping?: () => boolean; sleep?: AbortControlle
   const route = createSharedComputerRoutes({
     enabled: () => true, computers, sessionLive: (id) => live.has(id), environmentId: "11111111-1111-4111-8111-111111111111",
     cloudHomeLender: PERSON, principal: () => PERSON, personKey: () => PERSON,
-    power: () => ({ sleeping: options.sleeping ?? (() => false), sleepSignal: () => sleep.signal }),
     links, upgrades,
   });
   const handle = async (req: IncomingMessage, res: ServerResponse) => {
@@ -218,21 +217,6 @@ describe("the device link", () => {
       await until(() => home.links.route(PERSON) === null, "the link to end on My Cloud");
     }
     await until(() => getEventListeners(sleep.signal, "abort").length === 0, "every ended link's sleep listener to go", 2_000);
-  });
-
-  it("closes as asleep when My Cloud agrees to sleep, and refuses a new link while it sleeps", async () => {
-    let sleeping = false;
-    const sleep = new AbortController();
-    const home = await cloud({ sleeping: () => sleeping, sleep });
-    const site = await website();
-    const id = await home.register();
-    const mac = link(home.base, id, site.port);
-    await until(() => mac.opens() === 1, "the link");
-    sleeping = true;
-    sleep.abort();
-    expect(await mac.ended).toEqual({ code: 4001, reason: "asleep" });
-    expect(home.links.route(PERSON)).toBeNull();
-    expect((await link(home.base, id, site.port).ended).code, "a link dialled while My Cloud sleeps is told so at once").toBe(4001);
   });
 
   it("a Chrome stream goes only to a computer that lends Chrome, through its own door", async () => {

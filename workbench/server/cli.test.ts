@@ -269,12 +269,10 @@ describe("terminal onboarding commands", () => {
   const command = (name: "setup" | "start") => parseArgs([name, "--data-dir", join(process.env.HOME!, "onboarding"), "--port", "18451"], {}) as CliOptions;
   const io = () => ({ log: vi.fn(), error: vi.fn(), ask: vi.fn() });
   const preserveEnv = () => vi.stubEnv("OMB_DATA_DIR", process.env.OMB_DATA_DIR);
-  const phoneSetup = vi.fn<NonNullable<NonNullable<Parameters<typeof runOnboardingCommand>[3]>["phoneSetup"]>>();
   const running = vi.fn().mockResolvedValue(false);
   const open = vi.fn().mockResolvedValue(true);
-  const flow = { phoneSetup, running, open };
+  const flow = { running, open };
   beforeEach(() => {
-    phoneSetup.mockImplementation(async (options) => ({ options }));
     running.mockResolvedValue(false);
     open.mockResolvedValue(true);
   });
@@ -294,8 +292,6 @@ describe("terminal onboarding commands", () => {
     expect(setup.isSetupComplete).not.toHaveBeenCalled();
     expect(serve).not.toHaveBeenCalled();
     expect(output.log).toHaveBeenCalledWith(expect.stringContaining("Start with: openmausbot"));
-    expect(phoneSetup).toHaveBeenCalledOnce();
-    expect(setup.saveCliStartup).toHaveBeenCalledWith(options.dataDir, { access: "local" });
   });
 
   it("starts after first-time setup and passes through the requested serve options", async () => {
@@ -343,36 +339,6 @@ describe("terminal onboarding commands", () => {
     expect(serve).not.toHaveBeenCalled();
   });
 
-  it("persists an explicitly chosen phone route and uses it on later starts without prompts", async () => {
-    terminal(true);
-    preserveEnv();
-    const options = command("start");
-    setup.isSetupComplete.mockResolvedValue(true);
-    phoneSetup.mockResolvedValue({ options: { ...options, tunnel: true, client: true }, phone: "android" });
-    const serve = vi.fn().mockResolvedValue(0);
-    await runOnboardingCommand(options, io(), serve, flow);
-    expect(setup.saveCliStartup).toHaveBeenCalledWith(options.dataDir, { access: "tunnel", phone: "android" });
-    expect(serve).toHaveBeenLastCalledWith(expect.objectContaining({ tunnel: true, phone: "android", guided: true }));
-    phoneSetup.mockClear();
-    setup.readCliStartup.mockReturnValue({ access: "tunnel", phone: "android" });
-    await runOnboardingCommand(options, io(), serve, flow);
-    expect(phoneSetup).not.toHaveBeenCalled();
-    expect(serve).toHaveBeenLastCalledWith(expect.objectContaining({ tunnel: true, phone: "android" }));
-  });
-
-  it("keeps the provider setup but does not start if phone setup is cancelled", async () => {
-    terminal(true);
-    preserveEnv();
-    setup.runSetup.mockResolvedValue(true);
-    phoneSetup.mockRejectedValue(new SetupCancelled());
-    const serve = vi.fn();
-    const output = io();
-    expect(await runOnboardingCommand(command("start"), output, serve, flow)).toBe(130);
-    expect(serve).not.toHaveBeenCalled();
-    expect(setup.saveCliStartup).not.toHaveBeenCalled();
-    expect(output.log).toHaveBeenCalledWith(expect.stringContaining("already saved is kept"));
-  });
-
   it("reopens an already-running workspace without setup, pairing, or a second server", async () => {
     terminal(true);
     preserveEnv();
@@ -381,7 +347,6 @@ describe("terminal onboarding commands", () => {
     expect(await runOnboardingCommand(command("start"), io(), serve, flow)).toBe(0);
     expect(open).toHaveBeenCalledWith(18451);
     expect(setup.runSetup).not.toHaveBeenCalled();
-    expect(phoneSetup).not.toHaveBeenCalled();
     expect(serve).not.toHaveBeenCalled();
   });
 
@@ -391,8 +356,6 @@ describe("terminal onboarding commands", () => {
     setup.isSetupComplete.mockResolvedValue(true);
     const serve = vi.fn().mockResolvedValue(0);
     await runOnboardingCommand({ ...command("start"), pair: false, open: false }, io(), serve, flow);
-    expect(phoneSetup).not.toHaveBeenCalled();
-    expect(setup.saveCliStartup).not.toHaveBeenCalled();
     expect(serve).toHaveBeenCalledWith(expect.objectContaining({ pair: false, open: false }));
   });
 
@@ -408,16 +371,6 @@ describe("terminal onboarding commands", () => {
     expect(serve).not.toHaveBeenCalled();
   });
 
-  it("does not persist a credential-bearing explicit URL even when phone setup is skipped", async () => {
-    terminal(true);
-    preserveEnv();
-    setup.isSetupComplete.mockResolvedValue(true);
-    const options = { ...command("start"), publicUrl: "https://user:secret@example.com" };
-    const serve = vi.fn();
-    await expect(runOnboardingCommand(options, io(), serve, flow)).rejects.toThrow("address was not saved");
-    expect(setup.saveCliStartup).not.toHaveBeenCalled();
-    expect(serve).not.toHaveBeenCalled();
-  });
 });
 
 describe("saved startup access", () => {

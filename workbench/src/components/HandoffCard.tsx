@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from "react";
 import { Check, Globe, Hand, KeyRound, Loader2, LockKeyhole, Monitor, RefreshCw } from "lucide-react";
 
+import { HANDOFF_NOTE_MAX } from "../../shared/sign-in-request";
 import type { Surface } from "../../shared/wire";
 import { cn } from "@/lib/cn";
 import { handoffEnd, handoffPlaceLabel, handoffSummary, handoffTitle, newestWaitingHandoff } from "@/lib/handoff";
 import { t } from "@/lib/i18n";
+import { answerSignIn, signInHostIsHere } from "@/lib/sign-in";
 import type { Bot, Message } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { ASK_DARK_PRIMARY, ASK_QUIET_BUTTON, ASK_SECONDARY_BUTTON, AskCard, AskError, returnFocusToComposer } from "./AskCard";
@@ -68,7 +70,7 @@ export function HandoffCard({ botId, botName, color: _color, threadId, message, 
     setPending(choice);
     setLocalError(null);
     try {
-      await Promise.resolve();
+      await answerSignIn(ref, choice, note);
       returnFocusToComposer();
     } catch {
       setLocalError(t("handoff.error"));
@@ -94,7 +96,7 @@ export function HandoffCard({ botId, botName, color: _color, threadId, message, 
   };
   const preview = showPreview ?? (newest === null || newest === message.id);
   const minutesLeft = card.expiresAt ? Math.max(1, Math.ceil((card.expiresAt - Date.now()) / 60_000)) : null;
-  const here = false;
+  const here = signInHostIsHere();
 
   return (
     <>
@@ -131,7 +133,7 @@ export function HandoffCard({ botId, botName, color: _color, threadId, message, 
             dir="auto"
             autoFocus
             value={note}
-            maxLength={400}
+            maxLength={HANDOFF_NOTE_MAX}
             onChange={(event) => setNote(event.target.value)}
             onKeyDown={(event) => { if (event.key === "Escape") { setNoting(false); setNote(""); } }}
             aria-label={t("handoff.noteLabel", { name: botName })}
@@ -156,7 +158,7 @@ export function HandoffCard({ botId, botName, color: _color, threadId, message, 
       {importFor && (
         <CookieImportDialog open={importing} botId={botId} botName={botName} threadId={importFor.threadId} site={importFor.site}
           onClose={() => setImporting(false)}
-          onImported={(imported) => void Promise.resolve().catch(() => undefined)} />
+          onImported={(imported) => void answerSignIn(ref, "done", `imported the person's sign-in for ${imported.site} from their own ${imported.browser}`).catch(() => undefined)} />
       )}
       {suggested && (
         <HandoffSuggestion app={suggested.card} status={suggested.status} request={ref} botName={botName} />

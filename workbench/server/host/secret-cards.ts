@@ -26,7 +26,7 @@ import { perBotLocalVmTarget, poolLocalVmTarget, SHARED_LOCAL_VM_TARGET, VM_WORK
 import { HOSTED_PROVIDER_SETTINGS_ERROR } from "../hosted-models.ts";
 import { addHeldSecretScrubber } from "../redact.ts";
 import { SECRET_VALUE_MAX_BYTES, SecretVault, type SavedSecret, type SecretFileHome } from "../secret-vault.ts";
-import { PhoneSecretError, type PhoneSecretSubmissionRegistry } from "../secret-submissions.ts";
+import type { PhoneSecretSubmissionRegistry } from "../secret-submissions.ts";
 import type { BotLogins } from "../bot-logins.ts";
 import type { VaultReader, VaultStore } from "../vault-store.ts";
 import { loginUsableBy } from "../../shared/logins.ts";

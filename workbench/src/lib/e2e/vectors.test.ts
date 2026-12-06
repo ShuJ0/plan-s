@@ -6,7 +6,7 @@ import { b64u, fromB64u, utf8, type Bytes } from "./bytes.ts";
 import { admission, credentialHash, keyId, psk } from "./credentials.ts";
 import { CONN_BYTES, encodePayload1, importKeyPair, isPublicKey, phoneHello, prologue, type SessionKeys, type TraceStep, type TransportByte } from "./noise.ts";
 
-const VECTORS = new URL("../../../companion/src/e2e/vectors/", import.meta.url);
+const VECTORS = new URL("./vectors/", import.meta.url);
 const text = readFileSync(new URL("v1.json", VECTORS), "utf8");
 const v = JSON.parse(text);
 const bytes = (hex: string) => Uint8Array.from(Buffer.from(hex, "hex"));

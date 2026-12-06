@@ -3,13 +3,13 @@ import { preloadConnectedApps } from "@/lib/connected-apps";
 import { localDesktopPage } from "@/components/onboarding/welcome-viewer";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { sendDailySnapshot, SNAPSHOT_CHECK_MS, snapshotReady, type UsageSources } from "@/lib/usage-snapshot";
-import { api, type ConfigStatus } from "@/state/store";
+import { api } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
 import { useStoreSelector } from "@/state/store-select";
 
 type CompanionDevices = { state(): Promise<{ devices?: unknown }> };
 
-function browserSources(config: ConfigStatus | null): UsageSources {
+function browserSources(): UsageSources {
   const ogb = window.ogb;
   const remoteClient = ogb?.remoteClient?.active === true;
   const local = !remoteClient && localDesktopPage();
@@ -19,8 +19,8 @@ function browserSources(config: ConfigStatus | null): UsageSources {
     request: (path) => api(path, { background: true }),
     connectedApps: () => preloadConnectedApps(false, true),
     companion: local ? companion : null,
-    cloudAccount: local ? ogb?.cloudAccount ?? null : null,
-    cloudPlan: !remoteClient && !local && config?.cloudHome === true ? ogb?.cloudPlan ?? null : null,
+    cloudAccount: null,
+    cloudPlan: null,
     platform: navigator.userAgent.includes("Electron") ? "desktop" : "browser",
     remoteClient,
   };
@@ -39,7 +39,7 @@ export function useUsageSnapshot(): void {
     if (!ready) return;
     const check = () => {
       const state = latest.current.state();
-      void sendDailySnapshot(state, browserSources(state.config));
+      void sendDailySnapshot(state, browserSources());
     };
     const checkWhenVisible = () => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;

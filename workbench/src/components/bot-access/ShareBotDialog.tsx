@@ -7,8 +7,9 @@ import { botOwner } from "../../../shared/bot-owner";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { type Bot } from "@/state/store";
-type TeamPerson = { email: string; name: string; role: string };
-type TeamPeople = { people: TeamPerson[] };
+type TeamPerson = { email: string; name: string; role: string; you?: boolean };
+type TeamPeople = { people: TeamPerson[]; me?: TeamPerson };
+const loadTeam = (): TeamPeople | null => null;
 import { MENU_SHEET } from "../menu-recipe";
 import { accessOfBot, addablePeople, canShare, levelWhenAdded, nameOf, personOf, saveAccess, saveOwner, withPerson } from "./access";
 import { choiceItem, EntryFace, PersonMenu, QuietMenu } from "./ShareControls";
@@ -26,14 +27,13 @@ export function ShareBotDialog({ bot, teamName, onClose, onChanged, headerMenu }
   onChanged: (change: AccessChange) => void;
   headerMenu?: ReactNode;
 }) {
-  const team = null;
+  const team = loadTeam();
   const dispatch = useStoreDispatch();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [newOwner, setNewOwner] = useState<TeamPerson | null>(null);
   const access = accessOfBot(bot);
-  const owner = null;
   const editable = canShare(bot);
   const handsOver = false;
   // Security: a department's people see every bot filed there that is not open to everyone, so for such a bot the
@@ -108,7 +108,6 @@ export function ShareBotDialog({ bot, teamName, onClose, onChanged, headerMenu }
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-2 pt-3">
             <h3 className="mb-1 text-[13px] font-semibold">{t("botAccess.people")}</h3>
             <ul data-share-people className="flex max-h-[min(264px,40vh)] flex-col overflow-y-auto">
-              {owner && <PersonRow person={owner} you={owner.you === true} trailing={<span className="px-2 text-[13px] text-ink-secondary">{t("lookedAfter.badge")}</span>} />}
               {yourRow}
               {editable && Object.keys(access.people).sort((a, b) => nameOf(a, team).localeCompare(nameOf(b, team))).map((entry) => {
                 const person = personOf(entry, team);

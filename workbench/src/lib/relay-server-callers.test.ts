@@ -2,7 +2,7 @@
 // MausBot Relay, so every request the app makes goes through serverFetch (src/lib/relay-server.ts), which keeps any
 // path outside /api a plain fetch. A bare fetch( in app code is a screen that breaks away from home.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const ROOT = new URL("../../", import.meta.url);
@@ -10,7 +10,7 @@ const ROOT = new URL("../../", import.meta.url);
 /** App code: not tests, the relay itself, test rigs, or the preview pages that stand in a fake server for fetch. */
 function appFiles(): string[] {
   const out = execFileSync("git", ["ls-files", "src"], { cwd: ROOT, encoding: "utf8" });
-  return out.split("\n").filter((file) => /\.(ts|tsx)$/.test(file))
+  return out.split("\n").filter((file) => /\.(ts|tsx)$/.test(file) && existsSync(new URL(file, ROOT)))
     .filter((file) => !/\.test\.|\.e2e\./.test(file) && !file.startsWith("src/testing/") && !file.startsWith("src/lib/e2e/"))
     .filter((file) => file !== "src/lib/relay-server.ts" && !file.endsWith("-preview.tsx"));
 }

@@ -123,7 +123,6 @@ export const Transcript = memo(function Transcript({
   locale, localVoice = false,
   messages: saved,
   transcript,
-  pinnedSignInIds = new Set(),
   emergingId,
   unreadDividerId = null,
   unreadDividerFading = false,
@@ -134,7 +133,6 @@ export const Transcript = memo(function Transcript({
   locale: string; localVoice?: boolean;
   messages: Message[];
   transcript: Message[];
-  pinnedSignInIds?: ReadonlySet<string>;
   emergingId?: string | null;
   unreadDividerId?: string | null;
   unreadDividerFading?: boolean;
@@ -144,7 +142,7 @@ export const Transcript = memo(function Transcript({
   const phone = useMediaQuery(PHONE_LAYOUT);
   const showThreads = useShowThreads();
   const showToolCalls = showToolCallsEnabled(config);
-  const canReact = useCanReact(group.threadId); const teammatePeers = [];
+  const canReact = useCanReact(group.threadId); const teammatePeers: Parameters<typeof roomAddressees>[3] = [];
   const memberOf = (id?: string) => members.find((b) => b.id === id), speakingNow = roomThreadSpeakerId(group, group.threadId);
   const messages = useLiveTranscriptLayout(group.threadId, saved, transcript, useMemo(() => roomLiveSpeaker(members, speakingNow), [members, speakingNow]));
   const folds = useMemo(() => roomTurnFolds(messages), [messages, locale]);

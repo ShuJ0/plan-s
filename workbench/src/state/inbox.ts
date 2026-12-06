@@ -61,7 +61,7 @@ export function refreshInbox(): Promise<void> {
       do {
         readAgain = false;
         const seq = ++sent;
-        const view = await api<InboxView>("/api/inbox", { background: true }).catch((error: unknown) => {
+        const view = await api<InboxView>("/api/inbox").catch((error: unknown) => {
           if ((error as { status?: number }).status === 404) { list.set(null); support.set("no"); }
           return null;
         });
@@ -96,7 +96,7 @@ const patchRow = (id: string, patch: Partial<InboxRow>) => {
 /** Tells the server; if it can't be told, the row goes back to how it was (`undo`) and the list is read again. */
 async function mark(id: string, what: "read" | "unread" | "done", undo: Partial<InboxRow>): Promise<void> {
   const seq = ++sent;
-  const view = await api<InboxView>(`/api/inbox/${id}/${what}`, { method: "POST", background: true }).catch(() => null);
+  const view = await api<InboxView>(`/api/inbox/${id}/${what}`, { method: "POST" }).catch(() => null);
   if (view && Array.isArray(view.rows)) return show(seq, view);
   patchRow(id, undo);
   void refreshInbox();
@@ -125,7 +125,7 @@ export function markAllInboxRead(): void {
   if (view) { shown = ++sent; list.set({ ...view, rows: view.rows.map((row) => (row.unread ? { ...row, unread: false } : row)) }); }
   const seq = ++sent;
   marking.set(true);
-  void api<InboxView>("/api/inbox/read-all", { method: "POST", background: true }).catch(() => null).then((next) => {
+  void api<InboxView>("/api/inbox/read-all", { method: "POST" }).catch(() => null).then((next) => {
     marking.set(false);
     if (next && Array.isArray(next.rows)) return show(seq, next);
     void refreshInbox();

@@ -55,7 +55,7 @@ export function seatInviteRefusal(next: { admins?: readonly string[]; members?: 
   const used = sources.used();
   const pinned = signInFromEnv(env);
   const after = sources.usedWith({
-    admins: parseAllowList((pinned.admins ?? next.admins)?.join(",")), members: parseAllowList((pinned.members ?? next.members)?.join(",")),
+    admins: parseAllowList((pinned.admins ?? next.admins)?.join(",") ?? ""), members: parseAllowList((pinned.members ?? next.members)?.join(",") ?? ""),
   });
   return after > used && after > limit ? { seats: limit, used } : null;
 }

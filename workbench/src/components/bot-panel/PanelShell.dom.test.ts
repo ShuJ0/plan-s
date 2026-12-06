@@ -7,13 +7,87 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, BotSettingsSection } from "@/state/store";
 
-const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), settingsOpen: false, bots: [] as Bot[], team: null as null | { admin: boolean; me: { email: string } } }));
+const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), settingsOpen: false, bots: [] as Bot[] }));
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return {
     ...original,
     useStore: () => ({ state: { ...original.initialState, settingsOpen: fixture.settingsOpen, bots: fixture.bots }, dispatch: fixture.dispatch, flushBotPatches: () => Promise.resolve(null) }),
   };
+});
+vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => false, readAdvancedMode: () => false, setAdvancedMode: vi.fn() }));
+vi.mock("../DesktopCapabilities", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../DesktopCapabilities")>(),
+  useCaptionChrome: () => ({ dragProps: {}, padClass: "" }),
+}));
+vi.mock("../Avatar", () => ({ BotAvatar: () => null, MausAvatar: () => null }));
+vi.mock("../AvatarImageGenerator", () => ({ AvatarImageGenerator: () => null }));
+vi.mock("@/lib/use-organization-branding", () => ({ useOrganizationBranding: () => null }));
+const stub = (name: string) => (props: Record<string, unknown>) =>
+  createElement("div", { [`data-stub-${name}`]: true, "data-editing-instructions": props.editingInstructions === true ? "true" : undefined });
+vi.mock("./DetailsTab", () => ({ DetailsTab: stub("details") }));
+vi.mock("./LibraryTab", () => ({ LibraryTab: stub("library") }));
+vi.mock("./ComputerTab", () => ({ ComputerTab: stub("computer") }));
+vi.mock("./pages", () => ({
+  PageBody: ({ page, editingInstructions }: { page: string; editingInstructions?: boolean }) =>
+    createElement("div", { "data-stub-page": page, "data-editing-instructions": editingInstructions === true ? "true" : undefined },
+      createElement("section", { "data-panel-card": "approval" })),
+  pageSurfaceCls: "",
+}));
+
+const { BotPanel } = await import("./PanelShell");
+const { openBotSettings } = await import("./panel-link");
+const { ChatHeadPill } = await import("../ChatHeadPill");
+
+const bot: Bot = {
+  id: "scout", threadId: "thread-scout", name: "Scout", title: "Researcher", description: "", soul: "",
+  notifications: true, color: "green", unread: false, messages: [],
+  modelSelection: { instanceId: "claude", model: "claude-opus-5-5" },
+};
+const onClose = vi.fn();
+const derived = { activeState: "idle", patch: vi.fn() } as never;
+
+let host: HTMLDivElement;
+let root: Root;
+// The panel sits inside BotSettingsDialog's <aside role="dialog">, as it does in the app.
+const render = (linkedSection: BotSettingsSection | null) =>
+  flushSync(() => root.render(createElement("aside", { role: "dialog" }, createElement(BotPanel, { bot, derived, linkedSection, onClose }))));
+// Passive effects and the renders they schedule.
+const settle = async () => {
+  for (let i = 0; i < 3; i++) await new Promise((resolve) => setTimeout(resolve, 0));
+};
+const tab = () => host.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute("data-panel-tab") ?? null;
+const page = () => host.querySelector("[data-panel-page-view]")?.getAttribute("data-panel-page-view") ?? null;
+const click = (element: Element | null) => {
+  if (!element) throw new Error("nothing to click");
+  flushSync(() => element.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })));
+};
+const press = (element: Element | null, key: string) => {
+  if (!element) throw new Error("nothing to press");
+  const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+  flushSync(() => element.dispatchEvent(event));
+  return event;
+};
+const menu = () => document.querySelector("[data-sidebar-popover-menu]");
+const moreButton = () => host.querySelector("[data-panel-share]")?.closest("button") ?? null;
+// What BotSettingsDialog's window listener would do with the key: close the whole panel.
+const dialogCloses = vi.fn();
+const onWindowKey = (event: KeyboardEvent) => {
+  if (event.key === "Escape" && !event.defaultPrevented) dialogCloses();
+};
+
+beforeEach(() => {
+  fixture.dispatch.mockReset();
+  fixture.bots = [];
+  onClose.mockReset();
+  dialogCloses.mockReset();
+  window.addEventListener("keydown", onWindowKey);
+  // Menus close at once instead of animating out.
+  document.documentElement.dataset.reducedMotion = "true";
+  vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
 });
 afterEach(() => {
   window.removeEventListener("keydown", onWindowKey);
@@ -322,21 +396,6 @@ describe("one body for every bot", () => {
       { type: "updateBot", botId: "ada", patch: { mascotBody: "circle" } },
       { type: "updateBot", botId: "bob", patch: { mascotBody: "circle" } },
     ]);
-  });
-
-  it("on a Team Cloud, leaves out the bots this person may not restyle", async () => {
-    fixture.team = { admin: false, me: { email: "me@example.test" } };
-    fixture.bots = [
-      roundBot,
-      { ...bot, id: "edits", yourAccess: "edit" },
-      { ...bot, id: "chats", yourAccess: "chat" },
-      { ...bot, id: "my-mausbot", yourAccess: "chat", defaultBot: { person: "me@example.test" } },
-      { ...bot, id: "their-mausbot", yourAccess: "chat", defaultBot: { person: "ada@example.test" } },
-    ] as Bot[];
-    await openEditor(roundBot);
-    expect(everywhere()?.textContent).toBe("Give this body to the other bots (2)");
-    click(everywhere());
-    expect(fixture.dispatch.mock.calls.map(([action]) => action.botId)).toEqual(["edits", "my-mausbot"]);
   });
 
   it("is not offered once every bot wears this body, or while the bot shows a picture", async () => {

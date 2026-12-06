@@ -34,7 +34,7 @@ let taps = 0;
 
 function useReaction(threadId: string, message: Message) {
   const { dispatch } = useStoreRef();
-  const me = null;
+  const me = "user";
   const latest = useRef(message);
   useLayoutEffect(() => { latest.current = message; });
   const own = message.reactions?.find((reaction) => reaction.by === me);
@@ -159,7 +159,7 @@ export function ReactAction({ threadId, message }: { threadId: string; message: 
   );
 }
 
-export const useCanReact = (threadId: string) => true;
+export const useCanReact = (_threadId: string) => true;
 
 type ChipProps = { threadId: string; message: Message; bots?: readonly Bot[]; align?: "start" | "end"; canReact?: boolean };
 
