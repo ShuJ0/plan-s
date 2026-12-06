@@ -4,7 +4,6 @@ import { usePageVisible } from "@/lib/page-visible";
 import { t } from "@/lib/i18n";
 import { api, ApiError } from "@/state/api";
 import { ANDROID_KEY_NAMES, AndroidNavButtons, fittedUnitPoint, type UnitPoint } from "./android-device-parts";
-import { PhoneScreenPanel } from "./PhoneScreenPanel";
 import { Select } from "./Select";
 import type { AndroidDeviceInput, AndroidDeviceStatus, AndroidUsbDevice } from "@/types/ogb";
 
@@ -242,8 +241,6 @@ export function AndroidDevicePanel({ status, serverPhones = false }: { status: A
             ? t("computer.android.unauthorized")
             : t("computer.android.badState", { state: selected.state })}
         </div>
-      ) : serverPhones ? (
-        <PhoneScreenPanel key={selected.serial} serial={selected.serial} name={deviceLabel(selected)} />
       ) : (
         <>
           <div

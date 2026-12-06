@@ -3,12 +3,10 @@ import { Loader2 } from "lucide-react";
 import { api, type InstanceInfo } from "@/state/store";
 import { useStoreActions } from "@/state/store-select";
 import { t } from "@/lib/i18n";
-import { useRemoteSignInPlace } from "./SignInPlace";
 
 /** Which Antigravity CLI the accounts run when it is the person's own, with the way to the app's own copy instead. */
 export function AntigravityOwnCli({ accounts }: { accounts: readonly InstanceInfo[] }) {
   const { refreshInstances } = useStoreActions();
-  const place = useRemoteSignInPlace();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const own = accounts.find((instance) => instance.snapshot.ownCli === true);
@@ -29,9 +27,7 @@ export function AntigravityOwnCli({ accounts }: { accounts: readonly InstanceInf
   return (
     <div data-antigravity-own-cli className="px-2 text-[12px] leading-relaxed text-ink-secondary">
       <p>
-        {place === null
-          ? t("engineSetup.antigravity.ownCliHere", { version })
-          : t("engineSetup.antigravity.ownCliOn", { place, version })}
+        {t("engineSetup.antigravity.ownCliHere", { version })}
         {" "}
         <button type="button" disabled={busy} onClick={() => void install()} title={t("engineSetup.antigravity.ownCliInstallHint")}
           className="inline-flex items-center gap-1 font-medium text-accent hover:underline disabled:cursor-wait disabled:opacity-70">

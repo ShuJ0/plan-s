@@ -24,7 +24,6 @@ import { isArchived, mainThreadFirst, orderedThreadList, threadRowActions } from
 import { openBotSettings } from "./bot-panel/panel-link";
 import { ShareBotButton, useTeamName } from "./bot-access/ShareBotButton";
 import { UsageBars } from "./EngineUsage";
-import { useConversationSide } from "./TeamSideSwitch";
 import { tasksOfSide } from "@/state/team-side";
 import { openConversationDialog, shareChoices } from "./conversation-share/conversation-share";
 import { PUBLISH_ITEM, usePublishItem } from "./publish-template";
@@ -46,7 +45,7 @@ export function useChatMoreItems(profile: Bot, phoneHeader = false): { items: Si
   const contextAction = useContextAction();
   const atFreshStart = messages.at(-1)?.compaction?.fresh === true;
   const transcript = () => conversationTranscript({ threadId: bot.threadId, hasMore: bot.hasMore, activeLeafId: bot.activeLeafId, title: bot.name, messages, botName: bot.name, isGroup: false });
-  const side = useConversationSide(profile);
+  const side = undefined;
   const threads = showThreads ? [] : mainThreadFirst(orderedThreadList((side ? tasksOfSide(profile, side) : profile.tasks ?? []).filter((task) => !task.routineRunId)), profile.mainThreadId);
   const openTask = profile.tasks?.find((task) => task.threadId === bot.threadId);
   const sharing = shareChoices(profile, openTask, Boolean(useTeamName()));

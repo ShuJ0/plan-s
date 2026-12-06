@@ -13,7 +13,6 @@ import { BotAvatar } from "./Avatar";
 import { ELEVATED_FLOAT, ELEVATED_HOVER } from "./elevated";
 import { sidebarBotActivityTasks } from "./SidebarBotActivity";
 import { BOT_PANEL_ID } from "./bot-panel/side-panel";
-import { sharedChatAudience } from "./TeamPrivateChatsLine";
 import { showsTabs, threadTabs } from "./thread-tabs";
 import { ThreadSwitcherPill } from "./ThreadSwitcherPill";
 import { UndoToast, useUndoToast } from "./UndoToast";
@@ -31,7 +30,7 @@ function privacyLabelOf(privacy: ChatHeadPrivacy): string | null {
   switch (privacy?.kind) {
     case "private": return t("team.privateHeader");
     case "ownHelper": return t("team.ownHelperHeader");
-    case "shared": return sharedChatAudience(privacy.team, privacy.onlyPeopleAdded, privacy.sharedWith, privacy.department, privacy.plusPeople);
+    case "shared": return null;
     default: return null;
   }
 }

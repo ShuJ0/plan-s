@@ -10,7 +10,6 @@ import { BotAvatar } from "./Avatar";
 import { ComposerMenuRow } from "./ComposerMenuRow";
 import type { MenuMotion } from "./MenuMotion";
 import { MENU_LABEL } from "./menu-recipe";
-import { PersonFace } from "./TeamOwner";
 import { DEVS_TAG } from "../../shared/devs-mention";
 
 /** One row of the @ list: a bot, a teammate on a Team Cloud, a whole department, everyone, or (typed, never offered)
@@ -93,7 +92,7 @@ export function MentionMenu({ listRef, motion, choices, highlight, onPick, onHig
                   size={24}
                   animated={i === highlight}
                 />
-              ) : choice.person ? <PersonFace person={choice.person} size={24} /> : (
+              ) : (
                 <span className="flex size-6 items-center justify-center rounded-full bg-raised text-ink-secondary">
                   <Users size={14} aria-hidden="true" />
                 </span>
