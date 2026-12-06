@@ -1,7 +1,7 @@
 name: Relay image (Rust)
 
 # The standalone Rust relay (relay/Dockerfile.rust), built and smoke-tested on
-# relay pull requests and published to ghcr.io/milind-soni/omb-relay for
+# relay pull requests and published to ghcr.io/shuj0/omb-relay for
 # linux/amd64 and linux/arm64 on pushes to main and release tags. Operators pin
 # the printed digest in RELAY_IMAGE for relay/deploy/compose.yaml.
 on:

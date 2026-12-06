@@ -9548,7 +9548,7 @@
   "pair.intro.code": "输入服务器上的配对代码。它只能使用一次，有效十分钟。",
   "pair.openingCloud": "正在打开 Cloud…",
   "pair.connectingTo": "正在连接 {name}…",
-  "pair.thisOpenMausBot": "这个 {app}",
+  "pair.thisWorkbench": "这个 {app}",
   "pair.version": "{platform} 上的版本 {version}。",
   "pair.expired": "这个链接已过期或已被使用过。请在你电脑上的 {app} 应用中打开设置 → {section}，然后选择{open}。",
   "pair.alreadyConnected": "这个浏览器已经连接过了。",

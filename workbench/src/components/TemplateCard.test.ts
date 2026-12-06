@@ -65,7 +65,7 @@ describe("a template's chat card", () => {
 
   it("shows Publishing… while it publishes, and Copy link and View on GitHub once published", () => {
     expect(shown({ ...draft, status: "publishing" })).toContain("Publishing…");
-    const published = shown({ ...draft, status: "published", link: "https://github.com/milind-soni/openmausbot-teams/tree/abc/teams/quill" });
+    const published = shown({ ...draft, status: "published", link: "https://github.com/shuj0/plan-s-teams/tree/abc/teams/quill" });
     expect(published).toContain("Published");
     expect(published).toContain("Copy link");
     expect(published).toContain("View on GitHub");
@@ -161,7 +161,7 @@ describe("a template's chat card", () => {
 
   it("names nobody on a published card credited to the community", () => {
     expect(shown({ ...draft, status: "published", link: "https://github.com/x/y/tree/a/teams/q", publishedBy: "Community" })).not.toContain("Published by");
-    expect(shown({ ...draft, status: "published", link: "https://github.com/x/y/tree/a/teams/q", publishedBy: "MausBot user" })).not.toContain("Published by");
+    expect(shown({ ...draft, status: "published", link: "https://github.com/x/y/tree/a/teams/q", publishedBy: "Workbench user" })).not.toContain("Published by");
     expect(shown({ ...draft, publishedBy: "Sam" })).not.toContain("Published by Sam");
   });
 

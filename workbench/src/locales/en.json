@@ -9890,7 +9890,7 @@
   "pair.intro.code": "Enter the pairing code from the server. It works once, for ten minutes.",
   "pair.openingCloud": "Opening the Cloud…",
   "pair.connectingTo": "Connecting to {name}…",
-  "pair.thisOpenMausBot": "this {app}",
+  "pair.thisWorkbench": "this {app}",
   "pair.version": "Version {version} on {platform}.",
   "pair.expired": "This link has expired or was already used. In the {app} app on your computer, open Settings → {section} and choose {open}.",
   "pair.alreadyConnected": "This browser is already connected.",

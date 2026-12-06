@@ -9,7 +9,7 @@ import type { ThreadFilter } from "./thread-filter";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const owners = [{ key: "bot:a", name: "MausBot" }];
+const owners = [{ key: "bot:a", name: "Workbench" }];
 // The Inbox draws the bar inside a memoised panel, so a new language reaches it only through the bar itself.
 const Bar = memo(ThreadFilterBar);
 

@@ -167,14 +167,14 @@ function fakeInstallHome() {
     "L=\"$HOME/npm-published\"",
     "case \"$1\" in",
     "  view) [ -f \"$HOME/npmviewslow\" ] && sleep 2; case \"$2\" in",
-    "    openmausbot@*) V=${2#openmausbot@}; if [ ! -f \"$L\" ] || grep -qx \"$V\" \"$L\"; then echo \"$V\"; fi;;",
+    "    @shuj0/workbench@*) V=${2#@shuj0/workbench@}; if [ ! -f \"$L\" ] || grep -qx \"$V\" \"$L\"; then echo \"$V\"; fi;;",
     "    *) if [ -f \"$L\" ]; then tail -n 1 \"$L\"; else echo 0.1.9; fi;;",
     "  esac;;",
     "  install)",
     "    [ -f \"$HOME/npmfail\" ] && { echo 'npm ERR! network' >&2; exit 1; }",
     "    [ -f \"$HOME/npmslow\" ] && sleep 3",
-    "    D=\"$3/node_modules/openmausbot\"; mkdir -p \"$D/dist-server\" \"$npm_config_cache\"; echo x >\"$D/dist-server/openmausbot.js\"",
-    "    printf '{\\n  \"version\": \"%s\"\\n}\\n' \"${4#openmausbot@}\" >\"$D/package.json\"; head -c 200000 /dev/zero >\"$npm_config_cache/blob\";;",
+    "    D=\"$3/node_modules/@shuj0/workbench\"; mkdir -p \"$D/dist-server\" \"$npm_config_cache\"; echo x >\"$D/dist-server/openmausbot.js\"",
+    "    printf '{\\n  \"version\": \"%s\"\\n}\\n' \"${4#@shuj0/workbench@}\" >\"$D/package.json\"; head -c 200000 /dev/zero >\"$npm_config_cache/blob\";;",
     "esac",
   ].join("\n") + "\n");
   chmodSync(join(bin, "node"), 0o755);
@@ -187,8 +187,8 @@ function fakeInstallHome() {
   const install = (version, options = {}) => run(installScript({ version, platform: "linux-x64", ...options }));
   /** An app folder as an install leaves it. */
   const version = (name) => {
-    mkdirSync(join(root, "app", name, "node_modules", "openmausbot", "dist-server"), { recursive: true });
-    writeFileSync(join(root, "app", name, "node_modules", "openmausbot", "dist-server", "openmausbot.js"), "x");
+    mkdirSync(join(root, "app", name, "node_modules", "@shuj0", "workbench", "dist-server"), { recursive: true });
+    writeFileSync(join(root, "app", name, "node_modules", "@shuj0", "workbench", "dist-server", "openmausbot.js"), "x");
   };
   const apps = () => readdirSync(join(root, "app")).sort();
   const link = (name) => { try { return readlinkSync(join(root, name)); } catch { return null; } };
@@ -391,7 +391,7 @@ test("a cancel or a dropped connection mid-install leaves the new version ready 
         await until(() => run.out.includes("@@step package"));
         hangUp(run);
         assert.equal(await run.done, 3);
-        assert.ok(existsSync(join(box.root, "app", "0.1.191", "node_modules", "openmausbot", "dist-server", "openmausbot.js")), "the download finished");
+        assert.ok(existsSync(join(box.root, "app", "0.1.191", "node_modules", "@shuj0", "workbench", "dist-server", "openmausbot.js")), "the download finished");
         assert.equal(box.link("current"), "app/0.1.190", "still the version that was checked to answer");
         assert.equal(existsSync(join(box.root, ".lock")), false, "the lock is let go");
         // The next run finds it ready: no download, and it switches (then start checks it and can go back).
@@ -460,7 +460,7 @@ test("the preflight reads a pre-release as it is, and counts old versions as roo
       box.version(version);
       writeFileSync(join(box.root, "app", version, "blob"), Buffer.alloc(3 * 1024 * 1024, 1));
     }
-    writeFileSync(join(box.root, "app", "3.0.0-beta.1", "node_modules", "openmausbot", "package.json"), '{\n  "name": "openmausbot",\n  "version": "3.0.0-beta.1"\n}\n');
+    writeFileSync(join(box.root, "app", "3.0.0-beta.1", "node_modules", "@shuj0", "workbench", "package.json"), '{\n  "name": "openmausbot",\n  "version": "3.0.0-beta.1"\n}\n');
     symlinkSync("app/3.0.0-beta.1", join(box.root, "current"));
     symlinkSync("app/0.1.192", join(box.root, "previous"));
     // 0.1.199 is the version this app installs: already there, so kept, not room.

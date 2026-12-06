@@ -27,9 +27,9 @@ describe("deciding whether turns are boxed", () => {
     expect(serverImage({ OMB_SERVER_IMAGE: "1" })).toBe(true);
     expect(serverImage({ OMB_IMAGE: "server" })).toBe(true);
     // An install's .env names the image in OMB_IMAGE; loaded into the container, it never hides the image's own marker.
-    expect(serverImage({ OMB_SERVER_IMAGE: "1", OMB_IMAGE: "ghcr.io/milind-soni/openmausbot:v0.1.186" })).toBe(true);
-    expect(serverImage({ OMB_IMAGE: "ghcr.io/milind-soni/openmausbot:v0.1.186" })).toBe(false);
-    expect(serverImage({ OMB_IMAGE: "ghcr.io/milind-soni/openmausbot:v0.1.182" })).toBe(false);
+    expect(serverImage({ OMB_SERVER_IMAGE: "1", OMB_IMAGE: "ghcr.io/shuj0/workbench:v0.1.186" })).toBe(true);
+    expect(serverImage({ OMB_IMAGE: "ghcr.io/shuj0/workbench:v0.1.186" })).toBe(false);
+    expect(serverImage({ OMB_IMAGE: "ghcr.io/shuj0/workbench:v0.1.182" })).toBe(false);
     expect(boxWanted({ OMB_BOT_BOX: "required" })).toBe("required");
     expect(boxWanted({ OMB_BOT_BOX: " Required " })).toBe("required");
     expect(detectBox({ env: { OMB_IMAGE: "server" }, ...working }).box).toBe("bwrap");

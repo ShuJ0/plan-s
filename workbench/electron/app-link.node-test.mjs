@@ -8,13 +8,15 @@ import { chatLinkFrom, chatLinkFromCommandLine } from "./chat-link.mjs";
 const ID = "la_AbCdEfGhIjKlMnOp";
 
 test("one parser for a saved app's link: the store's id shape, an optional slash, `?window=1` the only query", () => {
+  assert.equal(appLink(ID), `workbench://app/${ID}`);
   assert.deepEqual(parseAppLink(appLink(ID)), { id: ID, window: false });
   assert.deepEqual(parseAppLink(launcherLink(ID)), { id: ID, window: true });
   assert.deepEqual(parseAppLink(` OpenMausBot://APP/${ID}/ `), { id: ID, window: false });
-  assert.deepEqual(parseAppLink(`openmausbot://app/${ID}/?window=1`), { id: ID, window: true });
-  for (const link of ["openmausbot://app/notes", "openmausbot://app/la_short", `openmausbot://app/${ID}x`, `openmausbot://app/${ID}?window=0`,
-    `openmausbot://app/${ID}?window=1&x=2`, `openmausbot://app/${ID}#window=1`, `openmausbot://app/../${ID}`, `openmausbot://thread/${ID}`,
-    `https://example.com/app/${ID}`, `openmausbot://app/${ID}`.padEnd(300, "/"), 7, null]) assert.equal(parseAppLink(link), null, String(link));
+  assert.deepEqual(parseAppLink(`openmausbot://app/${ID}?window=1`), { id: ID, window: true });
+  assert.deepEqual(parseAppLink(`workbench://app/${ID}/?window=1`), { id: ID, window: true });
+  for (const link of ["workbench://app/notes", "workbench://app/la_short", `workbench://app/${ID}x`, `workbench://app/${ID}?window=0`,
+    `workbench://app/${ID}?window=1&x=2`, `workbench://app/${ID}#window=1`, `workbench://app/../${ID}`, `workbench://thread/${ID}`,
+    `https://example.com/app/${ID}`, `workbench://app/${ID}`.padEnd(300, "/"), 7, null]) assert.equal(parseAppLink(link), null, String(link));
   assert.throws(() => appLink("../x"));
   assert.equal(validAppId(ID), true);
   assert.deepEqual(appLinkFromCommandLine(["/Applications/Workbench.app", "--flag", launcherLink(ID)]), { id: ID, window: true });
@@ -24,8 +26,8 @@ test("one parser for a saved app's link: the store's id shape, an optional slash
 test("an in-app app link is the page's; a launcher's is not a chat link at all", () => {
   assert.equal(chatLinkFrom(appLink(ID)), appLink(ID));
   assert.equal(chatLinkFrom(launcherLink(ID)), null);
-  assert.equal(chatLinkFrom("openmausbot://app/notes"), null);
-  assert.equal(chatLinkFrom("openmausbot://thread/t1?bot=b1"), "openmausbot://thread/t1?bot=b1");
+  assert.equal(chatLinkFrom("workbench://app/notes"), null);
+  assert.equal(chatLinkFrom("workbench://thread/t1?bot=b1"), "workbench://thread/t1?bot=b1");
   assert.equal(chatLinkFromCommandLine(["exe", launcherLink(ID)]), null);
 });
 
@@ -52,7 +54,7 @@ test("a launcher's link from open-url, a second launch or the first launch waits
   tick();
   assert.deepEqual(opened, [ID]);
   assert.deepEqual(queue.pending(), []);
-  assert.equal(queue.fromArgs(["exe", "openmausbot://thread/t1?bot=b1"]), false);
+  assert.equal(queue.fromArgs(["exe", "workbench://thread/t1?bot=b1"]), false);
   queue.fromUrl(launcherLink("la_0000000000000000"));
   assert.deepEqual(opened, [ID, "la_0000000000000000"]);
 });

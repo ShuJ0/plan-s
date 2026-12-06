@@ -1,0 +1,177 @@
+# ADR-0002 · 上游 OpenMausBot 痕迹白名单与运行时身份迁移
+
+- **Status**: Accepted
+- **Date**: 2026-12-06
+- **Ticket**: #34（承接 #32「显示层改名 Workbench / 工作台」）
+- **范围**: `workbench/` 全部源码、脚本、workflow、打包配置，以及仓库根目录的调研/原型记录
+
+## Context
+
+#32 只改了用户可见的显示名，仓库里仍留有大量上游 `OpenMausBot` / `MausBot` 文本与运行时身份。
+#34 的实测基线（`main@0613032`）是：`git grep -e 'OpenMausBot' -e '\bMausBot\b'` 命中
+**250 个文件 / 854 处**；仅 `workbench/` 内就有 **759 处**；另有 75 个文件含 `milind-soni` 上游链接。
+
+本 ADR 记录两件事：
+
+1. 哪些上游文本/标识**必须保留**（法律归属、第三方声明、图标、兼容读取、上游二进制例外），逐项给出理由；
+2. 运行时身份（appId、协议、数据目录、launcher 标记、npm 包、更新源）的迁移方案、兼容窗口与回滚。
+
+硬约束：Apache-2.0 的版权/许可文本不能删；商标替换不等于版权替换。用户明确要求图标不动。
+
+## Decision
+
+### 1. 运行时身份
+
+| 项 | 旧值（上游） | 新值（Workbench） | 兼容方式 | 回滚 |
+| --- | --- | --- | --- | --- |
+| appId | `com.openmausbot.app` | `com.shuj0.workbench` | 无（macOS TCC/Dock/更新身份按 bundle id 重新登记；首次启动需重新授权系统权限） | 回退代码会把 appId 改回旧值；旧 app 仍按旧 bundle id 安装 |
+| `desktopName` | `com.openmausbot.app.desktop` | `com.shuj0.workbench.desktop` | Linux desktop entry / StartupWMClass 同步改名 | 同上 |
+| CUA host bundle id | `com.openmausbot.app` | `com.shuj0.workbench` | 与 appId 同步；driver 参数由本进程传入 | 同上 |
+| 语音助手 bundle id | `com.openmausbot.app.speech-helper` | `com.shuj0.workbench.speech-helper` | 与 appId 同步 | 同上 |
+| 深链 scheme | `openmausbot://` | `workbench://` | 过渡期**双注册 + 双解析**；新链接只生成 `workbench://`；macOS/Linux/Windows 都注册两个 scheme | 回退后旧 scheme 继续可用 |
+| Electron userData | `<appData>/openmausbot` | `<appData>/workbench` | 新目录不存在且旧目录存在时 rename；rename 失败则复制到 staging 并原子改名（旧目录保留）；复制/落位也失败时**本启动继续用旧目录**并清理 staging，下次启动重试，绝不空启动；两边都在时保留两者、只读新目录 | 旧目录未被删除（rename 成功后是移动，可用备份恢复；复制/失败路径旧目录原样保留） |
+| 服务端数据目录默认值 | `~/.openmausbot` | `~/.workbench` | `OMB_DATA_DIR` 仍最优先，且**显式设置后不执行任何旧目录迁移**（那是 person 自己的路径）；未设置时，新目录不存在则依次尝试 `~/.openmausbot`、`~/.opengrokbot`；先 rename，失败则复制到 staging 并原子改名（旧目录保留）；复制/落位也失败时**启动报错**，不创建空目录；新目录已存在则保留所有旧目录 | 旧目录保留时可直接指回；显式 `OMB_DATA_DIR` 不受影响 |
+| launcher 标记 | `OpenMausBotLocalApp` / `X-OpenMausBot-LocalApp` | `WorkbenchLocalApp` / `X-Workbench-LocalApp` | **只写新标记**；读取时同时识别两个旧标记，已安装 launcher 在下次安装/清理时被识别并重写 | 旧 launcher 仍被旧版本识别；新版本不会把旧 launcher 当作“别人的”删掉 |
+| npm 包名 | `openmausbot` | `@shuj0/workbench`（`workbench` 已被 npm 占用） | CLI 二进制名保留 `openmausbot`，因此已安装用户的命令不变；发版脚本与文档改用 scoped 包名 | 回退后旧包名仍可发布；新包名需要另行 deprecate |
+| Linux DEB/RPM 包名 | `openmausbot` | **保留 `openmausbot`** | `electron-builder.yml` 的 `linux.packageName` 显式钉住，升级仍替换同一包；应用显示名/可执行文件名不受影响 | 无需回滚；若将来改名需另写升级迁移 |
+| 更新源 | `milind-soni/OpenMausBot` | `ShuJ0/plan-s` | electron-builder `publish.owner/repo`、`update-check.ts` 的 latest/stable URL、release notes URL 全部改指自有仓库 | 回退只改回 URL；不涉及本机数据 |
+| desktop owner capability header | `x-openmausbot-desktop-owner` | `x-workbench-desktop-owner` | 服务端同时接受旧 header 一个过渡版本；客户端只发新 header | 旧 header 兼容读取可直接删 |
+| `OMB_*` 环境变量前缀 | `OMB_*` | **保留** | 历史前缀，文档说明；不新增 `WORKBENCH_*` | 无需回滚 |
+
+### 2. 兼容窗口
+
+- **深链**：旧 `openmausbot://` 与旧大小写混写（解析现在按大小写不敏感）都继续打开；新生成的链接一律 `workbench://`。
+  兼容读取的落点：`electron/app-link.mjs`、`electron/chat-link.mjs`、`electron/package-link.mjs`、
+  `electron/server-address.mjs`、`shared/settings-link.ts`、`shared/use-my-computer.ts`、`src/lib/thread-refs.ts`。
+- **launcher**：兼容读取的落点在 `electron/app-install/launchers.mjs`；写入函数只写新 key。
+- **数据目录**：迁移发生在 `ensureDirs()`（服务端）与 `acquireDataDirLease()`（桌面租约）之前，
+  避免“先创建新目录把旧目录 rename 变成 no-op”。桌面 userData 的迁移在 `electron/boot.mjs` 调 `app.setPath()` 之前。
+- **旧数据永不静默丢**：桌面 userData 的复制/落位失败时保留旧目录、清理 staging，下次启动重试；服务端与租约的复制/落位失败时抛错，绝不 `mkdir` 空目录顶替旧数据。
+
+### 3. 更新源与发布链路的真实状态
+
+`ShuJ0/plan-s` 是**私有仓库**，且当前**没有任何 release**。因此：
+
+- `electron-builder.yml` 的 `publish.owner/repo` 指向 `ShuJ0/plan-s`，产物内 `app-update.yml` 不再出现上游坐标；
+- `server/update-check.ts` 的 latest/stable URL 指向自有仓库；首个 release 发布前 stable channel 不存在（404），
+  update-check 会按既有逻辑报“读取失败/无更新”，不会回退到上游；
+- README 已如实说明“在首个 release 与仓库可读性就绪前，自动更新不可用”；
+- `/releases/latest/download/Workbench.AppImage` 等稳定链接同样要等首个 release；
+- 自托管 Docker/Podman 的默认镜像改为 `ghcr.io/shuj0/workbench`（`deploy/install.sh`、`compose.yaml`、`deploy/podman/install.sh`），当前还没有该镜像，首个镜像发布前自托管安装无法拉取。
+
+### 4. 上游 issue / PR / 文档链接
+
+源码、测试 fixture、workflow、脚本中的 `milind-soni/OpenMausBot` 与 `milind-soni` 坐标已改为自有仓库或删除。
+保存下来的 `openmausbot.com` 域（docs / pricing / accounts / cloud / relay）是**已知缺口**：本仓库没有对应的公开文档站，
+把它们改指私有仓库只会得到另一个 404；见“保留的小写标识符与已知缺口”。
+
+## 迁移步骤（运维/用户视角）
+
+1. **升级桌面 app**：首次启动时 `boot.mjs` 在 `setPath("userData")` 前把 `<appData>/openmausbot` 搬到
+   `<appData>/workbench`。若两个目录都在（例如手动回滚过一次），不删除旧目录，继续用新目录。
+2. **升级数据目录**：仅当未设置 `OMB_DATA_DIR` 时迁移；`~/.workbench` 不存在时，优先 `~/.openmausbot`，其次 `~/.opengrokbot`；先 rename，失败则复制到 staging 并原子改名（旧目录保留）；复制/落位失败时服务端启动报错（桌面 userData 继续用旧目录并重试），不让空目录顶替旧数据。显式 `OMB_DATA_DIR` 原样使用，不读取、不移动任何旧目录。
+   若 `~/.workbench` 已存在，保留旧目录不动（可回滚）。
+3. **旧深链**：邮件/聊天里的旧 `openmausbot://...` 链接在过渡期继续打开；新复制出去的链接是 `workbench://...`。
+4. **旧 launcher**：已安装的 `~/Applications/Workbench Apps/*.app`、Linux desktop entry 由安装器按旧标记识别，
+   下一次安装/重命名/卸载时重写为新标记。
+5. **npm 用户**：新装用 `npm install -g @shuj0/workbench`；已装旧包的用户需要重新安装新包（旧包仍可用，但不再更新）。
+   CLI 命令仍是 `openmausbot ...`。
+6. **回滚**：代码回退旧版本即可；旧数据目录在“两边都在”路径下仍完整保留。若已 rename，可从备份或 Time Machine 恢复。
+
+## 白名单（逐项）
+
+硬验收命令（在 `workbench/` 内执行）：
+
+```sh
+git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
+```
+
+本 ADR 提交后的剩余命中为 **27 个文件 / 61 处**，全部是下列白名单：
+
+| 文件 | 处 | 为什么保留 |
+| --- | --- | --- |
+| `NOTICE` | 3 | Apache-2.0 的版权与再许可声明，法律要求保留。 |
+| `LICENSING.md` | 4 | 许可/商标说明，明确 `OpenMausBot` / `MausBot` 名称属于 Supamaus；改掉会误述法律事实。 |
+| `CLA.md` | 3 | 上游贡献者协议的正式文本；`.github/workflows/contributors.yml` 的 CLA 链接已改指自有仓库。 |
+| `public/novnc-NOTICE.txt` | 1 | noVNC 的第三方声明。 |
+| `build/icon.svg` | 1 | 图标按本次要求**保持不动**；其 `<title>` 仍是上游名，属明确例外。 |
+| `third_party/**` | 29 | 第三方组件的来源、版本、签名与再分发声明；逐文件列在下方。 |
+| `server/browser-engine-release.ts` | 1 | 唯一保留的上游二进制 release asset URL（见下一节）。 |
+| `server/browser-engine.test.ts` | 1 | 上述 URL 的 pin 断言，保证不会被静默改掉。 |
+| `shared/package-fixtures/legacy-botmrr.v1.md` | 2 | 旧版 BotMRR 包 fixture；`author.name` 与正文模拟上游生成的包，用于迁移/导入覆盖。 |
+| `shared/package-fixtures/legacy-team.v1.json` | 1 | 与上一条成对，测试 v1 JSON 与 Markdown 读成同一个 v2 文档；保留上游作者名使 fixture 真实。 |
+| `electron/app-install/launchers.mjs` | 2 | 旧 launcher 标记的兼容读取常量（只读，不写）。 |
+| `electron/app-install.node-test.mjs` | 5 | 旧标记识别/改写的回归测试。 |
+| `electron/app-link.node-test.mjs` | 1 | 旧 scheme 大小写混写的解析回归。 |
+| `electron/chat-link.node-test.mjs` | 1 | 旧 scheme chat link 的解析回归。 |
+| `src/components/ChatMarkdown.renderers.test.ts` | 1 | 旧 scheme 链接仍渲染为聊天气泡链接的回归。 |
+| `src/lib/thread-refs.test.ts` | 2 | 旧 `openmausbot://thread|bot/...`（含大写）解析回归。 |
+| `src/locales/vocabulary.test.ts` | 3 | 词汇表必须拿旧品牌当“已退休词”才能断言它不再出现；这是测试数据，不是 UI 文案。 |
+
+`third_party/` 的 29 处分文件：
+
+| 文件 | 处 | 内容 |
+| --- | --- | --- |
+| `third_party/app-icons/README.md` | 1 | 图标来源说明 |
+| `third_party/browser/README.md` | 5 | Windows vendor 构建、签名与 provenance |
+| `third_party/browser/agent-browser-windows-stdio.patch` | 5 | 上游补丁的原始标记（保持补丁可复现） |
+| `third_party/cloudflared/README.md` | 3 | cloudflared 版本/签名记录 |
+| `third_party/cua-driver/README.md` | 6 | Cua Driver 再分发与 license 说明 |
+| `third_party/cua-driver/THIRD_PARTY_LICENSES.html` | 1 | 第三方 license 汇编标题 |
+| `third_party/cua-driver/THIRD_PARTY_NOTICES.md` | 2 | Cua Driver 第三方 notice |
+| `third_party/playwright-injected/README.md` | 1 | Playwright 注入层来源 |
+| `third_party/playwright-injected/secretInput.ts` | 1 | 注入层策略注释（vendored 源） |
+| `third_party/provider-icons/README.md` | 1 | provider 图标来源 |
+| `third_party/scrcpy/README.md` | 3 | scrcpy 再分发说明 |
+
+仓库根目录（不在 `cd workbench && git grep` 范围，但仓库级 grep 会看到）：
+
+| 文件 | 为什么保留 |
+| --- | --- |
+| `docs/adr/0001-cloud-seam-and-compat-stubs.md` | 已接受的历史 ADR，记录上游来源；改写会篡改历史记录。 |
+| `docs/adr/0002-upstream-references.md` | 本白名单自身。 |
+| `research/**` | 上游架构/参数化调研，描述对象就是上游项目。 |
+| `prototype/card-workbench-ui-prototype.html` | 基于上游壳的静态原型，文中是来源说明。 |
+| `reference/` | 未跟踪的只读参考克隆（`.gitignore` 排除），不在仓库内。 |
+
+## 唯一的上游二进制例外
+
+`server/browser-engine-release.ts` 的 `win32-x64` 资产继续指向：
+
+```
+https://github.com/milind-soni/OpenMausBot/releases/download/browser-engine-v0.36.0-omb.1/agent-browser-win32-x64-0.36.0-omb.1.exe
+```
+
+理由：这是 pinned Windows 冷启动修复（0.36.0-omb.1）的**唯一公开下载**，并带 SHA-256
+`33bee834f6a6072ec8688b0914726e0262874d758f69f27e8baf7eaac6b5ed15` 与 13,806,080 bytes 的 pin。
+本仓库是私有仓库，自建 release asset 对未认证下载会 404；上游 0.39.0 没有该修复，不能替换为未验证构建。
+若将来上游该 asset 消失，需要先自建公开可读的镜像并重跑 Windows 冷启动验收，才能改 URL。
+代码旁有指向本 ADR 的注释。
+
+## 保留的小写标识符与已知缺口
+
+以下故意**不改**（避免破坏已安装服务/数据/脚本；`git grep` 的硬验收也不覆盖小写）：
+
+- `OMB_*` 环境变量前缀（历史兼容前缀）；
+- systemd 单元 `openmausbot.service`、launchd `com.openmausbot.serve|sentinel|server`、sentinel 状态目录；
+- Docker 容器标签 `com.openmausbot.*`（已存在容器/卷的识别依赖它们）；
+- Bonjour 服务 `_openmausbot._tcp`（手机/局域网发现兼容）；
+- 保存的 app 图标目录 `.../icons/mausbot-apps` 与代码内的 `mausbot-app-` 文件名；
+- CLI 二进制名 `openmausbot`（已安装用户与脚本兼容）；
+- Linux DEB/RPM 包名 `openmausbot`（升级替换同一包；`electron-builder.yml` 的 `linux.packageName` 固定）；
+- npm 包内部模块/文件名、`server/openmausbot.ts`、`skills/openmausbot-docs/` 等内部路径。
+
+已知缺口：
+
+- 上游 `openmausbot.com` 域（docs / pricing / accounts / cloud / relay）仍作为外部服务/文档链接保留；本仓库没有公开文档站，
+  也不能把它们改指私有仓库。它们不属于 `OpenMausBot` 大写硬 grep，但属于后续“去上游运营痕迹”的独立工作。
+- 上游浏览器二进制 URL 依赖上游仓库可用性（见上）。
+- 发布链路：`release.yml` 的 legacy updater mirror 改为由仓库变量 `LEGACY_RELEASES_REPO` 控制；未配置时该 mirror 跳过。
+- 图标文件保持上游原样（用户明确要求）。
+
+## Consequences
+
+- 用户首次启动新版本会看到系统重新询问 TCC 权限（appId 变了），这是预期的一次性成本；
+- 旧深链/旧数据/旧 launcher 不静默丢；代价是兼容读取代码至少保留一个版本；
+- 自动更新在首个 release 前不可用，README 已如实说明；
+- 后续若要把上游运营域名也清掉，需另开票并补自建文档站/服务，不能在本票里用 404 链接替换。

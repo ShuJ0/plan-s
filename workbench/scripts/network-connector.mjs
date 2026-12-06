@@ -1,4 +1,4 @@
-// MausBot network connector: runs inside a team's own network and carries its Team Cloud's bots to the sites listed in
+// Workbench network connector: runs inside a team's own network and carries its Team Cloud's bots to the sites listed in
 // its config, and only those. It dials out to the Cloud, so nothing in the network is opened to the internet.
 //   First run:  node network-connector.mjs --cloud https://<your cloud> --code <one-time code from Team admin>
 //   After that: node network-connector.mjs            (reads network-connector.json beside it)

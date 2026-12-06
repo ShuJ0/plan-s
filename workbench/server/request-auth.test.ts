@@ -466,11 +466,17 @@ describe("resolveRequestAuth", () => {
     const desktop = resolveRequestAuth(
       request({
         host: "127.0.0.1:8799",
-        "x-openmausbot-desktop-owner": "owner-token-123",
+        "x-workbench-desktop-owner": "owner-token-123",
       }, "POST"),
       options("/api/routines"),
     );
     expect(desktop.auth?.kind).toBe("loopback");
+    // The capability header an older desktop app sends still authorizes the same window.
+    const olderDesktop = resolveRequestAuth(
+      request({ host: "127.0.0.1:8799", "x-openmausbot-desktop-owner": "owner-token-123" }, "POST"),
+      options("/api/routines"),
+    );
+    expect(olderDesktop.auth?.kind).toBe("loopback");
 
     expect(resolveRequestAuth(
       request({ host: "127.0.0.1:8799" }, "GET"),
@@ -486,7 +492,7 @@ describe("resolveRequestAuth", () => {
       "/api/local-computer", "/api/bots/bot-1/local-computer", "/api/usb-phones/PHONE1/stream", "/api/usb-phones/emulator-5554/stream", "/api/usb-phones/SM.G991B/stream",
       "/api/bots/bot-1/browser/stream", "/api/bots/bot-1/browser/desktop"]) {
       expect(resolveRequestAuth(request({ host: "127.0.0.1:8799" }, "GET"), options(path)).status, path).toBe(403);
-      expect(resolveRequestAuth(request({ host: "127.0.0.1:8799", "x-openmausbot-desktop-owner": "owner-token-123" }, "GET"), options(path)).auth?.kind, path)
+      expect(resolveRequestAuth(request({ host: "127.0.0.1:8799", "x-workbench-desktop-owner": "owner-token-123" }, "GET"), options(path)).auth?.kind, path)
         .toBe("loopback");
     }
     for (const path of ["/api/webhooks", "/api/local-computer/instances", "/api/bots/bot-1/local-computer/screenshot", "/api/usb-phones"]) {
@@ -831,19 +837,19 @@ describe("loopback trust: owner on one person's machine, service on a shared wor
   });
 
   it("ignores service trust while the desktop capability is in force", () => {
-    expect(check("PUT", "/api/config", { trust: "service", desktopToken: "owner-token", headers: { "x-openmausbot-desktop-owner": "owner-token" } }).auth)
+    expect(check("PUT", "/api/config", { trust: "service", desktopToken: "owner-token", headers: { "x-workbench-desktop-owner": "owner-token" } }).auth)
       .toEqual({ kind: "loopback", scopes: ["admin", "client"], desktopMain: true, desktopViewer: true });
   });
 
   it("marks the desktop app's own main process apart from its pages, a paired phone and any other program here", () => {
     const desktop = { desktopToken: "owner-token" };
-    const main = check("PUT", "/api/cloud-send/kind", { ...desktop, headers: { "x-openmausbot-desktop-owner": "owner-token", "sec-fetch-mode": "cors" } }).auth;
+    const main = check("PUT", "/api/cloud-send/kind", { ...desktop, headers: { "x-workbench-desktop-owner": "owner-token", "sec-fetch-mode": "cors" } }).auth;
     expect(main).toEqual({ kind: "loopback", scopes: ["admin", "client"], desktopMain: true, desktopViewer: true });
-    const page = check("PUT", "/api/cloud-send/kind", { ...desktop, headers: { "x-openmausbot-desktop-owner": "owner-token", origin: "http://127.0.0.1:8799", "sec-fetch-site": "same-origin", "sec-fetch-dest": "empty" } }).auth;
+    const page = check("PUT", "/api/cloud-send/kind", { ...desktop, headers: { "x-workbench-desktop-owner": "owner-token", origin: "http://127.0.0.1:8799", "sec-fetch-site": "same-origin", "sec-fetch-dest": "empty" } }).auth;
     expect(page).toEqual({ kind: "loopback", scopes: ["admin", "client"], desktopViewer: true });
     expect(check("GET", "/api/cloud-send", desktop).auth, "a program here without the capability").toEqual({ kind: "loopback", scopes: ["admin", "client"] });
     expect(check("PUT", "/api/cloud-send/kind", desktop).auth, "and it may not write").toBeNull();
-    expect(check("GET", "/api/cloud-send", { headers: { "x-openmausbot-desktop-owner": "owner-token" } }).auth, "no desktop on this server").toEqual({ kind: "loopback", scopes: ["admin", "client"] });
+    expect(check("GET", "/api/cloud-send", { headers: { "x-workbench-desktop-owner": "owner-token" } }).auth, "no desktop on this server").toEqual({ kind: "loopback", scopes: ["admin", "client"] });
     const place = { desktopManaged: true, managed: false };
     expect(desktopMainMover(main!, place)).toBe(true);
     expect([desktopMainMover(page!, place), desktopMainMover(main!, { desktopManaged: false, managed: false }), desktopMainMover(main!, { desktopManaged: true, managed: true })]).toEqual([false, false, false]);
@@ -954,15 +960,15 @@ describe("a browser on this machine is not the owner", () => {
 
   it("lets the desktop app's own window in with its owner header, on http and WebSocket alike", () => {
     const desktop = { desktopToken: "owner-token-123" };
-    const owner = { "x-openmausbot-desktop-owner": "owner-token-123" };
+    const owner = { "x-workbench-desktop-owner": "owner-token-123" };
     expect(check({ ...ownUi, ...owner }, "/api/bots", "GET", desktop).auth?.kind).toBe("loopback");
     expect(check({ ...ownUi, ...owner }, "/api/bots/bot-1", "PATCH", desktop).auth?.kind).toBe("loopback");
     expect(check({ ...socket, origin: "http://127.0.0.1:8799", ...owner }, "/api/desktop-viewer/local/shared/websockify", "GET", desktop).auth?.kind).toBe("loopback");
-    for (const headers of [ownUi, page, socket, { ...ownUi, "x-openmausbot-desktop-owner": "owner-token-999" }]) {
+    for (const headers of [ownUi, page, socket, { ...ownUi, "x-workbench-desktop-owner": "owner-token-999" }]) {
       expect(check(headers, "/api/bots", "GET", desktop).status, JSON.stringify(headers)).toBe(401);
     }
     // Before the desktop app has sent its capability, nothing a browser sends matches.
-    expect(check({ ...ownUi, "x-openmausbot-desktop-owner": "" }, "/api/bots", "GET", { desktopToken: "" }).auth).toBeNull();
+    expect(check({ ...ownUi, "x-workbench-desktop-owner": "" }, "/api/bots", "GET", { desktopToken: "" }).auth).toBeNull();
     // The app's main process and the companion send no Sec-Fetch-*.
     expect(check({ host: "127.0.0.1:8799" }, "/api/bots", "GET", desktop).auth?.kind).toBe("loopback");
     const relay = { host: "127.0.0.1:8799", "x-openmausbot-companion": "1", "x-openmausbot-companion-device": "phone-1", "x-openmausbot-companion-auth": "relay-secret" };
@@ -971,7 +977,7 @@ describe("a browser on this machine is not the owner", () => {
 
   it("does not lend the owner header to another page in the desktop window's session", () => {
     const desktop = { desktopToken: "owner-token-123" };
-    const owner = { "x-openmausbot-desktop-owner": "owner-token-123" };
+    const owner = { "x-workbench-desktop-owner": "owner-token-123" };
     const savedServer = { host: "127.0.0.1:8799", origin: "http://localhost:8080", "sec-fetch-site": "cross-site", "sec-fetch-mode": "no-cors", "sec-fetch-dest": "empty" };
     const otherPort = { ...savedServer, origin: "http://127.0.0.1:3000", "sec-fetch-site": "same-site" };
     const { origin: _origin, ...imageTag } = { ...savedServer, "sec-fetch-dest": "image" };

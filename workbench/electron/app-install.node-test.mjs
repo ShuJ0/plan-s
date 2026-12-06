@@ -43,8 +43,8 @@ test("app ids: only a saved app's id, which launchers and bundle ids are made fr
   for (const id of ["", "notes", "la_short", `${L("notes")}x`, "la_aaaaaaaaaaaaaa b", "la_aaaaaaaaaaaaaa/b", "la_aaaaaaaaaaaaaa.b", "la_aaaaaaaaaaaaa'b", 5, null]) {
     assert.equal(validAppId(id), false, String(id));
   }
-  assert.equal(launcherLink(L("notes")), `openmausbot://app/${L("notes")}?window=1`);
-  assert.match(launcherBundleId(L("notes")), /^com\.openmausbot\.app\.localapp\.[0-9a-f]{16}$/);
+  assert.equal(launcherLink(L("notes")), `workbench://app/${L("notes")}?window=1`);
+  assert.match(launcherBundleId(L("notes")), /^com\.shuj0\.workbench\.localapp\.[0-9a-f]{16}$/);
   assert.notEqual(launcherBundleId(L("notes")), launcherBundleId(L("notes2")));
   assert.equal(launcherBundleId(L("notes"), "bad id;rm"), launcherBundleId(L("notes")));
   assert.equal(windowsAppUserModelId(L("notes")), launcherBundleId(L("notes")));
@@ -62,22 +62,43 @@ test("Info.plist names the app, a bundle id of its own, the id marker and no Doc
   assert.doesNotMatch(macInfoPlist({ id: L("notes"), name: "N", icon: false }), /CFBundleIconFile/);
   assert.throws(() => macInfoPlist({ id: "x'y", name: "N" }));
   assert.equal(macLauncherScript({ id: L("notes") }),
-    `#!/bin/sh\n/usr/bin/open -b 'com.openmausbot.app' '${launcherLink(L("notes"))}' 2>/dev/null || exec /usr/bin/open '${launcherLink(L("notes"))}'\n`);
-  assert.match(macLauncherScript({ id: L("notes"), hostBundleId: "x'; rm -rf ~" }), /open -b 'com\.openmausbot\.app'/);
+    `#!/bin/sh\n/usr/bin/open -b 'com.shuj0.workbench' '${launcherLink(L("notes"))}' 2>/dev/null || exec /usr/bin/open '${launcherLink(L("notes"))}'\n`);
+  assert.match(macLauncherScript({ id: L("notes"), hostBundleId: "x'; rm -rf ~" }), /open -b 'com\.shuj0\.workbench'/);
   assert.throws(() => macLauncherScript({ id: "a;b" }));
 });
 
 test("desktop entry and Windows shortcut carry the link, quoted executable and id marker", () => {
   const entry = desktopEntry({ id: L("notes"), name: "My\nNotes", executable: "/home/u/My Apps/100%$x\\y.AppImage", iconPath: "/home/u/.local/share/icons/mausbot-apps/i.png" });
   assert.match(entry, /^Name=My\\nNotes$/m);
-  assert.match(entry, /^Exec="\/home\/u\/My Apps\/100%%\\\\\$x\\\\\\\\y\.AppImage" "openmausbot:\/\/app\/la_notes00000000000\?window=1"$/m);
+  assert.match(entry, /^Exec="\/home\/u\/My Apps\/100%%\\\\\$x\\\\\\\\y\.AppImage" "workbench:\/\/app\/la_notes00000000000\?window=1"$/m);
   assert.match(entry, /^Icon=\/home\/u\/\.local\/share\/icons\/mausbot-apps\/i\.png$/m);
-  assert.match(entry, /^X-OpenMausBot-LocalApp=la_notes00000000000$/m);
+  assert.match(entry, /^X-Workbench-LocalApp=la_notes00000000000$/m);
   assert.match(entry, /^Terminal=false$/m);
   assert.deepEqual(windowsShortcut({ id: L("notes"), name: "Notes", executable: "C:\\P\\Workbench.exe", iconPath: "C:\\i.ico" }), {
     target: "C:\\P\\Workbench.exe", args: launcherLink(L("notes")), description: "Notes", icon: "C:\\i.ico", iconIndex: 0, appUserModelId: windowsAppUserModelId(L("notes")),
   });
   assert.equal(windowsWindowDetails({ id: L("notes"), name: "Notes", executable: "C:\\P\\O.exe" }).relaunchCommand, `"C:\\P\\O.exe" ${launcherLink(L("notes"))}`);
+});
+
+
+test("launchers written before the rename are this app's own, and get the new marker on the next install", async () => {
+  const id = L("notes");
+  const { fs, installer, dir } = mac();
+  assert.equal((await installer.installApp({ id, name: "Notes", iconPng: PNG })).ok, true);
+  const plist = `${dir}/Notes.app/Contents/Info.plist`;
+  await fs.writeFile(plist, fs.text(plist).replace("WorkbenchLocalApp", "OpenMausBotLocalApp"));
+  assert.match(fs.text(plist), /<key>OpenMausBotLocalApp<\/key>/);
+  assert.equal((await installer.installApp({ id, name: "Notes", iconPng: PNG })).ok, true);
+  assert.match(fs.text(plist), /<key>WorkbenchLocalApp<\/key>/);
+  assert.doesNotMatch(fs.text(plist), /OpenMausBotLocalApp/);
+
+  const linuxInstall = linux();
+  assert.equal((await linuxInstall.installer.installApp({ id, name: "Notes", iconPng: PNG })).ok, true);
+  const entry = `${linuxInstall.dir}/mausbot-app-${id}.desktop`;
+  await linuxInstall.fs.writeFile(entry, linuxInstall.fs.text(entry).replace("X-Workbench-LocalApp", "X-OpenMausBot-LocalApp"));
+  assert.equal((await linuxInstall.installer.installApp({ id, name: "Notes", iconPng: PNG })).ok, true);
+  assert.match(linuxInstall.fs.text(entry), /^X-Workbench-LocalApp=/m);
+  assert.doesNotMatch(linuxInstall.fs.text(entry), /X-OpenMausBot-LocalApp/);
 });
 
 test("icons: PNG checks, a one-image .ico, and a letter tile", () => {
@@ -97,7 +118,7 @@ test("icons: PNG checks, a one-image .ico, and a letter tile", () => {
   assert.deepEqual(pngSize(letterTilePng({ id: L("x"), name: "日本", size: 32 })), { width: 32, height: 32 });
 });
 
-test("macOS: a bundle in ~/Applications/MausBot Apps with its plist, script and icon", async () => {
+test("macOS: a bundle in ~/Applications/Workbench Apps with its plist, script and icon", async () => {
   const { fs, calls, installer, dir } = mac();
   const result = await installer.installApp({ id: L("notes"), name: "Notes", iconPng: PNG });
   assert.deepEqual(result, { ok: true, app: { id: L("notes"), name: "Notes", path: `${dir}/Notes.app`, desktop: false } });
@@ -257,7 +278,7 @@ test("Linux: a desktop entry and an icon, refusing an entry it did not write", a
   const result = await installer.installApp({ id: L("notes"), name: "Notes" });
   assert.equal(result.app.path, `${dir}/mausbot-app-${L("notes")}.desktop`);
   const entry = fs.text(`${dir}/mausbot-app-${L("notes")}.desktop`);
-  assert.match(entry, /^Exec="\/home\/u\/Apps\/Workbench\.AppImage" "openmausbot:\/\/app\/la_notes00000000000\?window=1"$/m);
+  assert.match(entry, /^Exec="\/home\/u\/Apps\/Workbench\.AppImage" "workbench:\/\/app\/la_notes00000000000\?window=1"$/m);
   const icon = /^Icon=(.+)$/m.exec(entry)[1];
   assert.match(icon, /^\/home\/u\/\.local\/share\/icons\/mausbot-apps\/mausbot-app-[0-9a-f]{16}\.png$/);
   assert.ok(pngSize(fs.entries.get(icon).data));
@@ -270,7 +291,7 @@ test("Linux: a desktop entry and an icon, refusing an entry it did not write", a
 
   const moved = createAppInstaller({ ...options, executable: "/opt/Workbench/openmausbot" });
   assert.deepEqual(await moved.refreshTargets(), [L("notes")]);
-  assert.match(fs.text(`${dir}/mausbot-app-${L("notes")}.desktop`), /^Exec="\/opt\/Workbench\/openmausbot" "openmausbot:\/\/app\/la_notes00000000000\?window=1"$/m);
+  assert.match(fs.text(`${dir}/mausbot-app-${L("notes")}.desktop`), /^Exec="\/opt\/Workbench\/openmausbot" "workbench:\/\/app\/la_notes00000000000\?window=1"$/m);
 
   assert.deepEqual(await installer.uninstallApp(L("notes")), { ok: true, removed: true });
   assert.equal(fs.entries.has(`${dir}/mausbot-app-${L("notes")}.desktop`), false);
@@ -332,7 +353,7 @@ test("Windows: an installed app's own window takes its launcher's taskbar detail
   const details = await installer.windowDetails(L("notes"));
   assert.equal(details.appId, windowsAppUserModelId(L("notes")));
   assert.equal(details.relaunchDisplayName, "Notes");
-  assert.match(details.relaunchCommand, new RegExp(`Workbench\\.exe" openmausbot://app/${L("notes")}\\?window=1$`));
+  assert.match(details.relaunchCommand, new RegExp(`Workbench\\.exe" workbench://app/${L("notes")}\\?window=1$`));
   assert.match(details.appIconPath, /\.ico$/);
   assert.equal(await installer.windowDetails("../x"), null);
   assert.equal(await linux().installer.windowDetails(L("notes")), null);

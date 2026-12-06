@@ -68,9 +68,16 @@ afterEach(async () => {
 });
 
 const ask = (path: string, init: RequestInit = {}, owner: string | null = OWNER) =>
-  fetch(`${localUrl}${path}`, { ...init, headers: { ...(owner ? { "x-openmausbot-desktop-owner": owner } : {}), ...(init.body ? { "content-type": "application/json" } : {}), ...init.headers } });
+  fetch(`${localUrl}${path}`, { ...init, headers: { ...(owner ? { "x-workbench-desktop-owner": owner } : {}), ...(init.body ? { "content-type": "application/json" } : {}), ...init.headers } });
 
 describe("the conversation of a My Cloud bot, through this computer's server", () => {
+  it("accepts the desktop owner header an older app sends", async () => {
+    const legacy = await fetch(`${localUrl}/api/bots/cloud%3Ascout`, { headers: { "x-openmausbot-desktop-owner": OWNER } });
+    expect(legacy.status).toBe(200);
+    const wrong = await fetch(`${localUrl}/api/bots/cloud%3Ascout`, { headers: { "x-openmausbot-desktop-owner": "x".repeat(43) } });
+    expect(wrong.status).not.toBe(200);
+  });
+
   it("reads it in My Cloud's ids and hands it back in the page's, files included, with no session or cookie in it", async () => {
     const answer = await ask("/api/bots/cloud%3Ascout?messages=80");
     expect(answer.status).toBe(200);
@@ -332,7 +339,7 @@ describe("what the fix round closed", () => {
     // Same character count as the capability, more bytes: compared as bytes, never a crash.
     const { request } = await import("node:http");
     const status = await new Promise<number>((done, fail) => {
-      const sent = request(`${localUrl}/api/bots/cloud:scout`, { headers: { "x-openmausbot-desktop-owner": `é${"o".repeat(42)}` } }, (res) => { res.resume(); done(res.statusCode!); });
+      const sent = request(`${localUrl}/api/bots/cloud:scout`, { headers: { "x-workbench-desktop-owner": `é${"o".repeat(42)}` } }, (res) => { res.resume(); done(res.statusCode!); });
       sent.on("error", fail);
       sent.end();
     });

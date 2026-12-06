@@ -31,7 +31,7 @@ PLAIN_INSTALL=("${AS_ROOT[@]}" env "${SETTINGS[@]}" "${UMASK_000[@]}" "$ROOT/dep
 if [ -n "${OMB_INSTALL_IMAGE:-}" ]; then SETTINGS+=("OMB_INSTALL_IMAGE=$OMB_INSTALL_IMAGE"); fi
 INSTALL=("${AS_ROOT[@]}" env "${SETTINGS[@]}" "${UMASK_000[@]}" "$ROOT/deploy/install.sh")
 box_check() { (cd "$DIR" && sudo docker compose exec -T omb node dist-server/bot-box/box-check.js --public=none "$@"); }
-OLD_IMAGE=${OLD_IMAGE:-ghcr.io/milind-soni/openmausbot:v0.1.182}
+OLD_IMAGE=${OLD_IMAGE:-ghcr.io/shuj0/workbench:v0.1.182}
 OS_VERSION=$(sed -n 's/^VERSION_ID="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' /etc/os-release)
 # The botSandbox field of /api/config, as an admin's session reads it (Settings shows it).
 sandbox_status() {
@@ -89,7 +89,7 @@ install_until_https() { # evidence-file [the install command, when not the usual
   set -- "$file"
   cat "$1"
   [ "$status" = 1 ] || fail "the install exited $status, not 1"
-  contains "$1" "MausBot is running, but https://$DOMAIN did not answer within 20 seconds" "the install did not end at the certificate"
+  contains "$1" "Workbench is running, but https://$DOMAIN did not answer within 20 seconds" "the install did not end at the certificate"
   [ "$(sudo docker inspect --format '{{.State.Health.Status}}' "$(cd "$DIR" && sudo docker compose ps -q omb)")" = healthy ] || fail "the server is not healthy"
   (cd "$DIR" && sudo docker compose exec -T omb curl -sf http://127.0.0.1:8799/api/health) | grep -q openmausbot || fail "the server does not answer inside its container"
   curl -sS -o /dev/null -w '%{http_code}' --max-time 10 -H "Host: $DOMAIN" http://127.0.0.1/ | grep -qx 308 || fail "Caddy does not redirect port 80 to HTTPS"
@@ -142,13 +142,13 @@ if [ -n "${OMB_INSTALL_IMAGE:-}" ]; then contains "$OUT/check.txt" "  ok    vers
 
 step "the checks pass once the DNS record is set aside"
 "${INSTALL[@]}" --check --domain "$DOMAIN" | tee "$OUT/check-ready.txt"
-contains "$OUT/check-ready.txt" "This server is ready for MausBot. Nothing was changed." "--check did not pass"
+contains "$OUT/check-ready.txt" "This server is ready for Workbench. Nothing was changed." "--check did not pass"
 
 step "install: the server is healthy behind Caddy, on a pinned release, with its data in one folder"
 install_until_https "$OUT/install.txt"
 image=$(sudo sed -n 's/^OMB_IMAGE=//p' "$DIR/.env")
 case "$image" in
-  ghcr.io/milind-soni/openmausbot:stable | ghcr.io/milind-soni/openmausbot:v[0-9]*) ;;
+  ghcr.io/shuj0/workbench:stable | ghcr.io/shuj0/workbench:v[0-9]*) ;;
   *) [ "$image" = "${OMB_INSTALL_IMAGE:-}" ] || fail "the install pinned $image" ;;
 esac
 [ "$(sudo stat -c %a "$DIR/.env")" = 600 ] || fail ".env is readable by others"
@@ -331,7 +331,7 @@ contains "$OUT/uninstall.txt" "Your data is kept in $DIR/data" "uninstall did no
 step "install again on the kept data"
 "${INSTALL[@]}" >"$OUT/reinstall.txt" 2>&1 || true
 cat "$OUT/reinstall.txt"
-contains "$OUT/reinstall.txt" "MausBot is running, but https://$DOMAIN did not answer" "the reinstall did not come back up"
+contains "$OUT/reinstall.txt" "Workbench is running, but https://$DOMAIN did not answer" "the reinstall did not come back up"
 [ "$(sudo cat "$DIR/data/e2e-marker")" = kept ] || fail "the reinstall touched the data"
 
 step "uninstall takes the host's preparation back"

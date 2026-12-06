@@ -113,7 +113,7 @@ try {
   console.log(`   done in ${Math.round((Date.now() - started) / 1000)} s`);
 
   console.log("2b. an update whose new version doesn't start goes back to the one before");
-  docker("exec", "-u", "maus", NAME, "sh", "-c", "d=~/.openmausbot-server/app/9.9.9/node_modules/openmausbot/dist-server && mkdir -p $d && echo 'process.exit(3)' > $d/openmausbot.js");
+  docker("exec", "-u", "maus", NAME, "sh", "-c", "d=~/.openmausbot-server/app/9.9.9/node_modules/@shuj0/workbench/dist-server && mkdir -p $d && echo 'process.exit(3)' > $d/openmausbot.js");
   const broken = createServerInstall({
     client, tunnels, version: "9.9.9", deviceLabel: "e2e laptop", freePort: () => freeLoopbackPort(), newId: () => "e2e-id",
     environments: () => saved, save: (entry) => entry.id, fetch, sessionFetch: fetch,

@@ -24,7 +24,9 @@ import { PASS, type RouteContext, type RouteHandler } from "../routes/pass.ts";
 /** The places this server takes a session for. Security: an own server's key is refused until this server can tell
  * that server is the person's own; whatever names one is answered here and never forwarded. */
 const ACCEPTED: ReadonlySet<PlaceKey> = new Set([CLOUD_PLACE]);
-const OWNER_HEADER = "x-openmausbot-desktop-owner";
+const OWNER_HEADER = "x-workbench-desktop-owner";
+/** The desktop capability header older apps send; read for one transition, never written. */
+const LEGACY_OWNER_HEADERS = ["x-openmausbot-desktop-owner"];
 const CLOUD_POWER_HEADER = "x-omb-cloud-power";
 const BACKGROUND_HEADER = "x-omb-background";
 const SESSION_TOKEN = /^omb_sess_[\w-]{8,256}$/;
@@ -263,9 +265,12 @@ export function createPlaceProxy({ fetch: fetchImpl = globalThis.fetch as Fetch,
   const recall = (place: PlaceKey) => (name: string) => files.get(place)?.get(name);
 
   /** The app's own window, from this server's own page: the only caller anything here answers. */
-  const ownWindow = ({ req, auth }: Pick<RouteContext, "req" | "auth">): boolean =>
-    auth.kind === "loopback" && auth.trust !== "service" && auth.companionDevice === undefined && ownerToken !== null
-      && sameToken(req.headers[OWNER_HEADER], ownerToken) && fromOwnPage(req);
+  const ownWindow = ({ req, auth }: Pick<RouteContext, "req" | "auth">): boolean => {
+    const owner = req.headers[OWNER_HEADER] ??
+      LEGACY_OWNER_HEADERS.map((name) => req.headers[name]).find((value) => value !== undefined);
+    return auth.kind === "loopback" && auth.trust !== "service" && auth.companionDevice === undefined && ownerToken !== null
+      && sameToken(owner, ownerToken) && fromOwnPage(req);
+  };
 
   const refuse = (res: ServerResponse, json: RouteContext["json"], status: number, key: UserErrorKey, code: string) => json(res, status, { ...userError(key), code });
 

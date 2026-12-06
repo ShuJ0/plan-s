@@ -1,6 +1,6 @@
-// ~/.openmausbot/config.json, with env vars overriding its credentials.
-import { readFileSync, mkdirSync, existsSync, renameSync } from "node:fs";
-import { dataHome, defaultDataDir } from "./data-dir.ts";
+// ~/.workbench/config.json, with env vars overriding its credentials.
+import { readFileSync, mkdirSync } from "node:fs";
+import { dataHome, defaultDataDir, LEGACY_DATA_DIR_NAMES, migrateDefaultDataDir } from "./data-dir.ts";
 import { signInFromEnv } from "./sign-in-env.ts";
 export { signInFromEnv };
 import { join } from "node:path";
@@ -642,17 +642,12 @@ export function changedInstanceIds(before: Record<string, unknown>, after: Recor
 }
 
 export const DATA_DIR = defaultDataDir();
-const LEGACY_DATA_DIR = join(dataHome(), ".opengrokbot");
+const LEGACY_DATA_DIRS = LEGACY_DATA_DIR_NAMES.map((name) => join(dataHome(), name));
 export const EVENTS_DIR = join(DATA_DIR, "events");
 export const NATIVE_DIR = join(DATA_DIR, "native");
 
 export function ensureDirs() {
-  if (!existsSync(DATA_DIR) && existsSync(LEGACY_DATA_DIR)) {
-    try {
-      renameSync(LEGACY_DATA_DIR, DATA_DIR);
-    } catch {
-    }
-  }
+  migrateDefaultDataDir(process.env, DATA_DIR, LEGACY_DATA_DIRS);
   for (const dir of [DATA_DIR, EVENTS_DIR, NATIVE_DIR]) mkdirSync(dir, { recursive: true });
   migrateLegacyFeatureFlags(DATA_DIR);
 }

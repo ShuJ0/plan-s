@@ -630,7 +630,7 @@ describe("signing Claude in from this computer's terminal", () => {
     });
     return { ...served, sessions, opened, send };
   }
-  const owner = { "x-openmausbot-desktop-owner": "owner-token" };
+  const owner = { "x-workbench-desktop-owner": "owner-token" };
 
   it("tells the desktop app at this computer to use the terminal, and anyone else the steps in the page", async () => {
     const { send, sessions } = await desktopServer();

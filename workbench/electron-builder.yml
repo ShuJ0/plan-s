@@ -1,22 +1,24 @@
-appId: com.openmausbot.app
+appId: com.shuj0.workbench
 productName: Workbench
 artifactName: Workbench-${version}-${arch}.${ext}
 
 protocols:
   - name: Workbench package install
-    schemes: [openmausbot]
+    schemes: [workbench, openmausbot]
 
 # In-app auto-update reads latest-mac.yml + the .zip (macOS) or latest.yml +
-# the NSIS .exe (Windows) from the PUBLIC releases in this source repo.
-# Public → no token on users' machines. Baked into
-# app-update.yml; both metadata files are emitted here even with
-# --publish never, and must be uploaded to the GitHub release alongside the
-# artifacts — a release missing latest.yml leaves every Windows install
-# stranded on its installed version.
+# the NSIS .exe (Windows) from releases in ShuJ0/plan-s. That repository is
+# private and has no release yet, so the feed cannot answer until one is
+# published and installs can read it: see README "自动更新的真实状态" and
+# docs/adr/0002-upstream-references.md. Baked into app-update.yml; both
+# metadata files are emitted with the zip/NSIS targets (not the dir target)
+# even with --publish never, and must be uploaded alongside the artifacts —
+# a release missing latest.yml leaves every Windows install stranded on its
+# installed version.
 publish:
   - provider: github
-    owner: milind-soni
-    repo: OpenMausBot
+    owner: ShuJ0
+    repo: plan-s
 
 directories:
   buildResources: build
@@ -219,9 +221,12 @@ linux:
   icon: build/icon.svg
   category: Utility
   executableName: openmausbot
+  # Keep the DEB/RPM package name stable across the rebrand, so an upgrade
+  # replaces the installed package instead of installing a second copy.
+  packageName: openmausbot
   synopsis: Your own team of AI bots, in a chat app
   description: A local-first chat app for running a team of AI agents.
-  maintainer: Milind Soni <46266943+milind-soni@users.noreply.github.com>
+  maintainer: ShuJ0 <shuj0@users.noreply.github.com>
   vendor: Workbench
   syncDesktopName: true
   # The reviewed x64 CLI runtime is staged before packaging and remains

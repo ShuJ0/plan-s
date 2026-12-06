@@ -56,7 +56,7 @@ async function serverToSignInTo(ctx: VerbContext): Promise<string> {
     return await mcp.probeBaseUrls(DISCOVERY_PORTS.map((port) => `http://127.0.0.1:${port}`));
   } catch {
     throw new HeadlessError("Workbench is not running on this computer", EXIT.unreachable,
-      "open the Workbench app, or name a server: openmausbot login https://maus.example.com (an Workbench account for --tunnel is openmausbot account login)");
+      "open the Workbench app, or name a server: openmausbot login https://maus.example.com (a Workbench account for --tunnel is openmausbot account login)");
   }
 }
 
