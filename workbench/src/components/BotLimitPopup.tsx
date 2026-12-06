@@ -3,7 +3,6 @@ import { createPortal } from "react-dom";
 import { ArrowUpRight, X } from "lucide-react";
 import { CLOUD_PLAN_URL } from "@/lib/app-links";
 import { botRoom, closeBotLimit, planRefusal, showBotLimit, useBotLimitReason, useCreatedPausedBot, type BotLimitReason } from "@/lib/bot-limit";
-import { cloudPlanLabel } from "@/lib/cloud-plan";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { sameFields, useStoreSelector } from "@/state/store-select";
@@ -80,7 +79,7 @@ function BotLimitDialog({ reason, created, onClose }: { reason: BotLimitReason; 
     return () => window.removeEventListener("keydown", onKey, true);
   }, [onClose]);
 
-  const title = upgraded ? t("usageMeter.done", { plan: cloudPlanLabel(upgraded) })
+  const title = upgraded ? t("usageMeter.done", { plan: "" })
     : goingThrough ? t("usageMeter.pending")
       : reason === "tasks" ? t("botLimit.tasks.title", { count: runningTurns })
         : reason === "created" ? t("botLimit.created.title", { name: createdName })

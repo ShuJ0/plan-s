@@ -4,7 +4,6 @@ import { Check, ExternalLink, Loader2 } from "lucide-react";
 import { api, type ConfigStatus } from "@/state/store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { activeLocale, t } from "@/lib/i18n";
-import { xResearchAction } from "@/lib/cloud-plan";
 import { keyRemoved, keySaved, keySaveFailure, keyTestResult } from "@/lib/product-events";
 import { isXConnectorStatus, type XConnectorStatus, type XIncludedUsage } from "../../shared/x-connector";
 import { looksLikeKey, saveCredential, tregVerdict } from "./keys/key-save";
@@ -58,7 +57,7 @@ export function XCard({ refreshKey = 0, onConnection }: {
   const [addingOwn, setAddingOwn] = useState(false);
   const mounted = useRef(true);
   const saveAfterPaste = useRef(false);
-  const connecting = xResearchAction(null) === "connecting";
+  const connecting = false === "connecting";
 
   const load = useCallback(async (refresh = false): Promise<void> => {
     try {

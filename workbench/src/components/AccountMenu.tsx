@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Check, LogOut, Plus, UserRound, X } from "lucide-react";
 import type { AccountsView, AccountSwitchResult, RailOpenResult } from "../../electron/cloud-account.mjs";
 import { cn } from "@/lib/cn";
-import { blockedProblem, type CloudSignInPhase } from "@/lib/cloud-plan";
 import { t } from "@/lib/i18n";
 import { usePlaces } from "@/lib/places";
 import { CLOSE, Heading, PRIMARY, QUIET, SCREEN, SHEET } from "./cloud-buy/parts";
@@ -124,7 +123,7 @@ function AddAccount({ start, onDone, onBack }: { start: string; onDone: (note: s
     setBusy(true);
     void bridge.addStart(email).then((result) => {
       if (result.outcome === "sent") { setPhase({ step: "code", intent: false, email: result.email, resendAt: result.resendAt, problem: null, triesLeft: null, ...(result.signupOpen === false ? { signupOpen: false } : {}) }); setCode(""); }
-      else setPhase({ step: "email", intent: false, problem: result.outcome === "blocked" ? blockedProblem(result) : result.outcome });
+      else setPhase({ step: "email", intent: false, problem: result.outcome === "blocked" ? null : result.outcome });
     }, () => setPhase({ step: "email", intent: false, problem: "failed" })).finally(() => setBusy(false));
   };
   const verify = (digits: string) => {
@@ -137,7 +136,7 @@ function AddAccount({ start, onDone, onBack }: { start: string; onDone: (note: s
       else if (result.outcome === "already") onDone(t("accounts.already", { email: result.email ?? email }));
       else {
         if (result.outcome !== "failed") setCode("");
-        setPhase({ ...at, problem: result.outcome === "blocked" ? blockedProblem(result) : result.outcome, triesLeft: result.outcome === "wrong-code" ? result.triesLeft : null });
+        setPhase({ ...at, problem: result.outcome === "blocked" ? null : result.outcome, triesLeft: result.outcome === "wrong-code" ? result.triesLeft : null });
       }
     }, () => setPhase({ ...at, problem: "failed", triesLeft: null })).finally(() => setBusy(false));
   };

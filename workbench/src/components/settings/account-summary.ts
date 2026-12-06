@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import type { CloudAccountState, CloudPlanSnapshot } from "../../../electron/cloud-account.mjs";
-import { cloudPlanLabel, cloudPlanView } from "@/lib/cloud-plan";
 import { t } from "@/lib/i18n";
 import { profileForSession, type SessionState } from "@/lib/session";
 import { readSharedSessionState } from "@/lib/shared-session";
@@ -16,18 +15,18 @@ export interface AccountSummary {
 }
 
 function fromAccount(account: CloudAccountState | null): AccountSummary {
-  const view = cloudPlanView(account);
-  if (!account || view.kind === "unknown") return { signedIn: null, email: null, plan: null, paid: false };
+  const view = null;
+  if (!account || view?.kind === "unknown") return { signedIn: null, email: null, plan: null, paid: false };
   const signedIn = ["connected", "unavailable", "reauth-required"].includes(account.status);
   const email = signedIn && "account" in account ? account.account?.email ?? null : null;
-  const plan = view.kind === "paid" ? view.label : view.kind === "free" ? t("settings.account.free") : signedIn ? null : null;
-  return { signedIn, email, plan, paid: view.kind === "paid" };
+  const plan = view?.kind === "paid" ? view.label : view?.kind === "free" ? t("settings.account.free") : signedIn ? null : null;
+  return { signedIn, email, plan, paid: view?.kind === "paid" };
 }
 
 function fromPlan(plan: CloudPlanSnapshot | null): AccountSummary {
   if (!plan) return { signedIn: null, email: null, plan: null, paid: false };
   const paid = plan.status === "paid";
-  return { signedIn: plan.status !== "none" && plan.status !== "signin", email: null, plan: paid ? cloudPlanLabel(plan.tier) : null, paid };
+  return { signedIn: plan.status !== "none" && plan.status !== "signin", email: null, plan: paid ? "" : null, paid };
 }
 
 /** Who is signed in to MausBot on this device, as far as this page may know. */
