@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { defaultDataDir, moveLegacyDataDir, testRunSignal } from "./data-dir.ts";
+import { defaultDataDir, migrateDefaultDataDir, moveLegacyDataDir, testRunSignal } from "./data-dir.ts";
 
 const REAL = join("/fake-account", "person");
 const ELSEWHERE = join("/fake-temp", "omb-test-home-1");
@@ -103,6 +103,21 @@ describe("moving a legacy data folder", () => {
     expect(readFileSync(join(current, "keep.json"), "utf8")).toBe("old");
     expect(readFileSync(join(dataDir, "keep.json"), "utf8")).toBe("old");
     expect(readdirSync(root).filter((name) => name.includes(".migrating-"))).toEqual([]);
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  it("never touches a legacy folder when OMB_DATA_DIR is explicit", () => {
+    const { root, dataDir, current } = temporary();
+    mkdirSync(current);
+    writeFileSync(join(current, "keep.json"), "old");
+    const explicit = { OMB_DATA_DIR: dataDir };
+    expect(migrateDefaultDataDir(explicit, dataDir, [current])).toBeNull();
+    expect(readFileSync(join(current, "keep.json"), "utf8")).toBe("old");
+    expect(existsSync(dataDir)).toBe(false);
+    // An empty OMB_DATA_DIR is unset, so the default folder still adopts the legacy one.
+    expect(migrateDefaultDataDir({ OMB_DATA_DIR: "" }, dataDir, [current])).toBe(current);
+    expect(existsSync(current)).toBe(false);
+    expect(readFileSync(join(dataDir, "keep.json"), "utf8")).toBe("old");
     rmSync(root, { recursive: true, force: true });
   });
 

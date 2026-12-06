@@ -1,6 +1,6 @@
 // ~/.workbench/config.json, with env vars overriding its credentials.
 import { readFileSync, mkdirSync } from "node:fs";
-import { dataHome, defaultDataDir, LEGACY_DATA_DIR_NAMES, moveLegacyDataDir } from "./data-dir.ts";
+import { dataHome, defaultDataDir, LEGACY_DATA_DIR_NAMES, migrateDefaultDataDir } from "./data-dir.ts";
 import { signInFromEnv } from "./sign-in-env.ts";
 export { signInFromEnv };
 import { join } from "node:path";
@@ -647,7 +647,7 @@ export const EVENTS_DIR = join(DATA_DIR, "events");
 export const NATIVE_DIR = join(DATA_DIR, "native");
 
 export function ensureDirs() {
-  moveLegacyDataDir(DATA_DIR, LEGACY_DATA_DIRS);
+  migrateDefaultDataDir(process.env, DATA_DIR, LEGACY_DATA_DIRS);
   for (const dir of [DATA_DIR, EVENTS_DIR, NATIVE_DIR]) mkdirSync(dir, { recursive: true });
   migrateLegacyFeatureFlags(DATA_DIR);
 }

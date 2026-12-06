@@ -60,6 +60,14 @@ export function defaultDataDir(env: Env = process.env, under: () => string = dat
 }
 
 /**
+ * The default data folder may adopt a legacy folder once. An explicit OMB_DATA_DIR is the person's own path and is
+ * never mutated by migration; the desktop's data-directory lease handles its own default folder separately.
+ */
+export function migrateDefaultDataDir(env: Env, dataDir: string, legacyDirs: readonly string[]): string | null {
+  return env.OMB_DATA_DIR ? null : moveLegacyDataDir(dataDir, legacyDirs);
+}
+
+/**
  * Moves the first legacy folder over when the new folder does not exist yet. If it cannot be renamed (another file
  * system, a permission), it is copied to a staging folder and renamed into place, and the old folder is kept. When
  * even that fails it throws: the caller must not create an empty data folder while the person's data is still there.

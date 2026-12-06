@@ -30,7 +30,7 @@
 | 语音助手 bundle id | `com.openmausbot.app.speech-helper` | `com.shuj0.workbench.speech-helper` | 与 appId 同步 | 同上 |
 | 深链 scheme | `openmausbot://` | `workbench://` | 过渡期**双注册 + 双解析**；新链接只生成 `workbench://`；macOS/Linux/Windows 都注册两个 scheme | 回退后旧 scheme 继续可用 |
 | Electron userData | `<appData>/openmausbot` | `<appData>/workbench` | 新目录不存在且旧目录存在时 rename；rename 失败则复制到 staging 并原子改名（旧目录保留）；复制/落位也失败时**本启动继续用旧目录**并清理 staging，下次启动重试，绝不空启动；两边都在时保留两者、只读新目录 | 旧目录未被删除（rename 成功后是移动，可用备份恢复；复制/失败路径旧目录原样保留） |
-| 服务端数据目录默认值 | `~/.openmausbot` | `~/.workbench` | `OMB_DATA_DIR` 仍最优先；新目录不存在时依次尝试 `~/.openmausbot`、`~/.opengrokbot`；先 rename，失败则复制到 staging 并原子改名（旧目录保留）；复制/落位也失败时**启动报错**，不创建空目录；新目录已存在则保留所有旧目录 | 旧目录保留时可直接指回；显式 `OMB_DATA_DIR` 不受影响 |
+| 服务端数据目录默认值 | `~/.openmausbot` | `~/.workbench` | `OMB_DATA_DIR` 仍最优先，且**显式设置后不执行任何旧目录迁移**（那是 person 自己的路径）；未设置时，新目录不存在则依次尝试 `~/.openmausbot`、`~/.opengrokbot`；先 rename，失败则复制到 staging 并原子改名（旧目录保留）；复制/落位也失败时**启动报错**，不创建空目录；新目录已存在则保留所有旧目录 | 旧目录保留时可直接指回；显式 `OMB_DATA_DIR` 不受影响 |
 | launcher 标记 | `OpenMausBotLocalApp` / `X-OpenMausBot-LocalApp` | `WorkbenchLocalApp` / `X-Workbench-LocalApp` | **只写新标记**；读取时同时识别两个旧标记，已安装 launcher 在下次安装/清理时被识别并重写 | 旧 launcher 仍被旧版本识别；新版本不会把旧 launcher 当作“别人的”删掉 |
 | npm 包名 | `openmausbot` | `@shuj0/workbench`（`workbench` 已被 npm 占用） | CLI 二进制名保留 `openmausbot`，因此已安装用户的命令不变；发版脚本与文档改用 scoped 包名 | 回退后旧包名仍可发布；新包名需要另行 deprecate |
 | Linux DEB/RPM 包名 | `openmausbot` | **保留 `openmausbot`** | `electron-builder.yml` 的 `linux.packageName` 显式钉住，升级仍替换同一包；应用显示名/可执行文件名不受影响 | 无需回滚；若将来改名需另写升级迁移 |
@@ -56,7 +56,8 @@
 - `server/update-check.ts` 的 latest/stable URL 指向自有仓库；首个 release 发布前 stable channel 不存在（404），
   update-check 会按既有逻辑报“读取失败/无更新”，不会回退到上游；
 - README 已如实说明“在首个 release 与仓库可读性就绪前，自动更新不可用”；
-- `/releases/latest/download/Workbench.AppImage` 等稳定链接同样要等首个 release。
+- `/releases/latest/download/Workbench.AppImage` 等稳定链接同样要等首个 release；
+- 自托管 Docker/Podman 的默认镜像改为 `ghcr.io/shuj0/workbench`（`deploy/install.sh`、`compose.yaml`、`deploy/podman/install.sh`），当前还没有该镜像，首个镜像发布前自托管安装无法拉取。
 
 ### 4. 上游 issue / PR / 文档链接
 
@@ -68,7 +69,7 @@
 
 1. **升级桌面 app**：首次启动时 `boot.mjs` 在 `setPath("userData")` 前把 `<appData>/openmausbot` 搬到
    `<appData>/workbench`。若两个目录都在（例如手动回滚过一次），不删除旧目录，继续用新目录。
-2. **升级数据目录**：`~/.workbench` 不存在时，优先 `~/.openmausbot`，其次 `~/.opengrokbot`；先 rename，失败则复制到 staging 并原子改名（旧目录保留）；复制/落位失败时服务端启动报错（桌面 userData 继续用旧目录并重试），不让空目录顶替旧数据。
+2. **升级数据目录**：仅当未设置 `OMB_DATA_DIR` 时迁移；`~/.workbench` 不存在时，优先 `~/.openmausbot`，其次 `~/.opengrokbot`；先 rename，失败则复制到 staging 并原子改名（旧目录保留）；复制/落位失败时服务端启动报错（桌面 userData 继续用旧目录并重试），不让空目录顶替旧数据。显式 `OMB_DATA_DIR` 原样使用，不读取、不移动任何旧目录。
    若 `~/.workbench` 已存在，保留旧目录不动（可回滚）。
 3. **旧深链**：邮件/聊天里的旧 `openmausbot://...` 链接在过渡期继续打开；新复制出去的链接是 `workbench://...`。
 4. **旧 launcher**：已安装的 `~/Applications/Workbench Apps/*.app`、Linux desktop entry 由安装器按旧标记识别，
