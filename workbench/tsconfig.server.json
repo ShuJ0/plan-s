@@ -22,10 +22,7 @@
     ]
   },
   "include": [
-    "server",
-    "companion",
-    "enterprise",
-    "connector"
+    "server"
   ],
   "exclude": [
     "server/drivers/pi-mcp-extension.ts"
