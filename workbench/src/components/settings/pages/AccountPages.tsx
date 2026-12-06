@@ -1,3 +1,4 @@
+const useCloudUsageSettings = (): { usage: unknown; upgrade: unknown; dialog: unknown } => ({ usage: null, upgrade: null, dialog: null });
 import { ArrowUpRight } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { CLOUD_PLAN_URL } from "@/lib/app-links";

@@ -10,22 +10,28 @@ import { CONNECT_PROBLEM_KEYS, type ServerProbe, type ServerProbeProblem } from 
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/cn";
 import { nameKey } from "@/lib/devices";
-import { CLOUD_LIST_NAME_LIMIT, CLOUD_SWATCH_ORDER, SWATCH_COLOR, swatchFill } from "@/lib/cloud-extra";
+const CLOUD_LIST_NAME_LIMIT = 64;
+const CLOUD_SWATCH_ORDER = [] as string[];
+const SWATCH_COLOR = {} as Record<string, string>;
+const swatchFill = (_option: string): string | undefined => undefined;
 import { useCopyFeedback } from "@/lib/copy-text";
 import { productName } from "@/lib/brand";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { computerName, createLocal, placeInitials, suggestedLocalName } from "@/lib/places";
 import { lazyScreen } from "./lazy-screens";
-import { BackLink, FIELD, Heading, PRIMARY_WIDE } from "./cloud-buy/parts";
+const BackLink = (): null => null;
+const FIELD = "";
+const Heading = ({ title, sub }: { title: string; sub?: string }) => <div><h2>{title}</h2>{sub && <p>{sub}</p>}</div>;
+const PRIMARY_WIDE = "";
 import { Layer, useIsTopLayer } from "./Layer";
 import { SwatchRadios } from "./SwatchRadios";
 import { AddFormLendSwitch } from "./LendComputerSwitch";
 import { SETTINGS_INPUT } from "./SettingsPrimitives";
 
 /** The buy and new-organization flows load when the sheet first shows one. */
-export const AddCloudFlow = lazyScreen("AddCloudFlow", async () => (await import("./cloud-buy/AddCloudFlow")).AddCloudFlow);
-export const NewOrganization = lazyScreen("NewOrganization", async () => (await import("./cloud-buy/NewOrganization")).NewOrganization);
+export const AddCloudFlow = (_props: any): null => null;
+export const NewOrganization = (_props: any): null => null;
 
 const PAIR_COMMAND = "npx openmausbot pair";
 

@@ -1,3 +1,5 @@
+type PhoneSetupController = any;
+const reachLine = (_state: unknown): string => "";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Check, Loader2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
