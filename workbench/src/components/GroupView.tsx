@@ -44,8 +44,6 @@ import { ChatFindBar } from "./ChatFindBar";
 import { isPureLeakedSystemHarnessMessage } from "../../shared/system-message-guard.ts";
 import { ConnectorCard } from "./ConnectorCard";
 import { SecretRequestCard } from "./SecretRequestCard";
-import { SignInRequestCard } from "./SignInRequestCard";
-import { isPinnedSignIn, NO_PINNED_SIGN_INS, PinnedSignInSlot } from "./PinnedSignInSlot";
 import { hasRoutineExecutionTask, RoutineRunCard } from "./RoutineRunCard";
 import { GoalRunCard } from "./GoalRunCard";
 import { ThreadGoals } from "./ThreadGoals";
@@ -77,7 +75,7 @@ import { dayLabel, localDay } from "@/lib/transcript-derivations";
 import { roomThreadSpeakerId, roomThreadWorking } from "@/lib/room-threads";
 import { RoomQueueList } from "./RoomQueueList";
 import { JumpToLatestButton } from "./JumpToLatestButton";
-import { HandoffChip } from "./HandoffReply"; import { TeammateChip } from "./TeammateChip"; import { RefusedHandoffChip } from "./RefusedHandoffChip"; import { useTeammates } from "@/state/team-people";
+import { HandoffChip } from "./HandoffReply"; import { RefusedHandoffChip } from "./RefusedHandoffChip";
 import { RoomWorkingFolder } from "./RoomWorkingFolder";
 import { RoomBulletin } from "./RoomBulletin";
 import { RoomHeader } from "./RoomHeader";
@@ -89,7 +87,7 @@ export const RoomToolChip = memo(function RoomToolChip({ message, roomId, thread
   const bots = useStoreSelector((s) => s.bots), instances = useStoreSelector((s) => s.instances), dispatch = useStoreDispatch(), store = useStoreRef();
   const tool = message.tool;
   if (!tool) return null;
-  if (message.threadRef) return <ThreadChip message={message} threadId={threadId} />; if (message.relay) return <TeammateChip message={message} />; if (message.handoffRefused) return <RefusedHandoffChip message={message} />;
+  if (message.threadRef) return <ThreadChip message={message} threadId={threadId} />; if (message.handoffRefused) return <RefusedHandoffChip message={message} />;
   if (failedTurnCause(tool.name) !== null) {
     return <FailedTurnRow tool={tool} engine={botEngine(bots.find((b) => b.id === message.from?.botId), instances)} botId={message.from?.botId} messageAt={message.at} />;
   }
@@ -125,7 +123,7 @@ export const Transcript = memo(function Transcript({
   locale, localVoice = false,
   messages: saved,
   transcript,
-  pinnedSignInIds = NO_PINNED_SIGN_INS,
+  pinnedSignInIds = new Set(),
   emergingId,
   unreadDividerId = null,
   unreadDividerFading = false,
@@ -146,7 +144,7 @@ export const Transcript = memo(function Transcript({
   const phone = useMediaQuery(PHONE_LAYOUT);
   const showThreads = useShowThreads();
   const showToolCalls = showToolCallsEnabled(config);
-  const canReact = useCanReact(group.threadId); const teammatePeers = useTeammates().peers;
+  const canReact = useCanReact(group.threadId); const teammatePeers = [];
   const memberOf = (id?: string) => members.find((b) => b.id === id), speakingNow = roomThreadSpeakerId(group, group.threadId);
   const messages = useLiveTranscriptLayout(group.threadId, saved, transcript, useMemo(() => roomLiveSpeaker(members, speakingNow), [members, speakingNow]));
   const folds = useMemo(() => roomTurnFolds(messages), [messages, locale]);
@@ -244,8 +242,6 @@ export const Transcript = memo(function Transcript({
         ) :
           m.kind === "secret" && m.secret && m.from?.botId ? (
             <SecretRequestCard botId={m.from.botId} color={m.from.color} threadId={group.threadId} message={m} />
-          ) : m.kind === "signin" && m.signIn && m.from?.botId && !pinnedSignInIds.has(m.id) ? (
-            <SignInRequestCard botId={m.from.botId} botName={m.from.name} color={m.from.color} threadId={group.threadId} message={m} />
           ) : m.kind === "connector" && m.connector && m.from?.botId ? (
             <ConnectorCard botId={m.from.botId} color={m.from.color} threadId={group.threadId} message={m} />
           ) : m.kind === "options" && isQuestionCard(m.card) ? (
@@ -341,11 +337,6 @@ export function GroupView({ group, inForkPanel = false, bare = false }: { group:
   const remoteClient = window.ogb?.remoteClient?.active === true;
   const composerDockRef = useRef<HTMLDivElement>(null);
   const composerDock = useComposerDockPad(composerDockRef);
-  const pinnedSignIns = useMemo(() => group.messages.flatMap((m) => {
-    const from = m.from;
-    return isPinnedSignIn(m) && from?.botId ? [{ message: m, botId: from.botId, botName: from.name, color: from.color, threadId: group.threadId }] : [];
-  }), [group.messages, group.threadId]);
-  const pinnedSignInIds = useMemo(() => new Set(pinnedSignIns.map((card) => card.message.id)), [pinnedSignIns]);
   const [folderOpen, setFolderOpen] = useState(false);
   const [membersOpen, setMembersOpen] = useState(false);
   const [findOpen, setFindOpen] = useState(false);
@@ -498,7 +489,6 @@ export function GroupView({ group, inForkPanel = false, bare = false }: { group:
           </div>
         </div>
       )}
-      <PinnedSignInSlot cards={pinnedSignIns} />
       {advancedMode && <ThreadGoals key={group.threadId} thread={group} inForkPanel={inForkPanel} />}
 
       </GlassBar>
@@ -551,7 +541,6 @@ export function GroupView({ group, inForkPanel = false, bare = false }: { group:
             locale={locale} localVoice={localSystemVoiceActive()}
             messages={windowedMessages}
             transcript={group.messages}
-            pinnedSignInIds={pinnedSignInIds}
             emergingId={popping?.id}
             unreadDividerId={unreadDivider.messageId}
             unreadDividerFading={unreadDivider.fading}
