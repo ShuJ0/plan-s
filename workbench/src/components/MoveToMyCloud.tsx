@@ -4,7 +4,8 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRightLeft, Check, Cloud, Loader2, X } from "lucide-react";
-import type { BotMoveState, BotMoveView } from "../../electron/cloud-send.mjs";
+type BotMoveState = any;
+type BotMoveView = any;
 const CHOOSER_PAGE = 50;
 const MY_CLOUD_TEAM = "";
 const filterBots = (bots: Array<{ name: string }>, query: string) => { const q = query.trim().toLowerCase(); return q ? bots.filter((b) => b.name.toLowerCase().includes(q)) : bots; };

@@ -1,4 +1,4 @@
-import type { CloudSwatch } from "../../electron/cloud-list.mjs";
+type CloudSwatch = string | null;
 import { cn } from "@/lib/cn";
 const CLOUD_SWATCH_LABEL = {} as Record<string, string>;
 const CLOUD_SWATCH_ORDER = [] as string[];

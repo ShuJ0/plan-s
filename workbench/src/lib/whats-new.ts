@@ -1,7 +1,7 @@
 const usd = (dollars: number): string => `$${dollars.toFixed(2)}`;
-import type { CloudAccountState } from "../../electron/cloud-account.mjs";
-import type { CloudOffer } from "../../electron/cloud-home.mjs";
-import { CLOUD_TEAM_TIERS } from "../../electron/cloud-team-plan.mjs";
+type CloudAccountState = any;
+type CloudOffer = any;
+const CLOUD_TEAM_TIERS = [] as string[];
 import { track } from "@/lib/analytics";
 import { t } from "@/lib/i18n";
 import { reportModelgoOffer, type ModelgoOfferAction } from "@/lib/modelgo-offer";

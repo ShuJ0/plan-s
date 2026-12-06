@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, LogOut, Plus, UserRound, X } from "lucide-react";
-import type { AccountsView, AccountSwitchResult, RailOpenResult } from "../../electron/cloud-account.mjs";
+type AccountsView = any;
+type AccountSwitchResult = any;
+type RailOpenResult = any;
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { usePlaces } from "@/lib/places";

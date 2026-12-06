@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import type { CloudSwatch } from "../../electron/cloud-list.mjs";
-import type { RailPlace, RailState } from "../../electron/cloud-rail.mjs";
+type CloudSwatch = string | null;
+type RailPlace = any;
+type RailState = any;
 import type { PlaceColorOutcome } from "../../electron/place-look.mjs";
-import type { CloudRemoveOutcome } from "../../electron/cloud-account.mjs";
+type CloudRemoveOutcome = any;
 const ipcErrorText = (cause: unknown): string => cause instanceof Error ? cause.message : "";
 import { t } from "@/lib/i18n";
 

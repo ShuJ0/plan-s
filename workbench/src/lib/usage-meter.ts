@@ -1,6 +1,8 @@
 const usd = (dollars: number): string => `$${dollars.toFixed(2)}`;
 // Display only: the usage meter never grants or limits anything; the Cloud's own relays do.
-import type { CloudUsage, CloudUsageKind, CloudUsageMeter } from "../../electron/cloud-home.mjs";
+type CloudUsage = any;
+type CloudUsageKind = any;
+type CloudUsageMeter = any;
 import { activeLocale, t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 

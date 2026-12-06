@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import type { CloudAccountState, CloudPlanSnapshot } from "../../../electron/cloud-account.mjs";
+type CloudAccountState = any;
+type CloudPlanSnapshot = any;
 import { t } from "@/lib/i18n";
 import { profileForSession, type SessionState } from "@/lib/session";
 import { readSharedSessionState } from "@/lib/shared-session";

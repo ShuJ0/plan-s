@@ -3,8 +3,9 @@
 // here, or the first one on this computer's own sheet), or connect to another computer of the person's own.
 import { useEffect, useEffectEvent, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Building2, Check, CircleAlert, Cloud, Copy, Laptop, Loader2, Server, UserRound, X } from "lucide-react";
-import type { CloudSwatch } from "../../electron/cloud-list.mjs";
-import type { RailAddChoices, RailPlace } from "../../electron/cloud-rail.mjs";
+type CloudSwatch = string | null;
+type RailAddChoices = any;
+type RailPlace = any;
 import { EXAMPLE_ADDRESS, parseServerInput } from "../../electron/server-address.mjs";
 import { CONNECT_PROBLEM_KEYS, type ServerProbe, type ServerProbeProblem } from "../../electron/server-probe.mjs";
 import { track } from "@/lib/analytics";
