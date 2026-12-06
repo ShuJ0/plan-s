@@ -5,7 +5,6 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { usePlaces } from "@/lib/places";
 import { CLOSE, Heading, PRIMARY, QUIET, SCREEN, SHEET } from "./cloud-buy/parts";
-import { codeDigits, SignInScreen } from "./cloud-buy/SignInScreen";
 import { Layer } from "./Layer";
 import { useModalDialog } from "../hooks/use-modal-dialog";
 import type { SidebarMenuItem } from "./SidebarPopoverMenu";
@@ -158,10 +157,7 @@ function AddAccount({ start, onDone, onBack }: { start: string; onDone: (note: s
     <Heading title={t("accounts.browserTitle")} sub={t("accounts.browserBody")} />
     <button type="button" className={QUIET} onClick={() => { void bridge?.addReopen().catch(() => {}); }}>{t("accounts.browserOpen")}</button>
   </div>;
-  return <SignInScreen phase={phase} email={email} code={code} profileEmail={null} busy={busy} now={now} onBack={onBack} onEmail={setEmail} onSend={send}
-    onChangeEmail={() => { setPhase(EMAIL_STEP); void bridge?.addCancel().catch(() => {}); }}
-    onCode={(value) => { const digits = codeDigits(value); setCode(digits); if (digits.length === 8 && !busy) verify(digits); }}
-    onResend={send} onBrowser={() => { setBusy(true); void bridge?.addBrowser().then((result) => { if (result.outcome === "browser") setBrowser(true); else setPhase({ step: "email", intent: false, problem: "failed" }); }, () => setPhase({ step: "email", intent: false, problem: "failed" })).finally(() => setBusy(false)); }} />;
+  return null;
 }
 
 /** Over any place's page, on the rail's own page, or over this computer's: who is signed in here and Sign out, or a plain line

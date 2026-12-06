@@ -7,9 +7,7 @@ import { engineDisplayName } from "@/lib/engine-name";
 import { cn } from "@/lib/cn";
 import type { LocaleKey } from "@/locales";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { ClaudeRenewal, ClaudeSignIn, ClaudeSignInFacts } from "./ClaudeSignIn";
 import { claudeSignedInText } from "@/lib/claude-sign-in";
-import { DeviceSignIn, deviceSignInProvider } from "./DeviceSignIn";
 import { ChatGptPlanStatus } from "./ChatGptPlanStatus";
 import { EngineCard, engineReady, providerName, type EngineCardSummary } from "./EngineLibrary";
 import { AntigravitySignIn, EngineSetup, EngineUpdateNotice, EngineWarningNotice } from "./EngineSetup";
@@ -25,7 +23,7 @@ export function accountGroupOf(instance: InstanceInfo): AccountGroup | null {
   if (instance.driverKind === "claudeAgent") return "claude";
   if (instance.driverKind === "antigravityAgent") return "antigravity";
   const method = instance.authentication?.method;
-  return instance.snapshot.chatgptPlan === true || ((method === "device-code" || method === "browser-pkce") && deviceSignInProvider(instance.driverKind) === "codex")
+  return instance.snapshot.chatgptPlan === true || false
     ? "chatgpt" : null;
 }
 
@@ -268,20 +266,13 @@ function AccountRow({ group, instance, several, signingIn, onSignIn, onSignInDon
         )}
       </div>
       {setsUp && <div data-account-setup={instance.instanceId} className="pl-9"><EngineSetup instance={instance} unframed inAccount /></div>}
-      {group === "claude" && signedIn && !signingIn && <div className="ps-9">
-        <ClaudeSignInFacts account={account} />
-        <ClaudeRenewal account={account} onSignIn={onSignIn} className="mt-2" />
-      </div>}
+
       {signingIn && !setsUp && (
         <div ref={panelRef} className="pl-9">
-          {group === "claude"
-            ? <ClaudeSignIn instance={instance} onDone={onSignInDone} />
-            : group === "antigravity"
+          {group === "antigravity"
             ? <div data-account-sign-in={instance.instanceId}><AntigravitySignIn instance={instance} onDone={onSignInDone} /></div>
             : <>
-              {several && instance.authentication?.method === "device-code" && <p className="mt-2 text-[12px] leading-relaxed text-ink-secondary">{t("accounts.chatgptDeviceHint")}</p>}
-              <DeviceSignIn instanceId={instance.instanceId} provider="codex" browserPkce={instance.authentication?.method === "browser-pkce"} autoStart onDone={onSignInDone} />
-            </>}
+</>}
         </div>
       )}
       {group === "chatgpt" && state === "signedIn" && instance.snapshot.chatgptPlan && (
