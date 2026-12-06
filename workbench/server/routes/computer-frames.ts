@@ -1,5 +1,4 @@
-import * as boat from "../boat.ts";
-import { boatHealth } from "../boat-health.ts";
+import * as cloudComputer from "../cloud-computer-provider.ts";
 import type { ComputerControl } from "../computer-control.ts";
 import type { MapComputer, MapComputersPayload } from "../../shared/map-computer.ts";
 import { createComputerFrames, mapComputerState, type ComputerFrames, type FrameMachine } from "../computer-frames.ts";
@@ -21,7 +20,7 @@ export interface ComputerFramesRouteDeps {
   teamComputers: Pick<TeamComputers, "list">;
   computerControl: Pick<ComputerControl, "snapshot">;
   computerProviderConfigTransitions: Pick<Set<RemoteComputerProvider>, "has">;
-  managedBoatOwners(): boat.ManagedBoatOwner[];
+  managedCloudComputerOwners(): cloudComputer.CloudComputerOwner[];
   botHasActiveTurn(botId: string): boolean;
   teamComputerInUse(computer: TeamComputerRecord): boolean;
 }
@@ -72,10 +71,10 @@ export function frameForCaller(frame: NonNullable<ReturnType<ComputerFrames["fra
 }
 
 async function captureThumbnail(cfg: AppConfig, boxId: string, signal: AbortSignal): Promise<{ data: string; mime: string }> {
-  const command = boat.panelShotCommand({ width: MAP_FRAME_WIDTH, quality: MAP_FRAME_QUALITY, framePath: MAP_FRAME_PATH });
-  const out = await boat.runCommand(cfg, boxId, command, { timeoutMs: 20_000, signal });
+  const command = cloudComputer.panelShotCommand({ width: MAP_FRAME_WIDTH, quality: MAP_FRAME_QUALITY, framePath: MAP_FRAME_PATH });
+  const out = await cloudComputer.runCommand(cfg, boxId, command, { timeoutMs: 20_000, signal });
   if (!/captured/.test(out.stdout)) throw new Error("screen capture failed on the cloud computer");
-  const data = await boat.readFileBase64(cfg, boxId, MAP_FRAME_PATH, signal);
+  const data = await cloudComputer.readFileBase64(cfg, boxId, MAP_FRAME_PATH, signal);
   if (!data) throw new Error("could not read the frame back from the cloud computer");
   return { data, mime: "image/jpeg" };
 }
@@ -93,10 +92,10 @@ export function createMapFrames(deps: ComputerFramesRouteDeps): ComputerFrames {
   const working = workingFor(deps);
   return createComputerFrames({
     listMachines: async () => {
-      const inventory = await boat.listManagedBoats(cfg, deps.managedBoatOwners(), { adoptLegacy: false });
+      const inventory = await cloudComputer.listManaged(cfg, deps.managedCloudComputerOwners(), { adoptLegacy: false });
       if (!inventory.available) return null;
       return inventory.instances.flatMap((instance) => instance.ownerBotId && instance.state !== "removing"
-        ? [{ owner: instance.ownerBotId, boxId: instance.boxId, state: boatHealth.notRespondingSince(instance.boxId) === null ? instance.state : "error" }] : []);
+        ? [{ owner: instance.ownerBotId, boxId: instance.boxId, state: cloudComputer.health.notRespondingSince(instance.boxId) === null ? instance.state : "error" }] : []);
     },
     capture: (boxId, signal) => captureThumbnail(cfg, boxId, signal),
     turnFrame: (boxId) => {
@@ -105,7 +104,7 @@ export function createMapFrames(deps: ComputerFramesRouteDeps): ComputerFrames {
     },
     working,
     held: (owner) => computerControl.snapshot(owner).held,
-    paused: () => deps.computerProviderConfigTransitions.has("box") || !boat.boatConfigured(cfg),
+    paused: () => deps.computerProviderConfigTransitions.has("box") || !cloudComputer.configured(cfg),
   });
 }
 
@@ -116,7 +115,7 @@ export function createComputerFramesRoutes(deps: ComputerFramesRouteDeps, cache:
   return async ({ res, url, path, method, json }) => {
     if (method !== "GET" || path !== "/api/computers/frames") return PASS;
     res.setHeader("cache-control", "private, no-store");
-    const configured = boat.boatConfigured(cfg);
+    const configured = cloudComputer.configured(cfg);
     if (configured) await cache.watch();
     const have = parseHave(url.searchParams.get("have"));
     const computers: MapComputer[] = mapComputers({
