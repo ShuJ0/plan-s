@@ -1,0 +1,20 @@
+# 依赖与缓存
+node_modules/
+.npm-cache/
+
+# reference/ 全是本地研究克隆与产物（openmausbot 全量 clone、comfyui-frontend、
+# litegraph-probe、pw-probe、openmausbot-analysis），只留本地不进仓库
+reference/
+
+# 架构诊断大文件（raw-facts.json 461MB、repo.analysis.html 126MB 超 GitHub 100MB 上限）
+.archify/*/analysis/
+.archify/*/analysis.previous/
+
+# Archify 过程回执（保留 candidate.json 与最终 HTML）
+.archify/**/*.finalize.json
+.archify/**/*.delivery.json
+.archify/**/*.browser-check.json
+.archify/architecture-workbench-components-20261206-123044/workbench-components.finalize-summary.json
+
+# 架构诊断产物（摘要已写入 research/architecture-diagnosis.md，工作台 HTML 超 100MB 只留本地）
+.archify/workbench-diagnosis-20261206-123044/

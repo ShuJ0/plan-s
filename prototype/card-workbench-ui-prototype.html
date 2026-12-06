@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模块化工作台 · 完整 UI 原型（OpenMausBot 壳 + 节点画布）</title>
+<style>
+  :root{
+    --accent:#7c5cff; --ink:#1f2430; --muted:#6b7280; --line:#e5e7eb;
+    --bg:#f6f7f9; --panel:#fff; --rail:#171a21;
+    --c-role:#7c5cff; --c-conn:#2f9e44; --c-skill:#e8590c; --c-play:#1971c2; --c-know:#9c36b5; --c-tool:#0ca678;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif; color:var(--ink); background:var(--bg); padding-bottom:60px; }
+  .note{ padding:9px 16px; font-size:12px; color:#b45309; background:#fffbeb; border-bottom:1px solid #fde68a; }
+
+  .app{ display:grid; grid-template-rows:50px 1fr; height:calc(100vh - 96px); min-height:640px; border:1px solid var(--line); background:var(--panel); }
+
+  /* 顶栏 */
+  .topbar{ display:flex; align-items:center; gap:10px; padding:0 14px; border-bottom:1px solid var(--line); }
+  .topbar .avatar{ width:30px; height:30px; border-radius:50%; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:600; font-size:13px; }
+  .topbar .bname{ font-weight:600; font-size:14px; }
+  .topbar .sep{ flex:1; }
+  .btn{ font:inherit; border:1px solid var(--line); background:#fff; border-radius:8px; padding:6px 12px; cursor:pointer; }
+  .btn.primary{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  .btn.active{ background:#efeaff; border-color:var(--accent); color:var(--accent); }
+
+  .main{ display:grid; grid-template-columns:56px 216px 1fr; min-height:0; }
+  .main.withparams{ grid-template-columns:56px 216px 1fr 240px; }
+
+  /* 最左 bot 列表 */
+  .rail{ background:var(--rail); display:flex; flex-direction:column; align-items:center; gap:10px; padding:12px 0; overflow:auto; }
+  .rail .bot{ width:40px; height:40px; border-radius:50%; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; cursor:pointer; position:relative; border:2px solid transparent; }
+  .rail .bot.sel{ border-color:#fff; }
+  .rail .bot .ping{ position:absolute; right:-1px; top:-1px; width:9px; height:9px; border-radius:50%; background:#22c55e; border:2px solid var(--rail); }
+  .rail .add{ width:40px; height:40px; border-radius:50%; border:1.5px dashed #5a6070; color:#9aa1ad; display:flex; align-items:center; justify-content:center; font-size:20px; cursor:pointer; }
+
+  /* 侧栏（浏览器/虚拟机/记忆/卡片库） */
+  .side{ border-right:1px solid var(--line); display:flex; flex-direction:column; min-height:0; background:var(--panel); }
+  .side .tabs{ display:flex; border-bottom:1px solid var(--line); }
+  .side .tabs span{ flex:1; text-align:center; padding:9px 2px; font-size:12px; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; }
+  .side .tabs span.on{ color:var(--accent); border-bottom-color:var(--accent); font-weight:600; }
+  .side .body{ flex:1; overflow:auto; padding:10px; min-height:0; }
+  .browser-mock{ border:1px solid var(--line); border-radius:8px; overflow:hidden; height:100%; min-height:220px; display:flex; flex-direction:column; background:#fff; }
+  .browser-mock .url{ display:flex; gap:6px; align-items:center; padding:6px 8px; background:#f1f3f6; border-bottom:1px solid var(--line); }
+  .browser-mock .url .bar{ flex:1; background:#fff; border:1px solid var(--line); border-radius:6px; padding:3px 8px; font-size:11px; color:var(--muted); }
+  .browser-mock .page{ flex:1; background:repeating-linear-gradient(0deg,#fafbfc,#fafbfc 22px,#eef0f3 23px); }
+  .vm-mock{ border:1px solid #23262e; border-radius:8px; background:#14161c; color:#9aa1ad; height:100%; min-height:220px; display:flex; align-items:center; justify-content:center; font-size:12px; flex-direction:column; gap:6px; }
+  .mem-item{ padding:7px 9px; border:1px solid var(--line); border-radius:8px; margin-bottom:6px; font-size:12px; background:#fff; }
+  .mem-item b{ display:block; font-size:12px; }
+  .mem-item span{ color:var(--muted); font-size:11px; }
+  .lib .grp{ font-size:11px; color:var(--muted); font-weight:600; margin:8px 2px 3px; }
+  .lib .item{ padding:7px 9px; border:1px solid var(--line); border-radius:8px; margin-bottom:5px; font-size:12.5px; display:flex; gap:7px; align-items:center; cursor:pointer; background:#fff; }
+  .lib .item:hover{ border-color:var(--accent); }
+  .dot{ width:8px; height:8px; border-radius:50%; flex:none; }
+  .search{ width:100%; padding:6px 9px; border:1px solid var(--line); border-radius:8px; font:inherit; margin-bottom:8px; }
+
+  /* 会话窗口 = 画布 + 聊天 */
+  .session{ display:flex; flex-direction:column; min-width:0; min-height:0; background:var(--bg); }
+  .canvas-zone{ border-bottom:1px solid var(--line); background:#fafbfc; overflow:hidden; }
+  .canvas-zone.closed{ display:none; }
+  .canvas-zone .cbar{ display:flex; align-items:center; gap:8px; padding:7px 12px; border-bottom:1px solid var(--line); background:var(--panel); font-size:12px; }
+  .canvas-zone .cbar b{ font-size:13px; }
+  .canvas-zone .cbar .hint{ color:var(--muted); }
+  .canvas-body{ position:relative; height:300px; }
+  .canvas-body svg{ width:100%; height:100%; }
+
+  .chat{ flex:1; display:flex; flex-direction:column; min-height:0; }
+  .chat .msgs{ flex:1; overflow:auto; padding:14px 16px; display:flex; flex-direction:column; gap:10px; }
+  .msg{ max-width:70%; padding:9px 12px; border-radius:12px; font-size:13px; }
+  .msg.user{ align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:4px; }
+  .msg.bot{ align-self:flex-start; background:#fff; border:1px solid var(--line); border-bottom-left-radius:4px; }
+  .chat .input{ display:flex; gap:8px; padding:10px 12px; border-top:1px solid var(--line); background:var(--panel); }
+  .chat .input input{ flex:1; padding:9px 12px; border:1px solid var(--line); border-radius:9px; font:inherit; }
+
+  /* 右侧参数面板（方案 A） */
+  .params{ border-left:1px solid var(--line); padding:12px; overflow:auto; background:var(--panel); }
+  .params h4{ margin:0 0 8px; font-size:13px; }
+  .params .tabs{ display:flex; gap:6px; margin-bottom:10px; }
+  .params .tabs span{ font-size:12px; padding:4px 10px; border-radius:8px; background:#f1f3f6; color:var(--muted); }
+  .params .tabs span.on{ background:var(--accent); color:#fff; }
+  .params label{ display:block; font-size:12px; color:var(--muted); margin:8px 0 2px; }
+  .params input{ width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+
+  /* 卡片（HTML 版） */
+  .card{ background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .card .head{ height:25px; padding:0 10px; display:flex; align-items:center; justify-content:space-between; color:#fff; font-size:13px; font-weight:600; }
+  .card .head .tag{ font-weight:400; font-size:11px; opacity:.85; }
+  .card .body{ padding:7px 10px; font-size:12px; }
+  .card .body .row{ color:var(--muted); margin:2px 0; }
+  .card .body .row b{ color:var(--ink); font-weight:500; }
+
+  /* 方案 B：流水线 */
+  .B-flow{ padding:12px 16px; }
+  .B-flow .step{ display:flex; gap:10px; align-items:flex-start; }
+  .B-flow .num{ width:20px; height:20px; border-radius:50%; background:var(--accent); color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .B-flow .card{ flex:1; }
+  .B-flow .arrow{ height:16px; border-left:2px dashed #d3d8e0; margin:1px 0 1px 9px; }
+
+  /* 方案 C：流程卡 */
+  .C-wrap{ padding:12px 16px; }
+  .flowcard{ max-width:540px; border:2px solid var(--accent); border-radius:14px; background:#fff; overflow:hidden; box-shadow:0 4px 16px rgba(124,92,255,.10); }
+  .flowcard .fhead{ background:var(--accent); color:#fff; padding:9px 13px; display:flex; justify-content:space-between; align-items:center; }
+  .flowcard .fhead b{ font-size:14px; }
+  .flowcard .fhead button{ background:rgba(255,255,255,.18); border:none; color:#fff; border-radius:8px; padding:4px 10px; cursor:pointer; font:inherit; font-size:12px; }
+  .flowcard .fbody{ padding:11px 13px; }
+  .flowcard .fbody.collapsed{ display:none; }
+  .fstep{ display:flex; gap:9px; align-items:flex-start; }
+  .fstep .rail{ width:12px; display:flex; flex-direction:column; align-items:center; background:transparent; padding:0; gap:0; }
+  .fstep .rail .dot{ width:10px; height:10px; border-radius:50%; background:var(--accent); margin-top:7px; }
+  .fstep .rail .line{ width:2px; flex:1; background:#e3e1f5; margin:2px 0; }
+  .fstep:last-child .rail .line{ display:none; }
+  .fstep .card{ flex:1; margin-bottom:5px; }
+
+  /* switcher */
+  #switcher{ position:fixed; bottom:12px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:4px; background:#1f2430; color:#fff; border-radius:999px; padding:6px 8px; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:50; }
+  #switcher button{ background:transparent; border:none; color:#fff; font-size:16px; cursor:pointer; padding:2px 10px; border-radius:999px; }
+  #switcher button:hover{ background:rgba(255,255,255,.15); }
+  #switcher .label{ min-width:190px; text-align:center; font-size:13px; }
+  #switcher .label b{ color:#c9bfff; }
+  #switcher .hint{ font-size:10px; color:#9aa1ad; padding:0 6px; }
+</style>
+</head>
+<body>
+
+<div class="note">完整 UI 原型：OpenMausBot 聊天壳（bot 列表 + 聊天 + 浏览器/虚拟机/记忆侧栏）+ 会话窗口顶部的节点画布（点 bot 头像进入）。底部横条切换画布的 3 种布局方案。均为静态示例。</div>
+<div id="app"></div>
+
+<div id="switcher">
+  <button id="prev">‹</button>
+  <div class="label" id="label"></div>
+  <button id="next">›</button>
+  <div class="hint" id="hint"></div>
+</div>
+
+<script>
+var COLORS = { role:"#7c5cff", conn:"#2f9e44", skill:"#e8590c", play:"#1971c2", know:"#9c36b5", tool:"#0ca678" };
+
+var BOTS = [
+  { key:"write", name:"写作助手", initial:"写", color:"#7c5cff", persona:"我负责写文案、润色与发布流程。" },
+  { key:"code",  name:"编程助手", initial:"程", color:"#2f9e44", persona:"我负责写代码、查库、跑测试。" },
+  { key:"trans", name:"翻译助手", initial:"译", color:"#e8590c", persona:"我负责多语种互译与校对。" }
+];
+
+function cardHTML(color, title, tag, rows){
+  var body = rows.map(function(r){ return '<div class="row"><b>'+r.k+'</b> '+r.v+'</div>'; }).join('');
+  return '<div class="card"><div class="head" style="background:'+color+'"><span>'+title+'</span><span class="tag">'+tag+'</span></div><div class="body">'+body+'</div></div>';
+}
+
+// ---- 卡片库（侧栏「卡片库」tab，三方案共用）----
+var LIB = [
+  ["角色",[["role","Bot 角色卡",COLORS.role]]],
+  ["连接",[["mcp","MCP 服务卡",COLORS.conn]]],
+  ["能力",[["skill","技能卡",COLORS.skill],["play","Playbook 卡",COLORS.play]]],
+  ["知识",[["know","知识库卡",COLORS.know]]],
+  ["工具",[["vm","VM/浏览器工具卡",COLORS.tool]]]
+];
+function libHTML(){
+  var h = '<input class="search" placeholder="搜索卡片…">';
+  LIB.forEach(function(g){
+    h += '<div class="grp">'+g[0]+'</div>';
+    g[1].forEach(function(it){ h += '<div class="item"><span class="dot" style="background:'+it[2]+'"></span>'+it[1]+'</div>'; });
+  });
+  return h;
+}
+
+// ---- 侧栏 tab 内容 ----
+function sideTabHTML(tab){
+  if(tab==="browser") return '<div class="browser-mock"><div class="url"><span>↺</span><div class="bar">https://github.com/…</div></div><div class="page"></div></div>';
+  if(tab==="vm") return '<div class="vm-mock"><div style="font-size:22px">🖥️</div><div>本地桌面 / 虚拟机</div><div style="color:#5a6070">给这个 bot 独占的电脑</div></div>';
+  if(tab==="memory") return [
+    ['用户偏好','简洁、中文、先结论'],
+    ['项目背景','Plan-s：模块化参数化工作台'],
+    ['上次上下文','v1 卡片清单已定：6 种卡']
+  ].map(function(m){ return '<div class="mem-item"><b>'+m[0]+'</b><span>'+m[1]+'</span></div>'; }).join('');
+  return '<div class="lib">'+libHTML()+'</div>';
+}
+
+// ---- 方案 A：ComfyUI 式画布 ----
+var A_TYPES = {
+  role:     { label:"Bot 角色卡", color:COLORS.role, in:[], out:["bot"] },
+  mcp:      { label:"MCP 服务卡", color:COLORS.conn, in:["bot"], out:["tools"] },
+  skill:    { label:"技能卡", color:COLORS.skill, in:["context","tools"], out:["result"] },
+  playbook: { label:"Playbook 卡", color:COLORS.play, in:["context"], out:["result"] },
+  knowledge:{ label:"知识库卡", color:COLORS.know, in:[], out:["knowledge"] }
+};
+var A_PARAMS = {
+  role:      { rows:[{k:"persona",v:"写作助手"},{k:"model",v:"dsh"}] },
+  mcp:       { rows:[{k:"service",v:"GitHub"},{k:"url",v:"…"}] },
+  skill:     { rows:[{k:"skill",v:"写作"}] },
+  playbook:  { rows:[{k:"steps",v:"草稿→校对→发布"}] },
+  knowledge: { rows:[{k:"source",v:"docs/写作素材"}] }
+};
+var A_NODES = [
+  { id:"role", x:24, y:150 },
+  { id:"mcp", x:250, y:46 },
+  { id:"knowledge", x:250, y:250 },
+  { id:"skill", x:478, y:150 },
+  { id:"playbook", x:706, y:150 }
+];
+var A_EDGES = [
+  ["role","bot","mcp","bot"],
+  ["knowledge","knowledge","skill","context"],
+  ["mcp","tools","skill","tools"],
+  ["skill","result","playbook","context"]
+];
+var A_sel = "skill";
+function A_portY(id, side, name){
+  var t = A_TYPES[id]; var list = side==="in"? t.in : t.out;
+  return 26 + 8 + list.indexOf(name)*22 + 11;
+}
+function renderACanvas(){
+  var svg = '<svg viewBox="0 0 940 360" preserveAspectRatio="xMidYMid meet">';
+  svg += '<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#eef0f3" stroke-width="1"/></pattern></defs>';
+  svg += '<rect width="940" height="360" fill="url(#grid)"/>';
+  A_EDGES.forEach(function(e){
+    var a = A_NODES.find(function(n){return n.id===e[0];});
+    var b = A_NODES.find(function(n){return n.id===e[2];});
+    var x1=a.x+150, y1=a.y+A_portY(a.id,"out",e[1]);
+    var x2=b.x, y2=b.y+A_portY(b.id,"in",e[3]);
+    svg += '<path d="M'+x1+' '+y1+' C '+(x1+50)+' '+y1+', '+(x2-50)+' '+y2+', '+x2+' '+y2+'" fill="none" stroke="'+A_TYPES[a.id].color+'" stroke-width="2.5"/>';
+  });
+  A_NODES.forEach(function(nd){
+    var t=A_TYPES[nd.id], h=26+8+Math.max(t.in.length,t.out.length)*22+26, sel=(A_sel===nd.id);
+    svg += '<g data-node="'+nd.id+'" style="cursor:pointer">';
+    svg += '<rect x="'+nd.x+'" y="'+nd.y+'" width="150" height="'+h+'" rx="9" fill="#fff" stroke="'+(sel?'#7c5cff':'#d6d9df')+'" stroke-width="'+(sel?2.5:1)+'"/>';
+    svg += '<rect x="'+nd.x+'" y="'+nd.y+'" width="150" height="26" rx="9" fill="'+t.color+'"/>';
+    svg += '<text x="'+(nd.x+10)+'" y="'+(nd.y+18)+'" fill="#fff" font-size="13" font-weight="600">'+t.label+'</text>';
+    var pr=A_PARAMS[nd.id].rows.map(function(r){return r.k+":"+r.v;}).join("  ");
+    svg += '<text x="'+(nd.x+10)+'" y="'+(nd.y+44)+'" fill="#6b7280" font-size="11">'+pr+'</text>';
+    t.in.forEach(function(p){
+      var y=nd.y+A_portY(nd.id,"in",p);
+      svg += '<circle cx="'+nd.x+'" cy="'+y+'" r="5" fill="#9aa1ad" stroke="#fff" stroke-width="1.5"/>';
+      svg += '<text x="'+(nd.x+10)+'" y="'+(y+3)+'" fill="#374151" font-size="11">'+p+'</text>';
+    });
+    t.out.forEach(function(p){
+      var y=nd.y+A_portY(nd.id,"out",p);
+      svg += '<circle cx="'+(nd.x+150)+'" cy="'+y+'" r="5" fill="'+t.color+'" stroke="#fff" stroke-width="1.5"/>';
+      svg += '<text x="'+(nd.x+140)+'" y="'+(y+3)+'" fill="#374151" font-size="11" text-anchor="end">'+p+'</text>';
+    });
+    svg += '</g>';
+  });
+  return svg + '</svg>';
+}
+function renderAParams(){
+  var sel=A_PARAMS[A_sel];
+  var h='<h4>参数 · '+A_TYPES[A_sel].label+'</h4><div class="tabs"><span class="on">参数</span><span>信息</span><span>设置</span></div>';
+  sel.rows.forEach(function(r){ h+='<label>'+r.k+'</label><input value="'+r.v+'" readonly>'; });
+  return h;
+}
+
+// ---- 方案 B：流水线 ----
+var B_FLOW = [
+  { title:"知识库卡", color:COLORS.know, rows:[{k:"source",v:"docs/写作素材"}] },
+  { title:"技能卡", color:COLORS.skill, rows:[{k:"skill",v:"写作"}] },
+  { title:"MCP 服务卡", color:COLORS.conn, rows:[{k:"service",v:"GitHub"}] },
+  { title:"Playbook 卡", color:COLORS.play, rows:[{k:"steps",v:"草稿→校对→发布"}] },
+  { title:"Bot 角色卡（执行）", color:COLORS.role, rows:[{k:"persona",v:"写作助手"},{k:"model",v:"dsh"}] }
+];
+function renderBFlow(){
+  var h='<div class="B-flow">';
+  B_FLOW.forEach(function(s,i){
+    h+='<div class="step"><div class="num">'+(i+1)+'</div>'+cardHTML(s.color,s.title,"步骤 "+(i+1),s.rows)+'</div>';
+    if(i<B_FLOW.length-1) h+='<div class="arrow"></div>';
+  });
+  return h+'</div>';
+}
+
+// ---- 方案 C：流程卡 ----
+function renderCFlow(){
+  var steps=[
+    { title:"知识库卡", color:COLORS.know, rows:[{k:"source",v:"docs/写作素材"}] },
+    { title:"技能卡", color:COLORS.skill, rows:[{k:"skill",v:"写作"}] },
+    { title:"MCP 服务卡", color:COLORS.conn, rows:[{k:"service",v:"GitHub"}] },
+    { title:"Playbook 卡", color:COLORS.play, rows:[{k:"steps",v:"草稿→校对→发布"}] }
+  ].map(function(s,i){
+    return '<div class="fstep"><div class="rail"><span class="dot"></span><span class="line"></span></div>'+cardHTML(s.color,s.title,"第 "+(i+1)+" 步",s.rows)+'</div>';
+  }).join('');
+  return '<div class="C-wrap"><div class="flowcard"><div class="fhead"><b>流程卡 · 写作助手</b><button id="cToggle">收起步骤</button></div><div class="fbody" id="cBody">'+steps+'</div></div></div>';
+}
+
+// ---- 状态与渲染 ----
+var state = { bot:0, canvasOpen:true, sideTab:"browser", variant:"A" };
+var VARIANTS = [
+  { key:"A", name:"ComfyUI 式", withparams:true },
+  { key:"B", name:"左右流水线", withparams:false },
+  { key:"C", name:"流程卡", withparams:false }
+];
+function curV(){ return VARIANTS.find(function(v){return v.key===state.variant;}); }
+
+function render(){
+  var bot = BOTS[state.bot];
+  var v = curV();
+  var rail = '';
+  BOTS.forEach(function(b,i){
+    rail += '<div class="bot'+(i===state.bot?' sel':'')+'" data-bot="'+i+'" style="background:'+b.color+'">'+b.initial+'<span class="ping"></span></div>';
+  });
+  rail += '<div class="add">+</div>';
+
+  var sideTabs = ["browser","vm","memory","lib"].map(function(t){
+    var label = {browser:"浏览器",vm:"虚拟机",memory:"记忆",lib:"卡片库"}[t];
+    return '<span data-tab="'+t+'" class="'+(state.sideTab===t?'on':'')+'">'+label+'</span>';
+  }).join('');
+
+  var canvasBody;
+  if(state.variant==="A") canvasBody = renderACanvas();
+  else if(state.variant==="B") canvasBody = renderBFlow();
+  else canvasBody = renderCFlow();
+
+  var vdesc = {A:"自由连线（节点库在左·参数在右）",B:"左工具目录·右显式流程（上到下）",C:"流程本身是一张流程卡"}[state.variant];
+  var canvas = '<div class="canvas-zone'+(state.canvasOpen?'':' closed')+'">'+
+    '<div class="cbar"><b>节点画布</b><span class="hint">· '+bot.name+' 的能力编排 · '+vdesc+'</span></div>'+
+    '<div class="canvas-body">'+canvasBody+'</div></div>';
+
+  var chat = '<div class="chat">'+
+    '<div class="msgs">'+
+      '<div class="msg user">帮我写一篇介绍「模块化工作台」的短文</div>'+
+      '<div class="msg bot">好的。我从「知识库」取素材 → 用「写作」技能起草 → 走「发布」Playbook，按这个流程执行。</div>'+
+    '</div>'+
+    '<div class="input"><input placeholder="给 '+bot.name+' 发消息…"><button class="btn primary">发送</button></div>'+
+  '</div>';
+
+  var params = (state.variant==="A") ? '<div class="params">'+renderAParams()+'</div>' : '';
+
+  document.getElementById("app").innerHTML =
+    '<div class="app">'+
+      '<div class="topbar">'+
+        '<div class="avatar" style="background:'+bot.color+'">'+bot.initial+'</div>'+
+        '<span class="bname">'+bot.name+'</span>'+
+        '<button class="btn '+(state.canvasOpen?'active':'')+'" id="canvasToggle">节点画布 ▾</button>'+
+        '<span class="sep"></span>'+
+        '<button class="btn">保存工作流</button>'+
+        '<button class="btn primary">运行 ▶</button>'+
+      '</div>'+
+      '<div class="main'+(v.withparams?' withparams':'')+'">'+
+        '<div class="rail">'+rail+'</div>'+
+        '<div class="side"><div class="tabs">'+sideTabs+'</div><div class="body">'+sideTabHTML(state.sideTab)+'</div></div>'+
+        '<div class="session">'+canvas+chat+'</div>'+
+        params+
+      '</div>'+
+    '</div>';
+
+  document.getElementById("label").innerHTML = '<b>'+v.key+'</b> · '+v.name;
+  document.getElementById("hint").textContent = (VARIANTS.indexOf(v)+1)+' / '+VARIANTS.length;
+  bind();
+}
+
+function bind(){
+  document.querySelectorAll("[data-bot]").forEach(function(el){
+    el.addEventListener("click", function(){ state.bot = +el.getAttribute("data-bot"); state.canvasOpen = true; render(); });
+  });
+  document.querySelectorAll("[data-tab]").forEach(function(el){
+    el.addEventListener("click", function(){ state.sideTab = el.getAttribute("data-tab"); render(); });
+  });
+  var ct = document.getElementById("canvasToggle");
+  if(ct) ct.addEventListener("click", function(){ state.canvasOpen = !state.canvasOpen; render(); });
+  if(state.variant==="A"){
+    document.querySelectorAll("[data-node]").forEach(function(el){
+      el.addEventListener("click", function(){ A_sel = el.getAttribute("data-node"); render(); });
+    });
+  }
+  if(state.variant==="C"){
+    var t = document.getElementById("cToggle");
+    if(t) t.addEventListener("click", function(){
+      var b = document.getElementById("cBody");
+      b.classList.toggle("collapsed");
+      t.textContent = b.classList.contains("collapsed") ? "展开步骤" : "收起步骤";
+    });
+  }
+}
+
+function setVariant(key){ state.variant = key; if(history.replaceState) history.replaceState(null,"","?variant="+key); render(); }
+document.getElementById("prev").addEventListener("click", function(){
+  var i = VARIANTS.findIndex(function(v){return v.key===state.variant;});
+  setVariant(VARIANTS[(i-1+VARIANTS.length)%VARIANTS.length].key);
+});
+document.getElementById("next").addEventListener("click", function(){
+  var i = VARIANTS.findIndex(function(v){return v.key===state.variant;});
+  setVariant(VARIANTS[(i+1)%VARIANTS.length].key);
+});
+document.addEventListener("keydown", function(e){
+  if(["INPUT","TEXTAREA"].indexOf(e.target.tagName)>=0) return;
+  if(e.key==="ArrowLeft"){ var i=VARIANTS.findIndex(function(v){return v.key===state.variant;}); setVariant(VARIANTS[(i-1+VARIANTS.length)%VARIANTS.length].key); }
+  else if(e.key==="ArrowRight"){ var i=VARIANTS.findIndex(function(v){return v.key===state.variant;}); setVariant(VARIANTS[(i+1)%VARIANTS.length].key); }
+});
+
+var init = new URLSearchParams(location.search).get("variant") || "A";
+if(VARIANTS.some(function(v){return v.key===init;})) state.variant = init;
+render();
+</script>
+</body>
+</html>
