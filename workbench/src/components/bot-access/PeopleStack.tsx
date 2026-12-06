@@ -1,5 +1,4 @@
 import { cn } from "@/lib/cn";
-import type { TeamPeople } from "@/state/team-people";
 import { nameOf, personOf } from "./access";
 import { EntryFace } from "./ShareControls";
 
@@ -8,7 +7,7 @@ const STACK_SHOWN = 4;
 /** The faces of the people a bot is shared with, a few and then "+N". With `onOpen` each face is a button that says
  * that person's name and opens what the stack is about; without it the stack is one picture named for them all. */
 export function PeopleStack({ entries, team, size = 22, shown = STACK_SHOWN, ring = "ring-card", overlap = "-space-x-0.5", onOpen }: {
-  entries: string[]; team: Pick<TeamPeople, "people"> | null; size?: number; shown?: number; ring?: string; overlap?: string; onOpen?: () => void;
+  entries: string[]; team: { people: { email: string; name: string; role: string }[] } | null; size?: number; shown?: number; ring?: string; overlap?: string; onOpen?: () => void;
 }) {
   if (!entries.length) return null;
   const names = (of: string[]) => of.map((entry) => nameOf(entry, team)).join(", ");

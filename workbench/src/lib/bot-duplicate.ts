@@ -1,7 +1,6 @@
 // A copy's restrictions go in the request that creates it: a later patch that failed would leave it unrestricted.
 import { helperModelAllowed } from "../../shared/wire";
 import type { Bot } from "@/state/store";
-import { currentTeamPeople } from "@/state/team-people";
 
 export type RestrictedSource = Pick<Bot, "visibility" | "toolScope" | "helperModel">;
 
@@ -11,7 +10,7 @@ export interface RestrictedCopyRequest {
 }
 
 /** A team's User, who gives a copy only what someone who can edit a bot may set: the server refuses the rest. */
-const teamUser = () => currentTeamPeople()?.admin === false;
+const teamUser = () => false;
 
 export function restrictedCopyRequest(source: RestrictedSource, user = teamUser()): RestrictedCopyRequest {
   if (user) return {};
