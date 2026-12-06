@@ -332,6 +332,7 @@ describe("CI concurrency", () => {
       for (const [index, step] of (value.steps ?? []).entries()) {
         const where = `${job} step ${index + 1}`;
         const directory = step["working-directory"] ?? jobDirectory;
+        if (directory !== ".") requirePath(directory, `${where} working-directory`);
         const inStep = (path: string) => (directory === "." ? path : `${directory}/${path}`);
         for (const key of ["package_json_file", "cache-dependency-path"]) {
           const path = step.with?.[key];
