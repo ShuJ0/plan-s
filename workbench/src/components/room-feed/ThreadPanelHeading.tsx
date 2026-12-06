@@ -10,7 +10,6 @@ import { useThreadOwnerChoices } from "@/lib/room-thread-owner";
 import { WORK_INK, type WorkStatus } from "@/lib/room-work";
 import type { Group, GroupTask, Message } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
-import { useTeamPeople } from "@/state/team-people";
 import { PRESET_TURN_LIMITS, useConversationTurnLimit } from "../ConversationTurnLimit";
 import { roomThreadRowActions } from "../SidebarGroupThreadList";
 import { THREAD_MENU_WIDTH, threadMenuAt, threadUpdatedLabel, useRelativeNow, useThreadRowMenu, type ThreadMenuAt } from "../SidebarThreadRow";
@@ -35,7 +34,7 @@ export function ThreadPanelHeading({ group, task, messages, working, work, onClo
     [task.threadId, task.title, task.pinned, task.archivedAt, working, closer]);
   const now = useRelativeNow();
   const actions = useMemo(() => roomThreadRowActions(group.id, dispatch), [group.id, dispatch]);
-  const teamPeople = useTeamPeople();
+  const teamPeople = null;
   const canOwn = useThreadOwnerChoices(group.id, task.threadId, menu !== null);
   const ownerChoices = useMemo(() => (canOwn ? (teamPeople?.people ?? []).filter((person) => canOwn.has(person.email.toLowerCase())) : []), [teamPeople, canOwn]);
   const markdown = () => formatTranscriptMarkdown({ title: task.title, messages, isGroup: true });

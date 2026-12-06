@@ -9,7 +9,6 @@ import { roomFeedShows } from "@/lib/room-feed";
 import { type AppState } from "@/state/store";
 import { sameJson } from "@/state/same-json";
 import { useStoreSelector } from "@/state/store-select";
-import { useTeamPeople } from "@/state/team-people";
 import { AttentionThreadRows, crossBotAttentionThreads, type AttentionThread, type BotFace, type OpenThread } from "../SidebarBotActivity";
 import { setAttentionPinned, useAttentionPinned } from "./attention-pinned";
 import { closeInbox } from "@/state/inbox";
@@ -78,7 +77,7 @@ export function InboxActive({ view, current, exclude, faces, filter = {}, work }
   filter?: ThreadFilter;
 }) {
   const jump = useInboxJump();
-  const team = useTeamPeople();
+  const team = null;
   const pinned = useAttentionPinned();
   const entries = useStoreSelector((state) => inboxAttentionEntries(state, view)
     .filter((entry) => !exclude?.has(entry.task.threadId) && matchesThreadFilter(entry, filter)), sameJson);
