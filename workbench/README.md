@@ -54,7 +54,8 @@ phone 指示文案。全量测试仍受宿主 SIGKILL 限制（见 #27）；验�
 - 打包产物里的 `app-update.yml` 指向 `ShuJ0/plan-s`，但未认证请求读不到私有仓库的 release；`latest*.yml` 与 `channels/stable.json` 在首个 release 发布前都不存在。
 - 在发布首个 release（并让安装者具备仓库读取权限）之前，检查更新会得到“无更新 / 读取失败”，不会再把用户带到上游；自动更新不会静默降级为别的源。
 - AppImage 等 `/releases/latest/download/...` 稳定链接同样要等首个 release 才有内容。
-- 自托管 Docker/Podman 的默认镜像改为 `ghcr.io/shuj0/workbench`（`deploy/install.sh`、`compose.yaml`、`deploy/podman/install.sh`）；该镜像目前尚未发布，首个镜像 push 前这些安装路径拉取会失败。
+- 自托管 Docker/Podman 的默认镜像为 `ghcr.io/shuj0/workbench`（`deploy/install.sh`、`compose.yaml`、`deploy/podman/install.sh` 与 `docker.yml` 的发布端一致）；当前镜像尚未发布。私有仓库的 GHCR 包也会拒绝匿名拉取（401），所以自托管安装要么把包公开，要么在部署机上 `docker login ghcr.io`（或用本地构建的镜像）。
+- `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer / `stable.json` 链接要求仓库公开；仓库仍私有时，`curl` 安装需要可读的仓库或本地副本。
 
 ## 打包（macOS，未签名链路仅 arm64）
 

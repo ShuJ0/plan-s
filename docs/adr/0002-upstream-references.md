@@ -60,7 +60,14 @@
   update-check 会按既有逻辑报“读取失败/无更新”，不会回退到上游；
 - README 已如实说明“在首个 release 与仓库可读性就绪前，自动更新不可用”；
 - `/releases/latest/download/Workbench.AppImage` 等稳定链接同样要等首个 release；
-- 自托管 Docker/Podman 的默认镜像改为 `ghcr.io/shuj0/workbench`（`deploy/install.sh`、`compose.yaml`、`deploy/podman/install.sh`），当前还没有该镜像，首个镜像发布前自托管安装无法拉取。
+- `docker.yml` 发布的主镜像与 Cloud home 镜像分别是 `ghcr.io/<owner>/workbench` 与
+  `ghcr.io/<owner>/workbench-cloud-home`（`<owner>` 为小写仓库 owner），与 `deploy/install.sh`、`compose.yaml`、
+  `deploy/podman/install.sh` 拉取的名字一致；`promote-stable.yml` 移动 stable tag 时也用同一个名字。当前还没有
+  发布过这两个镜像。
+- 私有仓库的 GHCR 包拒绝匿名拉取（401）：自托管 Docker/Podman 安装要么把包公开，要么在部署机上
+  `docker login ghcr.io`，或用本地构建的镜像。
+- `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer / `channels/stable.json` 链接要求仓库公开；仓库仍私有时，
+  `curl ... | sh` 安装需要可读的仓库或本地副本。
 
 ### 4. 上游 issue / PR / 文档链接
 

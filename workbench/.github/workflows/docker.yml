@@ -644,6 +644,11 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      - id: repo
+        # Installers, compose files and the Cloud home digest expect
+        # ghcr.io/<owner>/workbench (and -cloud-home); image references must be
+        # lowercase, and the owner name is not.
+        run: echo "name=${GITHUB_REPOSITORY_OWNER,,}/workbench" >> "$GITHUB_OUTPUT"
       - id: data-format
         # Image config labels, not a Dockerfile LABEL: the layers and their cache stay as they are.
         run: |
@@ -651,7 +656,7 @@ jobs:
       - id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
-          images: ghcr.io/${{ github.repository }}
+          images: ghcr.io/${{ steps.repo.outputs.name }}
           labels: ${{ steps.data-format.outputs.labels }}
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
@@ -696,9 +701,8 @@ jobs:
       # same runtime layers as the server image just pushed, with Claude Code,
       # Codex baked in. The Admin pins it by digest
       # (OMB_CLOUD_HOME_IMAGE=ghcr.io/shuj0/workbench-cloud-home@sha256:...).
-      - id: repo
-        # Image references must be lowercase; the repository name is not.
-        run: echo "name=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      # A package from a private repository rejects anonymous pulls (401):
+      # self-hosters need a public package or a registry login.
       - id: home-meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
