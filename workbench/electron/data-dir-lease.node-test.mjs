@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, rmSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir, uptime as osUptime } from "node:os";
 import path from "node:path";
 import test from "node:test";
@@ -376,6 +376,26 @@ test("legacy data is moved before lease creation", () => {
   try {
     assert.equal(readFileSync(path.join(dataDir, "keep-me.txt"), "utf8"), "kept");
     assert.throws(() => readFileSync(path.join(legacyDataDir, "keep-me.txt")), /ENOENT/);
+  } finally {
+    lease.release();
+  }
+});
+
+
+test("moves the first legacy folder in the list, and leaves the rest alone", () => {
+  const root = mkdtempSync(path.join(tmpdir(), "omb-electron-legacy-list-"));
+  roots.push(root);
+  const older = path.join(root, ".opengrokbot");
+  const legacy = path.join(root, ".openmausbot");
+  const dataDir = path.join(root, ".workbench");
+  mkdirSync(older);
+  mkdirSync(legacy);
+  writeFileSync(path.join(legacy, "keep-me.txt"), "kept");
+
+  const lease = acquireDataDirLease(dataDir, { legacyDataDir: [legacy, older] });
+  try {
+    assert.equal(readFileSync(path.join(dataDir, "keep-me.txt"), "utf8"), "kept");
+    assert.equal(existsSync(older), true);
   } finally {
     lease.release();
   }

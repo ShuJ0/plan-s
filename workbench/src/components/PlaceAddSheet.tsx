@@ -40,7 +40,7 @@ function BackLink({ label, onClick }: { label: string; onClick: () => void }) {
   </button>;
 }
 
-const PAIR_COMMAND = "npx openmausbot pair";
+const PAIR_COMMAND = "npx @shuj0/workbench pair";
 
 /** A command to run on the server, with its own Copy button. */
 function CommandLine({ command, inline = false }: { command: string; inline?: boolean }) {

@@ -1,19 +1,20 @@
 {
-  "name": "openmausbot",
+  "name": "@shuj0/workbench",
+  "productName": "Workbench",
   "private": true,
   "version": "0.1.196",
   "description": "A local-first workbench for running modular, parameterized AI agent workflows.",
-  "homepage": "https://github.com/milind-soni/OpenMausBot",
+  "homepage": "https://github.com/ShuJ0/plan-s",
   "repository": {
     "type": "git",
-    "url": "https://github.com/milind-soni/OpenMausBot.git"
+    "url": "https://github.com/ShuJ0/plan-s.git"
   },
   "author": {
-    "name": "Milind Soni",
-    "email": "46266943+milind-soni@users.noreply.github.com"
+    "name": "ShuJ0",
+    "url": "https://github.com/ShuJ0"
   },
   "license": "Apache-2.0",
-  "desktopName": "com.openmausbot.app.desktop",
+  "desktopName": "com.shuj0.workbench.desktop",
   "type": "module",
   "main": "electron/boot.mjs",
   "engines": {

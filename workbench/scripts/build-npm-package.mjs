@@ -1,6 +1,6 @@
-// Assemble the `openmausbot` npm package: the self-contained server bundle,
+// Assemble the `@shuj0/workbench` npm package: the self-contained server bundle,
 // the built UI, the bundled skills and the CLI, with a package.json of its
-// own. `npx openmausbot serve` then needs Node 24+ and nothing else.
+// own. `npx @shuj0/workbench serve` then needs Node 24+ and nothing else.
 //
 //   pnpm build:server && pnpm exec vite build && node scripts/build-npm-package.mjs
 //   cd release/npm && npm pack        # or npm publish --access public
@@ -43,7 +43,7 @@ writeFileSync(
   join(out, "package.json"),
   JSON.stringify(
     {
-      name: "openmausbot",
+      name: "@shuj0/workbench",
       version: app.version,
       description: "Run the Workbench server anywhere and pair your devices to it",
       license: "Apache-2.0",
@@ -62,7 +62,7 @@ writeFileSync(
       engines: { node: ">=24" },
       repository: { type: "git", url: "https://github.com/ShuJ0/plan-s.git" },
       homepage: "https://github.com/ShuJ0/plan-s#readme",
-      keywords: ["openmausbot", "agents", "self-hosted", "server"],
+      keywords: ["workbench", "agents", "self-hosted", "server"],
     },
     null,
     2,
@@ -71,16 +71,16 @@ writeFileSync(
 
 writeFileSync(
   join(out, "README.md"),
-  `# openmausbot
+  `# @shuj0/workbench
 
 Your own team of AI bots, with guided terminal setup. Requires Node 24+.
 
 \`\`\`sh
-npm install -g openmausbot
+npm install -g @shuj0/workbench
 openmausbot
 \`\`\`
 
-Or run \`npx openmausbot\` without a global install. Use the same command next
+Or run \`npx @shuj0/workbench\` without a global install. Use the same command next
 time; \`openmausbot start\` is an alias for the bare command.
 
 First launch: use arrow keys and Enter (numbered choices in plain terminals) to choose
@@ -145,7 +145,7 @@ without starting a server. Completed installs and sign-ins remain; run
 
 For a service, use \`serve --tunnel\` after \`login\` for managed HTTPS,
 \`serve --tailscale\` for your tailnet, or your own reverse proxy. The
-\`login\` command signs in to an Workbench account, not an AI provider;
+\`login\` command signs in to a Workbench account, not an AI provider;
 it does not start the tunnel itself.
 
 Scripts, CI and other agents can drive a running workspace without a screen:
@@ -158,9 +158,7 @@ openmausbot run "Room Lead" "Rehearse the launch of https://example.com" --expor
 openmausbot help run       # every verb: doctor, run, wait, send, export, events, team, engine, connect, mcp
 \`\`\`
 
-[Setup guide](https://github.com/ShuJ0/plan-s/blob/main/docs/cli-onboarding.md)
-· [Scripts and CI](https://github.com/ShuJ0/plan-s/blob/main/docs/headless-cli.md)
-· [Hosting guide](https://github.com/ShuJ0/plan-s/blob/main/docs/self-hosting.md)
+[Source and setup](https://github.com/ShuJ0/plan-s)
 `,
 );
-console.log(`npm package assembled at ${out} (openmausbot@${app.version})`);
+console.log(`npm package assembled at ${out} (@shuj0/workbench@${app.version})`);

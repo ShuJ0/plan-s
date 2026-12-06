@@ -171,7 +171,7 @@ test("native Settings requests accept only the fixed section, a plain Settings p
   emit("app:open-settings", "app");
   emit("app:open-settings", "account");
   emit("app:open-settings", "https://other.example");
-  emit("app:open-settings", "openmausbot://app");
+  emit("app:open-settings", "workbench://app");
   emit("app:open-settings", { section: "app", url: "https://other.example" });
   emit("app:open-settings", ["app"]);
   assert.deepEqual(calls, ["app", "account", undefined, undefined, undefined, undefined]);

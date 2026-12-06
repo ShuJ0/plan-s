@@ -1,4 +1,4 @@
-import { mkdtempSync, realpathSync } from "node:fs";
+import { existsSync, mkdtempSync, realpathSync, renameSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -37,8 +37,11 @@ function accountHome(): string | null {
   try { return userInfo().homedir; } catch { return null; }
 }
 
+/** Folder names earlier builds used, newest first. */
+export const LEGACY_DATA_DIR_NAMES = [".openmausbot", ".opengrokbot"] as const;
+
 /**
- * The data folder: OMB_DATA_DIR, else `.openmausbot` under the home.
+ * The data folder: OMB_DATA_DIR, else `.workbench` under the home.
  * Security: a test or benchmark run (testRunSignal) with no OMB_DATA_DIR never gets the person's own data folder. It
  * throws instead, since the folder is fixed when server/config.ts is first imported and a later assignment is ignored.
  */
@@ -49,8 +52,30 @@ export function defaultDataDir(env: Env = process.env, under: () => string = dat
   if (signal) {
     const real = realHome();
     if (real && canonical(base) === canonical(real)) {
-      throw new Error(`${signal} marks this as a test or benchmark run, and OMB_DATA_DIR is not set: refusing to use the real data folder ${join(base, ".openmausbot")}. Set OMB_DATA_DIR to a temp folder in the environment before the process starts; setting it inside the script is too late.`);
+      throw new Error(`${signal} marks this as a test or benchmark run, and OMB_DATA_DIR is not set: refusing to use the real data folder ${join(base, ".workbench")}. Set OMB_DATA_DIR to a temp folder in the environment before the process starts; setting it inside the script is too late.`);
     }
   }
-  return join(base, ".openmausbot");
+  return join(base, ".workbench");
+}
+
+/**
+ * Moves the first legacy folder over when the new folder does not exist yet. The old folder is never deleted when the
+ * new one already exists (the person can still roll back), and a failed move changes nothing.
+ */
+export function moveLegacyDataDir(
+  dataDir: string,
+  legacyDirs: readonly string[],
+  io: { exists?: (path: string) => boolean; rename?: (from: string, to: string) => void } = {},
+): string | null {
+  const exists = io.exists ?? existsSync;
+  const rename = io.rename ?? renameSync;
+  if (exists(dataDir)) return null;
+  const legacy = legacyDirs.find((dir) => exists(dir));
+  if (!legacy) return null;
+  try {
+    rename(legacy, dataDir);
+    return legacy;
+  } catch {
+    return null;
+  }
 }

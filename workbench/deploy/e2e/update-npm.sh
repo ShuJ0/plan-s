@@ -22,8 +22,8 @@ fi
 install -d -m 0755 "$fixture"
 useradd --create-home --home-dir "$home" "$account"
 as_account() { runuser -u "$account" -- env -C "$home" "HOME=$home" "PATH=$home/.local/bin:$node_path:/usr/bin:/bin" "$@"; }
-as_account mkdir -p "$home/.local/bin" "$home/.openmausbot"
-as_account touch "$home/.openmausbot/before-update"
+as_account mkdir -p "$home/.local/bin" "$home/.workbench"
+as_account touch "$home/.workbench/before-update"
 
 mkdir "$fixture/dependency" "$fixture/package"
 printf '%s\n' '{"name":"update-fixture-dependency","version":"1.0.0","main":"index.js"}' >"$fixture/dependency/package.json"
@@ -39,7 +39,7 @@ const port = require('update-fixture-dependency');
 const { version } = require('./package.json');
 if (!process.argv.includes('--http-child')) {
   const child = fork(__filename, ['--http-child'], {
-    env: { ...process.env, OMB_DATA_DIR: join(process.env.HOME, '.openmausbot'), OMB_PORT: String(port) },
+    env: { ...process.env, OMB_DATA_DIR: join(process.env.HOME, '.workbench'), OMB_PORT: String(port) },
   });
   child.on('exit', code => process.exit(code ?? 1));
 } else {
@@ -55,17 +55,17 @@ JS
 chmod 755 "$fixture/package/cli.js"
 for version in 0.1.1 0.1.2 0.1.3 0.1.4 0.1.5; do
   jq -n --arg version "$version" --arg dep "file:$fixture/update-fixture-dependency-1.0.0.tgz" \
-    '{name:"openmausbot", $version, bin:{openmausbot:"cli.js"}, dependencies:{"update-fixture-dependency":$dep}}' >"$fixture/package/package.json"
+    '{name:"@shuj0/workbench", $version, bin:{openmausbot:"cli.js"}, dependencies:{"update-fixture-dependency":$dep}}' >"$fixture/package/package.json"
   "$npm_bin" pack --quiet --pack-destination "$fixture" "$fixture/package"
 done
-as_account "$npm_bin" install --offline --global --prefix "$home/.local" "$fixture/openmausbot-0.1.1.tgz"
+as_account "$npm_bin" install --offline --global --prefix "$home/.local" "$fixture/shuj0-workbench-0.1.1.tgz"
 ln -s "$npm_bin" "$fixture/npm"
 cat >"$home/.local/bin/npm" <<'EOF'
 #!/bin/bash
 args=("$@")
-release=${args[-1]#openmausbot@}
+release=${args[-1]#@shuj0/workbench@}
 unset 'args[-1]'
-exec /var/lib/omb-npm-update-fixture/npm "${args[@]}" --offline "/var/lib/omb-npm-update-fixture/openmausbot-$release.tgz"
+exec /var/lib/omb-npm-update-fixture/npm "${args[@]}" --offline "/var/lib/omb-npm-update-fixture/shuj0-workbench-$release.tgz"
 EOF
 chmod 755 "$home/.local/bin/npm"
 chown "$account:$account" "$home/.local/bin/npm"
@@ -137,14 +137,14 @@ cp "$fixture/original.service" "$unit_file"
 systemctl daemon-reload
 
 "$updater"
-[[ $(health version) == 0.1.2 && -f $home/.openmausbot/before-update && ! -e $journal ]]
+[[ $(health version) == 0.1.2 && -f $home/.workbench/before-update && ! -e $journal ]]
 new_pid=$(health pid)
 "$updater"
 [[ $(health pid) == "$new_pid" ]]
 
 stable 0.1.3
 expect_failure 'Workbench 0.1.2 is running again'
-[[ $(health version) == 0.1.2 && ! -e $home/.openmausbot/0.1.3 && ! -e $journal ]]
+[[ $(health version) == 0.1.2 && ! -e $home/.workbench/0.1.3 && ! -e $journal ]]
 compgen -G "$home/.openmausbot-update.*/failed-data.*/data/0.1.3" >/dev/null
 
 stable 0.1.4
@@ -157,9 +157,9 @@ wait "$updating" 2>/dev/null || :
 /usr/bin/sleep 0.2
 expect_failure 'stopped at applying'
 [[ $(health version) == 0.1.4 ]]
-as_account touch "$home/.openmausbot/after-interruption"
+as_account touch "$home/.workbench/after-interruption"
 "$updater" --rollback
-[[ $(health version) == 0.1.2 && ! -e $home/.openmausbot/after-interruption && ! -e $journal ]]
+[[ $(health version) == 0.1.2 && ! -e $home/.workbench/after-interruption && ! -e $journal ]]
 compgen -G "$home/.openmausbot-update.*/failed-data.*/data/after-interruption" >/dev/null
 
 stable 0.1.5
@@ -176,20 +176,20 @@ workspace=$home/.openmausbot-update.$run_id
 modules=$home/.local/lib/node_modules
 package=$modules/.openmausbot-update.$run_id
 systemctl stop openmausbot.service
-as_account mv -T "$modules/openmausbot" "$package/failed"
-as_account mv -T "$package/previous" "$modules/openmausbot"
+as_account mv -T "$modules/@shuj0/workbench" "$package/failed"
+as_account mv -T "$package/previous" "$modules/@shuj0/workbench"
 as_account cp -a "$workspace/snapshot" "$workspace/replacement"
 inode=$(stat -c %i "$workspace/replacement")
 jq --arg inode "$inode" '.phase = "restoring" | .restoreInode = $inode' "$journal" >"$journal.fixture"
 mv "$journal.fixture" "$journal"
 failed=$(as_account mktemp -d "$workspace/failed-data.XXXXXXXX")
-as_account mv -T "$home/.openmausbot" "$failed/data"
-as_account mkdir "$home/.openmausbot"
-as_account touch "$home/.openmausbot/new-after-reboot"
+as_account mv -T "$home/.workbench" "$failed/data"
+as_account mkdir "$home/.workbench"
+as_account touch "$home/.workbench/new-after-reboot"
 systemctl start openmausbot.service
 wait_version 0.1.2
 "$updater" --rollback
-[[ -f $home/.openmausbot/before-update && ! -e $home/.openmausbot/new-after-reboot && ! -e $journal ]]
+[[ -f $home/.workbench/before-update && ! -e $home/.workbench/new-after-reboot && ! -e $journal ]]
 [[ -f $failed/data/0.1.5 ]]
 compgen -G "$workspace/failed-data.*/data/new-after-reboot" >/dev/null
 printf 'Linux npm service update fixture passed.\n'

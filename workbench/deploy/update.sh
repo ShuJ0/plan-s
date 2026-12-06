@@ -37,8 +37,8 @@ umask 022
 # update half-way. Output to a terminal that has gone is lost; .update/update.log keeps it.
 trap '' HUP PIPE
 
-REPO="ghcr.io/shuj0/plan-s"
-PINNED="^ghcr\.io/shuj0/plan-s@sha256:[0-9a-f]{64}$"
+REPO="ghcr.io/shuj0/workbench"
+PINNED="^ghcr\.io/shuj0/workbench@sha256:[0-9a-f]{64}$"
 STABLE_URL=${OMB_STABLE_URL:-https://raw.githubusercontent.com/ShuJ0/plan-s/channels/stable.json}
 NEWEST_URL=${OMB_NEWEST_URL:-https://api.github.com/repos/ShuJ0/plan-s/releases/latest}
 SERVICE=${OMB_UPDATE_SERVICE:-omb}

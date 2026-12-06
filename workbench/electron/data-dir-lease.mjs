@@ -585,11 +585,14 @@ function validateDataDir(dataDir) {
 function prepareDataDir(dataDir, legacyDataDir) {
   validateDataDir(dataDir);
   if (legacyDataDir !== undefined) {
-    validateDataDir(legacyDataDir);
+    const legacyDirs = Array.isArray(legacyDataDir) ? legacyDataDir : [legacyDataDir];
+    for (const legacy of legacyDirs) validateDataDir(legacy);
     // Before acquiring: creating the new directory first would turn the one-time legacy rename into a no-op.
-    if (!existsSync(dataDir) && existsSync(legacyDataDir)) {
+    // Newest legacy name first; only the first one that exists is a candidate.
+    const legacy = existsSync(dataDir) ? undefined : legacyDirs.find((dir) => existsSync(dir));
+    if (legacy !== undefined) {
       try {
-        renameSync(legacyDataDir, dataDir);
+        renameSync(legacy, dataDir);
       } catch {
       }
     }

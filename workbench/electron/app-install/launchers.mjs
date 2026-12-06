@@ -4,6 +4,9 @@ import { launcherLink, launcherBundleId, validAppId, validBundleId, windowsAppUs
 
 export const MAC_ID_KEY = "WorkbenchLocalApp";
 export const LINUX_ID_KEY = "X-Workbench-LocalApp";
+// Launchers written before the rename still carry these keys; they are read, never written.
+export const MAC_LEGACY_ID_KEYS = ["OpenMausBotLocalApp"];
+export const LINUX_LEGACY_ID_KEYS = ["X-OpenMausBot-LocalApp"];
 export const MAC_EXECUTABLE = "launcher";
 export const MAC_ICON = "AppIcon";
 
@@ -44,8 +47,11 @@ export function macInfoPlist({ id, name, hostBundleId = HOST_BUNDLE_ID, icon = t
 
 /** The id a launcher's Info.plist names, or null. */
 export function macPlistAppId(text) {
-  const match = new RegExp(`<key>${MAC_ID_KEY}</key>\\s*<string>([A-Za-z0-9_-]+)</string>`).exec(String(text));
-  return match ? match[1] : null;
+  for (const key of [MAC_ID_KEY, ...MAC_LEGACY_ID_KEYS]) {
+    const match = new RegExp(`<key>${key}</key>\\s*<string>([A-Za-z0-9_-]+)</string>`).exec(String(text));
+    if (match) return match[1];
+  }
+  return null;
 }
 
 const shellQuote = (value) => `'${String(value).replaceAll("'", "'\\''")}'`;
@@ -82,8 +88,11 @@ export function desktopEntry({ id, name, executable, iconPath }) {
 }
 
 export function desktopEntryAppId(text) {
-  const match = new RegExp(`^${LINUX_ID_KEY}=([A-Za-z0-9_-]+)$`, "m").exec(String(text));
-  return match ? match[1] : null;
+  for (const key of [LINUX_ID_KEY, ...LINUX_LEGACY_ID_KEYS]) {
+    const match = new RegExp(`^${key}=([A-Za-z0-9_-]+)$`, "m").exec(String(text));
+    if (match) return match[1];
+  }
+  return null;
 }
 
 /** Options for Electron's `shell.writeShortcutLink`: Workbench's own executable with the link as its one argument, which
@@ -100,7 +109,7 @@ export function windowsShortcut({ id, name, executable, iconPath }) {
 }
 
 /** For the app's own window (`BrowserWindow.setAppDetails` on Windows): a taskbar button of its own, with the app's
- * icon, that relaunches the app rather than Workbench. */
+ * icon, that relaunches the app rather tha Workbench. */
 export function windowsWindowDetails({ id, name, executable, iconPath }) {
   return {
     appId: windowsAppUserModelId(id),

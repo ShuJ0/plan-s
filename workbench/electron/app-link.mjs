@@ -1,7 +1,9 @@
-// openmausbot://app/<id>: the one parser of a saved app's link, for main (open-url, argv), the launchers it writes and
+// workbench://app/<id>: the one parser of a saved app's link, for main (open-url, argv), the launchers it writes and
 // the page. A launcher's link adds `?window=1`: it opens the app in a window of its own, not in the main window.
 
-export const APP_LINK_PREFIX = "openmausbot://app/";
+export const APP_LINK_PREFIX = "workbench://app/";
+/** Links written before the scheme changed; they are read, never written. */
+export const LEGACY_APP_LINK_PREFIXES = ["openmausbot://app/"];
 /** Security invariant: an id reaches a shell script, a desktop entry's Exec line, a shortcut argument and a file name,
  * so only this shape passes. Must match LOCAL_APP_ID in shared/local-apps.ts (app-link.node-test.mjs checks). */
 export const LOCAL_APP_ID = /^la_[A-Za-z0-9_-]{16}$/;
@@ -20,12 +22,14 @@ export function launcherLink(id) {
   return `${appLink(id)}?window=1`;
 }
 
-/** `{ id, window }` for openmausbot://app/<id>, a trailing slash allowed, `?window=1` the only query; null otherwise. */
+/** `{ id, window }` for workbench://app/<id>, a trailing slash allowed, `?window=1` the only query; null otherwise. */
 export function parseAppLink(value) {
   if (typeof value !== "string" || value.length > MAX_LINK) return null;
   const link = value.trim();
-  if (link.slice(0, APP_LINK_PREFIX.length).toLowerCase() !== APP_LINK_PREFIX) return null;
-  const match = /^([^/?#]+)\/?(\?window=1)?$/.exec(link.slice(APP_LINK_PREFIX.length));
+  const lower = link.toLowerCase();
+  const prefix = [APP_LINK_PREFIX, ...LEGACY_APP_LINK_PREFIXES].find((candidate) => lower.startsWith(candidate));
+  if (!prefix) return null;
+  const match = /^([^/?#]+)\/?(\?window=1)?$/.exec(link.slice(prefix.length));
   return match && validAppId(match[1]) ? { id: match[1], window: Boolean(match[2]) } : null;
 }
 

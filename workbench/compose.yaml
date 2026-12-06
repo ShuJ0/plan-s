@@ -8,7 +8,7 @@ services:
     build:
       context: ./deploy/local
       args:
-        BASE_IMAGE: ${OMB_BASE_IMAGE:-ghcr.io/shuj0/plan-s:latest}
+        BASE_IMAGE: ${OMB_BASE_IMAGE:-ghcr.io/shuj0/workbench:latest}
         ENGINES: ${ENGINES-@anthropic-ai/claude-code @openai/codex}
     image: ${OMB_LOCAL_IMAGE:-openmausbot-local:latest}
     restart: unless-stopped

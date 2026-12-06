@@ -24,7 +24,7 @@ import { PASS, type RouteContext, type RouteHandler } from "../routes/pass.ts";
 /** The places this server takes a session for. Security: an own server's key is refused until this server can tell
  * that server is the person's own; whatever names one is answered here and never forwarded. */
 const ACCEPTED: ReadonlySet<PlaceKey> = new Set([CLOUD_PLACE]);
-const OWNER_HEADER = "x-openmausbot-desktop-owner";
+const OWNER_HEADER = "x-workbench-desktop-owner";
 const CLOUD_POWER_HEADER = "x-omb-cloud-power";
 const BACKGROUND_HEADER = "x-omb-background";
 const SESSION_TOKEN = /^omb_sess_[\w-]{8,256}$/;

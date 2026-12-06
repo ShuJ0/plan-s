@@ -20,7 +20,7 @@ set -eu
 settings() {
   SYSROOT="${OMB_INSTALL_SYSROOT:-}"
   INSTALL_DIR="${OMB_INSTALL_DIR:-/opt/openmausbot}"
-  IMAGE_REPO=shuj0/plan-s
+  IMAGE_REPO=shuj0/workbench
   RELEASES_URL=https://api.github.com/repos/ShuJ0/plan-s/releases/latest
   ADMIN_URL="${MAUSBOT_ADMIN_URL:-https://cloud.openmausbot.com}"
   SCRIPT_URL=https://raw.githubusercontent.com/ShuJ0/plan-s/main/deploy/install.sh

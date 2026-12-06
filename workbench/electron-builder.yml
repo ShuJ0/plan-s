@@ -1,10 +1,10 @@
-appId: com.openmausbot.app
+appId: com.shuj0.workbench
 productName: Workbench
 artifactName: Workbench-${version}-${arch}.${ext}
 
 protocols:
   - name: Workbench package install
-    schemes: [openmausbot]
+    schemes: [workbench, openmausbot]
 
 # In-app auto-update reads latest-mac.yml + the .zip (macOS) or latest.yml +
 # the NSIS .exe (Windows) from the PUBLIC releases in this source repo.
@@ -15,8 +15,8 @@ protocols:
 # stranded on its installed version.
 publish:
   - provider: github
-    owner: milind-soni
-    repo: OpenMausBot
+    owner: ShuJ0
+    repo: plan-s
 
 directories:
   buildResources: build
@@ -221,7 +221,7 @@ linux:
   executableName: openmausbot
   synopsis: Your own team of AI bots, in a chat app
   description: A local-first chat app for running a team of AI agents.
-  maintainer: Milind Soni <46266943+milind-soni@users.noreply.github.com>
+  maintainer: ShuJ0 <shuj0@users.noreply.github.com>
   vendor: Workbench
   syncDesktopName: true
   # The reviewed x64 CLI runtime is staged before packaging and remains

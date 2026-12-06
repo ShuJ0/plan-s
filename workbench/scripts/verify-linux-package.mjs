@@ -502,7 +502,7 @@ function verifySystemPackage(extracted, label, packageType) {
     "usr",
     "share",
     "applications",
-    "com.openmausbot.app.desktop",
+    "com.shuj0.workbench.desktop",
   );
   const scalableIcon = path.join(
     extracted,
@@ -521,7 +521,7 @@ function verifySystemPackage(extracted, label, packageType) {
     "Name=Workbench",
     "Exec=/opt/Workbench/openmausbot %U",
     "Icon=openmausbot",
-    "StartupWMClass=com.openmausbot.app",
+    "StartupWMClass=com.shuj0.workbench",
     "Categories=Utility;",
   ]) {
     if (!desktop.includes(expected)) fail(`${label} desktop entry is missing ${JSON.stringify(expected)}`);

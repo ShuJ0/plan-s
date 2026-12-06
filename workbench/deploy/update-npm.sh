@@ -23,7 +23,7 @@ physical_dir() {
   service_test -d "$1" && [[ $(as_service /usr/bin/readlink -f -- "$1") == "$1" ]]
 }
 package_version() {
-  as_service /usr/bin/jq -er 'select(.name == "openmausbot" and .bin.openmausbot == "cli.js") | .version | strings' "$1/package.json"
+  as_service /usr/bin/jq -er 'select(.name == "@shuj0/workbench" and .bin.openmausbot == "cli.js") | .version | strings' "$1/package.json"
 }
 
 read_service() {
@@ -45,8 +45,10 @@ read_service() {
   service_home=$home
   prefix=$home/.local
   modules=$prefix/lib/node_modules
-  package_dir=$modules/openmausbot
-  data_dir=$home/.openmausbot
+  package_dir=$modules/@shuj0/workbench
+  # Existing installs keep ~/.openmausbot; one made after the rename uses ~/.workbench.
+  data_dir=$home/.workbench
+  [[ -d $data_dir ]] || data_dir=$home/.openmausbot
   cli=$prefix/bin/openmausbot
   exec_start=$(property ExecStart)
   case "$exec_start" in
@@ -69,7 +71,7 @@ healthy() {
   systemctl is-active --quiet "$unit" || return 1
   health=$(fetch_json "$local_url/api/health") || return 1
   pid=$(jq -er --arg version "$1" \
-    'select(.app == "openmausbot" and .version == $version) | .pid | numbers' <<<"$health") || return 1
+    'select(.app == "@shuj0/workbench" and .version == $version) | .pid | numbers' <<<"$health") || return 1
   [[ $pid =~ ^[1-9][0-9]*$ ]] || return 1
   group=$(property ControlGroup) || return 1
   [[ $group == "/system.slice/$unit" ]] || return 1
@@ -83,13 +85,13 @@ healthy() {
 engine_count() {
   local count report
   if count=$(fetch_json "$local_url/api/health/engines" 2>/dev/null |
-    jq -er 'select(.app == "openmausbot") | .engines | select(type == "number" and . >= 0 and floor == .)'); then
+    jq -er 'select(.app == "@shuj0/workbench") | .engines | select(type == "number" and . >= 0 and floor == .)'); then
     printf '%s\n' "$count"
     return
   fi
   # Older releases expose engine readiness through doctor. A zero count can have a nonzero exit status.
   report=$(as_service /usr/bin/timeout 15 "$cli" doctor --json 2>/dev/null) || :
-  jq -er 'select(.health.app == "openmausbot") | .availableEngineCount | select(type == "number" and . >= 0 and floor == .)' <<<"$report"
+  jq -er 'select(.health.app == "@shuj0/workbench") | .availableEngineCount | select(type == "number" and . >= 0 and floor == .)' <<<"$report"
 }
 wait_healthy() {
   local attempt count consecutive=0 deadline=$((SECONDS + 120))
@@ -119,7 +121,7 @@ stop_service() {
 set_work_paths() {
   data_work=$service_home/.openmausbot-update.$run_id
   package_work=$modules/.openmausbot-update.$run_id
-  staged_package=$package_work/install/lib/node_modules/openmausbot
+  staged_package=$package_work/install/lib/node_modules/@shuj0/workbench
 }
 write_phase() {
   local next=$1 temporary
@@ -262,7 +264,7 @@ rmdir -- "$run_slot"
 set_work_paths
 as_service /usr/bin/mkdir -m 0700 -- "$data_work" "$package_work"
 printf 'Staging Workbench %s for %s.\n' "$target_version" "$unit"
-as_service npm install --global --prefix "$package_work/install" --no-audit --no-fund "openmausbot@$target_version" ||
+as_service npm install --global --prefix "$package_work/install" --no-audit --no-fund "@shuj0/workbench@$target_version" ||
   die "npm could not stage Workbench $target_version. The service was not stopped."
 [[ $(package_version "$staged_package") == "$target_version" ]] ||
   die "The staged package did not report version $target_version. The service was not stopped."

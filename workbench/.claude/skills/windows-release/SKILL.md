@@ -92,7 +92,7 @@ gh release upload v<version> --repo ShuJ0/plan-s `
 Prefer the repository's **Release** workflow, which builds all platforms from
 one pinned commit and mirrors the complete, byte-identical asset set safely.
 If this emergency manual path is used, the same four files must also be attached
-to the matching draft in `shuj0/plan-s-releases`; never replace the
+to the matching draft in the legacy releases repository named by the `LEGACY_RELEASES_REPO` repository variable; never replace the
 bytes of an already-published asset.
 
 Both names are required, for different consumers:
