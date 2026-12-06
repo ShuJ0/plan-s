@@ -9,7 +9,7 @@ import { t } from "@/lib/i18n";
 import { type Bot } from "@/state/store";
 type TeamPerson = { email: string; name: string; role: string };
 type TeamPeople = { people: TeamPerson[] };
-/** The team people bridge is gone with teams: no page has a team to list. */
+/** This build has no teams: no page has a team to list. */
 const useTeamPeople = (): TeamPeople | null => null;
 /** Who looks after a bot in a team: the team bridge kept it, and it is gone too. */
 const ownerOf = (_bot: Bot, _team: TeamPeople): TeamPerson | null => null;

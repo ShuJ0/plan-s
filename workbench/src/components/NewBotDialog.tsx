@@ -32,7 +32,7 @@ import { LocalComputerAutoWarning } from "./LocalComputerAutoWarning";
 import { SettingRow, SettingsLinkRow } from "./SettingsPrimitives";
 import { Select } from "./Select";
 
-/** The team people bridge is gone with teams: no team lists people to report to. */
+/** This build has no teams: no team lists people to report to. */
 type TeamPeople = { admin?: boolean; people: Array<{ email: string; name: string; you?: boolean }> };
 const useTeamPeople = (): TeamPeople | null => null;
 

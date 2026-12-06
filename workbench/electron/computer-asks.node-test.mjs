@@ -1,5 +1,5 @@
 // A Cloud that asks to use this computer gets the app's own prompt once per ask; Turn on there acts here, Not now
-// keeps that Cloud and need quiet for a while. (The Cloud side of lending went with the Cloud features; the prompt
+// keeps that Cloud and need quiet for a while. (The Cloud side of lending is not part of this build; the prompt
 // bookkeeping and the card still live in computer-asks.mjs and ask-prompt.mjs.)
 import assert from "node:assert/strict";
 import { test } from "node:test";

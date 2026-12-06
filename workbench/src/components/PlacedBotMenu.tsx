@@ -32,7 +32,7 @@ export function openPlacedMenu(menu: MenuState): void {
   if (bot) set({ menu, ownId: bot.placedFrom.id, name: bot.name });
 }
 
-/** The ⋯ button on another place's row. The places-together bridge is gone, so no row has one. */
+/** The ⋯ button on another place's row. This build has no places-together bridge, so no row has one. */
 export function PlacedRowActions(_props: { bot: Bot; selected: boolean; simpleRow: boolean }) {
   return null;
 }

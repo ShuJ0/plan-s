@@ -47,13 +47,13 @@ export function mausBotWelcomeDue(input: { bot: Pick<Bot, "welcomed" | "hidden">
 
 /** On a team a member never gets the card: the team's welcome is their introduction. Its admins get it, never over that
  * welcome (`welcome`: their record of it, undefined while it is read) nor a run under way. */
-/** A team's welcome record is gone with teams: nobody is welcomed into one. */
+/** This build has no teams: nobody is welcomed into one. */
 type TeamWelcomeRecord = { welcomedAt: number | null };
 const useTeamWelcomeRecord = (_teamId: string | null): TeamWelcomeRecord | null => null;
 
 export function teamQuiet(state: { config?: { team?: unknown } | null; bots: ReadonlyArray<{ busy?: boolean }> }, viewer: WelcomeViewer | null,
   welcome: TeamWelcomeRecord | null | undefined): boolean {
-  // A team's welcome went with teams, so on a team the first-launch card never shows.
+  // This build has no teams, so the first-launch card never shows one.
   if (!state.config?.team) return false;
   return viewer?.canSave === false || welcome !== undefined || state.bots.some((candidate) => candidate.busy);
 }

@@ -38,12 +38,12 @@ export function switchNote(result: Pick<RailOpenResult | AccountSwitchResult, "o
   }
 }
 
-/** Whether main will open the accounts sheet from this page. The Cloud account bridge is gone, so never. */
+/** Whether main will open the accounts sheet from this page. This build has no Cloud account bridge, so never. */
 export function useSheetOffered(_enabled = true): boolean {
   return false;
 }
 
-/** Who is signed in on this device, on this app's own page. The Cloud account bridge is gone, so nobody. */
+/** Who is signed in on this device, on this app's own page. This build has no Cloud account bridge, so nobody. */
 export function useAccounts(): AccountsAccess & { sheet: { email: string | null; note: string | null } | null; closeSheet(): void } {
   return {
     view: null,
@@ -78,7 +78,7 @@ export function cloudRowLabel(view: AccountsView | null): string {
 }
 
 /** Over any place's page, on the rail's own page, or over this computer's: who is signed in here and Sign out, or a plain line
- * (`note`). The Cloud account bridge is gone, so the sheet only says what it was handed. */
+ * (`note`). This build has no Cloud account bridge, so the sheet only says what it was handed. */
 export function AccountsSheet({ onClose, note = null }: { onClose: () => void; adding?: string | null; note?: string | null }) {
   const dialog = useRef<HTMLDivElement>(null);
   useModalDialog(dialog, onClose);
@@ -93,7 +93,7 @@ export function AccountsSheet({ onClose, note = null }: { onClose: () => void; a
   </div></Layer>;
 }
 
-/** The sheet as the rail's page keeps it: asked for by main. The Cloud account bridge is gone, so it never opens. */
+/** The sheet as the rail's page keeps it: asked for by main. This build has no Cloud account bridge, so it never opens. */
 export function useAccountsSheet(): { open: boolean; close: () => void } {
   return { open: false, close: () => {} };
 }

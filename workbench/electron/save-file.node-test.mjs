@@ -149,7 +149,7 @@ describe("attachment download destination", () => {
     assert.notEqual(handler, -1);
     assert.match(main.slice(handler), /item\.setSavePath\(collisionFreeDownloadPath\(/);
     assert.match(main.slice(handler), /revealDownloadWhenDone\(item, /);
-    // The main window is opened lazily (app.on("activate")); no startup place/cloud entry opens one first now.
+    // The main window is opened lazily (app.on("activate")); nothing opens one during startup.
     assert.ok(handler < main.indexOf('app.on("activate"'));
   });
 

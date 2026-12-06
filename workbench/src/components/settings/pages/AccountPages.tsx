@@ -16,7 +16,7 @@ export function AccountPage() {
   const summary = useAccountSummary();
   const computer = useSwitchToComputer();
   const [signingOut, setSigningOut] = useState(false);
-  // The Cloud account bridges are gone: this app's page is the only one with an account, and it is this computer's.
+  // This build has no Cloud account bridge: this app's page is the only one with an account, and it is this computer's.
   const elsewhere = ctx.desktop && !ctx.client && !ctx.here && !ctx.home;
   const email = summary.email ?? (summary.plan ? profile?.email ?? null : null);
   const computerBadge = <PlaceBadge place={{ kind: "computer", name: computer.name, color: null }} size={14} />;
@@ -54,7 +54,7 @@ export function AccountPage() {
   </>;
 }
 
-/** Plan & billing was the Cloud's: the Cloud is gone, so the page has nothing to show. */
+/** Plan and billing belong to the Cloud service, which this build does not ship: the page has nothing to show. */
 export function PlanPage() {
   return null;
 }

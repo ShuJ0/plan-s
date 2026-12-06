@@ -20,12 +20,12 @@ import { RoomContextTracker, roomResetNote } from "./room-context.ts";
 import { createRoomTranscript, GROUP_CONTEXT_MESSAGES } from "./host/room-transcript.ts";
 import { createRoomSessions } from "./host/room-sessions.ts"; import { createRoomSpeakers, type RoomSpeaker } from "./host/room-speaker.ts";
 import { LentComputers, provenRequestPerson, SharedComputers, sharedComputerOperation } from "./shared-computers.ts"; import { lentScreenResult } from "./lent-screen-guidance.ts"; import { DeviceLinks } from "./device-links.ts"; import { createLentMcp, isLentMcpPath } from "./lent-mcp.ts";
-/* Off-cloud stand-ins for the Cloud modules this server does not ship. */
+/* Stand-ins for the Cloud-only modules this server does not ship. */
 type CheckBackWake = { id: string; ownerLine: string };
 const cloudHomeLendingRefusal = (_turn: unknown): null => null;
 const cloudHomeOwnTurnRefusal = (_turn: unknown): null => null;
 const createCloudRoutineAuthors = (_file: string): RoutineAuthors | null => null;
-/** Off-cloud stand-in for server/host/cloud-lending-turns.ts: no Cloud home lends a computer, so every gate is open. */
+/** No Cloud home lends a computer here, so every lending gate is open. */
 const createCloudLendingTurns = (_deps: {
   [key: string]: unknown;
   directRequest(threadId: string): unknown;
@@ -9019,7 +9019,7 @@ const modelRequests = new ModelRequestService({
   validateModel: validateModelProposal,
   driverCapabilities: driverCapabilitiesFor,
 });
-/** Off-cloud stand-in for server/team-setup-requests.ts: team setup is not a feature of this server, so nothing is proposed. */
+/** Team setup is not a feature of this server, so nothing is proposed. */
 class TeamSetupRequestService {
   constructor(_deps: unknown) {}
   async resolve(_args: unknown): Promise<null> { return null; }

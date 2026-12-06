@@ -12,7 +12,7 @@ export { sharedCuaConnection };
 import { createLendingActivity, describeSharedOperation } from "./lending-activity.mjs";
 import { cuaUnavailable, SCREEN_LOCKED } from "./lent-screen-failures.mjs";
 import { createLentScreenPresence } from "./lent-screen-presence.mjs";
-// My Cloud's power (cloud-power.mjs) went with the Cloud features; this gate never sleeps, but keeps the surface
+// My Cloud's power is not part of this build; this gate never sleeps, but keeps the surface
 // computer-sharing.mjs calls: asleep/hold/changed/awaiting/signal/wait.
 const BACKGROUND_HEADERS = {};
 class CloudAsleepError extends Error {}

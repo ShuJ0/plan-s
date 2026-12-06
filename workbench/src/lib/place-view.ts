@@ -97,7 +97,7 @@ export function placeHasIssue(view: PlaceView): boolean {
     || view.state === "cc-unavailable";
 }
 
-/** My Cloud's account bridge is gone, so no plan is sold or shown here. */
+/** This build has no My Cloud account, so no plan is sold or shown here. */
 export function useCloudPlanPaid(): boolean {
   return false;
 }

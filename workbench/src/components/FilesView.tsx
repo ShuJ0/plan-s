@@ -3,8 +3,7 @@ import { t } from "@/lib/i18n";
 import { useStoreDispatch } from "@/state/store-select";
 import { useCaptionChrome } from "./DesktopCapabilities";
 
-/** Cloud Files was the Cloud's (electron/cloud-sync.mjs): with it gone the page keeps its shell and says where the
- * setting would be. */
+/** This build has no Cloud file sync: the page keeps its shell and says where the setting would be. */
 export function FilesView() {
   const { dragProps } = useCaptionChrome();
   const dispatch = useStoreDispatch();

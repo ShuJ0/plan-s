@@ -35,7 +35,7 @@ const RouteNotices = (_p: any): null => null;
 const setCompanionTailscale = (_bridge: unknown, _on: boolean): Promise<void> => Promise.resolve();
 const shouldResumePausedAddress = (_account: unknown, _state: unknown): boolean => false;
 const companionAccountBridge = (): { prepare?: () => Promise<unknown> } | null => null;
-/** The phone-side setup controller is gone with the phone link: every read is "no phone", every action a no-op. */
+/** No phone link in this build: every read is "no phone", every action a no-op. */
 interface PhoneSetupController {
   state: CompanionState | null;
   account: any;

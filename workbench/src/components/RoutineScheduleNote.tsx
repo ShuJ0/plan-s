@@ -5,7 +5,7 @@ import { localDesktopPage } from "./onboarding/WelcomeGate";
 
 export type SchedulePlace = { kind: "cloud" } | { kind: "server" } | { kind: "local"; next: "add-cloud" | "open-cloud" | null };
 
-/** The Cloud plan as this note only needs it: enough to say Free, Paid or signed out. The Cloud plan bridge is gone, so
+/** The Cloud plan as this note only needs it: enough to say Free, Paid or signed out. This build has no Cloud plan bridge, so
  * the page itself always passes null; the pure function keeps the shape its callers' tests use. */
 type CloudPlanView =
   | { kind: "unknown" } | { kind: "signed-out" } | { kind: "removed" } | { kind: "connecting" }

@@ -1,4 +1,4 @@
-// "This computer and My Cloud together" was a feature of the removed Cloud: its electron bridge is gone, so
+// "This computer and My Cloud together" needs an electron bridge this build does not ship, so
 // every read is "no other place". The module stays as a shim so the sidebar, one list and place rows keep their shapes.
 
 /** Where a bot lives: this computer, or the person's My Cloud. */

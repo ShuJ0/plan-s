@@ -22,8 +22,8 @@ export function ChatNotice({ notice }: { notice: AppState["notice"] }) {
 
 /**
  * What the chat's error line is for `message`: `gone` for the message last said calmly, which goes away rather than turn
- * into a red "couldn't reach" again; `error` otherwise; `none` with no message. The Cloud-work calm state went with the
- * Cloud, so nothing is calm any more.
+ * into a red "couldn't reach" again; `error` otherwise; `none` with no message. The Cloud-work calm state is not part
+ * of this build, so nothing is calm any more.
  */
 export function chatErrorShape(message: string | null, calmFor: string | null): "none" | "gone" | "error" {
   if (!message) return "none";
