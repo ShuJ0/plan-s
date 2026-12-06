@@ -1,7 +1,5 @@
 // Where an automation's runs report: the chat a routine chose, else the bot's main chat; every outside event, into a
-// chat of its own. On a Cloud home a chat the owner writes in never gets words they did not choose, so a Mac they lend
-// stays theirs there: a routine someone else wrote reports into a chat of its own too.
-import { CLOUD_OUTSIDE_KEY } from "./cloud-sharing.ts";
+// chat of its own.
 import type { Routine, RoutineRun } from "./routines.ts";
 import { threadTitleFrom, type Message, type Store, type TaskRecord } from "./store.ts";
 
@@ -68,7 +66,7 @@ export function createAutomationDestinations(deps: AutomationDestinationDeps) {
       const bot = store.bot(routine.botId);
       const opener = cloud?.opener(routine.id, routine);
       // A routine outside work wrote reports nowhere a person already works, whatever chat it names.
-      const chosen = !forceNew && opener !== CLOUD_OUTSIDE_KEY && routine.resultsThreadId && bot && !bot.hidden ? store.taskByThread(bot.id, routine.resultsThreadId) : undefined;
+      const chosen = !forceNew && routine.resultsThreadId && bot && !bot.hidden ? store.taskByThread(bot.id, routine.resultsThreadId) : undefined;
       const main = bot && !bot.hidden ? deps.mainThread(bot.id) : undefined;
       const mainAllowed = main && (!cloud || opener === cloud.owner);
       const personal = !cloud || (cloud.personal && opener === cloud.owner);

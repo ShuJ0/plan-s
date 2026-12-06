@@ -3,7 +3,14 @@ export { managedCodexArgs, endpointCodexArgs } from "./codex-endpoint-config.ts"
 import { codexActionFailure } from "./codex-action-notice.ts";
 import { CODEX_PLAN_TOOL_ARGS, codexToolSurfaceArgs } from "./codex-tool-surface.ts";
 import { codexShellDisabled, codexTurnConfigArgs } from "./codex-guest.ts"; import { shellOff } from "./shell-off.ts"; import { withTrailingTurnClock } from "../turn-clock.ts";
-import { TEAM_TOOLS_FAILED, teamToolsFailed } from "./team-tools.ts";
+/** Shown in the chat when an engine could not start the `agents` MCP server, a bot's only way to reach other bots. */
+const TEAM_TOOLS_FAILED = "This bot's team tools didn't connect, so it couldn't reach other bots this time. They reconnect on your next message.";
+
+/** One MCP server's startup state, as Codex's `mcpServer/startupStatus/updated` sends it: the `agents` server failed. */
+function teamToolsFailed(server: unknown): boolean {
+  const record = server && typeof server === "object" ? server as { name?: unknown; status?: unknown } : null;
+  return record?.name === "agents" && record.status === "failed";
+}
 import { enabledMcpMounts, mcpStartupTracker, supportsMcpStartup } from "./codex-mcp-startup.ts";
 import { boxAdmittedEnv, boxProxyEnvNames, codexInSeccompBox, customServerEnvBox, type McpApprovalMode, type McpConfigTarget, mountMcpServer } from "./codex-mcp-mount.ts";
 import { reportUnsupportedCalls, rolloutMark, type RolloutMark } from "./codex-unsupported-calls.ts";

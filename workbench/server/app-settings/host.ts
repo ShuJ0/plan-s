@@ -6,7 +6,6 @@ import { randomUUID } from "node:crypto";
 import { isSettingsCardId, SETTINGS_CARD_IDS, type AppSettingRequest, type SettingsCardId } from "../../shared/app-settings.ts";
 import { appendDecision } from "../decision-log.ts";
 import { UNDO_STALE } from "../direct-apply.ts";
-import type { TurnOwnerRefusal } from "../host/phones.ts";
 import { serverLine } from "../server-lines.ts";
 import type { BotRecord, GroupRecord, Store } from "../store.ts";
 import type { ThemeTool } from "../themes/tool.ts";
@@ -280,6 +279,9 @@ export function createAppSettings(deps: AppSettingsDeps) {
 }
 
 type NotOwners = TurnOwnerRefusal | "guest" | "unknown";
+
+/** Why a turn is not the owner's own: the refusal verdict a turn owner carries. */
+export type TurnOwnerRefusal = "shared" | "service" | "someone-else" | "not-owner" | "memory-changed" | "memory-changed-here" | "unproven";
 
 /** Why a turn is not the owner's own, and what the person can do instead, in words the bot can pass on. `perBot`: the
  * setting is kept per bot, so the person changes it on each bot they want it for. */

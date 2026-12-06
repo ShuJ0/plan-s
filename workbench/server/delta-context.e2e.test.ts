@@ -1153,12 +1153,12 @@ it.each([false, true])("handles an unseen senderless assignment when the configu
   expect(original).toBeTruthy();
   await f.restart(() => {
     execFileSync(process.execPath, ["--input-type=module", "-e", `
-      import { appendMessage, closeMessageDb, readStoredActiveLeaf } from "./server/message-db.ts";
+      import { appendMessage, closeMessageDb, readStoredActiveLeaf } from "./message-db.ts";
       const thread = process.argv[1];
       appendMessage(thread, { id: "legacy-request", parentId: readStoredActiveLeaf(thread), at: Date.now(),
         role: "bot", kind: "text", text: "LEGACY_REQUEST_CHECK", roomRequest: { id: "pruned", phase: "request" } });
       closeMessageDb();
-    `, f.thread], { cwd: fileURLToPath(new URL("..", import.meta.url)), env: verificationServerEnvironment({}, f.dataDir, 0) });
+    `, f.thread], { cwd: fileURLToPath(new URL(".", import.meta.url)), env: verificationServerEnvironment({}, f.dataDir, 0) });
   });
   if (changed) await f.api(`/api/bots/${f.chief.id}`, { soul: "Changed before delivery" }, "PATCH");
   await f.send("Continue.");

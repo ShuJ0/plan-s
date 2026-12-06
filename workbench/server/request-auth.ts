@@ -8,7 +8,6 @@ import { normalizeClientPlatform, type SessionClientPlatform } from "../shared/s
 import { BOT_PROFILE_PATCH_FIELDS } from "./bot-profile.ts";
 import { LICENSE_PROOF_HEADER } from "./license-proof.ts";
 import type { Scope, SessionRecord, SessionRegistry } from "./sessions.ts";
-import { denyReason as companionDenial, isCompanionNotice } from "../companion/src/routes.ts";
 import type { ServerTextParams } from "../shared/server-text.ts";
 import { userError, type UserError, type UserErrorKey } from "./user-errors.ts";
 
@@ -539,8 +538,6 @@ export const CLIENT_ALLOW: ReadonlyArray<{ methods: readonly string[]; path: Reg
   { methods: ["GET", "PUT"], path: /^\/api\/section-context$/ },
   // the workspace's banner picture: everyone signed in here sees it; changing it (PUT, DELETE) is an admin's
   { methods: ["GET"], path: /^\/api\/workspace\/banner$/ },
-  // the project's announcement cards, the same public file for everyone (routes/announcements.ts)
-  { methods: ["GET"], path: /^\/api\/announcements$/ },
   // a teammate's picture: the handler serves it to the team's own members only
   { methods: ["GET"], path: /^\/api\/team\/people\/p_[\w-]{22}\/picture$/ },
   { methods: ["PUT"], path: /^\/api\/bots\/[\w-]+\/reports-to$/ },
@@ -779,8 +776,7 @@ export function resolveRequestAuth(req: IncomingMessage, options: ResolveOptions
       if (
         !secureTokenMatch(companionToken, options.companionMutationToken ?? "") ||
         req.headers["x-openmausbot-companion"] !== "1" ||
-        !/^[\w-]{1,128}$/.test(headerValue(req.headers["x-openmausbot-companion-device"]) ?? "") ||
-        (companionDenial({ path, method, authenticated: true }) && !isCompanionNotice(method, path))
+        !/^[\w-]{1,128}$/.test(headerValue(req.headers["x-openmausbot-companion-device"]) ?? "")
       ) return deny(403, userError("serverError.auth.invalidCompanion"));
       return { auth: { kind: "loopback", scopes: LOOPBACK_SCOPES, companionDevice: headerValue(req.headers["x-openmausbot-companion-device"]) }, status: 401, error: "" };
     }

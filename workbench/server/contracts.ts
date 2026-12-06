@@ -9,7 +9,7 @@ import type {
 import type { LocalModelFacts, OllamaProblem } from "../shared/local-model.ts";
 import type { ProviderIcon } from "../shared/provider-icon.ts";
 import type { ContextBreakdown } from "../shared/context-breakdown.ts";
-import type { SignInOutcome } from "../shared/sign-in-outcome.ts";
+import type { SignInOutcome } from "./sign-in-outcome.ts";
 
 export type { CloudBackend, EffortLevel, ModelSelection } from "../shared/wire.ts";
 export type {
@@ -551,7 +551,7 @@ export interface ProviderAuthenticationStatus extends Omit<ProviderAuthenticatio
   /** The sign-in command's own words so far, for a Details view: control characters removed, never anything the person
    * typed or pasted. */
   output?: string[];
-  /** Why it ended, as a fixed code (shared/sign-in-outcome.ts), where the engine's sign-in knows; `interrupted` for a
+  /** Why it ended, as a fixed code (server/sign-in-outcome.ts), where the engine's sign-in knows; `interrupted` for a
    * sign-in the server's stop or restart cut short. Absent on `waiting`, `verifying` and `succeeded`. */
   reason?: SignInOutcome;
 }

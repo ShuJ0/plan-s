@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from
 import { stripTypeScriptTypes } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { freePortBlock } from "./testing/ports.ts";
@@ -43,7 +43,7 @@ describe.skipIf(process.platform === "win32")("Codex browser turns with a minima
     // The extensionless executable must exercise /usr/bin/env node, rather
     // than the driver's explicit .ts-file launch through process.execPath.
     const codex = join(bin, "codex");
-    writeFileSync(codex, '#!/usr/bin/env node\nimport("./fake-codex-app-server.mjs");\n', { mode: 0o755 });
+    writeFileSync(codex, `#!/usr/bin/env node\nimport(${JSON.stringify(pathToFileURL(join(bin, "fake-codex-app-server.mjs")).href)});\n`, { mode: 0o755 });
     // A Linux system Node may precede our symlink; it need not support .ts.
     writeFileSync(join(bin, "fake-codex-app-server.mjs"), stripTypeScriptTypes(
       readFileSync(join(SERVER_DIR, "testing", "fake-codex-app-server.ts"), "utf8"),

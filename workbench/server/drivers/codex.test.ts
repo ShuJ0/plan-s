@@ -28,7 +28,7 @@ import { CODEX_SIGN_IN_EXPIRED, codexLimitFacts, codexNotSignedIn, codexSignInRe
 import { CODEX_USAGE_LIMIT_REACHED } from "../../shared/codex-usage-limit.ts";
 import { turnClockLine } from "../turn-clock.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
-import { TEAM_TOOLS_FAILED } from "./team-tools.ts";
+const TEAM_TOOLS_FAILED = "This bot's team tools didn't connect, so it couldn't reach other bots this time. They reconnect on your next message.";
 import { unsupportedCallsNotice } from "./codex-unsupported-calls.ts";
 import { busySessionNotice, instructionsOverflowNotice, rebuiltSessionNotice } from "../resume-recovery.ts";
 import { startFakeHttpMcp, type FakeHttpMcp } from "../testing/fake-http-mcp-server.ts";

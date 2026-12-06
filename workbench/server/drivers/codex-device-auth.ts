@@ -1,7 +1,7 @@
 // Codex's device-code sign-in: `codex login --device-auth`, `codex login status` to keep and confirm a login, `codex logout`.
 import { stripVTControlCharacters } from "node:util";
-import type { SignInOutcome } from "../../shared/sign-in-outcome.ts";
-import { deviceSignInPrompt } from "../../shared/device-sign-in.ts";
+import type { SignInOutcome } from "../sign-in-outcome.ts";
+import { deviceSignInPrompt } from "../device-sign-in.ts";
 import { DeviceAuthController, type DeviceAuthOptions, type DeviceSignIn } from "./device-auth.ts";
 import { codexReportsLogin } from "./codex-login.ts";
 

@@ -1,6 +1,5 @@
 import { z, type ZodString } from "zod";
-import * as boat from "../boat.ts";
-import { boatHealth } from "../boat-health.ts";
+import * as cloudComputer from "../cloud-computer-provider.ts";
 import type { ComputerControl } from "../computer-control.ts";
 import { isValidSshAlias, localVmMaxInstances, localVmMode, localVmResources, perBotLocalVmLimitProblem, type AppConfig } from "../config.ts";
 import {
@@ -28,7 +27,6 @@ import * as vps from "../vps-computer.ts";
 import { vpsAliasesInPlay } from "../vps-hosts.ts";
 import type { BusyFlag, RemoteComputerProvider } from "./config.ts";
 import { createBotComputersRoute, type BotComputersHost } from "./bot-computers.ts";
-import { createCloudComputerRecoveryRoutes, type CloudComputerRecoveryRouteDeps } from "./cloud-computer-recovery.ts";
 import { createComputerBrowsingRoutes, type ComputerBrowsingRouteDeps } from "./computer-browsing.ts";
 import { createComputerFramesRoutes, createMapFrames } from "./computer-frames.ts";
 import { createComputerUsageRoutes } from "./computer-usage.ts";
@@ -48,7 +46,7 @@ export interface ComputerRouteDeps {
   computerControl: Pick<ComputerControl, "snapshot" | "take" | "release" | "acquireLease" | "releaseLease" | "beat">;
   routines(): Pick<RoutineManager, "activeRunForBot"> | null;
   controlLeaseIdSchema: ZodString;
-  boatLifecycleBusyBots: Pick<Set<string>, "has">;
+  cloudLifecycleBusyBots: Pick<Set<string>, "has">;
   computerProviderConfigTransitions: Pick<Set<RemoteComputerProvider>, "has">;
   localVmActiveThreads: Pick<Map<string, string>, "has">;
   localVmLifecycleBusy: Pick<Set<string>, "has" | "add" | "delete">;
@@ -67,7 +65,7 @@ export interface ComputerRouteDeps {
   existingPerBotLocalVmCount(runtime: Runtime): Promise<number>;
   teamComputersPayload(): Promise<unknown>;
   teamComputerInUse(computer: TeamComputerRecord): boolean;
-  managedBoatOwners(): boat.ManagedBoatOwner[];
+  managedCloudComputerOwners(): cloudComputer.CloudComputerOwner[];
   providerTransitionMessage(provider: RemoteComputerProvider): string;
   botHasActiveTurn(botId: string): boolean;
   /** The control key whose lease opens this conversation's Local VM to a phone. */
@@ -78,12 +76,11 @@ export interface ComputerRouteDeps {
   claimTeamComputerLifecycle(computer: TeamComputerRecord): () => void;
   /** `allowPreview`: a desktop link only reads the screen, so a panel's preview in flight does not refuse it. */
   claimBotComputerLifecycle(botId: string, allowPreview?: boolean): () => void;
-  claimBoatInventoryRequest(boxId: string): () => void;
-  claimManagedBoatMutation(instance: boat.ManagedBoatInventoryInstance): () => void;
+  claimCloudInventoryRequest(boxId: string): () => void;
+  claimManagedCloudComputerMutation(instance: cloudComputer.CloudComputerInstance): () => void;
   claimManagedVpsMutation(containerName: string): () => void;
   /** A cloud computer was just woken, created or opened: its idle window starts again. */
   cloudComputerUsed(owner: string): void;
-  boatRecovery: CloudComputerRecoveryRouteDeps["boatRecovery"];
   /** Whose cloud computer a bot uses: its own id, or its team computer's key. */
   cloudComputerOwner(bot: BotRecord): string;
   botComputers: BotComputersHost;
@@ -92,13 +89,13 @@ export interface ComputerRouteDeps {
 
 export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
   const {
-    store, cfg, sessions, teamComputers, computerControl, controlLeaseIdSchema, boatLifecycleBusyBots,
+    store, cfg, sessions, teamComputers, computerControl, controlLeaseIdSchema, cloudLifecycleBusyBots,
     computerProviderConfigTransitions, localVmActiveThreads, localVmLifecycleBusy, localVmSeen, localVmImageBusy,
     localVmProvisionBusy, localVmModeChangeBusy, localVmOwnerBusy, localVmIdleMs, localVmLeaseFor, localVmIdleFor,
     localVmTargetForBot, localVmTargetForStatus, localVmPayload, localVmInventoryPayload, existingPerBotLocalVmCount,
-    teamComputersPayload, teamComputerInUse, managedBoatOwners, providerTransitionMessage, botHasActiveTurn,
+    teamComputersPayload, teamComputerInUse, managedCloudComputerOwners, providerTransitionMessage, botHasActiveTurn,
     localVmLeaseKey, botComputerControlSnapshot, computerPreviewBot, computerPreviewSurface,
-    claimTeamComputerLifecycle, claimBotComputerLifecycle, claimBoatInventoryRequest, claimManagedBoatMutation,
+    claimTeamComputerLifecycle, claimBotComputerLifecycle, claimCloudInventoryRequest, claimManagedCloudComputerMutation,
     claimManagedVpsMutation, cloudComputerUsed,
   } = deps;
   const usage = createComputerUsageRoutes(deps);
@@ -107,18 +104,16 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
   const mapFrames = createMapFrames(frameDeps);
   const frames = createComputerFramesRoutes(frameDeps, mapFrames);
   const botComputers = createBotComputersRoute({ ...deps, frames: mapFrames });
-  const recovery = createCloudComputerRecoveryRoutes({ ...deps, botComputerControlKey: deps.cloudComputerOwner });
   const browsing = createComputerBrowsingRoutes(deps);
   return async (context) => {
     if (await usage(context) !== PASS) return;
     if (await frames(context) !== PASS) return;
     if (await botComputers(context) !== PASS) return;
-    if (await recovery(context) !== PASS) return;
     if (await browsing(context) !== PASS) return;
     const { req, res, url, path, method, auth, json, readBody } = context;
     const routines = deps.routines();
     let m: RegExpMatchArray | null = null;
-    // Team Boats have real ownership, never a hidden bot or an arbitrary provider id. Admin-only.
+    // Team computers have real ownership, never a hidden bot or an arbitrary provider id. Admin-only.
     if (path === "/api/team-computers" && method === "GET") {
       res.setHeader("cache-control", "private, no-store");
       return json(res, 200, await teamComputersPayload());
@@ -147,7 +142,7 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
         const parsed = z.object({ action: z.enum(["take", "release"]), controlLeaseId: controlLeaseIdSchema.optional() }).strict().safeParse(body);
         if (!parsed.success) return json(res, 400, { error: "Choose take or release with a valid optional controlLeaseId" });
         const key = teamComputerOwner(found.id);
-        if (parsed.data.action === "take" && boatLifecycleBusyBots.has(key)) return json(res, 409, { error: "Wait for this computer's action to finish before taking control" });
+        if (parsed.data.action === "take" && cloudLifecycleBusyBots.has(key)) return json(res, 409, { error: "Wait for this computer's action to finish before taking control" });
         if (parsed.data.controlLeaseId) {
           const result = parsed.data.action === "take"
             ? computerControl.acquireLease(key, parsed.data.controlLeaseId)
@@ -164,13 +159,13 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
           assertCurrentOwner();
           if (section !== null && section !== "" && !store.sections.includes(section)) throw Object.assign(new Error("Create the team before assigning a computer"), { status: 404 });
           if (section !== null && store.bots.some(bot => sectionKey(bot.section) === section && (
-            botHasActiveTurn(bot.id) || routines?.activeRunForBot(bot.id) || botComputerControlSnapshot(bot.id).held || boatLifecycleBusyBots.has(bot.id)
+            botHasActiveTurn(bot.id) || routines?.activeRunForBot(bot.id) || botComputerControlSnapshot(bot.id).held || cloudLifecycleBusyBots.has(bot.id)
           ))) throw Object.assign(new Error("Stop the target team's work and release computer control before assigning this computer"), { status: 409 });
         };
         checkAssignment();
         const release = claimTeamComputerLifecycle(found);
         try {
-          if (section !== null && !(await boat.findBoat(cfg, teamComputerOwner(found.id)))) return json(res, 409, { error: "Create or retry this computer before assigning it to a team" });
+          if (section !== null && !(await cloudComputer.find(cfg, teamComputerOwner(found.id)))) return json(res, 409, { error: "Create or retry this computer before assigning it to a team" });
           checkAssignment();
           if (teamComputerInUse(found)) return json(res, 409, { error: "This team computer became busy; stop its work before assigning it" });
           teamComputers.assign(found.id, section);
@@ -180,11 +175,11 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
       if (method === "POST" && !computerId) {
         const parsed = teamComputerCreate.safeParse(body);
         if (!parsed.success) return json(res, 400, { error: "Provide requestId (UUID), a name, and acknowledgeCost: true to create a paid cloud computer" });
-        if (!boat.boatConfigured(cfg)) return json(res, 409, { error: "Configure Boat in Settings before creating a cloud computer" });
+        if (!cloudComputer.configured(cfg)) return json(res, 409, { error: "Connect a cloud computer in Settings before creating one" });
         const computer = teamComputers.create(parsed.data.name, parsed.data.requestId);
         const release = claimTeamComputerLifecycle(computer);
         try {
-          await boat.provisionBoat(cfg, teamComputerOwner(computer.id), computer.name);
+          await cloudComputer.provision(cfg, teamComputerOwner(computer.id), computer.name);
           teamComputers.setProblem(computer.id);
           return json(res, 201, { id: computer.id });
         } catch (error) {
@@ -197,17 +192,17 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
         // A ready-only join never wakes, provisions or steals an agent's turn: human control takes its own lease first.
         if (action === "join") {
           const key = teamComputerOwner(found.id);
-          if (boatLifecycleBusyBots.has(key)) return json(res, 409, { error: "Wait for this computer's action to finish" });
+          if (cloudLifecycleBusyBots.has(key)) return json(res, 409, { error: "Wait for this computer's action to finish" });
           if (!computerControl.snapshot(key).held) return json(res, 409, { error: "Take control before opening this shared desktop" });
           const release = claimBotComputerLifecycle(key, true);
-          try { return json(res, 200, await boat.joinReadyBoat(cfg, key)); }
+          try { return json(res, 200, await cloudComputer.joinReady(cfg, key)); }
           finally { release(); cloudComputerUsed(key); }
         }
         const release = claimTeamComputerLifecycle(found);
         try {
           const result = action === "provision"
-            ? await boat.provisionBoat(cfg, teamComputerOwner(found.id), found.name)
-            : await boat.sleepBoat(cfg, teamComputerOwner(found.id));
+            ? await cloudComputer.provision(cfg, teamComputerOwner(found.id), found.name)
+            : await cloudComputer.sleep(cfg, teamComputerOwner(found.id));
           teamComputers.setProblem(found.id);
           return json(res, 200, result);
         } catch (error) {
@@ -218,13 +213,13 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
       return json(res, 405, { error: "method not allowed" });
     }
 
-    // Read-only; lifecycle changes are revalidated against a fresh provider listing. The path keeps its historical /boxes segment.
+    // Read-only; lifecycle changes are revalidated against a fresh provider listing. The path keeps its /boxes segment.
     if (method === "GET" && path === "/api/computers/boxes") {
       res.setHeader("cache-control", "private, no-store");
-      const inventory = await boat.listManagedBoats(cfg, managedBoatOwners());
+      const inventory = await cloudComputer.listManaged(cfg, managedCloudComputerOwners());
       // A computer that stopped answering is not shown running, whatever the provider still says.
       return json(res, 200, { ...inventory, instances: inventory.instances.map((instance) =>
-        boatHealth.notRespondingSince(instance.boxId) === null ? instance : { ...instance, state: "error" }) });
+        cloudComputer.health.notRespondingSince(instance.boxId) === null ? instance : { ...instance, state: "error" }) });
     }
     m = path.match(/^\/api\/computers\/boxes\/([\w-]+)\/(sleep|delete)$/);
     if (m && method === "POST") {
@@ -235,21 +230,21 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
       if (computerProviderConfigTransitions.has("box")) {
         return json(res, 409, { error: providerTransitionMessage("box") });
       }
-      const releaseInventoryRequest = claimBoatInventoryRequest(m[1]);
+      const releaseInventoryRequest = claimCloudInventoryRequest(m[1]);
       try {
-        const owners = managedBoatOwners();
+        const owners = managedCloudComputerOwners();
         if (m[2] === "sleep") {
-          return json(res, 200, await boat.sleepManagedBoat(cfg, owners, m[1], claimManagedBoatMutation));
+          return json(res, 200, await cloudComputer.sleepManaged(cfg, owners, m[1], claimManagedCloudComputerMutation));
         }
         if (typeof body?.confirmName !== "string" || body.confirmName.length > 100) {
           return json(res, 400, { error: "confirmName must be the cloud computer name shown in Settings" });
         }
-        return json(res, 202, await boat.deleteManagedBoat(
+        return json(res, 202, await cloudComputer.deleteManaged(
           cfg,
           owners,
           m[1],
           body.confirmName,
-          claimManagedBoatMutation,
+          claimManagedCloudComputerMutation,
         ));
       } finally {
         releaseInventoryRequest();
@@ -260,7 +255,7 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
       // Computers live on the default server and on each bot's own: list them all, tagged by alias.
       return json(res, 200, await vps.listManagedVpsComputers(
         cfg,
-        managedBoatOwners(),
+        managedCloudComputerOwners(),
         undefined,
         vpsAliasesInPlay(cfg, store.bots),
       ));
@@ -290,7 +285,7 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
       try {
         return json(res, 200, await vps.removeManagedVpsComputer(
           alias ? { vps: { sshAlias: alias } } : cfg,
-          managedBoatOwners(),
+          managedCloudComputerOwners(),
           m[1],
           body.confirmName,
         ));
@@ -373,7 +368,7 @@ export function createComputerRoutes(deps: ComputerRouteDeps): RouteHandler {
       }
       const bot = store.bot(m[1]);
       if (!bot) return json(res, 404, { error: "no such bot" });
-      if (boatLifecycleBusyBots.has(bot.id)) {
+      if (cloudLifecycleBusyBots.has(bot.id)) {
         return json(res, 409, { error: "this bot's computer is being changed or deleted — wait for it to finish" });
       }
       const action = z.enum(["run", "start", "stop", "remove"]).parse(m[2]);

@@ -2,7 +2,7 @@
 // While one is under way (`active`) a Cloud home reports itself busy (`maintenance`, server/cloud-power.ts), so it never
 // sleeps under a login process; a flow that is abandoned stops counting at its own expiry (at most 15 minutes for every engine).
 // On a Cloud home each attempt and its outcome also go to the sign-in trace (server/sign-in-trace.ts): codes, never secrets.
-import { signInOutcome, signInReasonOf, withSignInReason, type SignInOutcome } from "../shared/sign-in-outcome.ts";
+import { signInOutcome, signInReasonOf, withSignInReason, type SignInOutcome } from "./sign-in-outcome.ts";
 import type { ProviderAuthenticationStart, ProviderAuthenticationStatus, ProviderInstance } from "./contracts.ts";
 import { signInMethodOf, type SignInAttempt, type SignInInterruption, type SignInTrace } from "./sign-in-trace.ts";
 

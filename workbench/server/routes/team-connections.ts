@@ -18,7 +18,8 @@ import { isRemoteMcpServer, mcpServerNotFound, parseStoredMcpServer } from "../m
 import { personKey } from "../person-key.ts";
 import { provesSameOrigin, requestOrigin, type RequestAuth } from "../request-auth.ts";
 import { APP_SLUG, appLabel, MCP_NAME, personKeyHeader } from "../team-connections.ts";
-import { sessionMember } from "./team-phone.ts";
+import type { TeamMember } from "../cloud-team.ts";
+import type { SessionRecord } from "../sessions.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 import type * as Composio from "../composio.ts";
 
@@ -35,6 +36,12 @@ export interface TeamConnectionRouteDeps {
   policy?: { appRefusal(slug: string): string | undefined; mcpRefusal(name: string, url?: string): string | undefined };
   /** An admin's change, for the team's admin activity. */
   record?(auth: RequestAuth, row: Omit<AdminActionRow, "at" | "actor">): void;
+}
+
+/** The team member a session belongs to, when the team vouched for it (formerly routes/team-phone.ts). */
+export function sessionMember(session: Pick<SessionRecord, "membershipAuthority" | "email" | "teamRole" | "createdAt" | "memberCheckedAt">): { member: TeamMember; checkedAt: number } | null {
+  if (session.membershipAuthority !== "team" || !session.email || !session.teamRole) return null;
+  return { member: { email: session.email, role: session.teamRole }, checkedAt: session.memberCheckedAt ?? session.createdAt };
 }
 
 const host = (url: string) => { try { return new URL(url).host; } catch { return null; } };

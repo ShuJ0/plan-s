@@ -1,6 +1,6 @@
 import type { WireMessage as Message } from "../shared/wire.ts";
 import { isPersistentQuestionCard } from "../shared/ask-question.ts";
-import { signInWaits } from "../shared/sign-in-request.ts";
+import { signInWaits } from "./sign-in-request.ts";
 
 export function requestConflict(message = "The request no longer owns this conversation") {
   return Object.assign(new Error(message), { status: 409, code: "guarded_request_changed" });

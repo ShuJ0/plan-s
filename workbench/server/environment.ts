@@ -15,10 +15,19 @@ import { hostname } from "node:os";
 import { dirname, join } from "node:path";
 
 import { cliPrefix } from "./cli-invocation.ts";
-import type { EnvironmentDescriptor, ServerInstall } from "../packages/phone-protocol/src/environment.ts";
 import { SERVER_ROOT } from "./proxy-paths.ts";
 
-export type { EnvironmentDescriptor, ServerInstall };
+/** How this server was installed, as the environment answer names it. */
+export type ServerInstall = "podman-service" | "docker" | "source" | "npx" | "global";
+
+/** The unauthenticated environment answer a saved connection checks itself against (src/lib/session.ts reads it). */
+export interface EnvironmentDescriptor {
+  environmentId: string;
+  label: string;
+  platform: string;
+  version: string;
+  capabilities: Record<string, unknown>;
+}
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 

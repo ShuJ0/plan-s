@@ -3,12 +3,12 @@
 // stop (a restart, a stop for sleep) can't wipe the record of what it cut short: an attempt still open in the file when the
 // server starts again is recorded as `interrupted`, and the sign-in screen's next read of it says so.
 //
-// Privacy: engine kinds, method names, fixed outcome codes (shared/sign-in-outcome.ts) and times only. Never a code, a
+// Privacy: engine kinds, method names, fixed outcome codes (server/sign-in-outcome.ts) and times only. Never a code, a
 // token, a link, an account, an instance's name, a session or a flow id: the file keeps a hash of the flow to recognise it.
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { signInOutcome, type SignInOutcome } from "../shared/sign-in-outcome.ts";
+import { signInOutcome, type SignInOutcome } from "./sign-in-outcome.ts";
 import { writeFileAtomic } from "./atomic.ts";
 
 export const SIGN_IN_TRACE_FILE = "sign-in-trace.json";

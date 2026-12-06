@@ -1,12 +1,10 @@
 // Polled every few seconds by a devices map, so it reads only what this server already holds: the bots, the
 // config, and the last answers other code got. It never looks at a computer, a provider, Docker, SSH or a screen.
 import { vpsServerId, type BotComputerKind, type BotComputerRow, type BotComputersPayload, type BotComputerState } from "../../shared/bot-computers.ts";
-import { boatIdOf, deadBoatOf } from "../boat.ts";
-import { boatHealth } from "../boat-health.ts";
+import * as cloudComputer from "../cloud-computer-provider.ts";
 import { mapComputerState, type ComputerFrames } from "../computer-frames.ts";
 import type { AppConfig } from "../config.ts";
 import { lastLocalVmStatus, type LocalVmTarget } from "../container-computer.ts";
-import { answerAsleep, backgroundWhileAsleep } from "../cloud-power.ts";
 import { shouldMountLocalComputer } from "../local-routing.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { BotRecord, Store } from "../store.ts";
@@ -71,7 +69,7 @@ export function botComputerRows(deps: BotComputersRouteDeps, visible: ReturnType
   const thisComputer = () => (connected ??= host.thisComputerConnected());
 
   const cloudReading = (owner: string, boxId: string | undefined): Reading => {
-    const since = boxId ? boatHealth.notRespondingSince(boxId) : null;
+    const since = boxId ? cloudComputer.health.notRespondingSince(boxId) : null;
     if (since !== null) return { state: "unreachable", at: since };
     const readings: Reading[] = [];
     const listedAt = frames.available() ? frames.listedAt() : null;
@@ -79,9 +77,9 @@ export function botComputerRows(deps: BotComputersRouteDeps, visible: ReturnType
       const machine = frames.machine(owner);
       readings.push({ state: machine ? CLOUD_STATES[mapComputerState(machine, false)] : "none", at: listedAt });
     }
-    const answeredAt = boxId ? boatHealth.lastAnsweredAt(boxId) : null;
+    const answeredAt = boxId ? cloudComputer.health.lastAnsweredAt(boxId) : null;
     if (answeredAt !== null) readings.push({ state: "ready", at: answeredAt });
-    if (!readings.length && deadBoatOf(owner)) return { state: "unreachable", at: null };
+    if (!readings.length && cloudComputer.deadOf(owner)) return { state: "unreachable", at: null };
     return newest(readings);
   };
 
@@ -89,7 +87,7 @@ export function botComputerRows(deps: BotComputersRouteDeps, visible: ReturnType
     if (kind === "cloud") {
       const team = teamComputers.forBot(bot);
       const owner = team ? teamComputerOwner(team.id) : bot.id;
-      const boxId = boatIdOf(owner) ?? frames.machine(owner)?.boxId;
+      const boxId = cloudComputer.boxIdOf(owner) ?? frames.machine(owner)?.boxId;
       const reading = cloudReading(owner, boxId);
       return {
         kind, computerId: `cloud:${owner}`, name: team?.name ?? null, state: reading.state, stateAt: reading.at,
@@ -163,7 +161,6 @@ export function botComputerRows(deps: BotComputersRouteDeps, visible: ReturnType
 export function createBotComputersRoute(deps: BotComputersRouteDeps): RouteHandler {
   return async ({ req, res, path, method, auth, json }) => {
     if (method !== "GET" || path !== BOT_COMPUTERS_PATH) return PASS;
-    if (backgroundWhileAsleep(path, req.headers)) return answerAsleep(res, json);
     res.setHeader("cache-control", "private, no-store");
     const payload: BotComputersPayload = { now: deps.now?.() ?? Date.now(), rows: botComputerRows(deps, deps.botComputers.visibleFor(auth)) };
     return json(res, 200, payload);

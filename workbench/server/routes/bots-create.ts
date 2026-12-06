@@ -6,7 +6,16 @@ import { LINK_PREFIX } from "../bot-link/protocol.ts";
 import { validateBotCwd } from "../bot-cwd.ts";
 import { parseBotProfilePatch } from "../bot-profile.ts";
 import { parseVisibility } from "../bot-visibility.ts";
-import type { createCloudRoutineAuthors } from "../cloud-lending.ts";
+/** Cloud routine authorship: this server serves no Cloud home, so index passes null. */
+type CloudRoutineAuthors = {
+  wrote(target: string, routine: unknown): void;
+  writer(routineId: string): string | undefined;
+  record(routineId: string, routine: unknown): void;
+  authored(routineId: string, routine: unknown): boolean;
+  recorded(routineId: string): boolean;
+  remove(routineId: string): void;
+  forget(routineId: string): void;
+};
 import type { AppConfig } from "../config.ts";
 import type { ModelSelection } from "../contracts.ts";
 import type { hostedModelPolicy } from "../hosted-models.ts";
@@ -47,7 +56,7 @@ export interface BotCreateRouteDeps {
   paused(botId: string): boolean;
   cloudOwnerKey: string | null;
   hostedModels: ReturnType<typeof hostedModelPolicy>;
-  cloudRoutineAuthors: ReturnType<typeof createCloudRoutineAuthors> | null;
+  cloudRoutineAuthors: CloudRoutineAuthors | null;
   routines(): RoutineManager | null;
   storedAvatarExists(avatarUrl: string): boolean;
   defaultSelection(): Promise<ModelSelection>;

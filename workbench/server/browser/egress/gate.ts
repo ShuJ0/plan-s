@@ -12,8 +12,6 @@ import { connect, createServer, isIP, type BlockList, type Socket } from "node:n
 import type { Duplex } from "node:stream";
 
 import type { LinkOpened } from "../../../electron/device-link-protocol.mjs";
-import { cloudHomeConfigured } from "../../cloud-home.ts";
-import { lookupName } from "./names.ts";
 import { addressClass, namesThisMachine, ownAddresses } from "./policy.ts";
 
 export interface ResolvedAddress { address: string; family: number }
@@ -79,9 +77,9 @@ export async function resolveTarget(host: string): Promise<ResolvedAddress[]> {
   const literal = isIP(host);
   if (literal) return [{ address: host, family: literal }];
   if (namesThisMachine(host)) return LOOPBACK_NAMES;
-  // A Cloud home asks the name servers itself (names.ts). A person's own computer keeps the system lookup, which
-  // follows the network it is on: a VPN's name servers, split DNS, and the hosts file ahead of public answers.
-  return (cloudHomeConfigured() ? lookupName(host) : lookup(host, { all: true, verbatim: true })).catch(() => []);
+  // A person's own computer keeps the system lookup, which follows the network it is on: a VPN's name servers,
+  // split DNS, and the hosts file ahead of public answers.
+  return lookup(host, { all: true, verbatim: true }).catch(() => []);
 }
 
 // SOCKS5 (RFC 1928) replies: success, refused by rule, host unreachable, connection refused, command unsupported.

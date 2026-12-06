@@ -1,10 +1,20 @@
 // Why an engine can't run now and how the person connects it, for list_models. A bot once read "unavailable" next to
 // Google's engine and told someone it needed a paid API key; it signs in with a Google account. So every engine a bot
 // sees as unusable carries both, built from what Settings' provider card is built from: the engine's status, its
-// install descriptor, its sign-in method and whether it takes only an API key (shared/engine-sign-in.ts).
-import { keyOnlyEngine } from "../../shared/engine-sign-in.ts";
+// install descriptor, its sign-in method and whether it takes only an API key.
 import { placePath } from "../app-settings/places.ts";
 import type { EngineAccess, EngineInstall, ProviderSnapshot } from "../contracts.ts";
+
+/** The engine signs in only with an API key saved in the app. A company-managed engine is set up by its company. */
+function keyOnlyEngine(instance: {
+  access?: string;
+  managed?: unknown;
+  driverKind: string;
+  snapshot: { version?: string | null };
+}): boolean {
+  if (instance.access !== "api" || instance.managed) return false;
+  return instance.driverKind !== "claudeAgent" || Boolean(instance.snapshot.version);
+}
 
 export interface EngineHint {
   /** Why it can't run now. */

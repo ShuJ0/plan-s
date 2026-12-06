@@ -1,7 +1,7 @@
 // A scheduled run whose cloud computer did not wake never began: its turn did not start, so nothing of it can be
 // repeated by starting it again. A provider that stops answering for a few minutes would otherwise cost that whole
 // occurrence, so the same run row stays queued and asks for its computer again, a few times, a little later each time
-// (the run gate in cloud-computer-run-gate.ts wakes it afresh). The tries end as soon as one starts, after the last
+// (the run gate wakes it afresh). The tries end as soon as one starts, after the last
 // of WAKE_RETRY_AFTER_MS, or once another try could still be under way when the routine's next occurrence is due: that
 // occurrence takes over. A try is never queued outside the hours or days an interval schedule allows. A routine whose
 // schedule has no next occurrence (a once-only one, an interval past its end) keeps its tries, up to the same count.
@@ -9,7 +9,6 @@
 // keeps it, and a try still waiting at `wakeRetryUntil` (the server or the computer it runs on was asleep) is given up.
 // Only the plain "did not wake" reason is tried again: a computer that woke and did not answer was already waited for
 // and restarted, and the provider refusing the wake (a plan or start limit) answers the same way later.
-import { RUN_COMPUTER_LINES } from "../shared/cloud-computer-recovery.ts";
 import { runsOnce } from "../shared/limit-reset.ts";
 import { intervalAllowsOccurrence, isSameLocalDay } from "./routine-intervals.ts";
 import { codedLine } from "./routine-lines.ts";
@@ -53,6 +52,8 @@ function allowedAt(routine: Scheduled, run: Pick<RoutineRun, "scheduledFor">, at
   return sameDay && intervalAllowsOccurrence(schedule, at);
 }
 
+const NO_WAKE = "The cloud computer did not wake, so this run did not start. The next scheduled run tries again.";
+
 /** The run's tries are over: the line it fails with, its codes put on the run. */
 export function wakeGiveUp(run: Run, routine: Pick<Routine, "nextRunAt"> | undefined): string {
   const line = codedLine("error", routine?.nextRunAt == null ? "routines.server.noWakeRetriedLast" : "routines.server.noWakeRetried");
@@ -64,7 +65,7 @@ export function wakeGiveUp(run: Run, routine: Pick<Routine, "nextRunAt"> | undef
  * schedule started. true: queued again, with its `retryAt` and line. A string: the line to fail it with, its codes
  * already on the run. */
 export function wakeRetry(run: Run, reason: string, routine: Scheduled | undefined, now: number): true | string {
-  if (reason !== RUN_COMPUTER_LINES.noWake || run.target !== "bot" || !routine || run.startedAt != null || run.retried !== undefined) return reason;
+  if (reason !== NO_WAKE || run.target !== "bot" || !routine || run.startedAt != null || run.retried !== undefined) return reason;
   const tries = run.wakeRetries ?? 0;
   const at = tries < WAKE_RETRY_AFTER_MS.length ? Math.max(run.scheduledFor + WAKE_RETRY_AFTER_MS[tries]!, now + WAKE_RETRY_GAP_MS) : null;
   const next = routine.nextRunAt, last = next === null && lastOccurrence(routine, run);

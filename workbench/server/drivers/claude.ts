@@ -45,7 +45,24 @@ import { classifyError, computeBackoff, interruptibleDelay, mayResendTurn, USAGE
 import { claudeApiError, claudeApiErrorMessage, claudeLimitError, claudeLimitFacts, claudeLimitRefusal, claudeUsageLimit, claudeVersionTooOld, type ClaudeLimit } from "./claude-limits.ts";
 import { createOrgModelBlocks, modelSwapNotice, withOrgBlocks } from "./claude-model-access.ts";
 import { engineHomes } from "../engine-homes/engine-homes.ts";
-import { TEAM_TOOLS_FAILED, failedCustomMcp, teamToolsFailed } from "./team-tools.ts";
+/** Shown in the chat when an engine could not start the `agents` MCP server, a bot's only way to reach other bots. */
+const TEAM_TOOLS_FAILED = "This bot's team tools didn't connect, so it couldn't reach other bots this time. They reconnect on your next message.";
+
+/** One MCP server's startup state, as Claude Code's `system/init` lists it in `mcp_servers`: the `agents` server failed. */
+function teamToolsFailed(server: unknown): boolean {
+  const record = server && typeof server === "object" ? server as { name?: unknown; status?: unknown } : null;
+  return record?.name === "agents" && record.status === "failed";
+}
+
+/** The servers of `custom` that Claude Code's `system/init` `mcp_servers` lists as failed, for `session.started`. */
+function failedCustomMcp(servers: unknown, custom: Readonly<Record<string, unknown>> | undefined): { mcpFailed?: string[] } {
+  if (!Array.isArray(servers) || !custom) return {};
+  const failed = servers.flatMap((server) => {
+    const record = server && typeof server === "object" ? server as { name?: unknown; status?: unknown } : null;
+    return typeof record?.name === "string" && record.status === "failed" && Object.hasOwn(custom, record.name) ? [record.name] : [];
+  });
+  return failed.length ? { mcpFailed: failed } : {};
+}
 import { PRESTART_IDLE_MS, armIdleClose, engineIdleMs, sessionIdlePolicy, stopIdleClose, stoppedForRoom } from "./session-idle.ts";
 import { keyedStable, promptHalves, withRosterNote, withVolatileNote } from "./prompt-split.ts"; import { CLAUDE_OWN_MEMORY_OFF } from "./claude-own-memory.ts";
 import { versionAtLeast } from "./acp/version-probe.ts";

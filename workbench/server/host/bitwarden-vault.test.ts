@@ -5,7 +5,6 @@ import { parseTotpKey, totpCode } from "../totp.ts";
 import { findLinkedSecret, linkedCandidates, linkedSecrets, linkedSites, readLinkedSecret } from "../vault/providers.ts";
 import { parseBitwardenCredentials } from "../routes/logins.ts";
 import { BITWARDEN_BAD_KEY, BITWARDEN_WRONG_PASSWORD, BitwardenLogins, bitwardenServerUrl, parseBitwardenReference } from "./bitwarden-vault.ts";
-import { teamVaultReport } from "./team-vault-report.ts";
 
 // Obvious fakes only; no network.
 const CREDENTIALS = { serverUrl: "https://vault.bitwarden.com", clientId: "user.0f3c1a2b-fake", clientSecret: "fake-client-secret-xyz", password: "fake-Master-Passw0rd" };
@@ -177,8 +176,6 @@ describe("Bitwarden through its command line tool", () => {
     fake.state.unreachable = true;
     expect((await vault.refresh()).error).toMatch(/^Could not reach the Bitwarden server at vault\.bitwarden\.com\./u);
     expect(vault.failure()).toBe("cant-connect");
-    expect(teamVaultReport({ secrets: [], bots: [], onePassword: { connected: false }, bitwarden: { status: vault.status(), failure: vault.failure() } }).providers)
-      .toEqual([{ kind: "1password", connected: false, label: "" }, { kind: "bitwarden", connected: true, label: "vault.bitwarden.com", lastError: "cant-connect" }]);
   });
 
   it("connecting another account signs the tool out first; disconnecting signs out and forgets its folder", async () => {

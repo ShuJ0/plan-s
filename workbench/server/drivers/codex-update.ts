@@ -1,7 +1,6 @@
 // What the engine card offers when a newer stable Codex CLI is out: the update command for the configured executable.
 import { existsSync } from "node:fs";
 import { dirname } from "node:path";
-import { cloudHomeConfigured } from "../cloud-home.ts";
 import type { ProviderSnapshot } from "../contracts.ts";
 import { enginesBinDir, enginesPrefix, npmInstallArgs } from "../engine-install.ts";
 import { findCliCandidates, splitCliString } from "../env-path.ts";
@@ -38,10 +37,10 @@ function runsAppCopy(cli: string): boolean {
   return found !== undefined && dirname(found) === enginesBinDir();
 }
 
-export async function codexReleaseUpdate(version: string, cli: string, onCloud = cloudHomeConfigured()): Promise<ProviderSnapshot["update"] | undefined> {
+export async function codexReleaseUpdate(version: string, cli: string, onCloud = false): Promise<ProviderSnapshot["update"] | undefined> {
   const latest = await readLatestCodexRelease();
   if (!latest || !codexVersionBehind(version, latest)) return undefined;
-  // My Cloud's Codex comes with the image, in a folder nobody can write to, and updates with the Cloud: nothing to offer there.
+  // The image's Codex comes in a folder nobody can write to, and updates with the image: nothing to offer there.
   if (onCloud) return undefined;
   const pinned = pinnedNpmVersion("codex");
   const needsTerminal = pinned !== undefined && codexVersionBehind(pinned, latest);

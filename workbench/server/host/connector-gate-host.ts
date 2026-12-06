@@ -4,14 +4,10 @@
 import type * as Composio from "../composio.ts";
 import type { AppConfig } from "../config.ts";
 import type { AppInstallation, GateApps } from "../connector-gate.ts";
-import { asPerson, type PersonAppsAccess } from "../team-connections.ts";
 
 export interface ConnectorGateAppsDeps {
   cfg(): AppConfig;
   composio: Pick<typeof Composio, "configured" | "connectedServices" | "sharedConnectedInventory" | "connectedServiceSlugs" | "listConnectorTools" | "relayMcp">;
-  /** The apps each person connects for themselves (only on a Team Cloud). */
-  personApps(): readonly string[];
-  appsAccess(person: string): PersonAppsAccess | null;
   policyRefusal(slugs: readonly string[], serviceSlugs: readonly string[]): string | undefined;
 }
 
@@ -22,26 +18,14 @@ export function createConnectorGateApps(deps: ConnectorGateAppsDeps): GateApps {
   return {
     configured: () => composio.configured(deps.cfg()),
     policyRefusal: deps.policyRefusal,
-    installation(person, toolkit): AppInstallation | null {
-      if (!deps.personApps().includes(toolkit)) {
-        const cfg = deps.cfg();
-        return {
-          id: "shared",
-          connected: async () => (await composio.sharedConnectedInventory(cfg)).services,
-          serviceSlugs: () => composio.connectedServiceSlugs(cfg),
-          readOnlyTools,
-          relay: (frame, session, signal) => composio.relayMcp(cfg, frame as never, session, undefined, signal),
-        };
-      }
-      const own = person ? deps.appsAccess(person) : null;
-      if (!person || !own) return null;
-      const [cfg, access] = asPerson(deps.cfg(), own);
+    installation(_person, _toolkit): AppInstallation | null {
+      const cfg = deps.cfg();
       return {
-        id: `person:${person}`,
-        connected: () => composio.connectedServices(cfg, access),
-        serviceSlugs: () => composio.connectedServiceSlugs(cfg, access),
+        id: "shared",
+        connected: async () => (await composio.sharedConnectedInventory(cfg)).services,
+        serviceSlugs: () => composio.connectedServiceSlugs(cfg),
         readOnlyTools,
-        relay: (frame, session, signal) => composio.relayMcp(cfg, frame as never, session, undefined, signal, access),
+        relay: (frame, session, signal) => composio.relayMcp(cfg, frame as never, session, undefined, signal),
       };
     },
   };

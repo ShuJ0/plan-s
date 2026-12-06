@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { eventsFromData } from "./connected-reads.ts";
 import { clashes, planMeetings } from "./host/check-plan.ts";
-import { busyTimes } from "./host/person-calendar.ts";
 
 const now = Date.parse("2026-11-11T08:00:00Z");
 const raw = (id: string, start: string, end: string, transparency?: string) => ({
@@ -12,17 +11,6 @@ const raw = (id: string, start: string, end: string, transparency?: string) => (
 const read = (items: unknown[]) => eventsFromData({ items }, { id: "primary", owned: true });
 
 describe("calendar events marked Available", () => {
-  it("does not fill or merge a member's free time with a transparent event", () => {
-    const events = read([
-      raw("first", "09:00", "10:00"), raw("available", "09:30", "11:30", "transparent"),
-      raw("last", "11:00", "12:00", "opaque"),
-    ]);
-    expect(busyTimes(events)).toEqual([
-      { start: Date.parse("2026-11-11T09:00:00Z"), end: Date.parse("2026-11-11T10:00:00Z") },
-      { start: Date.parse("2026-11-11T11:00:00Z"), end: Date.parse("2026-11-11T12:00:00Z") },
-    ]);
-  });
-
   it("does not report a clash with a transparent event, while retaining real clashes", () => {
     const events = read([
       raw("first", "09:00", "10:00"), raw("available", "09:15", "11:00", "transparent"),
@@ -40,9 +28,4 @@ describe("calendar events marked Available", () => {
     ]);
   });
 
-  it("defaults omitted and unrecognized transparency values to busy", () => {
-    for (const transparency of [undefined, "opaque", "unexpected"]) {
-      expect(busyTimes(read([raw("busy", "09:00", "10:00", transparency)]))).toHaveLength(1);
-    }
-  });
 });

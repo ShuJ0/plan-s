@@ -6,7 +6,7 @@
 // chat, a group chat) and the person can; anything else, a private chat above all, is taken as "no conversation", so
 // nobody, an admin included, learns that it is open, which bot it is with or that it exists.
 import { ownerEmail } from "../../shared/bot-owner.ts";
-import { PRESENCE_HERE_PATH, type PersonPresence, type PresenceFrame } from "../../shared/team-presence.ts";
+import { PRESENCE_HERE_PATH, type PersonPresence, type PresenceFrame } from "../team-presence-types.ts";
 import { audienceMember, type Audience } from "../audience.ts";
 import type { VisibleSet, Viewer } from "../bot-visibility.ts";
 import { PASS, type RouteHandler } from "../routes/table.ts";

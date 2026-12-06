@@ -21,7 +21,7 @@ import type { RoomThreadCloser, RoomThreadOwner, RoomThreadSummariesResponse } f
 import { messageTextRefusal } from "../message-text.ts";
 import { prepareRoomPointed, roomPickBots, type RoomPick } from "../room-pointed.ts";
 import { refusalBody } from "../user-errors.ts";
-import type { PhoneSecretSubmissionRegistry } from "../phone-secret.ts";
+import type { PhoneSecretSubmissionRegistry } from "../secret-submissions.ts";
 import { personOf, promptWithReply, type PersonName } from "../replies.ts";
 import { clientGroupPatchViolation, requestSource, type RequestAuth } from "../request-auth.ts";
 import type { RoomContextTracker } from "../room-context.ts";

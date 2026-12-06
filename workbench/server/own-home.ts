@@ -1,11 +1,23 @@
 // A server of one person's own (`openmausbot serve` on their VPS or Mac mini) can be their home, as My Cloud is: its owner
 // moves a computer's bots into it, and that computer then works for it. Security: only where nobody else signs in, so no
 // one else's bots or turns ever reach a computer lent this way, and never a Cloud, a team's Cloud or a hosted workspace.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { nameFromEmail } from "../shared/bot-owner.ts";
-import { movedFrom } from "./cloud-send-arrived.ts";
 import type { OwnServer } from "./person-key.ts";
 import type { RequestAuth } from "./request-auth.ts";
 import type { SessionRecord } from "./sessions.ts";
+
+/** Where this server's owner last moved a computer's bots here from (formerly cloud-send-arrived.ts). */
+export interface MovedFrom { computer: string; at: number; told: string[] }
+
+export function movedFrom(dataDir: string): MovedFrom | null {
+  try {
+    const raw = JSON.parse(readFileSync(join(dataDir, "moved-from.json"), "utf8")) as Partial<MovedFrom>;
+    if (typeof raw.computer !== "string" || !raw.computer.trim() || !Number.isSafeInteger(raw.at)) return null;
+    return { computer: raw.computer, at: raw.at!, told: Array.isArray(raw.told) ? raw.told.filter((id): id is string => typeof id === "string") : [] };
+  } catch { return null; }
+}
 
 export interface OwnServerFacts {
   /** A Cloud home, a team's Cloud or a hosted workspace: MausBot or an organization runs it, never one person. */

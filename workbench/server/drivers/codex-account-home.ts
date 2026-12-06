@@ -7,7 +7,6 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 
 import { DATA_DIR } from "../config.ts";
-import { cloudHomeConfigured } from "../cloud-home.ts";
 import { hostedWorkspaceConfigured } from "../enterprise.ts";
 
 /** One folder per added account, named by a hash of its instance id. */
@@ -23,5 +22,5 @@ export function chatgptAccountHome(instanceId: string, dataDir: string = DATA_DI
 /** A ChatGPT-plan account on a server whose browser sign-in cannot call back: it signs in with Codex's device code. */
 export function chatgptAccountSignsInByDevice(config: unknown, env: NodeJS.ProcessEnv = process.env): boolean {
   return (config as { authMode?: unknown } | null | undefined)?.authMode === "chatgpt-plan"
-    && (hostedWorkspaceConfigured(env) || cloudHomeConfigured(env));
+    && hostedWorkspaceConfigured(env);
 }

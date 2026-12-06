@@ -6,7 +6,7 @@ import type { ModelSelection, ProviderInstance } from "../contracts.ts";
 import type { Coordinator } from "../coordinator.ts";
 import type { Handoffs } from "../delta-context.ts";
 import type { hostedModelPolicy } from "../hosted-models.ts";
-import type { PhoneSecretSubmissionRegistry } from "../phone-secret.ts";
+import type { PhoneSecretSubmissionRegistry } from "../secret-submissions.ts";
 import { ownerOrAdmin, type RequestAuth } from "../request-auth.ts";
 import { taskCreationKey } from "../send-idempotency.ts";
 import type { RoutineManager } from "../routines.ts";
