@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { CloudOff, Loader2 } from "lucide-react";
-import { cloudAsleep, onCloudPower } from "@/lib/cloud-power";
 import { cloudWorkLine, useCloudWork, useNow } from "@/lib/cloud-work";
 import { t } from "@/lib/i18n";
 import { retryLiveEvents } from "@/lib/live-events";
@@ -16,8 +15,8 @@ export function LiveConnectionStrip({ connected, hydrated }: { connected: boolea
   const [late, setLate] = useState(false);
   const [help, setHelp] = useState(false);
   const [online, setOnline] = useState(() => typeof navigator === "undefined" || navigator.onLine !== false);
-  const [asleep, setAsleep] = useState(cloudAsleep);
-  useEffect(() => onCloudPower(setAsleep), []);
+  const [asleep, setAsleep] = useState(false);
+  useEffect(() => undefined, []);
   useEffect(() => {
     const on = () => setOnline(true), off = () => setOnline(false);
     window.addEventListener("online", on);

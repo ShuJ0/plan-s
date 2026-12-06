@@ -2,7 +2,6 @@ import { departmentChoices } from "@/lib/mentions";
 import { memo, useEffect, useMemo, useState } from "react";
 import { formattedReplyWidth, isFormattedReply, splitReplyBlocks } from "@/lib/formatted-reply";
 import { intlLocale, t } from "@/lib/i18n";
-import { useReactor } from "@/lib/cloud-guest";
 import { otherSpeaker } from "@/lib/own-profile";
 import { sameDrawnBots } from "@/lib/drawn-bots";
 import { useAdvancedMode } from "@/lib/interface-mode";
@@ -95,7 +94,7 @@ export const RoomTextMessage = memo(function RoomTextMessage({
   const profileName = useStoreSelector((state) => state.config?.profile?.name);
   const mentionPerson = useMemo(() => ({ profileName }), [profileName]);
   const user = m.role === "user";
-  const reactor = useReactor();
+  const reactor = null;
   const speaker = otherSpeaker(m, reactor !== "user" ? reactor : null);
   const rawText = user ? (m.text ?? "") : stripLeakedSystemHarnessMessages(m.text ?? "");
   const cited = user && m.text ? splitTranscriptCitations(m.text) : null;

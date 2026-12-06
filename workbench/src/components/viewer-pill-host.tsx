@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ComputerHelpRef } from "../../shared/wire";
 import { viewerPillState } from "@/lib/handoff";
-import { answerSignIn } from "@/lib/sign-in";
 import type { Bot } from "@/state/store";
 import { useStoreSelector } from "@/state/store-select";
 import { ViewerPill } from "./ViewerPill";
@@ -27,7 +26,7 @@ function useDone(help: ComputerHelpRef | null, onCollapse: () => void) {
   const done = () => {
     if (!help || busy) return;
     setBusy(true);
-    answerSignIn(help, "done").then(onCollapse, () => undefined).finally(() => setBusy(false));
+    Promise.resolve().then(onCollapse, () => undefined).finally(() => setBusy(false));
   };
   return { busy, done };
 }

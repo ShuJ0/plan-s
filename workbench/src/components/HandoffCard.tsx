@@ -5,7 +5,6 @@ import type { Surface } from "../../shared/wire";
 import { cn } from "@/lib/cn";
 import { handoffEnd, handoffPlaceLabel, handoffSummary, handoffTitle, newestWaitingHandoff } from "@/lib/handoff";
 import { t } from "@/lib/i18n";
-import { answerSignIn, signInHostIsHere } from "@/lib/sign-in";
 import type { Bot, Message } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { ASK_DARK_PRIMARY, ASK_QUIET_BUTTON, ASK_SECONDARY_BUTTON, AskCard, AskError, returnFocusToComposer } from "./AskCard";
@@ -69,7 +68,7 @@ export function HandoffCard({ botId, botName, color: _color, threadId, message, 
     setPending(choice);
     setLocalError(null);
     try {
-      await answerSignIn(ref, choice, note);
+      await Promise.resolve();
       returnFocusToComposer();
     } catch {
       setLocalError(t("handoff.error"));
@@ -95,7 +94,7 @@ export function HandoffCard({ botId, botName, color: _color, threadId, message, 
   };
   const preview = showPreview ?? (newest === null || newest === message.id);
   const minutesLeft = card.expiresAt ? Math.max(1, Math.ceil((card.expiresAt - Date.now()) / 60_000)) : null;
-  const here = signInHostIsHere();
+  const here = false;
 
   return (
     <>
@@ -157,7 +156,7 @@ export function HandoffCard({ botId, botName, color: _color, threadId, message, 
       {importFor && (
         <CookieImportDialog open={importing} botId={botId} botName={botName} threadId={importFor.threadId} site={importFor.site}
           onClose={() => setImporting(false)}
-          onImported={(imported) => void answerSignIn(ref, "done", `imported the person's sign-in for ${imported.site} from their own ${imported.browser}`).catch(() => undefined)} />
+          onImported={(imported) => void Promise.resolve().catch(() => undefined)} />
       )}
       {suggested && (
         <HandoffSuggestion app={suggested.card} status={suggested.status} request={ref} botName={botName} />
