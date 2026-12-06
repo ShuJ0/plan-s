@@ -5,7 +5,6 @@ dist
 dist-server
 dist-electron
 dist-native
-dist-companion
 dist-updater
 release
 coverage
@@ -35,7 +34,7 @@ apps/docs/**
 !apps/docs/package.json
 cloudflare/**
 !cloudflare/control-plane/package.json
-# electron/ and companion/ stay: the server and the web app import many of their modules.
+# electron/ stays: the server and the web app import many of its modules.
 electron/resources/cloudflared*
 ios
 android
