@@ -32,7 +32,7 @@
 | Electron userData | `<appData>/openmausbot` | `<appData>/workbench` | 新目录不存在且旧目录存在时，复制到 staging 并原子改名（**旧目录原地保留**）；复制/落位失败时**本启动继续用旧目录**并清理 staging，下次启动重试，绝不空启动；两边都在时保留两者、只读新目录 | 旧目录原样保留，回退旧版本直接读它；新目录只是副本 |
 | 服务端数据目录默认值 | `~/.openmausbot` | `~/.workbench` | `OMB_DATA_DIR` 仍最优先，且**显式设置后不执行任何旧目录迁移**（那是 person 自己的路径；桌面租约同样不迁移）；未设置时，新目录不存在则依次尝试 `~/.openmausbot`、`~/.opengrokbot`，复制到 staging 并原子改名（**旧目录原地保留**）；复制/落位失败时**启动报错**，不创建空目录；新目录已存在则保留所有旧目录 | 旧目录原样保留时可直接指回；显式 `OMB_DATA_DIR` 不受影响 |
 | launcher 标记 | `OpenMausBotLocalApp` / `X-OpenMausBot-LocalApp` | `WorkbenchLocalApp` / `X-Workbench-LocalApp` | **只写新标记**；读取时同时识别两个旧标记，已安装 launcher 在下次安装/清理时被识别并重写 | 旧 launcher 仍被旧版本识别；新版本不会把旧 launcher 当作“别人的”删掉 |
-| npm 包名 | `openmausbot` | `@shuj0/workbench`（`workbench` 已被 npm 占用） | CLI 二进制名保留 `openmausbot`，因此已安装用户的命令不变；发版脚本与文档改用 scoped 包名 | 回退后旧包名仍可发布；新包名需要另行 deprecate |
+| npm 包名 | `openmausbot` | `@shuj0/workbench`（`workbench` 已被 npm 占用） | CLI 二进制名保留 `openmausbot`，因此已安装用户的命令不变；发版脚本与文档改用 scoped 包名；旧服务单元里的 `npx openmausbot` 与新 `npx @shuj0/workbench` 都报告为 npx 安装 | 回退后旧包名仍可发布；新包名需要另行 deprecate |
 | Linux DEB/RPM 包名 | `openmausbot` | **保留 `openmausbot`** | `electron-builder.yml` 的 `linux.packageName` 显式钉住，升级仍替换同一包；应用显示名/可执行文件名不受影响 | 无需回滚；若将来改名需另写升级迁移 |
 | 更新源 | `milind-soni/OpenMausBot` | `ShuJ0/plan-s` | electron-builder `publish.owner/repo`、`update-check.ts` 的 latest/stable URL、release notes URL 全部改指自有仓库 | 回退只改回 URL；不涉及本机数据 |
 | desktop owner capability header | `x-openmausbot-desktop-owner` | `x-workbench-desktop-owner` | 服务端同时接受旧 header 一个过渡版本；客户端只发新 header | 旧 header 兼容读取可直接删 |
