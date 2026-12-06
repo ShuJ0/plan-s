@@ -1,7 +1,7 @@
 // A person's own Claude subscription sign-in on a Team Cloud (engine-homes/own-claude.ts): any member signs in, checks and
 // signs out their own, in their own engine home, while the team's rules allow Claude. An admin's request to the account's
 // sign-in routes is their own too: a subscription sign-in is never the team's.
-import { signInReasonOf } from "../../shared/sign-in-outcome.ts";
+import { signInReasonOf } from "../sign-in-outcome.ts";
 import { ownClaudeAccount, type OwnStatus } from "../engine-homes/own-claude.ts";
 import { personKey } from "../person-key.ts";
 import { completeFromBody, type ProviderAuthSessions } from "../provider-auth-sessions.ts";

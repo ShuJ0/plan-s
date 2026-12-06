@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { handoffResumePrompt, HANDOFF_EXPIRY_MS, signInOutcome } from "../../shared/sign-in-request.ts";
+import { handoffResumePrompt, HANDOFF_EXPIRY_MS, signInOutcome } from "../sign-in-request.ts";
 import type { ComputerHelpRef } from "../../shared/wire.ts";
 import type { BotRecord, Message } from "../store.ts";
 import { createHandoffRequests, handoffPlace, type HandoffRequestDeps } from "./handoff-requests.ts";

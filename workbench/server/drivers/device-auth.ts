@@ -6,8 +6,8 @@ import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { stripVTControlCharacters } from "node:util";
-import { deviceSignInPrompt, type DeviceSignInProvider } from "../../shared/device-sign-in.ts";
-import { withSignInReason, type SignInOutcome } from "../../shared/sign-in-outcome.ts";
+import { deviceSignInPrompt, type DeviceSignInProvider } from "../device-sign-in.ts";
+import { withSignInReason, type SignInOutcome } from "../sign-in-outcome.ts";
 import type { ProviderAuthenticationStart, ProviderAuthenticationStatus } from "../contracts.ts";
 import { killCliTree, spawnCli } from "../procs.ts";
 
@@ -40,7 +40,7 @@ export interface DeviceSignIn {
   install: string;
   /** One safe sentence for a failed login command; never the CLI's own words, which may carry tokens. */
   failure(output: string): string;
-  /** The same as a fixed code (shared/sign-in-outcome.ts); unset: `exited`. */
+  /** The same as a fixed code (server/sign-in-outcome.ts); unset: `exited`. */
   failureReason?(output: string): SignInOutcome;
   /** Checked before a sign-in, so a working one is never replaced, and after it to confirm. */
   status?: { args: readonly string[]; read(code: number | null, output: string): DeviceSignInState };

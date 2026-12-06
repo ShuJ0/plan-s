@@ -3,7 +3,7 @@
 // the chat, a restart, another branch) reads the same. A card a person isn't looking at reaches them by notification,
 // and a turn that ends resting on them says so instead of "finished".
 import { openPersonWait, personWait, personWrote, restingOnPerson, type PersonWait } from "../../shared/person-wait.ts";
-import { isHandoff } from "../../shared/sign-in-request.ts";
+import { isHandoff } from "../sign-in-request.ts";
 import type { Notification } from "../../shared/notification.ts";
 import { NEEDS_YOU_WINDOW_MS } from "../../shared/today.ts";
 import { buildNotification } from "../notify.ts";

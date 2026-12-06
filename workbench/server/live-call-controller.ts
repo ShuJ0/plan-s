@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { spokenConsent } from "../shared/call-consent.ts";
 import { LIVE_COPY, liveCardKind, liveStepLabel } from "../shared/live-approval.ts";
 import { botCallVoice, clampAppend, commentaryChunks, geminiLiveVoice, LiveTranscript, SpokenLines } from "../shared/live-call.ts";
-import { signInWaits } from "../shared/sign-in-request.ts";
+import { signInWaits } from "./sign-in-request.ts";
 import type { LiveCallRecord, LiveCallState, LiveClient, LiveCodexProgressFrame, LiveElevenLabsTransport, LiveEndReason, LiveFishTransport, LiveGeminiTransport, LiveProvider } from "../shared/wire.ts";
 import { FISH_AGENT_VOICE } from "./live-fish.ts";
 import { cardPrompt, setupPrompt, VERBATIM_COPY } from "./live-call-copy.ts";

@@ -3,8 +3,8 @@
 // A handoff waits a bounded time: past its expiresAt it ends on its own and the bot is told, also across a restart.
 import {
   HANDOFF_EXPIRY_MS, HANDOFF_INSTRUCTION_MAX, handoffNeed, isPendingSignInRequest, normalizeSignInSite, signInWaits,
-} from "../../shared/sign-in-request.ts";
-import type { HandoffNeed } from "../../shared/sign-in-request.ts";
+} from "../sign-in-request.ts";
+import type { HandoffNeed } from "../sign-in-request.ts";
 import type { ComputerHelpRef, SignInRequestCardData } from "../../shared/wire.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
 import type { Surface } from "../surface.ts";

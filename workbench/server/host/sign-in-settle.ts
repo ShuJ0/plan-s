@@ -1,6 +1,6 @@
 import { userError } from "../user-errors.ts";
 import { savedLoginResumePrompt } from "../../shared/logins.ts";
-import { handoffNote, isHandoff, signInCardResumePrompt, signInOutcome, signInWaits } from "../../shared/sign-in-request.ts";
+import { handoffNote, isHandoff, signInCardResumePrompt, signInOutcome, signInWaits } from "../sign-in-request.ts";
 import type { ComputerHelpRef } from "../../shared/wire.ts";
 import type { HandoffView } from "../coordinator.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
