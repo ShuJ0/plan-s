@@ -25,46 +25,8 @@ type CheckBackWake = { id: string; ownerLine: string };
 const cloudHomeLendingRefusal = (_turn: unknown): null => null;
 const cloudHomeOwnTurnRefusal = (_turn: unknown): null => null;
 const createCloudRoutineAuthors = (_file: string): RoutineAuthors | null => null;
-/** No Cloud home lends a computer here, so every lending gate is open. */
-const createCloudLendingTurns = (_deps: {
-  [key: string]: unknown;
-  directRequest(threadId: string): unknown;
-  threadStarter(threadId: string): string | undefined;
-  ownerStartedRun(runId: string): boolean;
-  memoryChangedBySomeoneElse(botId: string): boolean;
-  routineRefused?(threadId: string, runId: string, name: string, used: boolean): void;
-  handedSince?(threadId: string, since: number): boolean;
-}): {
-  checkBackOwnerLine: (capability: unknown) => string | undefined;
-  cloudLendingTurn: (capability: unknown) => Record<string, unknown>;
-  cloudLendingRefusalNotice: (capability: unknown) => string | null;
-  cloudLendingRefusalForBot: (capability: unknown, used?: boolean) => string | null;
-  cloudLendingRefusal: (turn: unknown) => null;
-  cloudThreadStarters: (threadId: string) => Array<string | undefined>;
-  cloudBotOpened: (threadId: string) => boolean;
-  cloudLendingView: (capability: { threadId: string }) => boolean;
-  cloudReportFromOthers: (message: unknown) => boolean;
-  handsOnLending: (capability: unknown) => boolean;
-  handedInUnproven: (threadId: string) => void;
-  roomTurnStarted: (generation: string, operation: unknown) => void;
-  roomTurnEnded: (operation: unknown) => void;
-  roomRun: (generation: string) => { requestMessageId?: string; cancelled: boolean } | undefined;
-} => ({
-  checkBackOwnerLine: () => undefined,
-  cloudLendingTurn: () => ({}),
-  cloudLendingRefusalNotice: () => null,
-  cloudLendingRefusalForBot: () => null,
-  cloudLendingRefusal: () => null,
-  cloudThreadStarters: () => [],
-  cloudBotOpened: () => false,
-  cloudLendingView: () => false,
-  cloudReportFromOthers: () => false,
-  handsOnLending: () => false,
-  handedInUnproven: () => {},
-  roomTurnStarted: () => {},
-  roomTurnEnded: () => {},
-  roomRun: () => undefined,
-});
+/* The Cloud's lending gates, as a server with no Cloud home answers them (#26): server/host/cloud-lending-turns.ts. */
+import { createCloudLendingTurns } from "./host/cloud-lending-turns.ts";
 /** A person no owner test accepts (off-cloud, a loopback service is never the owner). */
 const NOT_THE_OWNER = "not-the-owner";
 const ownerOnlyConversation = (..._args: unknown[]): boolean => false;
@@ -9019,20 +8981,8 @@ const modelRequests = new ModelRequestService({
   validateModel: validateModelProposal,
   driverCapabilities: driverCapabilitiesFor,
 });
-/** Team setup is not a feature of this server, so nothing is proposed. */
-class TeamSetupRequestService {
-  constructor(_deps: unknown) {}
-  async resolve(_args: unknown): Promise<null> { return null; }
-  async undo(_args: unknown): Promise<{ claimed: false; state: "invalid"; error: string; status: number }> {
-    return { claimed: false, state: "invalid", error: "Team setup is not available on this server.", status: 409 };
-  }
-  async submit(_args: unknown): Promise<any> {
-    return { state: "blocked", detail: "Team setup is not available on this server." };
-  }
-  async submitDeletion(_args: unknown): Promise<any> {
-    return { state: "blocked", detail: "Team setup is not available on this server." };
-  }
-}
+/* Team setup is not a feature of this server, so nothing is proposed (#26): server/host/team-setup-requests.ts. */
+import { TeamSetupRequestService } from "./host/team-setup-requests.ts";
 const teamSetupRequests = new TeamSetupRequestService(null);
 /** Team setup cards are not made on this server: the route settles nothing. */
 const resolveAndSendTeamSetup = async (_res: ServerResponse, _args: { botId: string; threadId: string; requestId: string; behavior: string }, _ownerReview: boolean): Promise<boolean> => false;

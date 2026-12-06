@@ -25,6 +25,11 @@
 保留功能里被连带裁掉的部分（引擎登录、MCP OAuth 登录、部门/分组对话框、sign-in 卡）已从上游恢复。
 接下来是画布/卡片/执行器的施工票（#15–#18）。
 
+**留下的云端 / 手机兼容 stub 逐个有结论（#26）**：见 [`../docs/adr/0001-cloud-seam-and-compat-stubs.md`](../docs/adr/0001-cloud-seam-and-compat-stubs.md)。
+一句话：都**保留为 seam 并补了测试**（Cloud 出借闸门 fail-open、团队建 bot 空壳 fail-closed、`/provide` 503
+兼容回执、`places-together` / `place-chat` 的类型化禁用态、`computer-sharing.mjs` 的 Cloud 半边默认关闭），
+只有 `src/lib/e2e/*` 的握手覆盖缺口是**接受并记录**。本构建里这些功能**均不可用**。
+
 ## 打包（macOS）
 
 打包在 `workbench/` 下执行，需要 macOS + Xcode 命令行工具（`swiftc`，构建语音助手）与网络
