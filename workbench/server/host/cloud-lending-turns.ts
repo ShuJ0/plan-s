@@ -1,11 +1,7 @@
-// The Cloud's lending gates, as a server with no Cloud home answers them. A Cloud home (server/index.ts, `CLOUD_HOME`)
-// is the only thing that lends a computer to a turn, so a home that is not one lends nothing: every gate is open, which
-// is what "fail-open" means here — a turn is never held back, refused or credited to a Cloud that will not answer.
-//
-// This is the stand-in for the Cloud-only module #14 deleted. It stays as a seam: server/index.ts destructures it exactly
-// as it would a real one, so a build that ships a Cloud home substitutes its own factory here (the machine seam is
-// server/cloud-computer-provider.ts `CloudComputerProvider`, which supplies the machines a turn runs on). Until then it
-// reads no store, no routine and no lending memory: it is a pure answer, and a test holds it to that.
+// Only a Cloud home lends a computer to a turn, so a server with none lends nothing: every gate is open. "Fail-open"
+// here means a turn is never held back, refused or credited to a Cloud that will not answer. A build that ships a
+// Cloud home substitutes its own factory here; this one reads no store, no routine and no lending memory, and a test
+// holds it to that.
 export interface CloudLendingDeps {
   [key: string]: unknown;
   directRequest(threadId: string): unknown;

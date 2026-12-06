@@ -20,13 +20,13 @@ import { RoomContextTracker, roomResetNote } from "./room-context.ts";
 import { createRoomTranscript, GROUP_CONTEXT_MESSAGES } from "./host/room-transcript.ts";
 import { createRoomSessions } from "./host/room-sessions.ts"; import { createRoomSpeakers, type RoomSpeaker } from "./host/room-speaker.ts";
 import { LentComputers, provenRequestPerson, SharedComputers, sharedComputerOperation } from "./shared-computers.ts"; import { lentScreenResult } from "./lent-screen-guidance.ts"; import { DeviceLinks } from "./device-links.ts"; import { createLentMcp, isLentMcpPath } from "./lent-mcp.ts";
+import { createCloudLendingTurns } from "./host/cloud-lending-turns.ts";
+import { TeamSetupRequestService } from "./host/team-setup-requests.ts";
 /* Stand-ins for the Cloud-only modules this server does not ship. */
 type CheckBackWake = { id: string; ownerLine: string };
 const cloudHomeLendingRefusal = (_turn: unknown): null => null;
 const cloudHomeOwnTurnRefusal = (_turn: unknown): null => null;
 const createCloudRoutineAuthors = (_file: string): RoutineAuthors | null => null;
-/* The Cloud's lending gates, as a server with no Cloud home answers them (#26): server/host/cloud-lending-turns.ts. */
-import { createCloudLendingTurns } from "./host/cloud-lending-turns.ts";
 /** A person no owner test accepts (off-cloud, a loopback service is never the owner). */
 const NOT_THE_OWNER = "not-the-owner";
 const ownerOnlyConversation = (..._args: unknown[]): boolean => false;
@@ -8981,8 +8981,6 @@ const modelRequests = new ModelRequestService({
   validateModel: validateModelProposal,
   driverCapabilities: driverCapabilitiesFor,
 });
-/* Team setup is not a feature of this server, so nothing is proposed (#26): server/host/team-setup-requests.ts. */
-import { TeamSetupRequestService } from "./host/team-setup-requests.ts";
 const teamSetupRequests = new TeamSetupRequestService(null);
 /** Team setup cards are not made on this server: the route settles nothing. */
 const resolveAndSendTeamSetup = async (_res: ServerResponse, _args: { botId: string; threadId: string; requestId: string; behavior: string }, _ownerReview: boolean): Promise<boolean> => false;

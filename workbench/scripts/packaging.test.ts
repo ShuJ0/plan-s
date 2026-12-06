@@ -1,13 +1,10 @@
-// #24: the pruned repository must still package. `package:prepare` chains the
-// build steps and electron-builder copies what they stage, so neither
-// package.json nor electron-builder.yml may name a tree the prune deleted, and
-// every chained pnpm step must resolve to a script that exists.
+// The packaging configuration must describe a repository that packages: `package:prepare` chains the build steps and
+// electron-builder copies what they stage, so neither package.json nor electron-builder.yml may name a tree the build
+// does not produce, and every chained pnpm step must resolve to a script that exists.
 //
-// This is the packaging configuration's public seam: package.json's scripts,
-// electron-builder.yml, the tsconfigs the chain typechecks, and the checked-in
-// `build/` resources electron-builder reads. A behavioural package test would
-// need the network plus a full build, so the end-to-end evidence (electron-builder
-// output, artifact contents) lives in this ticket's report and README instead.
+// These are the configuration's inputs: package.json's scripts, electron-builder.yml, the tsconfigs the chain
+// typechecks, and the checked-in `build/` resources electron-builder reads. A behavioural package test would need the
+// network plus a full build, so the end-to-end evidence (electron-builder output, artifact contents) lives in README.
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";

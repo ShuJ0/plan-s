@@ -30,7 +30,7 @@ interface PlaceChatBridge {
   openInPlace?: (id: string, fresh?: boolean) => Promise<{ ok: boolean }>;
   cloudAwake?: () => Promise<boolean>;
 }
-/** electron/places-together.mjs is gone: a My Cloud bot opens on My Cloud's own page, never here. */
+/** This build has no in-place bridge: a My Cloud bot opens on My Cloud's own page, never here. */
 const bridge = (): PlaceChatBridge | undefined => undefined;
 
 /** The bots a fresh read of this page's own server keeps: the one My Cloud bot open in place is not its server's to list. */

@@ -55,10 +55,16 @@ test("an existing workspace window without a loading screen is left alone", () =
 
 test("main opens the startup window once links have an opener and before activate", () => {
   const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
-  const opener = main.indexOf("openWindowForLink = () => {");
-  const startup = main.indexOf("openStartupWindow({ hiddenStart, windows: appWindows(), loadingWindow: startupScreen?.window, open: openWindowForLink });");
-  const activate = main.indexOf('app.on("activate", () => {');
+  // Comments do not run: strip them so a commented-out call cannot pass an order check.
+  const code = main
+    .replace(/\/\*[\s\S]*?\*\//gu, "")
+    .replace(/(^|\s)\/\/.*$/gmu, "$1");
+  const opener = code.search(/openWindowForLink\s*=\s*\(\)\s*=>\s*\{/u);
+  const startup = code.search(/openStartupWindow\(\{\s*hiddenStart,\s*windows:\s*appWindows\(\),\s*loadingWindow:\s*startupScreen\?\.window,\s*open:\s*openWindowForLink,?\s*\}\)/u);
+  const activate = code.search(/app\.on\(\s*["']activate["']\s*,\s*\(\)\s*=>\s*\{/u);
   assert.ok(opener >= 0, "openWindowForLink is assigned");
+  assert.ok(startup >= 0, "the startup window is opened");
+  assert.ok(activate >= 0, "the activate handler is registered");
   assert.ok(startup > opener, "the startup window opens after links and the tray have an opener");
   assert.ok(activate > startup, "activate comes after the startup window");
 });

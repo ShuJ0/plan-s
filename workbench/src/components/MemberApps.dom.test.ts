@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
-// A Team Cloud's member sees only the apps that are theirs to connect (#13/#14 kept MemberApps, which lazy-views.tsx
-// still loads): what the team's admins connect for everyone is not theirs to change, so it is not here.
+// A Team Cloud's member sees only the apps that are theirs to connect (MemberApps, which the lazy views load): what
+// the team's admins connect for everyone is not theirs to change, so it is not here.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";

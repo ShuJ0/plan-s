@@ -140,7 +140,7 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
   const fixtureTemp = join(dataDir, "tmp");
   // A node of the fixture's own, not the folder node happens to sit in: a machine
   // whose node lives beside its own engine CLIs (a dsh next to node) would otherwise
-  // leak them into every fixture, which #2035's blindness assertion covers too.
+  // leak them into every fixture, which the blindness assertion in milind-soni/OpenMausBot#2035 covers too.
   const fixtureBin = join(dataDir, "bin");
   mkdirSync(fixtureBin, { recursive: true });
   const nodeName = process.platform === "win32" ? "node.exe" : "node";

@@ -1,8 +1,7 @@
 // Team setup — a Chief proposing bots for its team, and the deletions a team asks for — is a Cloud feature this server
-// does not ship (#14). The internal tools (`POST /api/internal/team-setup-requests`, `.../bot-deletion-requests`) still
-// accept the call, so this service answers every one of them "blocked" with one sentence: the caller is told why, and
-// nothing is proposed, applied or settled. It is a stand-in for the Cloud-only service #14 deleted, kept as the seam
-// server/index.ts calls it through; a build that ships team setup substitutes its own service here.
+// does not ship. The internal tools (`POST /api/internal/team-setup-requests`, `.../bot-deletion-requests`) accept the
+// call, so this service answers every one of them "blocked" with one sentence: the caller is told why, and nothing is
+// proposed, applied or settled. A build that ships team setup substitutes its own service here.
 const NOT_HERE = "Team setup is not available on this server.";
 
 export class TeamSetupRequestService {

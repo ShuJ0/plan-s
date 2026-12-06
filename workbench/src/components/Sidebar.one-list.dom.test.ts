@@ -1,8 +1,7 @@
 // @vitest-environment happy-dom
-// The one list ("This computer and My Cloud together") needs an electron bridge this build does not ship (#14), so
-// every read of it says "no other place" (src/lib/places-together.ts, src/lib/one-list-sidebar.ts). The sidebar must
-// then be exactly what it was without the feature: this page's own bots in their own departments, no row of another
-// place, no place mark, no department named after one.
+// The one list ("This computer and My Cloud together") needs an electron bridge this build does not ship, so every
+// read of it says "no other place". The sidebar then has no trace of the feature: this page's own bots in their own
+// departments, no row of another place, no place mark, no department named after one.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";

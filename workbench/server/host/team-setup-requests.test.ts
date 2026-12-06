@@ -1,6 +1,6 @@
 // Team setup — a Chief proposing bots, and the deletions a team asks for — is a Cloud feature this server does not
-// ship (#14). The internal tools still call it, so every request is answered "blocked" with the same sentence: nothing
-// is proposed, nothing is applied, and the caller is told why rather than reading a shape it can't use.
+// ship. The internal tools call it, so every request is answered "blocked" with the same sentence: nothing is
+// proposed, nothing is applied, and the caller is told why rather than reading a shape it can't use.
 import { describe, expect, it } from "vitest";
 
 import { TeamSetupRequestService } from "./team-setup-requests.ts";
