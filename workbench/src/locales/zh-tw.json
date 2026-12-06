@@ -8507,7 +8507,7 @@
   "pair.intro.code": "輸入伺服器上的配對代碼。它只能使用一次，有效十分鐘。",
   "pair.openingCloud": "正在開啟 Cloud…",
   "pair.connectingTo": "正在連線至 {name}…",
-  "pair.thisOpenMausBot": "這個 {app}",
+  "pair.thisWorkbench": "這個 {app}",
   "pair.version": "{platform} 上的版本 {version}。",
   "pair.expired": "這個連結已失效或已被使用。請在你電腦上的 {app} 應用程式中開啟「設定 → {section}」，然後選擇「{open}」。",
   "pair.alreadyConnected": "這個瀏覽器已經連線。",

@@ -9592,7 +9592,7 @@
   "pair.intro.code": "Inserisci il codice di abbinamento del server. Funziona una volta, per dieci minuti.",
   "pair.openingCloud": "Apertura del Cloud…",
   "pair.connectingTo": "Collegamento a {name}…",
-  "pair.thisOpenMausBot": "questo {app}",
+  "pair.thisWorkbench": "questo {app}",
   "pair.version": "Versione {version} su {platform}.",
   "pair.expired": "Questo link è scaduto o è già stato utilizzato. Nel {app} app sul tuo computer, aprire Impostazioni → {section} e scegliere {open}.",
   "pair.alreadyConnected": "Questo browser è già collegato.",

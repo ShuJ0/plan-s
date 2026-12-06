@@ -33,7 +33,7 @@ test("no cache where the app's path changes every launch: AppImage and App Trans
   const appImage = serverChildLaunch({
     resourcesPath: "/tmp/.mount_OpenMaXk3f9a/resources",
     userData: "/home/someone/.config/Workbench",
-    env: { APPIMAGE: "/home/someone/OpenMausBot.AppImage" },
+    env: { APPIMAGE: "/home/someone/Workbench.AppImage" },
     exists: () => true,
   });
   assert.equal(appImage.entry, path.join("/tmp/.mount_OpenMaXk3f9a/resources", "server", "desktop-entry.mjs"));

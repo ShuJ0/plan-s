@@ -1,4 +1,4 @@
-# OpenMausBot harness server — hosted/self-hosted tenant image, and the
+# Workbench harness server — hosted/self-hosted tenant image, and the
 # OMB Cloud Pro home machine (docs/cloud-pro.md).
 #
 # Build the renderer + the self-contained server bundle, then ship only those
@@ -16,7 +16,7 @@
 #   docker build --target cloud-home -t omb-cloud-home .
 #   docker buildx build --platform linux/arm64 -t openmausbot .   # Raspberry Pi 4/5, ARM servers
 #
-# HOME is the /data volume, so engine CLI logins (~/.claude, ~/.codex, ...) and OpenMausBot's own state (~/.openmausbot) persist across container
+# HOME is the /data volume, so engine CLI logins (~/.claude, ~/.codex, ...) and Workbench's own state (~/.openmausbot) persist across container
 # restarts.
 #
 # The bots' browsers, engines and shells leave exited processes for an init to

@@ -40,7 +40,7 @@ const STANDALONE_SOCKET = path.join(
   app.getPath("home"),
   "Library/Caches/cua-driver/cua-driver.sock",
 );
-const HOST_BUNDLE_ID = "com.openmausbot.app";
+const HOST_BUNDLE_ID = "com.shuj0.workbench";
 // cua-driver 0.63 reads both as booleans ("0" and "false" both turn them off); "false" everywhere, as Linux needs.
 const CUA_ENV = { CUA_DRIVER_RS_TELEMETRY_ENABLED: "false", CUA_DRIVER_RS_UPDATE_CHECK: "false" };
 const execFileAsync = promisify(execFile);

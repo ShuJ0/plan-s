@@ -83,11 +83,12 @@ const PATH_START = String.raw`(?:(?<=file://)|(?<![A-Za-z0-9_.~\-\\/]))`;
 /** Folders under /Users and /home that belong to no one person. */
 const SHARED_HOMES = new Set(["shared", "linuxbrew", "guest"]);
 
-/** A path through the app's data folder (`.openmausbot`, `.openmausbot-profiles`, …) to `workspaces/<bot>` or
+/** A path through the app's data folder (`.workbench`, `.workbench-profiles`, …; the upstream `.openmausbot` names
+ * are still scrubbed for templates written before the rename) to `workspaces/<bot>` or
  * `task-workspaces/<bot>/<conversation>`, up to 3 folders between them. */
 const WORKSPACE = new RegExp(
   `(?:${PATH_START}(?:[A-Za-z]:${SEP}[Uu]sers${SEP}${WIN_NAME}|~|\\$HOME|%USERPROFILE%|[A-Za-z]:)?(?:${SEP}${SEG}){0,8}?)?` +
-  `${SEP}\\.openmausbot[A-Za-z0-9._-]*(?:${SEP}${SEG}){0,3}?${SEP}(?:task-workspaces${SEP}[A-Za-z0-9_-]+(?:${SEP}[A-Za-z0-9_-]{8,})?|workspaces${SEP}[A-Za-z0-9_-]+)(?![A-Za-z0-9_-])`,
+  `${SEP}\\.(?:openmausbot|workbench)[A-Za-z0-9._-]*(?:${SEP}${SEG}){0,3}?${SEP}(?:task-workspaces${SEP}[A-Za-z0-9_-]+(?:${SEP}[A-Za-z0-9_-]{8,})?|workspaces${SEP}[A-Za-z0-9_-]+)(?![A-Za-z0-9_-])`,
   "g",
 );
 /** A home under a mounted disk or a WSL view of Windows: `/Volumes/<disk>/Users/x`, `/mnt/c/Users/x`. */
@@ -156,7 +157,7 @@ function scrubContacts(text: string, found: Found): string {
 /** Names too common to replace everywhere: a Cloud home's user, a role, a word the template's text needs. */
 const COMMON_NAMES = new Set(["root", "admin", "administrator", "user", "users", "guest", "ubuntu", "debian", "fedora", "centos", "node", "runner",
   "app", "apps", "home", "mac", "macbook", "owner", "default", "test", "tester", "dev", "developer", "ec2-user", "pi", "vagrant", "docker", "omb",
-  "mausbot", "openmausbot", "shared", "public", "community", "work", "team", "bot", "bots", "agent", "system", "linuxbrew", "codespace", "vscode",
+  "mausbot", "openmausbot", "workbench", "shared", "public", "community", "work", "team", "bot", "bots", "agent", "system", "linuxbrew", "codespace", "vscode",
   "coder", "jovyan", "server", "local", "cloud", "workspace", "email", "phone", "secret", "name", "person", "human", "mausbot user"]);
 
 /** The names worth replacing in a template: trimmed, not an address, not a common word, not the credit itself. A single

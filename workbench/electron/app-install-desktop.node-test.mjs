@@ -242,7 +242,7 @@ test("Linux: an executable copy of the desktop entry in the XDG Desktop folder",
   const item = "/home/u/Schreibtisch/Notes.desktop";
   assert.equal(fs.text(item), fs.text(`${dir}/mausbot-app-${L("notes")}.desktop`));
   assert.equal(fs.entries.get(item).mode, 0o755);
-  assert.match(fs.text(item), /^X-OpenMausBot-LocalApp=la_notes00000000000$/m);
+  assert.match(fs.text(item), /^X-Workbench-LocalApp=la_notes00000000000$/m);
 
   await fs.writeFile("/home/u/Schreibtisch/Budget.desktop", "[Desktop Entry]\nName=Budget\n");
   await installer.installApp({ id: L("budget"), name: "Budget" });
@@ -252,7 +252,7 @@ test("Linux: an executable copy of the desktop entry in the XDG Desktop folder",
 
   await installer.installApp({ id: L("twin"), name: "Notes" });
   await installer.addToDesktop(L("twin"));
-  assert.match(fs.text("/home/u/Schreibtisch/Notes 2.desktop"), /^X-OpenMausBot-LocalApp=la_twin000000000000$/m);
+  assert.match(fs.text("/home/u/Schreibtisch/Notes 2.desktop"), /^X-Workbench-LocalApp=la_twin000000000000$/m);
 
   await installer.installApp({ id: L("notes"), name: "Journal" });
   assert.equal(fs.entries.has(item), false);

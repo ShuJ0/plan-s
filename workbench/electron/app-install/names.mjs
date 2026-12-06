@@ -5,7 +5,7 @@ import { createHash } from "node:crypto";
 export { launcherLink, validAppId } from "../app-link.mjs";
 
 export const FOLDER_NAME = "Workbench Apps";
-export const HOST_BUNDLE_ID = "com.openmausbot.app";
+export const HOST_BUNDLE_ID = "com.shuj0.workbench";
 
 const BUNDLE_ID = /^[A-Za-z0-9][A-Za-z0-9.-]{0,154}$/;
 

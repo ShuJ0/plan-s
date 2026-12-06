@@ -64,7 +64,7 @@ describe("a task Grok Bot hands Workbench over the hosted link", () => {
     broker = await startBrokerFake();
     directFetch = globalThis.fetch;
     globalThis.fetch = (input, init = {}) => directFetch(input, String(input).startsWith(broker.url) ? init
-      : { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), "x-openmausbot-desktop-owner": owner } });
+      : { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), "x-workbench-desktop-owner": owner } });
     fixture = await launchVerificationServer(launchEnv());
   });
   afterAll(async () => {

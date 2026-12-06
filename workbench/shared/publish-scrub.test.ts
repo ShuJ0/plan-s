@@ -31,6 +31,13 @@ describe("scrubText", () => {
     expect(counts).toEqual({ paths: 2, emails: 1, phones: 1, names: 0, secrets: 0 });
   });
 
+  it("scrubs the Workbench data folder as it did the upstream one", () => {
+    const input = "A: /Users/jane/.workbench/workspaces/bot-1/report.md B: ~/.openmausbot/task-workspaces/bot-2/7c9e6679-7425-40de-944b-e07fc1f90ae7/out.csv";
+    const once = scrubText(input);
+    expect(once.text).toBe("A: <workspace>/report.md B: <workspace>/out.csv");
+    expect(once.counts).toEqual({ paths: 2, emails: 0, phones: 0, names: 0, secrets: 0 });
+  });
+
   it("leaves a routine's timestamps and ids alone", () => {
     const routine = "schedule:\n  type: once\n  at: 1794748391525\nanchorAt: 1794748391525\nkey: routine-7c9e6679\nupdatedAt: 1764060000000";
     expect(scrubText(routine).text).toBe(routine);

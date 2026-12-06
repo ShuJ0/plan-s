@@ -685,7 +685,9 @@ export interface ResolveOptions {
 const CLI_OWNER_HEADER = "x-openmausbot-cli-owner";
 const CLI_OWNER_ROUTE = /^\/api\/auth\/pairing$/;
 
-const DESKTOP_OWNER_HEADER = "x-openmausbot-desktop-owner";
+const DESKTOP_OWNER_HEADER = "x-workbench-desktop-owner";
+/** The desktop capability header older apps send; read for one transition, never written. */
+const LEGACY_DESKTOP_OWNER_HEADERS = ["x-openmausbot-desktop-owner"];
 
 function mutatingPublicRoute(method: string, path: string): boolean {
   const upper = method.toUpperCase();
@@ -780,8 +782,10 @@ export function resolveRequestAuth(req: IncomingMessage, options: ResolveOptions
       ) return deny(403, userError("serverError.auth.invalidCompanion"));
       return { auth: { kind: "loopback", scopes: LOOPBACK_SCOPES, companionDevice: headerValue(req.headers["x-openmausbot-companion-device"]) }, status: 401, error: "" };
     }
+    const desktopOwnerToken = headerValue(req.headers[DESKTOP_OWNER_HEADER]) ??
+      LEGACY_DESKTOP_OWNER_HEADERS.map((name) => headerValue(req.headers[name])).find((value) => value !== undefined);
     const desktopOwner = options.loopbackMutationToken !== undefined &&
-      secureTokenMatch(headerValue(req.headers[DESKTOP_OWNER_HEADER]), options.loopbackMutationToken) && fromOwnPage(req);
+      secureTokenMatch(desktopOwnerToken, options.loopbackMutationToken) && fromOwnPage(req);
     if (fromBrowser(req) && !desktopOwner && !options.trustLocalBrowser) return deny(401, userError("serverError.auth.browserNotSignedIn"));
     if (options.loopbackMutationToken !== undefined && mutatingPublicRoute(method, path) && !desktopOwner) {
       return deny(403, userError("serverError.auth.desktopOrPaired"));

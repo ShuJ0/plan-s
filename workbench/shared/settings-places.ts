@@ -25,7 +25,7 @@ export const SETTINGS_PLACES = [
   {"id":"page:storage","path":"Settings → Storage","words":["storage","disk","disk space","space","full","free space","volume","what uses space","cache","downloads"],"only":"a Workbench Cloud's Settings, for its owner or admins"},
   {"id":"page:data","path":"Settings → Data","words":["data","storage","attachments","activity","audit"],"advanced":true},
   {"id":"page:installations","path":"Settings → Installations","words":["installations","fleet","clients","tenants"],"only":"a server that manages installations"},
-  {"id":"page:plan","path":"Settings → Plan & billing","words":["plan","billing","subscription","invoice","receipt","payment","card","upgrade","trial","cancel","refund","usage & billing","mausbot cloud","weekly","limits"]},
+  {"id":"page:plan","path":"Settings → Plan & billing","words":["plan","billing","subscription","invoice","receipt","payment","card","upgrade","trial","cancel","refund","usage & billing","workbench cloud","weekly","limits"]},
   {"id":"page:app","path":"Settings → This app","words":["this app","updates","update","version","help","about","servers","your computers","environments","diagnostics","logs","tour"]},
   {"id":"page:general","path":"Settings → General","words":["general","language","typing","send","enter","notifications","sounds","startup","login","talk"],"advanced":true},
   {"id":"page:appearance","path":"Settings → Appearance","words":["appearance","theme","skin","looks","dark mode","light mode","font","chat width","layout","threads","pins"]},

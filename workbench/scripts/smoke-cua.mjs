@@ -15,7 +15,7 @@ process.env.CUA_DRIVER_RS_UPDATE_CHECK = "false";
 const sdk = pathToFileURL(join(resources, "cua-sdk/cua-sdk.mjs")).href;
 const binary = join(resources, "cua-driver");
 const { EmbeddedCuaDriverHost } = await import(sdk);
-const host = new EmbeddedCuaDriverHost(binary, "com.openmausbot.app");
+const host = new EmbeddedCuaDriverHost(binary, "com.shuj0.workbench");
 let proxy;
 
 try {
@@ -25,7 +25,7 @@ try {
       ...process.env,
       ...Object.fromEntries(connection.mcp.environment.map(({ name, value }) => [name, value])),
       CUA_DRIVER_EMBEDDED: "1",
-      CUA_DRIVER_HOST_BUNDLE_ID: "com.openmausbot.app",
+      CUA_DRIVER_HOST_BUNDLE_ID: "com.shuj0.workbench",
       CUA_DRIVER_RS_TELEMETRY_ENABLED: "false",
       CUA_DRIVER_RS_UPDATE_CHECK: "false",
     },

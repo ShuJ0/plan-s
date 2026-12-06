@@ -34,7 +34,7 @@ describe("what the notifications row says", () => {
   });
 });
 
-describe("MausBot's Turn on notifications chip", () => {
+describe("Workbench's Turn on notifications chip", () => {
   it("shows only while notifications are known to be off and a click can turn them on", () => {
     expect(offersNotificationChip(null)).toBe(false);
     expect(offersNotificationChip(browser("default"))).toBe(true);

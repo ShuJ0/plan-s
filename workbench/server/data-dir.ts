@@ -1,4 +1,5 @@
-import { mkdtempSync, realpathSync } from "node:fs";
+import { randomUUID } from "node:crypto";
+import { cpSync, existsSync, mkdtempSync, realpathSync, renameSync, rmSync } from "node:fs";
 import { homedir, tmpdir, userInfo } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -37,8 +38,11 @@ function accountHome(): string | null {
   try { return userInfo().homedir; } catch { return null; }
 }
 
+/** Folder names earlier builds used, newest first. */
+export const LEGACY_DATA_DIR_NAMES = [".openmausbot", ".opengrokbot"] as const;
+
 /**
- * The data folder: OMB_DATA_DIR, else `.openmausbot` under the home.
+ * The data folder: OMB_DATA_DIR, else `.workbench` under the home.
  * Security: a test or benchmark run (testRunSignal) with no OMB_DATA_DIR never gets the person's own data folder. It
  * throws instead, since the folder is fixed when server/config.ts is first imported and a later assignment is ignored.
  */
@@ -49,8 +53,56 @@ export function defaultDataDir(env: Env = process.env, under: () => string = dat
   if (signal) {
     const real = realHome();
     if (real && canonical(base) === canonical(real)) {
-      throw new Error(`${signal} marks this as a test or benchmark run, and OMB_DATA_DIR is not set: refusing to use the real data folder ${join(base, ".openmausbot")}. Set OMB_DATA_DIR to a temp folder in the environment before the process starts; setting it inside the script is too late.`);
+      throw new Error(`${signal} marks this as a test or benchmark run, and OMB_DATA_DIR is not set: refusing to use the real data folder ${join(base, ".workbench")}. Set OMB_DATA_DIR to a temp folder in the environment before the process starts; setting it inside the script is too late.`);
     }
   }
-  return join(base, ".openmausbot");
+  return join(base, ".workbench");
+}
+
+/**
+ * The default data folder may adopt a legacy folder once. An explicit OMB_DATA_DIR is the person's own path and is
+ * never mutated by migration; the desktop's data-directory lease handles its own default folder separately.
+ */
+export function migrateDefaultDataDir(env: Env, dataDir: string, legacyDirs: readonly string[]): string | null {
+  return env.OMB_DATA_DIR ? null : copyLegacyDataDir(dataDir, legacyDirs);
+}
+
+/**
+ * Copies the first legacy folder over when the new folder does not exist yet, and keeps the legacy folder so a
+ * release rolled back to the old name still starts on the person's data. The copy is staged beside the destination
+ * and renamed into place, so a partial copy cannot be mistaken for a migrated folder. When the copy cannot be
+ * placed this throws: the caller must not create an empty data folder while the person's data is still there.
+ */
+export function copyLegacyDataDir(
+  dataDir: string,
+  legacyDirs: readonly string[],
+  io: {
+    exists?: (path: string) => boolean;
+    rename?: (from: string, to: string) => void;
+    copy?: (from: string, to: string, options: { recursive: boolean; errorOnExist: boolean; force: boolean }) => void;
+    remove?: (path: string) => void;
+  } = {},
+): string | null {
+  const exists = io.exists ?? existsSync;
+  const rename = io.rename ?? renameSync;
+  const copy = io.copy ?? cpSync;
+  const remove = io.remove ?? ((path: string) => rmSync(path, { recursive: true, force: true }));
+  if (exists(dataDir)) return null;
+  const legacy = legacyDirs.find((dir) => exists(dir));
+  if (!legacy) return null;
+  const staging = `${dataDir}.migrating-${process.pid}-${randomUUID()}`;
+  try {
+    copy(legacy, staging, { recursive: true, errorOnExist: true, force: false });
+  } catch (copyError) {
+    try { remove(staging); } catch {}
+    throw new Error(`Could not copy the data folder ${legacy} to ${dataDir}; refusing to start with an empty data folder.`, { cause: copyError });
+  }
+  try {
+    rename(staging, dataDir);
+  } catch (placeError) {
+    try { remove(staging); } catch {}
+    if (exists(dataDir)) return null;
+    throw new Error(`Could not put the copied data folder at ${dataDir}; refusing to start with an empty data folder.`, { cause: placeError });
+  }
+  return legacy;
 }

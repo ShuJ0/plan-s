@@ -9566,7 +9566,7 @@
   "pair.intro.code": "ป้อนรหัสจับคู่จากเซิร์ฟเวอร์ ใช้ได้ครั้งเดียวและมีอายุสิบนาที",
   "pair.openingCloud": "กำลังเปิดคลาวด์…",
   "pair.connectingTo": "กำลังเชื่อมต่อกับ {name}…",
-  "pair.thisOpenMausBot": "{app} นี้",
+  "pair.thisWorkbench": "{app} นี้",
   "pair.version": "เวอร์ชัน {version} บน {platform}",
   "pair.expired": "ลิงก์นี้หมดอายุหรือมีผู้ใช้ไปแล้ว ในแอป {app} บนคอมพิวเตอร์ เปิด การตั้งค่า → {section} แล้วเลือก {open}",
   "pair.alreadyConnected": "เชื่อมต่อเบราว์เซอร์นี้อยู่แล้ว",

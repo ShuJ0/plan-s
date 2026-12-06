@@ -1,6 +1,6 @@
 // Installs a saved app as a launcher of its own on this computer: a bundle in ~/Applications/Workbench Apps on macOS, a
 // Start menu shortcut in "Workbench Apps" on Windows, a desktop entry in ~/.local/share/applications on Linux, and, when
-// asked, a copy of it on the Desktop. Each one opens openmausbot://app/<id>?window=1: the app in a window of its own.
+// asked, a copy of it on the Desktop. Each one opens workbench://app/<id>?window=1: the app in a window of its own.
 //
 // Security invariants: nothing is written outside those folders, the Desktop folder, this app's own data folder and,
 // on Linux, its icon folder; an existing file is replaced or removed only when it names the same app id inside it (a

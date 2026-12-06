@@ -110,9 +110,9 @@ test("Linux: the person's autostart entry has no hidden flag and no lending mark
   const dir = await temp(t);
   const config = path.join(dir, "config");
   const entry = path.join(config, "autostart", "openmausbot.desktop");
-  const login = createOpenAtLogin({ app: fakeApp(), file: path.join(dir, "linux.json"), platform: "linux", home: dir, env: { XDG_CONFIG_HOME: config, APPIMAGE: "/home/me/OpenMausBot.AppImage" } });
+  const login = createOpenAtLogin({ app: fakeApp(), file: path.join(dir, "linux.json"), platform: "linux", home: dir, env: { XDG_CONFIG_HOME: config, APPIMAGE: "/home/me/Workbench.AppImage" } });
   login.choose(true);
-  assert.equal(await readFile(entry, "utf8"), autostartEntry("/home/me/OpenMausBot.AppImage", { lending: false }));
+  assert.equal(await readFile(entry, "utf8"), autostartEntry("/home/me/Workbench.AppImage", { lending: false }));
   assert.doesNotMatch(await readFile(entry, "utf8"), /--omb-hidden|X-Workbench-Lending/);
   assert.equal(login.chosen(), true);
   login.follow(false);

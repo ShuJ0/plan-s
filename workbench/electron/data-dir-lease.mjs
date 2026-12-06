@@ -1,8 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir, hostname, uptime } from "node:os";
 import { dirname, join, posix } from "node:path";
+
+import { copyFolderIntoPlace } from "./staging-copy.mjs";
 
 const LEASE_NAME = "openmausbot-server.lease";
 const DELEGATED_CHILD_DIR = ".openmausbot-server-child";
@@ -582,17 +584,46 @@ function validateDataDir(dataDir) {
   return dataDir;
 }
 
+/** Folder names earlier builds used, newest first. */
+export const LEGACY_DATA_DIR_NAMES = [".openmausbot", ".opengrokbot"];
+
+/** The legacy folders a default desktop data folder may copy from. An explicit OMB_DATA_DIR, desktop profile included,
+ * is the person's own directory and is never migrated. */
+export function desktopLegacyDataDirs({ env = process.env, home }) {
+  if (env.OMB_DATA_DIR?.trim()) return undefined;
+  return LEGACY_DATA_DIR_NAMES.map((name) => join(home, name));
+}
+
+/**
+ * Copies the first legacy folder over when the new one does not exist, keeping the old folder so a release rolled
+ * back to the old name still starts on it. The copy is staged beside the destination and renamed into place; when
+ * that fails this throws, since acquiring a lease must never leave the server with an empty data folder while the
+ * person's data is still in the legacy one.
+ */
+export function copyLegacyDataDirForLease(dataDir, legacyDirs, io = {}) {
+  const exists = io.exists ?? existsSync;
+  if (exists(dataDir)) return null;
+  const legacy = legacyDirs.find((dir) => exists(dir));
+  if (legacy === undefined) return null;
+  const copied = copyFolderIntoPlace(legacy, dataDir, {
+    ...(io.copy ? { copy: io.copy } : {}),
+    ...(io.rename ? { rename: io.rename } : {}),
+    ...(io.remove ? { remove: io.remove } : {}),
+    ...(io.staging ? { staging: io.staging } : {}),
+    exists,
+  });
+  if (copied.placed) return legacy;
+  if (copied.existing) return null;
+  throw leaseError(`Workbench could not copy ${legacy} to ${dataDir}; refusing to start with an empty data folder.`, copied.error);
+}
+
 function prepareDataDir(dataDir, legacyDataDir) {
   validateDataDir(dataDir);
   if (legacyDataDir !== undefined) {
-    validateDataDir(legacyDataDir);
-    // Before acquiring: creating the new directory first would turn the one-time legacy rename into a no-op.
-    if (!existsSync(dataDir) && existsSync(legacyDataDir)) {
-      try {
-        renameSync(legacyDataDir, dataDir);
-      } catch {
-      }
-    }
+    const legacyDirs = Array.isArray(legacyDataDir) ? legacyDataDir : [legacyDataDir];
+    for (const legacy of legacyDirs) validateDataDir(legacy);
+    // Before acquiring: creating the new directory first would leave nothing for the copy to adopt.
+    copyLegacyDataDirForLease(dataDir, legacyDirs);
   }
   try {
     mkdirSync(dataDir, { recursive: true, mode: 0o700 });

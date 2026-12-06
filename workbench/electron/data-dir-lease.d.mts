@@ -19,8 +19,13 @@ export declare class DataDirLeaseError extends Error {
 
 export declare function acquireDataDirLease(
   dataDir: string,
-  options?: { legacyDataDir?: string },
+  options?: { legacyDataDir?: string | readonly string[] },
 ): OwnedDataDirLease;
+
+export declare function desktopLegacyDataDirs(options: {
+  env?: NodeJS.ProcessEnv | Record<string, string | undefined>;
+  home: string;
+}): string[] | undefined;
 
 export declare function acquireDataDirLeaseForProcess(
   dataDir: string,

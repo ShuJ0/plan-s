@@ -17,7 +17,8 @@ describe("how a viewer signs Claude in", () => {
     expect(claudeSignInFor(desktop, {}, false)).toBe("terminal");
     expect(claudeSignInFor(desktop, { OMB_CLOUD_ROLE: "home" }, false)).toBe("in-app");
     expect(claudeSignInFor(desktop, { OMB_CLOUD_ROLE: "team" }, false)).toBe("in-app");
-    expect(claudeSignInFor(desktop, { OMB_CLOUD_MACHINE_ID: "m-1" }, false), "any Cloud home setting").toBe("in-app");
+    // A machine id alone is not a Cloud home; the launcher's Cloud configuration is what makes one.
+    expect(claudeSignInFor(desktop, { OMB_CLOUD_MACHINE_ID: "m-1" }, false), "a machine id alone").toBe("terminal");
     expect(claudeSignInFor(desktop, {}, true), "a Team Cloud").toBe("in-app");
     expect(claudeSignInFor(desktop, { OMB_CLAUDE_SIGN_IN: "in-app" }, false), "the two steps, tried at this computer").toBe("in-app");
     expect(claudeSignInFor(desktop, { OMB_CLAUDE_SIGN_IN: "terminal" }, false)).toBe("terminal");
@@ -57,8 +58,8 @@ describe("the request's mark of a person at this computer", () => {
 
   it("is set for the desktop app's window and main process with the capability", () => {
     const withDesktop = { loopbackMutationToken: "owner-token" };
-    expect(resolve({ ...page, "x-openmausbot-desktop-owner": "owner-token" }, withDesktop)).toMatchObject({ kind: "loopback", desktopViewer: true });
-    expect(resolve({ "x-openmausbot-desktop-owner": "owner-token" }, withDesktop)).toMatchObject({ kind: "loopback", desktopViewer: true, desktopMain: true });
+    expect(resolve({ ...page, "x-workbench-desktop-owner": "owner-token" }, withDesktop)).toMatchObject({ kind: "loopback", desktopViewer: true });
+    expect(resolve({ "x-workbench-desktop-owner": "owner-token" }, withDesktop)).toMatchObject({ kind: "loopback", desktopViewer: true, desktopMain: true });
   });
 
   it("is set for a development server's own browser, never for its other callers", () => {
@@ -69,7 +70,7 @@ describe("the request's mark of a person at this computer", () => {
 
   it("is never set without the capability, for a phone, a session or a shared server's caller", () => {
     expect(resolve({}, { loopbackMutationToken: "owner-token" })).not.toHaveProperty("desktopViewer");
-    expect(resolve({ "x-openmausbot-desktop-owner": "wrong" }, { loopbackMutationToken: "owner-token" })).not.toHaveProperty("desktopViewer");
+    expect(resolve({ "x-workbench-desktop-owner": "wrong" }, { loopbackMutationToken: "owner-token" })).not.toHaveProperty("desktopViewer");
     expect(resolve({})).not.toHaveProperty("desktopViewer");
     expect(resolve({}, { loopbackTrust: "service" })).toBeNull();
     const phone = resolve({ "x-openmausbot-companion-auth": "relay", "x-openmausbot-companion": "1", "x-openmausbot-companion-device": "phone-1" },
@@ -77,6 +78,6 @@ describe("the request's mark of a person at this computer", () => {
     expect(phone).toMatchObject({ companionDevice: "phone-1" });
     expect(phone).not.toHaveProperty("desktopViewer");
     const admin = sessions.issue({ label: "Laptop", scopes: ["admin", "client"] });
-    expect(resolve({ authorization: `Bearer ${admin.token}`, "x-openmausbot-desktop-owner": "owner-token" }, { loopbackMutationToken: "owner-token" })?.kind).toBe("session");
+    expect(resolve({ authorization: `Bearer ${admin.token}`, "x-workbench-desktop-owner": "owner-token" }, { loopbackMutationToken: "owner-token" })?.kind).toBe("session");
   });
 });

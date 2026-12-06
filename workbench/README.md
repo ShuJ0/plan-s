@@ -21,7 +21,10 @@
 ## 状态：**结构已拆开，typecheck + 测试已收口**
 
 指向已删模块的引用已逐处清理（#14）：`pnpm typecheck`（src 与 server 两个 tsconfig）0 错误，
-`pnpm test`（vitest、electron node tests、packaged server smoke）可运行且全绿。
+`pnpm test`（vitest、electron node tests、packaged server smoke）可运行，但当前仍有 4 个**预存在**失败（非本票引入）：
+`scripts/docker-image.test.ts` 的 cloud-home 子环境 stub、`scripts/server-installer.test.ts` 读取 #1 已删除的
+`connector/install.sh`、`server/request-auth.test.ts` 的 companion 变更期望、`server/cli-lifecycle.test.ts` 的
+phone 指示文案。全量测试仍受宿主 SIGKILL 限制（见 #27）；验收以相关子集和 electron node tests 为准。
 保留功能里被连带裁掉的部分（引擎登录、MCP OAuth 登录、部门/分组对话框、sign-in 卡）已从上游恢复。
 接下来是画布/卡片/执行器的施工票（#15–#18）。
 
@@ -29,6 +32,30 @@
 一句话：都**保留为 seam 并补了测试**（Cloud 出借闸门 fail-open、团队建 bot 空壳 fail-closed、`/provide` 503
 兼容回执、`places-together` / `place-chat` 的类型化禁用态、`computer-sharing.mjs` 的 Cloud 半边默认关闭），
 只有 `src/lib/e2e/*` 的握手覆盖缺口是**接受并记录**。本构建里这些功能**均不可用**。
+
+## 改名与运行时身份（#34）
+
+产品的显示名与运行时身份统一为 Workbench / 工作台：
+
+- **appId** `com.shuj0.workbench`（`desktopName` `com.shuj0.workbench.desktop`；CUA、语音助手、通知与 Linux desktop entry 跟随）。
+- **深链** `workbench://` 为主；过渡期同时注册并解析旧 `openmausbot://`（旧聊天里的链接仍然可用），新生成的链接只写新 scheme。
+- **数据目录** `~/.workbench`（Electron `userData` = `<appData>/workbench`）。首次启动时，新目录不存在而旧 `~/.openmausbot` / `<appData>/openmausbot` 存在，就把旧目录**复制**到 staging 后原子改名到新路径，**旧目录原地保留**，供回滚的旧版本直接启动。复制/落位失败时桌面继续用旧目录（下次启动重试），服务端启动报错，不会用空目录顶替旧数据；两边都在时同样保留旧目录、绝不删除。`OMB_DATA_DIR` 仍然优先，且**显式设置时不做旧目录迁移**（桌面租约也一样）。
+- **启动器标记** macOS `WorkbenchLocalApp`、Linux `X-Workbench-LocalApp`。安装器识别旧标记的 launcher，并在下一次安装时改写为新标记。
+- **npm 包** `@shuj0/workbench`；CLI 二进制名仍是 `openmausbot`（历史命令，保留），`OMB_*` 环境变量前缀也保留为兼容前缀。
+- **更新/发布源** 指向自有仓库 `ShuJ0/plan-s`。Windows 浏览器引擎冷启动修复所钉的上游二进制是唯一保留的上游 release asset，逐项理由见 ADR。
+
+迁移步骤、回滚方式、每个保留的上游字样（LICENSE/NOTICE、third_party、图标、旧 fixture、旧 scheme/标记的兼容读取）都逐项列在
+[`../docs/adr/0002-upstream-references.md`](../docs/adr/0002-upstream-references.md)。
+
+### 自动更新的真实状态（重要）
+
+`ShuJ0/plan-s` 是**私有仓库**，且目前**没有任何 release**。因此：
+
+- 打包产物里的 `app-update.yml` 指向 `ShuJ0/plan-s`，但未认证请求读不到私有仓库的 release；`latest*.yml` 与 `channels/stable.json` 在首个 release 发布前都不存在。
+- 在发布首个 release（并让安装者具备仓库读取权限）之前，检查更新会得到“无更新 / 读取失败”，不会再把用户带到上游；自动更新不会静默降级为别的源。
+- AppImage 等 `/releases/latest/download/...` 稳定链接同样要等首个 release 才有内容。
+- 自托管 Docker/Podman 的默认镜像为 `ghcr.io/shuj0/workbench`（`deploy/install.sh`、`compose.yaml`、`deploy/podman/install.sh` 与 `docker.yml` 的发布端一致）；当前镜像尚未发布。私有仓库的 GHCR 包也会拒绝匿名拉取（401），所以自托管安装要么把包公开，要么在部署机上 `docker login ghcr.io`（或用本地构建的镜像）。
+- `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer / `stable.json` 链接要求仓库公开；仓库仍私有时，`curl` 安装需要可读的仓库或本地副本。
 
 ## 打包（macOS，未签名链路仅 arm64）
 
@@ -87,8 +114,9 @@ pnpm test:packaged-server   # 用打包后的 dist-server 起真服务
   本机不配置证书时 electron-builder 会跳过签名（`CSC_IDENTITY_AUTO_DISCOVERY=false` 可显式跳过）。
 - 未签名的 app/dmg 首次打开会被 Gatekeeper 拦：右键「打开」，或 `xattr -dr com.apple.quarantine <path>`。
   未签名产物仅供本机验收，不要分发。
-- `electron-builder.yml` 的 `publish.owner/repo` 仍指上游 `milind-soni/OpenMausBot`（#24 不改），
-  因此 `app-update.yml` 与 `latest-mac.yml` 也指上游；自动更新在改名/换仓前不可用。
+- `electron-builder.yml` 的 `publish.owner/repo` 指向 `ShuJ0/plan-s`；因为仓库私有且尚无 release，
+  `app-update.yml` / `latest-mac.yml` 的自动更新在首个 release 前不可用（见上文「自动更新的真实状态」）。
+- 图标按 #34 要求保持上游原样，不在本次改名范围内（所有图标文件相对 `0613032` 零改动）；`build/icon.svg` 与 `public/app-icon.svg` 的 `<title>` 仍是上游名，属 ADR 0002 白名单。
 
 ### 冷启动验收（需可见窗口，人工一步）
 

@@ -7,7 +7,7 @@
 #
 # No --privileged and no added capability: a seccomp profile and an AppArmor profile that allow bubblewrap's namespaces
 # and mounts and refuse what it never needs, /proc without Docker's masks (a sandbox's own /proc cannot be mounted beside
-# them; the AppArmor profile denies what they hid), and no new privileges. The same settings the MausBot connector gives a
+# them; the AppArmor profile denies what they hid), and no new privileges. The same settings the Workbench connector gives a
 # Cloud's home container (connector/src/home.ts).
 services:
   omb:

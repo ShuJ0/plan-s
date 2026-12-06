@@ -46,7 +46,7 @@ writeFileSync(
   path.join(home, ".openmausbot", "config.json"),
   JSON.stringify({ instances: { ghost: { driver: "not-a-real-driver", displayName: "Ghost" } } }),
 );
-for (const appName of ["openmausbot", "OpenMausBot"]) {
+for (const appName of ["openmausbot", "Workbench"]) {
   const userData = path.join(xdgConfig, appName);
   mkdirSync(userData, { recursive: true, mode: 0o700 });
   chmodSync(userData, 0o700);
@@ -118,7 +118,7 @@ const metadata = {
   mcp_protocol_version: "2025-06-18",
   pid: process.pid,
   embedded: true,
-  host_bundle_id: "com.openmausbot.app",
+  host_bundle_id: "com.shuj0.workbench",
 };
 const tools = ["click", "get_window_state", "list_apps", "type_text"].map((name) => ({ name }));
 const toolManifest = { schema_version: "1", capability_version: "1", tools };
@@ -272,6 +272,22 @@ async function stopProcess() {
 
 try {
   const result = await until(async () => smokeResult, "the packaged renderer smoke result");
+  // The fixture starts with the pre-rename ~/.openmausbot/config.json; the packaged server must copy it over and
+  // read it from ~/.workbench, never start beside it with an empty folder, and keep the old folder for a rollback.
+  if (!existsSync(path.join(home, ".workbench", "config.json"))) {
+    throw new Error("packaged server did not copy ~/.openmausbot/config.json to ~/.workbench/config.json");
+  }
+  if (!existsSync(path.join(home, ".openmausbot", "config.json"))) {
+    throw new Error("packaged server removed the pre-rename data folder after migrating it");
+  }
+  const migratedConfig = JSON.parse(readFileSync(path.join(home, ".workbench", "config.json"), "utf8"));
+  const legacyConfig = JSON.parse(readFileSync(path.join(home, ".openmausbot", "config.json"), "utf8"));
+  if (migratedConfig.instances?.ghost?.displayName !== "Ghost") {
+    throw new Error("packaged server did not read the copied ~/.workbench/config.json");
+  }
+  if (legacyConfig.instances?.ghost?.displayName !== "Ghost") {
+    throw new Error("packaged server changed the old ~/.openmausbot/config.json");
+  }
   const {
     capabilities,
     cuaRuntime,
@@ -286,7 +302,7 @@ try {
   if (health?.app !== "openmausbot" || health.static !== true) {
     throw new Error(`unexpected embedded health response: ${JSON.stringify(health)}`);
   }
-  if (!/\bMausBot\b/.test(String(title))) throw new Error(`unexpected renderer title: ${title}`);
+  if (!/\bWorkbench\b/.test(String(title))) throw new Error(`unexpected renderer title: ${title}`);
   if (capabilities.host.platform !== "linux") throw new Error("renderer did not report Linux");
   if (capabilities.host.session !== (wayland ? "wayland" : "x11")) {
     throw new Error(`renderer did not report the ${wayland ? "Wayland" : "X11"} contract`);
@@ -336,7 +352,7 @@ try {
   if (sessionBlocked) {
     await waitForExit();
     if (existsSync(marker)) throw new Error("release safety block still invoked a CUA executable");
-    const activeUserData = ["openmausbot", "OpenMausBot"]
+    const activeUserData = ["workbench", "openmausbot", "Workbench"]
       .map((name) => path.join(xdgConfig, name))
       .find((directory) => existsSync(path.join(directory, "cua-connection.json")));
     if (!activeUserData) throw new Error("release safety smoke could not locate the CUA descriptor");
@@ -383,7 +399,7 @@ try {
     if (existsSync(marker)) {
       throw new Error(`packaged app invoked the ambient driver:\n${readFileSync(marker, "utf8")}`);
     }
-    const userData = ["openmausbot", "OpenMausBot"]
+    const userData = ["workbench", "openmausbot", "Workbench"]
       .map((name) => path.join(xdgConfig, name))
       .find((directory) => existsSync(path.join(directory, "cua-connection.json")));
     if (!userData) throw new Error("bundled smoke could not locate the CUA descriptor");
@@ -479,7 +495,7 @@ try {
       await delay(50);
     }
     if (staleHealth?.ok) throw new Error("embedded harness survived hard Electron death");
-    const userData = ["openmausbot", "OpenMausBot"]
+    const userData = ["workbench", "openmausbot", "Workbench"]
       .map((name) => path.join(xdgConfig, name))
       .find((directory) => existsSync(path.join(directory, "cua-connection.json")));
     if (!userData) throw new Error("hard-death smoke could not locate the CUA descriptor");

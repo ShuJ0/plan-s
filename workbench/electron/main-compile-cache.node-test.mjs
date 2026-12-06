@@ -10,7 +10,7 @@ test("the packaged main process keeps its compile cache in the app's own folder,
   const userData = path.join(tmpdir(), "omb-user-data");
   assert.equal(mainCompileCacheDir({ packaged: true, userData, resourcesPath: "/Applications/Workbench.app/Contents/Resources", env: {} }), path.join(userData, MAIN_COMPILE_CACHE));
   assert.equal(mainCompileCacheDir({ packaged: false, userData, resourcesPath: "/x", env: {} }), null);
-  assert.equal(mainCompileCacheDir({ packaged: true, userData, resourcesPath: "/tmp/.mount_x/resources", env: { APPIMAGE: "/home/a/OpenMausBot.AppImage" } }), null);
+  assert.equal(mainCompileCacheDir({ packaged: true, userData, resourcesPath: "/tmp/.mount_x/resources", env: { APPIMAGE: "/home/a/Workbench.AppImage" } }), null);
   assert.equal(mainCompileCacheDir({ packaged: true, userData, resourcesPath: "/private/var/folders/x/AppTranslocation/y/d/Workbench.app/Contents/Resources", env: {} }), null);
 });
 

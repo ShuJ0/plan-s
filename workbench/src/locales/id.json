@@ -9701,7 +9701,7 @@
   "pair.intro.code": "Masukkan kode pemasangan dari server. Kode hanya berlaku sekali, selama sepuluh menit.",
   "pair.openingCloud": "Membuka Cloud…",
   "pair.connectingTo": "Menghubungkan ke {name}…",
-  "pair.thisOpenMausBot": "{app} ini",
+  "pair.thisWorkbench": "{app} ini",
   "pair.version": "Versi {version} di {platform}.",
   "pair.expired": "Tautan ini sudah kedaluwarsa atau sudah digunakan. Di aplikasi {app} di komputer Anda, buka Pengaturan → {section} dan pilih {open}.",
   "pair.alreadyConnected": "Browser ini sudah terhubung.",
