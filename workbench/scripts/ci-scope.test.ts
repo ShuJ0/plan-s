@@ -95,11 +95,11 @@ const reachNothing = Object.fromEntries(Object.keys(IMPORT_SCOPED_JOBS).map((job
 const checks = (...areas: string[]) => [...new Set(areas.flatMap((area) => AREA_CHECKS[area as keyof typeof AREA_CHECKS]))].sort();
 
 describe("CI path scope", () => {
-  it("runs only the docs tests, without the build, for documentation, its evidence and the docs site", () => {
+  it("runs no runtime job, only static, for documentation, its evidence and the docs site", () => {
     expect(selectCiScope([
       "README.md", "AGENTS.md", "docs/guide.md", "docs/nested/guide.md", ".github/FUNDING.yml", "apps/docs/content/index.mdx",
       "docs/verification/evidence/mentions/rtl-dom.json", "docs/screenshots/home.png",
-    ])).toEqual({ areas: ["docs"], checks: ["docs-tests"] });
+    ])).toEqual({ areas: ["docs"], checks: [] });
   });
 
   it("runs a test under scripts/ wherever the suite runs, and in a job only when the job runs that test", () => {
@@ -112,7 +112,7 @@ describe("CI path scope", () => {
 
   it("runs the build, the renderer's tests on two shards and the renderer smoke for a renderer change", () => {
     expect(selectCiScope(["src/App.tsx", "public/icon.svg", "cloud-buy-preview.html", "docs/guide.md"]))
-      .toEqual({ areas: ["docs", "web"], checks: ["build", "docs-tests", "ui-smoke", "web-tests"] });
+      .toEqual({ areas: ["docs", "web"], checks: ["build", "ui-smoke", "web-tests"] });
   });
 
   it.each(WEB_SHARED.map((file) => [file]))("runs every Linux shard for %s, which tests outside the renderer load", (file) => {
@@ -144,10 +144,10 @@ describe("CI path scope", () => {
     expect(selectCiScope([file])).toEqual({ areas: ["desktop"], checks: checks("server") });
   });
 
-  it("runs nothing beyond static, which validates them, for the announcements file, its schema and pictures", () => {
+  it("runs nothing beyond static for the announcements file, its schema and pictures", () => {
     expect(selectCiScope(["announcements/announcements.json", "announcements/announcements.schema.json", "announcements/images/phone.png"]))
       .toEqual({ areas: ["announcements"], checks: [] });
-    expect(selectCiScope(["announcements/announcements.json", "docs/announcements.md"])).toEqual({ areas: ["announcements", "docs"], checks: ["docs-tests"] });
+    expect(selectCiScope(["announcements/announcements.json", "docs/announcements.md"])).toEqual({ areas: ["announcements", "docs"], checks: [] });
   });
 
   it("runs only the control-plane job for the control plane", () => {
@@ -214,108 +214,16 @@ describe("CI outputs", () => {
       "electron/cua-watch-restart.test.mjs",
       "electron/cua-windows-isolation.test.mjs",
       "electron/menu.test.mjs",
-      "electron/phone-key-credential.test.mjs",
-      "electron/updater.test.mjs",
       "scripts/generate-locale.test.mjs",
       "scripts/testing/bot-tools-ui.e2e.test.ts",
-      "scripts/testing/department-access-ui.e2e.test.ts",
-      "scripts/testing/department-reach-ui.e2e.test.ts",
       "scripts/testing/key-readback.e2e.test.ts",
-      "scripts/testing/one-workspace-ui.e2e.test.ts",
-      "scripts/testing/rail-profile-ui.e2e.test.ts",
-      "scripts/testing/secret-card-descriptions.test.ts",
-      "scripts/testing/team-conversation-share-ui.e2e.test.ts",
-      "scripts/testing/team-own-chat.e2e.test.ts",
-      "scripts/testing/team-private-default-ui.e2e.test.ts",
-      "scripts/testing/team-reach-ui.e2e.test.ts",
-      "scripts/testing/team-side-switch-ui.e2e.test.ts",
-      "scripts/testing/work-status-ui.e2e.test.ts",
-      "server/body-thread-guards.e2e.test.ts",
-      "server/check-work-team.e2e.test.ts",
-      "server/client-notifications.e2e.test.ts",
-      "server/cloud-connections.e2e.test.ts",
-      "server/cloud-lending-browser.e2e.test.ts",
-      "server/cloud-lending-chrome.e2e.test.ts",
-      "server/cloud-lending-memory.e2e.test.ts",
-      "server/cloud-lending.e2e.test.ts",
-      "server/cloud-lent-mcp.e2e.test.ts",
-      "server/cloud-personal-slack.e2e.test.ts",
-      "server/cloud-send-all-bots.e2e.test.ts",
-      "server/cloud-send-kinds.e2e.test.ts",
-      "server/cloud-send-move.e2e.test.ts",
-      "server/cloud-send-rooms.e2e.test.ts",
-      "server/cloud-send-routine-merge.e2e.test.ts",
-      "server/cloud-send-store.e2e.test.ts",
-      "server/cloud-send.e2e.test.ts",
-      "server/cloud-sync.e2e.test.ts",
-      "server/cloud-team-asker-owns.e2e.test.ts",
-      "server/cloud-team-away.e2e.test.ts",
-      "server/cloud-team-bitwarden.e2e.test.ts",
-      "server/cloud-team-board.e2e.test.ts",
-      "server/cloud-team-board-dispatch.e2e.test.ts",
-      "server/cloud-team-box-audience.e2e.test.ts",
-      "server/cloud-team-browser.e2e.test.ts",
-      "server/cloud-team-check-backs.e2e.test.ts",
-      "server/cloud-team-connections.e2e.test.ts",
-      "server/cloud-team-conversation-share.e2e.test.ts",
-      "server/cloud-team-engine-homes.e2e.test.ts",
-      "server/cloud-team-files.e2e.test.ts",
-      "server/cloud-team-gateway-mcp.e2e.test.ts",
-      "server/cloud-team-inbox.e2e.test.ts",
-      "server/cloud-team-inbox-reasons.e2e.test.ts",
-      "server/cloud-team-included-hosting.e2e.test.ts",
-      "server/cloud-team-mausbot-reach.e2e.test.ts",
-      "server/cloud-team-member-secrets.e2e.test.ts",
-      "server/cloud-team-network-connector.e2e.test.ts",
-      "server/cloud-team-new-chat-private.e2e.test.ts",
-      "server/cloud-team-onepassword.e2e.test.ts",
-      "server/cloud-team-open-reach.e2e.test.ts",
-      "server/cloud-team-own-key-apps.e2e.test.ts",
-      "server/cloud-team-owners.e2e.test.ts",
-      "server/cloud-team-people.e2e.test.ts",
-      "server/cloud-team-per-person.e2e.test.ts",
-      "server/cloud-team-phone-push.e2e.test.ts",
-      "server/cloud-team-phones.e2e.test.ts",
-      "server/cloud-team-pictures.e2e.test.ts",
-      "server/cloud-team-presence.e2e.test.ts",
-      "server/cloud-team-privacy-holes.e2e.test.ts",
-      "server/cloud-team-private-default.e2e.test.ts",
-      "server/cloud-team-private.e2e.test.ts",
-      "server/cloud-team-profile.e2e.test.ts",
-      "server/cloud-team-slack.e2e.test.ts",
-      "server/cloud-team-published-apps.e2e.test.ts",
-      "server/cloud-team-requests.e2e.test.ts",
-      "server/cloud-team-routines.e2e.test.ts",
-      "server/cloud-team-setup-request.e2e.test.ts",
-      "server/cloud-team-skills-all-bots.e2e.test.ts",
-      "server/cloud-team-templates.e2e.test.ts",
-      "server/cloud-team-tiers.e2e.test.ts",
-      "server/cloud-team.e2e.test.ts",
       "server/host/brief-words.test.ts",
       "server/host/lending-lifts.test.ts",
-      "server/lent-folders.e2e.test.ts",
-      "server/move-back.e2e.test.ts",
-      "server/move-chosen-bots.e2e.test.ts",
-      "server/one-home-keep.e2e.test.ts",
-      "server/one-home-outdated.e2e.test.ts",
-      "server/one-home-retry.e2e.test.ts",
-      "server/one-home-session.e2e.test.ts",
-      "server/one-home-trial-key.e2e.test.ts",
-      "server/one-home-two-desks.e2e.test.ts",
-      "server/one-home.e2e.test.ts",
       "server/parked-cards.e2e.test.ts",
-      "server/places/place-proxy.e2e.test.ts",
-      "server/question-cards.e2e.test.ts",
-      "server/recall-memory-layers.e2e.test.ts",
       "server/shared-computers.e2e.test.ts",
       "server/shared-computers.gate.test.ts",
-      "server/team-move.e2e.test.ts",
-      "server/team-welcome.e2e.test.ts",
-      "server/use-my-mac.e2e.test.ts",
-      "server/workspace-banner.e2e.test.ts",
       "scripts/server-locale-plugin.test.ts",
       "server/server-lines.test.ts",
-      "server/host/devs-reports.test.ts",
       "server/automation-reports.test.ts",
       "server/incidents.test.ts",
       "server/routine-run-card.test.ts",
@@ -332,42 +240,13 @@ describe("CI outputs", () => {
       "server/routine-cron-text.test.ts",
       "server/routine-cron-text-zh.test.ts",
       "server/routine-requests.test.ts",
-      "server/cloud-send-arrived.test.ts",
-      "server/cloud-team-bot-access.e2e.test.ts",
-      "server/room-thread-summaries.e2e.test.ts",
-      "server/room-thread-close.e2e.test.ts",
-      "server/cloud-team-one-answer.e2e.test.ts",
-      "server/cloud-team-preference.e2e.test.ts",
-      "server/cloud-team-rules.e2e.test.ts",
-      "server/cloud-team-rules-running-turn.e2e.test.ts",
-      "server/outside-work-threads.e2e.test.ts",
-      "server/own-home.e2e.test.ts",
-      "server/places-elsewhere.e2e.test.ts",
-      "server/question-routing.e2e.test.ts",
-      "server/team-protocol.e2e.test.ts",
-      "server/team-small-fixes.e2e.test.ts",
-      "server/team-mausbot-followup.e2e.test.ts",
-      "server/team-no-ai.e2e.test.ts",
-      "server/team-phone-data.e2e.test.ts",
-      "server/team-refused-handoff.e2e.test.ts",
-      "server/two-places.e2e.test.ts",
       "scripts/ci-workflow.test.ts",
       "scripts/pre-push-check.test.ts",
       "server/host/wait-words.test.ts",
-      "server/place-inbox.e2e.test.ts",
-      "server/bot-api-team.e2e.test.ts",
-      "server/cloud-team-conversation-share.e2e.test.ts",
-      "server/cloud-team-first-look.e2e.test.ts",
-      "server/cloud-team-mausbot-own-chat.e2e.test.ts",
-      "server/connector-stayed.e2e.test.ts",
       "server/email/host.test.ts",
       "server/email/inline-images.test.ts",
-      "server/host/outside-lineage.test.ts",
       "server/memory-move.test.ts",
-      "server/outside-lineage.e2e.test.ts",
-      "server/same-name-mentions.e2e.test.ts",
       "server/skill-switch.test.ts",
-      "server/wait-follow-up-lineage.e2e.test.ts",
     ]);
     expect(out.vitest_matrix.include).toEqual([1, 2].map((shard) => ({
       os: "ubuntu-latest", part: `locale tests ${shard}/2`, shard, shards: 2,
@@ -376,14 +255,11 @@ describe("CI outputs", () => {
     expect(ciOutputs(selectCiScope(["src/locales/de.json", "src/App.tsx"]), PR).vitest_matrix).toEqual(vitestMatrix(["ubuntu-latest"]));
   });
 
-  it("runs the docs tests in one job for docs, and skips the build", () => {
+  it("runs no job for a docs change, since no test reads the docs any more", () => {
     const out = ciOutputs(selectCiScope(["docs/analytics.md"]), PR);
-    expect(out).toMatchObject({ jobs: ["vitest"] });
-    expect(out.vitest_matrix.include).toEqual([{
-      os: "ubuntu-latest", part: "docs tests", shard: 1, shards: 1, files: VITEST_SUBSETS["docs-tests"].files.join(" "), e2e: "all", node_tests: false, workers: 4,
-    }]);
+    expect(out).toEqual(staticOnly(PR, false));
     expect(ciOutputs(selectCiScope(["docs/analytics.md", "src/locales/de.json"]), PR).vitest_matrix.include.map((entry: { part: string }) => entry.part))
-      .toEqual(["locale tests 1/2", "locale tests 2/2", "docs tests"]);
+      .toEqual(["locale tests 1/2", "locale tests 2/2"]);
   });
 
   it("skips the build and every job when nothing is selected, keeping a full matrix for the skipped vitest job", () => {
@@ -454,10 +330,10 @@ describe("the Linux work in the static job, on a Boat VM", () => {
     expect(moveLinuxIntoStatic(ciOutputs(MAIN_SCOPE, MAIN)).jobs).toEqual(MAIN_JOBS.filter((job) => job !== "behavior-evals"));
   });
 
-  it("runs a docs or translation change's subset there, and nothing when nothing is selected", () => {
-    const docs = moveLinuxIntoStatic(ciOutputs({ checks: ["docs-tests"] }, LINUX));
-    expect(docs.jobs).toEqual([]);
-    expect(docs.linux_lanes).toEqual({ vitest: ciOutputs({ checks: ["docs-tests"] }, LINUX).vitest_matrix.include, evals: false, packaged_server: false });
+  it("runs a translation change's subset there, and nothing when nothing is selected", () => {
+    const locale = moveLinuxIntoStatic(ciOutputs({ checks: ["locale-tests"] }, LINUX));
+    expect(locale.jobs).toEqual([]);
+    expect(locale.linux_lanes).toEqual({ vitest: ciOutputs({ checks: ["locale-tests"] }, LINUX).vitest_matrix.include, evals: false, packaged_server: false });
     expect(moveLinuxIntoStatic(ciOutputs({ checks: [] }, LINUX))).toEqual({
       ...staticOnly(LINUX, false), linux_lanes: { vitest: [], evals: false, packaged_server: false },
     });
@@ -611,10 +487,7 @@ describe("the repository's import graph", () => {
     expect(affected.filter((file) => !VITEST_SUBSETS["locale-tests"].files.some((filter) => file.includes(filter)))).toEqual([]);
   });
 
-  it("runs every test that reads the docs with the docs tests or in static", () => {
-    const ci = parse(readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8"));
-    const inStatic = (ci.jobs.static.steps as { run?: string }[]).flatMap((step) => step.run?.startsWith("pnpm exec vitest run ") ? step.run.split(" ").slice(4) : []);
-    expect(inStatic).toContain("scripts/testing/verification-docs.test.ts");
+  it("finds no test that reads the docs, since the docs went with the trim, so no test belongs to a docs subset", () => {
     // A docs path a test reads from the repository root: join(ROOT, "docs", ...), new URL("docs/...", ROOT) or read("docs/...").
     const DOCS_READ = /(?:(?:join|resolve)\(\s*ROOT\s*,\s*|new URL\(\s*|\bread\w*\(\s*)["'`]((?:apps\/docs|docs)\b[^"'`]*|[A-Z][A-Z_]+\.md)["'`]/g;
     const readers = ["server", "shared", "packages", "electron", "companion", "enterprise", "evals", "scripts", "src", "cloudflare"]
@@ -624,7 +497,7 @@ describe("the repository's import graph", () => {
         .some((match) => existsSync(join(ROOT, match[1]))))
       .map((file) => relative(ROOT, file).split("\\").join("/"))
       .sort();
-    expect(readers).toEqual([...VITEST_SUBSETS["docs-tests"].files, ...inStatic.filter((file) => file === "scripts/testing/verification-docs.test.ts")].sort());
+    expect(readers).toEqual([]);
   });
 
   it("never loads a test file from other code, so a test under scripts/ affects only the jobs that run it", () => {
@@ -758,15 +631,15 @@ describe("the renderer's tests on a renderer change", () => {
 });
 
 describe("CI scope CLI", () => {
-  it("runs only the docs tests, without the build, for a docs-only pull request", () => {
+  it("runs only the static checks for a docs-only pull request", () => {
     const { directory, git, base } = fixture("docs/guide.md");
     writeFileSync(join(directory, "docs/guide.md"), "updated guide\n");
     git("commit", "--quiet", "-am", "docs");
     const { output, stderr } = run(directory, "pull_request", {
       pull_request: { base: { sha: base }, head: { sha: git("rev-parse", "HEAD") } },
     });
-    expect(output).toEqual(ciOutputs({ checks: ["docs-tests"] }, LINUX));
-    expect(output).toMatchObject({ jobs: ["vitest"] });
+    expect(output).toEqual(ciOutputs({ checks: [] }, LINUX));
+    expect(output).toMatchObject({ jobs: [] });
     expect(stderr).toBe("");
   });
 
@@ -782,8 +655,8 @@ describe("CI scope CLI", () => {
     const { output, stderr } = run(directory, "pull_request", {
       pull_request: { base: { sha: base }, head: { sha: git("rev-parse", "HEAD") } },
     });
-    expect(output).toEqual(ciOutputs({ checks: ["docs-tests"] }, LINUX));
-    expect(output).toMatchObject({ jobs: ["vitest"] });
+    expect(output).toEqual(ciOutputs({ checks: [] }, LINUX));
+    expect(output).toMatchObject({ jobs: [] });
     expect(stderr).toBe("");
   });
 
