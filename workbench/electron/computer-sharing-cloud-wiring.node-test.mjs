@@ -1,7 +1,7 @@
-// The Cloud half of computer-sharing.mjs (#26): the grants of a person's own Clouds and the verdict that decides
-// whether one of them may be lent this computer. main.mjs no longer hands a `cloud` reader to createComputerSharing, so
-// in this build it keeps its default `() => null`: a stored Cloud grant is never verified here, and a grant that is not
-// verified is never allowed — it pauses. The seam stays for a host that ships a Cloud sign-in again.
+// The Cloud half of computer-sharing.mjs: the grants of a person's own Clouds and the verdict that decides whether
+// one of them may be lent this computer. main.mjs hands createComputerSharing no `cloud` reader, so it keeps its
+// default `() => null`: a stored Cloud grant is never verified here, and a grant that is not verified is never
+// allowed — it pauses. A host that ships a Cloud sign-in can pass its own reader at the seam.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -9,14 +9,18 @@ import test from "node:test";
 import { cloudLendingVerdict } from "./computer-sharing.mjs";
 
 const MAIN = readFileSync(new URL("./main.mjs", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+// Source text is checked below, so drop comments first: a commented-out wiring line must not pass this test.
+const stripComments = (text) => text
+  .replace(/\/\*[\s\S]*?\*\//gu, "")
+  .replace(/(^|\s)\/\/.*$/gmu, "$1");
 
 test("main wires no Cloud into computer sharing: the Cloud half is off in this build", () => {
   const start = MAIN.indexOf("computerSharing ??= createComputerSharing({");
   const end = MAIN.indexOf("return computerSharing;", start);
   assert.ok(start >= 0 && end > start, "main.mjs still makes the computer-sharing controller");
-  const wiring = MAIN.slice(start, end);
+  const wiring = stripComments(MAIN.slice(start, end));
   assert.match(wiring, /hostControl:/u, "the block read is the createComputerSharing call");
-  assert.doesNotMatch(wiring, /^\s*cloud:/mu, "main.mjs passes no cloud() reader");
+  assert.doesNotMatch(wiring, /\bcloud\s*:/u, "main.mjs passes no cloud() reader");
   assert.doesNotMatch(wiring, /\bownClouds:/u, "and none of the reader's own wiring");
 });
 

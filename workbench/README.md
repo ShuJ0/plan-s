@@ -30,7 +30,7 @@
 兼容回执、`places-together` / `place-chat` 的类型化禁用态、`computer-sharing.mjs` 的 Cloud 半边默认关闭），
 只有 `src/lib/e2e/*` 的握手覆盖缺口是**接受并记录**。本构建里这些功能**均不可用**。
 
-## 打包（macOS）
+## 打包（macOS，未签名链路仅 arm64）
 
 打包在 `workbench/` 下执行，需要 macOS + Xcode 命令行工具（`swiftc`，构建语音助手）与网络
 （首次打包下载 Electron、cloudflared、浏览器引擎、DuckDB/CUA 原生包；之后走缓存）。
@@ -41,7 +41,8 @@ pnpm package:prepare   # tsc ×2 + Vite → dist、dist-server、updater、andro
 pnpm package:mac       # package:prepare + 语音助手 + CUA + electron-builder --mac（dmg + zip，两架构）
 ```
 
-没有 Apple Developer ID 的本机用未签名链路（#24 收口时实测）：
+没有 Apple Developer ID 的本机用未签名链路（#24 收口时实测）。`package:mac:dir` 固定 `--arm64`，
+产物是**未签名 arm64**，不是通用包；要 x64 或两架构包用 `pnpm package:mac`（本机无证书时同样未签名）：
 
 ```sh
 # 未签名 arm64 .app（最快）
@@ -102,15 +103,18 @@ pnpm test:packaged-server   # 用打包后的 dist-server 起真服务
 ## 已删功能的残留清理（#25）
 
 Postiz / Boat 的用户可见残留已清掉：key catalog、credential bridge、config-reload、社媒 bot 模板、
-analytics allowlist、locale 里的死 `native.*` 键与 Postiz 文案都不再保留。以下三处仍出现
-`postiz` / `Postiz`，都是有意保留：
+analytics allowlist、locale 里的死 `native.*` 键与 Postiz 文案都不再保留。仍出现 `postiz` / `Postiz` 的
+位置都有意保留：
 
-- 本页「删了什么」清单里的 `server/postiz/`：记录的是已删目录，不是现存功能。
+- 本页「删了什么」清单里的 `server/postiz/`：记录的是已删目录，不是现存功能（README 自身也因此被扫到）。
 - `skills/social-posts/`（含 `SKILL.md` 与 manifest 触发词）：这是保留下来的社媒帖子预览技能，
   用 `show_html` 排版 Instagram / LinkedIn / X 等平台；它把 Postiz 当作「用户自己接的 MCP app」的名称，
   不依赖已删的 `server/postiz/` 集成。用户手动在 Apps → MCP servers 里接上 Postiz MCP 时，
   `integrationSchema` 等工具仍由该技能指引使用。
 - `server/skill-social-posts.test.ts`：只测上面这个保留技能。
+- `src/locales/native-keys.test.ts`、`src/components/keys/key-catalog.test.ts`、`src/lib/analytics-allowlist.test.ts`、
+  `src/lib/ready-bots.test.ts`：分别断言 Postiz 的 locale 键、key catalog 行、credential 名与 bot 模板确已不存在，
+  防止它们悄悄接回来。
 
 `src/locales/source-hashes.json` 仍留有已删键的历史哈希：它是逐语言翻译基线的记录，按生成脚本的约定
 不随删键手改（`node scripts/generate-locale.mjs --check` 会忽略已不在英文源里的键）。

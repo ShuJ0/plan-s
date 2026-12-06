@@ -1,5 +1,5 @@
-// A My Cloud bot opened in place needs main's bridge (`openInPlace`), which this build does not ship (#14): clicking
-// its row in the one list opens My Cloud's own page at it instead. This page's store and server are left alone, so
+// A My Cloud bot opened in place needs main's bridge (`openInPlace`), which this build does not ship: clicking its
+// row in the one list opens My Cloud's own page at it instead. This page's store and server are left alone, so
 // nothing is half-shown.
 import { afterEach, describe, expect, it, vi } from "vitest";
 

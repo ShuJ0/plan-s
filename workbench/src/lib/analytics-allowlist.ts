@@ -16,7 +16,7 @@ export const KEY_PROVIDER = [
   "anthropic", "openai", "openrouter", "openai_compat", "xai", "mistral", "minimax", "cerebras", "groq", "greenference", "modelgo", "meta", "composio",
   "opencode_go", "custom_endpoint", "elevenlabs", "fish_audio", "gemini_tts", "cartesia_tts", "jev", "openrouter_decider", "openai_image", "custom_image",
   "openai_live", "onepassword", "treg", "deepseek",
-  // The retained cloud-computer seam still reports an own Boat key in the daily snapshot, though no credential sets one (#25).
+  // No credential sets a Boat key, but the cloud-computer seam reports one in the daily snapshot.
   "boat",
 ] as const;
 export type KeyProvider = (typeof KEY_PROVIDER)[number];

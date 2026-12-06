@@ -124,8 +124,8 @@ describe("Use a saved one: GET .../saved and POST .../use", () => {
   });
 });
 
-// A phone that still calls the sealed-envelope route hears why it can't be used here, instead of a bare 404 that reads
-// as a bug. The companion bridge and the phone pairing are not part of this build (#14), so nothing is ever accepted.
+// A phone that calls the sealed-envelope route hears why it can't be used here, instead of a bare 404 that reads as a
+// bug. The companion bridge and the phone pairing are not part of this build, so nothing is ever accepted.
 describe("POST /api/bots/<bot>/secret-cards/<card>/provide", () => {
   const PATH = "/api/bots/atlas/secret-cards/card-1/provide";
   function route(known = true) {

@@ -1,6 +1,6 @@
-// "This computer and My Cloud together" is an electron bridge this build does not ship (#14). The module stays as a
-// typed stand-in so the sidebar, the one list and the place rows keep their shapes; every read answers "no other
-// place", and nothing here can turn the feature on.
+// "This computer and My Cloud together" is an electron bridge this build does not ship. The module is a typed
+// stand-in so the sidebar, the one list and the place rows keep their shapes; every read answers "no other place",
+// and nothing here can turn the feature on.
 import { describe, expect, it, vi } from "vitest";
 
 import {

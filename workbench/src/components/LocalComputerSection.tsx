@@ -355,7 +355,6 @@ export function CloudComputersCard({
           {configured === true
             ? t("vm.cloud.includesOrphans")
             : configured === false
-              // The cloud-computer seam has no key row of its own since the Boat key went with its implementation.
               ? <>{t("vm.cloud.needsKey")} <KeysLink /></>
               : t("vm.cloud.refreshHint")}
         </div>

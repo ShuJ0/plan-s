@@ -86,7 +86,8 @@ launcher 管道读出的 Cloud home 配置）非空时，同一个解构位置�
 
 **为什么保留**：`Sidebar.tsx`、`one-list-sidebar.ts`、`place-rows.ts`、`OtherPlaceBots`、`BotPlaceMark`
 仍按这些类型与导出编写。删掉它等于把「一个地方的 UI 形状」从这些保留组件里连根拔掉——那是重写，不是收口。
-保留 + 测试的含义是：**它现在不可能被打开**（测试会拦住任何悄悄接回 bridge 的改动，让人必须先改这份 ADR）。
+保留 + 测试的含义是：**行为被钉住**——它现在不可能被打开，每一处读都返回「没有另一个地方」；接线本身由
+review 与源码 guard 把关，改回 bridge 前应先改这份 ADR。
 
 ### 5. `src/lib/place-chat.ts` — 保留（类型化禁用态）
 
@@ -116,7 +117,7 @@ launcher 管道读出的 Cloud home 配置）非空时，同一个解构位置�
 - `Sidebar.one-list.dom.test.ts`：原 558 行测试依赖真实 together bridge（`page.state()` 返回非空 state），
   那套 bridge 已不存在，无法原地恢复。补的是**瘦身版**：bridge 缺席时 `useOneList` 为 `null`，侧栏就是
   普通侧栏——自己的 bot 各在各的部门、没有别处的部门、没有 place 标记、重绘不重复。这正好钉住 shim 的
-  UI 契约；若将来接回 bridge，这条测试会先红，逼人回来改本 ADR。
+  UI 契约；接回 bridge 的接线不在测试覆盖内，靠 review 与源码 guard 把关。
 - `MemberApps.dom.test.ts`：组件仍由 `src/components/lazy-views.tsx` 懒加载，`/api/team/my-connections`
   三个路由仍在（`server/routes/team-connections.ts`），所以这是**活功能**的覆盖缺口，恢复成本低（4 条）。
   原测试里「GitHub 登录置顶」一条已不适用（`githubHidden` 现在恒为 `true`），故不恢复。
