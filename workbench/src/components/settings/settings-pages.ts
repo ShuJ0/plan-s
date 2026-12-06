@@ -1,0 +1,22 @@
+import type { SettingsPageId } from "@/state/store";
+
+export const SETTINGS_PAGE_IDS = [
+  "overview",
+  "ai",
+  "bots",
+  "desktops",
+  "vault",
+  "usage",
+  "storage",
+  "data",
+  "installations",
+  "plan",
+  "app",
+  "general",
+  "appearance",
+] as const satisfies readonly SettingsPageId[];
+
+const SETTINGS_PAGE_SET = new Set<string>(SETTINGS_PAGE_IDS);
+
+export const isSettingsPage = (id: string | null | undefined): id is SettingsPageId =>
+  typeof id === "string" && SETTINGS_PAGE_SET.has(id);
