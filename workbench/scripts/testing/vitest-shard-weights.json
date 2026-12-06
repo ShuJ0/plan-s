@@ -402,7 +402,6 @@
     "server/phones.e2e.test.ts": 8,
     "server/place-view.e2e.test.ts": 24,
     "server/post-to-room.test.ts": 12,
-    "server/postiz.e2e.test.ts": 5,
     "server/presets.e2e.test.ts": 5,
     "server/proactive-routines.e2e.test.ts": 9,
     "server/profile-card-lifecycle.e2e.test.ts": 3,

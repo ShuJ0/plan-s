@@ -30,6 +30,13 @@ const electron = (file: string) => readFileSync(new URL(`../../../electron/${fil
 beforeEach(() => setLocale("en"));
 
 describe("every credential has one home on the keys page", () => {
+  it("offers no row or card for the removed Boat and Postiz keys", () => {
+    expect(Object.keys(CREDENTIAL_TARGETS)).not.toContain("boxToken");
+    const ids: string[] = KEY_CATALOG.map((entry) => entry.id);
+    expect(ids).not.toContain("box");
+    expect(ids).not.toContain("postiz");
+  });
+
   it("files each workspace credential under exactly one row, in one section", () => {
     for (const env of WORKSPACE_CREDENTIAL_ENV) {
       const rows = KEY_CATALOG.filter((entry) => entry.env.includes(env)).map((entry) => entry.id);
@@ -45,7 +52,6 @@ describe("every credential has one home on the keys page", () => {
     const patched = [...electron("credential-patch.mjs").matchAll(/^ {2}(\w+): \(value\) =>/gm)].map(([, name]) => name!);
     expect(stored.length).toBeGreaterThan(10);
     for (const { name, env } of stored) {
-      if (name === "boxToken") continue; // Boat's key row went with the Cloud computer
       const home = KEY_CATALOG.find((entry) => entry.env.includes(env));
       expect(home, name).toBeDefined();
       if (home?.target) expect(home.target.slot, name).toBe(name);
@@ -53,7 +59,6 @@ describe("every credential has one home on the keys page", () => {
     const homed = (name: string) => KEY_CATALOG.some((entry) => entry.target?.slot === name)
       || stored.some((row) => row.name === name && KEY_CATALOG.some((entry) => entry.env.includes(row.env)));
     for (const name of patched) {
-      if (name === "boxToken") continue; // the Boat key row went with the Cloud computer
       expect(homed(name), name).toBe(true);
     }
   });
@@ -66,7 +71,7 @@ describe("every credential has one home on the keys page", () => {
       anthropicApiKey: "anthropic", openrouterApiKey: "openrouter", mistralApiKey: "mistral", minimaxApiKey: "minimax", cerebrasApiKey: "cerebras", groqApiKey: "groq",
       greenferenceApiKey: "greenference", modelgoApiKey: "modelgo", metaApiKey: "meta", deepseekApiKey: "deepseek",
     };
-    expect(Object.keys(homes).sort()).toEqual(Object.keys(CREDENTIAL_TARGETS).filter((name) => name !== "boxToken").sort());
+    expect(Object.keys(homes).sort()).toEqual(Object.keys(CREDENTIAL_TARGETS).sort());
     for (const [name, id] of Object.entries(homes) as Array<[keyof typeof CREDENTIAL_TARGETS, KeyId]>) {
       const entry = keyEntry(id);
       if (!entry.target) {
