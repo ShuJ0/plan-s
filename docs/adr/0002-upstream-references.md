@@ -177,6 +177,11 @@ https://github.com/milind-soni/OpenMausBot/releases/download/browser-engine-v0.3
 - 上游 `openmausbot.com` 域（docs / pricing / accounts / cloud / relay）仍作为外部服务/文档链接保留；本仓库没有公开文档站，
   也不能把它们改指私有仓库。它们不属于 `OpenMausBot` 大写硬 grep，但属于后续“去上游运营痕迹”的独立工作。
 - 上游浏览器二进制 URL 依赖上游仓库可用性（见上）。
+- 指向私有仓库 `ShuJ0/plan-s` 的链接与数据源要求仓库（含 docs 与 GHCR 包）公开：`src/lib/app-links.ts` 的
+  Help Center / docs / releases / approval-levels 链接、`shared/release-notes.ts` 的 release notes 文件、
+  `server/update-check.ts` 返回的 release 页，以及 `server/model-manifest/manifest.ts`、`deploy/`、
+  `src/lib/bot-sandbox.ts` 里 `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer/stable 链接。
+  模型清单读取失败时回退到随包内置副本（`BUNDLED_MODEL_MANIFEST`）；`curl` 安装器没有回退，需要可读仓库或本地副本。
 - 发布链路：`release.yml` 的 legacy updater mirror（含 Publish 步骤里的 legacy edit/view）由仓库变量
   `LEGACY_RELEASES_REPO` 控制；未配置时只发布 canonical feed，npm/docker/connector/relay 的 dispatch 照常运行。
 - 图标文件保持上游原样（用户明确要求）。
