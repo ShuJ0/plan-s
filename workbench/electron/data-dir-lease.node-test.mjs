@@ -438,6 +438,16 @@ test("does not migrate a legacy folder when OMB_DATA_DIR is explicit, and treats
   } finally {
     lease.release();
   }
+
+  // An empty OMB_DATA_DIR is unset, so the default folder still copies from the legacy one.
+  const emptyProfile = path.join(root, "empty-profile");
+  const copied = acquireDataDirLease(emptyProfile, { legacyDataDir: desktopLegacyDataDirs({ env: { OMB_DATA_DIR: "" }, home: root }) });
+  try {
+    assert.equal(readFileSync(path.join(emptyProfile, "keep-me.txt"), "utf8"), "kept");
+    assert.equal(readFileSync(path.join(legacy, "keep-me.txt"), "utf8"), "kept");
+  } finally {
+    copied.release();
+  }
 });
 
 test("refuses an empty data folder when a legacy folder cannot be copied", () => {
