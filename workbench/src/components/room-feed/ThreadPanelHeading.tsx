@@ -13,7 +13,6 @@ import { useStoreRef } from "@/state/store-ref";
 import { useTeamPeople } from "@/state/team-people";
 import { PRESET_TURN_LIMITS, useConversationTurnLimit } from "../ConversationTurnLimit";
 import { roomThreadRowActions } from "../SidebarGroupThreadList";
-import { RoomAudienceMark } from "../TeamPrivateChatsLine";
 import { THREAD_MENU_WIDTH, threadMenuAt, threadUpdatedLabel, useRelativeNow, useThreadRowMenu, type ThreadMenuAt } from "../SidebarThreadRow";
 import { ThreadRenameField } from "./ThreadRenameField";
 
@@ -96,7 +95,7 @@ export function ThreadPanelHeading({ group, task, messages, working, work, onClo
     <div className="min-w-0 flex-1">
       {renaming
         ? <ThreadRenameField title={task.title} className="block h-5 w-full px-1 py-0 text-[15px] font-semibold leading-5" onDone={(next) => { setRenaming(false); if (next) actions.onRename(task, next); }} />
-        : <div className="flex min-w-0 items-center gap-1.5"><h2 dir="auto" title={title} className="truncate text-[15px] font-semibold leading-5 text-ink">{title}</h2>{!roomShown && <RoomAudienceMark />}</div>}
+        : <div className="flex min-w-0 items-center gap-1.5"><h2 dir="auto" title={title} className="truncate text-[15px] font-semibold leading-5 text-ink">{title}</h2></div>}
       {closer
         ? <p data-thread-closed="" className="truncate text-[12px] leading-4 text-ink-tertiary">
           {t("room.thread.closedBy", { name: closer.name, when: threadUpdatedLabel(closer.at, now) })}
