@@ -1,7 +1,6 @@
 import { Blocks, Clapperboard, CreditCard, Mail, PhoneCall, RadioTower, Smartphone, type LucideIcon } from "lucide-react";
 
 import bubblavLogo from "@/assets/bubblav/logo.png";
-import whopLogo from "@/assets/whop/logo.png";
 import type { LocaleKey } from "@/locales";
 
 export interface HostedMcpApp {
@@ -26,15 +25,6 @@ export interface HostedMcpApp {
 /** The hosted MCP apps with a one-click card in Plugins. Adding one is adding a row: its card, Connect, Disconnect and
  * Bot access, its row in the MCP list, search, the Connected filter and the count all derive from this table. */
 export const HOSTED_MCP_APPS = [
-  {
-    id: "whop",
-    label: "Whop",
-    url: "https://mcp.whop.com/mcp",
-    icon: { image: whopLogo },
-    description: "whop.description",
-    notice: "whop.notice",
-    keywords: "whop checkout memberships",
-  },
   {
     id: "agentcard",
     label: "Agentcard",

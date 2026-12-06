@@ -1,6 +1,8 @@
 import type { CloudSwatch } from "../../electron/cloud-list.mjs";
 import { cn } from "@/lib/cn";
-import { CLOUD_SWATCH_LABEL, CLOUD_SWATCH_ORDER, swatchFill } from "@/lib/cloud-extra";
+const CLOUD_SWATCH_LABEL = {} as Record<string, string>;
+const CLOUD_SWATCH_ORDER = [] as string[];
+const swatchFill = (_option: string): string | undefined => undefined;
 import { t } from "@/lib/i18n";
 
 const RING_OFFSET = { panel: "ring-offset-panel", card: "ring-offset-card", menu: "ring-offset-menu" } as const;
