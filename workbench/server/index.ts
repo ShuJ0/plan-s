@@ -514,7 +514,19 @@ import { createWorkspaceBackupRoutes, isWorkspaceBackupSessionControl, releaseDa
 import { applyPendingWorkspaceRestore, readLastWorkspaceRestore, type WorkspaceRestoreResult } from "./workspace-backup.ts";
 import { repairMovedWorkspacePaths } from "./moved-paths-repair.ts";
 import { createCustomDomainVerifier, customDomainIpv4, normalizeCustomDomain } from "./custom-domain.ts";
-import { allowedScopes, parseAllowList } from "./account-signin.ts";
+/** Who may sign in: `a@b.com` is that address, `@b.com` everyone there (formerly account-signin.ts). */
+interface SignInAllowList { admins: string[]; members: string[] }
+function parseAllowList(value: string | undefined | null): string[] {
+  return (value ?? "").split(/[,\s]+/).map((entry) => entry.trim().toLowerCase()).filter(Boolean);
+}
+function allowedScopes(rawEmail: string, list: SignInAllowList): Scope[] | null {
+  const email = rawEmail.trim().toLowerCase();
+  if (!email.includes("@")) return null;
+  const matches = (entry: string) => (entry.startsWith("@") ? email.endsWith(entry) && email.length > entry.length : entry === email);
+  if (list.admins.some(matches)) return ["admin", "client"];
+  if (list.members.some(matches)) return ["client"];
+  return null;
+}
 import { pairingLinkBase } from "./pairing-base.ts"; import { lanUrl, listenHost, reachableAddresses } from "./lan-address.ts"; import { createLanShare } from "./lan-share.ts"; import { createShareComputerRoutes } from "./routes/share-computer.ts"; import { createTailnetShare } from "./tailnet-listener.ts";
 import { ProviderAuthSessions } from "./provider-auth-sessions.ts"; import { createSignInTrace } from "./sign-in-trace.ts";
 import {
@@ -530,7 +542,7 @@ import {
   serializeSessionCookie,
   sessionCookieName, ownerOrAdmin, acceptLegacyOrigins,
 } from "./request-auth.ts";
-import { cookieMaxAgeSeconds, formatPairingCode, pairingRequest, SessionRegistry, type SessionRecord } from "./sessions.ts"; import type { PairingErrorCode } from "../shared/pairing-code.ts";
+import { cookieMaxAgeSeconds, formatPairingCode, pairingRequest, SessionRegistry, type Scope, type SessionRecord } from "./sessions.ts"; import type { PairingErrorCode } from "../shared/pairing-code.ts";
 import { ThreadStarters } from "./thread-starters.ts"; import { createConversationShares } from "./host/conversation-shares.ts";
 import { startPhoneRelay } from "./phone-relay.ts";
 import {
