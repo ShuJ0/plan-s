@@ -15,7 +15,10 @@ import { hostname } from "node:os";
 import { dirname, join } from "node:path";
 
 import { cliPrefix } from "./cli-invocation.ts";
+import type { EnvironmentDescriptor, ServerInstall } from "../shared/environment.ts";
 import { SERVER_ROOT } from "./proxy-paths.ts";
+
+export type { EnvironmentDescriptor, ServerInstall };
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -111,7 +114,7 @@ export function reportableServerVersion(version = serverVersion()): string | und
 
 /** How this server was started: the rootless Podman service (its unit sets OMB_PODMAN_SERVICE), the Docker image
  * (OMB_CLI_PREFIX, or Docker's own /.dockerenv), a checkout, npx, or a global install. */
-export function serverInstall(env: NodeJS.ProcessEnv = process.env, script = process.argv[1] ?? "", docker = () => existsSync("/.dockerenv")) {
+export function serverInstall(env: NodeJS.ProcessEnv = process.env, script = process.argv[1] ?? "", docker = () => existsSync("/.dockerenv")): ServerInstall {
   if (env.OMB_PODMAN_SERVICE?.trim()) return "podman-service";
   const prefix = cliPrefix(env, script);
   if (prefix.includes("docker") || docker()) return "docker";
@@ -123,7 +126,7 @@ export function serverInstall(env: NodeJS.ProcessEnv = process.env, script = pro
  * /api/auth/session answer, never in the description anyone may read before pairing. */
 export const OWNER_LENDING = Object.freeze({ sharedComputers: true, lendingDetails: true, commandTimeouts: true, longCommands: true, fileEdits: true, lentMcp: true, mcpCaller: true } as const);
 
-export function environmentDescriptor(input: { environmentId: string; desktopManaged: boolean; emailSignIn?: boolean; sharedComputers?: boolean; cloudHome?: boolean; cloudTeam?: boolean; ownHome?: boolean; botLink?: boolean; label?: string }) {
+export function environmentDescriptor(input: { environmentId: string; desktopManaged: boolean; emailSignIn?: boolean; sharedComputers?: boolean; cloudHome?: boolean; cloudTeam?: boolean; ownHome?: boolean; botLink?: boolean; label?: string }): EnvironmentDescriptor {
   return {
     environmentId: input.environmentId,
     label: input.label?.trim() || process.env.OMB_ENVIRONMENT_LABEL?.trim() || process.env.OMB_SERVER_NAME?.trim() || hostname(),
