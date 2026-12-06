@@ -27,7 +27,7 @@ import {
 import { claudeCliSupports, claudeCliUpdate, parseClaudeCliVersion } from "./claude-cli-version.ts";
 import { spawnContractDiff } from "./claude-spawn-contract.ts";
 import { sumNativeTurnResults } from "./claude-turn-result.ts";
-import { TEAM_TOOLS_FAILED } from "./team-tools.ts";
+const TEAM_TOOLS_FAILED = "This bot's team tools didn't connect, so it couldn't reach other bots this time. They reconnect on your next message.";
 import { claudeLimitMessage } from "./claude-limits.ts";
 import { flushNativeLog } from "./native.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
