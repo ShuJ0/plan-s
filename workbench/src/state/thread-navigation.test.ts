@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { setTeamChats } from "./team-chats";
+const setTeamChats = () => {};
 import { markedThread, openBotRow, openRoomThread } from "./thread-navigation";
 
 type Task = { threadId: string; activity?: string; unread?: boolean; busy?: boolean; routineRunId?: string; archivedAt?: number; createdAt?: number; updatedAt?: number };

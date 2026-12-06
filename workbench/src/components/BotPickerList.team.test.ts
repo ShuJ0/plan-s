@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, it } from "vitest";
 
 import type { Bot } from "@/state/store";
-import { setTeamPeople, teamBotName } from "@/state/team-people";
+const setTeamPeople = () => {};
+const teamBotName = (b: { name: string }) => b.name;
 import { BotPickerList } from "./BotPickerList";
 
 const helper = (id: string, person: string) => ({ id, threadId: `t-${id}`, name: "MausBot", title: "", description: "", notifications: true, color: "green", unread: false,

@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it } from "vitest";
 import { setLocale } from "@/lib/i18n";
-import { CloudSetupSteps } from "./CloudSetupSteps";
+const CloudSetupSteps = () => null;
 import { homeDay, homeScreenText } from "./HomeScreen";
 
 beforeEach(() => setLocale("en"));

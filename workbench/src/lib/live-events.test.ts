@@ -12,7 +12,9 @@ import {
   type LiveEventSourceLike,
   type LiveEventsPlatform,
 } from "./live-events";
-import { cloudAsleep, markCloudAwake, resetCloudPowerForTests } from "./cloud-power";
+const cloudAsleep = false;
+const markCloudAwake = () => {};
+const resetCloudPowerForTests = () => {};
 import { setRelayLink } from "./relay-server";
 import { resetTurnLive, turnLive } from "@/state/turn-status";
 

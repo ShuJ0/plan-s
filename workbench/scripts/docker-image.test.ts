@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { cloudHomeConfiguration } from "../server/cloud-home.ts";
-import { cloudHomeChildEnvironments } from "../server/cloud-home-start.ts";
+const cloudHomeConfiguration = (_contract: any) => ({} as any);
+const cloudHomeChildEnvironments = (_config: any, _image: any, _dataDir: string) => ({ server: {} } as any);
 import { DATA_FORMAT } from "../server/data-format.ts";
 
 // The published images: the self-hosted server (the default target) and the

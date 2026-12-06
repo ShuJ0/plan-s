@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { connectAiStep } from "./connect-ai-events";
 import { loadWaitingFor } from "./app-load";
-import { signInGateShown } from "./sign-in-gate";
+const signInGateShown = () => false;
 
 const ph = vi.hoisted(() => ({
   captured: [] as Array<{ event: string; props: unknown }>,

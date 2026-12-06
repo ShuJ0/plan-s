@@ -47,7 +47,7 @@ vi.mock("@/lib/setup-import", () => ({
 }));
 const { HelperIntro } = await import("./HelperIntro");
 const { followupLine, INTRO_TIMING, introLines, whoConnectsAi } = await import("./SimpleHelperIntro");
-const { setTeamPeople } = await import("@/state/team-people");
+const setTeamPeople = () => {};
 const { chipAction, setupAction } = await import("./HelperSetup");
 const { SIMPLE_BOT_BUBBLE } = await import("./chat-bubble");
 

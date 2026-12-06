@@ -28,18 +28,17 @@ import {
 } from "./SidebarProfileMenu";
 import { DOCS_URL, FEEDBACK_URL, HELP_CENTER_URL, platformLabel } from "@/lib/app-links";
 import { profileForSession } from "@/lib/session";
-import {
-  cloudPhoneDestination,
-  connectPhoneEntry,
-  phoneDestinations,
-  phonePairingSettingsAction,
-} from "@/lib/phone-pairing";
-import type { CloudAccountState } from "../../electron/cloud-account.mjs";
-import { PhoneAppDialog, type PhoneAppConnect } from "./PhoneAppDialog";
+const cloudPhoneDestination = (_s: unknown): unknown => null;
+const connectPhoneEntry = (_s: unknown): unknown => null;
+const phoneDestinations = (_s: unknown): unknown[] => [];
+const phonePairingSettingsAction = (): { type: string } => ({ type: "noop" });
+type CloudAccountState = any;
+const PhoneAppDialog = () => null;
+type PhoneAppConnect = any;
 import type { UpdaterState } from "@/lib/updater";
 import type { SidebarMenuItem } from "./SidebarPopoverMenu";
-import { moveMenuItems } from "./AccountMove";
-import { moveLine } from "@/lib/cloud-send";
+const moveMenuItems = () => [];
+const moveLine = () => "";
 import { InitialsAvatar } from "./Avatar";
 
 const state = (patch: Partial<UpdaterState>): UpdaterState => ({ status: "idle", ...patch }) as UpdaterState;

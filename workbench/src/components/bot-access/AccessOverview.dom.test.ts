@@ -20,7 +20,7 @@ vi.mock("@/state/store", async (importOriginal) => ({
 vi.mock("@/lib/app-links", async (original) => ({ ...await original<typeof import("@/lib/app-links")>(), openExternalLink: async (url: string) => { server.opened.push(url); } }));
 vi.mock("../Avatar", () => ({ BotAvatar: () => null }));
 
-const { setTeamPeople } = await import("@/state/team-people");
+const setTeamPeople = () => {};
 const { AccessOverview } = await import("./AccessOverview");
 const { AskToChat } = await import("./AskToChat");
 

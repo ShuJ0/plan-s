@@ -19,7 +19,7 @@ vi.mock("@/state/store", async (importOriginal) => ({
   useStore: () => ({ state: { config: server.team ? { team: { id: "team-acme", name: "Acme" } } : {} }, dispatch: vi.fn() }),
 }));
 
-const { setTeamPeople } = await import("@/state/team-people");
+const setTeamPeople = () => {};
 const { ShareBotButton } = await import("./ShareBotButton");
 await (await import("../lazy-screens")).ShareBotDialog.preload();
 

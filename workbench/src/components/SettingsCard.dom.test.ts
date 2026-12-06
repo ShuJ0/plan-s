@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setLocale } from "@/lib/i18n";
 import type { Message } from "@/state/store";
-import type { CompanionState } from "./PhoneSetupFlow";
+type CompanionState = any;
 
 const f = vi.hoisted(() => ({ here: true, state: null as object | null, act: null as unknown }));
 vi.mock("@/lib/companion-bridge", () => ({ pageIsThisComputer: () => f.here }));

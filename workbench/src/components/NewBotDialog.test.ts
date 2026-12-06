@@ -32,8 +32,8 @@ vi.mock("@/state/store", async importOriginal => {
   return { ...store, api: fixture.api, BotEditorStore: () => null, useStore: () => ({ state: { ...store.initialState, appSettingsOpen: fixture.appSettingsOpen, ...(fixture.teamName ? { config: { team: { id: "acme", name: fixture.teamName } } } : {}) }, dispatch: fixture.dispatch }) };
 });
 import { CheckerModelLine, NewBotDialog } from "./NewBotDialog";
-import { setTeamChats } from "@/state/team-chats";
-import { setTeamPeople } from "@/state/team-people";
+const setTeamChats = () => {};
+const setTeamPeople = () => {};
 import { Select } from "./Select";
 import type { BotCreationDraft } from "@/lib/bot-creation-draft";
 

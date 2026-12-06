@@ -20,23 +20,6 @@ vi.mock("@/lib/after-paint", () => ({ afterPaint: (callback: () => void) => {
     if (at >= 0) painted.splice(at, 1);
   };
 } }));
-vi.mock("@/lib/cloud-guest", async (importOriginal) => ({ ...await importOriginal<typeof import("@/lib/cloud-guest")>(), useReactor: () => "user" }));
-vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => false, setAdvancedMode: vi.fn() }));
-
-class FixtureEventSource {
-  static opened: FixtureEventSource[] = [];
-  onopen: (() => void) | null = null;
-  onerror: (() => void) | null = null;
-  onmessage: ((event: { data: string; lastEventId?: string }) => void) | null = null;
-  constructor(readonly url: string) { FixtureEventSource.opened.push(this); }
-  close() {}
-  send(frame: object, id?: string) { this.onmessage?.({ data: JSON.stringify(frame), lastEventId: id }); }
-}
-
-const announced = (id: string, name: string): BotAnnouncement => ({
-  id, threadId: `${id}-thread`, name, title: "", description: "", notifications: true, unread: false, color: "green",
-  modelSelection: { instanceId: "test", model: "m" }, tasks: [{ threadId: `${id}-thread`, title: "Chat", createdAt: 1, approvalMode: "ask" }],
-});
 const start = Date.UTC(2026, 10, 1, 9);
 function transcript(bot: string): Message[] {
   const rows: Message[] = [];

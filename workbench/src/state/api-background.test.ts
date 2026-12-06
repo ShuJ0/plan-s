@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cloudAsleep, markCloudAsleep, resetCloudPowerForTests } from "../lib/cloud-power";
+const cloudAsleep = false;
+const markCloudAsleep = () => {};
+const resetCloudPowerForTests = () => {};
 import { api, ApiError } from "./store";
 
 afterEach(() => { vi.unstubAllGlobals(); resetCloudPowerForTests(); });

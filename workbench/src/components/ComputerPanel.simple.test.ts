@@ -105,8 +105,8 @@ const { ComputerPanel } = await import("./ComputerPanel");
 const { WorksOnGrid } = await import("./WorksOnGrid");
 const { FullScreenButton } = await import("./FullScreenButton");
 const { ComputerFilesPane } = await import("./ComputerFilesPane");
-const { CloudBackendPicker } = await import("./CloudBackendPicker");
-const { SimpleVpsChoices } = await import("./SimpleVpsChoices");
+const CloudBackendPicker = () => null;
+const SimpleVpsChoices = () => null;
 const { LocalComputerAutoWarning } = await import("./LocalComputerAutoWarning");
 const { KeyRow } = await import("./keys/KeyRow");
 

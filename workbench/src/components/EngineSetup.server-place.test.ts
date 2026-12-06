@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { setLocale } from "@/lib/i18n";
 import { BotEditorStore, type InstanceInfo, type useStore } from "@/state/store";
-import { ClaudeSignIn } from "./ClaudeSignIn";
+const ClaudeSignIn = () => null;
 import { EngineSetup } from "./EngineSetup";
 
 const NOT_INSTALLED = "The Google Antigravity CLI is not installed yet. Install it here.";

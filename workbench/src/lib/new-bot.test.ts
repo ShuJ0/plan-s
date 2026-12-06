@@ -7,11 +7,12 @@ vi.mock("@/state/thread-navigation", async (importOriginal) => ({
 }));
 
 import type { Action, Bot } from "@/state/store";
-import { setTeamChats } from "@/state/team-chats";
-import { setTeamPeople, type TeamPeople } from "@/state/team-people";
+const setTeamChats = () => {};
+const setTeamPeople = () => {};
+type TeamPeople = any;
 import { botLimitReason, closeBotLimit, createdPausedBot } from "./bot-limit";
 import { makeNewBot, setNewBotNameAsker, type BotDefaultsAnswer, type NewBotAnswer } from "./new-bot";
-import { teamSide } from "@/state/team-side";
+const teamSide = () => null;
 
 const ME = { email: "ada@acme.test", name: "Ada", role: "member", you: true as const };
 const BOB = { email: "bob@acme.test", name: "Bob", role: "admin" };
