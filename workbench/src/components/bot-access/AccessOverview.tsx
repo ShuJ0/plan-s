@@ -10,7 +10,6 @@ import { type Bot } from "@/state/store";
 import { ownerOf, useTeamPeople, type TeamPeople, type TeamPerson } from "@/state/team-people";
 import { BotAvatar } from "../Avatar";
 import { useTeamInviteLink } from "../InvitePeople";
-import { PersonFace } from "../TeamOwner";
 import { accessOfBot, saveAccess, withPerson } from "./access";
 import { UndoToast, useTeamName } from "./ShareBotButton";
 import { ShareBotDialog } from "./ShareBotDialog";
@@ -164,7 +163,6 @@ function PeopleList({ people, anyPeople, bots, onOpen }: { people: TeamPerson[];
         return (
           <li key={person.email} className="min-w-0">
             <button type="button" data-access-person={person.email} onClick={() => onOpen(person.email)} className={cn(ROW, "hover:bg-ink/[0.06] focus-visible:bg-ink/[0.06] focus-visible:outline-none")}>
-              <PersonFace person={person} size={32} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] leading-[18px] text-ink">{person.name}</span>
                 <span className="block truncate text-[12px] leading-4 text-ink-secondary">{person.email}</span>
@@ -190,7 +188,6 @@ function PersonBots({ person, bots, team, teamName, apply, onBack }: {
         </button>
       </div>
       <div className="flex min-w-0 items-center gap-3 px-3">
-        <PersonFace person={person} size={32} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[14px] font-medium leading-[18px] text-ink">{person.name}</span>
           <span className="block truncate text-[12px] leading-4 text-ink-secondary">{person.email}</span>

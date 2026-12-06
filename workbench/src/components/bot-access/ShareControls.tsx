@@ -4,7 +4,6 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { TeamPerson } from "@/state/team-people";
 import { SidebarPopoverMenu, type SidebarMenuItem } from "../SidebarPopoverMenu";
-import { PersonFace } from "../TeamOwner";
 
 const gutter = (checked: boolean) => (checked ? <Check size={14} aria-hidden="true" /> : <span aria-hidden="true" />);
 
@@ -33,8 +32,8 @@ export function PersonMenu({ disabled = false, label, onRemove, onMakeOwner, mak
 }
 
 /** A person's face, or a plain sign for an address nobody on the team has (an `@domain` entry). */
-export function EntryFace({ person, size }: { person: TeamPerson | null; size: number }) {
-  return person ? <PersonFace person={person} size={size} /> : (
+export function EntryFace({ size }: { person: TeamPerson | null; size: number }) {
+  return (
     <span aria-hidden="true" style={{ width: size, height: size }} className="inline-flex shrink-0 items-center justify-center rounded-full bg-ink/[0.08] text-ink-secondary">
       <AtSign size={Math.round(size / 2)} />
     </span>
