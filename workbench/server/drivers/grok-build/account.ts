@@ -1,6 +1,6 @@
 // Account reads for a Grok Build key, on the same HTTP routes `@cursor/sdk` 1.5.3 uses, so no engine has to start:
 // the model list and identity (`Cursor.models.list()`, `Cursor.me()`). The key only ever rides in request headers,
-// and no redirect is followed with it. MausBot does not read the account's usage: Cursor's dashboard shows it.
+// and no redirect is followed with it. Workbench does not read the account's usage: Cursor's dashboard shows it.
 import type { ModelCatalog } from "../../contracts.ts";
 
 export const GROK_BUILD_API_URL = "https://api.cursor.com";

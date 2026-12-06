@@ -145,7 +145,7 @@ describe("Skills library review and assignment controls", () => {
     const confirm = vi.fn(() => false);
     vi.stubGlobal("window", { confirm });
     named(render(true), "Remove pdf").props.onClick!();
-    expect(confirm).toHaveBeenCalledWith("Remove “pdf” from this bot? OpenMausBot's imported copy stays for your other bots, and the files on your computer are not touched.");
+    expect(confirm).toHaveBeenCalledWith("Remove “pdf” from this bot? Workbench's imported copy stays for your other bots, and the files on your computer are not touched.");
     expect(fixture.request).not.toHaveBeenCalledWith("/api/bots/bot/skills/pdf", { method: "DELETE" });
     vi.stubGlobal("window", { confirm: vi.fn(() => true) });
     named(render(true), "Remove pdf").props.onClick!();
@@ -160,7 +160,7 @@ describe("Skills library review and assignment controls", () => {
     const confirm = vi.fn(() => true);
     vi.stubGlobal("window", { confirm });
     named(render(true), "Remove pdf").props.onClick!();
-    expect(confirm).toHaveBeenCalledWith("Remove “pdf” from OpenMausBot? Its source folder is gone, so OpenMausBot's imported copy is removed for every bot. No files on your computer are touched.");
+    expect(confirm).toHaveBeenCalledWith("Remove “pdf” from Workbench? Its source folder is gone, so Workbench's imported copy is removed for every bot. No files on your computer are touched.");
     await flush();
     expect(fixture.request).toHaveBeenCalledWith("/api/bots/bot/skills/pdf?scope=all-bots", { method: "DELETE" });
     vi.unstubAllGlobals();

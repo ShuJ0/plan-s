@@ -1,4 +1,4 @@
-// The marks of the apps MausBot knows best, vendored from Simple Icons 16.31.0 (CC0 1.0, third_party/app-icons), so
+// The marks of the apps Workbench knows best, vendored from Simple Icons 16.31.0 (CC0 1.0, third_party/app-icons), so
 // their icons need no network. Brand names and marks belong to their owners.
 
 /** A mark drawn in a 24 × 24 box, and its brand colour. */

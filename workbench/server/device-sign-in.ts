@@ -1,5 +1,5 @@
 // Where a person enters the one-time code that signs an engine's CLI in on
-// the machine running OpenMausBot (`codex login --device-auth`, `grok login
+// the machine running Workbench (`codex login --device-auth`, `grok login
 // --device-auth`, `kimi login`),
 // or, for a sign-in that shows no code (Grok Build's SDK login), the one link
 // that finishes it. The server reads the page and

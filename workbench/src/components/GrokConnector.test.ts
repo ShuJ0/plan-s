@@ -40,7 +40,7 @@ beforeEach(() => {
   reach = "connected";
   calls = [];
   f.dispatch.mockReset();
-  f.state = { config: {}, bots: [{ id: "chief", name: "MausBot", threadId: "t0", tasks: [{ threadId: "t1" }, { threadId: "t2" }] }], groups: [] };
+  f.state = { config: {}, bots: [{ id: "chief", name: "Workbench", threadId: "t0", tasks: [{ threadId: "t1" }, { threadId: "t2" }] }], groups: [] };
   f.api.mockReset();
   f.api.mockImplementation(async (path: string, init?: { method?: string }) => {
     calls.push(`${init?.method ?? "GET"} ${path}`);
@@ -58,11 +58,11 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-describe("Settings → AI: MausBot MCP", () => {
+describe("Settings → AI: Workbench MCP", () => {
   it("is off until turned on, then shows the link, its Copy and where to paste it, and turns off", async () => {
     await render();
-    expect(shown()).toContain("MausBot MCP");
-    expect(shown()).toContain("Lets your agents, like Claude Code, Codex, Cursor or Grok Bot, hand tasks to MausBot.");
+    expect(shown()).toContain("Workbench MCP");
+    expect(shown()).toContain("Lets your agents, like Claude Code, Codex, Cursor or Grok Bot, hand tasks to Workbench.");
     expect(host.querySelector('input[aria-label="Your MCP link"]')).toBeNull();
     await act(async () => button("Get the link")!.click());
     await tick();
@@ -95,7 +95,7 @@ describe("Settings → AI: MausBot MCP", () => {
     on = true;
     reach = "connecting";
     await render();
-    expect(shown()).toContain("On, but MausBot can't get online right now, so your agents can't reach it. It keeps trying, and the link stays the same.");
+    expect(shown()).toContain("On, but Workbench can't get online right now, so your agents can't reach it. It keeps trying, and the link stays the same.");
     expect(host.querySelector<HTMLInputElement>('input[aria-label="Your MCP link"]')!.value).toBe(LINK);
     expect(button("Use it here")).toBeUndefined();
   });
@@ -104,7 +104,7 @@ describe("Settings → AI: MausBot MCP", () => {
     on = true;
     reach = "elsewhere";
     await render();
-    expect(shown()).toContain("Another copy of MausBot is using this link, so what your agents send goes there.");
+    expect(shown()).toContain("Another copy of Workbench is using this link, so what your agents send goes there.");
     reach = "connected";
     await act(async () => button("Use it here")!.click());
     await tick();

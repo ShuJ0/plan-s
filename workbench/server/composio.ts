@@ -214,7 +214,7 @@ function validAccountId(value: string | undefined): value is string {
   return Boolean(value && ACCOUNT_ID.test(value));
 }
 
-/** What a Session lists, less the accounts the person took out of MausBot: a toolkit whose chosen account is one of them
+/** What a Session lists, less the accounts the person took out of Workbench: a toolkit whose chosen account is one of them
  * shows as not connected. */
 function withoutExcluded(apiKey: string, userId: string | undefined, accounts: ConnectedAccountResponse[], toolkits: ToolkitItem[]) {
   const excluded = excludedAccounts(apiKey, userId);

@@ -2,7 +2,7 @@
   "name": "openmausbot",
   "private": true,
   "version": "0.1.196",
-  "description": "A local-first chat app for running a team of AI agents.",
+  "description": "A local-first workbench for running modular, parameterized AI agent workflows.",
   "homepage": "https://github.com/milind-soni/OpenMausBot",
   "repository": {
     "type": "git",

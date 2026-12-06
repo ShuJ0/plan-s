@@ -134,7 +134,7 @@ describe("openmausbot command line", () => {
       const out = pairingBlock({ ...base, link: tailnetIp });
       expect(out).toContain(qrToString(tailnetIp));
       expect(out).toContain("Phone         scan with your camera to open it in the browser");
-      expect(out).toContain("The MausBot app can't connect to 100.101.102.103:8799.");
+      expect(out).toContain("The Workbench app can't connect to 100.101.102.103:8799.");
       expect(out).toContain("npx openmausbot serve --lan");
       expect(pairingBlock(base)).not.toContain("can't connect");
       expect(pairingBlock({ ...base, link: "http://192.168.1.20:8799/pair#code=ABCD-EFGH-JKLM" })).not.toContain("can't connect");

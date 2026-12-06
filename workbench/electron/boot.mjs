@@ -3,7 +3,12 @@
 import module from "node:module";
 import { app } from "electron";
 
+import { join } from "node:path";
+
 import { mainCompileCacheDir, settleCompileCache } from "./main-compile-cache.mjs";
+
+// The display name changed, but the on-disk identity must not: userData holds credentials and prefs from before.
+app.setPath("userData", join(app.getPath("appData"), "openmausbot"));
 
 const root = mainCompileCacheDir({ packaged: app.isPackaged, userData: app.getPath("userData"), resourcesPath: process.resourcesPath });
 let enabled = false;

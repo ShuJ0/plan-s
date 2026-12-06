@@ -65,7 +65,7 @@ export function handoffPrompt(ask: HandoffAsk, taskId: string, receivedAt: numbe
 export const handoffTitle = (task: string, from?: string): string =>
   clean(`From ${from ?? "an outside agent"}: ${task.trim().split(/\s+/).slice(0, TITLE_WORDS).join(" ")}`, TITLE_MAX);
 
-/** The place's own MausBot, or its Chief of Staff when that bot was let go. */
+/** The place's own Workbench, or its Chief of Staff when that bot was let go. */
 function mainBot(bots: readonly BotRecord[]): BotRecord | undefined {
   const here = bots.filter((bot) => !bot.hidden);
   return here.find((bot) => bot.defaultBot && !defaultBotPerson(bot)) ?? here.find((bot) => bot.chiefOfStaff);

@@ -19,8 +19,8 @@ const signal = () => new AbortController().signal;
 describe("claudeAsks", () => {
   it("answers an ask that arrives between turns as ended, without a card", async () => {
     const { asks, opened } = harness(false);
-    await expect(asks.ask("permission", "Bash", { command: "echo late" })).resolves.toMatchObject({ behavior: "deny", message: "OpenMausBot: the turn ended", source: "system" });
-    await expect(asks.ask("question", "ask_user", { question: "still there?" })).resolves.toMatchObject({ behavior: "answer", message: "OpenMausBot: the turn is ending — wrap up." });
+    await expect(asks.ask("permission", "Bash", { command: "echo late" })).resolves.toMatchObject({ behavior: "deny", message: "Workbench: the turn ended", source: "system" });
+    await expect(asks.ask("question", "ask_user", { question: "still there?" })).resolves.toMatchObject({ behavior: "answer", message: "Workbench: the turn is ending — wrap up." });
     expect(opened).toEqual([]);
   });
 
@@ -35,7 +35,7 @@ describe("claudeAsks", () => {
     expect(resolved.map((entry) => entry.source)).toEqual(["system", "system"]);
     expect(asks.answer(opened[0]!.id, "allow")).toBe(false);
     asks.close();
-    await expect(asks.ask("permission", "Bash", { command: "rm -rf /" })).resolves.toMatchObject({ behavior: "deny", message: "OpenMausBot: the turn ended" });
+    await expect(asks.ask("permission", "Bash", { command: "rm -rf /" })).resolves.toMatchObject({ behavior: "deny", message: "Workbench: the turn ended" });
     expect(opened).toHaveLength(2);
   });
 

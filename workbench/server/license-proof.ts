@@ -1,4 +1,4 @@
-// The MausBot connector's licence-state read on a connected server (routes/license.ts): it presents a digest of the
+// The Workbench connector's licence-state read on a connected server (routes/license.ts): it presents a digest of the
 // licence it saved in the data folder, never the licence. Kept apart so request-auth.ts can name the header without
 // loading the licence files' module.
 import { createHash } from "node:crypto";

@@ -1,4 +1,4 @@
-// What a Grok Build run reports, as the ACP `session/update`s OpenMausBot's ACP runtime reads.
+// What a Grok Build run reports, as the ACP `session/update`s Workbench's ACP runtime reads.
 import type { InteractionUpdate, SDKMessage, TokenUsage, ToolCall } from "@cursor/sdk";
 
 export type AcpUpdate = Record<string, unknown> & { sessionUpdate: string };
@@ -43,7 +43,7 @@ function toolLocations(call: ToolCall): Array<{ path: string }> | undefined {
   return path ? [{ path }] : undefined;
 }
 
-/** The MCP result as ACP content blocks, so OpenMausBot sees the images its own tools return. */
+/** The MCP result as ACP content blocks, so Workbench sees the images its own tools return. */
 function mcpContent(result: unknown): unknown[] | undefined {
   const items = record(record(result)?.value)?.content;
   if (!Array.isArray(items)) return undefined;

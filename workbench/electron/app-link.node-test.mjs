@@ -17,7 +17,7 @@ test("one parser for a saved app's link: the store's id shape, an optional slash
     `https://example.com/app/${ID}`, `openmausbot://app/${ID}`.padEnd(300, "/"), 7, null]) assert.equal(parseAppLink(link), null, String(link));
   assert.throws(() => appLink("../x"));
   assert.equal(validAppId(ID), true);
-  assert.deepEqual(appLinkFromCommandLine(["/Applications/OpenMausBot.app", "--flag", launcherLink(ID)]), { id: ID, window: true });
+  assert.deepEqual(appLinkFromCommandLine(["/Applications/Workbench.app", "--flag", launcherLink(ID)]), { id: ID, window: true });
   assert.equal(appLinkFromCommandLine(["exe"]), null);
 });
 

@@ -44,9 +44,9 @@ export interface AcpTurn {
   runningTools: Set<string>;
   unkeyedToolIds: string[];
   endedToolIds: Set<string>;
-  /** OpenMausBot's own computer/browser calls: their screenshots stay out of the chat. */
+  /** Workbench's own computer/browser calls: their screenshots stay out of the chat. */
   ownScreenToolIds: Set<string>;
-  /** The servers OpenMausBot mounted for this turn that carry its own computer/browser tools. */
+  /** The servers Workbench mounted for this turn that carry its own computer/browser tools. */
   ownScreen: ReadonlySet<string>;
   /** What this turn's tool call notifications said, for a permission request that names only the call. */
   toolDetails: ToolCallDetails;

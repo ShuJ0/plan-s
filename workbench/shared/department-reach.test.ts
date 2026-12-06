@@ -40,7 +40,7 @@ describe("the department rule", () => {
     expect(departmentWall(chiefless[2]!, ledger, "chiefs", chiefless)).toBe("no-chief");
   });
 
-  it("never walls the Chief of Staff, bots outside any department, or a person's own MausBot", () => {
+  it("never walls the Chief of Staff, bots outside any department, or a person's own Workbench", () => {
     for (const reach of ["chiefs", "closed"] as const) {
       expect(departmentWall(chief, finder, reach, team)).toBeNull();
       expect(departmentWall(finder, chief, reach, team)).toBeNull();

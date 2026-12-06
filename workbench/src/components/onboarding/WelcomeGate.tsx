@@ -53,7 +53,7 @@ export function WelcomeGate({ viewer }: { viewer: WelcomeViewer | null }) {
       hosted={viewer.hosted}
       onDone={(botId) => {
         setDismissed(true);
-        // A first run ends in the chat with its MausBot, else its Chief; the app tour starts only from Settings.
+        // A first run ends in the chat with its Workbench, else its Chief; the app tour starts only from Settings.
         const target = botId ?? fallbackId;
         if (target) dispatch({ type: "select", id: target });
       }}

@@ -5,7 +5,7 @@ import { desktopEntry, macInfoPlist, macLauncherScript, macPlistAppId, windowsSh
 import { launcherLink, windowsAppUserModelId } from "./app-install/names.mjs";
 import { L, PNG, linux, mac, windows } from "./app-install-test-fixture.mjs";
 
-const UD_MAC = "/Users/u/Library/Application Support/OpenMausBot/";
+const UD_MAC = "/Users/u/Library/Application Support/Workbench/";
 
 test("macOS: installing puts nothing on the Desktop; Add to Desktop copies the launcher bundle there", async () => {
   const { fs, calls, installer, dir, desktop } = mac({ makeDesktop: true });
@@ -190,9 +190,9 @@ test("Windows: a Desktop shortcut like the Start menu one, refusing the person's
   assert.ok(fs.entries.has(`${desktop}\\Journal.lnk`));
   assert.equal(fs.entries.has(`${desktop}\\Notes.lnk`), false);
 
-  const moved = createAppInstaller({ ...options, executable: "D:\\OpenMausBot\\OpenMausBot.exe" });
+  const moved = createAppInstaller({ ...options, executable: "D:\\Workbench\\Workbench.exe" });
   assert.equal((await moved.refreshTargets()).length, 3);
-  assert.equal(JSON.parse(fs.text(`${desktop}\\Journal.lnk`)).target, "D:\\OpenMausBot\\OpenMausBot.exe");
+  assert.equal(JSON.parse(fs.text(`${desktop}\\Journal.lnk`)).target, "D:\\Workbench\\Workbench.exe");
 
   assert.deepEqual(await installer.uninstallApp(L("notes")), { ok: true, removed: true });
   assert.equal(fs.entries.has(`${desktop}\\Journal.lnk`), false);
@@ -258,9 +258,9 @@ test("Linux: an executable copy of the desktop entry in the XDG Desktop folder",
   assert.equal(fs.entries.has(item), false);
   assert.match(fs.text("/home/u/Schreibtisch/Journal.desktop"), /^Name=Journal$/m);
 
-  const moved = createAppInstaller({ ...options, executable: "/opt/OpenMausBot/openmausbot" });
+  const moved = createAppInstaller({ ...options, executable: "/opt/Workbench/openmausbot" });
   await moved.refreshTargets();
-  assert.match(fs.text("/home/u/Schreibtisch/Journal.desktop"), /^Exec="\/opt\/OpenMausBot\/openmausbot" /m);
+  assert.match(fs.text("/home/u/Schreibtisch/Journal.desktop"), /^Exec="\/opt\/Workbench\/openmausbot" /m);
   assert.equal(fs.entries.get("/home/u/Schreibtisch/Journal.desktop").mode, 0o755);
   assert.equal(fs.entries.get(`${dir}/mausbot-app-${L("notes")}.desktop`).mode, 0o644);
 

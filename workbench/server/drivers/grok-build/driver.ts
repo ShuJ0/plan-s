@@ -1,5 +1,5 @@
 // Grok Build: the official `@cursor/sdk` agent, run in an engine process of its own (bridge.ts) that speaks ACP, so
-// OpenMausBot's ACP runtime drives it like its other engines. The sign-in is the SDK's own login, kept per instance.
+// Workbench's ACP runtime drives it like its other engines. The sign-in is the SDK's own login, kept per instance.
 import { existsSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -85,10 +85,10 @@ export function grokBuildSpawnArgs(config: AcpConfig, turn: SendTurnInput, catal
 
 function loginFailure(output: string): string {
   if (/creating an SDK API key failed/i.test(output)) {
-    return "Grok Build signed you in but could not create a key for OpenMausBot. Your team's settings may not allow API keys: ask a team admin, or set CURSOR_API_KEY for this engine.";
+    return "Grok Build signed you in but could not create a key for Workbench. Your team's settings may not allow API keys: ask a team admin, or set CURSOR_API_KEY for this engine.";
   }
   if (/timed out|Login failed/i.test(output)) return "Grok Build sign-in did not finish in time. Start sign-in again.";
-  if (/Cannot find (module|package)/i.test(output)) return "Grok Build's engine files are missing from this install. Reinstall OpenMausBot, then try again.";
+  if (/Cannot find (module|package)/i.test(output)) return "Grok Build's engine files are missing from this install. Reinstall Workbench, then try again.";
   return "Grok Build sign-in did not finish. Check this server's connection, then try again.";
 }
 
@@ -103,7 +103,7 @@ function deviceSignIn(): DeviceSignIn {
     homeDir: ".grok-build",
     loginArgs: [BRIDGE, "login", ...sdkArgs()],
     env: { ELECTRON_RUN_AS_NODE: "1" },
-    install: "Reinstall OpenMausBot, then try again.",
+    install: "Reinstall Workbench, then try again.",
     failure: loginFailure,
     signedIn: (env) => {
       const directory = env.OMB_GROK_BUILD_DIR;
@@ -172,7 +172,7 @@ export const GROK_BUILD_SUPPORT: AcpSupport = {
   isAuthenticated: (_env, _config, instanceId) => Boolean(credentials(instanceId)?.current()),
   snapshot: async (_env, _config, instanceId): Promise<ProviderSnapshot> => {
     const version = grokBuildSdkVersion();
-    if (!version) return { state: "unavailable", reason: "Grok Build's engine files are missing from this install. Reinstall OpenMausBot." };
+    if (!version) return { state: "unavailable", reason: "Grok Build's engine files are missing from this install. Reinstall Workbench." };
     const current = credentials(instanceId)?.current();
     return {
       state: "available",

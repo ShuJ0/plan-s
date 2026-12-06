@@ -69,7 +69,7 @@ describe("the Settings window", () => {
 
   it("says which place a place page changes, and that app pages stay the same", () => {
     expect(render("ai")).toContain("This computer");
-    expect(render("appearance")).toContain("MausBot on this device");
+    expect(render("appearance")).toContain("Workbench on this device");
   });
 
   it("keeps the rows a Simple person needs: language and notifications on This app", () => {

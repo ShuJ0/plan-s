@@ -36,7 +36,7 @@ export interface CodexInstructionReceipt {
   launchedInstructions?: string;
   launchedRoster?: string;
   launchedLength?: number;
-  /** Characters of OpenMausBot developer blocks this native thread's history carries. */
+  /** Characters of Workbench developer blocks this native thread's history carries. */
   injected?: number;
 }
 
@@ -122,7 +122,7 @@ export function codexDeveloperInstructions(config: unknown, botInstructions: str
   // Native rules go last, keeping their precedence over the bot's.
   const trailing = [sandboxNote, configured].filter((part): part is string => Boolean(part)).join("\n\n");
   return trailing
-    ? `${botInstructions || "No OpenMausBot bot-specific instructions remain."}\n\n${trailing}`
+    ? `${botInstructions || "No Workbench bot-specific instructions remain."}\n\n${trailing}`
     : botInstructions;
 }
 
@@ -174,8 +174,8 @@ export async function syncCodexInstructions(
   const hadRoster = typeof previous?.roster === "string" && previous.roster !== EMPTY_DIGEST;
   const legacyUnchanged = previous !== null && previous.roster === undefined && roster !== "" && previous.instructions === fullFingerprint;
   const instructionsChanged = resumed && previous?.instructions !== fingerprint && !legacyUnchanged;
-  const replacement = "The following replaces the previous developer instruction block supplied by OpenMausBot, including its native configured rules and bot-specific instructions. Other Codex instructions and permissions still apply.\n\n"
-    + (instructions || "No OpenMausBot bot-specific instructions remain.");
+  const replacement = "The following replaces the previous developer instruction block supplied by Workbench, including its native configured rules and bot-specific instructions. Other Codex instructions and permissions still apply.\n\n"
+    + (instructions || "No Workbench bot-specific instructions remain.");
   if (canReset && instructionsChanged && injected + replacement.length > CODEX_INJECTED_CHAR_LIMIT) {
     // Superseded blocks stay in the thread until codex compacts, so another injection would only push the
     // provider's system prompt past its cap; the driver's fresh-session recovery is the only cleanup. Only a changed

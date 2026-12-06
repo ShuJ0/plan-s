@@ -44,7 +44,7 @@ function trapTab(event: ReactKeyboardEvent<HTMLElement>, root: HTMLElement | nul
   }
 }
 
-/** The first run lands in the chat with MausBot, the person's Chief of Staff, whose greeting arrives there. Only a
+/** The first run lands in the chat with Workbench, the person's Chief of Staff, whose greeting arrives there. Only a
  * computer with no AI working yet first shows one screen to connect one (FirstAiScreen). A hosted place's admin goes
  * straight to the chat: their organization provides the AI. `onDone` gets the bot to open. */
 export function WelcomeFlow({ onDone, embedded = false, hosted = false }: {
