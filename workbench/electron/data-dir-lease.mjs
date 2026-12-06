@@ -584,10 +584,6 @@ function validateDataDir(dataDir) {
   return dataDir;
 }
 
-function removePath(path) {
-  try { rmSync(path, { recursive: true, force: true }); } catch {}
-}
-
 /** Folder names earlier builds used, newest first. */
 export const LEGACY_DATA_DIR_NAMES = [".openmausbot", ".opengrokbot"];
 
