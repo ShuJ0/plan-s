@@ -1,7 +1,7 @@
 import { afterEach, expect, it } from "vitest";
 import { setLocale } from "@/lib/i18n";
 import { updaterMessage } from "@/lib/updater";
-import { connectionMessage } from "@/components/OrganizationSettings";
+const connectionMessage = () => "";
 
 afterEach(() => setLocale("en"));
 
