@@ -2,12 +2,26 @@
 // came in from outside stay in the conversation, so once work traces to outside that conversation, and everything it
 // starts, retries, wakes, queues or schedules, stays outside. A person's line in such a conversation runs confined too:
 // its engine reads those words as context, whoever typed last.
-import { CLOUD_OUTSIDE_KEY, outsideDriven } from "../cloud-sharing.ts";
+import { createHash } from "node:crypto";
 import type { HandoffView } from "../coordinator.ts";
 import type { RoutineRun } from "../routines.ts";
 import { batchSaves } from "../save-batch.ts";
 import { serverLine } from "../server-lines.ts";
 import type { Store } from "../store.ts";
+
+/** The writer of a routine a bot made or changed from a conversation a webhook drove. Never a person. */
+const CLOUD_OUTSIDE_KEY = `p_${createHash("sha256").update("cloud-outside").digest("base64url").slice(0, 22)}`;
+
+/** A webhook drove this conversation: its record, its run, a payload posted into it, or a conversation that handed it the work. */
+function outsideDriven(threadId: string, records: {
+  marked(threadId: string): boolean;
+  webhookRun(threadId: string): boolean;
+  webhookPosted(threadId: string): boolean;
+  handedFrom(threadId: string): Iterable<string>;
+}): boolean {
+  const driven = (id: string) => records.marked(id) || records.webhookRun(id) || records.webhookPosted(id);
+  return driven(threadId) || [...records.handedFrom(threadId)].some(driven);
+}
 
 /** What a turn hears when it tries to carry outside work into a conversation that is not outside. */
 export const OUTSIDE_STAYS_HERE = "This work came in from outside, so it stays in this conversation and can't reach that one. Finish it here and say plainly what a person would need to do.";
