@@ -7,7 +7,6 @@ import { meterBand, type MeterBand } from "@/lib/usage-meter";
 import { initialState, StoreContext } from "@/state/store";
 import { useStoreDispatch } from "@/state/store-select";
 
-import { useAnnouncements } from "./announcements/use-announcements";
 import { AboutDialog } from "./lazy-views";
 import { usePlanEntry, useSessionState, type PlanEntry } from "./SidebarProfileMenu";
 
@@ -80,11 +79,9 @@ function RailFootButtons({ onMenu }: { onMenu: (open: boolean) => void }) {
 /** On the page beside the window's rail: opens what the rail's foot asks for, and tells the rail when there is news. */
 export function RailFootRelay() {
   const dispatch = useStoreDispatch();
-  const { unread } = useAnnouncements();
   const [about, setAbout] = useState(false);
   useEffect(() => window.ogb?.rail?.onAct?.((action) => {
     if (action === "plan") dispatch({ type: "toggleAppSettings", open: true, section: "plan" });
-    else if (action === "announcements") dispatch({ type: "showAnnouncements" });
     else if (action === "shortcuts") dispatch({ type: "toggleShortcuts", open: true });
     else setAbout(true);
   }), [dispatch]);
