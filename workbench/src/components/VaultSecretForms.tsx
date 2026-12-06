@@ -1,7 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Loader2, LockKeyhole } from "lucide-react";
 
-import type { LoginBots } from "../../shared/logins";
+type LoginBots = "all" | string[];
 import { VAULT_SECRET_NAME_MAX, type VaultSecret } from "../../shared/vault";
 import { t } from "@/lib/i18n";
 import { addSecret, changeSecret, importEnv, parseEnv } from "@/lib/vault";

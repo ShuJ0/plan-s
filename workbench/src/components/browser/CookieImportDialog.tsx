@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 
-import { loginSite } from "../../../shared/logins";
+import { getDomain } from "tldts";
+
+function loginSite(host: string): string {
+  const name = host.toLowerCase().replace(/\.$/u, "");
+  return getDomain(name, { allowPrivateDomains: true }) ?? name;
+}
 import { t } from "@/lib/i18n";
 import { Select } from "../Select";
 import type { LocaleKey } from "@/locales";
