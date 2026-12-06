@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Check, Globe, Hand, KeyRound, Loader2, LockKeyhole, Monitor, RefreshCw } from "lucide-react";
 
-import { HANDOFF_NOTE_MAX } from "../../shared/sign-in-request";
 import type { Surface } from "../../shared/wire";
 import { cn } from "@/lib/cn";
 import { handoffEnd, handoffPlaceLabel, handoffSummary, handoffTitle, newestWaitingHandoff } from "@/lib/handoff";
@@ -133,7 +132,7 @@ export function HandoffCard({ botId, botName, color: _color, threadId, message, 
             dir="auto"
             autoFocus
             value={note}
-            maxLength={HANDOFF_NOTE_MAX}
+            maxLength={400}
             onChange={(event) => setNote(event.target.value)}
             onKeyDown={(event) => { if (event.key === "Escape") { setNoting(false); setNote(""); } }}
             aria-label={t("handoff.noteLabel", { name: botName })}

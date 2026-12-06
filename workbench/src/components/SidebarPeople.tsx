@@ -14,8 +14,6 @@ import { useStoreRef } from "@/state/store-ref";
 import { sameFields, useStoreSelector } from "@/state/store-select";
 import { openInbox } from "@/state/inbox";
 import { retryTeamPeople, useTeamPeople, useTeamPeopleStatus, type TeamPerson } from "@/state/team-people";
-import { PersonFace } from "./TeamOwner";
-import { HereDot } from "./TeamPresence";
 import { useTeamInviteLink } from "./InvitePeople";
 
 /** The bot that is this person's inbox: their own Chief, else their own MausBot. */
@@ -110,8 +108,6 @@ export function SidebarPeople({ compact, onOpened }: { compact: boolean; onOpene
               <button type="button" onClick={() => open(person)} aria-label={label} title={label} data-person={person.email}
                 className="relative flex rounded-full p-1 hover:bg-raised/60">
                 <span className="relative inline-flex shrink-0" data-person-here={here || undefined}>
-                  <PersonFace person={person} size={face} />
-                  {here && <HereDot size={face} />}
                 </span>
                 {person.you && waiting > 0 && (
                   <span aria-hidden="true" data-inbox-waiting={waiting}

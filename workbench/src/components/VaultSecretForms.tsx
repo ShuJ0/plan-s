@@ -5,7 +5,6 @@ type LoginBots = "all" | string[];
 import { VAULT_SECRET_NAME_MAX, type VaultSecret } from "../../shared/vault";
 import { t } from "@/lib/i18n";
 import { addSecret, changeSecret, importEnv, parseEnv } from "@/lib/vault";
-import { LoginBotPicker } from "./LoginForm";
 
 // Security: what was typed is dropped once saved, and a saved value is never shown: it can only be replaced.
 
@@ -77,7 +76,6 @@ export function SecretForm({ secret, bots, onCancel, onSaved }: { secret?: Vault
         <input name="secretValue" type="password" autoComplete="new-password" spellCheck={false} required={!secret} value={value} placeholder="••••••••"
           onChange={(event) => setValue(event.target.value)} disabled={pending} className={FIELD} />
       </label>
-      <LoginBotPicker value={who} onChange={setWho} bots={bots} disabled={pending} />
     </Shell>
   );
 }
@@ -115,7 +113,6 @@ export function EnvImportForm({ bots, onCancel, onSaved }: { bots: Bots; onCance
           disabled={pending} placeholder="STRIPE_SECRET_KEY=…" dir="ltr" className={`${FIELD} font-mono`} />
         <span className="text-[12px] font-normal leading-snug text-ink-tertiary">{t("settings.vault.env.hint")}</span>
       </label>
-      <LoginBotPicker value={who} onChange={setWho} bots={bots} disabled={pending} />
       {done !== null && <p role="status" className="text-[12px] text-ink-secondary">{t("settings.vault.env.done", { count: String(done) })}</p>}
     </Shell>
   );
