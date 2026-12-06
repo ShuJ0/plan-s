@@ -6,8 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BotComputersPayload } from "../../shared/bot-computers.ts";
-import * as boat from "../boat.ts";
-import { boatHealth } from "../boat-health.ts";
+import * as cloudComputer from "../cloud-computer-provider.ts";
 import { teamRoleScopes, type TeamRole } from "../cloud-team.ts";
 import { createComputerFrames } from "../computer-frames.ts";
 import * as container from "../container-computer.ts";
@@ -23,7 +22,7 @@ import { PASS, type RouteContext } from "./table.ts";
 
 const seams = vi.hoisted(() => {
   const calls: string[] = [];
-  const reads = new Set(["boat.boatIdOf", "boat.deadBoatOf", "vps.lastVpsStatus", "vps.vpsContainerName", "container.lastLocalVmStatus"]);
+  const reads = new Set(["cloudComputer.boxIdOf", "cloudComputer.deadOf", "vps.lastVpsStatus", "vps.vpsContainerName", "container.lastLocalVmStatus"]);
   const isClass = (fn: unknown) => typeof fn === "function" && /^class\b/.test(Function.prototype.toString.call(fn));
   const counted = (name: string, mod: Record<string, unknown>, allowed: (key: string) => boolean) => Object.fromEntries(Object.entries(mod).map(([key, value]) => {
     if (typeof value !== "function" || isClass(value)) return [key, value];
@@ -36,7 +35,7 @@ const seams = vi.hoisted(() => {
   return { calls, reads, counted };
 });
 
-vi.mock("../boat.ts", async (actual) => seams.counted("boat", await actual(), (key) => seams.reads.has(key)));
+vi.mock("../cloud-computer-provider.ts", async (actual) => seams.counted("cloudComputer", await actual(), (key) => seams.reads.has(key)));
 vi.mock("../vps-computer.ts", async (actual) => seams.counted("vps", await actual(), (key) => seams.reads.has(key)));
 vi.mock("../container-computer.ts", async (actual) => seams.counted("container", await actual(), (key) => seams.reads.has(key)));
 vi.mock("node:child_process", async (actual) => {
@@ -48,7 +47,7 @@ vi.mock("node:child_process", async (actual) => {
 
 const fetchCalls = vi.fn(async () => { throw new Error("fetch looks at a computer"); });
 beforeEach(() => { seams.calls.length = 0; fetchCalls.mockClear(); vi.stubGlobal("fetch", fetchCalls); });
-afterEach(() => { vi.unstubAllGlobals(); boatHealth.clear(); vi.mocked(boat.boatIdOf).mockReset(); vi.mocked(vps.lastVpsStatus).mockReset(); vi.mocked(container.lastLocalVmStatus).mockReset(); });
+afterEach(() => { vi.unstubAllGlobals(); cloudComputer.health.clear(); vi.mocked(cloudComputer.boxIdOf).mockReset(); vi.mocked(vps.lastVpsStatus).mockReset(); vi.mocked(container.lastLocalVmStatus).mockReset(); });
 
 const TEAM = { id: "11111111-1111-4111-8111-111111111111", name: "Design desktop", section: "Design" };
 const SEEN_VM = "bot:seen";
@@ -113,7 +112,7 @@ describe("GET /api/computers/bots", () => {
     const { deps } = fixture(everyKind());
     // The real wiring, with the map's own frames cache: every other dependency records the call and refuses it.
     const asked: string[] = [];
-    const real = { ...deps, computerControl: { snapshot: () => ({ held: false }) }, managedBoatOwners: () => [], computerProviderConfigTransitions: new Set(),
+    const real = { ...deps, computerControl: { snapshot: () => ({ held: false }) }, managedCloudComputerOwners: () => [], computerProviderConfigTransitions: new Set(),
       teamComputers: { ...deps.teamComputers, list: () => [TEAM] }, botHasActiveTurn: () => false, teamComputerInUse: () => false };
     const handler = createComputerRoutes(new Proxy(real, {
       get: (target, key) => (key in target ? target[key as keyof typeof target] : (...args: unknown[]) => { asked.push(String(key)); throw new Error(`${String(key)}(${args.length})`); }),
@@ -131,8 +130,8 @@ describe("GET /api/computers/bots", () => {
 
   it("names each bot's computer, a chat with its own place, and Auto only where it needs no look", async () => {
     const { deps } = fixture(everyKind());
-    boatHealth.answered("box_own");
-    vi.mocked(boat.boatIdOf).mockImplementation((owner) => (owner === "own" ? "box_own" : null));
+    cloudComputer.health.answered("box_own");
+    vi.mocked(cloudComputer.boxIdOf).mockImplementation((owner) => (owner === "own" ? "box_own" : null));
     vi.mocked(vps.lastVpsStatus).mockImplementation(() => ({ status: { daemonUp: true, container: "stopped", desktopReady: false, ready: false } as never, at: 700 }));
     const { sent } = await call(createBotComputersRoute(deps));
     const rows = sent[0]!.body.rows;
@@ -179,7 +178,7 @@ describe("GET /api/computers/bots", () => {
     expect(rows[1]!.stateAt).toBe(listed.listedAt());
     vi.useFakeTimers({ toFake: ["Date"] });
     try {
-      for (const at of [10_000, 40_000, 71_000]) { vi.setSystemTime(at); boatHealth.unanswered("box_own"); }
+      for (const at of [10_000, 40_000, 71_000]) { vi.setSystemTime(at); cloudComputer.health.unanswered("box_own"); }
     } finally { vi.useRealTimers(); }
     expect(botComputerRows({ ...deps, frames: listed }, { bot: () => true, thread: () => true })[0]).toMatchObject({ state: "unreachable", stateAt: 10_000 });
     expect(frames.watching()).toBe(false);

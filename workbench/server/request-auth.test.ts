@@ -31,11 +31,23 @@ import {
 } from "./request-auth.ts";
 import { desktopMainMover } from "./move-back.ts";
 import { SESSION_TTL_MS, SessionRegistry } from "./sessions.ts";
-import { webSessionHeaders } from "../companion/src/session-route.ts";
 
 function request(headers: Record<string, string>, method = "GET"): IncomingMessage {
   // SAFETY: the resolver reads only headers and method; a bare object is the whole contract here
   return { headers, method } as unknown as IncomingMessage;
+}
+
+const DROPPED_BY_COMPANION = new Set(["host", "origin", "cookie", "proxy-authorization", "x-forwarded-for", "x-forwarded-proto", "x-forwarded-host", "forwarded", "x-real-ip", "cf-connecting-ip", "true-client-ip", "x-client-ip"]);
+/** The headers a paired companion sends on for a web session: a remote request, with nothing that names the device. */
+function webSessionHeaders(req: IncomingMessage, deviceId: string): Record<string, string | string[]> {
+  const out: Record<string, string | string[]> = {};
+  for (const [name, value] of Object.entries(req.headers)) {
+    if (value === undefined || DROPPED_BY_COMPANION.has(name) || name.startsWith("x-openmausbot-")) continue;
+    out[name] = value;
+  }
+  out.host = "companion-relay.invalid";
+  out["x-forwarded-for"] = `relay-${deviceId.slice(0, 48)}`;
+  return out;
 }
 
 describe("loopback rules (moved from the server entry, behaviour unchanged)", () => {

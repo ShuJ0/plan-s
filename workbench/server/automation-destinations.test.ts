@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createAutomationDestinations, type AutomationDestinationDeps } from "./automation-destinations.ts";
-import { CLOUD_OUTSIDE_KEY } from "./cloud-sharing.ts";
+const CLOUD_OUTSIDE_KEY = "cloud:outside";
 import type { Routine } from "./routines.ts";
 
 function world(writer: string, cloud = true, earlier: ReturnType<AutomationDestinationDeps["runs"]> = []) {
