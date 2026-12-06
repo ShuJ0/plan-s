@@ -1,6 +1,11 @@
 import type { InstanceInfo } from "@/state/store";
-import { canWorkOnCloud, type CloudEngine } from "../../shared/cloud-computer";
 import { isCloudComputerBusyMessage } from "../../shared/computer-contention";
+
+type CloudEngine = { computerMcp?: boolean };
+
+function canWorkOnCloud(engine: CloudEngine | undefined): boolean {
+  return engine?.computerMcp === true;
+}
 
 export function isRemoteScreenshotContention(error: { status: number; message: string }): boolean {
   return error.status === 409 && [
