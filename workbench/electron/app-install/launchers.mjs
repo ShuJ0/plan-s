@@ -109,7 +109,7 @@ export function windowsShortcut({ id, name, executable, iconPath }) {
 }
 
 /** For the app's own window (`BrowserWindow.setAppDetails` on Windows): a taskbar button of its own, with the app's
- * icon, that relaunches the app rather tha Workbench. */
+ * icon, that relaunches the app rather than Workbench. */
 export function windowsWindowDetails({ id, name, executable, iconPath }) {
   return {
     appId: windowsAppUserModelId(id),
