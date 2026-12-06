@@ -1,7 +1,7 @@
 import { createECDH } from "node:crypto";
 
 /** The computer's transport key for the end-to-end phone connection, kept in the secure credential document. Separate
- * from the phone-secret HPKE key: one key, one job. Its presence is what turns the encrypted connection on, and it
+ * from the companion HPKE key: one key, one job. Its presence is what turns the encrypted connection on, and it
  * never goes away by itself, so phones that pinned it keep reaching this computer on Wi-Fi even signed out. */
 export const E2E_TRANSPORT_KEY_FIELD = "e2eTransportKey";
 export const E2E_IDENTITY_VERSION = 1;

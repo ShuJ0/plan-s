@@ -77,7 +77,6 @@ const whereItLives = (environment) => (environment.kind === "local" ? environmen
  * @param {() => void} input.onConnect
  * @param {(id: string) => void} input.onForget
  * @param {() => void} input.onOpenSettings
- * @param {() => void} input.onOrganizationSignIn
  * @param {{ origin: string, onBack: () => void } | null} [input.home] My Cloud once the person's bots moved there: the
  *   menu lists only the other saved servers, with Back to My Cloud, and is absent without any.
  * @param {(key: string, params?: Record<string, string | number>) => string} [input.t]
@@ -86,7 +85,7 @@ const whereItLives = (environment) => (environment.kind === "local" ? environmen
  * @param {{ enabled: boolean, onOpen: () => void, onReload: () => void } | null} [input.settingsFile] Open Settings File and
  *   Reload Settings, beside Settings… on macOS and in the File menu elsewhere; off unless This computer is on screen.
  */
-export function buildApplicationMenu({ environments, activeId, onSwitch, onAddFromClipboard, onConnect, onForget, onOpenSettings, onOrganizationSignIn, onAddCloud, sublabels = {}, home = null, localPlace = true, openAtLogin = null, settingsFile = null, t = nativeText.englishText.t }) {
+export function buildApplicationMenu({ environments, activeId, onSwitch, onAddFromClipboard, onConnect, onForget, onOpenSettings, onAddCloud, sublabels = {}, home = null, localPlace = true, openAtLogin = null, settingsFile = null, t = nativeText.englishText.t }) {
   const isMac = process.platform === "darwin";
   const active = environments.find((e) => e.id === activeId) ?? null;
   const others = home ? environments.filter((e) => e.origin !== home.origin && e.kind !== "local") : [];
@@ -114,7 +113,6 @@ export function buildApplicationMenu({ environments, activeId, onSwitch, onAddFr
       })),
       ...(onAddCloud ? [{ id: "add-cloud", label: t("native.menu.addCloud"), click: () => onAddCloud() }] : []),
       { type: "separator" },
-      { id: "organization-sign-in", label: t("native.menu.orgSignIn"), click: onOrganizationSignIn },
       { label: t("native.menu.connectOther"), click: onConnect },
       { label: t("native.menu.addFromLink"), click: () => onAddFromClipboard() },
       {

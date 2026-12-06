@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { ACME, CLOUD, connected, world } from "./fixtures/home-window-world.mjs";
 import { createPlaceSwitch, PAGE_SETTLE_MS } from "./place-switch.mjs";
 
 const tick = () => new Promise((resolve) => setImmediate(resolve));
@@ -96,30 +95,4 @@ test("waking is said for the place asked for, and only once it changes", () => {
   assert.deepEqual(r.of.target(), { id: "home", waking: true });
   r.of.waking(false);
   assert.deepEqual(r.told, [{ id: "home", waking: true }, { id: "home" }]);
-});
-
-test("a click ends what the last one had under way in the window: a Cloud being woken never opens once another place was chosen", async () => {
-  const wake = gate();
-  const w = world({ state: connected(), power: { state: "asleep", since: 1, sleeps: true }, cloud: { wakeGate: wake.shut }, url: "http://127.0.0.1:8799/" });
-  const r = rail({ stop: () => w.home.stopOpening() });
-  const opening = r.of.ask("home", () => w.home.show({ place: "cloud" }));
-  await tick();
-  assert.deepEqual(w.home.view(), { screen: "waking" }, "the switch is under way");
-  await r.of.ask("elsewhere", async () => {});
-  assert.deepEqual(w.home.view(), { screen: "opening" }, "the waking is over for this window");
-  wake.open();
-  await opening;
-  assert.deepEqual(w.went, [], "the Cloud it asked for never opens");
-});
-
-test("going back to the place on screen before the other one opened: it stops there, and that place is still the one shown", async () => {
-  const w = world({ state: { ...connected(), teams: [ACME] } });
-  await w.home.show({ place: "cloud" });
-  w.went.length = 0;
-  const r = rail({ stop: () => w.home.stopOpening() });
-  const opening = r.of.ask("team", () => w.home.show({ place: { team: ACME.id, name: ACME.name } }));
-  await r.of.ask("home", async () => { w.home.stay(); });
-  await opening;
-  assert.deepEqual(w.went, [], "the team's Cloud never opens");
-  assert.equal(w.home.placeOrigin(), CLOUD, "My Cloud is still the place on screen");
 });

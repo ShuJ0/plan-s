@@ -19,10 +19,10 @@ test("browser grant bridge is local-only and keeps the exact device and boolean"
     desktopCompanionState: () => ({ enabled: true }),
   });
   const local = { senderFrame: { url: "http://127.0.0.1:49210/" } };
-  assert.deepEqual(await handle(local, "phone-1", true), { enabled: true });
-  await handle(local, "phone-1", false);
-  assert.deepEqual(calls, [["phone-1", true], ["phone-1", false]]);
-  assert.throws(() => handle({ senderFrame: { url: "https://remote.invalid/" } }, "phone-1", true), /only available/);
+  assert.deepEqual(await handle(local, "device-1", true), { enabled: true });
+  await handle(local, "device-1", false);
+  assert.deepEqual(calls, [["device-1", true], ["device-1", false]]);
+  assert.throws(() => handle({ senderFrame: { url: "https://remote.invalid/" } }, "device-1", true), /only available/);
   assert.equal(calls.length, 2);
 });
 
@@ -39,10 +39,10 @@ test("browser access reaches only the fixed sidecar path, refuses bad ids, and r
   });
   vm.runInContext(source.slice(start).replace("export ", ""), context);
   const change = context.companionBrowserControlAccess;
-  await change("phone-1", true);
-  await change("phone-1", false);
+  await change("device-1", true);
+  await change("device-1", false);
   for (const id of ["../other", "phone?all=1", "a".repeat(65), "", undefined]) await change(id, true);
-  assert.deepEqual(calls, [["POST", "/devices/phone-1/browser-control"], ["DELETE", "/devices/phone-1/browser-control"]]);
+  assert.deepEqual(calls, [["POST", "/devices/device-1/browser-control"], ["DELETE", "/devices/device-1/browser-control"]]);
   fail = true;
-  await assert.rejects(change("phone-1", true), /save failed/);
+  await assert.rejects(change("device-1", true), /save failed/);
 });

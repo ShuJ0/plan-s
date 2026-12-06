@@ -1,5 +1,4 @@
 // What tells a quiet moment for a downloaded update, from Electron and from the servers this app's window talks to.
-import { BACKGROUND_HEADERS } from "./cloud-power.mjs";
 
 /** A server's JSON answer; a failure or a server error throws, since nothing can be known from it. */
 async function answer(response) {
@@ -41,7 +40,7 @@ export function quietSignals({ powerMonitor, window, lastInput, local, place, cl
       if ((await answer(local("/api/live/call", { signal: timeout() })))?.call) return "call";
       const origin = place();
       if (origin && !asleep(origin)) {
-        const there = await answer(cloudFetch(`${origin}/api/live/call`, { headers: BACKGROUND_HEADERS, credentials: "include", cache: "no-store", redirect: "error", signal: timeout() }));
+        const there = await answer(cloudFetch(`${origin}/api/live/call`, { credentials: "include", cache: "no-store", redirect: "error", signal: timeout() }));
         if (there?.call) return "call";
       }
       return null;

@@ -1,4 +1,4 @@
-// Types for relay-token.mjs as the headless server uses it (server/phone-relay.ts). Keep in step with the implementation.
+// Types for relay-token.mjs as the headless server uses it. Keep in step with the implementation.
 export interface RelayGrant {
   token: string;
   hostId: string;
