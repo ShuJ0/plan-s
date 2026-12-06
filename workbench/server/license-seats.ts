@@ -2,9 +2,11 @@
 // licence's `seats`, a new invite is refused and admins see a banner. Nobody already in is locked out: removing someone,
 // changing a role and saving the list as it is always work, and sign-in itself is never checked here. No licence, a
 // licence without `seats`, a licence past its grace period, a desktop or a Cloud home: no limit.
-import { parseAllowList, type SignInAllowList } from "./account-signin.ts";
 import { licenseFilesUsed, licenseState } from "./enterprise.ts";
 import { signInFromEnv } from "./sign-in-env.ts";
+
+export type SignInAllowList = { admins: string[]; members: string[] };
+const parseAllowList = (text: string): string[] => text.split(",").map((entry) => entry.trim()).filter(Boolean);
 
 /** The count of people routes/seats.ts makes, now and with another sign-in list in place of this server's. */
 export interface SeatSources {
