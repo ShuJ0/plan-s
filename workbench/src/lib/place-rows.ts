@@ -1,4 +1,4 @@
-// One list of bots: with "This computer and My Cloud together" on (electron/places-together.mjs), the other place's bots
+// One list of bots: with "This computer and My Cloud together" on (removed), the other place's bots
 // sit among this page's own, in its departments and order (src/lib/one-list.ts lays them out). A row of the other place
 // becomes a Bot-shaped value the sidebar places and draws like any other. Its id is its place's key and its own id
 // (`cloud:scout`), so two bots with one id in two places never meet, and nothing that writes to this place's server is

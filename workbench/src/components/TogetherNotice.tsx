@@ -5,7 +5,7 @@ import { togetherNoticeDone, togetherNoticeShown } from "@/lib/places-together";
 import { NoticeCard, PRIMARY_BUTTON } from "./NoticeCard";
 import { TogetherChoice } from "./TogetherChoice";
 
-/** The one-time notice of "This computer and My Cloud together" being on by default (electron/places-together.mjs): a
+/** The one-time notice of "This computer and My Cloud together" being on by default (removed): a
  * card in the corner, like every other notice, that never takes focus or waits for an answer. Drawing it is what turns the
  * default on (main does nothing before). It carries the choice (TogetherChoice) What's new's slide carries too, and shows
  * where that slide could not: a launch What's new does not show in. Got it, the close button, Escape or either switch,

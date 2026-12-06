@@ -2,7 +2,7 @@
 // own departments and order on its own server, as ever. The other place's bots first land in a department named after
 // their place ("My Cloud", or "This computer" when home is My Cloud), after the home place's departments; from there the
 // person drags them anywhere, among the home place's bots too. Main keeps where they were put, for the signed-in account,
-// beside the switch (electron/places-together.mjs `arranged`): never in either place's own server, and kept through a
+// beside the switch (the removed "together" bridge `arranged`): never in either place's own server, and kept through a
 // restart and the switch going off. A bot with no entry yet, a new one, lands in the place's department; a bot the person
 // placed stays where they put it.
 //
