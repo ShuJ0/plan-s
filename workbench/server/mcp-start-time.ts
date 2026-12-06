@@ -1,4 +1,9 @@
-import { launcherOf } from "./cloud-connections.ts";
+/** The launcher a command names: its first word, without a path or a Windows `.cmd`/`.exe` suffix. */
+const launcherOf = (command: string): string => {
+  const first = command.trim().split(/\s+/)[0] ?? "";
+  const base = first.split(/[/\\]/).pop() ?? "";
+  return base.replace(/\.(?:cmd|exe)$/i, "");
+};
 
 /** A package runner fetches its program the first time it starts, and later starts are quick: its check waits for that. */
 const PACKAGE_RUNNERS: ReadonlySet<string> = new Set(["uvx", "npx", "bunx", "pipx", "pnpm", "uv"]);

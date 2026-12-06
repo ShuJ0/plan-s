@@ -21,7 +21,7 @@ import type { DecisionRow } from "./decision-log.ts";
 import { sendsWithoutAsking } from "./outbound-hold.ts";
 import { appFrame } from "./skill-burger/executors.ts";
 import type { BotRecord } from "./store.ts";
-import { appLabel } from "./team-connections.ts";
+import { appLabel } from "./app-event-catalog.ts";
 
 type Json = Record<string, unknown>;
 

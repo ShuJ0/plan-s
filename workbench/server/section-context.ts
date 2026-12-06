@@ -387,8 +387,6 @@ export function readDepartmentMeta(visibleSections?: readonly string[]): Departm
       : { ...DEFAULT_DEPARTMENT_COORDINATION },
     ...(Object.keys(defaults).length > 0 ? { defaults } : {}),
   };
-  const floor = teamCoordinationRules()?.reach;
-  if (floor) snapshot.ruleFloor = floor;
   return visibleSections ? filterDepartmentMeta(snapshot, new Set(visibleSections)) : snapshot;
 }
 
