@@ -15,7 +15,16 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
-import { compareVersions } from "../shared/announcements.ts";
+function versionParts(value) {
+  const match = /^(\d{1,6})\.(\d{1,6})\.(\d{1,6})(?:[-+].*)?$/.exec(value.trim());
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+}
+function compareVersions(a, b) {
+  const left = versionParts(a), right = versionParts(b);
+  if (!left || !right) return null;
+  for (let i = 0; i < 3; i++) if (left[i] !== right[i]) return left[i] < right[i] ? -1 : 1;
+  return 0;
+}
 import { MAX_RELEASES, parseRelease, parseReleaseFeed, releaseFromMarkdown, RELEASES_FILE } from "../shared/release-notes.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");

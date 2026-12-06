@@ -368,7 +368,7 @@ export interface WireBot extends DefaultBotFields, BotAccessFields {
   connectorScopes?: { apps: Record<string, "read" | "write"> };
   outbound?: { policy: "ask" | "allow" };
   /** Which of a paired phone's apps this bot may use; absent: every bot may use what the phone allows (shared/phone-apps.ts). */
-  phoneApps?: import("./phone-apps.ts").PhoneApps;
+  phoneApps?: unknown;
   /** Ordered backups used only by opt-in, pre-prompt startup recovery. */
   fallback?: ModelSelection[];
   /** Whether this bot gets the app's built-in browser. */

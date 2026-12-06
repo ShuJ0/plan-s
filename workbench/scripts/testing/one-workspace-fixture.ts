@@ -42,7 +42,7 @@ import { SPOTLIGHTS } from "../../src/lib/first-conversation.ts";
 import { TOUR_STEPS } from "../../src/lib/guided-tour.ts";
 import { NOTICES } from "../../src/lib/notices.ts";
 import { waitForExit } from "../../server/testing/cleanup.ts";
-import type { CloudSendFixture } from "./cloud-send-fixture.ts";
+type CloudSendFixture = any;
 import { REPO_ROOT } from "./preview-fixture.ts";
 
 const PRELOAD = readFileSync(join(REPO_ROOT, "electron", "preload.cjs"), "utf8");
