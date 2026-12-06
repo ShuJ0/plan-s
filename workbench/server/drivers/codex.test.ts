@@ -2798,11 +2798,8 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     expect(catalog).toHaveBeenCalledTimes("authMode" in opts ? 1 : 0);
   });
 
-  it.each([
-    ["Cloud home", "OMB_CLOUD_ROLE", "home"],
-    ["hosted enterprise", "OMB_ADMIN_URL", "https://admin.example.test"],
-  ])("signs each added ChatGPT account in on %s with Codex's device code, in a Codex home of its own", async (_name, variable, value) => {
-    vi.stubEnv(variable, value);
+  it("signs each added ChatGPT account in on a hosted workspace with Codex's device code, in a Codex home of its own", async () => {
+    vi.stubEnv("OMB_ADMIN_URL", "https://admin.example.test");
     const planCalls = (["models", "accessToken", "snapshot", "start", "signOut"] as const)
       .map((method) => vi.spyOn(ChatGptPlanAuthController.prototype, method).mockRejectedValue(new Error("Unexpected plan call")));
     const personHome = join(scratch, ".codex"), loginLog = join(scratch, "logins.jsonl"), dump = join(scratch, "turn.json");
@@ -2816,9 +2813,9 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       config: { cli: FAKE_CLI, fullAuto: false, ...config },
     });
     const first = await make("codex", "unused@example.test", {}, { CODEX_HOME: personHome });
-    const work = await make(`chatgpt-work-${variable}`, "work@example.test", { authMode: "chatgpt-plan" });
-    const spare = await make(`chatgpt-spare-${variable}`, "spare@example.test", { authMode: "chatgpt-plan" });
-    const workHome = chatgptAccountHome(`chatgpt-work-${variable}`), spareHome = chatgptAccountHome(`chatgpt-spare-${variable}`);
+    const work = await make("chatgpt-work-hosted", "work@example.test", { authMode: "chatgpt-plan" });
+    const spare = await make("chatgpt-spare-hosted", "spare@example.test", { authMode: "chatgpt-plan" });
+    const workHome = chatgptAccountHome("chatgpt-work-hosted"), spareHome = chatgptAccountHome("chatgpt-spare-hosted");
     try {
       expect(workHome).not.toBe(spareHome);
       for (const home of [workHome, spareHome]) {
@@ -2864,6 +2861,19 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       for (const call of planCalls) expect(call).not.toHaveBeenCalled();
     } finally {
       await Promise.all([first, work, spare].map((engine) => engine.dispose()));
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("does not read a leftover OMB_CLOUD_ROLE=home as a hosted workspace, and makes no device-code Codex home", async () => {
+    vi.stubEnv("OMB_CLOUD_ROLE", "home");
+    vi.spyOn(ChatGptPlanAuthController.prototype, "models").mockResolvedValue({ default: "", options: [] });
+    try {
+      await create({ authMode: "chatgpt-plan", instanceId: "chatgpt-leftover-cloud-role" });
+      expect(instance.authenticationMethod).toBe("browser-pkce");
+      expect(existsSync(chatgptAccountHome("chatgpt-leftover-cloud-role"))).toBe(false);
+    } finally {
+      vi.unstubAllEnvs();
     }
   });
 
@@ -4598,7 +4608,8 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       expect(codexSignInRefused({ message: "Reconnecting... 1/5", codexErrorInfo: "serverOverloaded" })).toBe(false);
     });
 
-    it.each([["this computer", undefined], ["My Cloud", "home"]])("ends the turn at once, without starting Codex, when Codex has no login on %s", async (_where, role) => {
+    it.each([["this computer", undefined], ["a server with a leftover OMB_CLOUD_ROLE=home", "home"]])(
+      "ends the turn at once, without starting Codex, when Codex has no login on %s", async (_where, role) => {
       if (role) vi.stubEnv("OMB_CLOUD_ROLE", role);
       const codexHome = join(scratch, ".codex");
       mkdirSync(codexHome, { recursive: true });
@@ -4607,7 +4618,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
       const spawn = vi.spyOn(procs, "spawnCli");
       const { done, errors } = await runTurn("t-no-login");
       expect(errors).toEqual([expect.objectContaining({ message: codexNotSignedIn(), setup: true })]);
-      expect(codexNotSignedIn().includes("Sign-ins don't copy over when you move to My Cloud.")).toBe(Boolean(role));
+      expect(codexNotSignedIn(), "a leftover cloud role is not a Cloud home signal").not.toContain("My Cloud");
       expect(done).toMatchObject({ ok: false, stopReason: "auth_required", unsent: true });
       expect(spawn).not.toHaveBeenCalled();
     });
