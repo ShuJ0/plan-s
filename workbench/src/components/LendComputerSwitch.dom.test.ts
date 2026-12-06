@@ -103,7 +103,7 @@ it("in a browser, for a bot set to This computer: only the app on a computer can
   capabilities = { host: { label: "Browser", platform: "unknown" }, localComputer: { available: false } };
   await show(createElement(LendHere, { appNeeded: true }));
   expect(host.querySelector("[data-lend-browser]")?.textContent).toContain("Or, in the Workbench app on a computer, connect to this server and turn on “Let its bots use this computer”.");
-  expect(host.querySelector("a")?.getAttribute("href")).toBe("https://www.openmausbot.com/download");
+  expect(host.querySelector("a")?.getAttribute("href")).toBe("https://github.com/ShuJ0/plan-s/releases/latest");
   await act(async () => root!.unmount()); root = null;
   await show(createElement(LendHere));
   expect(host.textContent, "never in every browser panel").toBe("");
