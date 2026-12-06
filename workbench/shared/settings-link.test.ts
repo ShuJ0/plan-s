@@ -7,7 +7,7 @@ describe("settings links", () => {
     expect(SETTINGS_LINK_PREFIX).toBe("workbench://settings/");
     expect(settingsLink("plan")).toBe("workbench://settings/plan");
     expect(settingsLinkPage("workbench://settings/plan")).toBe("plan");
-    expect(settingsLinkPage(" OpenMausBot://settings/plan ")).toBe("plan");
+    expect(settingsLinkPage(" openmausbot://settings/plan ")).toBe("plan");
     expect(settingsLinkPage(LEGACY_SETTINGS_LINK_PREFIXES[0] + "appearance")).toBe("appearance");
   });
 

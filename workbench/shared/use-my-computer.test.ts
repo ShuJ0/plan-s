@@ -7,7 +7,7 @@ describe("the Use my computer link", () => {
     expect(USE_MY_COMPUTER_URL).toBe("workbench://use-my-computer");
     expect(isUseMyComputerUrl(USE_MY_COMPUTER_URL)).toBe(true);
     expect(isUseMyComputerUrl(LEGACY_USE_MY_COMPUTER_URL)).toBe(true);
-    expect(isUseMyComputerUrl(" OpenMausBot://use-my-computer ")).toBe(true);
+    expect(isUseMyComputerUrl(" openmausbot://use-my-computer ")).toBe(true);
     expect(isUseMyComputerUrl("https://example.com/use-my-computer")).toBe(false);
     expect(isUseMyComputerUrl("workbench://use-my-computer/extra")).toBe(false);
   });

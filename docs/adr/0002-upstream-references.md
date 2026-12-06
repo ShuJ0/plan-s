@@ -84,7 +84,7 @@
 git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
 ```
 
-本 ADR 提交后的剩余命中为 **26 个文件 / 60 处**，全部是下列白名单：
+本 ADR 提交后的剩余命中为 **26 个文件 / 59 处**，全部是下列白名单：
 
 | 文件 | 处 | 为什么保留 |
 | --- | --- | --- |
@@ -93,7 +93,7 @@ git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
 | `CLA.md` | 3 | 上游贡献者协议的正式文本；`.github/workflows/contributors.yml` 的 CLA 链接已改指自有仓库。 |
 | `public/novnc-NOTICE.txt` | 1 | noVNC 的第三方声明。 |
 | `build/icon.svg` | 1 | 图标按本次要求**保持不动**；其 `<title>` 仍是上游名，属明确例外。 |
-| `third_party/**` | 33 | 第三方组件的来源、版本、签名与再分发声明；逐文件列在下方。 |
+| `third_party/**` | 29 | 第三方组件的来源、版本、签名与再分发声明；逐文件列在下方。 |
 | `server/browser-engine-release.ts` | 1 | 唯一保留的上游二进制 release asset URL（见下一节）。 |
 | `server/browser-engine.test.ts` | 1 | 上述 URL 的 pin 断言，保证不会被静默改掉。 |
 | `shared/package-fixtures/legacy-botmrr.v1.md` | 2 | 旧版 BotMRR 包 fixture；`author.name` 与正文模拟上游生成的包，用于迁移/导入覆盖。 |
@@ -105,7 +105,7 @@ git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
 | `src/components/ChatMarkdown.renderers.test.ts` | 1 | 旧 scheme 链接仍渲染为聊天气泡链接的回归。 |
 | `src/locales/vocabulary.test.ts` | 3 | 词汇表必须拿旧品牌当“已退休词”才能断言它不再出现；这是测试数据，不是 UI 文案。 |
 
-`third_party/` 的 33 处分文件：
+`third_party/` 的 29 处分文件：
 
 | 文件 | 处 | 内容 |
 | --- | --- | --- |
