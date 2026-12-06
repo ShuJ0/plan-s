@@ -105,6 +105,15 @@ describe("repairing paths a move to My Cloud left behind", () => {
     expect(readJson(join(dataDir, "routines.json")).routines[0].prompt).toBe(`Read ${dataDir}/files/brief.md.`);
   });
 
+  it.skipIf(process.platform === "win32")("rewrites a Mac's .workbench data folder, the name after the rebrand", () => {
+    const dataDir = directory();
+    receipt(dataDir);
+    json(join(dataDir, "routines.json"), { version: 1, routines: [{ id: "r", botId: "bot", enabled: true, prompt: "Read /Users/ada/.workbench/files/brief.md." }], runs: [] });
+
+    expect(repairMovedWorkspacePaths(dataDir)).toEqual(["routines.json"]);
+    expect(readJson(join(dataDir, "routines.json")).routines[0].prompt).toBe(`Read ${dataDir}/files/brief.md.`);
+  });
+
   it("changes nothing when the files name more than one other computer's data folder", () => {
     const dataDir = directory();
     const path = receipt(dataDir);
