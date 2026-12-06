@@ -1,0 +1,203 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "个人模块化参数化工作台 · 组件边界与源码证据",
+    "locale": "zh-CN",
+    "output": ".archify/architecture-workbench-components-20261206-123044/workbench-components.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/milind-soni/OpenMausBot.git",
+      "provider": "github",
+      "revision": "f72c0581f2ba3f580129ae3d10eb51da5e3b2ff2"
+    }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    {
+      "id": "session-shell",
+      "type": "frontend",
+      "label": "会话壳",
+      "sublabel": "ChatView + bot 面板",
+      "sources": [{ "path": "src/components/bot-panel/" }]
+    },
+    {
+      "id": "canvas",
+      "type": "frontend",
+      "label": "节点画布",
+      "sublabel": "LiteGraph + DOM 卡片 + SVG 连线",
+      "tag": "新 · 工作树未提交",
+      "explanation": "ComfyUI 式画布：卡片可调参、可连线（线 = 数据流 + 执行顺序）、可存盘复用；从 bot 头像进入，占据聊天列。实现是工作树新增文件，未纳入 HEAD 提交字节。"
+    },
+    {
+      "id": "card-library",
+      "type": "frontend",
+      "label": "右栏卡片库",
+      "sublabel": "12 张单算子卡 · 4 组",
+      "tag": "新 · 工作树未提交"
+    },
+    {
+      "id": "bot-runtime",
+      "type": "backend",
+      "label": "bot 运行时",
+      "sublabel": "会话 / board / 消息持久化",
+      "sources": [
+        { "path": "server/board/" },
+        { "path": "server/message-db.ts" }
+      ]
+    },
+    {
+      "id": "bot-link",
+      "type": "backend",
+      "label": "bot 互聊",
+      "sublabel": "跨 bot 消息通道",
+      "sources": [{ "path": "server/bot-link/" }]
+    },
+    {
+      "id": "decider",
+      "type": "backend",
+      "label": "路由决策",
+      "sublabel": "消息 → 引擎 / 模型 / effort",
+      "sources": [{ "path": "server/decider/" }]
+    },
+    {
+      "id": "acp-driver",
+      "type": "backend",
+      "label": "ACP 引擎驱动",
+      "sublabel": "spawn 本地 CLI 引擎子进程",
+      "sources": [
+        { "path": "server/drivers/acp/deepseek.ts", "line": 377, "end_line": 377, "label": "spawnArgs --profile acp" },
+        { "path": "server/drivers/acp/core.ts", "line": 529, "end_line": 529, "label": "spawnCli stdio pipe" },
+        { "path": "server/drivers/acp/deepseek.ts", "line": 341, "end_line": 346, "label": "driverKind / defaultCli" }
+      ]
+    },
+    {
+      "id": "mcp",
+      "type": "backend",
+      "label": "MCP 注册 / 代理",
+      "sublabel": "工具 schema 与调用",
+      "sources": [
+        { "path": "server/mcp-registry.ts" },
+        { "path": "server/mcp-bridge.ts" }
+      ]
+    },
+    {
+      "id": "memory",
+      "type": "database",
+      "label": "记忆存储",
+      "sublabel": "记忆条目 / 分层 / 维护",
+      "sources": [{ "path": "server/memory-store.ts" }]
+    },
+    {
+      "id": "executor",
+      "type": "backend",
+      "label": "画布执行器",
+      "sublabel": "拓扑排序 · 按 executor 分派",
+      "tag": "v2 规划",
+      "explanation": "v1 只做模拟运行（无输出卡禁用）；v2 真跑：从输出卡倒着拓扑排序，按卡片的 executor 字段把任务分派给 DSH 或媒体执行器。"
+    },
+    {
+      "id": "browser-pane",
+      "type": "frontend",
+      "label": "浏览器侧边栏",
+      "sublabel": "WebContentsView + CDP",
+      "sources": [
+        { "path": "server/browser/cdp/" },
+        { "path": "electron/browser-pane-main.mjs" }
+      ]
+    },
+    {
+      "id": "vm-pane",
+      "type": "frontend",
+      "label": "VM / 本地机侧边栏",
+      "sublabel": "noVNC + 本地应用启动",
+      "sources": [
+        { "path": "server/local-apps/" },
+        { "path": "src/components/DesktopViewer.tsx" }
+      ]
+    },
+    {
+      "id": "dsh",
+      "type": "external",
+      "label": "DSH 引擎",
+      "sublabel": "dsh --profile acp 子进程",
+      "explanation": "OpenMausBot 不读 DSH 的 TCP 端口：spawn 本地 dsh CLI 当 ACP（JSON-RPC 2.0 over stdio）子进程。API key 读 DEEPSEEK_API_KEY 或 ~/.dsh/.credentials.yaml。",
+      "sources": [
+        { "path": "server/env-path.ts", "line": 215, "end_line": 216, "label": "harnessHome ~/.dsh" }
+      ]
+    },
+    {
+      "id": "comfyui",
+      "type": "external",
+      "label": "ComfyUI",
+      "sublabel": "v2 外部媒体执行器 · GPL-3.0",
+      "tag": "v2 规划",
+      "explanation": "图像/视频走外部 ComfyUI：/object_info 读节点 schema、POST /prompt 执行、websocket 报进度。GPL-3.0 → 独立 HTTP 服务，不 vendor 进 Apache-2.0 应用。"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Electron 渲染进程 · React 19（聊天窗口 UI）",
+      "wraps": ["session-shell", "canvas", "card-library"]
+    },
+    {
+      "kind": "region",
+      "label": "Electron 主进程 + Node server（bot 运行时与侧栏引擎）",
+      "wraps": ["bot-runtime", "bot-link", "decider", "acp-driver", "mcp", "memory", "executor", "browser-pane", "vm-pane"]
+    }
+  ],
+  "connections": [
+    { "from": "session-shell", "to": "canvas", "label": "点 bot 头像进入", "variant": "emphasis" },
+    { "from": "card-library", "to": "canvas", "label": "拖 / 点卡添加" },
+    { "from": "canvas", "to": "executor", "label": "保存的图 → 运行" },
+    { "from": "executor", "to": "acp-driver", "label": "派发 DSH 回合" },
+    { "from": "executor", "to": "comfyui", "label": "v2 媒体算子 POST /prompt ⇄ ws", "variant": "dashed" },
+    { "from": "acp-driver", "to": "dsh", "label": "spawn dsh --profile acp · stdio JSON-RPC 2.0", "variant": "emphasis" },
+    { "from": "bot-runtime", "to": "decider", "label": "消息选路" },
+    { "from": "decider", "to": "acp-driver", "label": "选引擎 / 模型" },
+    { "from": "memory", "to": "bot-runtime", "label": "读 / 写记忆" },
+    { "from": "mcp", "to": "bot-runtime", "label": "工具调用" },
+    { "from": "bot-link", "to": "bot-runtime", "label": "bot↔bot 消息" },
+    { "from": "bot-runtime", "to": "browser-pane", "label": "CDP 控制 / 截图" },
+    { "from": "bot-runtime", "to": "vm-pane", "label": "启动 / 输入" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "DSH 引擎边界",
+      "items": [
+        "spawn dsh --profile acp 子进程，走 stdio（JSON-RPC 2.0），不读 TCP 端口 —— deepseek.ts:377 · core.ts:529",
+        "key 读 DEEPSEEK_API_KEY 或 ~/.dsh/.credentials.yaml / .env —— deepseek.ts:125-128",
+        "~/.dsh 主目录解析 —— env-path.ts:215"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "保留 vs 删除（#1）",
+      "items": [
+        "保留：会话壳 / 浏览器侧边栏 / VM 侧边栏 / bot 互聊 / 动态效果 / 读本地 DSH",
+        "删除：登录 / 营销 / 手机配对 / 团队 / 云（单人本地）",
+        "enterprise/ 是 source-available 例外（非 Apache-2.0），可整体删掉得干净 OSS 基线"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "ComfyUI 接缝（#8 · v2）",
+      "items": [
+        "卡片加 executor 字段（默认 dsh）；媒体卡指向外部执行器，Run 按 executor 分组派发",
+        "端口类型加 IMAGE / VIDEO / AUDIO（本就是字符串，`*` 通配与文本/数字互通）",
+        "图像/视频卡复用输出卡机制，结果作附件回会话",
+        "GPL-3.0 → 独立 HTTP 服务（/object_info + /prompt + websocket），不 vendor；v1 只保留字段与类型名"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "原型代码状态",
+      "items": [
+        "画布 / 卡片库是工作树新增（未提交）：src/components/bot-panel/CanvasPage.tsx · canvas-proto/cards.ts · CanvasHost.tsx · canvas-bridge.ts · lib/canvas-open.ts",
+        "本图 sources 只引用 HEAD 已提交字节；上面这些新文件以文字列出，不是已验证的源码证据"
+      ]
+    }
+  ]
+}
