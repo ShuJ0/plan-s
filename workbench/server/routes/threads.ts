@@ -29,7 +29,6 @@ import {
 import { ownerOrAdmin, resolveRequestAuth, type RequestAuth, type ResolveOptions } from "../request-auth.ts";
 import type { queuedSteerSnapshot } from "../steer-queue.ts";
 import type { BotRecord, GroupRecord, Message, Store } from "../store.ts";
-import { answerAsleep, backgroundWhileAsleep } from "../cloud-power.ts";
 import { heldTail } from "../host/snapshot-tail.ts";
 import { createJobRoutes } from "./jobs.ts";
 import { PASS, type RouteContext, type RouteHandler } from "./table.ts";
@@ -113,7 +112,6 @@ export function createThreadRoutes(deps: ThreadRouteDeps): RouteHandler {
     const companionMutationToken = deps.companionMutationToken();
     const cliOwnerToken = deps.cliOwnerToken();
     if (method === "GET" && path === "/api/bots") {
-      if (backgroundWhileAsleep(path, req.headers)) return answerAsleep(res, json);
       try { groupUsageReader.refresh(); } catch { }
       const limit = pageSize(url.searchParams.get("messages"));
       if (limit === null) return json(res, 400, { error: "messages must be a non-negative whole number" });
@@ -160,7 +158,6 @@ export function createThreadRoutes(deps: ThreadRouteDeps): RouteHandler {
       if (!visible.thread(threadId) || (!store.botByThread(threadId) && !store.groupByThread(threadId))) {
         return json(res, 404, { error: "no such conversation" });
       }
-      if (backgroundWhileAsleep(path, req.headers)) return answerAsleep(res, json);
       const limit = pageSize(url.searchParams.get("limit"));
       if (limit === null || limit === 0) return json(res, 400, { error: "limit must be a positive whole number" });
       const page = threadGoalPage(threadId, limit ?? DEFAULT_PAGE, url.searchParams.get("before"));
