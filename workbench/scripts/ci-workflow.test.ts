@@ -347,9 +347,9 @@ describe("CI concurrency", () => {
             const path = step.with?.[key];
             if (path) requirePath(path, `${where} ${key}`);
           }
-          // A step that names a file by its path rather than through a pnpm script; a step at the
-          // repository root writes workbench/ itself.
-          const inStep = (path: string) => (path.startsWith("workbench/") || runDirectory === "." ? path : `${runDirectory}/${path}`);
+          // A step that names a file by its path rather than through a pnpm script; the path is
+          // resolved from the step's working directory, so workbench/ is not special in a run step.
+          const inStep = (path: string) => (runDirectory === "." ? path : `${runDirectory}/${path}`);
           for (const match of (step.run ?? "").matchAll(/(?:^|[\s"'])(?<!missing )((?:workbench\/)?(?:scripts|server|electron)\/[\w./-]+\.(?:m?[jt]s|cjs|json|html))\b/g)) {
             requirePath(inStep(match[1]!), `${where} path`);
           }
@@ -462,7 +462,7 @@ describe("workflow layout in the monorepo", () => {
 
   it("keeps every workflow at the repository root, where GitHub reads them, and none under workbench/", () => {
     expect(files).toEqual([
-      "browser-vendor-windows.yml", "ci-stop-closed.yml", "ci.yml", "contributors.yml", "docker.yml", "npm-package.yml",
+      "browser-vendor-windows.yml", "ci-stop-closed.yml", "ci.yml", "docker.yml", "npm-package.yml",
       "package-linux.yml", "package-win.yml", "podman-service.yml", "prepare-release.yml", "promote-stable.yml", "release.yml",
       "server-installer.yml", "server-update-e2e.yml", "shared-terminal-smoke.yml", "sync-published-release.yml", "windows-defender-check.yml",
     ]);
@@ -483,16 +483,17 @@ describe("workflow layout in the monorepo", () => {
     for (const [file, parsed] of Object.entries(workflows) as [string, Workflow][]) {
       const steps = stepsOf(parsed);
       const checksOut = steps.some((step) => step.uses?.startsWith("actions/checkout@"));
+      for (const [job, value] of Object.entries(parsed.jobs ?? {})) {
+        const jobSteps = value.steps ?? [];
+        const jobChecksOut = jobSteps.some((step) => step.uses?.startsWith("actions/checkout@"));
+        // An empty workspace has no workbench tree, so a job without a checkout stays at the root.
+        if (jobSteps.some((step) => step.run) && !jobChecksOut) {
+          const workingDirectory = value.defaults?.run?.["working-directory"] ?? parsed.defaults?.run?.["working-directory"];
+          expect(workingDirectory === "." || workingDirectory === undefined, `${file} ${job} runs without a checkout`).toBe(true);
+        }
+      }
       if (checksOut && steps.some((step) => step.run)) {
         expect(parsed.defaults?.run?.["working-directory"], file).toBe("workbench");
-        for (const [job, value] of Object.entries(parsed.jobs ?? {})) {
-          const jobSteps = value.steps ?? [];
-          const jobChecksOut = jobSteps.some((step) => step.uses?.startsWith("actions/checkout@"));
-          // An empty workspace has no workbench tree, so a job without a checkout stays at the root.
-          if (jobSteps.some((step) => step.run) && !jobChecksOut) {
-            expect(value.defaults?.run?.["working-directory"], `${file} ${job}`).toBe(".");
-          }
-        }
       }
       for (const step of steps) {
         if (step.uses?.startsWith("pnpm/action-setup@")) {
@@ -513,6 +514,17 @@ describe("workflow layout in the monorepo", () => {
           expect(path, `${file} paths filter`).toMatch(/^(?:\.github\/|workbench\/)/);
         }
       }
+    }
+  });
+
+  it("names the Workbench tree in a revision path read from the repository root", () => {
+    const prepare = parse(readFileSync(new URL("../../.github/workflows/prepare-release.yml", import.meta.url), "utf8"));
+    const bump = (prepare.jobs.prepare.steps as Step[]).find((step) => step.name === "Commit the version bump")!;
+    expect(bump.run).toContain("refs/tags/$published_tag:workbench/server/data-format-released.json");
+    // A tag's path is relative to the repository root, so the Workbench tree needs its prefix.
+    const unprefixed = /refs\/[^\s"']+:(?:server|deploy|scripts|src|shared|electron)\//;
+    for (const file of files) {
+      expect(readFileSync(new URL(file, directory), "utf8"), file).not.toMatch(unprefixed);
     }
   });
 });

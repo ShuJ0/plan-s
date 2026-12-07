@@ -5,7 +5,7 @@
 # (scripts/ci-linux-lanes.mjs) instead of as GitHub-hosted jobs. Boat runs a public repository's job only for the users
 # on its allow-list (`boat ci public`) and fails any other at once, so every other run, a fork's, the nightly and manual
 # runs (the release lane among them), and every run while BOAT_CI is anything else run on GitHub's runners exactly as
-# before. `boat ci` and the dashboard's CI on Boat VMs tab list the Boat jobs (docs/ci.md).
+# before. `boat ci` and the dashboard's CI on Boat VMs tab list the Boat jobs.
 name: CI
 
 on:
@@ -20,10 +20,10 @@ on:
   # merged is stopped in the queue instead of on main (that shape reddened
   # main twice in Sep 2026). Turning the queue on is a branch-ruleset
   # setting, which GitHub offers only once an organization owns the
-  # repository (docs/ci.md); this trigger is what lets CI report on those runs.
+  # repository; this trigger is what lets CI report on those runs.
   merge_group:
   # The full lane every night on main's newest commit: every platform's shards
-  # and smokes, which pushes to main and merge groups leave out (docs/ci.md).
+  # and smokes, which pushes to main and merge groups leave out.
   schedule:
     - cron: "17 21 * * *"
 
@@ -53,7 +53,7 @@ jobs:
   # ── The test leg, in pieces ──────────────────────────────────────────────
   # Platform-independent checks run once, the suite runs in shards per
   # platform, and every smoke reports on its own. One final `CI` check
-  # aggregates the required jobs (see docs/ci.md for ruleset migration).
+  # aggregates the required jobs.
   static:
     name: >-
       ${{ vars.BOAT_CI == 'on' && contains(fromJSON('["push", "pull_request", "merge_group"]'), github.event_name)
@@ -513,8 +513,8 @@ jobs:
   ui-smoke:
     needs: static
     if: contains(needs.static.outputs.jobs, '"ui-smoke"')
-    # Advisory, outside the required `test` matrix: the renderer recipe in
-    # docs/verification/chat-ui.md run by a machine. It downloads the pinned
+    # Advisory, outside the required `test` matrix: the renderer recipe run
+    # by a machine. It downloads the pinned
     # agent-browser release (digest verified) and its Chrome, drives the real
     # <App/> against the isolated fake-engine fixture, and keeps the screenshot.
     name: renderer smoke (control-omb ui, Ubuntu 24.04)
@@ -682,7 +682,7 @@ jobs:
     # where the vitest shards do; the full lane all three; pushes to main and
     # merge groups leave it out), then on Linux inside the server image's
     # runtime as a non-root user. Every S4 suite also fails when its trace holds Runtime.enable or
-    # another forbidden CDP method (docs/ci.md).
+    # another forbidden CDP method.
     name: browser driver S4 (${{ matrix.os }})
     strategy:
       fail-fast: false

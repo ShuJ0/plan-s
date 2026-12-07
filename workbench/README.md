@@ -195,12 +195,14 @@ pnpm exec vitest run scripts/linux-install-acceptance.test.ts
 node scripts/smoke-linux-install.mjs --dry-run <deb> <rpm>   # 路径可不存在；只打印计划与缺失工具，不需要 root
 ```
 
-**CI 现状（重要）**：17 个 workflow 已在仓库根 `.github/workflows/`（GitHub 只读取这里），
-`workbench/.github/workflows/` 不再存在。4 个引用已删除的 connector/relay/docs 目录的死 workflow
-（`connector-e2e.yml`、`connector-release.yml`、`relay-image.yml`、`docs.yml`）已删除。所有 `run`
-步骤默认在 `workbench/` 执行（`defaults.run.working-directory: workbench`）；`pnpm/action-setup` 指定
-`workbench/package.json`，`actions/setup-node` 指定 `workbench/pnpm-lock.yaml`。没有 checkout 的 job
-（`ci.yml` 的 gate、`npm-package.yml` 的两个发布 job、`release.yml` 的 assemble）显式在仓库根运行。
+**CI 现状（重要）**：16 个 workflow 已在仓库根 `.github/workflows/`（GitHub 只读取这里），
+`workbench/.github/workflows/` 不再存在。5 个引用已删除的 connector/relay/docs/enterprise 目录的死
+workflow（`connector-e2e.yml`、`connector-release.yml`、`relay-image.yml`、`docs.yml`、
+`contributors.yml`）已删除。会 checkout 仓库的 workflow/job 默认在 `workbench/` 执行
+（`defaults.run.working-directory: workbench`）；`pnpm/action-setup` 指定 `workbench/package.json`，
+`actions/setup-node` 指定 `workbench/pnpm-lock.yaml`。没有 checkout 的 job 在仓库根运行（有的显式设
+`working-directory: .`；`ci-stop-closed.yml` 和 `sync-published-release.yml` 没有 checkout，也没有需要
+该 package 的 run 步骤）。
 artifact 路径、Docker build context、`on.*.paths` 过滤器和 Windows 绝对路径已按 monorepo 修正；
 `ci.yml` 的 `Select checks` 在仓库根运行 `node workbench/scripts/ci-scope.mjs`，`ci-scope.mjs` 会识别
 `workbench/package.json` 布局、剥掉 `workbench/` 前缀，并把 `.github/**` 归为只跑 static 的 `ci-config`。

@@ -175,10 +175,19 @@ function run(args: string[], server: Server = {}, kept?: { dir: string }) {
 const READS = /^docker (version --format|info --format|compose version$|ps -q --filter)/;
 
 describe("the sandbox's profiles in this repository", () => {
-  it.each(["seccomp-omb-home.json", "omb-home-narrow.apparmor"])("has deploy/box/profiles/%s, not empty, so a clean install can fetch it", (name) => {
-    const path = join(ROOT, "deploy", "box", "profiles", name);
+  it("has deploy/box/profiles/seccomp-omb-home.json, denying by default and naming its syscalls", () => {
+    const path = join(ROOT, "deploy", "box", "profiles", "seccomp-omb-home.json");
     expect(existsSync(path), path).toBe(true);
-    expect(readFileSync(path, "utf8").trim()).not.toBe("");
+    const seccomp = JSON.parse(readFileSync(path, "utf8")) as { defaultAction?: string; syscalls?: unknown[] };
+    expect(seccomp.defaultAction).toBe("SCMP_ACT_ERRNO");
+    expect(Array.isArray(seccomp.syscalls)).toBe(true);
+    expect(seccomp.syscalls!.length).toBeGreaterThan(0);
+  });
+
+  it("has deploy/box/profiles/omb-home-narrow.apparmor with the profile prepare-host loads", () => {
+    const path = join(ROOT, "deploy", "box", "profiles", "omb-home-narrow.apparmor");
+    expect(existsSync(path), path).toBe(true);
+    expect(readFileSync(path, "utf8")).toContain("profile omb-home-narrow flags=(attach_disconnected,mediate_deleted)");
   });
 });
 

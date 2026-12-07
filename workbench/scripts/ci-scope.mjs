@@ -26,7 +26,7 @@ const EVERY_CHECK = [...SERVER_CHECKS, "windows-cua", "cloudflared-linux-arm64"]
 export const AREA_CHECKS = {
   // Documentation: no test reads it (the docs site went with the fork's trim), so only the static job runs.
   docs: [],
-  // The workflows and actions themselves: the static job runs ci-workflow.test.ts against them.
+  // The workflows and actions themselves: the always-on static job already tests the workflows.
   "ci-config": [],
   locales: ["build", "locale-tests"],
   // A renderer change runs the renderer's tests (the "web-tests" subset) on two shards, not the whole Linux suite.
@@ -427,15 +427,15 @@ const SHA = /^[a-f\d]{40}(?:[a-f\d]{24})?$/i;
 const git = (args) => execFileSync("git", args, { encoding: "utf8", timeout: 30_000, stdio: ["ignore", "pipe", "pipe"] });
 
 /** The directory the commands run in, and the Workbench tree inside it. GitHub only reads the
- * repository root's .github/workflows, so ci.yml runs this script there; the package (and every
+ * repository root's .github/workflows, so this runs at the repository root; the package (and every
  * path a CI job names) lives in workbench/. A checkout that is itself the package keeps both the
  * same, as does a test fixture. */
 function layoutOf(cwd = process.cwd()) {
   const root = resolve(cwd);
-  if (existsSync(resolve(root, "workbench/package.json")) && !existsSync(resolve(root, "package.json"))) {
-    return { cwd: root, root: resolve(root, "workbench"), prefix: "workbench/" };
+  if (existsSync(resolve(root, "workbench/package.json"))) {
+    return { root: resolve(root, "workbench"), prefix: "workbench/" };
   }
-  return { cwd: root, root, prefix: "" };
+  return { root, prefix: "" };
 }
 
 /** A path git names relative to the repository root, as the package sees it. */
@@ -509,7 +509,7 @@ async function passedMergeQueue(sha) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const lane = laneOf(process.env.GITHUB_EVENT_NAME);
-  // ci.yml runs this at the repository root; the fixtures below are their own package root.
+  // CI invokes this from the repository root; a test fixture is its own package root.
   const layout = layoutOf();
   let scope = lane === "main" ? MAIN_SCOPE : FULL_SCOPE;
   let vitestOs = lane === "main" ? WINDOWS_OS : ALL_OS;
