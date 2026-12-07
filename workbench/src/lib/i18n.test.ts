@@ -146,8 +146,14 @@ describe("t", () => {
 describe("activePackComplete", () => {
   it("is true only for a pack other than English that has every English key", () => {
     expect(activePackComplete()).toBe(false);
-    setLocale("pt-br");
-    expect(activePackComplete()).toBe(true);
+    // No shipped pack is complete today, so build one from the English catalog to exercise the true branch.
+    locales["zz"] = { ...en };
+    try {
+      setLocale("zz");
+      expect(activePackComplete()).toBe(true);
+    } finally {
+      delete locales["zz"];
+    }
     locales["zz"] = { "approval.held.native": "x" };
     try {
       setLocale("zz");
