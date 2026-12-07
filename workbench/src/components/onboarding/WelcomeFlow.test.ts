@@ -159,11 +159,12 @@ describe("the usage-data box", () => {
   const box = () => host.querySelector<HTMLInputElement>("[data-welcome-usage-data]");
   const privacy = () => saved().filter((patch) => patch.privacy).map((patch) => patch.privacy);
 
-  it("is ticked on the first screen, links to the privacy docs, and left ticked keeps usage data on, here and on the server", async () => {
+  it("is ticked on the first screen, says locally what it sends, and left ticked keeps usage data on, here and on the server", async () => {
     f.state = { ...f.state, instances: [signIn()] };
     await show();
     expect(box()?.checked).toBe(true);
-    expect(box()!.closest("label")!.querySelector("a")?.getAttribute("href")).toBe("https://docs.openmausbot.com/docs/security/analytics");
+    expect(box()!.closest("label")!.querySelector("a")).toBeNull();
+    expect(box()!.closest("label")!.textContent).toBe("Share anonymous usage data and fetch website icons");
     await press("Set up later");
     expect(f.usageData).toHaveBeenCalledExactlyOnceWith(true);
     expect(privacy()).toEqual([{ usageData: true }]);

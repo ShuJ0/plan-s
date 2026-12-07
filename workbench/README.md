@@ -47,6 +47,18 @@ SIGKILL 限制（见 #27）；验收以相关子集和 electron node tests 为�
 迁移步骤、回滚方式、每个保留的上游字样（LICENSE/NOTICE、third_party、图标、旧 fixture、旧 scheme/标记的兼容读取）都逐项列在
 [`../docs/adr/0002-upstream-references.md`](../docs/adr/0002-upstream-references.md)。
 
+### 上游运营入口（#44）
+
+`openmausbot.com` 的 docs / pricing / accounts / cloud / relay 不再作为用户可见入口：
+
+- `src/lib/app-links.ts` 只导出本仓库、自有 releases、Discord 与许可/审批文档链接；Docs、Pricing、Privacy Docs 与 Cloud Plan 常量已删除。
+- Passkey 提示、隐私开关、首启欢迎里的 docs/privacy 链接、Bot 限额弹窗的“Open the Plan page”均改为应用内本地说明。
+- What's new 的 Cloud/Team 网站按钮移除；team invite 仍使用服务器下发的团队页地址，不是硬编码上游域。
+- 保留的运行期上游端点（accounts 控制面、cloud 反馈上报、relay 传输、companion broker）不是用户点击的链接，逐项理由与白名单见 ADR。
+
+Help Center / approval-levels 仍指向本仓库 `docs/`；仓库公开前这些链接不可读，这是发布链路的已知缺口（见上文与 ADR）。
+链接集合由 `src/lib/app-links.test.ts` 钉住：任何指向 `openmausbot.com` 的用户可见地址都会让该测试失败。
+
 ### 自动更新的真实状态（重要）
 
 `ShuJ0/plan-s` 是**私有仓库**，且目前**没有任何 release**。因此：

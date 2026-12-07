@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Tent } from "lucide-react";
 import { t } from "@/lib/i18n";
-import { PRIVACY_DOCS_URL } from "@/lib/app-links";
 import { saveDailyCheckin, saveOffTheGrid, saveUsageData, useUsageDataOn } from "@/lib/privacy-switches";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { useStoreDispatch, useStoreSelector, sameFields } from "@/state/store-select";
@@ -43,10 +42,7 @@ export function UsageDataRow() {
   const [failed, setFailed] = useState(false);
   const held = offTheGrid ? t("settings.privacy.offTheGrid.held") : forcedBy ? t("settings.privacy.forced", { variable: forcedBy === "OMB_TELEMETRY" ? "OMB_TELEMETRY=0" : "DO_NOT_TRACK=1" })
     : serverOff && !canSave ? t("settings.privacy.serverOff") : null;
-  const subtitle = <>
-    {t("settings.privacy.usageData.subtitle")}{" "}
-    <a href={PRIVACY_DOCS_URL} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">{t("settings.privacy.link")}</a>
-  </>;
+  const subtitle = t("settings.privacy.usageData.subtitle");
   return (
     <SettingRow title={t("settings.privacy.usageData.title")} subtitle={subtitle} inert={held ?? undefined} inertText={held ?? undefined}
       message={failed ? <Failed /> : undefined}>
