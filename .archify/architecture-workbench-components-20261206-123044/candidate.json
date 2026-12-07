@@ -9,7 +9,7 @@
     "repository": {
       "url": "https://github.com/ShuJ0/plan-s.git",
       "provider": "github",
-      "revision": "631dd76ae117a2f2ae869bd6b089a2c2674bffd1"
+      "revision": "1d9224ae12adfdd1a6cc70549db135261b90bbf3"
     }
   },
   "layout": {
@@ -609,18 +609,18 @@
         "workflow 统一以 workbench/ 为工作目录；ci-scope.mjs 在根运行并剥离 workbench/ 前缀；PR #48 首跑通过 preflight/build/macOS/Windows/packaged-server/evals/browser/npm",
         "自托管：install.sh 从 main/workbench 取 deploy/box 的 prepare-host、compose 与两个沙箱 profile；prepare-host 默认 $here/profiles —— install.sh:26-31,895-902 · prepare-host.sh:17-18",
         "Ubuntu 22.04/24.04 真机 install + profile + prepare-host + sandbox + HTTPS + uninstall 已通过；仍红：私有 GHCR 镜像匿名拉取（#40）、Windows 冷启动缺 dist-native/browser/win32-x64（#42）",
-        "package-linux 已补 NODE_OPTIONS=6GB；renderer 冒烟已改 Details tab / DOM 选择。GitHub Actions 因账户计费或 spending limit 未启动 job，待恢复后跑完整 ci.yml 复核"
+        "package-linux 已补 NODE_OPTIONS=6GB；renderer 冒烟已改 Details tab / DOM 选择。GitHub Actions 因账户计费或 spending limit 未启动 job；#45 按本地 Mac 验收关闭，#52 跟踪恢复后补跑完整 ci.yml"
       ]
     },
     {
       "dot": "emerald",
-      "title": "本轮验证（631dd76）",
+      "title": "本轮验证（1d9224a）",
       "items": [
+        "PR #51 合并到 main；#49 关闭；#45 按本地 Mac 验收关闭；#52 跟踪 Actions 恢复后补跑 ci.yml",
         "typecheck / lint 通过；electron node tests 1311 pass / 0 fail / 11 skip；packaged server 8/8",
         "server/index 315 pass；team 10 files 210 pass；misc 10 files 266 pass；ACP 4 files 67 pass；places/settings 89 pass",
-        "i18n 19 languages / 13,126 strings；Archify finalize 通过",
-        "CI run 47845074844 的 job 未启动：GitHub Actions billing/spending limit；因此没有 ci.yml 全绿证据，#45 保持 open",
-        "#49 本地失败已清零；本轮不发布 release，不改变仓库可见性"
+        "CI run 47845074844 的 job 未启动：GitHub Actions billing/spending limit；没有 ci.yml 全绿证据",
+        "#40/#42 发布资产仍是独立阻塞；#50 跟踪 Settings 退役文案；本轮不发布 release，不改变仓库可见性"
       ]
     }
   ]
