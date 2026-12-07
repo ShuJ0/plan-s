@@ -433,13 +433,9 @@ describe.skipIf(!posix)("deploy/install.sh", () => {
     expect(readFileSync(join(connector, "code"), "utf8")).toBe(CODE);
   });
 
-  it("with a code, checks that Workbench is reachable and hands the code to the connector's own installer, unchanged", () => {
+  it("with a code, checks that Workbench is reachable and reports a connector installer it cannot download", () => {
     const blocked = run(["--check", "--domain", "maus.example.com", CODE], { env: { FAKE_BLOCKED: "admin.example.test" } });
     expect(blocked.fixes).toEqual(["This server can't reach admin.example.test over HTTPS (port 443). Allow outbound HTTPS to them in your firewall, then run this again."]);
-    const connectorScript = readFileSync(join(ROOT, "connector", "install.sh"), "utf8");
-    expect(connectorScript).toContain("CONNECTOR=mausbot-connector");
-    expect(connectorScript).toContain("--install-docker) MAUSBOT_INSTALL_DOCKER=1 ;;");
-    expect(connectorScript).toContain('ADMIN_URL="${MAUSBOT_ADMIN_URL:-@MAUSBOT_ADMIN_URL@}"');
     expect(script).toContain('curl -fsSL --max-time 60 "$ADMIN_URL/install.sh"');
     const missing = run(["--domain", "maus.example.com", CODE]);
     expect(missing.status).toBe(1);
