@@ -16,8 +16,7 @@ import { askOnTerminal, openInBrowser, terminalPresent } from "./prompt.ts";
 import { SavedServers, type SecurityRunner } from "./saved-servers.ts";
 import { tokenVerb } from "./token.ts";
 
-/** Team files went with the deleted Cloud/team seam (ADR-0001). The verbs stay parsed and documented so a script gets one
- * clear refusal, not a crash from a verb that has no handler. */
+/** Team setup is not in this build. The verbs stay parsed and documented so a script gets one clear refusal. */
 async function teamVerb(_ctx: VerbContext): Promise<VerbOutcome> {
   throw new HeadlessError("Team setup is not available in this build.", EXIT.failed);
 }

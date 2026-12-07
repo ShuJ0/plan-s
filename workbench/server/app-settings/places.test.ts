@@ -55,14 +55,14 @@ function* sources(dir: string): Generator<string> {
 }
 
 /** Settings pages this build retired (SETTINGS_PAGES has no page, SettingsPageBody draws none) but whose old copy
- * still sends people there. Known debt, tracked in #50: a path under one is stale, not a newly invented menu path,
- * so it is reported by that issue rather than failing this scan. A page that comes back must leave this list (the
- * test below fails otherwise). */
+ * still sends people there. Known debt, tracked separately: a path under one is stale, not a newly invented menu path,
+ * so it is reported there rather than failing this scan. A page that comes back must leave this list (the test below
+ * fails otherwise). */
 const RETIRED_PAGES = ["Devices", "Import & export", "Your account", "Privacy", "People", "Features"] as const;
 const RETIRED_PAGE = /^(?:Devices|Import & export|Your account|Privacy(?! & Security)|People|Features)(?=$|[^\p{L}\p{N}])/u;
 
 /** A "Settings → …" (or "›", ">", "->") in text a bot or a person reads whose whole path is no real place. A `{name}`
- * the app fills in is read as a place it names. Paths under a retired page (#50) are not reported. */
+ * the app fills in is read as a place it names. Paths under a retired page are not reported. */
 function inventedPaths(text: string): string[] {
   const found: string[] = [];
   for (const line of text.split("\n")) {

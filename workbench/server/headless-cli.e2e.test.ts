@@ -59,9 +59,8 @@ it("retries a new-task send in the original conversation", async () => {
 });
 
 describe("openmausbot headless: team setup is not in this build", () => {
-  // ADR-0001: team files and the Cloud seam that carried them are gone. The verbs stay parsed so a script gets one clear
-  // refusal; before this contract they reached a missing handler and crashed with "VERBS[parsed.verb] is not a function".
-  it("refuses team apply and team export with one clear message instead of crashing", async () => {
+  // The verbs stay parsed so a script gets one clear refusal for a feature this build does not ship.
+  it("refuses team apply and team export with one clear message", async () => {
     const teamFile = join(session.info.dataDir, "legacy-team.yaml");
     writeFileSync(teamFile, "version: 1\nteams: []\nbots: []\nrooms: []\n");
 

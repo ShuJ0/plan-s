@@ -1110,14 +1110,14 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
         });
         expect(minted.status).toBe(201);
         const { token } = await minted.json() as { token: string };
-        const refused = await request("/api/internal/create-bot", {
+        const blocked = await request("/api/internal/create-bot", {
           method: "POST",
           headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
           body: JSON.stringify({ fromBotId: chief.id, fromThreadId: chief.threadId, name: "Pixel", role: "Product designer", instructions: "Design and review the user experience." }),
         });
-        const refusedBody = await refused.json() as any;
-        expect(refused.status, JSON.stringify(refusedBody)).toBe(201);
-        expect(refusedBody).toMatchObject({ state: "blocked", detail: "Team setup is not available on this server." });
+        const blockedBody = await blocked.json() as any;
+        expect(blocked.status, JSON.stringify(blockedBody)).toBe(201);
+        expect(blockedBody).toMatchObject({ state: "blocked", detail: "Team setup is not available on this server." });
         expect((await api("GET", "/api/bots")).body.bots.filter((candidate: any) => candidate.name === "Pixel")).toEqual([]);
       } finally {
         await api("DELETE", `/api/bots/${chief.id}`).catch(() => {});

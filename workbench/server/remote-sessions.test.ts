@@ -428,7 +428,7 @@ describe("pairing", () => {
     const opened = await pairingCode(["client"]);
     expect(opened.inviteUrl).not.toBeNull();
     const invite = new URL(opened.inviteUrl!);
-    // The app's own scheme, as README and shared/pairing-link.ts write it; older links may still use openmausbot://.
+    // The app's own scheme; older links may still use openmausbot://.
     expect(invite.protocol).toBe("workbench:");
     expect(invite.host).toBe("pair");
     expect(invite.searchParams.get("address")).toBe(PUBLIC_URL);
