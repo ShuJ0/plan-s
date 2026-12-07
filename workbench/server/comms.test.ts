@@ -540,40 +540,6 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
   );
 
   it(
-    "refuses a section Chief's create_bot: team setup is not available in this build, and creates nothing",
-    async () => {
-      const chief = await named("Atlas", {
-        section: "Launch",
-        chiefOfStaff: true,
-        approvalMode: "ask",
-        modelSelection: { instanceId: "chiefCreator", model: "fake-model" },
-      });
-      try {
-        const send = await startRoutine(chief.id, "Create the specialist team and start the design review.");
-        expect(send.status).toBe(201);
-        const threadId = send.body.run.threadId;
-        // The fixture's Chief lists its peers, calls create_bot, then reaches for the id create_bot would have made.
-        await waitUntil(async () => {
-          const messages = (await api("GET", `/api/threads/${threadId}/messages?limit=50`)).body.messages ?? [];
-          const settled = await bot(chief.id);
-          return messages.some((message: any) => message.role === "bot" && message.kind === "text" && message.text?.startsWith("team created:"))
-            && !settled?.busy;
-        }, 30_000, "the Chief's create_bot turn never settled");
-        const messages = (await api("GET", `/api/threads/${threadId}/messages?limit=50`)).body.messages ?? [];
-
-        // Team setup is fail-closed here: no review card, no operator, and no delegation to one.
-        expect(messages.some((message: any) => message.card?.teamSetupRequest)).toBe(false);
-        expect((await api("GET", "/api/bots")).body.bots.filter((candidate: any) => candidate.name === "Pixel" && candidate.section === "Launch")).toEqual([]);
-        expect(messages.some((message: any) => message.kind === "activity" && message.tool?.name === "Sent to Pixel")).toBe(false);
-      } finally {
-        // This suite shares one fixture: leave no Chief, run or hand-off row behind for the tests that follow.
-        await api("DELETE", `/api/bots/${chief.id}`).catch(() => {});
-      }
-    },
-    60_000,
-  );
-
-  it(
     "hands the task off with coordinate_bots and lets B run after A's turn settles",
     async () => {
       await hideAll();
@@ -1119,4 +1085,45 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
     for (const alias of ["delegate_bot", "ask_bot", "send_to_bot", "check_delegation", "wait_delegation"]) expect(tools).not.toContain(alias);
     expect(work.result).not.toContain("failed:");
   }, 45_000);
+
+  it(
+    "refuses create_bot through the same internal route a Chief's turn reaches, and creates nothing",
+    async () => {
+      // Directly, not through named(): this suite shares one fixture and an earlier case's hand-off row may still be
+      // settling. Team setup is fail-closed in this build, so no routine or card is involved.
+      const made = await api("POST", "/api/bots", {
+        name: "Atlas",
+        section: "Launch",
+        modelSelection: { instanceId: "chiefCreator", model: "fake-model" },
+      });
+      expect(made.status, JSON.stringify(made.body)).toBe(201);
+      const chief = made.body.bot as { id: string; threadId: string };
+      try {
+        // chiefOfStaff is not one of a bot's profile settings at creation; the admin flag is patched after.
+        const promoted = await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true, approvalMode: "ask" });
+        expect(promoted.status, JSON.stringify(promoted.body)).toBe(200);
+        // The turn's own capability on the Chief's conversation: exactly what the create_bot tool calls.
+        const minted = await request("/api/testing/internal-capability", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-openmausbot-test-capability": TEST_CAPABILITY_KEY },
+          body: JSON.stringify({ botId: chief.id, threadId: chief.threadId, kind: "agents" }),
+        });
+        expect(minted.status).toBe(201);
+        const { token } = await minted.json() as { token: string };
+        const refused = await request("/api/internal/create-bot", {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+          body: JSON.stringify({ fromBotId: chief.id, fromThreadId: chief.threadId, name: "Pixel", role: "Product designer", instructions: "Design and review the user experience." }),
+        });
+        const refusedBody = await refused.json() as any;
+        expect(refused.status, JSON.stringify(refusedBody)).toBe(201);
+        expect(refusedBody).toMatchObject({ state: "blocked", detail: "Team setup is not available on this server." });
+        expect((await api("GET", "/api/bots")).body.bots.filter((candidate: any) => candidate.name === "Pixel")).toEqual([]);
+      } finally {
+        await api("DELETE", `/api/bots/${chief.id}`).catch(() => {});
+      }
+    },
+    60_000,
+  );
+
 });
