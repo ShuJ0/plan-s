@@ -29,7 +29,7 @@ function fakeFs(files, { copyFails = false, partialCopy = false, placeFails = fa
     },
     rmSync: (path) => {
       calls.push(["remove", path]);
-      for (const key of [...present]) if (key === path || key.startsWith(path + "/")) present.delete(key);
+      for (const key of present) if (key === path || key.startsWith(path + "/")) present.delete(key);
     },
   };
 }

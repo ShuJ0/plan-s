@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import { DATA_FORMAT } from "../server/data-format.ts";
 // Cloud home. A pull downloads every layer whose digest changed, and a layer's
 // digest changes when anything beneath it does.
 const dockerfile = readFileSync(new URL("../Dockerfile", import.meta.url), "utf8");
-const workflow = parse(readFileSync(new URL("../.github/workflows/docker.yml", import.meta.url), "utf8"));
+const workflow = parse(readFileSync(new URL("../../.github/workflows/docker.yml", import.meta.url), "utf8"));
 
 interface Step { op: string; args: string }
 interface Stage { name: string; from: string; platform?: string; steps: Step[] }
@@ -51,6 +51,21 @@ afterEach(() => {
 });
 
 describe("container images", () => {
+  it("copies only paths the build context has, so a directory removed from the fork cannot fail the build", () => {
+    const root = join(import.meta.dirname, "..");
+    for (const step of all.flatMap(stage => stage.steps)) {
+      if (step.op !== "COPY") continue;
+      const tokens = step.args.split(/\s+/).filter(Boolean);
+      // --from copies from another stage's filesystem, not the build context.
+      if (tokens.some(token => token === "--from" || token.startsWith("--from="))) continue;
+      const paths = tokens.filter(token => !token.startsWith("--"));
+      // Every path but the last is a source; the last one is the destination.
+      const sources = paths.slice(0, -1);
+      expect(sources.length, step.args).toBeGreaterThan(0);
+      for (const source of sources) expect(existsSync(join(root, source)), `${source} in COPY ${step.args}`).toBe(true);
+    }
+  });
+
   it("gives the self-hosted server the bots' sandbox and says it is a server; the Cloud home keeps its own role", () => {
     const server = chain("server");
     const cloud = chain("cloud-home");
@@ -227,6 +242,8 @@ describe("container images", () => {
     expect(qemu).toBeGreaterThan(-1);
     expect(qemu).toBeLessThan(server);
     expect(steps[server].with!.platforms).toBe("linux/amd64,linux/arm64");
+    expect(steps[server].with!.context).toBe("workbench");
+    expect(steps.find(step => step.id === "home")!.with).toMatchObject({ context: "workbench" });
     expect(steps.find(step => step.id === "home")!.with).not.toHaveProperty("platforms");
     // and an arm64 runner proves the arm64 image boots, serves and browses before anything is published
     const arm = workflow.jobs["arm64-smoke"];

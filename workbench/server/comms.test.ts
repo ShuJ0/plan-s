@@ -387,7 +387,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
     );
 
     const env: NodeJS.ProcessEnv = {
-      HOME: home,
+      HOME: home, OMB_DATA_DIR: join(home, ".openmausbot"),
       USERPROFILE: home,
       OMB_PORT: String(PORT),
       OMB_TEST_INTERNAL_CAPABILITY_KEY: TEST_CAPABILITY_KEY,

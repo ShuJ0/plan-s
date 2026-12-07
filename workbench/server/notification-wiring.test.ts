@@ -68,7 +68,7 @@ posixOnly("routine failure notification wiring", () => {
     );
 
     const env: NodeJS.ProcessEnv = {
-      HOME: home,
+      HOME: home, OMB_DATA_DIR: join(home, ".openmausbot"),
       USERPROFILE: home,
       OMB_PORT: String(PORT),
       OMB_WEBHOOK_PORT: String(WEBHOOK_PORT),

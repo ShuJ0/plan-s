@@ -243,7 +243,7 @@ createServer(socket => socket.end()).listen(port, '127.0.0.1');
     );
 
     const env: NodeJS.ProcessEnv = {
-      HOME: home,
+      HOME: home, OMB_DATA_DIR: join(home, ".openmausbot"),
       USERPROFILE: home,
       OMB_PORT: String(PORT),
       OMB_EXTRA_PATH: fakeBin,

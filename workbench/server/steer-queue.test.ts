@@ -930,7 +930,7 @@ describe("steer-queue e2e (fake ACP fleet)", () => {
     const port = await freePortBlock([0, 1]);
     base = `http://127.0.0.1:${port}`;
     const env: NodeJS.ProcessEnv = {
-      HOME: home,
+      HOME: home, OMB_DATA_DIR: join(home, ".openmausbot"),
       USERPROFILE: home,
       OMB_PORT: String(port),
     };

@@ -8,32 +8,35 @@ on:
     branches: [main]
     tags: ["v*"]
     paths:
-      - Dockerfile
-      - .dockerignore
-      - deploy/**
-      - server/**
-      - src/**
-      - enterprise/**
-      - scripts/bundle-server.mjs
-      - package.json
-      - pnpm-lock.yaml
+      - workbench/Dockerfile
+      - workbench/.dockerignore
+      - workbench/deploy/**
+      - workbench/server/**
+      - workbench/src/**
+      - workbench/scripts/bundle-server.mjs
+      - workbench/package.json
+      - workbench/pnpm-lock.yaml
       - .github/workflows/docker.yml
   pull_request:
     # The bots' sandbox and what runs in it get the real box (the smoke below) before they merge, not after.
     paths:
-      - Dockerfile
-      - .dockerignore
-      - deploy/**
-      - server/bot-box/**
-      - server/procs.ts
-      - server/drivers/**
-      - server/engine-homes/**
-      - shared/bot-sandbox.ts
-      - connector/profiles/**
+      - workbench/Dockerfile
+      - workbench/.dockerignore
+      - workbench/deploy/**
+      - workbench/server/bot-box/**
+      - workbench/server/procs.ts
+      - workbench/server/drivers/**
+      - workbench/server/engine-homes/**
+      - workbench/shared/bot-sandbox.ts
+      - workbench/deploy/box/profiles/**
       - .github/workflows/docker.yml
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: workbench
 
 jobs:
   build-and-smoke:
@@ -56,12 +59,9 @@ jobs:
           # the renderer is served by the server itself (OMB_STATIC_DIR)
           docker exec omb curl -sf http://127.0.0.1:8799/ | grep -qi "<html" || { docker logs omb; echo "UI not served"; exit 1; }
           docker logs omb | tail -5
-      - name: Prove the image finds its enterprise layer
-        # The image ships dist-server/ alone, so the bundled layer sits inside
-        # the server root (server/enterprise.ts looks there after the sibling
-        # folder). A key that is not genuine proves the layer loaded and
-        # checked it; a missing layer would report "no enterprise layer exists"
-        # and a licensed self-hoster would silently run the open-source edition.
+      - name: Prove the image is the open-source edition
+        # OMB_LICENSE_KEY is set but not genuine: the server must report the
+        # open-source edition.
         run: |
           set -euo pipefail
           docker run -d --name omb-ent -e OMB_LICENSE_KEY=omb1.not.real openmausbot:ci
@@ -72,10 +72,9 @@ jobs:
           done
           edition=$(docker exec omb-ent curl -sf http://127.0.0.1:8799/api/edition)
           echo "$edition"
-          if grep -q 'no enterprise layer exists' <<<"$edition"; then echo "the image cannot find its enterprise layer"; exit 1; fi
           grep -q '"edition":"oss"' <<<"$edition"
-          grep -q 'enterprise layer disabled: OMB_LICENSE_KEY signature does not match' <<<"$edition"
-          docker exec omb-ent test -f /app/dist-server/enterprise/LICENSE
+          if ! grep -q 'no enterprise layer exists' <<<"$edition"; then echo "the open-source image ships an enterprise layer"; exit 1; fi
+          if docker exec omb-ent test -e /app/dist-server/enterprise; then echo "the open-source image ships an enterprise layer"; exit 1; fi
           docker rm -f omb-ent >/dev/null
       - name: Prove the non-root user can browse with the baked-in Chrome
         run: |
@@ -687,7 +686,7 @@ jobs:
           { echo "chrome=$chrome"; echo "chromium=$chromium"; echo "engines=${engines# }"; echo "engines_tag=$engines_tag"; } | tee -a "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
-          context: .
+          context: workbench
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
@@ -715,7 +714,7 @@ jobs:
       - id: home
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
-          context: .
+          context: workbench
           target: cloud-home
           build-args: |
             CHROME_CACHE_TAG=${{ steps.keys.outputs.chrome }}

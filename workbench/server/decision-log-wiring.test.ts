@@ -122,7 +122,7 @@ posixOnly("authorization decisions are logged", () => {
       env: {
         ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
         ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-        HOME: home,
+        HOME: home, OMB_DATA_DIR: join(home, ".openmausbot"),
         USERPROFILE: home,
         OMB_PORT: String(PORT),
       },

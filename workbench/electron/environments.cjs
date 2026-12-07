@@ -143,125 +143,6 @@ function otherPlaces(state, homeOrigin) {
   return state.environments.filter((entry) => entry.kind !== "local" && entry.origin !== homeOrigin).length;
 }
 
-/** A team's Cloud as a saved place: listed once at its address, under the team's name and this person's role (a server
- * saved by hand at that address becomes the team's entry; My Cloud's entry never does). The same state when nothing
- * changes. */
-function withTeam(state, team, makeId) {
-  const origin = normalizeOrigin(team?.origin), member = cleanTeam(team), name = cleanName(team?.name, "");
-  if (!origin || !member || !name) return state;
-  const existing = state.environments.find((entry) => entry.origin === origin);
-  if (existing?.home || (existing && existing.name === name && existing.team?.id === member.id && existing.team?.role === member.role)) return state;
-  const next = { ...(existing ?? { id: makeId(), kind: "remote", origin }), name, team: member };
-  return { ...state, environments: existing ? state.environments.map((entry) => (entry === existing ? next : entry)) : [...state.environments, next] };
-}
-
-/**
- * The teams the verified session lists, as saved places: one entry per team with a Cloud to open, under the team's name
- * and this person's role; a team the session no longer lists is gone, with its name in `left` so the window can say so
- * once (a team whose Cloud moved is not gone). Only a connected session's word changes anything (a check that failed
- * keeps the list as it was). When the place on screen was a team that is gone, My Cloud is active again (or this
- * computer, without one).
- * @returns {{ state: object, left: string[] }}
- */
-function reconcileTeams(state, teams, makeId, homeOrigin = null) {
-  if (!Array.isArray(teams)) return { state, left: [] };
-  const listed = new Set(), wanted = new Map();
-  for (const team of teams) {
-    const member = cleanTeam(team), origin = normalizeOrigin(team?.machine?.origin);
-    if (!member) continue;
-    listed.add(member.id);
-    if (origin && !wanted.has(origin)) wanted.set(origin, member.id);
-  }
-  const left = [];
-  const kept = state.environments.filter((entry) => {
-    if (!entry.team || wanted.get(entry.origin) === entry.team.id) return true;
-    if (!listed.has(entry.team.id)) left.push(entry.name);
-    return false;
-  });
-  let next = kept.length === state.environments.length ? state : { ...state, environments: kept };
-  for (const team of teams) next = withTeam(next, { id: team?.id, role: team?.role, name: team?.name, origin: team?.machine?.origin }, makeId);
-  if (next === state) return { state, left };
-  return { state: withActiveKept(next, homeOrigin), left };
-}
-
-/** The place on screen that is gone: My Cloud is active again (or this computer, without one). */
-function withActiveKept(state, homeOrigin) {
-  const here = state.activeId === LOCAL_ID || state.environments.some((entry) => entry.id === state.activeId);
-  const activeId = here ? state.activeId : state.environments.find((entry) => entry.origin === homeOrigin)?.id ?? LOCAL_ID;
-  return activeId === state.activeId ? state : { ...state, activeId };
-}
-
-/** Another Cloud of the person's own as a saved place: listed once at its address, under the name and colour the Admin
- * keeps for it (`color` undefined keeps the saved one; null is none). A server saved by hand at that address becomes the
- * Cloud's entry; My Cloud's entry and a team's never do. The same state when nothing changes. */
-function withOwnCloud(state, cloud, makeId) {
-  const origin = normalizeOrigin(cloud?.origin), owner = cleanCloud(cloud), name = cleanName(cloud?.name, "");
-  if (!origin || !owner || !name) return state;
-  const existing = state.environments.find((entry) => entry.origin === origin);
-  if (existing?.home || existing?.team) return state;
-  const color = cloud.color === undefined ? cleanColor(existing?.color) : cleanColor(cloud.color);
-  if (existing && existing.name === name && existing.cloud?.id === owner.id && existing.cloud?.role === owner.role && (cleanColor(existing.color) ?? null) === (color ?? null)) return state;
-  const { color: _old, ...rest } = existing ?? { id: makeId(), kind: "remote", origin };
-  const next = { ...rest, name, ...(color ? { color } : {}), cloud: owner };
-  return { ...state, environments: existing ? state.environments.map((entry) => (entry === existing ? next : entry)) : [...state.environments, next] };
-}
-
-/** The person's other own Clouds the verified session lists, as saved places: one the
- * session no longer lists is gone. Null (an Admin without the list, or no verified word) changes nothing. */
-function reconcileOwnClouds(state, clouds, makeId, homeOrigin = null) {
-  if (!Array.isArray(clouds)) return state;
-  const wanted = new Map();
-  for (const cloud of clouds) {
-    const owner = cleanCloud(cloud), origin = normalizeOrigin(cloud?.origin);
-    if (owner && origin && !wanted.has(origin)) wanted.set(origin, cloud);
-  }
-  const kept = state.environments.filter((entry) => !entry.cloud || wanted.get(entry.origin)?.id === entry.cloud.id);
-  let next = kept.length === state.environments.length ? state : { ...state, environments: kept };
-  for (const cloud of wanted.values()) next = withOwnCloud(next, cloud, makeId);
-  return next === state ? state : withActiveKept(next, homeOrigin);
-}
-
-function botList(names, text, shown = 2) {
-  const clean = names.filter((name) => typeof name === "string" && name.trim()).map((name) => name.trim().replace(/\s+/g, " ").slice(0, 40));
-  if (clean.length <= shown + 1) return text.listFormat(clean);
-  return text.t("native.switcher.andMore", { names: clean.slice(0, shown).join(", "), count: clean.length - shown });
-}
-
-/** Bots, chats and skills live on each side by design; this says which side has which, from where the person is now. */
-function placesLine({ cloudName = "My Cloud", onCloud, localBots, text = englishText }) {
-  const names = botList(localBots, text), cloud = cloudName;
-  if (onCloud) return names ? text.t("native.places.cloudWith", { cloud, names }) : text.t("native.places.cloudNone", { cloud });
-  return names ? text.t("native.places.hereWith", { cloud, names }) : text.t("native.places.hereNone", { cloud });
-}
-
-/** One line under My Cloud: what of this computer's is not on it yet, with Send (Send to My Cloud), or
- * the way to the side-by-side page when nothing waits. */
-function sendLine({ cloudName = "My Cloud", waiting }) {
-  const total = waiting?.total ?? 0, bots = waiting?.bots ?? 0;
-  if (!total) return null;
-  const what = bots ? `${bots === 1 ? "1 bot" : `${bots} bots`}${total > bots ? ` and ${total - bots} more` : ""}` : total === 1 ? "1 change" : `${total} changes`;
-  return `${what} not on ${cloudName} · Send`;
-}
-
-/** The switcher's extra options once the person has My Cloud: the places line, the send line, and the Cloud's status
- * beside its name where menus show no sublabels. Bot names come from this computer's own server; when it does not
- * answer at once the line is left out, never guessed. `home`: the bots moved and home is My Cloud, which the line says
- * only then, whichever place the window shows. `send`: what waits (main's last comparison) and its actions. */
-async function placesMenuOptions({ cloud, home = false, homeOrigin = null, platform, port, send = null, text = englishText,
-  localBots = () => fetch(`http://127.0.0.1:${port}/api/bots`, { signal: AbortSignal.timeout(700) }).then((response) => response.json()) }) {
-  const foldSublabels = platform !== "darwin";
-  if (homeOrigin) return { foldSublabels, homeOrigin };
-  if (!cloud) return { foldSublabels };
-  let names = null;
-  try { const listed = await localBots(); names = Array.isArray(listed?.bots) ? listed.bots.map((bot) => bot?.name) : null; } catch {}
-  const waiting = sendLine({ cloudName: cloud.name, waiting: send?.waiting });
-  return {
-    foldSublabels,
-    ...(send ? { copyToCloud: waiting ? { label: waiting, click: send.onSend } : { label: `This computer and ${cloud.name}…`, click: send.onOpen } } : {}),
-    ...(names ? { places: placesLine({ cloudName: cloud.name, onCloud: home === true, localBots: names, text }) } : {}),
-  };
-}
-
 function cleanName(value, fallback) {
   const name = typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, MAX_NAME) : "";
   return name || fallback;
@@ -396,43 +277,10 @@ function withPlaceColor(state, id, color) {
   return { ...state, environments: state.environments.map((entry) => (entry === existing ? next : entry)) };
 }
 
-/** A server saved here under a name the person chose on this computer (its rail's Rename): only this app's own record
- * changes, never the server or its own name for itself. Null for no such server or no name left once tidied. */
-function withPlaceName(state, id, name) {
-  const existing = state.environments.find((entry) => entry.id === id && entry.kind !== "local");
-  const next = existing ? cleanName(name, "") : "";
-  if (!next) return null;
-  if (next === existing.name) return state;
-  return { ...state, environments: state.environments.map((entry) => (entry === existing ? { ...entry, name: next } : entry)) };
-}
-
 /** The place `id` names (the one on screen by default): a saved entry, or This computer as one, named and coloured. */
 function savedPlace(state, id = state.activeId) {
   if (id === LOCAL_ID) return { id: LOCAL_ID, kind: "local", name: "This computer", ...(cleanColor(state.localColor) ? { color: state.localColor } : {}) };
   return state.environments.find((entry) => entry.id === id) ?? null;
-}
-
-/** The colours the Admin keeps for My Cloud (`home`) and team Clouds (`teamId`), on their saved places: once a colour
- * was chosen there it is the one everywhere (none for slate); before that, what this app saved stays. */
-function withListedColors(state, looks, homeOrigin = null) {
-  let next = state;
-  for (const look of Array.isArray(looks) ? looks : []) {
-    const entry = next.environments.find((candidate) => (look?.home === true
-      ? candidate.kind !== "local" && (candidate.home === true || (homeOrigin !== null && candidate.origin === homeOrigin))
-      : typeof look?.teamId === "string" && candidate.team?.id === look.teamId));
-    if (entry) next = withPlaceColor(next, entry.id, cleanColor(look.color));
-  }
-  return next;
-}
-
-/** A saved server's name and colour, as its owner chose them (the Cloud's own setup); an invalid colour is left as it was. */
-function withEnvironmentLook(state, origin, { name, color } = {}) {
-  const key = normalizeOrigin(origin);
-  const existing = key ? state.environments.find((e) => e.origin === key) : null;
-  if (!existing) return state;
-  const next = { ...existing, name: cleanName(name, existing.name), ...(cleanColor(color) ? { color } : {}) };
-  if (next.name === existing.name && next.color === existing.color) return state;
-  return { ...state, environments: state.environments.map((e) => (e === existing ? next : e)) };
 }
 
 function withLocalEnvironment(state, input, makeId, defaultDir) {

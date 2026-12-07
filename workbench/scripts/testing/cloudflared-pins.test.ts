@@ -8,7 +8,7 @@ const assets = Object.values(CLOUDFLARED_ASSETS);
 
 describe("cloudflared pins have one source", () => {
   it("no workflow hard-codes a digest; they read scripts/prepare-cloudflared.mjs", () => {
-    const dir = join(ROOT, ".github", "workflows");
+    const dir = join(ROOT, "..", ".github", "workflows");
     const pinned = readdirSync(dir).filter((name) => /\.ya?ml$/.test(name)).flatMap((name) =>
       readFileSync(join(dir, name), "utf8").split("\n").filter((line) => !/^\s*-?\s*uses:/.test(line) && /\b[0-9a-f]{64}\b/.test(line)).map((line) => `${name}: ${line.trim()}`));
     expect(pinned).toEqual([]);

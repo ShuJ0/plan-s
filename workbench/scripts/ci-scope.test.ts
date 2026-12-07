@@ -43,6 +43,27 @@ function fixture(source = "src/page.ts") {
   return { directory, git, base: git("rev-parse", "HEAD") };
 }
 
+/** plan-s's layout: git root at the fixture, the package and its sources under workbench/. */
+function rootLayoutFixture(source = "src/page.ts", { rootPackage = false } = {}) {
+  const directory = mkdtempSync(join(tmpdir(), "omb-ci-scope-root-"));
+  temporaryDirectories.push(directory);
+  const git = (...args: string[]) => execFileSync("git", args, { cwd: directory, encoding: "utf8" }).trim();
+  git("init", "--quiet");
+  git("config", "user.name", "CI fixture");
+  git("config", "user.email", "ci@example.invalid");
+  git("config", "commit.gpgsign", "false");
+  mkdirSync(dirname(join(directory, "workbench", source)), { recursive: true });
+  mkdirSync(join(directory, ".github/workflows"), { recursive: true });
+  mkdirSync(join(directory, "workbench/docs"), { recursive: true });
+  writeFileSync(join(directory, "workbench/package.json"), pkg("0.1.100"));
+  if (rootPackage) writeFileSync(join(directory, "package.json"), pkg("0.0.0"));
+  writeFileSync(join(directory, "workbench", source), "source\n");
+  writeFileSync(join(directory, ".github/workflows/ci.yml"), "name: CI\non: push\njobs: {}\n");
+  git("add", "--all");
+  git("commit", "--quiet", "-m", "base");
+  return { directory, git, base: git("rev-parse", "HEAD") };
+}
+
 function run(directory: string, event: string, payload: unknown) {
   const eventPath = join(directory, "event.json");
   const outputPath = join(directory, "output.txt");
@@ -102,6 +123,16 @@ describe("CI path scope", () => {
     ])).toEqual({ areas: ["docs"], checks: [] });
   });
 
+  it("runs only the static checks for the workflows and actions themselves, never every runtime job", () => {
+    expect(AREA_CHECKS["ci-config" as keyof typeof AREA_CHECKS]).toEqual([]);
+    expect(selectCiScope([".github/workflows/ci.yml"])).toEqual({ areas: ["ci-config"], checks: [] });
+    expect(selectCiScope([".github/workflows/ci.yml", ".github/actions/setup/action.yml"])).toEqual({ areas: ["ci-config"], checks: [] });
+    // Funding is documentation, not CI configuration.
+    expect(selectCiScope([".github/FUNDING.yml"])).toEqual({ areas: ["docs"], checks: [] });
+    // A workflow edit cannot select the suite: the always-on static job already tests the workflows.
+    expect(selectCiScope([".github/workflows/ci.yml"]).checks).not.toContain("linux-tests");
+  });
+
   it("runs a test under scripts/ wherever the suite runs, and in a job only when the job runs that test", () => {
     expect(selectCiScope(["scripts/generate-locale.test.mjs"])).toEqual({ areas: ["script-tests"], checks: ["host-tests", "linux-tests"] });
     expect(selectCiScope(["scripts/generate-locale.test.mjs", "scripts/testing/control-omb-ui.e2e.test.ts"]))
@@ -156,7 +187,7 @@ describe("CI path scope", () => {
 
   it.each([
     [], [""], ["docs/../server/file.md"], ["./src/App.tsx"],
-    [".github/workflows/ci.yml"], ["scripts/ci-scope.mjs"], ["scripts/testing/host-e2e.ts"], [".gitattributes"],
+    ["scripts/ci-scope.mjs"], ["scripts/testing/host-e2e.ts"], [".gitattributes"],
     ["package.json"], ["pnpm-lock.yaml"], ["pnpm-workspace.yaml"], ["tsconfig.json"], ["vite.config.ts"], [".oxlintrc.json"],
     ["third_party/browser/agent-browser-windows-stdio.patch"], ["scripts/testing/ci-retry-runner.ts"], ["unknown/file"], ["src/App.tsx", "package.json"],
   ])("runs everything for %j", (...files) => {
@@ -558,7 +589,7 @@ describe("jobs that load only part of the server", () => {
   });
 
   it("names the very test files ci.yml's jobs run", () => {
-    const ci = parse(readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8"));
+    const ci = parse(readFileSync(fileURLToPath(new URL("../../.github/workflows/ci.yml", import.meta.url)), "utf8"));
     const filters = (run: string) => run.split(/\s+/).filter((word) => /^(?:scripts|server|evals)\//.test(word));
     const runOf = (job: string, name: string) => (ci.jobs[job].steps as { name?: string; run?: string }[]).find((step) => step.name === name)!.run!;
     expect(filters(runOf("ui-smoke", "Drive the real renderer through control-omb ui"))).toEqual(JOB_TESTS["ui-smoke"]);
@@ -616,6 +647,42 @@ describe("CI scope CLI", () => {
     const { directory, git, base } = fixture("docs/guide.md");
     writeFileSync(join(directory, "docs/guide.md"), "updated guide\n");
     git("commit", "--quiet", "-am", "docs");
+    const { output, stderr } = run(directory, "pull_request", {
+      pull_request: { base: { sha: base }, head: { sha: git("rev-parse", "HEAD") } },
+    });
+    expect(output).toEqual(ciOutputs({ checks: [] }, LINUX));
+    expect(output).toMatchObject({ jobs: [] });
+    expect(stderr).toBe("");
+  });
+
+  it("reads a workbench-layout repository from its root, with the same scope as a package-root layout", () => {
+    const { directory, git, base } = rootLayoutFixture("src/App.tsx");
+    writeFileSync(join(directory, "workbench/src/App.tsx"), "changed\n");
+    git("commit", "--quiet", "-am", "renderer");
+    const { output, stderr } = run(directory, "pull_request", {
+      pull_request: { base: { sha: base }, head: { sha: git("rev-parse", "HEAD") } },
+    });
+    expect(output).toEqual(ciOutputs(selectCiScope(["src/App.tsx"]), LINUX));
+    expect(output.jobs).toEqual(["build", "vitest", "ui-smoke"]);
+    expect(stderr).toBe("");
+  });
+
+  it("reads a workbench layout whose repository root also has a package.json", () => {
+    const { directory, git, base } = rootLayoutFixture("src/App.tsx", { rootPackage: true });
+    writeFileSync(join(directory, "workbench/src/App.tsx"), "changed\n");
+    git("commit", "--quiet", "-am", "renderer");
+    const { output, stderr } = run(directory, "pull_request", {
+      pull_request: { base: { sha: base }, head: { sha: git("rev-parse", "HEAD") } },
+    });
+    expect(output).toEqual(ciOutputs(selectCiScope(["src/App.tsx"]), LINUX));
+    expect(output.jobs).toEqual(["build", "vitest", "ui-smoke"]);
+    expect(stderr).toBe("");
+  });
+
+  it("runs only the static checks for a workflow-only change in a workbench-layout repository", () => {
+    const { directory, git, base } = rootLayoutFixture("src/App.tsx");
+    writeFileSync(join(directory, ".github/workflows/ci.yml"), "name: CI\non: push\npermissions: {}\njobs: {}\n");
+    git("commit", "--quiet", "-am", "CI configuration");
     const { output, stderr } = run(directory, "pull_request", {
       pull_request: { base: { sha: base }, head: { sha: git("rev-parse", "HEAD") } },
     });
@@ -806,6 +873,22 @@ describe("CI scope CLI on a push to main", () => {
       expect(output).toEqual(staticOnly(MAIN, true));
       expect(stderr).toBe("");
       expect(api.requests).toEqual([runsOf(after), runsOf(before)]);
+    } finally {
+      await api.close();
+    }
+  });
+
+  it("reads a version-only bump of workbench/package.json from the repository root", async () => {
+    const { directory, git } = rootLayoutFixture("server/index.ts");
+    const before = git("rev-parse", "HEAD");
+    writeFileSync(join(directory, "workbench/package.json"), pkg("0.1.101"));
+    git("commit", "--quiet", "-am", "version bump");
+    const after = git("rev-parse", "HEAD");
+    const api = await fakeRunsApi({ [before]: green });
+    try {
+      const { output, stderr } = await runPush(directory, { before, after }, github(api));
+      expect(output).toEqual(staticOnly(MAIN, true));
+      expect(stderr).toBe("");
     } finally {
       await api.close();
     }

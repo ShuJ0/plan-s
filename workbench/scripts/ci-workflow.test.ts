@@ -6,7 +6,7 @@ import { EVALS_LANE, PACKAGED_SERVER_LANE, vitestLane } from "./ci-linux-lanes.m
 import { SELECTABLE_JOBS, vitestMatrix } from "./ci-scope.mjs";
 import { interpolate } from "./testing/github-expression.ts";
 
-const workflow = parse(readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8"));
+const workflow = parse(readFileSync(new URL("../../.github/workflows/ci.yml", import.meta.url), "utf8"));
 const requiredRuntimeJobs = ["build", "vitest", "behavior-evals", "packaged-server", "windows-cua", "electron-smokes"];
 
 function runGate(needs: Record<string, unknown>) {
@@ -60,7 +60,7 @@ describe("CI concurrency", () => {
   });
 
   it("stops a closed PR's run by joining ci.yml's PR group", () => {
-    const stop = parse(readFileSync(new URL("../.github/workflows/ci-stop-closed.yml", import.meta.url), "utf8"));
+    const stop = parse(readFileSync(new URL("../../.github/workflows/ci-stop-closed.yml", import.meta.url), "utf8"));
     expect(stop.on).toEqual({ pull_request: { types: ["closed"] } });
     expect(stop.concurrency).toEqual({ group: "ci-pr-${{ github.event.pull_request.number }}", "cancel-in-progress": true });
     // For pull_request events ci.yml's group expression reduces to pr-<number>.
@@ -70,7 +70,7 @@ describe("CI concurrency", () => {
   it("never lets a merged PR's stop run join main's group", () => {
     // A merged PR's closed event reports the base branch as github.ref, so a
     // ref-named group would cancel main's CI on every merge.
-    const stop = parse(readFileSync(new URL("../.github/workflows/ci-stop-closed.yml", import.meta.url), "utf8"));
+    const stop = parse(readFileSync(new URL("../../.github/workflows/ci-stop-closed.yml", import.meta.url), "utf8"));
     expect(stop.concurrency.group).not.toContain("github.ref");
     expect(stop.concurrency.group).toContain("github.event.pull_request.number");
     expect(stop.permissions).toEqual({});
@@ -143,7 +143,7 @@ describe("CI concurrency", () => {
   });
 
   it("makes a release wait for its commit's CI gate before any draft", () => {
-    const release = parse(readFileSync(new URL("../.github/workflows/release.yml", import.meta.url), "utf8"));
+    const release = parse(readFileSync(new URL("../../.github/workflows/release.yml", import.meta.url), "utf8"));
     expect(release.jobs.assemble.needs).toContain("ci");
     expect(release.jobs.ci.needs).toBe("prepare");
     expect(release.jobs.ci.permissions).toEqual({ actions: "write", contents: "write" });
@@ -157,7 +157,7 @@ describe("CI concurrency", () => {
   });
 
   it("checks out every module the release gate imports", () => {
-    const release = parse(readFileSync(new URL("../.github/workflows/release.yml", import.meta.url), "utf8"));
+    const release = parse(readFileSync(new URL("../../.github/workflows/release.yml", import.meta.url), "utf8"));
     const checkout = release.jobs.ci.steps.find((step: { uses?: string }) => step.uses?.startsWith("actions/checkout@"));
     const sparse = (checkout.with["sparse-checkout"] as string).split("\n").map((line) => line.trim()).filter(Boolean);
     // Every local module the gate loads, followed through the modules it imports in turn.
@@ -165,15 +165,15 @@ describe("CI concurrency", () => {
     for (const file of loaded) {
       for (const match of readFileSync(new URL(`./${file}`, import.meta.url), "utf8").matchAll(/^import .* from "\.\/([^"]+)";$/gm)) loaded.add(match[1]);
     }
-    const imports = [...loaded].map((file) => `scripts/${file}`);
-    expect(imports).toContain("scripts/ci-scope.mjs");
-    expect(imports).toContain("scripts/ci-import-graph.mjs");
+    const imports = [...loaded].map((file) => `workbench/scripts/${file}`);
+    expect(imports).toContain("workbench/scripts/ci-scope.mjs");
+    expect(imports).toContain("workbench/scripts/ci-import-graph.mjs");
     expect(sparse.sort()).toEqual(imports.sort());
   });
 
   it("builds the Windows Defender check's installer exactly as the release's Windows job does", () => {
-    const release = parse(readFileSync(new URL("../.github/workflows/release.yml", import.meta.url), "utf8"));
-    const check = parse(readFileSync(new URL("../.github/workflows/windows-defender-check.yml", import.meta.url), "utf8"));
+    const release = parse(readFileSync(new URL("../../.github/workflows/release.yml", import.meta.url), "utf8"));
+    const check = parse(readFileSync(new URL("../../.github/workflows/windows-defender-check.yml", import.meta.url), "utf8"));
     type Step = { uses?: string; with?: unknown; run?: string; shell?: string };
     const toolchainToInstaller = (steps: Step[]) => steps.slice(1, steps.findIndex((step) => step.run === "pnpm package:win") + 1)
       .map(({ uses, with: inputs, run, shell }) => ({ uses, with: inputs, run, shell }));
@@ -269,7 +269,9 @@ describe("CI concurrency", () => {
     expect(workflow.on.pull_request).toEqual({ types: ["opened", "synchronize", "reopened", "ready_for_review"] });
     expect(workflow.jobs.static.if).toBeUndefined();
     expect(workflow.jobs.static.steps[0].with["fetch-depth"]).toBe(0);
-    expect(workflow.jobs.static.steps.find((step: { id?: string }) => step.id === "scope").run).toBe("node scripts/ci-scope.mjs");
+    const select = workflow.jobs.static.steps.find((step: { id?: string }) => step.id === "scope");
+    expect(select.run).toBe("node workbench/scripts/ci-scope.mjs");
+    expect(select["working-directory"]).toBe(".");
     expect(workflow.jobs.static.outputs).toEqual({
       jobs: "${{ steps.scope.outputs.jobs }}",
       vitest_os: "${{ steps.scope.outputs.vitest_os }}",
@@ -309,42 +311,52 @@ describe("CI concurrency", () => {
   });
 
   it("keeps the redundant Windows workflow available only for manual debugging", () => {
-    const smoke = parse(readFileSync(new URL("../.github/workflows/shared-terminal-smoke.yml", import.meta.url), "utf8"));
+    const smoke = parse(readFileSync(new URL("../../.github/workflows/shared-terminal-smoke.yml", import.meta.url), "utf8"));
     expect(smoke.on).toEqual({ workflow_dispatch: null });
     const commands = smoke.jobs.windows.steps.map((step: { run?: string }) => step.run);
     expect(commands).toContain("node --test electron/shared-computer-access.node-test.mjs");
     expect(commands).toContain("pnpm exec vitest run server/shared-computers.e2e.test.ts");
   });
 
-  it("runs no step whose working directory, package file or named script is missing", () => {
-    const ROOT = new URL("../", import.meta.url);
-    const manifest = JSON.parse(readFileSync(new URL("package.json", ROOT), "utf8")) as { scripts: Record<string, string> };
+  it("runs no step whose working directory, package file or named script is missing, in any workflow", () => {
+    const ROOT = new URL("../../", import.meta.url);
+    const manifest = JSON.parse(readFileSync(new URL("workbench/package.json", ROOT), "utf8")) as { scripts: Record<string, string> };
+    const directory = new URL(".github/workflows/", ROOT);
     type WorkflowStep = { run?: string; with?: Record<string, string>; "working-directory"?: string };
     type WorkflowJob = { defaults?: { run?: { "working-directory"?: string } }; steps?: WorkflowStep[] };
+    type Workflow = { defaults?: { run?: { "working-directory"?: string } }; jobs?: Record<string, WorkflowJob> };
     const missing: string[] = [];
     const requirePath = (path: string, where: string) => {
+      // An absolute path is a runner path (a temporary package), made on the runner.
+      if (path.startsWith("/")) return;
       if (!existsSync(new URL(path, ROOT))) missing.push(`${where}: ${path}`);
     };
     // A command's own pnpm subcommands: pnpm's built-ins, the rest are this package's scripts.
     const builtIn = ["add", "audit", "dlx", "exec", "install", "list", "remove", "run", "why"];
-    for (const [job, value] of Object.entries(workflow.jobs as Record<string, WorkflowJob>)) {
-      const jobDirectory = value.defaults?.run?.["working-directory"] ?? ".";
-      for (const [index, step] of (value.steps ?? []).entries()) {
-        const where = `${job} step ${index + 1}`;
-        const directory = step["working-directory"] ?? jobDirectory;
-        if (directory !== ".") requirePath(directory, `${where} working-directory`);
-        const inStep = (path: string) => (directory === "." ? path : `${directory}/${path}`);
-        for (const key of ["package_json_file", "cache-dependency-path"]) {
-          const path = step.with?.[key];
-          if (path) requirePath(inStep(path), `${where} ${key}`);
-        }
-        // A step that names a file by its path, rather than through a pnpm script.
-        for (const match of (step.run ?? "").matchAll(/(?:^|[\s"'])((?:scripts|server|electron)\/[\w./-]+\.(?:m?[jt]s|cjs|json|html))/g)) {
-          requirePath(inStep(match[1]!), `${where} path`);
-        }
-        for (const match of (step.run ?? "").matchAll(/(?:^|\s)pnpm\s+([a-z][\w:-]*)/g)) {
-          const name = match[1]!;
-          if (!builtIn.includes(name) && !(name in manifest.scripts)) missing.push(`${where}: pnpm ${name}`);
+    for (const file of readdirSync(directory).filter((name) => /\.ya?ml$/.test(name))) {
+      const parsed = parse(readFileSync(new URL(file, directory), "utf8")) as Workflow;
+      const workflowDirectory = parsed.defaults?.run?.["working-directory"] ?? ".";
+      for (const [job, value] of Object.entries(parsed.jobs ?? {})) {
+        const jobDirectory = value.defaults?.run?.["working-directory"] ?? workflowDirectory;
+        for (const [index, step] of (value.steps ?? []).entries()) {
+          const where = `${file} ${job} step ${index + 1}`;
+          const runDirectory = step["working-directory"] ?? jobDirectory;
+          if (runDirectory !== ".") requirePath(runDirectory, `${where} working-directory`);
+          // The actions' file inputs are read from the repository root, not the run directory.
+          for (const key of ["package_json_file", "cache-dependency-path"]) {
+            const path = step.with?.[key];
+            if (path) requirePath(path, `${where} ${key}`);
+          }
+          // A step that names a file by its path rather than through a pnpm script; the path is
+          // resolved from the step's working directory, so workbench/ is not special in a run step.
+          const inStep = (path: string) => (runDirectory === "." ? path : `${runDirectory}/${path}`);
+          for (const match of (step.run ?? "").matchAll(/(?:^|[\s"'])(?<!missing )((?:workbench\/)?(?:scripts|server|electron)\/[\w./-]+\.(?:m?[jt]s|cjs|json|html))\b/g)) {
+            requirePath(inStep(match[1]!), `${where} path`);
+          }
+          for (const match of (step.run ?? "").matchAll(/(?:^|\s)pnpm\s+([a-z][\w:-]*)/g)) {
+            const name = match[1]!;
+            if (!builtIn.includes(name) && !(name in manifest.scripts)) missing.push(`${where}: pnpm ${name}`);
+          }
         }
       }
     }
@@ -434,9 +446,85 @@ describe("CI on Boat", () => {
   });
 
   it("starts Boat VMs from no other workflow", () => {
-    const directory = new URL("../.github/workflows/", import.meta.url);
+    const directory = new URL("../../.github/workflows/", import.meta.url);
     const onBoat = readdirSync(directory).filter((file) => /\.ya?ml$/.test(file))
       .filter((file) => /runs-on:[^\n]*boat|'boat(?:-\w+)?'/.test(readFileSync(new URL(file, directory), "utf8")));
     expect(onBoat).toEqual(["ci.yml"]);
+  });
+});
+
+describe("workflow layout in the monorepo", () => {
+  const directory = new URL("../../.github/workflows/", import.meta.url);
+  const files = readdirSync(directory).filter((name) => /\.ya?ml$/.test(name)).sort();
+  const workflows = Object.fromEntries(files.map((name) => [name, parse(readFileSync(new URL(name, directory), "utf8"))]));
+  type Step = { uses?: string; run?: string; with?: Record<string, unknown> };
+  const stepsOf = (parsed: { jobs?: Record<string, { steps?: Step[] }> }) => Object.values(parsed.jobs ?? {}).flatMap((job) => job.steps ?? []);
+
+  it("keeps every workflow at the repository root, where GitHub reads them, and none under workbench/", () => {
+    expect(files).toEqual([
+      "browser-vendor-windows.yml", "ci-stop-closed.yml", "ci.yml", "docker.yml", "npm-package.yml",
+      "package-linux.yml", "package-win.yml", "podman-service.yml", "prepare-release.yml", "promote-stable.yml", "release.yml",
+      "server-installer.yml", "server-update-e2e.yml", "shared-terminal-smoke.yml", "sync-published-release.yml", "windows-defender-check.yml",
+    ]);
+    expect(existsSync(new URL("../.github/workflows/", import.meta.url))).toBe(false);
+    for (const [file, parsed] of Object.entries(workflows) as [string, { on?: unknown; jobs?: unknown }][]) {
+      expect(parsed.on, `${file} has no on:`).toBeDefined();
+      expect(parsed.jobs, `${file} has no jobs:`).toBeDefined();
+    }
+  });
+
+  it("runs every checked-out run step from workbench, and every other one from the workspace root", () => {
+    type Job = { defaults?: { run?: { "working-directory"?: string } }; steps?: Step[] };
+    type Workflow = {
+      defaults?: { run?: { "working-directory"?: string } };
+      on?: Record<string, { paths?: string[] } | null>;
+      jobs?: Record<string, Job>;
+    };
+    for (const [file, parsed] of Object.entries(workflows) as [string, Workflow][]) {
+      const steps = stepsOf(parsed);
+      const checksOut = steps.some((step) => step.uses?.startsWith("actions/checkout@"));
+      for (const [job, value] of Object.entries(parsed.jobs ?? {})) {
+        const jobSteps = value.steps ?? [];
+        const jobChecksOut = jobSteps.some((step) => step.uses?.startsWith("actions/checkout@"));
+        // An empty workspace has no workbench tree, so a job without a checkout stays at the root.
+        if (jobSteps.some((step) => step.run) && !jobChecksOut) {
+          const workingDirectory = value.defaults?.run?.["working-directory"] ?? parsed.defaults?.run?.["working-directory"];
+          expect(workingDirectory === "." || workingDirectory === undefined, `${file} ${job} runs without a checkout`).toBe(true);
+        }
+      }
+      if (checksOut && steps.some((step) => step.run)) {
+        expect(parsed.defaults?.run?.["working-directory"], file).toBe("workbench");
+      }
+      for (const step of steps) {
+        if (step.uses?.startsWith("pnpm/action-setup@")) {
+          expect(step.with?.package_json_file, `${file} pnpm setup`).toBe("workbench/package.json");
+        }
+        if (step.uses?.startsWith("actions/setup-node@")) {
+          expect(step.with?.["cache-dependency-path"], `${file} setup-node`).toBe("workbench/pnpm-lock.yaml");
+        }
+        if (step.uses?.startsWith("actions/upload-artifact@") || step.uses?.startsWith("actions/download-artifact@")) {
+          // Artifact paths are relative to the checkout root, whatever the run steps' directory.
+          for (const path of String(step.with?.path ?? "").split("\n").map((line) => line.trim()).filter(Boolean)) {
+            expect(path, `${file} artifact path`).toMatch(/^(?:workbench\/|\$\{\{ runner\.temp \}\}|\/tmp\/)/);
+          }
+        }
+      }
+      for (const config of Object.values(parsed.on ?? {})) {
+        for (const path of config?.paths ?? []) {
+          expect(path, `${file} paths filter`).toMatch(/^(?:\.github\/|workbench\/)/);
+        }
+      }
+    }
+  });
+
+  it("names the Workbench tree in a revision path read from the repository root", () => {
+    const prepare = parse(readFileSync(new URL("../../.github/workflows/prepare-release.yml", import.meta.url), "utf8"));
+    const bump = (prepare.jobs.prepare.steps as Step[]).find((step) => step.name === "Commit the version bump")!;
+    expect(bump.run).toContain("refs/tags/$published_tag:workbench/server/data-format-released.json");
+    // A tag's path is relative to the repository root, so the Workbench tree needs its prefix.
+    const unprefixed = /refs\/[^\s"']+:(?:server|deploy|scripts|src|shared|electron)\//;
+    for (const file of files) {
+      expect(readFileSync(new URL(file, directory), "utf8"), file).not.toMatch(unprefixed);
+    }
   });
 });

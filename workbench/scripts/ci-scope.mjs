@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CODE, importGraph } from "./ci-import-graph.mjs";
@@ -26,6 +26,8 @@ const EVERY_CHECK = [...SERVER_CHECKS, "windows-cua", "cloudflared-linux-arm64"]
 export const AREA_CHECKS = {
   // Documentation: no test reads it (the docs site went with the fork's trim), so only the static job runs.
   docs: [],
+  // The workflows and actions themselves: the always-on static job already tests the workflows.
+  "ci-config": [],
   locales: ["build", "locale-tests"],
   // A renderer change runs the renderer's tests (the "web-tests" subset) on two shards, not the whole Linux suite.
   web: ["build", "web-tests", "ui-smoke"],
@@ -150,6 +152,7 @@ export const DOCS = /^(?:[^/]+\.md|docs\/.+\.md|\.github\/FUNDING\.yml)$/;
 const AREAS = [
   [DOCS, "docs"],
   [/^(?:apps\/)?docs\//, "docs"],
+  [/^\.github\//, "ci-config"],
   [/^scripts\/.+\.test\.[cm]?[jt]sx?$/, "script-tests"],
   [/^src\/locales\/(?:(?!en\.json$)[^/]+\.json|[^/]+\.test\.ts)$/, "locales"],
   [/^(?:src|public)\/|^[^/]+-preview\.html$/, "web"],
@@ -423,17 +426,34 @@ const SHA = /^[a-f\d]{40}(?:[a-f\d]{24})?$/i;
 
 const git = (args) => execFileSync("git", args, { encoding: "utf8", timeout: 30_000, stdio: ["ignore", "pipe", "pipe"] });
 
-function changedFiles(range) {
+/** The directory the commands run in, and the Workbench tree inside it. GitHub only reads the
+ * repository root's .github/workflows, so this runs at the repository root; the package (and every
+ * path a CI job names) lives in workbench/. A checkout that is itself the package keeps both the
+ * same, as does a test fixture. */
+function layoutOf(cwd = process.cwd()) {
+  const root = resolve(cwd);
+  if (existsSync(resolve(root, "workbench/package.json"))) {
+    return { root: resolve(root, "workbench"), prefix: "workbench/" };
+  }
+  return { root, prefix: "" };
+}
+
+/** A path git names relative to the repository root, as the package sees it. */
+const inPackage = (file, prefix) => (prefix && file.startsWith(prefix) ? file.slice(prefix.length) : file);
+
+function changedFiles(range, prefix) {
   // Disabling rename detection retains both old and new paths, including deletions.
   const diff = git(["diff", "--name-only", "--no-renames", "-z", range, "--"]);
   if (!diff || !diff.endsWith("\0")) throw new Error("Empty or invalid changed-path output");
-  return diff.slice(0, -1).split("\0");
+  return diff.slice(0, -1).split("\0").map((file) => inPackage(file, prefix));
 }
 
-/** The added and removed lines of a range's code, docs and translations left out. */
-function changedCodeLines(range) {
+/** The added and removed lines of a range's code, docs and translations left out. The paths are
+ * relative to the git root, where this script runs. */
+function changedCodeLines(range, prefix) {
   return execFileSync("git", [
-    "diff", "-U0", "--no-renames", "--no-color", "--no-ext-diff", range, "--", ".", ":(exclude)*.md", ":(exclude)docs/**", ":(exclude)src/locales/**",
+    "diff", "-U0", "--no-renames", "--no-color", "--no-ext-diff", range, "--", ".", ":(exclude)*.md", ":(exclude)docs/**",
+    `:(exclude)${prefix}src/locales/**`,
   ], { encoding: "utf8", timeout: 30_000, maxBuffer: 64 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] }).split("\n");
 }
 
@@ -465,7 +485,8 @@ async function pullRequestState(pr) {
   }
 }
 
-const trackedFiles = () => git(["ls-files", "-z"]).split("\0").filter(Boolean);
+const trackedFiles = (prefix) => git(["ls-files", "-z", "--", prefix || "."]).split("\0").filter(Boolean)
+  .map((file) => inPackage(file, prefix));
 
 /** Did the commit before this push get a green CI run of its own? Main keeps
  * one run going and one waiting, and a push replaces the waiting run: if the
@@ -488,6 +509,8 @@ async function passedMergeQueue(sha) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const lane = laneOf(process.env.GITHUB_EVENT_NAME);
+  // CI invokes this from the repository root; a test fixture is its own package root.
+  const layout = layoutOf();
   let scope = lane === "main" ? MAIN_SCOPE : FULL_SCOPE;
   let vitestOs = lane === "main" ? WINDOWS_OS : ALL_OS;
   let draft = false;
@@ -499,11 +522,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       if (![base, head].every((sha) => typeof sha === "string" && SHA.test(sha))) {
         throw new Error("Missing or invalid pull request commit SHAs");
       }
-      const files = changedFiles(`${base}...${head}`);
+      const files = changedFiles(`${base}...${head}`, layout.prefix);
       const state = await pullRequestState(pr);
       let reach;
       try {
-        reach = jobReach(process.cwd(), trackedFiles());
+        reach = jobReach(layout.root, trackedFiles(layout.prefix));
       } catch (error) {
         console.warn(`CI scope: running every job a change's areas select, because the import graph is unavailable: ${error.message}`);
       }
@@ -522,7 +545,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
           files,
           labels: state.labels,
           hostE2e: Object.keys((await import("./testing/host-e2e.ts")).HOST_E2E),
-          lines: () => changedCodeLines(`${base}...${head}`),
+          lines: () => changedCodeLines(`${base}...${head}`, layout.prefix),
         });
         if (why) vitestOs = WINDOWS_OS;
         console.log(why ? `CI scope: Windows runs for ${why}`
@@ -540,7 +563,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         throw new Error("Missing or invalid push commit SHAs");
       }
       const revs = { before, after };
-      const selected = selectPushScope(changedFiles(`${before}..${after}`), (rev, path) => git(["show", `${revs[rev]}:${path}`]));
+      const selected = selectPushScope(changedFiles(`${before}..${after}`, layout.prefix), (rev, path) => git(["show", `${revs[rev]}:${layout.prefix}${path}`]));
       if (await passedMergeQueue(after)) {
         scope = QUEUED_SCOPE;
       } else if (!selected.runtime && !(await previousCommitGreen(before))) {

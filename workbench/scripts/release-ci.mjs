@@ -105,11 +105,14 @@ export async function waitForReleaseCi({ api, sha, version, sleep = (ms) => new 
   try {
     const commit = await api.commit(sha);
     tree = commit.tree;
-    if (commit.parents.length === 1 && commit.files.length === 1 && commit.files[0] === "package.json") {
-      const [before, after] = await Promise.all([api.fileAt("package.json", commit.parents[0]), api.fileAt("package.json", sha)]);
+    // A release bump's only file is the package manifest: at the package root, or (plan-s) under workbench/.
+    const manifest = commit.files.length === 1 && ["workbench/package.json", "package.json"].includes(commit.files[0])
+      ? commit.files[0] : null;
+    if (commit.parents.length === 1 && manifest) {
+      const [before, after] = await Promise.all([api.fileAt(manifest, commit.parents[0]), api.fileAt(manifest, sha)]);
       if (before !== null && after !== null && versionOnlyPackageJson(before, after)) {
         parent = { sha: commit.parents[0], tree: (await api.commit(commit.parents[0])).tree };
-        log(`${sha} only changes package.json's version from ${parent.sha}; that commit's green CI counts too.`);
+        log(`${sha} only changes ${manifest}'s version from ${parent.sha}; that commit's green CI counts too.`);
       }
     }
   } catch (error) {

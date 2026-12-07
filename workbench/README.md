@@ -67,7 +67,7 @@ Help Center / approval-levels 仍指向私有仓库 `ShuJ0/plan-s` 的 `docs/`�
 - 在发布首个 release（并让安装者具备仓库读取权限）之前，检查更新会得到“无更新 / 读取失败”，不会再把用户带到上游；自动更新不会静默降级为别的源。
 - AppImage 等 `/releases/latest/download/...` 稳定链接同样要等首个 release 才有内容。
 - 自托管 Docker/Podman 的默认镜像为 `ghcr.io/shuj0/workbench`（`deploy/install.sh`、`compose.yaml`、`deploy/podman/install.sh` 与 `docker.yml` 的发布端一致）；当前镜像尚未发布。私有仓库的 GHCR 包也会拒绝匿名拉取（401），所以自托管安装要么把包公开，要么在部署机上 `docker login ghcr.io`（或用本地构建的镜像）。
-- `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer / `stable.json` 链接要求仓库公开；仓库仍私有时，`curl` 安装需要可读的仓库或本地副本。
+- `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer（`main/workbench/deploy/install.sh`、`main/workbench/deploy/podman/install.sh`）与 `channels/stable.json` 链接要求仓库公开；仓库仍私有时，`curl` 安装需要可读的仓库或本地副本。
 
 ## 打包（macOS，未签名链路仅 arm64）
 
@@ -195,11 +195,24 @@ pnpm exec vitest run scripts/linux-install-acceptance.test.ts
 node scripts/smoke-linux-install.mjs --dry-run <deb> <rpm>   # 路径可不存在；只打印计划与缺失工具，不需要 root
 ```
 
-**CI 现状（重要）**：workflow 放在 `workbench/.github/workflows/`，而 GitHub 只读取仓库根目录的
-`.github/workflows/`，所以它们**一个都不会被执行**（`gh api repos/ShuJ0/plan-s/actions/workflows` 返回
-`total_count: 0`）。因此本票没有把验收写成只存在于 workflow 的步骤，而是提供可在 Ubuntu 上直接运行、
-并已配单测的脚本。等 workflow 迁到仓库根目录后，在三个 Linux 打包 job（`release.yml` 的 `linux`、
-`package-linux.yml` 的 `package`、`ci.yml` 的 `package-linux`）各加一步：
+**CI 现状（重要）**：16 个 workflow 已在仓库根 `.github/workflows/`（GitHub 只读取这里），
+`workbench/.github/workflows/` 不再存在。5 个引用已删除的 connector/relay/docs/enterprise 目录的死
+workflow（`connector-e2e.yml`、`connector-release.yml`、`relay-image.yml`、`docs.yml`、
+`contributors.yml`）已删除。会 checkout 仓库的 workflow/job 默认在 `workbench/` 执行
+（`defaults.run.working-directory: workbench`）；`pnpm/action-setup` 指定 `workbench/package.json`，
+`actions/setup-node` 指定 `workbench/pnpm-lock.yaml`。没有 checkout 的 job 在仓库根运行（有的显式设
+`working-directory: .`；`ci-stop-closed.yml` 和 `sync-published-release.yml` 没有 checkout，也没有需要
+该 package 的 run 步骤）。
+artifact 路径、Docker build context、`on.*.paths` 过滤器和 Windows 绝对路径已按 monorepo 修正；
+`ci.yml` 的 `Select checks` 在仓库根运行 `node workbench/scripts/ci-scope.mjs`，`ci-scope.mjs` 会识别
+`workbench/package.json` 布局、剥掉 `workbench/` 前缀，并把 `.github/**` 归为只跑 static 的 `ci-config`。
+
+**尚未验证（GitHub 侧）**：本轮没有 push 到 main、也没有开 PR，所以 `gh workflow list` 是否已注册、
+`release.yml` / `docker.yml` / `package-*.yml` 能否 `workflow_dispatch`、以及一次真实 PR 的 CI 是否全绿
+都还没有观察到；这些只能在合并后确认。不要把当前状态当成 CI 已全绿。
+
+Linux 安装/升级验收脚本仍可直接运行；这次迁移没有把下面步骤加进 workflow。要接入 CI，在三个 Linux 打包
+job（`release.yml` 的 `linux`、`package-linux.yml` 的 `package`、`ci.yml` 的 `package-linux`）各加一步：
 
 ```yaml
       - name: Accept a real DEB/RPM install, same-name upgrade, and uninstall

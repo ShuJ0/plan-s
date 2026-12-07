@@ -181,7 +181,7 @@ podman build -q -t localhost/omb-box-probe:e2e -f "$OUT/Containerfile.box" "$OUT
 # The criterion is the server's own self-check of the box (as deploy/install.sh judges it): bubblewrap runs, and a bot
 # cannot read the server's settings. Each rung adds one setting to the one before.
 box_rung=""
-seccomp=(--security-opt "seccomp=$ROOT/connector/profiles/seccomp-omb-home.json")
+seccomp=(--security-opt "seccomp=$ROOT/deploy/box/profiles/seccomp-omb-home.json")
 for rung in default unmask-proc seccomp-unmask-proc seccomp-unmask-all apparmor-unconfined; do
   extra=()
   case "$rung" in
