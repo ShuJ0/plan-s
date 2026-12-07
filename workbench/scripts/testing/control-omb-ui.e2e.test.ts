@@ -119,7 +119,8 @@ describe("control-omb ui drives the real renderer", () => {
     await ui("wait-settle", info.ui, "--timeout", "60");
     // The chat's ⋯ items live in the bot panel, which the chat header's pill opens.
     await ui("click", info.ui, "--name", "Open Pepper's profile");
-    await ui("click", info.ui, "--name", "Find in conversation");
+    await ui("eval", info.ui, "--js", "document.querySelector('[data-panel-tab=\"details\"]')?.click(); true");
+    await expect.poll(async () => (await ui("eval", info.ui, "--js", "(() => { const item = document.querySelector('[data-panel-item=\"find\"]'); if (!item) return false; item.click(); return true; })()")).result, { timeout: 10_000 }).toBe(true);
     await ui("type", info.ui, "--name", "Find in this conversation", "--text", "zebra");
     const highlighted = async () => (await ui("eval", info.ui, "--js", "[...CSS.highlights.get('search-result-text') ?? []][0]?.toString() ?? null")).result;
     await expect.poll(async () => (await ui("snapshot", info.ui)).snapshot, { timeout: 10_000 }).toContain("1 of 1");

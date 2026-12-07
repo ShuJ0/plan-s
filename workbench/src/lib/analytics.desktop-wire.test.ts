@@ -85,8 +85,10 @@ async function events(): Promise<Sent[]> {
   return bodies.filter(Boolean).flatMap((body) => { const parsed = JSON.parse(body) as Sent | { batch: Sent[] }; return "batch" in parsed ? parsed.batch : [parsed]; });
 }
 
-it("sends the desktop app's page events although the app's user agent carries a crawler's mark", async () => {
-  expect(navigator.userAgent.toLowerCase()).toContain("bot/");
+it("sends the desktop app's page events and never labels the app a bot", async () => {
+  // posthog-js reads "bot/" in a user agent as a crawler; the app's current name does not carry that mark.
+  expect(navigator.userAgent).toContain("Workbench/");
+  expect(navigator.userAgent.toLowerCase()).not.toContain("bot/");
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
   try {
     const analytics = await import("./analytics");
