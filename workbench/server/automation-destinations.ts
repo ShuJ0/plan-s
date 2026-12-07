@@ -3,6 +3,9 @@
 import type { Routine, RoutineRun } from "./routines.ts";
 import { threadTitleFrom, type Message, type Store, type TaskRecord } from "./store.ts";
 
+/** The Cloud's marker for work written outside it; such a routine never reports into a person's own chat. */
+const CLOUD_OUTSIDE_KEY = "cloud:outside";
+
 export interface AutomationDestinationDeps {
   store: Pick<Store, "bot" | "createTask" | "messagesFor" | "taskByThread">;
   mainThread(botId: string): string | undefined;
@@ -70,7 +73,7 @@ export function createAutomationDestinations(deps: AutomationDestinationDeps) {
       const main = bot && !bot.hidden ? deps.mainThread(bot.id) : undefined;
       const mainAllowed = main && (!cloud || opener === cloud.owner);
       const personal = !cloud || (cloud.personal && opener === cloud.owner);
-      if (available(chosen) && (personal || !(mainAllowed && legacyResultsThread(routine.name, chosen)))) return { threadId: chosen.threadId };
+      if (available(chosen) && opener !== CLOUD_OUTSIDE_KEY && (personal || !(mainAllowed && legacyResultsThread(routine.name, chosen)))) return { threadId: chosen.threadId };
       if (personal && !forceNew && !routine.resultsThreadId && bot && !bot.hidden) {
         const id = routine.lastReportedThreadId ?? lastPostedThread(deps.runs(), routine.id, bot.id);
         const task = id ? store.taskByThread(bot.id, id) : undefined;
