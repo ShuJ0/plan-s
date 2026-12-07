@@ -86,7 +86,7 @@ posixOnly("a steered message does not lift the unattended mark on its own", () =
       cwd: join(SERVER_DIR, ".."),
       env: {
         ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
-        HOME: home,
+        HOME: home, OMB_DATA_DIR: join(home, ".openmausbot"),
         USERPROFILE: home,
         OMB_PORT: String(port),
         OMB_WEBHOOK_PORT: String(port + 1),

@@ -82,7 +82,7 @@ posixOnly("conversation branching e2e (fake ACP fleet)", () => {
     );
 
     const env: NodeJS.ProcessEnv = {
-      HOME: home,
+      HOME: home, OMB_DATA_DIR: join(home, ".openmausbot"),
       USERPROFILE: home,
       OMB_PORT: String(PORT),
       ...noHostContainerEnv(home),
