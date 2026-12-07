@@ -14,7 +14,7 @@ const isControl = (code: number): boolean => code < 0x20 || (code >= 0x7f && cod
 const FORGED_END = /\[\s*end\s+of\s+records\s*\]/gi;
 // An opening bracket that would start one of our markers: a records block, a routine header, an untrusted-data or
 // instructions block, or one of Workbench's own notes.
-const FORGED_START = /\[(?=\s*\/?\s*(?:records\s+from\b|scheduled\s+routine\b|routine\s+"|untrusted\b|user-configured\b|authenticated\b|default\b|openmausbot\b))/gi;
+const FORGED_START = /\[(?=\s*\/?\s*(?:records\s+from\b|scheduled\s+routine\b|routine\s+"|untrusted\b|user-configured\b|authenticated\b|default\b|openmausbot\b|workbench\b))/gi;
 
 /** The text without its joiners and emoji selectors, and where each remaining code unit sits in `text`, with the end at the last index. */
 function withoutJoinersAndSelectors(text: string): { plain: string; at: number[] } {

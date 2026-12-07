@@ -497,7 +497,7 @@ describe("surface pin provenance against the real server", () => {
     await stop();
   }, 60_000);
 
-  it("clears a select_computer pin to a cloud computer that fails, and keeps a person's pin", async () => {
+  it("refuses a select_computer move to a cloud computer this build cannot provide, and keeps a person's pin", async () => {
     await start();
     const { bot } = await apiOk("POST", "/api/bots", { name: "Failed place bot" });
     const { task } = await apiOk("POST", `/api/bots/${bot.id}/tasks`, {});
@@ -512,36 +512,32 @@ describe("surface pin provenance against the real server", () => {
     const token = sent.mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN;
     const selected = await fetch(base + "/api/internal/computer/select", { method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ surface: "cloud" }) });
-    expect(await selected.json()).toMatchObject({ status: "pending", surface: "cloud" });
-    boatDown = true;
-    writeFileSync(finishFile, "finish");
-    await until(() => lastRow(), row => row.startsWith("error:"));
-    await idle(bot.id, task.threadId);
-    expect(await lastRow()).toBe("error: Cloud desktops can't start right now. It isn't anything you did. This conversation is back on Auto. Send your message again.");
-    const cleared = savedTask(bot.id, task.threadId)!;
-    expect(cleared.surface).toBeUndefined();
-    expect(cleared.surfaceSource).toBeUndefined();
-    resetTurn();
-    await apiOk("POST", `/api/bots/${bot.id}/messages`, { text: "Carry on where you can.", threadId: task.threadId });
-    const next = await dump();
-    expect(mountedComputer(next)?.args ?? []).not.toContain("computer");
+    expect(selected.status).toBe(409);
+    const refusal = await selected.json() as any;
+    expect(refusal.error).toBe("Bots here can get their own cloud desktops from Boat, a paid service. Connect your Boat account in AI › Other services.");
+    expect(refusal.options).toEqual(expect.arrayContaining([expect.objectContaining({ surface: "cloud", available: false })]));
+    // A refused switch leaves the conversation where it was, and the turn finishes without a computer.
+    expect(savedTask(bot.id, task.threadId)?.surface).toBeUndefined();
     writeFileSync(finishFile, "finish");
     await idle(bot.id, task.threadId);
     expect(await lastRow()).not.toMatch(/^error:/);
+    const cleared = savedTask(bot.id, task.threadId)!;
+    expect(cleared.surface).toBeUndefined();
+    expect(cleared.surfaceSource).toBeUndefined();
 
+    // A person's own pin to the cloud is theirs, and a turn that cannot start there says so and keeps it.
     await apiOk("PATCH", `/api/bots/${bot.id}/tasks/${task.threadId}`, { surface: "cloud" });
     resetTurn();
     await apiOk("POST", `/api/bots/${bot.id}/messages`, { text: "Use the cloud computer.", threadId: task.threadId });
     await until(() => lastRow(), row => row.startsWith("error:"));
     await idle(bot.id, task.threadId);
-    expect(await lastRow()).toBe("error: Cloud desktops can't start right now. It isn't anything you did. Clear this conversation's place in the composer to continue.");
+    expect(await lastRow()).toBe("error: Bots here can get their own cloud desktops from Boat, a paid service. Connect your Boat account in AI › Other services.");
     expect(savedTask(bot.id, task.threadId)).toMatchObject({ surface: "cloud", surfaceSource: "user" });
-    boatDown = false;
     await apiOk("DELETE", `/api/bots/${bot.id}`);
     await stop();
   });
 
-  it("never takes a relayed line's conversation for where the person writes, when select_computer continues its turn", async () => {
+  it("never takes a relayed line's conversation for where the person writes, when select_computer is refused", async () => {
     await start();
     const { bot } = await apiOk("POST", "/api/bots", { name: "Relayed place bot" });
     // An Ask thread, as a Slack relay's guarded send expects.
@@ -559,13 +555,14 @@ describe("surface pin provenance against the real server", () => {
     const token = sent.mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN;
     const selected = await fetch(base + "/api/internal/computer/select", { method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" }, body: JSON.stringify({ surface: "cloud" }) });
-    expect(await selected.json()).toMatchObject({ status: "pending", surface: "cloud" });
-    boatDown = true;
+    expect(selected.status).toBe(409);
+    expect(await selected.json()).toMatchObject({ error: expect.stringMatching(/Connect your Boat account/) });
     writeFileSync(finishFile, "finish");
-    await until(() => lastRow(), row => row.startsWith("error:"));
     await idle(bot.id, task.threadId);
+    // The relayed line never chose a place for the conversation, and never read as the person's own request.
+    expect(await lastRow()).not.toMatch(/^error:/);
     expect(savedTask(bot.id, task.threadId)).not.toHaveProperty("askedAt");
-    boatDown = false;
+    expect(savedTask(bot.id, task.threadId)?.surface).toBeUndefined();
     await apiOk("DELETE", `/api/bots/${bot.id}`);
     await stop();
   });

@@ -1,6 +1,6 @@
-// Who wrote a routine, when a server's routines can be written from a paired device. This server pairs none: every
-// routine belongs to the desktop owner, so no routine is recorded as a device's and `authored` is false. Callers that
-// lend a person's computer to a routine read that as "not proven to be the person's", which is the local behaviour.
+// Who wrote a routine, when a server's routines can be written from a paired device. This server has no per-device
+// writers: every routine belongs to the one person who signs in, so `authored` is true. Callers that lend a person's
+// computer to a routine still refuse one a chat card proposed (it keeps its source thread) and one a package brought.
 
 export interface RoutineAuthors {
   record(routineId: string, routine: unknown): void;
@@ -19,7 +19,7 @@ export function createLocalRoutineAuthors(): RoutineAuthors {
     remove: () => {},
     wrote: () => {},
     writer: () => undefined,
-    authored: () => false,
+    authored: () => true,
     recorded: () => false,
   };
 }
