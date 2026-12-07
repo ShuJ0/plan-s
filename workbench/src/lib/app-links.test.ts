@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const fixture = vi.hoisted(() => ({ api: vi.fn() }));
 vi.mock("@/state/api", () => ({ api: fixture.api }));
 
+import * as links from "./app-links";
 import { openExternalLink } from "./app-links";
+const outward = (): Array<[string, string]> =>
+  (Object.entries(links) as Array<[string, unknown]>)
+    .filter((entry): entry is [string, string] => typeof entry[1] === "string" && /^https?:\/\//.test(entry[1]));
+const RETIRED_OPERATIONAL = /(^|\.)openmausbot\.com$/;
 
 const PAGE = "abcdefghijklmnopqrstuvwxyz";
 const LINK = `http://127.0.0.1:4100/api/published-pages/${PAGE}/`;
@@ -42,5 +47,22 @@ describe("opening a link from the desktop app", () => {
     for (const url of ["https://example.com/", `${LINK}data.csv`, `${LINK}?period=1`, "not a url"]) await openExternalLink(url);
     expect(fixture.api).not.toHaveBeenCalled();
     expect(opened).toEqual(["https://example.com/", `${LINK}data.csv`, `${LINK}?period=1`, "not a url"]);
+  });
+});
+describe("the addresses the app hands a person", () => {
+  it("pins the outward link set to the ones this build serves", () => {
+    expect(outward().map(([name]) => name).sort()).toEqual([
+      "APPROVAL_LEVELS_URL", "APP_REPOSITORY", "DOCS_URL", "FEEDBACK_URL", "HELP_CENTER_URL", "LICENSE_URL", "RELEASES_URL",
+    ]);
+  });
+
+  it("never points a person at a retired upstream operational domain", () => {
+    for (const [name, url] of outward()) expect(RETIRED_OPERATIONAL.test(new URL(url).hostname), `${name}: ${url}`).toBe(false);
+  });
+
+  it("keeps the removed docs, pricing, privacy and Plan entries out", () => {
+    for (const name of ["PASSKEY_HELP_URL", "PRIVACY_DOCS_URL", "PRICING_URL", "TEAM_PLANS_URL", "CLOUD_PLAN_URL"]) {
+      expect(links, name).not.toHaveProperty(name);
+    }
   });
 });

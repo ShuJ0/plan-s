@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 import { useColorScheme } from "@/lib/color-scheme";
 import { t } from "@/lib/i18n";
 import { reducedMotion } from "@/lib/onboarding";
-import { newCloudUrl, startTeamUrl, type PlanSlide, type WhatsNewAction, type WhatsNewSlide, type WhatsNewView } from "@/lib/whats-new";
+import { type PlanSlide, type WhatsNewAction, type WhatsNewSlide, type WhatsNewView } from "@/lib/whats-new";
 import { MODELGO_URL } from "../../../shared/modelgo";
 import type { LocaleKey } from "@/locales";
 const CLOSE = ""; const PRIMARY = ""; const QUIET = ""; const SHEET = "";
@@ -165,16 +165,13 @@ export function WhatsNewPopup({ view, report, onBuy, onSetUpServer, onAddKey, on
       {view.addKey && onAddKey && <button type="button" className={cn(QUIET, "ui-button-lg")} onClick={() => { end("add_key"); onAddKey(); }}>{t("modelgoOffer.addKey")}</button>}
     </>
     : of === "pro"
-    ? <>
-      <button type="button" className={cn(PRIMARY, "ui-button-lg")} onClick={() => buy("pro")}>{t("cloudBuy.card.get", { plan: view.plans.pro?.name ?? "Pro" })}</button>
-      <LinkButton url={newCloudUrl(view.staging)} label={t("whatsNew.cloud.see")} className={cn(QUIET, "ui-button-lg gap-1.5")} onOpened={() => end("see_cloud")} />
-    </>
+    ? <button type="button" className={cn(PRIMARY, "ui-button-lg")} onClick={() => buy("pro")}>{t("cloudBuy.card.get", { plan: view.plans.pro?.name ?? "Pro" })}</button>
     : TELLING.includes(of) ? (of === view.slides[count - 1] ? <button type="button" data-whats-new-got-it className={cn(PRIMARY, "ui-button-lg")} onClick={() => end("got_it")}>{t("together.notice.done")}</button> : null)
     : team.kind === "invite"
       ? <LinkButton url={team.url} label={t("teamsNew.invite")} className={cn(PRIMARY, "ui-button-lg gap-1.5")} onOpened={() => end("invite")} />
       : team.inApp
         ? <button type="button" className={cn(PRIMARY, "ui-button-lg")} onClick={() => buy("team")}>{t("whatsNew.team.start")}</button>
-        : <LinkButton url={startTeamUrl(view.staging)} label={t("whatsNew.team.start")} className={cn(PRIMARY, "ui-button-lg gap-1.5")} onOpened={() => end("start_team")} />;
+        : <p className="text-[13px] leading-[18px] text-ink-secondary">{t("whatsNew.team.startElsewhere")}</p>;
 
   return <div className="ui-scrim fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" onMouseDown={event => { if (event.target === event.currentTarget) end("close"); }}>
     <div role="dialog" aria-modal="true" aria-labelledby={titleId(slide)} data-whats-new={slide} tabIndex={-1}

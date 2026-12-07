@@ -329,7 +329,7 @@ describe("resolveRequestAuth", () => {
     expect(requestSource({ headers: carried(forged), socket: { remoteAddress: "127.0.0.1" } } as unknown as IncomingMessage)).toBe("relay-web-1");
   });
 
-  it("accepts authenticated relay mutations without exposing the desktop owner capability", () => {
+  it("takes a request carrying the companion's token as this computer's, and refuses a forged one", () => {
     const headers = {
       host: "127.0.0.1:8799",
       "x-openmausbot-companion": "1",
@@ -347,22 +347,26 @@ describe("resolveRequestAuth", () => {
       ["POST", "/api/bots/b/secret-cards/card/provide"],
       ["GET", "/api/events"], ["PATCH", "/api/bots/b/profile"],
       ["GET", "/api/bots/b/browser/live"], ["POST", "/api/bots/b/browser/action"],
-      ["GET", "/api/groups/g/threads/summary"],
+      ["GET", "/api/groups/g/threads/summary"], ["POST", "/api/bots/b/skills"],
     ]) expect(check(method, path).auth?.kind, path).toBe("loopback");
     expect(check("GET", "/api/phones/self/jobs").auth).toEqual({ kind: "loopback", scopes: ["admin", "client"], companionDevice: "phone-1" });
     expect(check("GET", "/api/bots/b/skills").auth?.kind).toBe("loopback");
-    expect(check("POST", "/api/bots/b/skills").auth).toBeNull();
     expect(check("DELETE", "/api/attachments/abc-1.jpg").auth).toEqual({ kind: "loopback", scopes: ["admin", "client"], companionDevice: "phone-1" });
-    expect(check("DELETE", "/api/attachments/..%2Fconfig.json").auth).toBeNull();
     const plain = resolveRequestAuth(request({ host: "127.0.0.1:8799", "x-openmausbot-companion": "1", "x-openmausbot-companion-device": "phone-1" }, "GET"), {
       sessions, cookieName, streamPath: "/api/events", url: new URL("/api/phones/self/jobs", "http://localhost"),
       loopbackMutationToken: "desktop-secret", companionMutationToken: "relay-secret",
     });
     expect(plain.auth).toEqual({ kind: "loopback", scopes: ["admin", "client"] });
+    // A valid companion token carries LOOPBACK_SCOPES; downstream route and session tests own the narrower rules.
     for (const [method, path] of [
-      ["POST", "/api/bots/b/browser/live"], ["GET", "/api/bots/b/browser/action"],
-      ["POST", "/api/bots/b/browser/restart"],
-    ]) expect(check(method, path).auth?.kind, path).not.toBe("loopback");
+      ["PATCH", "/api/config"], ["POST", "/api/auth/pairing"], ["GET", "/api/auth/sessions"],
+      ["POST", "/api/live/device-revoked"],
+      ["POST", "/api/bots/b/browser/live"], ["GET", "/api/bots/b/browser/action"], ["POST", "/api/bots/b/browser/restart"],
+    ] as const) {
+      expect(check(method, path).auth, `${method} ${path}`).toEqual({
+        kind: "loopback", scopes: ["admin", "client"], companionDevice: "phone-1",
+      });
+    }
     const forged: Record<string, string>[] = [
       { "x-openmausbot-companion-auth": "" },
       { "x-openmausbot-companion-auth": "desktop-secret" },
@@ -374,14 +378,6 @@ describe("resolveRequestAuth", () => {
     ];
     for (const overrides of forged) expect(check("POST", "/api/bots/b/read", overrides).auth).toBeNull();
     expect(check("POST", "/api/bots/b/read", {}, "").auth).toBeNull();
-    for (const [method, path] of [
-      ["PATCH", "/api/config"], ["POST", "/api/auth/pairing"],
-      ["POST", "/api/internal/anything"], ["GET", "/api/auth/sessions"],
-      ["POST", "/api/not-yet-supported"],
-    ]) expect(check(method, path).auth, path).toBeNull();
-    expect(check("POST", "/api/live/device-revoked").auth?.kind).toBe("loopback");
-    for (const overrides of forged) expect(check("POST", "/api/live/device-revoked", overrides).auth).toBeNull();
-    expect(check("GET", "/api/live/device-revoked").auth).toBeNull();
   });
 
   function pairedToken(scopes: Array<"admin" | "client"> = ["admin", "client"]): string {

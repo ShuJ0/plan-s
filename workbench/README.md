@@ -21,10 +21,10 @@
 ## 状态：**结构已拆开，typecheck + 测试已收口**
 
 指向已删模块的引用已逐处清理（#14）：`pnpm typecheck`（src 与 server 两个 tsconfig）0 错误，
-`pnpm test`（vitest、electron node tests、packaged server smoke）可运行，但当前仍有 4 个**预存在**失败（非本票引入）：
-`scripts/docker-image.test.ts` 的 cloud-home 子环境 stub、`scripts/server-installer.test.ts` 读取 #1 已删除的
-`connector/install.sh`、`server/request-auth.test.ts` 的 companion 变更期望、`server/cli-lifecycle.test.ts` 的
-phone 指示文案。全量测试仍受宿主 SIGKILL 限制（见 #27）；验收以相关子集和 electron node tests 为准。
+`pnpm test`（vitest、electron node tests、packaged server smoke）可运行，基线用例已全绿；#38 修正了原先
+4 条预存在失败（`scripts/docker-image.test.ts`、`scripts/server-installer.test.ts`、`server/request-auth.test.ts`、
+`server/cli-lifecycle.test.ts`），均按当前「无 Cloud / 无 phone companion」架构收口。全量测试仍受宿主
+SIGKILL 限制（见 #27）；验收以相关子集和 electron node tests 为准。
 保留功能里被连带裁掉的部分（引擎登录、MCP OAuth 登录、部门/分组对话框、sign-in 卡）已从上游恢复。
 接下来是画布/卡片/执行器的施工票（#15–#18）。
 
@@ -46,6 +46,18 @@ phone 指示文案。全量测试仍受宿主 SIGKILL 限制（见 #27）；验�
 
 迁移步骤、回滚方式、每个保留的上游字样（LICENSE/NOTICE、third_party、图标、旧 fixture、旧 scheme/标记的兼容读取）都逐项列在
 [`../docs/adr/0002-upstream-references.md`](../docs/adr/0002-upstream-references.md)。
+
+### 上游运营入口（#44）
+
+`openmausbot.com` 的 docs / pricing / accounts / cloud / relay 不再作为用户可见入口：
+
+- `src/lib/app-links.ts` 只导出本仓库、自有 releases、Discord 与许可/审批文档链接；Docs、Pricing、Privacy Docs 与 Cloud Plan 常量已删除。
+- Passkey 提示、隐私开关、首启欢迎里的 docs/privacy 链接、Bot 限额弹窗的“Open the Plan page”均改为应用内本地说明。
+- What's new 的 Cloud/Team 网站按钮移除；team invite 仍使用服务器下发的团队页地址，不是硬编码上游域。
+- 保留的运行期上游端点（accounts 控制面、cloud 反馈上报、relay 传输、companion broker）不是用户点击的链接，逐项理由与白名单见 ADR。
+
+Help Center / approval-levels 仍指向私有仓库 `ShuJ0/plan-s` 的 `docs/`；仓库公开前这些链接不可读，属于 #39 跟踪的发布链路阻塞（见上文与 ADR）。
+`src/lib/app-links.ts` 导出的链接集合由 `src/lib/app-links.test.ts` 钉住；组件或服务器下发的 URL 不在该测试范围内。
 
 ### 自动更新的真实状态（重要）
 
@@ -127,6 +139,85 @@ pnpm test:packaged-server   # 用打包后的 dist-server 起真服务
 
 代码侧依据：#23 的 `electron/startup-window.mjs`（冷启动恢复主窗口）+ `electron/startup-window.node-test.mjs`；
 打包产物已实测 `app.asar` 含 `electron/main.mjs` 与 `electron/startup-window.mjs`，且 `main.mjs` 有接线。
+
+## Linux（Ubuntu 24.04 x64）安装与升级验收（#43）
+
+`.deb` / `.rpm` / AppImage 只能在 Linux 上构建（本机 macOS 没有 dpkg/rpm，也没有 Docker）；
+#34 收口时的 Linux 产物并不来自本机。本票补的是**真实安装、同包名升级、卸载**的验收脚本，
+它可以在任意 Ubuntu 24.04 x86_64 主机或容器里以 root 直接运行：
+
+```sh
+cd workbench
+pnpm install --frozen-lockfile
+pnpm build:cua:linux          # 无网络时用 pnpm build:cua:linux:offline + pnpm package:linux:offline
+pnpm package:linux
+sudo apt-get update
+sudo apt-get install -y apparmor rpm desktop-file-utils xvfb dbus-x11
+sudo node scripts/smoke-linux-install.mjs \
+  release/Workbench-<version>-amd64.deb \
+  release/Workbench-<version>-x86_64.rpm
+```
+
+`pnpm smoke:linux-install` 是同一个脚本；root 下用 `sudo node` 更稳，免得 pnpm 丢环境。
+脚本的可移植规则在 `scripts/linux-install-acceptance.mjs`，两条 lane（DEB / RPM），
+每条都覆盖全新安装、同包名升级和卸载：
+
+- **DEB**：`dpkg -i` 全新安装 → 断言包名仍是 `openmausbot`、版本正确、`/opt/Workbench/openmausbot` 可执行、
+  `/usr/share/applications/com.shuj0.workbench.desktop` 是 `Name=Workbench` / `Exec=/opt/Workbench/openmausbot %U` /
+  `StartupWMClass=com.shuj0.workbench` / `MimeType` 同时注册 `workbench` 与 `openmausbot` 两个 scheme，
+  `app.asar` 里的 launcher 标记为 `X-Workbench-LocalApp`（同时保留 `X-OpenMausBot-LocalApp` 兼容读取），
+  `~/.workbench` 的预置文件未被改动或删除，再用 `scripts/smoke-linux-package.mjs` 的单 lane 启动并断言窗口标题是
+  `Workbench` → `dpkg --purge` → 包记录、`/opt/Workbench`、desktop entry、图标都消失，预置文件仍在。
+- **同包名升级**：先装一个 `0.1.7` 的合成旧包（`0775` 目录、旧 `openmausbot.desktop`、旧 `openmausbot`），
+  再 `dpkg -i` 新包 / 用 `rpm -U` 升级新包；断言只剩一条包记录、版本是新版本、旧文件被替换、预置文件未变，
+  然后卸载并再次检查预置文件。
+- **数据目录检查的范围**：只比对运行前已存在的文件；窗口标题 lane 会让应用写出缓存/日志等运行期文件，
+  新增文件不在检查范围内，避免 Linux lane 因真实运行产物而误报。
+- **RPM**：先 `rpm -i` 全新安装，同样用启动 lane 断言窗口标题是 `Workbench`；随后 `rpm -e`，再做同包名
+  `rpm -U` 升级与卸载。两种格式装出的 `/opt/Workbench` 布局相同，复用同一个启动 lane。
+
+**依赖处理（Ubuntu 上的真实约束）**：DEB lane 先读产物自己的 `Depends`（`dpkg-deb --field`），
+声明里必须含 `apparmor`；缺的包用 `apt-get install -y --no-install-recommends` 补齐后再 `dpkg -i`——
+最小 runner/容器里 `libsecret-1-0`、`libxss1` 等不一定在，缺了 `dpkg -i` 会停在未配置状态，postinst 不会跑。
+RPM lane 用 `rpm -qpR` 断言产物声明了 Fedora 需要的 8 个依赖（`gtk3`、`libnotify`、`nss`、
+`libXScrnSaver`、`libXtst or libXtst6`、`xdg-utils`、`at-spi2-core`、`libuuid or libuuid1`）。
+但 Ubuntu 的 rpm 数据库不认识 dpkg 装的系统包，直接 `rpm -i` 必然报缺依赖，所以脚本在 Ubuntu 上
+用 `--nodeps` 装（依赖声明由静态断言覆盖）；在 Fedora 上设 `OMB_RPM_RESOLVE_DEPS=1` 让 rpm 正常解析。
+
+旧版本用合成包而不是下载历史 release：`ShuJ0/plan-s` 是私有仓库且没有 release，CI 里取不到旧产物。
+合成包只用同包名、旧版本号和旧品牌 desktop entry，升级路径与真实旧包一致（见 `docs/adr/0003-linux-package-acceptance.md`）。
+
+本机（macOS）能执行的部分：
+
+```sh
+cd workbench
+pnpm exec vitest run scripts/linux-install-acceptance.test.ts
+node scripts/smoke-linux-install.mjs --dry-run <deb> <rpm>   # 路径可不存在；只打印计划与缺失工具，不需要 root
+```
+
+**CI 现状（重要）**：workflow 放在 `workbench/.github/workflows/`，而 GitHub 只读取仓库根目录的
+`.github/workflows/`，所以它们**一个都不会被执行**（`gh api repos/ShuJ0/plan-s/actions/workflows` 返回
+`total_count: 0`）。因此本票没有把验收写成只存在于 workflow 的步骤，而是提供可在 Ubuntu 上直接运行、
+并已配单测的脚本。等 workflow 迁到仓库根目录后，在三个 Linux 打包 job（`release.yml` 的 `linux`、
+`package-linux.yml` 的 `package`、`ci.yml` 的 `package-linux`）各加一步：
+
+```yaml
+      - name: Accept a real DEB/RPM install, same-name upgrade, and uninstall
+        run: |
+          deb=(release/*.deb)
+          rpm=(release/*.rpm)
+          test "${#deb[@]}" -eq 1
+          test "${#rpm[@]}" -eq 1
+          sudo --preserve-env=RUNNER_TEMP node scripts/smoke-linux-install.mjs "${deb[0]}" "${rpm[0]}"
+```
+
+并在这些 job 的 apt 安装列表里补 `rpm`（含 `rpmbuild`）；`desktop-file-utils`、`xvfb`、`dbus-x11` 已在列表里。
+`apparmor` 与其它 `Depends` 由脚本用 apt 补齐（runner 上已有 apt 缓存，脚本只需 `apt-get install`）。
+
+**尚未验证（必须在 Linux 上执行）**：上面那条 `sudo node scripts/smoke-linux-install.mjs ...` 的真实运行；
+Fedora 上的 `dnf install` 与不带 `--nodeps` 的 `rpm -i`（Ubuntu 的 rpm 数据库无法解析 Fedora 包依赖，
+这是本票发现并记录的阻塞点，不是脚本能绕过的）；
+真实 GNOME/Wayland 会话里的启动与 CUA 行为（仍按 CONTRIBUTING 的 Ubuntu release checklist 人工验收）。
 
 ## 已删功能的残留清理（#25）
 

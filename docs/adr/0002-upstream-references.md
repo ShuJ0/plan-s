@@ -2,7 +2,7 @@
 
 - **Status**: Accepted
 - **Date**: 2026-12-06
-- **Ticket**: #34（承接 #32「显示层改名 Workbench / 工作台」）
+- **Ticket**: #34（承接 #32「显示层改名 Workbench / 工作台」）；#44（收敛上游运营域名）
 - **范围**: `workbench/` 全部源码、脚本、workflow、打包配置，以及仓库根目录的调研/原型记录
 
 ## Context
@@ -75,8 +75,11 @@
 ### 4. 上游 issue / PR / 文档链接
 
 源码、测试 fixture、workflow、脚本中的 `milind-soni/OpenMausBot` 与 `milind-soni` 坐标已改为自有仓库或删除。
-保存下来的 `openmausbot.com` 域（docs / pricing / accounts / cloud / relay）是**已知缺口**：本仓库没有对应的公开文档站，
-把它们改指私有仓库只会得到另一个 404；见“保留的小写标识符与已知缺口”。
+
+用户可见的 `openmausbot.com` 运营入口（docs / pricing / accounts / cloud / relay）已按 #44 收敛：应用不再打开上游
+Docs、Pricing、Accounts、Cloud 或 Relay 页面。本仓库没有公开文档站，所以没有把 Docs 链接改指私有仓库，而是删除入口、
+保留本地说明；Help Center / approval-levels 仍指向私有仓库 `ShuJ0/plan-s` 的 docs，仓库公开前不可读，受 #39 阻塞。保留的
+小写域只出现在运行期端点、兼容读取和测试数据中，逐项见“上游运营域名（小写）白名单”。
 
 ## 迁移步骤（运维/用户视角）
 
@@ -150,6 +153,23 @@ git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
 | `prototype/card-workbench-ui-prototype.html` | 基于上游壳的静态原型，文中是来源说明。 |
 | `reference/` | 未跟踪的只读参考克隆（`.gitignore` 排除），不在仓库内。 |
 
+### 上游运营域名（小写）白名单
+
+#44 之后，用户可见入口只保留本仓库、自有 releases 与 Discord；以下上游 `openmausbot.com` / `mausbot.com` 只作为
+运行期端点、兼容读取或测试数据保留，应用不会把它们作为按钮或链接打开：
+
+| 文件 / 位置 | 域 | 为什么保留 |
+| --- | --- | --- |
+| `electron/companion-account-service.mjs` | `accounts.openmausbot.com` | companion 账号控制面的默认值；运行期端点，`OMB_CONTROL_PLANE_URL` 可覆盖，不是用户点击的链接。 |
+| `electron/desktop-companion-client.mjs`、`electron/managed-composio.mjs` | `openmausbot.com`、`mausbot.si`、`mcp.mausbot.com` | 已安装 companion 的兼容 host 列表与托管 MCP 的默认 broker；运行期使用，不是 UI 链接。 |
+| `src/lib/launch-marks.ts`、`electron/launch-probes.mjs` | `accounts.openmausbot.com`、`*.openmausbot.com` | 按 host 归类浏览器页面；只读字符串，不打开地址。 |
+| `src/lib/e2e/session.ts`、`src/lib/e2e/vectors/v1.json` | `relayN.openmausbot.com` | 端到端加密 relay 的传输测试向量；实际节点由配对服务器下发。 |
+| `server/devs-report-send.ts` | `cloud.openmausbot.com` | `@devs` 反馈在未设置 `OMB_BUG_REPORT_URL` 时的运行期上报端点，不是链接。 |
+| `deploy/install.sh`、`deploy/fly/fly.toml` | `cloud.openmausbot.com`、`accounts.openmausbot.com` | 自托管/部署脚本的默认值与环境变量示例，均可覆盖，不是应用 UI。 |
+| `scripts/verify-place-inbox-rail.mjs`、`scripts/control-omb.test.ts`、electron `*.test.mjs`、`src/**/*.test.*` | 同上各域 | 开发期验收脚本与测试 fixture，用来 pin URL 解析/拒绝行为，不随应用发布。 |
+| `shared/skill-burger/fixtures/qa-delegation-run.json` | `mausbot.com` | 技能 fixture 里的示例 QA 目标，属于测试数据。 |
+| `.well-known/funding-manifest-urls` | `mausbot.com` | 上游项目的 funding manifest，属于来源/归属信息，不是产品入口。 |
+
 ## 唯一的上游二进制例外
 
 `server/browser-engine-release.ts` 的 `win32-x64` 资产继续指向：
@@ -179,10 +199,13 @@ https://github.com/milind-soni/OpenMausBot/releases/download/browser-engine-v0.3
 
 已知缺口：
 
-- 上游 `openmausbot.com` 域（docs / pricing / accounts / cloud / relay）仍作为外部服务/文档链接保留；本仓库没有公开文档站，
-  也不能把它们改指私有仓库。它们不属于 `OpenMausBot` 大写硬 grep，但属于后续“去上游运营痕迹”的独立工作。
+- 用户可见的 `openmausbot.com` 运营入口已移除（#44）：`src/lib/app-links.ts` 不再导出 Docs / Pricing / Privacy /
+  Cloud Plan 链接；Passkey、隐私开关、首启欢迎和 Bot 限额弹窗改成本地说明；What's new 的 Cloud/Team 网站按钮移除。
+  Help Center / docs / approval-levels 仍指向私有仓库 `ShuJ0/plan-s` 的 docs，仓库公开前不可读，受 #39 阻塞（发布链路缺口，见下）。
+- 运行期仍保留少量上游运营域（accounts / cloud / relay / `mcp.mausbot.com` 等）：它们不是用户点击的链接，且都可由
+  环境变量或服务器下发的地址覆盖；逐项理由见“上游运营域名（小写）白名单”。
 - 上游浏览器二进制 URL 依赖上游仓库可用性（见上）。
-- 指向私有仓库 `ShuJ0/plan-s` 的链接与数据源要求仓库（含 docs 与 GHCR 包）公开：`src/lib/app-links.ts` 的
+- 指向私有仓库 `ShuJ0/plan-s` 的链接与数据源要求仓库（含 docs 与 GHCR 包）公开（#39）：`src/lib/app-links.ts` 的
   Help Center / docs / releases / approval-levels 链接、`shared/release-notes.ts` 的 release notes 文件、
   `server/update-check.ts` 返回的 release 页，以及 `server/model-manifest/manifest.ts`、`deploy/`、
   `src/lib/bot-sandbox.ts` 里 `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer/stable 链接。
@@ -196,4 +219,5 @@ https://github.com/milind-soni/OpenMausBot/releases/download/browser-engine-v0.3
 - 用户首次启动新版本会看到系统重新询问 TCC 权限（appId 变了），这是预期的一次性成本；
 - 旧深链/旧数据/旧 launcher 不静默丢；代价是兼容读取代码至少保留一个版本；
 - 自动更新在首个 release 前不可用，README 已如实说明；
-- 后续若要把上游运营域名也清掉，需另开票并补自建文档站/服务，不能在本票里用 404 链接替换。
+- 上游运营域名的用户可见入口已清掉；运行期端点保留并逐项有理由。若将来补公开文档站，再把 Help Center / docs 从
+  本仓库 docs 迁过去，并更新 `src/lib/app-links.test.ts` 的链接集合。
