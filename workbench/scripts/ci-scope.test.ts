@@ -44,7 +44,7 @@ function fixture(source = "src/page.ts") {
 }
 
 /** plan-s's layout: git root at the fixture, the package and its sources under workbench/. */
-function rootLayoutFixture(source = "src/page.ts") {
+function rootLayoutFixture(source = "src/page.ts", { rootPackage = false } = {}) {
   const directory = mkdtempSync(join(tmpdir(), "omb-ci-scope-root-"));
   temporaryDirectories.push(directory);
   const git = (...args: string[]) => execFileSync("git", args, { cwd: directory, encoding: "utf8" }).trim();
@@ -56,6 +56,7 @@ function rootLayoutFixture(source = "src/page.ts") {
   mkdirSync(join(directory, ".github/workflows"), { recursive: true });
   mkdirSync(join(directory, "workbench/docs"), { recursive: true });
   writeFileSync(join(directory, "workbench/package.json"), pkg("0.1.100"));
+  if (rootPackage) writeFileSync(join(directory, "package.json"), pkg("0.0.0"));
   writeFileSync(join(directory, "workbench", source), "source\n");
   writeFileSync(join(directory, ".github/workflows/ci.yml"), "name: CI\non: push\njobs: {}\n");
   git("add", "--all");
@@ -128,7 +129,7 @@ describe("CI path scope", () => {
     expect(selectCiScope([".github/workflows/ci.yml", ".github/actions/setup/action.yml"])).toEqual({ areas: ["ci-config"], checks: [] });
     // Funding is documentation, not CI configuration.
     expect(selectCiScope([".github/FUNDING.yml"])).toEqual({ areas: ["docs"], checks: [] });
-    // A workflow edit cannot select the suite: ci-workflow.test.ts runs in the always-on static job.
+    // A workflow edit cannot select the suite: the always-on static job already tests the workflows.
     expect(selectCiScope([".github/workflows/ci.yml"]).checks).not.toContain("linux-tests");
   });
 
@@ -656,6 +657,18 @@ describe("CI scope CLI", () => {
 
   it("reads a workbench-layout repository from its root, with the same scope as a package-root layout", () => {
     const { directory, git, base } = rootLayoutFixture("src/App.tsx");
+    writeFileSync(join(directory, "workbench/src/App.tsx"), "changed\n");
+    git("commit", "--quiet", "-am", "renderer");
+    const { output, stderr } = run(directory, "pull_request", {
+      pull_request: { base: { sha: base }, head: { sha: git("rev-parse", "HEAD") } },
+    });
+    expect(output).toEqual(ciOutputs(selectCiScope(["src/App.tsx"]), LINUX));
+    expect(output.jobs).toEqual(["build", "vitest", "ui-smoke"]);
+    expect(stderr).toBe("");
+  });
+
+  it("reads a workbench layout whose repository root also has a package.json", () => {
+    const { directory, git, base } = rootLayoutFixture("src/App.tsx", { rootPackage: true });
     writeFileSync(join(directory, "workbench/src/App.tsx"), "changed\n");
     git("commit", "--quiet", "-am", "renderer");
     const { output, stderr } = run(directory, "pull_request", {

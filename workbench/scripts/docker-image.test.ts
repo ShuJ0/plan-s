@@ -227,7 +227,6 @@ describe("container images", () => {
     expect(qemu).toBeGreaterThan(-1);
     expect(qemu).toBeLessThan(server);
     expect(steps[server].with!.platforms).toBe("linux/amd64,linux/arm64");
-    // The build context is the Workbench tree at the repository root, where its Dockerfile lives.
     expect(steps[server].with!.context).toBe("workbench");
     expect(steps.find(step => step.id === "home")!.with).toMatchObject({ context: "workbench" });
     expect(steps.find(step => step.id === "home")!.with).not.toHaveProperty("platforms");

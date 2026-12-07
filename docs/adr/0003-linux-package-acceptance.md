@@ -18,9 +18,11 @@ Ubuntu 主机或容器里跑。
 
 另有两个仓库事实决定了实现形态：
 
-1. **workflow 不会被 GitHub 执行。** 所有 workflow 位于 `workbench/.github/workflows/`，GitHub 只读取
-   仓库根目录的 `.github/workflows/`。`gh api repos/ShuJ0/plan-s/actions/workflows` 返回
-   `total_count: 0`。把验收只写成 workflow 步骤等于写了一段不会执行的代码。
+1. **workflow 在 #45 前不会被 GitHub 执行。** 当时所有 workflow 位于 `workbench/.github/workflows/`，
+   GitHub 只读取仓库根目录的 `.github/workflows/`，`gh api repos/ShuJ0/plan-s/actions/workflows` 返回
+   `total_count: 0`，把验收只写成 workflow 步骤等于写了一段不会执行的代码。#45 已把 workflow 移到仓库根
+   的 `.github/workflows/`；GitHub 侧是否注册、首次运行是否成功，仍要在合并后观察，本 ADR 不声称 CI
+   已运行或已全绿。
 2. **取不到旧版本产物。** `ShuJ0/plan-s` 是私有仓库且没有 release，CI 无法下载上一版 `.deb` / `.rpm`
    作为升级起点（也不应为了测试把仓库公开）。
 
@@ -49,10 +51,11 @@ Ubuntu 主机或容器里跑。
 7. **保留既有检查**：`verify-linux-package.mjs`（静态内容与 metadata）与 `smoke-deb-upgrade.mjs`
    （目录 mode 修复）不改、不删；`smoke-linux-package.mjs` 的已安装 DEB lane 保留，只为 root 下复用
    增加 `--no-sandbox` 启动参数。
-8. **CI 接线写成文档，不写进当前 workflow**：等 `.github/workflows/` 迁到仓库根目录后，再在
-   `release.yml` 的 `linux`、`package-linux.yml` 的 `package`、`ci.yml` 的 `package-linux` 三个 job
-   各加一步（片段见 `workbench/README.md` 的 Linux 验收一节）。在那之前，验收命令进 README 与
-   `package.json` 的 `smoke:linux-install`。
+8. **CI 接线写成文档，不写进当前 workflow**：#45 已把 `.github/workflows/` 移到仓库根目录，但本 ADR
+   的验收步骤仍未接进任何 workflow（这是 #43 尚未完成的工作）。要在 CI 里跑，再在 `release.yml` 的
+   `linux`、`package-linux.yml` 的 `package`、`ci.yml` 的 `package-linux` 三个 job 各加一步（片段见
+   `workbench/README.md` 的 Linux 验收一节）。验收命令目前在 README 与 `package.json` 的
+   `smoke:linux-install`。
 
 ## Verification
 
@@ -85,9 +88,10 @@ desktop entry / launcher 标记 / 窗口标题、`dpkg --purge` / `rpm -e`、`~/
 
 ## Consequences
 
-- **阻塞条件**：workflow 位于 `workbench/.github/workflows/`，GitHub 不会注册（`total_count: 0`）。
-  验收目前只能手动在 Ubuntu 上运行；要自动化，先把 workflow 挪到仓库根的 `.github/workflows/`
-  （或让 `workbench/` 成为发布根），再按 README 的片段接线。这是独立于本票的仓库结构调整。
+- **阻塞条件**：本 ADR 定稿时 workflow 位于 `workbench/.github/workflows/`，GitHub 不会注册
+  （`total_count: 0`）。#45 已把 workflow 移到仓库根的 `.github/workflows/`，但注册与首次运行仍要在合并
+  后观察，验收也还没有接进 workflow。验收目前只能手动在 Ubuntu 上运行；自动化仍需按 README 的片段把
+  步骤接进三个打包 job，这是 #43 剩余的工作。
 - **未覆盖**：Fedora 的 `dnf install` 与不带 `--nodeps` 的 `rpm -i`（Ubuntu 的 rpm 数据库无法解析
   Fedora 包依赖，这是真实阻塞点）；真实
   GNOME/Wayland 会话中的启动与 CUA 行为（仍按 CONTRIBUTING 的 Ubuntu release checklist 人工验收）；

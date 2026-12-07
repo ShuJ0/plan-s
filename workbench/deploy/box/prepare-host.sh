@@ -1,7 +1,7 @@
 #!/bin/sh
 # Prepares a Linux Docker host for the bots' sandbox, or takes that back. Docker's default seccomp and AppArmor profiles
 # do not let a container build a sandbox of its own, so this installs the two profiles that let the server's container
-# run bubblewrap and nothing more: the same two the Workbench connector installs for a Cloud (deploy/box/profiles).
+# run bubblewrap and nothing more: the same two a Workbench Cloud home installs (deploy/box/profiles).
 #
 #   sudo sh deploy/box/prepare-host.sh            installs both (again: it replaces them with these copies, unless they
 #                                                 differ and another container may run under them)

@@ -893,7 +893,7 @@ place_button() {
 }
 
 # The sandbox's host preparation, Compose settings and profiles are this repository's own (deploy/box), fetched and
-# used as they are, all four from the same place.
+# used as they are, all four files from the same place.
 fetch_sandbox() {
   make_folders "$INSTALL_DIR/box" "$INSTALL_DIR/box/profiles"
   fetch deploy/box/prepare-host.sh "$INSTALL_DIR/box/prepare-host.sh" 755 &&

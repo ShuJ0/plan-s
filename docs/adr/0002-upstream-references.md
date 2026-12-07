@@ -109,7 +109,7 @@ git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
 | --- | --- | --- |
 | `NOTICE` | 3 | Apache-2.0 的版权与再许可声明，法律要求保留。 |
 | `LICENSING.md` | 4 | 许可/商标说明，明确 `OpenMausBot` / `MausBot` 名称属于 Supamaus；改掉会误述法律事实。 |
-| `CLA.md` | 3 | 上游贡献者协议的正式文本；`.github/workflows/contributors.yml` 的 CLA 链接已改指自有仓库。 |
+| `CLA.md` | 3 | 上游贡献者协议的正式文本；CLA 检查 workflow 已随 `enterprise/` 目录一起删除。 |
 | `public/novnc-NOTICE.txt` | 1 | noVNC 的第三方声明。 |
 | `build/icon.svg` | 1 | 图标按本次要求**保持不动**；其 `<title>` 仍是上游名，属明确例外。 |
 | `public/app-icon.svg` | 1 | 同理：用户明确要求图标不变，已回退到 `0613032` 的版本。 |
