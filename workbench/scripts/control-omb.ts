@@ -2,7 +2,7 @@
 // The openmausbot headless verbs for verifying an isolated fixture. A verb that
 // changes something never runs on a server it merely found.
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, copyFileSync, mkdirSync, mkdtempSync, openSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { closeSync, copyFileSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -144,10 +144,13 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
   const fixtureBin = join(dataDir, "bin");
   mkdirSync(fixtureBin, { recursive: true });
   const nodeName = process.platform === "win32" ? "node.exe" : "node";
+  const fixtureNode = join(fixtureBin, nodeName);
+  // The same data folder can back more than one fixture; replace its node rather than copying onto a symlink to a running one.
+  rmSync(fixtureNode, { force: true, recursive: true });
   try {
-    symlinkSync(process.execPath, join(fixtureBin, nodeName));
+    symlinkSync(process.execPath, fixtureNode);
   } catch {
-    copyFileSync(process.execPath, join(fixtureBin, nodeName));
+    copyFileSync(process.execPath, fixtureNode);
   }
   Object.assign(childEnv, {
     HOME: dataDir,
