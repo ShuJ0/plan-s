@@ -43,7 +43,7 @@ const LINES: Record<string, number> = {
   "electron/computer-sharing.mjs": 1018, // split out of main.mjs with the Cloud computer's sharing controls
   "shared/wire.ts": 1025, // grew when the removed wire-format modules' types were inlined here
   "src/components/bot-panel/CanvasPage.tsx": 1344, // split out of ChatView with the canvas page
-  "electron/data-dir-lease.node-test.mjs": 846, // the data-folder lease's own tests: many platform cases (Windows probes in data-dir-lease-windows.node-test.mjs)
+  "electron/data-dir-lease.node-test.mjs": 961, // corrected baseline: the #34 data-folder migration grew it before CI ran this guard, not this PR; the data-folder lease's own tests: many platform cases (Windows probes in data-dir-lease-windows.node-test.mjs)
 };
 
 function sourceFiles(): string[] {

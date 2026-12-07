@@ -1,4 +1,4 @@
-import { AppWindow, FolderOpen, FolderTree, Globe, Puzzle, Rocket, UsersRound, Zap } from "lucide-react";
+import { AppWindow, FolderTree, Globe, Puzzle, Rocket, UsersRound, Zap } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
 
 import { useAppTriggers } from "@/lib/app-triggers";
@@ -138,15 +138,6 @@ export function SidebarFooterNav({
     icon={(active) => <Zap size={iconSize} className={tone(active)} />}
     onClick={() => dispatch({ type: "showRoutines", view: "list" })}
   />;
-  const filesRow = false && <NavRow
-    id="files"
-    label={t("sidebar.nav.files")}
-    iconsOnly={iconsOnly}
-    rail={rail}
-    active={activeView === "files"}
-    icon={(active) => <FolderOpen size={iconSize} className={tone(active)} />}
-    onClick={() => dispatch({ type: "showFiles" })}
-  />;
   if (!advanced && !iconsOnly) return null;
   const appsRow = iconsOnly && <NavRow
     id="apps"
@@ -175,7 +166,6 @@ export function SidebarFooterNav({
           onClick={() => dispatch({ type: "showTeamMap" })}
         />
       )}
-      {filesRow}
       <NavRow
         id="published-apps"
         label={t("sidebar.nav.publishedApps")}

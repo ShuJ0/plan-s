@@ -1,5 +1,5 @@
 import type { Bot } from "@/state/store";
 
-export function PackageProvenance(_: { bot: Bot }) {
+export function PackageProvenance(_props: { bot: Bot }) {
   return null;
 }

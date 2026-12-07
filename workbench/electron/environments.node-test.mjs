@@ -2,11 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createRequire } from "node:module";
 
-import { parseServerInput } from "./server-address.mjs";
 
 const require = createRequire(import.meta.url);
 const env = require("./environments.cjs");
-const { createNativeText } = require("./native-text.cjs");
 
 test("origins are bare http(s) origins, nothing else", () => {
   assert.equal(env.normalizeOrigin("https://mini.tail1234.ts.net/pair#code=x"), "https://mini.tail1234.ts.net");

@@ -8,7 +8,6 @@ import { setAdvancedMode, useAdvancedMode } from "@/lib/interface-mode";
 import { SIMPLE_ONLY } from "@/lib/simple-only";
 import { useStoreSelector } from "@/state/store-select";
 import { InitialsAvatar } from "../Avatar";
-import { PlaceMark } from "../PlacesRail";
 import { profileInitials } from "../SidebarProfileMenu";
 import { Switch, SettingsTag } from "../SettingsPrimitives";
 import { accountLine, useAccountSummary, useYou } from "./account-summary";
@@ -25,9 +24,6 @@ export const NAV_ITEM = "relative flex h-8 w-full shrink-0 cursor-pointer items-
 /** A place's badge as its rail circle draws it; with no colour of its own (This computer, or a Cloud in a browser) it is a
  * quiet filled tile with an edge, so it never vanishes on the sheet. */
 export function PlaceBadge({ place, size }: { place: Pick<SettingsPlace, "kind" | "name" | "color"> & { named?: boolean }; size: number }) {
-  if (false) {
-    return <PlaceMark place={{ kind: place.kind === "server" ? "cloud" : place.kind, name: place.name, color: place.color, ...(place.named ? { named: true as const } : {}) }} size={size} />;
-  }
   const glyph = size <= 14 ? 10 : size <= 20 ? 12 : 14;
   return (
     <span aria-hidden="true" data-place-badge={place.kind}

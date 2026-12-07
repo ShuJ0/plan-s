@@ -271,7 +271,7 @@ const write = (k: number) => {
 
 /** Path numbers are mostly small steps: the written form of each whole value within NEAR of 0 is kept. */
 const NEAR = 4096;
-const written: (string | undefined)[] = new Array(2 * NEAR + 1);
+const written: (string | undefined)[] = Array.from<string | undefined>({ length: 2 * NEAR + 1 });
 const num = (k: number) => (Number.isInteger(k) && k >= -NEAR && k <= NEAR ? (written[k + NEAR] ??= write(k)) : write(k));
 
 /** Turns sharper than this (radians) stay corners; gentler ones are drawn as curves. */

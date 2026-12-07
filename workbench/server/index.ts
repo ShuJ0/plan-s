@@ -7693,9 +7693,7 @@ async function beginTurn(
       const skills = availableSkills();
       const selectedSkills = selectBundledSkills(
         providerText,
-        [
-          ...(skillAuthoring ? ["skillAuthoring"] : []),
-        ],
+        skillAuthoring ? ["skillAuthoring"] : [],
         skills,
       );
       setup.lap("context");

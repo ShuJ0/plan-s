@@ -211,7 +211,8 @@ export function validateAvatar(input: unknown): ValidationResult {
     errors.push('id must be a lowercase slug of 1-40 chars [a-z0-9-]');
   }
   const name = typeof input.name === 'string' ? input.name.trim() : '';
-  if (!name || name.length > 40 || /[\u0000-\u001f<>]/.test(name)) {
+  const hasControlOrAngle = [...name].some((character) => character.charCodeAt(0) < 0x20 || character === '<' || character === '>');
+  if (!name || name.length > 40 || hasControlOrAngle) {
     errors.push('name must be 1-40 printable characters without < or >');
   }
 

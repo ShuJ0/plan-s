@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, sep } from "node:path";
+import { join, sep } from "node:path";
 import test from "node:test";
 
 import { cleanWorkspaceConfig, cleanWorkspaceDir, createCleanWorkspace, DEFAULT_PROFILE, profileDir, profilesDir } from "./clean-workspace.mjs";
-import { cloudLendingVerdict } from "./computer-sharing.mjs";
 import { WELCOME_VERSION } from "./onboarding-record.mjs";
 
 const CLOUD = "https://omb-t-1.fly.dev";
@@ -113,10 +112,6 @@ test("the marker is the frozen copy's own, read from its folder whichever server
   assert.deepEqual(w.clean.marker(), { frozen: false });
 });
 
-const owner = { id: "acct-1", email: "a@omb-test.example" };
-const ready = (extra = {}) => ({ status: "connected", account: owner, deviceId: "d1", entitlement: { plan: "pro", status: "active" }, machine: { status: "ready", origin: CLOUD, moves: true }, ...extra });
-const done = (extra = {}) => ({ v: 1, phase: "done", cloud: { origin: CLOUD, account: owner.id, machine: CLOUD }, startedAt: 1, doneAt: 2, frozenAt: 2, version: "0.1.140", reported: "d1", lent: true, phoneStopped: true, ...extra });
-const onClean = (w) => w.requests.filter(([folder]) => folder === w.cleanDir);
 
 test("a clean workspace's first config carries the language and that the setup was seen, nothing else", () => {
   assert.deepEqual(Object.keys(cleanWorkspaceConfig("en")).sort(), ["language", "onboarding"]);
@@ -166,8 +161,6 @@ test("a profile id is a folder name and nothing else, and the move's code never 
 });
 
 /** A named local environment's folder: anywhere the person chose, neither the clean workspace nor under the profiles' folder. */
-const workFolder = (w) => join(dirname(w.dataDir), "work-environment");
-const onWork = (w) => w.requests.filter(([folder]) => folder === workFolder(w));
 
 test("only the data folder itself is this computer's own copy: however it is spelled, and never with no server at all", (t) => {
   const w = computer(t);
