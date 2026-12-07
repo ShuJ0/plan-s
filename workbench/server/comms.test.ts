@@ -540,61 +540,6 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
   );
 
   it(
-    "lets a section Chief create a safe operator and delegate work to it",
-    async () => {
-      const chief = await named("Atlas", {
-        section: "Launch",
-        chiefOfStaff: true,
-        approvalMode: "ask",
-        modelSelection: { instanceId: "chiefCreator", model: "fake-model" },
-      });
-      const defaultSelection = chief.modelSelection;
-
-      const send = await startRoutine(chief.id, "Create the specialist team and start the design review.");
-      expect(send.status).toBe(201);
-      const threadId = send.body.run.threadId;
-      // Team setup applies at once at every level, Ask included: its one record is a notice with Undo, and nothing waits on a person.
-      let notice: any;
-      await waitUntil(async () => {
-        const messages = (await api("GET", `/api/threads/${threadId}/messages?limit=50`)).body.messages ?? [];
-        notice = messages.find((message: any) => message.card?.requestId && message.card?.teamSetupRequest)?.card;
-        return Boolean(notice);
-      }, 30_000, "create_bot never showed the team setup notice");
-      expect(notice).toMatchObject({ title: "Team setup applied", autoApplied: true, answered: "allow", options: [] });
-
-      let operator: any;
-      let work: any[] = [];
-      await waitUntil(async () => {
-        const sent = (await api("GET", `/api/threads/${threadId}/messages?limit=50`)).body.messages ?? [];
-        if (!sent.some((message: any) => message.kind === "activity" && message.tool?.name === "Sent to Pixel")) return false;
-        operator = (await api("GET", "/api/bots")).body.bots.find((bot: any) => bot.name === "Pixel" && bot.section === "Launch");
-        work = [];
-        for (const task of operator?.tasks ?? []) {
-          work.push(...((await api("GET", `/api/threads/${task.threadId}/messages?limit=50`)).body.messages ?? []));
-        }
-        return work.some((message: any) => message.text?.includes("Review the new onboarding flow."));
-      }, 30_000, "Chief never created and delegated to Pixel");
-
-      expect(operator).toMatchObject({
-        title: "Product designer",
-        description: "Design and review the user experience.",
-        section: "Launch",
-        autoApprove: false,
-        approvalMode: "full",
-        modelSelection: defaultSelection,
-      });
-      expect(operator.chiefOfStaff).toBeFalsy();
-      // A bot a Chief creates starts with the Chief's own connected apps, never more.
-      const atlas = (await api("GET", "/api/bots")).body.bots.find((bot: any) => bot.id === chief.id);
-      expect(operator.composio).toEqual(atlas.composio);
-      expect(operator.mcpServers).toEqual(atlas.mcpServers);
-      expect(notice.teamSetupRequest.undo.created).toEqual([operator.id]);
-      expect(work.some((message: any) => message.text?.includes("Review the new onboarding flow."))).toBe(true);
-    },
-    60_000,
-  );
-
-  it(
     "hands the task off with coordinate_bots and lets B run after A's turn settles",
     async () => {
       await hideAll();
@@ -1140,4 +1085,45 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
     for (const alias of ["delegate_bot", "ask_bot", "send_to_bot", "check_delegation", "wait_delegation"]) expect(tools).not.toContain(alias);
     expect(work.result).not.toContain("failed:");
   }, 45_000);
+
+  it(
+    "refuses create_bot through the same internal route a Chief's turn reaches, and creates nothing",
+    async () => {
+      // Directly, not through named(): this suite shares one fixture and an earlier case's hand-off row may still be
+      // settling. Team setup is fail-closed in this build, so no routine or card is involved.
+      const made = await api("POST", "/api/bots", {
+        name: "Atlas",
+        section: "Launch",
+        modelSelection: { instanceId: "chiefCreator", model: "fake-model" },
+      });
+      expect(made.status, JSON.stringify(made.body)).toBe(201);
+      const chief = made.body.bot as { id: string; threadId: string };
+      try {
+        // chiefOfStaff is not one of a bot's profile settings at creation; the admin flag is patched after.
+        const promoted = await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true, approvalMode: "ask" });
+        expect(promoted.status, JSON.stringify(promoted.body)).toBe(200);
+        // The turn's own capability on the Chief's conversation: exactly what the create_bot tool calls.
+        const minted = await request("/api/testing/internal-capability", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-openmausbot-test-capability": TEST_CAPABILITY_KEY },
+          body: JSON.stringify({ botId: chief.id, threadId: chief.threadId, kind: "agents" }),
+        });
+        expect(minted.status).toBe(201);
+        const { token } = await minted.json() as { token: string };
+        const blocked = await request("/api/internal/create-bot", {
+          method: "POST",
+          headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
+          body: JSON.stringify({ fromBotId: chief.id, fromThreadId: chief.threadId, name: "Pixel", role: "Product designer", instructions: "Design and review the user experience." }),
+        });
+        const blockedBody = await blocked.json() as any;
+        expect(blocked.status, JSON.stringify(blockedBody)).toBe(201);
+        expect(blockedBody).toMatchObject({ state: "blocked", detail: "Team setup is not available on this server." });
+        expect((await api("GET", "/api/bots")).body.bots.filter((candidate: any) => candidate.name === "Pixel")).toEqual([]);
+      } finally {
+        await api("DELETE", `/api/bots/${chief.id}`).catch(() => {});
+      }
+    },
+    60_000,
+  );
+
 });

@@ -9,7 +9,7 @@
     "repository": {
       "url": "https://github.com/ShuJ0/plan-s.git",
       "provider": "github",
-      "revision": "8dc1992f0d1878efebc7f33b83483acef6c32ab8"
+      "revision": "631dd76ae117a2f2ae869bd6b089a2c2674bffd1"
     }
   },
   "layout": {
@@ -319,6 +319,34 @@
           "end_line": 32
         }
       ]
+    },
+    {
+      "id": "delivery",
+      "type": "cloud",
+      "label": "交付 / 自托管",
+      "sublabel": "根 workflows · deploy/box",
+      "tag": "#45/#46 落地",
+      "explanation": "GitHub 只读取仓库根的 .github/workflows；16 个 workflow 已迁到根并全部 active，工作目录统一 workbench/。install.sh 以 workbench 为仓库树，从 main/workbench 取 deploy/box 的 prepare-host、compose 与两个沙箱 profile；prepare-host 默认使用同目录 profiles，不再依赖已删除的 connector/。",
+      "sources": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "line": 9,
+          "end_line": 12,
+          "label": "CI 入口"
+        },
+        {
+          "path": ".github/workflows/server-installer.yml",
+          "line": 3,
+          "end_line": 7,
+          "label": "自托管安装 lane"
+        },
+        {
+          "path": "workbench/deploy/install.sh",
+          "line": 895,
+          "end_line": 902,
+          "label": "fetch deploy/box + profiles"
+        }
+      ]
     }
   ],
   "boundaries": [
@@ -483,6 +511,16 @@
       "from": "desktop-identity",
       "to": "session-shell",
       "label": "深链打开会话"
+    },
+    {
+      "from": "delivery",
+      "to": "desktop-identity",
+      "label": "安装包 / 自动更新"
+    },
+    {
+      "from": "delivery",
+      "to": "bot-runtime",
+      "label": "Docker 化 server + 沙箱 profile"
     }
   ],
   "cards": [
@@ -565,24 +603,24 @@
     },
     {
       "dot": "amber",
-      "title": "发布 / 更新真实状态（#34 后）",
+      "title": "交付 / 自托管真实状态（#45/#46 后）",
       "items": [
-        "app-update.yml 指向 ShuJ0/plan-s；latest/stable 与 GHCR 镜像名同源 —— electron-builder.yml:15-18 · update-check.ts:5-7",
-        "仓库私有且无 release：自动更新 404、stable channel 不存在；首个 release 前 README 已明确不可用",
-        "GHCR workbench / workbench-cloud-home 尚未发布；私有包匿名拉取 401，自托管需公开包或 docker login",
-        "raw.githubusercontent.com/ShuJ0/plan-s 的 installer / stable.json 需要公开仓库或本地副本；模型清单有随包回退",
-        "Windows 浏览器引擎仍钉上游 release asset（0.36.0-omb.1），是 ADR 唯一的二进制例外"
+        "16 个 workflow 位于仓库根 .github/workflows，合并后 gh workflow list 全部 active；删除 connector/relay/docs/enterprise 的 5 个死 workflow —— ci.yml:9 · server-installer.yml:3",
+        "workflow 统一以 workbench/ 为工作目录；ci-scope.mjs 在根运行并剥离 workbench/ 前缀；PR #48 首跑通过 preflight/build/macOS/Windows/packaged-server/evals/browser/npm",
+        "自托管：install.sh 从 main/workbench 取 deploy/box 的 prepare-host、compose 与两个沙箱 profile；prepare-host 默认 $here/profiles —— install.sh:26-31,895-902 · prepare-host.sh:17-18",
+        "Ubuntu 22.04/24.04 真机 install + profile + prepare-host + sandbox + HTTPS + uninstall 已通过；仍红：私有 GHCR 镜像匿名拉取（#40）、Windows 冷启动缺 dist-native/browser/win32-x64（#42）",
+        "package-linux 已补 NODE_OPTIONS=6GB；renderer 冒烟已改 Details tab / DOM 选择。GitHub Actions 因账户计费或 spending limit 未启动 job，待恢复后跑完整 ci.yml 复核"
       ]
     },
     {
       "dot": "emerald",
-      "title": "合并后验证（8dc1992）",
+      "title": "本轮验证（631dd76）",
       "items": [
-        "typecheck 通过；electron node tests 1322 / 1311 pass / 0 fail / 11 skip",
-        "聚焦 vitest 9 文件 401 通过；codex.test.ts 355/355（#30，运行时未改）",
-        "验收 grep 64 行 / 29 文件；图标 diff 0；workflow YAML 可解析",
-        "4 条预存在 vitest 失败（docker-image / server-installer / request-auth / cli-lifecycle）已在 README 记录",
-        "全量 pnpm test 仍受宿主 SIGKILL 限制（#27）；以相关子集 + electron tests 为准"
+        "typecheck / lint 通过；electron node tests 1311 pass / 0 fail / 11 skip；packaged server 8/8",
+        "server/index 315 pass；team 10 files 210 pass；misc 10 files 266 pass；ACP 4 files 67 pass；places/settings 89 pass",
+        "i18n 19 languages / 13,126 strings；Archify finalize 通过",
+        "CI run 47845074844 的 job 未启动：GitHub Actions billing/spending limit；因此没有 ci.yml 全绿证据，#45 保持 open",
+        "#49 本地失败已清零；本轮不发布 release，不改变仓库可见性"
       ]
     }
   ]

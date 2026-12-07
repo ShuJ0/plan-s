@@ -1,5 +1,5 @@
-// One MCP request to Workbench's own browser, data or Email tools, made with a turn's capability: the stdio proxy an
-// engine starts and the HTTP endpoint an engine reaches both answer through it.
+// One MCP request to Workbench's own browser, cloud computer, data or Email tools, made with a turn's capability: the
+// stdio proxy an engine starts and the HTTP endpoint an engine reaches both answer through it.
 import { DATA_INSTRUCTIONS } from "./data/instructions.ts";
 import { EMAIL_INSTRUCTIONS } from "./email/instructions.ts";
 import { HARNESS_PROXY_TIMEOUT_MS, HARNESS_PROXY_TIMEOUTS_MS } from "./harness-budget.ts";
@@ -10,18 +10,23 @@ import { withoutResultImages } from "./mcp-text-only.ts";
 export const MAX_INPUT_BYTES = 1_048_576;
 export const MAX_OUTPUT_BYTES = 16_777_216;
 export type RpcId = string | number | null;
+/** The own servers whose tool lists take part in a session's MCP tool budget. */
 export type HarnessMcpKind = "browser" | "data" | "email";
+/** The stdio proxy also carries the boxed VPS computer's calls. Its tools come from the VPS rather than a catalog here,
+ * so it is served and answered like the others but stays out of HarnessMcpKind's budget accounting. */
+export type HarnessMcpProxyKind = HarnessMcpKind | "computer";
 
-const NAMES: Record<HarnessMcpKind, string> = { browser: "Browser", data: "Data", email: "Email" };
-const INSTRUCTIONS: Partial<Record<HarnessMcpKind, string>> = { data: DATA_INSTRUCTIONS, email: EMAIL_INSTRUCTIONS };
-const RECOVERY: Record<HarnessMcpKind, string> = {
+const NAMES: Record<HarnessMcpProxyKind, string> = { browser: "Browser", computer: "Cloud computer", data: "Data", email: "Email" };
+const INSTRUCTIONS: Partial<Record<HarnessMcpProxyKind, string>> = { data: DATA_INSTRUCTIONS, email: EMAIL_INSTRUCTIONS };
+const RECOVERY: Record<HarnessMcpProxyKind, string> = {
   browser: " This failure does not establish that all browsers are unavailable. Inspect available connections with select_computer if that tool is present. Keep the requested computer and account; do not bypass a permission refusal or human takeover, and do not repeat an uncertain action without checking its result.",
+  computer: " Keep working on the assigned cloud computer only; do not bypass a person's control of it, and take a fresh screenshot before repeating an action whose result is uncertain.",
   data: " The tables already loaded are unchanged; check with data_describe or SHOW TABLES before repeating a load, and do not repeat a statement whose result is uncertain.",
   email: " A send may or may not have gone; look in the Sent folder (EMAIL_SEARCH_MESSAGES) before repeating one.",
 };
 
-export function parseHarnessMcpKind(value: unknown): HarnessMcpKind | null {
-  return value === "browser" || value === "data" || value === "email" ? value : null;
+export function parseHarnessMcpKind(value: unknown): HarnessMcpProxyKind | null {
+  return value === "browser" || value === "computer" || value === "data" || value === "email" ? value : null;
 }
 
 /** Node's fetch (undici) rejects with the socket error as its `cause`: refused before anything was sent, reset or closed after. */
@@ -62,7 +67,7 @@ async function boundedJson(response: Response, name: string): Promise<unknown> {
 
 export async function harnessMcpRequest(
   frame: unknown,
-  connection: { url: string; token: string; kind: HarnessMcpKind; toolLimit?: number; schemaProfile?: unknown; textOnly?: boolean },
+  connection: { url: string; token: string; kind: HarnessMcpProxyKind; toolLimit?: number; schemaProfile?: unknown; textOnly?: boolean },
 ): Promise<unknown | undefined> {
   if (!frame || typeof frame !== "object" || Array.isArray(frame)) return failure(null, null, "Invalid request.", -32600);
   const message = frame as { id?: RpcId; jsonrpc?: unknown; method?: unknown; params?: unknown };

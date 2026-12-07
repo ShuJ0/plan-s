@@ -8,6 +8,7 @@ import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.
 import { RoutineManager, type RoutineRun } from "./routines.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
+import { hostTimeout } from "./testing/host-timeout.ts";
 
 it("recovers queued/due work and a waiting routine's imported hand-off after restart", async () => {
   const fixture = await launchVerificationServer();
@@ -20,7 +21,8 @@ it("recovers queued/due work and a waiting routine's imported hand-off after res
         method,
         headers: { "content-type": "application/json" },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-        signal: AbortSignal.timeout(2_000),
+        // A Windows CI runner takes over two seconds for the first bot write; the readiness guard must not race it.
+        signal: AbortSignal.timeout(hostTimeout(10_000)),
       });
       expect(response.ok, `${method} ${path}`).toBe(true);
       return await response.json() as any;
@@ -125,7 +127,7 @@ it("recovers queued/due work and a waiting routine's imported hand-off after res
       cwd: fileURLToPath(new URL("..", import.meta.url)), env, stdio: ["ignore", log, log],
     });
     closeSync(log);
-    const deadline = Date.now() + 30_000;
+    const deadline = Date.now() + hostTimeout(30_000);
     let runs: RoutineRun[] = [];
     while (Date.now() < deadline) {
       expect(restarted.exitCode, `restarted server exited; see ${logPath}`).toBeNull();
@@ -204,4 +206,4 @@ it("recovers queued/due work and a waiting routine's imported hand-off after res
     await waitForExit(restarted, { signal: "SIGTERM" });
     await fixture.close();
   }
-}, 60_000);
+}, hostTimeout(60_000));

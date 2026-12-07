@@ -24,7 +24,7 @@ describe("host setup", () => {
     expect(diagnosis?.message).toContain(SANDBOX_STEPS_URL);
     expect(diagnosis?.message).not.toMatch(/browser setup/);
     // The linked steps exist, and the viewer offers the same link and command.
-    expect(readFileSync(new URL("../../../docs/deploy-vps.md", import.meta.url), "utf8")).toMatch(/^### Ubuntu 24\.04 browser sandbox$/m);
+    expect(readFileSync(new URL("../../../../docs/deploy-vps.md", import.meta.url), "utf8")).toMatch(/^### Ubuntu 24\.04 browser sandbox$/m);
     expect(SANDBOX_STEPS_URL.endsWith("/docs/deploy-vps.md#ubuntu-2404-browser-sandbox")).toBe(true);
     const viewer = readFileSync(new URL("../../../src/lib/browser-stream-client.ts", import.meta.url), "utf8");
     expect(viewer).toContain(`"${SANDBOX_STEPS_URL}"`);

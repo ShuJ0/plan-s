@@ -207,9 +207,15 @@ artifact 路径、Docker build context、`on.*.paths` 过滤器和 Windows 绝�
 `ci.yml` 的 `Select checks` 在仓库根运行 `node workbench/scripts/ci-scope.mjs`，`ci-scope.mjs` 会识别
 `workbench/package.json` 布局、剥掉 `workbench/` 前缀，并把 `.github/**` 归为只跑 static 的 `ci-config`。
 
-**尚未验证（GitHub 侧）**：本轮没有 push 到 main、也没有开 PR，所以 `gh workflow list` 是否已注册、
-`release.yml` / `docker.yml` / `package-*.yml` 能否 `workflow_dispatch`、以及一次真实 PR 的 CI 是否全绿
-都还没有观察到；这些只能在合并后确认。不要把当前状态当成 CI 已全绿。
+**GitHub 侧现状**：PR #48 合并后，`gh workflow list` 显示 16 个 workflow 全部 active；
+`release.yml` / `docker.yml` / `package-linux.yml` / `package-win.yml` 均已注册（是否被真实 dispatch
+仍以各票的发布验收为准）。首次真实 CI 跑通了 preflight、typecheck + build、macOS smokes、Windows CUA、
+packaged server、behavior evals、browser identity/driver、npm package；4 个 vitest shard、package-linux
+的 heap OOM 与 renderer smoke 的失败已在 #49 修复（本地 27 个文件、index/team/misc/ACP 套件全绿），
+package-linux 补 6GB heap，renderer 改 Details tab / DOM 选择。GitHub Actions 随后因账户计费或
+spending limit 无法启动 job，所以还没有 ci.yml 全绿证据；恢复后需重跑。Server installer 在
+Ubuntu 22.04/24.04 上完成真实 install + profile + prepare-host + sandbox + HTTPS + uninstall；
+最后拉旧 GHCR 镜像被拒属 #40。当前仍不能当成 CI 已全绿。
 
 Linux 安装/升级验收脚本仍可直接运行；这次迁移没有把下面步骤加进 workflow。要接入 CI，在三个 Linux 打包
 job（`release.yml` 的 `linux`、`package-linux.yml` 的 `package`、`ci.yml` 的 `package-linux`）各加一步：
