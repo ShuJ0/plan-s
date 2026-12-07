@@ -1,7 +1,7 @@
 // Only a turn-scoped capability crosses into the agent process; engine commands, session names and provider credentials stay in OMB.
 import { pathToFileURL } from "node:url";
 
-import { failure, harnessMcpRequest, MAX_INPUT_BYTES, MAX_OUTPUT_BYTES, parseHarnessMcpKind, type HarnessMcpKind, type RpcId } from "./harness-mcp-request.ts";
+import { failure, harnessMcpRequest, MAX_INPUT_BYTES, MAX_OUTPUT_BYTES, parseHarnessMcpKind, type HarnessMcpProxyKind, type RpcId } from "./harness-mcp-request.ts";
 import { harnessMcpTokenEnv } from "./harness-mcp-token.ts";
 import { toolLimitFromEnv } from "./tool-count-limit.ts";
 import { TOOL_SCHEMA_PROFILE_ENV } from "./tool-schema-profile.ts";
@@ -11,7 +11,7 @@ export { harnessMcpRequest } from "./harness-mcp-request.ts";
 
 const MAX_PENDING = 16;
 
-function run(kind: HarnessMcpKind): void {
+function run(kind: HarnessMcpProxyKind): void {
   const connection = { url: process.env.OMB_HARNESS_URL ?? "", token: process.env[harnessMcpTokenEnv(kind)] ?? "", kind, toolLimit: toolLimitFromEnv(),
     schemaProfile: process.env[TOOL_SCHEMA_PROFILE_ENV], textOnly: textOnlyToolsFromEnv() };
   let input = Buffer.alloc(0);
