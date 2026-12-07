@@ -1,7 +1,7 @@
 #!/bin/sh
 # Workbench's server as your own user's service, with rootless Podman: no root, no Docker. One line, run as yourself:
 #
-#   curl -fsSL https://raw.githubusercontent.com/ShuJ0/plan-s/main/deploy/podman/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/ShuJ0/plan-s/main/workbench/deploy/podman/install.sh | sh
 #   ... | sh -s -- --lan                 also answer other devices on this network (private addresses only)
 #   ... | sh -s -- --uninstall           stops and removes the service; keeps your data
 #
@@ -25,7 +25,7 @@ settings() {
   RELEASES_URL=https://api.github.com/repos/ShuJ0/plan-s/releases/latest
   REPOSITORY_FILES=https://raw.githubusercontent.com/ShuJ0/plan-s
   PINNED='^ghcr\.io/shuj0/workbench@sha256:[0-9a-f]{64}$'
-  # One copy of this repository's files to use instead (https://… or file:///…), as deploy/install.sh takes it.
+  # One copy of this repository's Workbench tree to use instead (https://… or file:///…), as deploy/install.sh takes it.
   SOURCE_ASKED="${OMB_INSTALL_SOURCE:-}"
   INSTALL_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/openmausbot"
   UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/containers/systemd"
@@ -48,7 +48,7 @@ fail() {
 }
 
 usage() {
-  say "Usage: curl -fsSL $REPOSITORY_FILES/main/deploy/podman/install.sh | sh -s -- [options]"
+  say "Usage: curl -fsSL $REPOSITORY_FILES/main/workbench/deploy/podman/install.sh | sh -s -- [options]"
   say ""
   say "  --lan              also answer other devices on this network (private addresses only, plain http)"
   say "  --local            answer this machine only again (the default)"
@@ -437,7 +437,7 @@ write_unit() {
 place_update() {
   version=$(podman image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' "$IMAGE" 2>/dev/null |
     sed -n 's/^v\{0,1\}\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)$/v\1/p' | head -n 1 || true)
-  for source in ${SOURCE_ASKED:-${version:+$REPOSITORY_FILES/$version} $REPOSITORY_FILES/main}; do
+  for source in ${SOURCE_ASKED:-${version:+$REPOSITORY_FILES/$version/workbench} $REPOSITORY_FILES/main/workbench}; do
     if fetch "$source/deploy/update.sh" "$INSTALL_DIR/update.sh.new" && grep -q 'podman.unit' "$INSTALL_DIR/update.sh.new"; then
       chmod 755 "$INSTALL_DIR/update.sh.new"
       mv "$INSTALL_DIR/update.sh.new" "$INSTALL_DIR/update.sh"

@@ -2,7 +2,7 @@
 # Workbench on a server of your own: checks the server, then installs the Workbench server with HTTPS on your domain.
 # Running it again repairs or updates the install and never touches your data.
 #
-#   curl -fsSL https://raw.githubusercontent.com/ShuJ0/plan-s/main/deploy/install.sh | sudo sh -s -- --domain maus.example.com
+#   curl -fsSL https://raw.githubusercontent.com/ShuJ0/plan-s/main/workbench/deploy/install.sh | sudo sh -s -- --domain maus.example.com
 #   ... | sudo sh -s -- --check --domain maus.example.com    only checks the server; changes nothing
 #   ... | sudo sh -s -- --uninstall                          stops the server; keeps your data
 #   ... | sudo sh -s -- --domain maus.example.com <code>     also connects the server to Workbench with a one-time code
@@ -23,10 +23,12 @@ settings() {
   IMAGE_REPO=shuj0/workbench
   RELEASES_URL=https://api.github.com/repos/ShuJ0/plan-s/releases/latest
   ADMIN_URL="${MAUSBOT_ADMIN_URL:-https://cloud.openmausbot.com}"
-  SCRIPT_URL=https://raw.githubusercontent.com/ShuJ0/plan-s/main/deploy/install.sh
-  # Where the files this installer places come from: this repository at the tag of the version it installs, and at
-  # main when that tag does not have them. OMB_INSTALL_SOURCE names one copy to use instead (https://… or file:///…).
+  SCRIPT_URL=https://raw.githubusercontent.com/ShuJ0/plan-s/main/workbench/deploy/install.sh
+  # Where the files this installer places come from: this repository's Workbench tree, at the tag of the version it
+  # installs and at main when that tag does not have them. OMB_INSTALL_SOURCE names one Workbench tree to use instead
+  # (https://… or file:///…).
   REPOSITORY_FILES=https://raw.githubusercontent.com/ShuJ0/plan-s
+  REPOSITORY_TREE=workbench
   SOURCE_ASKED="${OMB_INSTALL_SOURCE:-}"
   SOURCE=""
   SOURCE_NAME=""
@@ -846,11 +848,11 @@ from_repository() { # what-to-fetch
   fi
   version=$(image_version || true)
   if [ -n "$version" ]; then
-    SOURCE="$REPOSITORY_FILES/$version"
+    SOURCE="$REPOSITORY_FILES/$version/$REPOSITORY_TREE"
     SOURCE_NAME="Workbench $version's own"
     if "$1"; then return 0; fi
   fi
-  SOURCE="$REPOSITORY_FILES/main"
+  SOURCE="$REPOSITORY_FILES/main/$REPOSITORY_TREE"
   SOURCE_NAME="the newest in the repository${version:+ ($version has none)}"
   "$1"
 }
@@ -890,14 +892,14 @@ place_button() {
   rm -f "$button_log"
 }
 
-# The sandbox's host preparation and Compose settings are this repository's own (deploy/box, connector/profiles),
-# fetched and used as they are, all four from the same place.
+# The sandbox's host preparation, Compose settings and profiles are this repository's own (deploy/box), fetched and
+# used as they are, all four from the same place.
 fetch_sandbox() {
   make_folders "$INSTALL_DIR/box" "$INSTALL_DIR/box/profiles"
   fetch deploy/box/prepare-host.sh "$INSTALL_DIR/box/prepare-host.sh" 755 &&
     fetch deploy/box/compose.box.yaml "$INSTALL_DIR/compose.box.yaml" &&
-    fetch "connector/profiles/$SECCOMP" "$INSTALL_DIR/box/profiles/$SECCOMP" &&
-    fetch "connector/profiles/$APPARMOR_PROFILE.apparmor" "$INSTALL_DIR/box/profiles/$APPARMOR_PROFILE.apparmor"
+    fetch "deploy/box/profiles/$SECCOMP" "$INSTALL_DIR/box/profiles/$SECCOMP" &&
+    fetch "deploy/box/profiles/$APPARMOR_PROFILE.apparmor" "$INSTALL_DIR/box/profiles/$APPARMOR_PROFILE.apparmor"
 }
 
 # An image that runs the hardened profile says so in its settings: OMB_SERVER_IMAGE=1 (OMB_IMAGE=server in builds from

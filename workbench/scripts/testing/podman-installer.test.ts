@@ -110,6 +110,8 @@ describe.skipIf(!posix)("deploy/podman/install.sh", () => {
     expect(done.status, done.out).toBe(0);
     expect(done.stdout).toContain("ok    version: v0.1.151, the newest release (no version is stable yet)");
     expect(box.pulled()).toEqual([`${REPO}:v0.1.151`]);
+    // update.sh comes from the Workbench tree of the installed version's tag.
+    expect(box.log("curl").some((call) => call.includes("/v0.1.151/workbench/deploy/update.sh"))).toBe(true);
     const unit = box.unit()!;
     expect(unit).toContain(`Image=${DIGEST}\n`);
     // systemd turns $$ into $, so the container's shell reads OMB_PORT from server.env at each check.
