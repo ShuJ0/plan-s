@@ -210,6 +210,8 @@ let smokeResult = null;
 // Electron's credential backend inside that sandbox so a GNOME Keyring unlock
 // prompt cannot block the headless renderer before did-finish-load.
 const electronArgs = ["--password-store=basic"];
+// Chromium refuses to start as root without this switch; the package acceptance installs with dpkg/rpm as root.
+if (process.getuid?.() === 0) electronArgs.push("--no-sandbox");
 if (wayland) electronArgs.push("--ozone-platform=x11");
 const child = spawn(executable, electronArgs, {
   cwd: root,
