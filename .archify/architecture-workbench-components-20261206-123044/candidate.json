@@ -2,14 +2,14 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "Workbench（工作台）· 组件边界与源码证据",
+    "title": "Workbench（工作台）· 组件边界与运行时身份",
     "locale": "zh-CN",
     "output": ".archify/architecture-workbench-components-20261206-123044/workbench-components.html",
     "quality_profile": "showcase",
     "repository": {
       "url": "https://github.com/ShuJ0/plan-s.git",
       "provider": "github",
-      "revision": "69f21ca1d21815e4e439156f8bff66267b7205e9"
+      "revision": "8dc1992f0d1878efebc7f33b83483acef6c32ab8"
     }
   },
   "layout": {
@@ -266,9 +266,59 @@
       "id": "comfyui",
       "type": "external",
       "label": "ComfyUI",
-      "sublabel": "v2 外部媒体执行器 · GPL-3.0",
+      "sublabel": "v2 外部媒体 · GPL-3.0",
       "tag": "v2 规划",
       "explanation": "图像/视频走外部 ComfyUI：/object_info 读节点 schema、POST /prompt 执行、websocket 报进度。GPL-3.0 → 独立 HTTP 服务，不 vendor 进 Apache-2.0 应用。"
+    },
+    {
+      "id": "desktop-identity",
+      "type": "backend",
+      "label": "桌面启动与身份",
+      "sublabel": "appId · 双 scheme · 数据",
+      "tag": "v1.1 · #34",
+      "explanation": "Electron 主进程在打包态同时注册 workbench:// 与旧 openmausbot://；boot.mjs 在 setPath('userData') 前把 <appData>/openmausbot 复制到 <appData>/workbench，旧目录保留，复制失败继续用旧目录。启动 server 时把数据目录作为 OMB_DATA_DIR 传给子进程。",
+      "sources": [
+        {
+          "path": "workbench/electron-builder.yml",
+          "line": 1,
+          "end_line": 7
+        },
+        {
+          "path": "workbench/electron/main.mjs",
+          "line": 709,
+          "end_line": 718
+        },
+        {
+          "path": "workbench/electron/user-data-dir.mjs",
+          "line": 9,
+          "end_line": 27
+        }
+      ]
+    },
+    {
+      "id": "data-home",
+      "type": "database",
+      "label": "服务端数据目录",
+      "sublabel": "~/.workbench · 只复制",
+      "tag": "v1.1 · #34",
+      "explanation": "默认 ~/.workbench；OMB_DATA_DIR 最优先，且显式设置时不做任何旧目录迁移。未设置时依次尝试 ~/.openmausbot、~/.opengrokbot：复制到 staging 后原子改名，旧目录原地保留；复制/落位失败抛错，绝不用空目录顶替旧数据。",
+      "sources": [
+        {
+          "path": "workbench/server/data-dir.ts",
+          "line": 62,
+          "end_line": 107
+        },
+        {
+          "path": "workbench/electron/data-dir-lease.mjs",
+          "line": 587,
+          "end_line": 603
+        },
+        {
+          "path": "workbench/electron/staging-copy.mjs",
+          "line": 6,
+          "end_line": 32
+        }
+      ]
     }
   ],
   "boundaries": [
@@ -286,6 +336,7 @@
       "kind": "region",
       "label": "Electron 主进程 + Node server（bot 运行时与侧栏引擎）",
       "wraps": [
+        "desktop-identity",
         "bot-runtime",
         "bot-link",
         "decider",
@@ -417,6 +468,21 @@
       "from": "shared-protocol",
       "to": "bot-runtime",
       "label": "协议类型共用"
+    },
+    {
+      "from": "desktop-identity",
+      "to": "bot-runtime",
+      "label": "启动 server · 传 OMB_DATA_DIR"
+    },
+    {
+      "from": "bot-runtime",
+      "to": "data-home",
+      "label": "读写会话 / 配置"
+    },
+    {
+      "from": "desktop-identity",
+      "to": "session-shell",
+      "label": "深链打开会话"
     }
   ],
   "cards": [
@@ -487,12 +553,36 @@
       ]
     },
     {
-      "dot": "violet",
-      "title": "显示层品牌（#32）",
+      "dot": "cyan",
+      "title": "运行时身份迁移（#34 已落地）",
       "items": [
-        "PRODUCT_NAME 与文档标题 = Workbench；macOS CFBundleDisplayName = 工作台，19 个语言包同步",
-        "appId com.openmausbot.app、openmausbot 协议、~/.openmausbot 与 userData（boot.mjs 钉住）不变，零迁移",
-        "图标未换（用户要求）；publish 仍指上游，与其余 workflow 收口留给 #31"
+        "appId com.shuj0.workbench；desktopName / CUA / 语音助手 / 通知 / Linux desktop entry 跟随；首次启动重新登记 TCC",
+        "深链 workbench:// 为主；打包双注册 workbench/openmausbot，解析器继续识别旧 scheme，新链接只写新 scheme —— main.mjs:2132 · electron-builder.yml:5-7",
+        "userData <appData>/workbench、服务端数据 ~/.workbench；旧目录复制到 staging 后原子落位，旧目录原地保留，复制失败用旧目录/报错，绝不空启动 —— user-data-dir.mjs:9-27 · data-dir.ts:62-107",
+        "显式 OMB_DATA_DIR 最优先且不迁移；launcher 只写新标记、读取旧标记；npm @shuj0/workbench，CLI 仍 openmausbot；不 bump DATA_FORMAT —— data-dir-lease.mjs:587-603 · ADR-0002",
+        "验收 grep 64 行 / 29 文件全部命中 ADR 白名单；图标相对 0613032 零改动"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "发布 / 更新真实状态（#34 后）",
+      "items": [
+        "app-update.yml 指向 ShuJ0/plan-s；latest/stable 与 GHCR 镜像名同源 —— electron-builder.yml:15-18 · update-check.ts:5-7",
+        "仓库私有且无 release：自动更新 404、stable channel 不存在；首个 release 前 README 已明确不可用",
+        "GHCR workbench / workbench-cloud-home 尚未发布；私有包匿名拉取 401，自托管需公开包或 docker login",
+        "raw.githubusercontent.com/ShuJ0/plan-s 的 installer / stable.json 需要公开仓库或本地副本；模型清单有随包回退",
+        "Windows 浏览器引擎仍钉上游 release asset（0.36.0-omb.1），是 ADR 唯一的二进制例外"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "合并后验证（8dc1992）",
+      "items": [
+        "typecheck 通过；electron node tests 1322 / 1311 pass / 0 fail / 11 skip",
+        "聚焦 vitest 9 文件 401 通过；codex.test.ts 355/355（#30，运行时未改）",
+        "验收 grep 64 行 / 29 文件；图标 diff 0；workflow YAML 可解析",
+        "4 条预存在 vitest 失败（docker-image / server-installer / request-auth / cli-lifecycle）已在 README 记录",
+        "全量 pnpm test 仍受宿主 SIGKILL 限制（#27）；以相关子集 + electron tests 为准"
       ]
     }
   ]
