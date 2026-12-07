@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -51,6 +51,21 @@ afterEach(() => {
 });
 
 describe("container images", () => {
+  it("copies only paths the build context has, so a directory removed from the fork cannot fail the build", () => {
+    const root = join(import.meta.dirname, "..");
+    for (const step of all.flatMap(stage => stage.steps)) {
+      if (step.op !== "COPY") continue;
+      const tokens = step.args.split(/\s+/).filter(Boolean);
+      // --from copies from another stage's filesystem, not the build context.
+      if (tokens.some(token => token === "--from" || token.startsWith("--from="))) continue;
+      const paths = tokens.filter(token => !token.startsWith("--"));
+      // Every path but the last is a source; the last one is the destination.
+      const sources = paths.slice(0, -1);
+      expect(sources.length, step.args).toBeGreaterThan(0);
+      for (const source of sources) expect(existsSync(join(root, source)), `${source} in COPY ${step.args}`).toBe(true);
+    }
+  });
+
   it("gives the self-hosted server the bots' sandbox and says it is a server; the Cloud home keeps its own role", () => {
     const server = chain("server");
     const cloud = chain("cloud-home");

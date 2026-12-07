@@ -28,12 +28,7 @@ tmp
 *.zip
 *.log
 
-# Workspaces, platforms, and docs not used by the server/cloud-home Docker build
-# (keep workspace manifests needed by `pnpm install --frozen-lockfile`)
-apps/docs/**
-!apps/docs/package.json
-cloudflare/**
-!cloudflare/control-plane/package.json
+# Platforms and docs not used by the server/cloud-home Docker build
 # electron/ stays: the server and the web app import many of its modules.
 electron/resources/cloudflared*
 ios

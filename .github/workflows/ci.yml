@@ -186,6 +186,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm check:electron
       - name: production UI build
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: pnpm exec vite build
       - name: The bots' browsers' kernel memory limit, on a real kernel, as root
         # A Cloud home's root supervisor puts the bots' Chrome under a cgroup v2 memory limit (server/browser/memory-cgroup.ts):
