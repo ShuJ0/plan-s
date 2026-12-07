@@ -1,14 +1,13 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import { CLOUD_PLAN_URL } from "@/lib/app-links";
 import { botRoom, closeBotLimit, planRefusal, showBotLimit, useBotLimitReason, useCreatedPausedBot, type BotLimitReason } from "@/lib/bot-limit";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { sameFields, useStoreSelector } from "@/state/store-select";
 import { MausAvatar } from "./Avatar";
 import { AwakeBotsPicker } from "./AwakeBotsPicker";
-import { LinkButton, NotNowButton } from "./NoticeCard";
+import { NotNowButton } from "./NoticeCard";
 
 const POPUP = "[data-bot-limit-popup]";
 const TITLE = "bot-limit-title";
@@ -81,8 +80,8 @@ function BotLimitDialog({ reason, created, onClose }: { reason: BotLimitReason; 
         <h2 id={TITLE} className="mt-5 text-[19px] font-semibold leading-6 tracking-[-0.012em] [text-wrap:balance]">{title}</h2>
         <p id={BODY} className="mt-1.5 text-[14px] leading-5 text-ink-secondary [text-wrap:pretty]">{body ?? t("botLimit.body")}</p>
         {picking && <AwakeBotsPicker limit={awake} onSaved={onClose} {...(reason === "created" && created ? { swapIn: created } : {})} />}
-        <div className="mt-5 w-full [&>div]:w-full"><LinkButton url={CLOUD_PLAN_URL} label={t("botLimit.openPlan")} className="mt-0 w-full justify-center" /></div>
-        <div className="mt-1"><NotNowButton onClick={onClose} /></div>
+        <p className="mt-3 text-[12px] leading-4 text-ink-tertiary">{t("botLimit.planUnavailable")}</p>
+        <div className="mt-2"><NotNowButton onClick={onClose} /></div>
         <button type="button" onClick={onClose} aria-label={t("common.close")} className="ui-icon-button absolute end-3 top-3"><X size={16} /></button>
       </div>
     </div>,

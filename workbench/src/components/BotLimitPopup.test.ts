@@ -8,10 +8,8 @@ vi.mock("@/state/store", () => ({ useStore: () => ({ state: fixture.state, dispa
 vi.mock("./Avatar", () => ({ MausAvatar: () => createElement("i", { "data-mark": "" }), BotAvatar: () => createElement("i", { "data-avatar": "" }) }));
 const posted = vi.hoisted(() => [] as Array<{ path: string; body: unknown }>);
 vi.mock("@/state/api", () => ({ api: vi.fn(async (path: string, init?: { body?: string }) => { posted.push({ path, body: init?.body ? JSON.parse(init.body) : undefined }); return {}; }) }));
-vi.mock("@/lib/app-links", async (original) => ({ ...await original<typeof import("@/lib/app-links")>(), openExternalLink: vi.fn(async () => {}) }));
 
 import { botLimitShown, closeBotLimit, showBotLimit, showCreatedPaused } from "@/lib/bot-limit";
-import { openExternalLink } from "@/lib/app-links";
 import { setLocale } from "@/lib/i18n";
 import { initialAwake } from "./AwakeBotsPicker";
 import { BotLimitPopup } from "./BotLimitPopup";
@@ -72,12 +70,11 @@ describe("the bot limit popup", () => {
     expect(dialog()!.querySelector("h2")?.textContent).toBe("That's more bots than Starter has room for");
   });
 
-  it("in a browser tab, with no bridge, opens the Plan page", async () => {
+  it("in a browser tab, with no bridge, says there is no Plan page instead of opening the upstream site", async () => {
     await open();
     expect(dialog()!.querySelector("p")?.textContent).toBe("To create more, upgrade this Cloud. Every bot you have stays as it is.");
-    expect(buttons()).toEqual(["Open the Plan page", "Not now", "Close"]);
-    await press("Open the Plan page");
-    expect(openExternalLink).toHaveBeenCalledExactlyOnceWith("https://cloud.openmausbot.com/cloud");
+    expect(dialog()!.textContent).toContain("This build has no Plan page. Upgrade options are not available here.");
+    expect(buttons()).toEqual(["Not now", "Close"]);
   });
 
 
@@ -92,7 +89,7 @@ describe("the bot limit popup", () => {
   it("Escape closes it, and Tab stays inside", async () => {
     await open(bridge({ status: "paid", tier: "starter", usage: STARTER }));
     await key("Tab");
-    expect(document.activeElement?.textContent).toBe("Not now");
+    expect(document.activeElement?.getAttribute("aria-label")).toBe("Close");
     await key("Tab", { shiftKey: true });
     await key("Tab", { shiftKey: true });
     expect(document.activeElement?.getAttribute("aria-label")).toBe("Close");
@@ -108,7 +105,8 @@ describe("the popup for Starter's other limits", () => {
     await open(bridge({ status: "paid", tier: "starter", usage: STARTER }), "tasks");
     expect(dialog()!.querySelector("h2")?.textContent).toBe("Starter runs 2 tasks at once");
     expect(dialog()!.querySelector("p")?.textContent).toContain("Upgrade to run more at once");
-    expect(buttons()).toContain("Open the Plan page");
+    expect(buttons()).not.toContain("Open the Plan page");
+    expect(dialog()!.textContent).toContain("This build has no Plan page. Upgrade options are not available here.");
   });
 
   it("opens by itself when a config frame says work was just refused, and not for a refusal from before", async () => {

@@ -55,13 +55,13 @@ describe("the What's new popup", () => {
     expect(live().getAttribute("aria-label")).toBe("Slide 1 of 2");
     const order: Array<string | null> = [];
     for (let i = 0; i < 8; i++) { expect((await key("Tab")).defaultPrevented).toBe(true); order.push(focused()); }
-    expect(order, "the hidden slide's button is never reached").toEqual(["Get Pro", "See the new Cloud", "Not now", "Slide 1 of 2", "Slide 2 of 2", "Next", "Close", "Get Pro"]);
-    await key("Tab", true); expect(focused()).toBe("Close");
+    expect(order, "the hidden slide's button is never reached").toEqual(["Get Pro", "Not now", "Slide 1 of 2", "Slide 2 of 2", "Next", "Close", "Get Pro", "Not now"]);
+    await key("Tab", true); expect(focused()).toBe("Get Pro");
     await act(async () => root.render(null));
     expect(document.activeElement).toBe(opener);
   });
 
-  it("the first slide: My Cloud drawn, the new Cloud's words and price with no trial, Get Pro and See the new Cloud", async () => {
+  it("the first slide: My Cloud drawn, the new Cloud's words and price with no trial, and Get Pro", async () => {
     await show();
     const slide = live();
     expect(slide.textContent).toContain("Your bots keep working when this computer is off. The new Cloud website puts your Clouds, team, billing and usage in one place.");
@@ -69,7 +69,7 @@ describe("the What's new popup", () => {
     expect(slide.textContent).not.toMatch(/trial/i);
     expect(slide.querySelector('[data-whats-new-picture="pro"]')!.textContent).toBe("My Cloud");
     expect(host.querySelectorAll("video"), "no plans clip on the Cloud slide").toHaveLength(0);
-    expect([...slide.querySelectorAll("button")].map(item => item.textContent)).toEqual(["Get Pro", "See the new Cloud"]);
+    expect([...slide.querySelectorAll("button")].map(item => item.textContent)).toEqual(["Get Pro"]);
   });
 
   it("Next, Back, the dots and the arrow keys move between the slides; each slide is counted seen once, and each move from where it was", async () => {
@@ -107,22 +107,17 @@ describe("the What's new popup", () => {
     expect(steps).toEqual([["seen", "team"]]);
   });
 
-  it("Get Pro opens the buy flow; See the new Cloud and Start a Team open the Cloud website with the slide's tag; each ends it", async () => {
+  it("Get Pro opens the buy flow, and a Team this page cannot start in the app says where it is managed instead of opening a website", async () => {
     await show();
     await click("Get Pro");
     expect(props.onBuy).toHaveBeenCalledExactlyOnceWith("pro"); expect(props.onDone).toHaveBeenCalledOnce();
     expect(steps.at(-1)).toEqual(["get_pro", "pro"]);
     expect(window.ogb!.openExternal, "Get Pro stays in the app").not.toHaveBeenCalled();
 
-    vi.clearAllMocks(); await show();
-    await click("See the new Cloud"); await flush();
-    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/cloud?src=app_whats_new_pro");
-    expect(props.onDone).toHaveBeenCalledOnce(); expect(steps.at(-1)).toEqual(["see_cloud", "pro"]);
-
     vi.clearAllMocks(); await show(); await click("Next");
-    await click("Start a Team"); await flush();
-    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/pro/buy?plan=team&src=app_whats_new_team");
-    expect(props.onDone).toHaveBeenCalledOnce(); expect(steps.at(-1)).toEqual(["start_team", "team"]);
+    expect(button("Start a Team")).toBeUndefined();
+    expect(live().textContent).toContain("Team plans are managed in the Workbench desktop app.");
+    expect(window.ogb!.openExternal).not.toHaveBeenCalled();
     expect(props.onBuy).not.toHaveBeenCalled();
   });
 
@@ -134,16 +129,10 @@ describe("the What's new popup", () => {
     expect(steps.at(-1)).toEqual(["start_team", "team"]);
   });
 
-  it("an app on the staging Admin opens the staging Cloud website", async () => {
-    await show({ ...BOTH, staging: true }); await click("Next");
-    await click("Start a Team"); await flush();
-    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://omb-cloud-staging.fly.dev/pro/buy?plan=team&src=app_whats_new_team");
-  });
-
-  it("a browser that won't open keeps it up and says so", async () => {
+  it("a browser that won't open keeps the sponsor's slide up and says so", async () => {
     vi.mocked(window.ogb!.openExternal!).mockRejectedValueOnce(new Error("no browser"));
-    await show();
-    await click("See the new Cloud"); await flush();
+    await show(NEW); await click("Next");
+    await click("Get a ModelGo key"); await flush();
     expect(props.onDone).not.toHaveBeenCalled();
     expect(live().textContent).toContain("Could not open your browser. Please try again.");
   });
@@ -235,10 +224,11 @@ describe("the What's new popup", () => {
     expect(props.onBuy).not.toHaveBeenCalled();
   });
 
-  it("a page that sells no plan starts a Team on the website, even for an audience it can't tell", async () => {
+  it("a page that sells no plan points a Team to the desktop app, even for an audience it can't tell", async () => {
     await show({ ...BOTH, slides: ["team"], audience: "other", plans: { team: { name: "Team", terms: "$40 a month for 2 people, $20 for each extra person." } }, team: { kind: "start", inApp: false } });
     expect(live().textContent).toContain("$40 a month for 2 people, $20 for each extra person.");
-    await click("Start a Team"); await flush();
-    expect(window.ogb!.openExternal).toHaveBeenCalledWith("https://cloud.openmausbot.com/pro/buy?plan=team&src=app_whats_new_team");
+    expect(button("Start a Team")).toBeUndefined();
+    expect(live().textContent).toContain("Team plans are managed in the Workbench desktop app.");
+    expect(window.ogb!.openExternal).not.toHaveBeenCalled();
   });
 });
