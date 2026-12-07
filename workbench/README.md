@@ -211,9 +211,11 @@ artifact 路径、Docker build context、`on.*.paths` 过滤器和 Windows 绝�
 `release.yml` / `docker.yml` / `package-linux.yml` / `package-win.yml` 均已注册（是否被真实 dispatch
 仍以各票的发布验收为准）。首次真实 CI 跑通了 preflight、typecheck + build、macOS smokes、Windows CUA、
 packaged server、behavior evals、browser identity/driver、npm package；4 个 vitest shard、package-linux
-的 heap OOM 与 renderer smoke 仍红，已转 #49。Server installer 在 Ubuntu 22.04/24.04 上完成真实
-install + profile + prepare-host + sandbox + HTTPS + uninstall；最后拉旧 GHCR 镜像被拒属 #40。
-在这些失败清零前，不要把当前状态当成 CI 已全绿。
+的 heap OOM 与 renderer smoke 的失败已在 #49 修复（本地 27 个文件、index/team/misc/ACP 套件全绿），
+package-linux 补 6GB heap，renderer 改 Details tab / DOM 选择。GitHub Actions 随后因账户计费或
+spending limit 无法启动 job，所以还没有 ci.yml 全绿证据；恢复后需重跑。Server installer 在
+Ubuntu 22.04/24.04 上完成真实 install + profile + prepare-host + sandbox + HTTPS + uninstall；
+最后拉旧 GHCR 镜像被拒属 #40。当前仍不能当成 CI 已全绿。
 
 Linux 安装/升级验收脚本仍可直接运行；这次迁移没有把下面步骤加进 workflow。要接入 CI，在三个 Linux 打包
 job（`release.yml` 的 `linux`、`package-linux.yml` 的 `package`、`ci.yml` 的 `package-linux`）各加一步：
