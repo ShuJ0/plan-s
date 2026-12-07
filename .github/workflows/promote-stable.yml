@@ -35,6 +35,10 @@ concurrency:
   group: promote-stable
   cancel-in-progress: false
 
+defaults:
+  run:
+    working-directory: workbench
+
 jobs:
   promote:
     name: Point stable at the release

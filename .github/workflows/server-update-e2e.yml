@@ -7,10 +7,10 @@ name: Server update e2e
 on:
   pull_request:
     paths:
-      - deploy/update.sh
-      - deploy/update-runner.sh
-      - deploy/e2e/update.sh
-      - deploy/docker-compose.yml
+      - workbench/deploy/update.sh
+      - workbench/deploy/update-runner.sh
+      - workbench/deploy/e2e/update.sh
+      - workbench/deploy/docker-compose.yml
       - .github/workflows/server-update-e2e.yml
   workflow_dispatch:
 
@@ -20,6 +20,10 @@ permissions:
 concurrency:
   group: server-update-e2e-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: workbench
 
 jobs:
   e2e:

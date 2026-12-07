@@ -8,21 +8,21 @@ name: Server installer
 on:
   pull_request:
     paths:
-      - deploy/install.sh
-      - deploy/e2e/**
-      - deploy/box/**
-      - Dockerfile
-      - deploy/update.sh
-      - deploy/update-runner.sh
-      - connector/profiles/**
-      - server/bot-box/**
-      - server/procs.ts
-      - server/drivers/**
-      - server/engine-homes/**
-      - shared/bot-sandbox.ts
-      - deploy/Caddyfile
-      - deploy/docker-compose.yml
-      - scripts/server-installer.test.ts
+      - workbench/deploy/install.sh
+      - workbench/deploy/e2e/**
+      - workbench/deploy/box/**
+      - workbench/Dockerfile
+      - workbench/deploy/update.sh
+      - workbench/deploy/update-runner.sh
+      - workbench/deploy/box/profiles/**
+      - workbench/server/bot-box/**
+      - workbench/server/procs.ts
+      - workbench/server/drivers/**
+      - workbench/server/engine-homes/**
+      - workbench/shared/bot-sandbox.ts
+      - workbench/deploy/Caddyfile
+      - workbench/deploy/docker-compose.yml
+      - workbench/scripts/server-installer.test.ts
       - .github/workflows/server-installer.yml
   workflow_dispatch:
 
@@ -32,6 +32,10 @@ permissions:
 concurrency:
   group: server-installer-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: workbench
 
 jobs:
   e2e:
@@ -49,8 +53,11 @@ jobs:
       - name: shellcheck
         run: shellcheck deploy/install.sh deploy/update-runner.sh deploy/e2e/run.sh deploy/box/prepare-host.sh
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile

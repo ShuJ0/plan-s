@@ -85,6 +85,15 @@ const versionBump = {
   files: { [`${PARENT}:package.json`]: pkg("0.1.93"), [`${SHA}:package.json`]: pkg("0.1.94") },
 };
 
+/** The same bump in plan-s's monorepo layout: the one changed file is workbench/package.json. */
+const workbenchVersionBump = {
+  commits: {
+    [SHA]: { tree: TREE, parents: [PARENT], files: ["workbench/package.json"] },
+    [PARENT]: { tree: PARENT_TREE, parents: [OTHER], files: ["server/index.ts"] },
+  },
+  files: { [`${PARENT}:workbench/package.json`]: pkg("0.1.93"), [`${SHA}:workbench/package.json`]: pkg("0.1.94") },
+};
+
 describe("what a CI run proves", () => {
   it("is green only when the gate passed and every platform's every vitest shard ran and passed", () => {
     expect(judgeRun(green())).toBe("green");
@@ -285,6 +294,27 @@ describe("reusing a run on the same tree", () => {
 });
 
 describe("a version-only bump reuses its parent's CI", () => {
+  it("passes on the parent's green push run for a workbench/package.json bump", async () => {
+    const { calls, options } = fakeGitHub([{
+      runs: [run(1, "push", "completed"), run(5, "push", "completed", "main", 0, { head_sha: PARENT })],
+      jobs: { 1: scoped(), 5: green() },
+    }], workbenchVersionBump);
+    expect(await waitForReleaseCi(options)).toEqual({ ok: true, runId: 5, via: "parent" });
+    expect(calls).toEqual([]);
+  });
+
+  it("does not reuse the parent when a workbench/package.json bump changes more than the version", async () => {
+    const { calls, options } = fakeGitHub([
+      { runs: [run(5, "push", "completed", "main", 0, { head_sha: PARENT })], jobs: { 5: green() } },
+      { runs: [run(5, "push", "completed", "main", 0, { head_sha: PARENT }), run(2, "workflow_dispatch", "completed", "release-ci/v0.1.94", 5)], jobs: { 5: green(), 2: green() } },
+    ], {
+      commits: workbenchVersionBump.commits,
+      files: { ...workbenchVersionBump.files, [`${SHA}:workbench/package.json`]: pkg("0.1.94", { dependencies: { zod: "4" } }) },
+    });
+    expect(await waitForReleaseCi(options)).toEqual({ ok: true, runId: 2, via: "commit" });
+    expect(calls).toEqual(LANE);
+  });
+
   it("passes on the parent's green push run", async () => {
     const { calls, options } = fakeGitHub([{
       runs: [run(1, "push", "completed"), run(5, "push", "completed", "main", 0, { head_sha: PARENT })],

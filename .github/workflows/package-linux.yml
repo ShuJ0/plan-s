@@ -18,6 +18,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: workbench
+
 jobs:
   package:
     name: DEB + RPM + AppImage (Ubuntu 24.04 x64)
@@ -29,8 +33,11 @@ jobs:
           ref: ${{ inputs.ref || github.ref }}
           persist-credentials: false
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - name: Install package validation and native smoke tools
@@ -137,12 +144,12 @@ jobs:
         with:
           name: ${{ steps.release.outputs.artifact-name }}
           path: |
-            release/Workbench-*-amd64.deb
-            release/Workbench-*-x86_64.AppImage
-            release/Workbench-amd64.deb
-            release/Workbench-*-x86_64.rpm
-            release/Workbench-x86_64.rpm
-            release/Workbench.AppImage
-            release/SHA256SUMS-ubuntu-x64.txt
+            workbench/release/Workbench-*-amd64.deb
+            workbench/release/Workbench-*-x86_64.AppImage
+            workbench/release/Workbench-amd64.deb
+            workbench/release/Workbench-*-x86_64.rpm
+            workbench/release/Workbench-x86_64.rpm
+            workbench/release/Workbench.AppImage
+            workbench/release/SHA256SUMS-ubuntu-x64.txt
           if-no-files-found: error
           retention-days: 14

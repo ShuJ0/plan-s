@@ -195,11 +195,22 @@ pnpm exec vitest run scripts/linux-install-acceptance.test.ts
 node scripts/smoke-linux-install.mjs --dry-run <deb> <rpm>   # 路径可不存在；只打印计划与缺失工具，不需要 root
 ```
 
-**CI 现状（重要）**：workflow 放在 `workbench/.github/workflows/`，而 GitHub 只读取仓库根目录的
-`.github/workflows/`，所以它们**一个都不会被执行**（`gh api repos/ShuJ0/plan-s/actions/workflows` 返回
-`total_count: 0`）。因此本票没有把验收写成只存在于 workflow 的步骤，而是提供可在 Ubuntu 上直接运行、
-并已配单测的脚本。等 workflow 迁到仓库根目录后，在三个 Linux 打包 job（`release.yml` 的 `linux`、
-`package-linux.yml` 的 `package`、`ci.yml` 的 `package-linux`）各加一步：
+**CI 现状（重要）**：17 个 workflow 已在仓库根 `.github/workflows/`（GitHub 只读取这里），
+`workbench/.github/workflows/` 不再存在。4 个引用已删除的 connector/relay/docs 目录的死 workflow
+（`connector-e2e.yml`、`connector-release.yml`、`relay-image.yml`、`docs.yml`）已删除。所有 `run`
+步骤默认在 `workbench/` 执行（`defaults.run.working-directory: workbench`）；`pnpm/action-setup` 指定
+`workbench/package.json`，`actions/setup-node` 指定 `workbench/pnpm-lock.yaml`。没有 checkout 的 job
+（`ci.yml` 的 gate、`npm-package.yml` 的两个发布 job、`release.yml` 的 assemble）显式在仓库根运行。
+artifact 路径、Docker build context、`on.*.paths` 过滤器和 Windows 绝对路径已按 monorepo 修正；
+`ci.yml` 的 `Select checks` 在仓库根运行 `node workbench/scripts/ci-scope.mjs`，`ci-scope.mjs` 会识别
+`workbench/package.json` 布局、剥掉 `workbench/` 前缀，并把 `.github/**` 归为只跑 static 的 `ci-config`。
+
+**尚未验证（GitHub 侧）**：本轮没有 push 到 main、也没有开 PR，所以 `gh workflow list` 是否已注册、
+`release.yml` / `docker.yml` / `package-*.yml` 能否 `workflow_dispatch`、以及一次真实 PR 的 CI 是否全绿
+都还没有观察到；这些只能在合并后确认。不要把当前状态当成 CI 已全绿。
+
+Linux 安装/升级验收脚本仍可直接运行；这次迁移没有把下面步骤加进 workflow。要接入 CI，在三个 Linux 打包
+job（`release.yml` 的 `linux`、`package-linux.yml` 的 `package`、`ci.yml` 的 `package-linux`）各加一步：
 
 ```yaml
       - name: Accept a real DEB/RPM install, same-name upgrade, and uninstall

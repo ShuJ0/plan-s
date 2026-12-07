@@ -24,6 +24,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: workbench
+
 jobs:
   package:
     name: NSIS installer
@@ -34,8 +38,11 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.ref }}
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
@@ -47,11 +54,11 @@ jobs:
         run: rm -rf dist dist-server release
       - run: pnpm package:win
       - name: Verify the bundled browser with an empty home
-        run: node scripts/smoke-browser-bundle.mjs --resources "${{ github.workspace }}/release/win-unpacked/resources"
+        run: node scripts/smoke-browser-bundle.mjs --resources "${{ github.workspace }}/workbench/release/win-unpacked/resources"
       - name: Verify the packaged server discovers its browser
         env:
-          OMB_SMOKE_DIST: ${{ github.workspace }}/release/win-unpacked/resources/server
-        run: node scripts/smoke-packaged-server.mjs --browser-bundle "${{ github.workspace }}/release/win-unpacked/resources/browser-engine"
+          OMB_SMOKE_DIST: ${{ github.workspace }}/workbench/release/win-unpacked/resources/server
+        run: node scripts/smoke-packaged-server.mjs --browser-bundle "${{ github.workspace }}/workbench/release/win-unpacked/resources/browser-engine"
       - name: report what was built
         shell: bash
         run: |
@@ -143,8 +150,8 @@ jobs:
         with:
           name: windows-installer
           path: |
-            release/*.exe
-            release/*.exe.blockmap
-            release/latest.yml
+            workbench/release/*.exe
+            workbench/release/*.exe.blockmap
+            workbench/release/latest.yml
           if-no-files-found: error
           retention-days: 14
