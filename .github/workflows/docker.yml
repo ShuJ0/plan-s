@@ -8,32 +8,36 @@ on:
     branches: [main]
     tags: ["v*"]
     paths:
-      - Dockerfile
-      - .dockerignore
-      - deploy/**
-      - server/**
-      - src/**
-      - enterprise/**
-      - scripts/bundle-server.mjs
-      - package.json
-      - pnpm-lock.yaml
+      - workbench/Dockerfile
+      - workbench/.dockerignore
+      - workbench/deploy/**
+      - workbench/server/**
+      - workbench/src/**
+      - workbench/enterprise/**
+      - workbench/scripts/bundle-server.mjs
+      - workbench/package.json
+      - workbench/pnpm-lock.yaml
       - .github/workflows/docker.yml
   pull_request:
     # The bots' sandbox and what runs in it get the real box (the smoke below) before they merge, not after.
     paths:
-      - Dockerfile
-      - .dockerignore
-      - deploy/**
-      - server/bot-box/**
-      - server/procs.ts
-      - server/drivers/**
-      - server/engine-homes/**
-      - shared/bot-sandbox.ts
-      - connector/profiles/**
+      - workbench/Dockerfile
+      - workbench/.dockerignore
+      - workbench/deploy/**
+      - workbench/server/bot-box/**
+      - workbench/server/procs.ts
+      - workbench/server/drivers/**
+      - workbench/server/engine-homes/**
+      - workbench/shared/bot-sandbox.ts
+      - workbench/deploy/box/profiles/**
       - .github/workflows/docker.yml
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: workbench
 
 jobs:
   build-and-smoke:
@@ -687,7 +691,7 @@ jobs:
           { echo "chrome=$chrome"; echo "chromium=$chromium"; echo "engines=${engines# }"; echo "engines_tag=$engines_tag"; } | tee -a "$GITHUB_OUTPUT"
       - uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
-          context: .
+          context: workbench
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
@@ -715,7 +719,7 @@ jobs:
       - id: home
         uses: docker/build-push-action@53b7df96c91f9c12dcc8a07bcb9ccacbed38856a # v7.3.0
         with:
-          context: .
+          context: workbench
           target: cloud-home
           build-args: |
             CHROME_CACHE_TAG=${{ steps.keys.outputs.chrome }}

@@ -45,6 +45,10 @@ concurrency:
   group: ci-${{ github.event_name == 'merge_group' && github.event.merge_group.head_ref || github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event_name == 'push' && github.ref || format('{0}-{1}', github.event_name, github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+defaults:
+  run:
+    working-directory: workbench
+
 jobs:
   # ── The test leg, in pieces ──────────────────────────────────────────────
   # Platform-independent checks run once, the suite runs in shards per
@@ -88,8 +92,11 @@ jobs:
           filter: blob:none
           persist-credentials: false
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - name: Select checks for this change
@@ -97,7 +104,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           OMB_CI_LINUX_IN_STATIC: ${{ runner.environment == 'self-hosted' }}
-        run: node scripts/ci-scope.mjs
+        # The repository root, not workbench/: the scope reads paths across the whole
+        # repository, .github/workflows/ among them.
+        working-directory: .
+        run: node workbench/scripts/ci-scope.mjs
       - run: pnpm install --frozen-lockfile
       - name: Verify CI selection
         run: pnpm exec vitest run scripts/ci-scope.test.ts scripts/ci-linux-lanes.test.ts scripts/ci-workflow.test.ts
@@ -147,7 +157,7 @@ jobs:
         if: failure() && steps.scope.outputs.linux_lanes
         with:
           name: behavior-evals-reports-${{ github.sha }}-${{ github.run_attempt }}
-          path: evals/reports/runs/
+          path: workbench/evals/reports/runs/
           if-no-files-found: warn
           retention-days: 7
 
@@ -165,8 +175,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
@@ -225,8 +238,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
@@ -278,8 +294,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
@@ -306,7 +325,7 @@ jobs:
         if: failure()
         with:
           name: behavior-evals-reports-${{ github.sha }}-${{ github.run_attempt }}
-          path: evals/reports/runs/
+          path: workbench/evals/reports/runs/
           if-no-files-found: warn
           retention-days: 7
 
@@ -327,8 +346,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
@@ -343,8 +365,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
@@ -369,8 +394,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
@@ -395,6 +423,9 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: .
     steps:
       - name: Every required job passed
         env:
@@ -432,6 +463,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
       - name: Install and reuse the pinned connector in an isolated fixture
         env:
@@ -454,8 +486,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
@@ -490,8 +525,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
@@ -512,12 +550,12 @@ jobs:
         with:
           name: control-omb-ui-chat-screenshot
           path: |
-            .omb-scratch/verify-evidence/chat-ui.png
-            .omb-scratch/verify-evidence/thinking-timer-anchored.png
-            .omb-scratch/verify-evidence/share-team-dialog.png
-            .omb-scratch/verify-evidence/mobile-code-blocks/
-            .omb-scratch/verify-evidence/inline-page-height/
-            .omb-scratch/verify-evidence/room-pages-*.png
+            workbench/.omb-scratch/verify-evidence/chat-ui.png
+            workbench/.omb-scratch/verify-evidence/thinking-timer-anchored.png
+            workbench/.omb-scratch/verify-evidence/share-team-dialog.png
+            workbench/.omb-scratch/verify-evidence/mobile-code-blocks/
+            workbench/.omb-scratch/verify-evidence/inline-page-height/
+            workbench/.omb-scratch/verify-evidence/room-pages-*.png
           if-no-files-found: warn
           retention-days: 7
 
@@ -545,8 +583,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
@@ -571,8 +612,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - name: Install package validation and native smoke tools
@@ -651,8 +695,11 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3 # v6.0.10
+        with:
+          package_json_file: workbench/package.json
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
+          cache-dependency-path: workbench/pnpm-lock.yaml
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile

@@ -7,9 +7,9 @@ name: Podman service
 on:
   pull_request:
     paths:
-      - deploy/podman/install.sh
-      - deploy/update.sh
-      - deploy/e2e/podman.sh
+      - workbench/deploy/podman/install.sh
+      - workbench/deploy/update.sh
+      - workbench/deploy/e2e/podman.sh
       - .github/workflows/podman-service.yml
   workflow_dispatch:
 
@@ -19,6 +19,10 @@ permissions:
 concurrency:
   group: podman-service-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: workbench
 
 jobs:
   e2e:

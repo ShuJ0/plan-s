@@ -10,7 +10,7 @@ import { DATA_FORMAT } from "../server/data-format.ts";
 // Cloud home. A pull downloads every layer whose digest changed, and a layer's
 // digest changes when anything beneath it does.
 const dockerfile = readFileSync(new URL("../Dockerfile", import.meta.url), "utf8");
-const workflow = parse(readFileSync(new URL("../.github/workflows/docker.yml", import.meta.url), "utf8"));
+const workflow = parse(readFileSync(new URL("../../.github/workflows/docker.yml", import.meta.url), "utf8"));
 
 interface Step { op: string; args: string }
 interface Stage { name: string; from: string; platform?: string; steps: Step[] }
@@ -227,6 +227,9 @@ describe("container images", () => {
     expect(qemu).toBeGreaterThan(-1);
     expect(qemu).toBeLessThan(server);
     expect(steps[server].with!.platforms).toBe("linux/amd64,linux/arm64");
+    // The build context is the Workbench tree at the repository root, where its Dockerfile lives.
+    expect(steps[server].with!.context).toBe("workbench");
+    expect(steps.find(step => step.id === "home")!.with).toMatchObject({ context: "workbench" });
     expect(steps.find(step => step.id === "home")!.with).not.toHaveProperty("platforms");
     // and an arm64 runner proves the arm64 image boots, serves and browses before anything is published
     const arm = workflow.jobs["arm64-smoke"];
