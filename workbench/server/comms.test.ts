@@ -540,7 +540,7 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
   );
 
   it(
-    "lets a section Chief create a safe operator and delegate work to it",
+    "refuses a section Chief's create_bot: team setup is not available in this build, and creates nothing",
     async () => {
       const chief = await named("Atlas", {
         section: "Launch",
@@ -548,48 +548,27 @@ describe("routine comms e2e on the job runtime (fake ACP fleet)", () => {
         approvalMode: "ask",
         modelSelection: { instanceId: "chiefCreator", model: "fake-model" },
       });
-      const defaultSelection = chief.modelSelection;
-
-      const send = await startRoutine(chief.id, "Create the specialist team and start the design review.");
-      expect(send.status).toBe(201);
-      const threadId = send.body.run.threadId;
-      // Team setup applies at once at every level, Ask included: its one record is a notice with Undo, and nothing waits on a person.
-      let notice: any;
-      await waitUntil(async () => {
+      try {
+        const send = await startRoutine(chief.id, "Create the specialist team and start the design review.");
+        expect(send.status).toBe(201);
+        const threadId = send.body.run.threadId;
+        // The fixture's Chief lists its peers, calls create_bot, then reaches for the id create_bot would have made.
+        await waitUntil(async () => {
+          const messages = (await api("GET", `/api/threads/${threadId}/messages?limit=50`)).body.messages ?? [];
+          const settled = await bot(chief.id);
+          return messages.some((message: any) => message.role === "bot" && message.kind === "text" && message.text?.startsWith("team created:"))
+            && !settled?.busy;
+        }, 30_000, "the Chief's create_bot turn never settled");
         const messages = (await api("GET", `/api/threads/${threadId}/messages?limit=50`)).body.messages ?? [];
-        notice = messages.find((message: any) => message.card?.requestId && message.card?.teamSetupRequest)?.card;
-        return Boolean(notice);
-      }, 30_000, "create_bot never showed the team setup notice");
-      expect(notice).toMatchObject({ title: "Team setup applied", autoApplied: true, answered: "allow", options: [] });
 
-      let operator: any;
-      let work: any[] = [];
-      await waitUntil(async () => {
-        const sent = (await api("GET", `/api/threads/${threadId}/messages?limit=50`)).body.messages ?? [];
-        if (!sent.some((message: any) => message.kind === "activity" && message.tool?.name === "Sent to Pixel")) return false;
-        operator = (await api("GET", "/api/bots")).body.bots.find((bot: any) => bot.name === "Pixel" && bot.section === "Launch");
-        work = [];
-        for (const task of operator?.tasks ?? []) {
-          work.push(...((await api("GET", `/api/threads/${task.threadId}/messages?limit=50`)).body.messages ?? []));
-        }
-        return work.some((message: any) => message.text?.includes("Review the new onboarding flow."));
-      }, 30_000, "Chief never created and delegated to Pixel");
-
-      expect(operator).toMatchObject({
-        title: "Product designer",
-        description: "Design and review the user experience.",
-        section: "Launch",
-        autoApprove: false,
-        approvalMode: "full",
-        modelSelection: defaultSelection,
-      });
-      expect(operator.chiefOfStaff).toBeFalsy();
-      // A bot a Chief creates starts with the Chief's own connected apps, never more.
-      const atlas = (await api("GET", "/api/bots")).body.bots.find((bot: any) => bot.id === chief.id);
-      expect(operator.composio).toEqual(atlas.composio);
-      expect(operator.mcpServers).toEqual(atlas.mcpServers);
-      expect(notice.teamSetupRequest.undo.created).toEqual([operator.id]);
-      expect(work.some((message: any) => message.text?.includes("Review the new onboarding flow."))).toBe(true);
+        // Team setup is fail-closed here: no review card, no operator, and no delegation to one.
+        expect(messages.some((message: any) => message.card?.teamSetupRequest)).toBe(false);
+        expect((await api("GET", "/api/bots")).body.bots.filter((candidate: any) => candidate.name === "Pixel" && candidate.section === "Launch")).toEqual([]);
+        expect(messages.some((message: any) => message.kind === "activity" && message.tool?.name === "Sent to Pixel")).toBe(false);
+      } finally {
+        // This suite shares one fixture: leave no Chief, run or hand-off row behind for the tests that follow.
+        await api("DELETE", `/api/bots/${chief.id}`).catch(() => {});
+      }
     },
     60_000,
   );
