@@ -337,12 +337,10 @@ describe("CLI startup lifecycle", () => {
     expect(output).toContain("· chat and approvals");
     expect(output).toContain(`Link           ${pairingUrl}`);
     expect(output).toMatch(/[▀▄█]/);
-    expect(output).toContain(`Or open ${origin}/pair on your phone and enter the code.`);
-    expect(output).toContain("On Android, open the Workbench app and scan the QR with its pairing scanner.");
+    expect(output).toContain("  Desktop app   ＋ → Connect to another computer, paste the link");
+    expect(output).toContain("  Phone         scan this with the Workbench app");
     expect(output).toContain(qrToString(inviteUrl));
     expect(output).not.toContain(qrToString(pairingUrl));
-    expect(output).toContain("client access: chat and approvals, not settings or pairing administration");
-    expect(output).toContain("Scanning a QR does not mean the phone is paired.");
     expect(output).toContain("Waiting for you to connect on the phone.");
     expect(output).not.toMatch(/pairing complete|phone (?:is |successfully )?connected|paired successfully/i);
   });

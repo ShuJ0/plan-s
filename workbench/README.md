@@ -21,10 +21,10 @@
 ## 状态：**结构已拆开，typecheck + 测试已收口**
 
 指向已删模块的引用已逐处清理（#14）：`pnpm typecheck`（src 与 server 两个 tsconfig）0 错误，
-`pnpm test`（vitest、electron node tests、packaged server smoke）可运行，但当前仍有 4 个**预存在**失败（非本票引入）：
-`scripts/docker-image.test.ts` 的 cloud-home 子环境 stub、`scripts/server-installer.test.ts` 读取 #1 已删除的
-`connector/install.sh`、`server/request-auth.test.ts` 的 companion 变更期望、`server/cli-lifecycle.test.ts` 的
-phone 指示文案。全量测试仍受宿主 SIGKILL 限制（见 #27）；验收以相关子集和 electron node tests 为准。
+`pnpm test`（vitest、electron node tests、packaged server smoke）可运行，基线用例已全绿；#38 修正了原先
+4 条预存在失败（`scripts/docker-image.test.ts`、`scripts/server-installer.test.ts`、`server/request-auth.test.ts`、
+`server/cli-lifecycle.test.ts`），均按当前「无 Cloud / 无 phone companion」架构收口。全量测试仍受宿主
+SIGKILL 限制（见 #27）；验收以相关子集和 electron node tests 为准。
 保留功能里被连带裁掉的部分（引擎登录、MCP OAuth 登录、部门/分组对话框、sign-in 卡）已从上游恢复。
 接下来是画布/卡片/执行器的施工票（#15–#18）。
 
