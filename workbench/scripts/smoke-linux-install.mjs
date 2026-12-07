@@ -67,7 +67,8 @@ database cannot resolve the RPM's Fedora dependencies, so the RPM lane uses
 --nodeps after asserting the declarations; on Fedora set OMB_RPM_RESOLVE_DEPS=1
 and let rpm resolve them.
 
---dry-run prints the plan and the tools this host is missing, without root.
+--dry-run prints the plan and the tools this host is missing, without root;
+the artifact paths need not exist.
 On a development machine, run the portable half instead:
   pnpm exec vitest run scripts/linux-install-acceptance.test.ts`;
 
@@ -92,7 +93,10 @@ if (!dryRun && (process.platform !== "linux" || process.getuid?.() !== 0)) {
 
 const artifacts = { deb: path.resolve(positional[0]), rpm: path.resolve(positional[1]) };
 for (const [format, artifact] of Object.entries(artifacts)) {
-  if (!artifact.endsWith(`.${format}`) || !fs.existsSync(artifact)) {
+  if (!artifact.endsWith(`.${format}`)) {
+    fail(`pass the built .${format} artifact; ${artifact} does not have the .${format} suffix`);
+  }
+  if (!dryRun && !fs.existsSync(artifact)) {
     fail(`pass the built .${format} artifact; ${artifact} does not exist`);
   }
 }
@@ -333,6 +337,8 @@ function acceptDeb(artifact) {
   assertInstalled("deb", version, "the fresh DEB install");
   assertInstalledFiles("DEB");
   assertDataFolder("the fresh DEB install");
+  console.log("[smoke-linux-install] DEB: launch the installed app and check its window title");
+  launchInstalledApp();
   command("dpkg", ["--purge", PACKAGE_NAME], "dpkg --purge could not remove the Workbench DEB");
   assertRemoved("deb", "the DEB purge");
   assertDataFolder("the DEB purge");

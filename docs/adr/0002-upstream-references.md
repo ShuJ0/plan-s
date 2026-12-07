@@ -78,7 +78,7 @@
 
 用户可见的 `openmausbot.com` 运营入口（docs / pricing / accounts / cloud / relay）已按 #44 收敛：应用不再打开上游
 Docs、Pricing、Accounts、Cloud 或 Relay 页面。本仓库没有公开文档站，所以没有把 Docs 链接改指私有仓库，而是删除入口、
-保留本地说明；Help Center / approval-levels 仍指向本仓库 docs（仓库公开后才可读，属于发布链路的已知缺口）。保留的
+保留本地说明；Help Center / approval-levels 仍指向私有仓库 `ShuJ0/plan-s` 的 docs，仓库公开前不可读，受 #39 阻塞。保留的
 小写域只出现在运行期端点、兼容读取和测试数据中，逐项见“上游运营域名（小写）白名单”。
 
 ## 迁移步骤（运维/用户视角）
@@ -201,11 +201,11 @@ https://github.com/milind-soni/OpenMausBot/releases/download/browser-engine-v0.3
 
 - 用户可见的 `openmausbot.com` 运营入口已移除（#44）：`src/lib/app-links.ts` 不再导出 Docs / Pricing / Privacy /
   Cloud Plan 链接；Passkey、隐私开关、首启欢迎和 Bot 限额弹窗改成本地说明；What's new 的 Cloud/Team 网站按钮移除。
-  Help Center / docs / approval-levels 仍指本仓库 docs，仓库公开前不可读（发布链路缺口，见下）。
+  Help Center / docs / approval-levels 仍指向私有仓库 `ShuJ0/plan-s` 的 docs，仓库公开前不可读，受 #39 阻塞（发布链路缺口，见下）。
 - 运行期仍保留少量上游运营域（accounts / cloud / relay / `mcp.mausbot.com` 等）：它们不是用户点击的链接，且都可由
   环境变量或服务器下发的地址覆盖；逐项理由见“上游运营域名（小写）白名单”。
 - 上游浏览器二进制 URL 依赖上游仓库可用性（见上）。
-- 指向私有仓库 `ShuJ0/plan-s` 的链接与数据源要求仓库（含 docs 与 GHCR 包）公开：`src/lib/app-links.ts` 的
+- 指向私有仓库 `ShuJ0/plan-s` 的链接与数据源要求仓库（含 docs 与 GHCR 包）公开（#39）：`src/lib/app-links.ts` 的
   Help Center / docs / releases / approval-levels 链接、`shared/release-notes.ts` 的 release notes 文件、
   `server/update-check.ts` 返回的 release 页，以及 `server/model-manifest/manifest.ts`、`deploy/`、
   `src/lib/bot-sandbox.ts` 里 `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer/stable 链接。

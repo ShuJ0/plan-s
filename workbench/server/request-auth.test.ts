@@ -357,6 +357,16 @@ describe("resolveRequestAuth", () => {
       loopbackMutationToken: "desktop-secret", companionMutationToken: "relay-secret",
     });
     expect(plain.auth).toEqual({ kind: "loopback", scopes: ["admin", "client"] });
+    // A valid companion token carries LOOPBACK_SCOPES; downstream route and session tests own the narrower rules.
+    for (const [method, path] of [
+      ["PATCH", "/api/config"], ["POST", "/api/auth/pairing"], ["GET", "/api/auth/sessions"],
+      ["POST", "/api/live/device-revoked"],
+      ["POST", "/api/bots/b/browser/live"], ["GET", "/api/bots/b/browser/action"], ["POST", "/api/bots/b/browser/restart"],
+    ] as const) {
+      expect(check(method, path).auth, `${method} ${path}`).toEqual({
+        kind: "loopback", scopes: ["admin", "client"], companionDevice: "phone-1",
+      });
+    }
     const forged: Record<string, string>[] = [
       { "x-openmausbot-companion-auth": "" },
       { "x-openmausbot-companion-auth": "desktop-secret" },

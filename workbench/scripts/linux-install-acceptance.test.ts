@@ -1,9 +1,10 @@
 // The acceptance's portable half: what an installed Workbench package must look
 // like on disk, what dpkg/rpm must report after an in-place upgrade, and what
 // must survive an uninstall. The Linux-only half (dpkg, rpm, an installed
-// Electron app) lives in smoke-linux-install.mjs and runs in CI.
+// Electron app) lives in smoke-linux-install.mjs and runs on an Ubuntu host or
+// container; these portable rules run on macOS and Linux.
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { readFileSync } from "node:fs";
@@ -354,13 +355,11 @@ describe("installed-app launch smoke", () => {
 });
 
 describe("smoke-linux-install.mjs dry run", () => {
-  it("accepts real artifact names and prints the install/upgrade plan on any host", () => {
+  it("accepts artifact names whose paths do not exist, and prints the install/upgrade plan on any host", () => {
     const directory = mkdtempSync(path.join(os.tmpdir(), "omb-install-plan-"));
     try {
       const deb = path.join(directory, "Workbench-amd64.deb");
       const rpm = path.join(directory, "Workbench-x86_64.rpm");
-      writeFileSync(deb, "fixture");
-      writeFileSync(rpm, "fixture");
       const result = runRunner(["--dry-run", deb, rpm]);
       expect(result.stderr, result.stderr).toBe("");
       expect(result.status).toBe(0);

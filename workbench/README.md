@@ -56,8 +56,8 @@ SIGKILL 限制（见 #27）；验收以相关子集和 electron node tests 为�
 - What's new 的 Cloud/Team 网站按钮移除；team invite 仍使用服务器下发的团队页地址，不是硬编码上游域。
 - 保留的运行期上游端点（accounts 控制面、cloud 反馈上报、relay 传输、companion broker）不是用户点击的链接，逐项理由与白名单见 ADR。
 
-Help Center / approval-levels 仍指向本仓库 `docs/`；仓库公开前这些链接不可读，这是发布链路的已知缺口（见上文与 ADR）。
-链接集合由 `src/lib/app-links.test.ts` 钉住：任何指向 `openmausbot.com` 的用户可见地址都会让该测试失败。
+Help Center / approval-levels 仍指向私有仓库 `ShuJ0/plan-s` 的 `docs/`；仓库公开前这些链接不可读，属于 #39 跟踪的发布链路阻塞（见上文与 ADR）。
+`src/lib/app-links.ts` 导出的链接集合由 `src/lib/app-links.test.ts` 钉住；组件或服务器下发的 URL 不在该测试范围内。
 
 ### 自动更新的真实状态（重要）
 
@@ -166,13 +166,15 @@ sudo node scripts/smoke-linux-install.mjs \
   `/usr/share/applications/com.shuj0.workbench.desktop` 是 `Name=Workbench` / `Exec=/opt/Workbench/openmausbot %U` /
   `StartupWMClass=com.shuj0.workbench` / `MimeType` 同时注册 `workbench` 与 `openmausbot` 两个 scheme，
   `app.asar` 里的 launcher 标记为 `X-Workbench-LocalApp`（同时保留 `X-OpenMausBot-LocalApp` 兼容读取），
-  数据目录 `~/.workbench` 未被改动 → `dpkg --purge` → 包记录、`/opt/Workbench`、desktop entry、图标都消失，
-  数据目录仍在。
+  `~/.workbench` 的预置文件未被改动或删除，再用 `scripts/smoke-linux-package.mjs` 的单 lane 启动并断言窗口标题是
+  `Workbench` → `dpkg --purge` → 包记录、`/opt/Workbench`、desktop entry、图标都消失，预置文件仍在。
 - **同包名升级**：先装一个 `0.1.7` 的合成旧包（`0775` 目录、旧 `openmausbot.desktop`、旧 `openmausbot`），
-  再 `dpkg -i` 新包 / 用 `rpm -U` 升级新包；断言只剩一条包记录、版本是新版本、旧文件被替换、数据目录未变，
-  然后卸载并再次检查数据目录。
-- **RPM**：先 `rpm -i` 全新安装，再用 `scripts/smoke-linux-package.mjs` 的单 lane 真正启动
-  `/opt/Workbench/openmausbot`，断言窗口标题是 `Workbench`；随后 `rpm -e`，再做同包名 `rpm -U` 升级与卸载。
+  再 `dpkg -i` 新包 / 用 `rpm -U` 升级新包；断言只剩一条包记录、版本是新版本、旧文件被替换、预置文件未变，
+  然后卸载并再次检查预置文件。
+- **数据目录检查的范围**：只比对运行前已存在的文件；窗口标题 lane 会让应用写出缓存/日志等运行期文件，
+  新增文件不在检查范围内，避免 Linux lane 因真实运行产物而误报。
+- **RPM**：先 `rpm -i` 全新安装，同样用启动 lane 断言窗口标题是 `Workbench`；随后 `rpm -e`，再做同包名
+  `rpm -U` 升级与卸载。两种格式装出的 `/opt/Workbench` 布局相同，复用同一个启动 lane。
 
 **依赖处理（Ubuntu 上的真实约束）**：DEB lane 先读产物自己的 `Depends`（`dpkg-deb --field`），
 声明里必须含 `apparmor`；缺的包用 `apt-get install -y --no-install-recommends` 补齐后再 `dpkg -i`——
@@ -190,7 +192,7 @@ RPM lane 用 `rpm -qpR` 断言产物声明了 Fedora 需要的 8 个依赖（`gt
 ```sh
 cd workbench
 pnpm exec vitest run scripts/linux-install-acceptance.test.ts
-node scripts/smoke-linux-install.mjs --dry-run <deb> <rpm>   # 只打印计划与缺失工具，不需要 root
+node scripts/smoke-linux-install.mjs --dry-run <deb> <rpm>   # 路径可不存在；只打印计划与缺失工具，不需要 root
 ```
 
 **CI 现状（重要）**：workflow 放在 `workbench/.github/workflows/`，而 GitHub 只读取仓库根目录的
