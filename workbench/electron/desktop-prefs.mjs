@@ -218,7 +218,7 @@ export function createDesktopPrefs({ read, write }) {
  * `silenced()`: this run sends no analytics whatever the switch says (launch-analytics.mjs analyticsSilenced).
  * `analyticsChosen()`: this computer's page saved the usage-data choice.
  */
-export function registerDesktopPrefs({ prefs: given, ipcMain, read, write, page, localConfig = () => null, languageChanged = () => {}, onLanguage = () => {}, onShown = () => {}, frame = null, silenced = () => false, analyticsChosen = () => {}, now = Date.now, systemName = accountFullName }) {
+export function registerDesktopPrefs({ prefs: given, ipcMain, read, write, page, localConfig = () => null, languageChanged = () => {}, onLanguage = () => {}, onShown = () => {}, frame = null, silenced = () => false, analyticsChosen = () => {}, now: _now = Date.now, systemName = accountFullName }) {
   let prefs = given ?? null;
   const store = () => prefs ??= createDesktopPrefs({ read, write });
   const from = (channel, pages, handler) => (event, ...args) => {
