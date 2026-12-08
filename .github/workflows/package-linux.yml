@@ -95,7 +95,16 @@ jobs:
         # Installs the current published release over a copy named after a
         # version, which is the shape that used to orphan the launcher. Runs
         # against the real feed, so it also covers the differential download.
-        run: pnpm smoke:linux-update
+        # Before the first release there is no feed to update from: record the
+        # skip in the summary and keep the install acceptance as the gate.
+        run: |
+          feed=https://github.com/ShuJ0/plan-s/releases/latest/download/latest-linux.yml
+          if ! curl -fsSL --max-time 20 "$feed" >/dev/null; then
+            echo "::notice title=AppImage update smoke skipped::No published Linux release feed at $feed (needs #39)."
+            echo "AppImage update smoke skipped: no published Linux release feed (latest-linux.yml 404; needs #39). The install acceptance above is the real gate." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          pnpm smoke:linux-update
       - name: Configure Chromium sandbox for the unpacked app
         run: |
           sudo chown root:root release/linux-unpacked/chrome-sandbox
