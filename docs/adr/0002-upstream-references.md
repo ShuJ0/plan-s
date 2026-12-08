@@ -56,12 +56,15 @@
 
 ### 3. 更新源与发布链路的真实状态
 
-`ShuJ0/plan-s` 是**私有仓库**，且当前**没有任何 release**。因此：
+`ShuJ0/plan-s` **已公开**（2026-12-08 核对：`visibility: public`），但当前**没有任何 release**。因此：
 
 - `electron-builder.yml` 的 `publish.owner/repo` 指向 `ShuJ0/plan-s`，产物内 `app-update.yml` 不再出现上游坐标；
 - `server/update-check.ts` 的 latest/stable URL 指向自有仓库；首个 release 发布前 stable channel 不存在（404），
   update-check 会按既有逻辑报“读取失败/无更新”，不会回退到上游；
-- README 已如实说明“在首个 release 与仓库可读性就绪前，自动更新不可用”；
+- 首个 release 仍被两件事阻塞：为 macOS 签名/公证准备 5 个仓库 secrets（`MAC_CERT_P12_BASE64`、
+  `MAC_CERT_PASSWORD`、`APPLE_API_KEY_P8_BASE64`、`APPLE_API_KEY_ID`、`APPLE_API_ISSUER_ID`），以及一次
+  真实的 `release.yml` 运行；`release.yml` 的 `prepare` job 现在缺任何一个就在构建前失败，并用一行
+  `::error::` 列出全部缺失项。发布步骤见 `docs/release.md`；README 的公开状态文案由 #41 更新；
 - `/releases/latest/download/Workbench.AppImage` 等稳定链接同样要等首个 release；
 - `docker.yml` 只发布 `ghcr.io/<owner>/workbench`（`<owner>` 为小写仓库 owner），与 `deploy/install.sh`、
   `compose.yaml`、`deploy/podman/install.sh` 拉取的名字一致；`promote-stable.yml` 只移动这个镜像的 stable tag。
@@ -77,8 +80,8 @@
 源码、测试 fixture、workflow、脚本中的 `milind-soni/OpenMausBot` 与 `milind-soni` 坐标已改为自有仓库或删除。
 
 用户可见的 `openmausbot.com` 运营入口（docs / pricing / accounts / cloud / relay）已按 #44 收敛：应用不再打开上游
-Docs、Pricing、Accounts、Cloud 或 Relay 页面。本仓库没有公开文档站，所以没有把 Docs 链接改指私有仓库，而是删除入口、
-保留本地说明；Help Center / approval-levels 仍指向私有仓库 `ShuJ0/plan-s` 的 docs，仓库公开前不可读，受 #39 阻塞。保留的
+Docs、Pricing、Accounts、Cloud 或 Relay 页面。本仓库没有公开文档站，所以没有把 Docs 链接改指自有仓库，而是删除入口、
+保留本地说明；Help Center / approval-levels 仍指向 `ShuJ0/plan-s` 的 docs，仓库已公开，这些链接可匿名读取。保留的
 小写域只出现在运行期端点、兼容读取和测试数据中，逐项见“上游运营域名（小写）白名单”。
 
 ## 迁移步骤（运维/用户视角）
@@ -215,16 +218,18 @@ https://github.com/ShuJ0/plan-s/releases/download/browser-engine-v0.36.0-omb.1/a
 
 - 用户可见的 `openmausbot.com` 运营入口已移除（#44）：`src/lib/app-links.ts` 不再导出 Docs / Pricing / Privacy /
   Cloud Plan 链接；Passkey、隐私开关、首启欢迎和 Bot 限额弹窗改成本地说明；What's new 的 Cloud/Team 网站按钮移除。
-  Help Center / docs / approval-levels 仍指向私有仓库 `ShuJ0/plan-s` 的 docs，仓库公开前不可读，受 #39 阻塞（发布链路缺口，见下）。
+  Help Center / docs / approval-levels 仍指向 `ShuJ0/plan-s` 的 docs；仓库已公开，这些链接可匿名读取。
 - 运行期仍保留少量上游运营域（accounts / cloud / relay / `mcp.mausbot.com` 等）：它们不是用户点击的链接，且都可由
   环境变量或服务器下发的地址覆盖；逐项理由见“上游运营域名（小写）白名单”。
 - Windows 浏览器二进制已改为本仓库 prerelease 的自有公开资产（见上），不再依赖上游 asset 的可用性；
   但替换构建仍须先通过 Windows 冷启动验收。
-- 指向私有仓库 `ShuJ0/plan-s` 的链接与数据源要求仓库（含 docs 与 GHCR 包）公开（#39）：`src/lib/app-links.ts` 的
-  Help Center / docs / releases / approval-levels 链接、`shared/release-notes.ts` 的 release notes 文件、
-  `server/update-check.ts` 返回的 release 页，以及 `server/model-manifest/manifest.ts`、`deploy/`、
-  `src/lib/bot-sandbox.ts` 里 `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer/stable 链接。
-  模型清单读取失败时回退到随包内置副本（`BUNDLED_MODEL_MANIFEST`）；`curl` 安装器没有回退，需要可读仓库或本地副本。
+- 指向 `ShuJ0/plan-s` 的链接与数据源：仓库已公开，`raw.githubusercontent.com` 的 installer/doc 链接可匿名读取；
+  `releases` 链接仍要等首个 release，`channels/stable.json` 要等首次 `promote-stable.yml`，GHCR 镜像要等首次
+  镜像发布并确认包为 public（#40）。涉及 `src/lib/app-links.ts` 的 Help Center / docs / releases /
+  approval-levels 链接、`shared/release-notes.ts` 的 release notes 文件、`server/update-check.ts` 返回的
+  release 页，以及 `server/model-manifest/manifest.ts`、`deploy/`、`src/lib/bot-sandbox.ts` 里
+  `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer/stable 链接。模型清单读取失败时回退到随包内置副本
+  （`BUNDLED_MODEL_MANIFEST`）；`curl` 安装器在 `channels` 分支存在前仍读不到 `stable.json`。
 - 发布链路：`release.yml` 的 legacy updater mirror（含 Publish 步骤里的 legacy edit/view）由仓库变量
   `LEGACY_RELEASES_REPO` 控制；未配置时只发布 canonical feed，npm/docker/connector/relay 的 dispatch 照常运行。
 - 图标文件保持上游原样（用户明确要求）。
