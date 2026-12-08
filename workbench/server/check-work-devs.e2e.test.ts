@@ -7,9 +7,9 @@ import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.
 import { request } from "../scripts/mcp-server.ts";
 
 // A check before done brief quotes the answer it checks. An answer that drafts an "@devs ..." line for the person
-// must not send a report from the checker's thread: only what the person types does.
+// must not send a report from the checker's thread. This build sends no @devs report at all.
 
-it("never sends a report for an @devs draft quoted in a check before done brief; the person's own @devs still goes", async () => {
+it("never sends a report for an @devs draft quoted in a check before done brief, and sends none for the person's own @devs either", async () => {
   const received: Array<Record<string, string>> = [];
   const endpoint = createServer((incoming, response) => {
     const chunks: Buffer[] = [];
@@ -41,12 +41,14 @@ it("never sends a report for an @devs draft quoted in a check before done brief;
       await cli("send", "--bot", worker.id, "--task", worker.activeTaskId, "--text", "Write the bug report for the grey export button, I will send it myself.");
       await expect.poll(async () => ((await api(`/api/threads/${worker.activeTaskId}/messages`)).messages as any[])
         .some((message) => message.tool?.name === "Checked by Vera · passed in round 1"), { timeout: 60_000, interval: 250 }).toBe(true);
+      expect(received).toEqual([]);
 
       await cli("send", "--bot", worker.id, "--task", worker.activeTaskId, "--text", "@devs the export button stays grey after an upload");
-      await expect.poll(() => received.length, { timeout: 60_000, interval: 250 }).toBeGreaterThan(0);
-      expect(received).toHaveLength(1);
-      expect(received[0]!.description).toContain("the export button stays grey after an upload");
-      expect(received[0]!.description).not.toContain("check before done");
+      await expect.poll(async () => ((await api(`/api/threads/${worker.activeTaskId}/messages`)).messages as any[])
+        .some((message) => message.role === "bot" && message.text === "Sent."), { timeout: 60_000, interval: 250 }).toBe(true);
+      expect(received).toEqual([]);
+      expect(((await api(`/api/threads/${worker.activeTaskId}/messages`)).messages as any[])
+        .some((message) => /Sent to the Workbench team/.test(message.tool?.name ?? ""))).toBe(false);
     } finally {
       await session.close();
     }

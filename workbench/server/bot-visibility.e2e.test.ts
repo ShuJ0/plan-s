@@ -445,7 +445,7 @@ posixOnly("per-bot visibility on a shared workspace", () => {
     }
   }, 90_000);
 
-  it("never shows a member a bot created, copied or imported already restricted", async () => {
+  it("never shows a member a bot created already restricted, and creates nothing from a team import", async () => {
     const bob = openStream(BOB);
     try {
       expect(await bob.ready()).toBeTruthy();
@@ -453,23 +453,21 @@ posixOnly("per-bot visibility on a shared workspace", () => {
       expect(created.status, JSON.stringify(created.body)).toBe(201);
       expect(created.body.bot.visibility).toBe("admins");
       expect((await api("POST", "/api/bots", { name: "Bad", visibility: { people: ["nope"] } }, BOSS)).status).toBe(400);
-      const manifest = { body: { format: "openmaus.team", version: 2, team: { name: "Copy", members: [{ key: "helper", name: "Copy helper", appearance: { color: "blue" } }] } } };
+      const manifest = { format: "openmaus.team", version: 2, team: { name: "Copy", members: [{ key: "helper", name: "Copy helper", appearance: { color: "blue" } }] } };
       const imported = await fetch(`${BASE}/api/teams/import?visibility=${encodeURIComponent(JSON.stringify({ people: [ADA] }))}`, {
-        method: "POST", headers: headers(BOSS), body: JSON.stringify(manifest.body),
+        method: "POST", headers: headers(BOSS), body: JSON.stringify(manifest),
       });
-      const importedBody = await imported.json() as { bots: Array<{ id: string; name: string }> };
-      expect(imported.status, JSON.stringify(importedBody)).toBe(201);
-      const importedIds = importedBody.bots.map((bot) => bot.id);
-      expect(importedIds.length).toBeGreaterThan(0);
+      expect(imported.status).toBe(404);
+      expect(await imported.json()).toEqual({ error: "no route: POST /api/teams/import" });
+      expect((await fetch(`${BASE}/api/teams/import?visibility=nobody`, { method: "POST", headers: headers(BOSS), body: JSON.stringify(manifest) })).status).toBe(404);
       const boss = (await api("GET", "/api/bots?messages=0", undefined, BOSS)).body.bots;
-      for (const id of importedIds) expect(boss.find((bot: any) => bot.id === id).visibility).toEqual({ people: [ADA] });
-      expect((await fetch(`${BASE}/api/teams/import?visibility=nobody`, { method: "POST", headers: headers(BOSS), body: JSON.stringify(manifest.body) })).status).toBe(400);
+      expect(boss.filter((bot: any) => bot.name === "Copy helper")).toEqual([]);
       await new Promise((r) => setTimeout(r, 500));
       const seen = JSON.stringify(bob.frames);
-      for (const hidden of [created.body.bot.id, created.body.bot.threadId, "Layoffs Planning", ...importedIds]) expect(seen).not.toContain(hidden);
+      for (const hidden of [created.body.bot.id, created.body.bot.threadId, "Layoffs Planning", "Copy helper"]) expect(seen).not.toContain(hidden);
       const list = (await api("GET", "/api/bots?messages=0", undefined, BOB)).body.bots.map((bot: any) => bot.id);
-      for (const id of [created.body.bot.id, ...importedIds]) expect(list).not.toContain(id);
-      for (const id of [created.body.bot.id, ...importedIds]) await api("DELETE", `/api/bots/${id}`, undefined, BOSS);
+      expect(list).not.toContain(created.body.bot.id);
+      await api("DELETE", `/api/bots/${created.body.bot.id}`, undefined, BOSS);
     } finally {
       bob.close();
     }
@@ -576,7 +574,7 @@ posixOnly("per-bot visibility on a shared workspace", () => {
     await api("DELETE", `/api/calendar-calls/${solo.body.call.id}`, undefined, BOSS);
   }, 90_000);
 
-  it("gives a bot a restricted Chief creates the Chief's own audience", async () => {
+  it("refuses a restricted Chief's create_bot and creates nothing", async () => {
     expect((await api("PATCH", `/api/bots/${ids.board}`, { chiefOfStaff: true, approvalMode: "ask" }, BOSS)).status).toBe(200);
     const bob = openStream(BOB);
     try {
@@ -593,17 +591,16 @@ posixOnly("per-bot visibility on a shared workspace", () => {
         body: JSON.stringify({ name: "Layoff Modeler", role: "Models RIF scenarios", instructions: "SECRET-INSTR model the reduction",
           modelSelection: { instanceId: "grok", model: engine.models.default } }),
       });
-      // Applies at Ask too: Workbench adds no card of its own.
-      const made = await created.json() as { id: string; state: string };
+      const made = await created.json() as { state: string; detail: string };
       expect(created.status, JSON.stringify(made)).toBe(201);
-      expect(made.state).toBe("applied");
-      const admin = (await api("GET", "/api/bots?messages=0", undefined, BOSS)).body.bots.find((b: any) => b.id === made.id);
-      expect(admin.visibility).toBe("admins");
+      expect(made).toEqual({ state: "blocked", detail: "Team setup is not available on this server." });
+      const admin = (await api("GET", "/api/bots?messages=0", undefined, BOSS)).body.bots;
+      expect(admin.find((b: any) => b.id === ids.board).visibility).toBe("admins");
+      expect(admin.some((b: any) => b.name === "Layoff Modeler")).toBe(false);
       await new Promise((r) => setTimeout(r, 500));
       const list = (await api("GET", "/api/bots?messages=0", undefined, BOB)).body;
-      expect(list.bots.map((b: any) => b.id)).not.toContain(made.id);
-      for (const hidden of [made.id, "Layoff Modeler", "SECRET-INSTR"]) expect(JSON.stringify(bob.frames)).not.toContain(hidden);
-      await api("DELETE", `/api/bots/${made.id}`, undefined, BOSS);
+      expect(list.bots.some((b: any) => b.name === "Layoff Modeler")).toBe(false);
+      for (const hidden of ["Layoff Modeler", "SECRET-INSTR"]) expect(JSON.stringify(bob.frames)).not.toContain(hidden);
     } finally {
       bob.close();
       await api("PATCH", `/api/bots/${ids.board}`, { chiefOfStaff: false, approvalMode: "full" }, BOSS);

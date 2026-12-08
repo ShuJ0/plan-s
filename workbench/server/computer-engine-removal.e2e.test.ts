@@ -61,6 +61,8 @@ function install(home: string, boatPort: () => number) {
     (await api("GET", `/api/threads/${threadId}/messages?limit=50`)).messages
       .filter((message: any) => message.kind === "activity").map((message: any) => String(message.tool?.name));
   const moveLines = async (threadId: string) => (await lines(threadId)).filter(line => line.includes(REMOVED));
+  const failedRow = async (threadId: string): Promise<any> =>
+    (await api("GET", `/api/threads/${threadId}/messages?limit=50`)).messages.find((message: any) => String(message.tool?.name ?? "").startsWith("error:"));
   const dump = async () => {
     let parsed: any = null;
     await expect.poll(() => {
@@ -105,7 +107,7 @@ function install(home: string, boatPort: () => number) {
     child = null;
     await waitForExit(proc, { signal: "SIGTERM" });
   }
-  return { data, dumpFile, api, send, bots, bot, editSavedBot, editConfig, lines, moveLines, turn, start, stop, log: () => output };
+  return { data, dumpFile, api, send, bots, bot, editSavedBot, editConfig, lines, moveLines, failedRow, turn, start, stop, log: () => output };
 }
 
 const claudeEntry = (dumpFile: string) => ({
@@ -237,18 +239,19 @@ describe("removing the Computer engine", () => {
 
     const movedAuto = await server.bot(auto.id);
     expect(movedAuto.modelSelection).toEqual(replacement);
-    expect(movedAuto.computer).toBe("cloud");
-    expect(await server.moveLines(auto.threadId)).toEqual([`Atlas now uses ${ENGINE_NAME}. ${REMOVED} Atlas still works on its cloud desktop.`]);
+    expect(movedAuto.computer).toBeUndefined();
+    expect(await server.moveLines(auto.threadId)).toEqual([`Atlas now uses ${ENGINE_NAME}. ${REMOVED}`]);
 
     const movedMixed = await server.bot(mixed.id);
     expect(movedMixed.modelSelection).toEqual(mixed.modelSelection);
     expect(movedMixed.computer).toBeUndefined();
     expect(await server.moveLines(mixed.threadId)).toEqual([]);
     expect(await server.moveLines(mixedConversation.threadId))
-      .toEqual([`This conversation now uses ${ENGINE_NAME}. ${REMOVED} It still works on Iris's cloud desktop.`]);
+      .toEqual([`This conversation now uses ${ENGINE_NAME}. ${REMOVED}`]);
     const mixedTask = movedMixed.tasks.find((task: any) => task.threadId === mixedConversation.threadId);
     expect(mixedTask.modelSelection).toEqual(replacement);
-    expect(mixedTask).toMatchObject({ surface: "cloud", surfaceAuto: true });
+    expect(mixedTask.surface).toBeUndefined();
+    expect(mixedTask.surfaceSource).toBeUndefined();
 
     const defaults = await server.api("GET", "/api/bot-defaults");
     expect(defaults.defaults.profile.modelSelection).toEqual(replacement);
@@ -265,16 +268,19 @@ describe("removing the Computer engine", () => {
     expect(await server.moveLines(auto.threadId)).toHaveLength(1);
     expect(await server.moveLines(mixedConversation.threadId)).toHaveLength(1);
 
-    const cloudTurn = await server.turn(starter.id, main, "Take a screenshot of the cloud computer.");
-    expect(cloudTurn.argv[cloudTurn.argv.indexOf("--model") + 1]).toBe(replacement.model);
-    expect(cloudTurn.mcpConfig.mcpServers.computer.args).toEqual([expect.stringMatching(/harness-mcp-proxy\.(?:ts|js)$/), "computer"]);
-    expect(boxesCreated).toBe(1);
+    await server.send(starter.id, main, "Take a screenshot of the cloud computer.");
+    const cloudRefusal = "error: Bots here can get their own cloud desktops from Boat, a paid service. Connect your Boat account in AI › Other services.";
+    await expect.poll(async () => (await server.failedRow(main))?.tool?.name, { timeout: 20_000 }).toBe(cloudRefusal);
+    expect((await server.failedRow(main)).tool.place).toEqual({ state: "cc-needs-key", params: { bot: starter.name }, source: "works-on" });
+    await expect.poll(async () => (await server.bot(starter.id)).busy).toBe(false);
+    expect(existsSync(server.dumpFile), "a refused cloud turn started the engine").toBe(false);
+    expect(boxesCreated).toBe(0);
     expect(agentCalls).toEqual([]);
 
     const { task: atlasNew } = await server.api("POST", `/api/bots/${auto.id}/tasks`, {});
     const autoMovedTurn = await server.turn(auto.id, atlasNew.threadId, "Take a screenshot of the cloud computer.");
-    expect(autoMovedTurn.mcpConfig.mcpServers.computer.args).toEqual([expect.stringMatching(/harness-mcp-proxy\.(?:ts|js)$/), "computer"]);
-    expect(boxesCreated).toBe(2);
+    expect(autoMovedTurn.mcpConfig.mcpServers.computer).toBeUndefined();
+    expect(boxesCreated).toBe(0);
     expect(agentCalls).toEqual([]);
 
     await server.api("PATCH", `/api/bots/${starter.id}`, { computer: null });
@@ -317,7 +323,7 @@ describe("removing the Computer engine", () => {
     await expect.poll(async () => (await server.bot(starter.id)).modelSelection, { timeout: 15_000 })
       .toEqual({ instanceId: "later", model });
     expect(await server.moveLines(starter.threadId)).toEqual([
-      `${starter.name} now uses ${ENGINE_NAME}. ${REMOVED} ${starter.name} still works on its cloud desktop.`,
+      `${starter.name} now uses ${ENGINE_NAME}. ${REMOVED}`,
     ]);
     await server.stop();
   }, 120_000);
@@ -342,9 +348,9 @@ describe("removing the Computer engine", () => {
     rmSync(teams);
     await server.send(starter.id, starter.threadId, "hello");
     await expect.poll(async () => (await server.bot(starter.id)).modelSelection.instanceId, { timeout: 15_000 }).toBe("claude");
-    expect((await server.bot(starter.id)).computer).toBe("cloud");
+    expect((await server.bot(starter.id)).computer).toBeUndefined();
     expect(await server.moveLines(starter.threadId)).toEqual([
-      `${starter.name} now uses ${ENGINE_NAME}. ${REMOVED} ${starter.name} still works on its cloud desktop.`,
+      `${starter.name} now uses ${ENGINE_NAME}. ${REMOVED}`,
     ]);
     await server.stop();
   }, 120_000);
@@ -368,8 +374,7 @@ describe("removing the Computer engine", () => {
     expect(moved.modelSelection).toEqual({ instanceId: "chat", model: "chat-model" });
     expect(moved.computer).toBeUndefined();
     expect(await server.moveLines(starter.threadId)).toEqual([
-      `${starter.name} now uses Chat Only. ${REMOVED} Chat Only can't use a desktop, so ${starter.name} no longer works ` +
-      "on its cloud desktop. To use it again, choose a model that can use a desktop.",
+      `${starter.name} now uses Chat Only. ${REMOVED}`,
     ]);
     await server.stop();
   }, 120_000);
