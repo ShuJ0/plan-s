@@ -10244,6 +10244,7 @@
   "native.connect.publicHttp": "http://{host} está na internet aberta e não tem criptografia, então outras pessoas poderiam ler suas conversas. Use o endereço https dele, ou coloque HTTPS na frente (cloudflared, Caddy ou Tailscale).",
   "native.connect.phoneLink": "Esse link é para o app Workbench do celular. Cole o link que o servidor mostrou, ou o endereço dele.",
   "native.connect.notAnAddress": "Isso não é um endereço de servidor. Cole o link que o servidor mostrou, ou digite o endereço dele, por exemplo {example}.",
+  "native.connect.oldCodeDevices": "Esse código é do app do celular. Conectar a um app de desktop daqui não está disponível nesta versão.",
   "native.connect.unreachable": "Não foi possível acessar {host}. Verifique se o servidor está rodando e se é acessível deste computador.",
   "native.connect.dns": "{host} ainda não existe. Confira a grafia, ou aguarde o registro DNS.",
   "native.connect.certificate": "O certificado de {host} ainda não é válido. Um servidor novo pode levar um minuto para obter um.",
