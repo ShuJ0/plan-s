@@ -1,6 +1,6 @@
 // Real server, fake engine: a bot at Full access and one at Approve for me (auto) change a profile, a working folder,
-// a teammate's profile, a skill, the team and team memory with no card of Workbench's own. Each change leaves one
-// applied notice in the conversation, and its Undo puts the change back.
+// a teammate's profile and a skill with no card of Workbench's own, while team setup and team memory are refused. Each
+// applied change leaves one applied notice in the conversation, and its Undo puts the change back.
 import { spawn, type ChildProcess } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -128,36 +128,25 @@ describe.each([["Full", "full"], ["Auto", "auto"]] as const)("a bot at %s", (pre
     expect(await skills()).not.toContain(name);
   });
 
-  it("sets up the team with no card, and Undo deletes the unused bot it added", async () => {
+  it("refuses team setup with no card and creates nothing", async () => {
     const chief = await bot(`${prefix} Chief`);
     const token = await mint(chief.id, chief.threadId);
     const created = await api("POST", "/api/internal/create-bot", { name: `${prefix} Checker`, role: "Checks the work",
       instructions: "Check every result before it ships." }, token);
     expect(created.status, JSON.stringify(created.body)).toBe(201);
-    expect(created.body).toMatchObject({ state: "applied", applied: true, name: `${prefix} Checker` });
-    // A bot the Chief creates starts at the default level, Full access, whatever the Chief's own level.
-    expect((await bot(`${prefix} Checker`)).approvalMode).toBe("full");
-    const card = await notice(chief.threadId, created.body.requestId);
-    expect(card.teamSetupRequest.undo.created).toEqual([created.body.id]);
-    await decided(created.body.requestId, level);
-    expect((await undo(chief.threadId, created.body.requestId)).body).toMatchObject({ ok: true, undone: true });
+    expect(created.body).toEqual({ state: "blocked", detail: "Team setup is not available on this server." });
     expect(await bot(`${prefix} Checker`)).toBeUndefined();
-    expect((await undo(chief.threadId, created.body.requestId)).body).toMatchObject({ alreadyUndone: true });
+    expect((await cards(chief.threadId)).filter((message) => message.card?.teamSetupRequest)).toEqual([]);
   });
 
-  it("saves a team fact with no card, and Undo takes it back out", async () => {
+  it("saves no team fact and shows no card, since team memory is not available", async () => {
     const chief = await bot(`${prefix} Chief`);
     const token = await mint(chief.id, chief.threadId);
     const saved = await api("POST", "/api/internal/team-memory", { fromBotId: chief.id, fromThreadId: chief.threadId,
       kind: "term", name: `${prefix} OKR`, detail: "The quarter's three goals." }, token);
-    expect(saved.status, JSON.stringify(saved.body)).toBe(201);
-    expect(saved.body.state).toBe("applied");
-    const section = encodeURIComponent(`${prefix} team`);
-    const terms = async () => ((await api("GET", `/api/team-memory?section=${section}`)).body.entries as any[]).filter((entry) => entry.status === "accepted").map((entry) => entry.name);
-    expect(await terms()).toContain(`${prefix} OKR`);
-    await notice(chief.threadId, saved.body.requestId);
-    await decided(saved.body.requestId, level);
-    expect((await undo(chief.threadId, saved.body.requestId)).body).toMatchObject({ ok: true, undone: true });
-    expect(await terms()).not.toContain(`${prefix} OKR`);
+    expect(saved.status, JSON.stringify(saved.body)).toBe(404);
+    expect(saved.body).toEqual({ error: "unknown internal endpoint" });
+    expect((await api("GET", `/api/team-memory?section=${encodeURIComponent(`${prefix} team`)}`)).status).toBe(404);
+    expect((await cards(chief.threadId)).filter((message) => message.card?.teamMemoryRequest)).toEqual([]);
   });
 });

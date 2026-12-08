@@ -1,8 +1,6 @@
-// @devs end to end: a fixture server with the synthetic Claude CLI and a fake Workbench team endpoint on loopback. A
-// message that tags @devs sends exactly one report, with the bot's report_bug summary or, when the bot never calls it,
-// with the server's own facts; secrets are masked, the conversation itself never goes, and the person sees the line.
-// Then the loop closes: the server asks the team about its reports (every 1.5 s here), the person's message shows each
-// one's status, and once the team says it is fixed in the version this server runs, one line says so, once.
+// @devs end to end: a fixture server with the synthetic Claude CLI and a fake Workbench team endpoint on loopback.
+// This build has no @devs delivery, so a message that tags @devs reaches no endpoint, shows no report status, and asks
+// the team nothing, whether or not the bot calls report_bug.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -97,83 +95,37 @@ afterAll(async () => {
   if (script) rmSync(script, { recursive: true, force: true });
 });
 
-it("sends one report with the bot's report_bug summary and the facts, redacted, and the person sees where it went", async () => {
+it("sends no report when the bot calls report_bug, and tells the person of no delivery", async () => {
   plan([
     { name: "Bash", input: { command: "convert in.png out.webp" }, ok: false, output: `convert: command not found (OPENAI_API_KEY=${KEY})` },
     { name: "report_bug", server: "agents", input: { went_wrong: "Pictures never load", you_saw: `Bash failed: convert: command not found; token ${TOKEN}`, steps: "1. Attach a picture\n2. Send it" } },
-  ], "I sent your report to the team.");
-  await say(`@devs pictures never load (my key is ${KEY})`, "I sent your report to the team.");
-  await until(() => received.length === 1);
-
-  const [report] = received;
-  expect(Object.keys(report!).sort()).toEqual(["appVersion", "contact", "contactEmail", "description", "diagnostics", "installId", "platform", "source"]);
-  expect(report).toMatchObject({ source: "bot", contactEmail: "ada@example.com", contact: "ada@example.com" });
-  expect(report!.installId).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
-  expect(report!.appVersion).toMatch(/^\d+\.\d+\.\d+/);
-  expect(report!.platform).toMatch(/^(darwin|linux|win32) \w+, self-hosted server$/);
-  expect(report!.description.split("\n")[0]).toBe(`pictures never load (my key is «redacted ${KEY.length} chars»)`);
-  expect(report!.description).toContain("Scout's summary: Pictures never load");
-  expect(report!.description).toContain("Steps to reproduce: 1. Attach a picture\n2. Send it");
-  expect(report!.diagnostics).toContain(`Conversation: ${scout.threadId}`);
-  expect(report!.diagnostics).toContain("Bot: Scout");
-  expect(report!.diagnostics).toMatch(/Engine: Verification fixture \(claude\), model /);
-  expect(report!.diagnostics).toContain("tool Bash failed: convert: command not found");
-  expect(report!.diagnostics).toContain("Summary from a bot: yes, by Scout (report_bug)");
-  const whole = JSON.stringify(report);
-  for (const secret of [KEY, TOKEN]) expect(whole).not.toContain(secret);
-  expect(whole).not.toContain("I sent your report to the team.");
-  expect(whole).not.toContain("convert in.png out.webp");
-
+  ], "I can't send a report from this build.");
+  await say(`@devs pictures never load (my key is ${KEY})`, "I can't send a report from this build.");
+  expect(received).toEqual([]);
+  const shown = await rows();
+  expect(shown.filter((row) => row.bugReport)).toEqual([]);
+  expect(shown.some((row) => row.kind === "activity" && /Sent to the Workbench team/.test(row.tool?.name ?? ""))).toBe(false);
   const dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8")) as { prompt: unknown };
-  expect(JSON.stringify(dump.prompt)).toContain("this message tags @devs, so it is a bug report for the Workbench team");
-  const line = "Sent to the Workbench team (report report-1). Milind and Omkar get it by email and will reply to ada@example.com.";
-  await until(async () => (await rows()).some((row) => row.kind === "activity" && row.tool?.name === `notice: ${line}`), 20_000);
-  const tool = (await rows()).find((row) => row.kind === "activity" && row.tool?.name === "report_bug");
-  expect(tool?.tool?.output).toContain(line);
+  expect(JSON.stringify(dump.prompt)).not.toContain("this message tags @devs, so it is a bug report");
 }, hostTimeout(120_000));
 
-it("still sends the report, with the server's facts, when the bot never calls report_bug, and only once", async () => {
+it("sends no report when the bot never calls report_bug, and asks the team nothing", async () => {
   plan([], "Sorry, I am not sure what happened.");
   await say("@devs the send button froze again", "Sorry, I am not sure what happened.");
-  await until(() => received.length === 2, 30_000);
-  const report = received[1]!;
-  expect(report.description.split("\n")[0]).toBe("the send button froze again");
-  expect(report.description).toContain("No summary from a bot: the bot did not call report_bug.");
-  expect(report.diagnostics).toContain("tool Bash failed: convert: command not found");
-  expect(report.diagnostics).toContain("notice: Sent to the Workbench team (report report-1)");
-  const line = "Sent to the Workbench team (report report-2). Milind and Omkar get it by email and will reply to ada@example.com.";
-  await until(async () => (await rows()).some((row) => row.kind === "activity" && row.tool?.name === `notice: ${line}`), 20_000);
-
+  expect(received).toEqual([]);
   plan([], "Noted.");
   await say("a message without the tag, and `@devs` in code", "Noted.");
-  await new Promise((resolve) => setTimeout(resolve, 5_000));
-  expect(received).toHaveLength(2);
+  expect(received).toEqual([]);
+  expect(questions).toEqual([]);
 }, hostTimeout(120_000));
 
-it("shows each report's status on the message that sent it, and once the team fixes it in the version this server runs, says so once", async () => {
+it("shows no report status on the messages and sends no status question to the team", async () => {
   const asked = (await rows()).filter((row) => row.role === "user" && row.text?.startsWith("@devs"));
   expect(asked).toHaveLength(2);
-  await until(async () => (await rows()).filter((row) => row.bugReport?.status === "received").length === 2, 20_000);
-  expect((await rows()).filter((row) => row.bugReport).map((row) => row.bugReport)).toEqual([{ id: "report-1", status: "received" }, { id: "report-2", status: "received" }]);
-  // The server's own install asks about its own open reports, unsigned (this is not a Cloud home).
-  await until(() => questions.some((question) => question.body.ids.length === 2), 20_000);
-  expect(questions.at(-1)!.body.ids.sort()).toEqual(["report-1", "report-2"]);
-  expect(questions.at(-1)!.body.installId).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
-  expect(questions.every((question) => !question.signed)).toBe(true);
-  // The team marks both fixed in this very version.
+  expect((await rows()).filter((row) => row.bugReport)).toEqual([]);
+  expect(questions).toEqual([]);
   Object.assign(team, { status: "fixed", fixedIn: VERSION });
-  const line = `notice: Fixed in ${VERSION}. Want to try again?`;
-  await until(async () => (await rows()).filter((row) => row.kind === "activity" && row.tool?.name === line).length === 2, 20_000);
-  expect((await rows()).filter((row) => row.role === "user" && row.bugReport).map((row) => row.bugReport))
-    .toEqual([{ id: "report-1", status: "fixed", fixedIn: VERSION, running: true }, { id: "report-2", status: "fixed", fixedIn: VERSION, running: true }]);
-  expect((await rows()).find((row) => row.tool?.name === line)!.bugReport).toEqual({ id: expect.stringMatching(/^report-[12]$/), status: "fixed", fixedIn: VERSION, running: true });
-  // One notification for each, about Scout's chat.
-  const notifications = (await api("GET", "/api/notifications")).body.notifications as Array<{ kind: string; botName: string; threadId: string; body: string }>;
-  expect(notifications.filter((entry) => entry.body === `Fixed in ${VERSION}. Want to try again?`).map(({ kind, botName, threadId }) => ({ kind, botName, threadId })))
-    .toEqual([{ kind: "notice", botName: "Scout", threadId: scout.threadId }, { kind: "notice", botName: "Scout", threadId: scout.threadId }]);
-  // Never again: several more rounds pass, and no more questions are asked about reports told.
-  const after = questions.length;
-  await new Promise((resolve) => setTimeout(resolve, 5_000));
-  expect((await rows()).filter((row) => row.tool?.name === line)).toHaveLength(2);
-  expect(questions.length).toBe(after);
+  const notifications = (await api("GET", "/api/notifications")).body.notifications as Array<{ body: string }>;
+  expect(notifications.filter((entry) => entry.body === `Fixed in ${VERSION}. Want to try again?`)).toEqual([]);
+  expect(questions).toEqual([]);
 }, hostTimeout(120_000));

@@ -461,20 +461,28 @@ it("runs a room member's turn a restart cut again once, told so, and resumes the
   expect((await f.messages(f.source.activeTaskId)).filter((m: any) => /turn interrupted/.test(m.tool?.name ?? ""))).toEqual([]);
 }), 60_000);
 
-it("hands work a Chief addresses into its room to the bots it just made, which are not in the room, directly", () => withRooms(async f => {
+it("hands work a Chief addresses into its room to bots that are not in the room, directly", () => withRooms(async f => {
+  const names = ["Buyer Research", "Sales Writer", "Revenue Ops"];
+  const made3 = [];
+  for (const name of names) made3.push((await f.cli("new-bot", "--name", name, "--section", "Sales OS")).bot);
   await f.api(`/api/bots/${f.sender.id}`, { section: "Sales OS", chiefOfStaff: true, acknowledgePeerScope: true }, "PATCH");
-  const made = (name: string, key: string) => ({ tool: "create_bot", capture: { [key]: "\\[id: ([^\\]]+)\\]" },
-    arguments: { name, role: `${name} lead`, instructions: `Own the ${name} part of the Sales OS.` } });
   f.plan[f.sender.id] = {
-    steps: [made("Buyer Research", "buyer"), made("Sales Writer", "writer"), made("Revenue Ops", "ops"),
-      { arguments: { group_id: f.source.id, bot_ids: ["{{buyer}}", "{{writer}}", "{{ops}}"], message: "Draft your part of the Sales OS" } }],
+    steps: [
+      { tool: "create_bot", arguments: { name: "Theo", role: "Theo lead", instructions: "Own the Theo part of the Sales OS." }, expectError: true },
+      { tool: "create_bot", arguments: { name: "Mira", role: "Mira lead", instructions: "Own the Mira part of the Sales OS." }, expectError: true },
+      { tool: "create_bot", arguments: { name: "Nadia", role: "Nadia lead", instructions: "Own the Nadia part of the Sales OS." }, expectError: true },
+      { arguments: { group_id: f.source.id, bot_ids: made3.map((bot: any) => bot.id), message: "Draft your part of the Sales OS" } },
+    ],
     reply: "Assigned", resumeReply: "Sales OS parts reviewed",
   };
   await f.start(); expect((await f.wait()).status).toBe("settled");
 
-  const names = ["Buyer Research", "Sales Writer", "Revenue Ops"];
+  const refusal = f.provider().find((entry: any) => entry.botId === f.sender.id).evidence
+    .filter((entry: any) => entry.step?.tool === "create_bot").map((entry: any) => entry.response.result.content[0].text);
+  expect(refusal).toHaveLength(3);
+  for (const text of refusal) expect(text).toContain("Team setup is not available on this server.");
   const { bots, groups } = await f.api("/api/bots?messages=0", undefined, "GET");
-  const made3 = names.map(name => bots.find((bot: any) => bot.name === name));
+  expect(bots.filter((bot: any) => ["Theo", "Mira", "Nadia"].includes(bot.name))).toEqual([]);
   expect(made3.map((bot: any) => bot?.section)).toEqual(["Sales OS", "Sales OS", "Sales OS"]);
   expect(groups.find((room: any) => room.id === f.source.id).memberIds).toEqual([f.sender.id]);
 
@@ -482,7 +490,7 @@ it("hands work a Chief addresses into its room to the bots it just made, which a
   expect(children.map((node: any) => node.botId).sort()).toEqual(made3.map((bot: any) => bot.id).sort());
   for (const node of children) {
     expect([node.status, node.groupId]).toEqual(["completed", undefined]);
-    const task = made3.find((bot: any) => bot.id === node.botId).tasks.find((t: any) => t.threadId === node.threadId);
+    const task = bots.find((bot: any) => bot.id === node.botId).tasks.find((t: any) => t.threadId === node.threadId);
     expect(task.openedBy).toMatchObject({ botId: f.sender.id, threadId: f.source.activeTaskId, kind: "work" });
   }
   const turns = f.provider();

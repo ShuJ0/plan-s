@@ -1,5 +1,5 @@
-// Taking control of a cloud computer while the panel's picture of it is still on its way. One stub plays the Admin's
-// Boat relay and can hold every screen capture, so each case starts with a preview in flight.
+// Taking control of a cloud computer on a build with no cloud provider: the control is local and immediate, while
+// provisioning, screenshots and desktop links refuse before the loopback relay is ever called.
 import { randomUUID } from "node:crypto";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createServer, type Server } from "node:http";
@@ -14,20 +14,15 @@ import { freePortBlock } from "./testing/ports.ts";
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const FAKE_CLAUDE = join(ROOT, "server/testing/fake-claude-cli.ts");
 const INCLUDED = `box_omb_${randomUUID()}`;
-const FRAME = Buffer.from("/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AKp//2Q==", "base64");
+const NO_PROVIDER = "No cloud computer is connected here. Local VM desktops and the built-in browser run on this server; to use a cloud computer, connect one you run yourself in Settings → Desktops & browser.";
 
-type Row = { id: string; name?: string; state: string };
-
-describe("taking control never waits for the screen preview", () => {
+describe("taking control with no cloud provider", () => {
   let home = "";
   let base = "";
   let child: ChildProcess | null = null;
   let output = "";
   let relay: Server;
-  const rows: Row[] = [];
-  const shots: string[] = [];
-  let holdShots: Promise<void> | null = null;
-  let releaseShots = () => {};
+  let relayCalls = 0;
 
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(base + path, {
@@ -50,9 +45,6 @@ describe("taking control never waits for the screen preview", () => {
       await new Promise(resolve => setTimeout(resolve, 25));
     }
   }
-  const hold = () => {
-    holdShots = new Promise(resolve => { releaseShots = () => { holdShots = null; resolve(); }; });
-  };
   const newBot = async (name: string, patch: Record<string, unknown>) => {
     const { bot } = await apiOk("POST", "/api/bots", { name });
     await apiOk("PATCH", `/api/bots/${bot.id}`, { browser: false, modelSelection: { instanceId: "engine", model: "claude-sonnet-5" }, ...patch });
@@ -60,52 +52,10 @@ describe("taking control never waits for the screen preview", () => {
   };
 
   beforeAll(async () => {
-    relay = createServer((req, res) => {
-      const url = new URL(req.url ?? "/", "http://relay.test");
-      let raw = "";
-      req.on("data", chunk => { raw += chunk; });
-      req.on("end", async () => {
-        const send = (status: number, payload: unknown) => {
-          res.writeHead(status, { "content-type": "application/json" });
-          res.end(JSON.stringify(payload));
-        };
-        const path = url.pathname.replace(/^\/relay\/api\/box\/v1/, "");
-        if (req.headers.authorization !== `Bearer ${INCLUDED}` || !url.pathname.startsWith("/relay/api/box/v1")) {
-          return send(401, { ok: false, code: "unauthorized", message: "Unauthorized" });
-        }
-        const body = raw ? JSON.parse(raw) : {};
-        if (path === "/boxes" && req.method === "GET") return send(200, { ok: true, boxes: rows, pageInfo: { nextCursor: null } });
-        if (path === "/boxes" && req.method === "POST") {
-          const row = { id: `bx_${"23456789abcdefgh"[rows.length]}3456789`, state: "ready" };
-          rows.push(row);
-          return send(201, { ok: true, box: row });
-        }
-        const [, id = "", verb = ""] = /^\/boxes\/([^/]+)(?:\/(.+))?$/.exec(path) ?? [];
-        const row = rows.find(candidate => candidate.id === id);
-        if (!row) return send(404, { ok: false, code: "not_found", message: "Not found" });
-        if (!verb && req.method === "PATCH") {
-          row.name = body.name;
-          return send(200, { ok: true, box: row });
-        }
-        if (!verb && req.method === "GET") return send(200, { ok: true, box: row });
-        if (verb === "stop" && req.method === "POST") {
-          row.state = "archived";
-          return send(200, { ok: true, box: row });
-        }
-        if (verb === "desktop" && req.method === "POST") return send(200, { desktopUrl: `https://desktop.invalid/${row.id}` });
-        if (verb === "commands" && req.method === "POST") {
-          if (String(body.command).includes("ogb-panel.jpg")) {
-            shots.push(row.id);
-            await holdShots;
-          }
-          return send(200, { exitCode: 0, stdout: "captured", stderr: "" });
-        }
-        if (verb === "artifacts" && req.method === "GET") {
-          res.writeHead(200, { "content-type": "image/jpeg", "content-length": String(FRAME.length) });
-          return res.end(FRAME);
-        }
-        send(404, { ok: false, code: "not_found", message: "Not found" });
-      });
+    relay = createServer((_req, res) => {
+      relayCalls++;
+      res.writeHead(401, { "content-type": "application/json" });
+      res.end(JSON.stringify({ ok: false, code: "unauthorized", message: "Unauthorized" }));
     });
     await new Promise<void>(resolve => relay.listen(0, "127.0.0.1", resolve));
     const relayBase = `http://127.0.0.1:${(relay.address() as { port: number }).port}`;
@@ -137,64 +87,46 @@ describe("taking control never waits for the screen preview", () => {
   }, 60_000);
 
   afterAll(async () => {
-    releaseShots();
     if (child) await waitForExit(child, { signal: "SIGTERM" });
     if (relay) await new Promise<void>(resolve => { relay.closeAllConnections(); relay.close(() => resolve()); });
     if (home) await removeTempDir(home);
   });
 
-  it("a bot's cloud computer: take control and its desktop link go through; changing the computer still waits", async () => {
+  it("a bot's cloud computer: take control is local and immediate, while provision, screenshots and the desktop link refuse", async () => {
     const bot = await newBot("Pip", { computer: "cloud" });
-    await apiOk("POST", `/api/bots/${bot.id}/computer/provision`, {});
-    hold();
-    const preview = `/api/bots/${bot.id}/computer/screenshot?threadId=${bot.threadId}`;
-    const first = api("POST", preview, {});
-    await until(() => shots.length, count => count === 1);
-    const second = api("POST", preview, {});
-
+    const callsBefore = relayCalls;
+    for (const [path, body] of [
+      [`/api/bots/${bot.id}/computer/provision`, {}],
+      [`/api/bots/${bot.id}/computer/screenshot?threadId=${bot.threadId}`, {}],
+      [`/api/bots/${bot.id}/computer/join?threadId=${bot.threadId}`, {}],
+      [`/api/bots/${bot.id}/computer/sleep`, {}],
+    ] as const) {
+      const refused = await api("POST", path, body);
+      expect(refused.status, path).toBe(409);
+      expect(refused.body.error, path).toBe(NO_PROVIDER);
+    }
     const took = await api("POST", `/api/bots/${bot.id}/computer/control`, { action: "take" });
-    expect(took.status, `take control waited on the preview: ${JSON.stringify(took.body)}`).toBe(200);
+    expect(took.status, `take control waited on a provider: ${JSON.stringify(took.body)}`).toBe(200);
     expect(took.body.held).toBe(true);
-    const joined = await api("POST", `/api/bots/${bot.id}/computer/join?threadId=${bot.threadId}`, {});
-    expect(joined.status, `the desktop link waited on the preview: ${JSON.stringify(joined.body)}`).toBe(200);
-    expect(joined.body.joinUrl).toBe(`https://desktop.invalid/${rows[0]!.id}`);
-    const slept = await api("POST", `/api/bots/${bot.id}/computer/sleep`, {});
-    expect(slept.status, "putting it to sleep must still wait for the capture").toBe(409);
-
-    releaseShots();
-    expect((await first).body.png).toBe(FRAME.toString("base64"));
-    expect((await second).body.png).toBe(FRAME.toString("base64"));
-    expect(shots, "two panels watching share one capture").toHaveLength(1);
     expect((await apiOk("POST", `/api/bots/${bot.id}/computer/control`, { action: "release" })).held).toBe(false);
+    expect(relayCalls, "a cloud computer operation reached the relay").toBe(callsBefore);
   }, 60_000);
 
-  it("a team's shared computer: the same, from the bot and from the Team map", async () => {
+  it("a team's shared computer: creating it is refused, the Team map has nothing to control, and the relay stays untouched", async () => {
     const requestId = randomUUID();
-    await apiOk("POST", "/api/team-computers", { requestId, name: "Ops desktop", acknowledgeCost: true });
-    const box = rows.at(-1)!.id;
-    const ada = await newBot("Ada", { section: "Ops" });
-    await apiOk("PATCH", `/api/team-computers/${requestId}`, { section: "Ops", acknowledgeSharedAccess: true });
-    shots.length = 0;
-    hold();
-    const first = api("POST", `/api/bots/${ada.id}/computer/screenshot?threadId=${ada.threadId}`, {});
-    await until(() => shots.length, count => count === 1);
-    expect(shots).toEqual([box]);
-
-    const took = await api("POST", `/api/bots/${ada.id}/computer/control`, { action: "take" });
-    expect(took.status, `take control waited on the preview: ${JSON.stringify(took.body)}`).toBe(200);
-    const joined = await api("POST", `/api/bots/${ada.id}/computer/join?threadId=${ada.threadId}`, {});
-    expect(joined.status, `the desktop link waited on the preview: ${JSON.stringify(joined.body)}`).toBe(200);
-    expect((await apiOk("POST", `/api/bots/${ada.id}/computer/control`, { action: "release" })).held).toBe(false);
-    const lease = randomUUID();
-    const map = await api("POST", `/api/team-computers/${requestId}/control`, { action: "take", controlLeaseId: lease });
-    expect(map.status, `the Team map's take waited on the preview: ${JSON.stringify(map.body)}`).toBe(200);
-    expect(map.body.owned).toBe(true);
-    const mapJoined = await api("POST", `/api/team-computers/${requestId}/join`, {});
-    expect(mapJoined.status, `the Team map's desktop link waited on the preview: ${JSON.stringify(mapJoined.body)}`).toBe(200);
-    expect(mapJoined.body.joinUrl).toBe(`https://desktop.invalid/${box}`);
-    await apiOk("POST", `/api/team-computers/${requestId}/control`, { action: "release", controlLeaseId: lease });
-
-    releaseShots();
-    expect((await first).status).toBe(200);
+    const callsBefore = relayCalls;
+    const created = await api("POST", "/api/team-computers", { requestId, name: "Ops desktop", acknowledgeCost: true });
+    expect(created.status).toBe(409);
+    expect(created.body.error).toBe("Connect a cloud computer in Settings before creating one");
+    expect(await api("GET", "/api/team-computers")).toMatchObject({ status: 200, body: { configured: false, computers: [] } });
+    for (const [path, body] of [
+      [`/api/team-computers/${requestId}/control`, { action: "take", controlLeaseId: randomUUID() }],
+      [`/api/team-computers/${requestId}/join`, {}],
+    ] as const) {
+      const refused = await api("POST", path, body);
+      expect(refused.status, path).toBe(404);
+      expect(refused.body.error, path).toBe("No such team computer");
+    }
+    expect(relayCalls, "a team computer operation reached the relay").toBe(callsBefore);
   }, 60_000);
 });

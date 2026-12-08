@@ -1,5 +1,6 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -16,9 +17,11 @@ const LONG = 60;
 
 describe("transcript pages on bot and room frames", () => {
   let home = "";
+  let data = "";
   let base = "";
   let output = "";
   let child: ChildProcess | null = null;
+  let serverEnv: NodeJS.ProcessEnv;
   let stream: SseRecorder;
   let fenceBot = "";
   let fences = 0;
@@ -44,44 +47,8 @@ describe("transcript pages on bot and room frames", () => {
     return stream.frames.slice(start);
   }
 
-  async function longBot(): Promise<{ id: string; threadId: string }> {
-    const source = (await api("POST", "/api/bots", { name: "Long Source" })).body.bot;
-    const backup = (await api("POST", "/api/teams/export", { format: "backup", name: "Fixture" })).body;
-    const bot = backup.bots.find((candidate: { name: string }) => candidate.name === source.name);
-    const messages = Array.from({ length: LONG }, (_, i) => ({
-      id: `m${i}`, role: i % 2 ? "bot" : "user", text: `message ${i}`, at: 1_700_000_000_000 + i, parentId: i ? `m${i - 1}` : null,
-    }));
-    bot.tasks = [{ key: "long", title: "Long thread", createdAt: 1_700_000_000_000, activeLeafId: `m${LONG - 1}`, messages }];
-    bot.activeTask = "long";
-    const imported = await api("POST", "/api/teams/import", { ...backup, bots: [bot], groups: [], routines: [] });
-    expect(imported.status, JSON.stringify(imported.body)).toBe(201);
-    expect((await api("DELETE", `/api/bots/${source.id}`)).status).toBe(200);
-    return imported.body.bots[0];
-  }
-
-  const texts = (messages: Array<{ text?: string }>) => messages.map((message) => message.text);
-  const newestPage = Array.from({ length: 50 }, (_, i) => `message ${LONG - 50 + i}`);
-
-  beforeAll(async () => {
-    home = mkdtempSync(join(tmpdir(), "omb-thread-page-frames-"));
-    const data = join(home, ".openmausbot");
-    mkdirSync(data, { recursive: true });
-    // one deliberately unknown driver: no engine CLI runs, nothing answers
-    writeFileSync(join(data, "config.json"), JSON.stringify({
-      features: { browser: false },
-      instances: { ghost: { driver: "not-a-real-driver", displayName: "Ghost" } },
-    }));
-    const port = await freePortBlock([0, 1]);
-    base = `http://127.0.0.1:${port}`;
-    const proc = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
-      cwd: ROOT,
-      env: {
-        ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
-        ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
-        HOME: home, OMB_DATA_DIR: join(home, ".openmausbot"), USERPROFILE: home, OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1),
-      },
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+  async function launch(): Promise<void> {
+    const proc = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], { cwd: ROOT, env: serverEnv, stdio: ["ignore", "pipe", "pipe"] });
     child = proc;
     proc.stdout!.on("data", (chunk) => { output += chunk; });
     proc.stderr!.on("data", (chunk) => { output += chunk; });
@@ -91,9 +58,50 @@ describe("transcript pages on bot and room frames", () => {
       if (Date.now() > deadline) throw new Error(`server never came up:\n${output}`);
       await new Promise((resolve) => setTimeout(resolve, 50));
     }
-    fenceBot = (await api("POST", "/api/bots", { name: "Fence" })).body.bot.id;
+    stream?.close();
     stream = await openSse(`${base}/api/events`);
     await stream.until((frame) => frame.kind === "hello");
+  }
+
+  async function longBot(): Promise<{ id: string; threadId: string }> {
+    const bot = (await api("POST", "/api/bots", { name: "Long Source" })).body.bot;
+    const threadId = bot.threadId;
+    await waitForExit(child!, { signal: "SIGTERM" });
+    const db = new DatabaseSync(join(data, "messages.db"));
+    try {
+      db.prepare("DELETE FROM messages WHERE thread_id = ?").run(threadId);
+      const insert = db.prepare("INSERT INTO messages (thread_id, id, at, role, kind, text, json, search_text) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+      for (let i = 0; i < LONG; i++) {
+        const id = `m${i}`, at = 1_700_000_000_000 + i, role = i % 2 ? "bot" : "user", text = `message ${i}`;
+        insert.run(threadId, id, at, role, "text", text, JSON.stringify({ id, at, role, kind: "text", text, parentId: i ? `m${i - 1}` : null }), null);
+      }
+      db.prepare("INSERT INTO thread_state (thread_id, active_leaf_id) VALUES (?, ?) ON CONFLICT(thread_id) DO UPDATE SET active_leaf_id = excluded.active_leaf_id").run(threadId, `m${LONG - 1}`);
+    } finally { db.close(); }
+    await launch();
+    return { id: bot.id, threadId };
+  }
+
+  const texts = (messages: Array<{ text?: string }>) => messages.map((message) => message.text);
+  const newestPage = Array.from({ length: 50 }, (_, i) => `message ${LONG - 50 + i}`);
+
+  beforeAll(async () => {
+    home = mkdtempSync(join(tmpdir(), "omb-thread-page-frames-"));
+    data = join(home, ".openmausbot");
+    mkdirSync(data, { recursive: true });
+    // one deliberately unknown driver: no engine CLI runs, nothing answers
+    writeFileSync(join(data, "config.json"), JSON.stringify({
+      features: { browser: false },
+      instances: { ghost: { driver: "not-a-real-driver", displayName: "Ghost" } },
+    }));
+    const port = await freePortBlock([0, 1]);
+    base = `http://127.0.0.1:${port}`;
+    serverEnv = {
+      ...(process.env.PATH ? { PATH: process.env.PATH } : {}),
+      ...(process.env.SystemRoot ? { SystemRoot: process.env.SystemRoot } : {}),
+      HOME: home, OMB_DATA_DIR: data, USERPROFILE: home, OMB_PORT: String(port), OMB_WEBHOOK_PORT: String(port + 1),
+    };
+    await launch();
+    fenceBot = (await api("POST", "/api/bots", { name: "Fence" })).body.bot.id;
   }, 40_000);
 
   afterAll(async () => {
@@ -162,8 +170,7 @@ describe("transcript pages on bot and room frames", () => {
     expect(windowB.bots[0].hasMore).toBe(true);
   });
 
-  it("sends an imported team's bots and room one page each, from the store alone", async () => {
-    let imported: any;
+  it("refuses a team import on this build, and sends no frames for it", async () => {
     const frames = await framesDuring(async () => {
       const reply = await api("POST", "/api/teams/import?mode=project", {
         format: "openmaus.team", version: 2, team: { name: "Imported", members: [
@@ -171,16 +178,11 @@ describe("transcript pages on bot and room frames", () => {
           { key: "second", name: "Imported Two", appearance: { color: "blue" } },
         ] },
       });
-      expect(reply.status, JSON.stringify(reply.body)).toBe(201);
-      imported = reply.body;
+      expect(reply.status, JSON.stringify(reply.body)).toBe(404);
+      expect(reply.body.error).toBe("no route: POST /api/teams/import");
     });
-    const paged = (kind: "bot" | "group", id: string) =>
-      frames.filter((frame) => frame.kind === kind && frame[kind]?.id === id && "messages" in frame[kind]);
-    expect(imported.bots).toHaveLength(2);
-    for (const bot of imported.bots) expect(paged("bot", bot.id)).toHaveLength(1);
-    const roomFrames = frames.filter((frame) => frame.kind === "group" && frame.group?.id === imported.group.id);
-    expect(roomFrames).toHaveLength(1);
-    expect(roomFrames[0].group).toHaveProperty("messages");
+    expect(frames.filter((frame) => frame.kind === "bot" && frame.bot?.name?.startsWith("Imported"))).toEqual([]);
+    expect(frames.filter((frame) => frame.kind === "group" && frame.group?.name === "Imported")).toEqual([]);
   });
 
   it("sends a room's page only when its open thread changes", async () => {

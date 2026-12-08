@@ -30,7 +30,7 @@ async function callTool(server: McpServer, name: string, args: unknown): Promise
   }
 }
 
-it("makes Workbench a new install's first bot, never deleted, hidden by its switch, with a Chief's tools after the Chief moves on", async () => {
+it("makes Workbench a new install's first bot, never deleted, hidden by its switch, with a Chief's tools after the Chief moves on, though its team setup is refused", async () => {
   const fixture = await launchVerificationServer({ ...process.env, FAKE_CLAUDE_MODE: "hang" });
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(`${fixture.info.url}${path}`, { method, headers: { "content-type": "application/json" },
@@ -81,9 +81,10 @@ it("makes Workbench a new install's first bot, never deleted, hidden by its swit
     expect(launched.systemPrompt).toContain("but you are not the Chief");
     const created = await callTool(agents, "create_bot", { name: "Scout", role: "Researcher", instructions: "Find what the person asks for." });
     expect(created.error).toBeUndefined();
-    expect(created.result?.isError, created.result?.content?.[0]?.text).toBeFalsy();
+    expect(created.result?.isError, created.result?.content?.[0]?.text).toBe(true);
+    expect(created.result?.content?.[0]?.text).toContain("Team setup is not available on this server.");
     const after = await bots();
-    expect(after.find((bot) => bot.name === "Scout")?.chiefOfStaff).toBeFalsy();
+    expect(after.some((bot) => bot.name === "Scout")).toBe(false);
     expect(after.filter((bot) => bot.chiefOfStaff).map((bot) => bot.id)).toEqual([clive.id]);
     expect(after.filter((bot) => bot.defaultBot).map((bot) => bot.id)).toEqual([maus.id]);
     await control(["interrupt", "--bot", maus.id]);
