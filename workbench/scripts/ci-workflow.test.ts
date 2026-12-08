@@ -156,6 +156,31 @@ describe("CI concurrency", () => {
     expect(workflow.on).toHaveProperty("workflow_dispatch");
   });
 
+  it("refuses to start a release without every signing credential, before any build", () => {
+    const release = parse(readFileSync(new URL("../../.github/workflows/release.yml", import.meta.url), "utf8"));
+    type Step = { name?: string; if?: string; env?: Record<string, string>; run?: string };
+    const steps = release.jobs.prepare.steps as Step[];
+    const preflight = steps.find((step) => step.name === "Refuse to start without signing credentials");
+    expect(preflight, "release.yml has no signing preflight in prepare").toBeDefined();
+    // A release that will not skip refuses before the 90-minute macOS job can start.
+    expect(preflight?.if).toBe("steps.pin.outputs.should_release == 'true'");
+    expect(release.jobs.mac.needs).toBe("prepare");
+    const secrets = [
+      "MAC_CERT_P12_BASE64",
+      "MAC_CERT_PASSWORD",
+      "APPLE_API_KEY_P8_BASE64",
+      "APPLE_API_KEY_ID",
+      "APPLE_API_ISSUER_ID",
+    ] as const;
+    expect(Object.keys(preflight?.env ?? {}).sort()).toEqual([...secrets].sort());
+    for (const secret of secrets) {
+      expect(preflight?.env?.[secret]).toBe("${{ secrets." + secret + " }}");
+      expect(preflight?.run).toContain(secret);
+    }
+    // One ::error:: line names every credential the run is missing.
+    expect(preflight?.run).toContain('echo "::error::release needs signing credentials; missing repository secrets: ${missing[*]}"');
+  });
+
   it("checks out every module the release gate imports", () => {
     const release = parse(readFileSync(new URL("../../.github/workflows/release.yml", import.meta.url), "utf8"));
     const checkout = release.jobs.ci.steps.find((step: { uses?: string }) => step.uses?.startsWith("actions/checkout@"));

@@ -69,8 +69,8 @@
 - 仓库现已公开；publish job 有 `packages: write`，首次发布后预期可匿名拉取。若 GitHub 仍把 package 默认为
   private（匿名 pull 401），owner 必须在 package 设置里把 `workbench` 改为 public（Package settings →
   Danger Zone → Change visibility），或让部署机 `docker login ghcr.io`。详见 ADR-0004。
-- `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer / `channels/stable.json` 链接要求仓库公开；仓库仍私有时，
-  `curl ... | sh` 安装需要可读的仓库或本地副本。
+- `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer 链接现在可匿名读取；`channels/stable.json` 要等
+  `promote-stable.yml` 第一次运行后才存在（见 `docs/release.md`）。
 
 ### 4. 上游 issue / PR / 文档链接
 
