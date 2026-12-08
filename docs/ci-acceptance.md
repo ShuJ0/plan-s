@@ -91,5 +91,5 @@ gh workflow run promote-stable.yml --repo ShuJ0/plan-s --ref main \
 
 ### 分支状态（写本文时）
 
-- Linux DEB/RPM 验收已在 `fix/43-linux-acceptance` 上变绿（run 48102447426），PR #67 已合入 `integration/release-ops`（merge `fd4c6e6`）；合入 main 之前，还需要在集成分支按上面的命令重跑一次（run 48102447426 只证明该分支），作为集成分支的验收。
-- main（`9987b94`）尚未合入 `integration/release-ops`（`fd4c6e6`）：release gate 与 #40 的 Docker 修复目前只在集成分支上，main 的 Docker lane 在集成合并前会继续红。
+- Linux DEB/RPM 验收已在 `fix/43-linux-acceptance` 上变绿（run 48102447426），PR #67 已合入 `integration/release-ops`（merge `fd4c6e6`）。该 run 构建的 `cf19c44` 就是合入的代码；合入 main 后可在 main 上复跑一次作为发布前复核。
+- `integration/release-ops`（`c829f4a`）已合入 main 的 `9987b94` 与 #43 的验收（`fd4c6e6`）；release gate 与 #40 的 Docker 修复随本分支合入 main，main 的 Docker lane 会在合并后首次发布镜像。
