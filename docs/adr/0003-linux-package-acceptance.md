@@ -2,6 +2,7 @@
 
 - **Status**: Accepted
 - **Date**: 2026-12-07
+- **Updated**: 2026-12-08（CI 接线 + 真实平台行为修正）
 - **Ticket**: #43（承接 #34「Linux 包只做了静态一致性检查」）
 - **范围**: `workbench/scripts/smoke-linux-install.mjs`、`workbench/scripts/linux-install-acceptance.mjs`、
   对应单测、`workbench/README.md`、本 ADR
@@ -45,17 +46,21 @@ Ubuntu 主机或容器里跑。
    `libxss1` 等不在时，`dpkg -i` 只会把包留在未配置状态，postinst 不跑）；声明里必须含 `apparmor`。
    RPM lane 用 `rpm -qpR` 断言 Fedora 需要的 8 个依赖确实被声明，但 Ubuntu 的 rpm 数据库不认识
    dpkg 安装的系统包，`rpm -i` 无法解析这些依赖，因此 Ubuntu 上用 `--nodeps` 安装并由静态断言保证
-   依赖声明完整；Fedora 上设 `OMB_RPM_RESOLVE_DEPS=1` 走正常解析。
+   依赖声明完整；Fedora 上设 `OMB_RPM_RESOLVE_DEPS=1` 走正常解析。Ubuntu 24.04 的 t64 重命名
+   （`libgtk-3-0t64`、`libatspi2.0-0t64`）通过 `Provides` 满足旧名，脚本读 `dpkg-query` 的 `Provides`
+   判断已安装，而不是只按包名。
 6. **窗口标题用真实启动验证**：DEB 与 RPM 安装后都用 `scripts/smoke-linux-package.mjs` 的单 lane 启动
    `/opt/Workbench/openmausbot`，断言打包渲染器报告的标题含 `Workbench`（两种格式装出的布局相同）。没有伪造标题检查。
 7. **保留既有检查**：`verify-linux-package.mjs`（静态内容与 metadata）与 `smoke-deb-upgrade.mjs`
    （目录 mode 修复）不改、不删；`smoke-linux-package.mjs` 的已安装 DEB lane 保留，只为 root 下复用
    增加 `--no-sandbox` 启动参数。
-8. **CI 接线写成文档，不写进当前 workflow**：#45 已把 `.github/workflows/` 移到仓库根目录，但本 ADR
-   的验收步骤仍未接进任何 workflow（这是 #43 尚未完成的工作）。要在 CI 里跑，再在 `release.yml` 的
-   `linux`、`package-linux.yml` 的 `package`、`ci.yml` 的 `package-linux` 三个 job 各加一步（片段见
-   `workbench/README.md` 的 Linux 验收一节）。验收命令目前在 README 与 `package.json` 的
-   `smoke:linux-install`。
+8. **CI 接线**（2026-12-08 落地）：`package-linux.yml` 的 `package` job 在 `/opt` 父目录检查之后、
+   in-place DEB smoke 之前以 root 运行 `sudo --preserve-env=RUNNER_TEMP node scripts/smoke-linux-install.mjs "${deb[0]}" "${rpm[0]}"`；
+   脚本自己 purge/erase 两种包，所以 `smoke-deb-upgrade.mjs` 仍从“未安装”开始。job `timeout-minutes`
+   30 → 45。`release.yml` 的 `linux` 与 `ci.yml` 的 `package-linux` 仍未接这一步。首次真实运行与结果见
+   Verification。同一 job 的 AppImage update smoke 需要真实发布 feed：`latest-linux.yml` 缺失时（首个
+   Linux release 前）写 `::notice::` + `$GITHUB_STEP_SUMMARY` 后跳过，有 feed 时原样运行
+   `pnpm smoke:linux-update`，不改变该 lane 的覆盖。
 
 ## Verification
 
@@ -63,12 +68,23 @@ Ubuntu 主机或容器里跑。
 
 ```sh
 cd workbench
-pnpm exec vitest run scripts/linux-install-acceptance.test.ts   # 32 passed
+pnpm exec vitest run scripts/linux-install-acceptance.test.ts   # 33 passed
 node scripts/smoke-linux-install.mjs --help                     # exit 0
 node scripts/smoke-linux-install.mjs --dry-run <deb> <rpm>      # 路径可不存在；打印计划与本机缺失工具，exit 0
 ```
 
-真实安装验收仍需在 Linux 上执行：
+**真实 Ubuntu 24.04 CI（2026-12-08）**：[run 48102447426](https://github.com/ShuJ0/plan-s/actions/runs/48102447426)，整体 `success`。
+
+- `.github/workflows/package-linux.yml` 的 "Accept a real DEB/RPM install, same-name upgrade, and uninstall" 通过，日志末行：
+  `[smoke-linux-install] OK: openmausbot 0.1.196 fresh-installed, upgraded from 0.1.7, and uninstalled as Workbench; .workbench survived`
+- 同 run 的 `smoke-deb-upgrade.mjs`、`smoke:deb-command`、installed-browser smoke、`smoke:linux-package` 也通过。
+- AppImage update lane 因 `latest-linux.yml` 404（还没有 Linux release）按设计跳过，实际 notice：
+  `No published Linux release feed at https://github.com/ShuJ0/plan-s/releases/latest/download/latest-linux.yml (needs #39).`
+- 平台事实（本次 run 验证）：Ubuntu/Debian 的 `rpm` 对直接安装只打印 "use Alien instead" 警告，事务仍执行；
+  Debian 的 `rpmdb-in-home.patch` 把默认数据库放到 `~/.rpmdb`，所以脚本给所有 rpm 事务/查询传一个临时
+  `--dbpath`；合成旧 RPM 的安装也同样 `--nodeps`（rpmbuild 自动加 `Requires: /bin/sh`）。
+
+手动复跑仍可用：
 
 ```sh
 cd workbench
@@ -88,14 +104,14 @@ desktop entry / launcher 标记 / 窗口标题、`dpkg --purge` / `rpm -e`、`~/
 
 ## Consequences
 
-- **阻塞条件**：本 ADR 定稿时 workflow 位于 `workbench/.github/workflows/`，GitHub 不会注册
-  （`total_count: 0`）。#45 已把 workflow 移到仓库根的 `.github/workflows/`，但注册与首次运行仍要在合并
-  后观察，验收也还没有接进 workflow。验收目前只能手动在 Ubuntu 上运行；自动化仍需按 README 的片段把
-  步骤接进三个打包 job，这是 #43 剩余的工作。
+- **CI 状态**：`package-linux.yml` 已在真实 Ubuntu 24.04 runner 上跑通（run 48102447426，2026-12-08）。
+  `release.yml` 的 `linux` 与 `ci.yml` 的 `package-linux` 还没有接这一步；接过去只需同一条命令和
+  `rpm`/`rpmbuild` 工具。
 - **未覆盖**：Fedora 的 `dnf install` 与不带 `--nodeps` 的 `rpm -i`（Ubuntu 的 rpm 数据库无法解析
-  Fedora 包依赖，这是真实阻塞点）；真实
+  Fedora 包依赖，这是真实阻塞点；本次证据只来自 Ubuntu 24.04）；真实
   GNOME/Wayland 会话中的启动与 CUA 行为（仍按 CONTRIBUTING 的 Ubuntu release checklist 人工验收）；
-  签名/公证与发布 feed 的端到端更新（属于发布 lane）。
+  签名/公证、发布 feed 的端到端更新，以及 AppImage 发布 feed 的差分更新（本次 run 因没有 feed 被跳过；
+  均属于发布 lane）。
 - 合成旧包只验证升级路径的约定，不代表 0.1.7 的所有文件；真实历史产物一旦可取得，应把它作为升级起点
   再跑一次（替换 `buildLegacyDeb` / `buildLegacyRpm` 的输入即可）。
 - 仓库保持私有；本 ADR 不引入任何发布或公开化步骤。
