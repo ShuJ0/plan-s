@@ -24,6 +24,7 @@ import {
   PRODUCT_NAME,
   dataFolderProblems,
   desktopEntryProblems,
+  dpkgInstalledNames,
   installedPackageProblems,
   launcherMarkerProblems,
   legacyDebControl,
@@ -229,15 +230,13 @@ function assertInstalledFiles(label) {
   if (leftovers.length > 0) fail(`${label}: ${leftovers.join("; ")}`);
 }
 
-function dpkgStatus(name) {
-  try {
-    return execFileSync("dpkg-query", ["-W", "-f=${db:Status-Abbrev}", name], {
+function dpkgInstalled() {
+  return dpkgInstalledNames(
+    execFileSync("dpkg-query", ["-W", "-f=${Package}\t${db:Status-Abbrev}\t${Provides}\n"], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-  } catch {
-    return "";
-  }
+    }),
+  );
 }
 
 function assertDebDependencies(artifact) {
@@ -245,10 +244,7 @@ function assertDebDependencies(artifact) {
   if (!depends.includes("apparmor")) {
     fail("the DEB does not declare apparmor; its post-install hook needs it on Ubuntu 24.04");
   }
-  const missing = missingDependencies({
-    depends,
-    installed: depends.filter((name) => dpkgStatus(name).startsWith("ii")),
-  });
+  const missing = missingDependencies({ depends, installed: [...dpkgInstalled()] });
   if (missing.length === 0) return;
   console.log(`[smoke-linux-install] DEB: installing the artifact's declared dependencies: ${missing.join(" ")}`);
   command(
@@ -257,7 +253,8 @@ function assertDebDependencies(artifact) {
     "apt-get could not install the DEB's declared dependencies",
     { DEBIAN_FRONTEND: "noninteractive" },
   );
-  const stillMissing = missing.filter((name) => !dpkgStatus(name).startsWith("ii"));
+  const installed = dpkgInstalled();
+  const stillMissing = missing.filter((name) => !installed.has(name));
   if (stillMissing.length > 0) {
     fail(`apt-get did not install the DEB's declared dependencies: ${stillMissing.join(" ")}`);
   }
