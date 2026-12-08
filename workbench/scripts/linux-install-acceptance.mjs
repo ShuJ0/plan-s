@@ -231,6 +231,26 @@ export function missingDependencies({ depends, installed }) {
   return (depends ?? []).filter((name) => !present.has(name));
 }
 
+/**
+ * `dpkg-query -W -f='${Package}\t${db:Status-Abbrev}\t${Provides}\n'` down to the
+ * configured package names plus the virtual names their Provides satisfy.
+ * Ubuntu 24.04's t64 transition renamed libraries (libgtk-3-0t64,
+ * libatspi2.0-0t64) while the DEB still declares the pre-transition names.
+ */
+export function dpkgInstalledNames(query) {
+  const names = new Set();
+  for (const line of String(query ?? "").split(/\r?\n/)) {
+    const [name, status, provides = ""] = line.split("\t");
+    if (!name || !String(status ?? "").startsWith("ii")) continue;
+    names.add(name);
+    for (const entry of provides.split(",")) {
+      const provided = entry.trim().split(/[\s(]/)[0].replace(/:any$/, "");
+      if (provided) names.add(provided);
+    }
+  }
+  return names;
+}
+
 export function rpmDependencyProblems(query) {
   const declared = new Set(
     String(query ?? "")

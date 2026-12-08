@@ -24,6 +24,7 @@ import {
   PRODUCT_NAME,
   dataFolderProblems,
   desktopEntryProblems,
+  dpkgInstalledNames,
   installedPackageProblems,
   launcherMarkerProblems,
   legacyDebControl,
@@ -136,7 +137,7 @@ function installedQuery(format) {
         { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] },
       );
     }
-    return execFileSync("rpm", ["-qa", "--queryformat", "%{NAME} %{VERSION}\n", PACKAGE_NAME], {
+    return execFileSync("rpm", ["--dbpath", rpmdb, "-qa", "--queryformat", "%{NAME} %{VERSION}\n", PACKAGE_NAME], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     });
@@ -150,6 +151,11 @@ if (path.dirname(workspace) !== base) {
   fail(`the fixture escaped its temporary directory: ${workspace}`);
 }
 const home = path.join(workspace, "home");
+// Debian/Ubuntu's rpm moves the default database to ~/.rpmdb
+// (debian/patches/rpmdb-in-home.patch). Every command below runs with a
+// fixture HOME, so pin one database path instead of letting install and query
+// resolve different homes.
+const rpmdb = path.join(workspace, "rpmdb");
 const rpmDependencyArgs = process.env.OMB_RPM_RESOLVE_DEPS === "1" ? [] : ["--nodeps"];
 let dataFolderBefore = {};
 
@@ -229,15 +235,13 @@ function assertInstalledFiles(label) {
   if (leftovers.length > 0) fail(`${label}: ${leftovers.join("; ")}`);
 }
 
-function dpkgStatus(name) {
-  try {
-    return execFileSync("dpkg-query", ["-W", "-f=${db:Status-Abbrev}", name], {
+function dpkgInstalled() {
+  return dpkgInstalledNames(
+    execFileSync("dpkg-query", ["-W", "-f=${Package}\t${db:Status-Abbrev}\t${Provides}\n"], {
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
-    }).trim();
-  } catch {
-    return "";
-  }
+    }),
+  );
 }
 
 function assertDebDependencies(artifact) {
@@ -245,10 +249,7 @@ function assertDebDependencies(artifact) {
   if (!depends.includes("apparmor")) {
     fail("the DEB does not declare apparmor; its post-install hook needs it on Ubuntu 24.04");
   }
-  const missing = missingDependencies({
-    depends,
-    installed: depends.filter((name) => dpkgStatus(name).startsWith("ii")),
-  });
+  const missing = missingDependencies({ depends, installed: [...dpkgInstalled()] });
   if (missing.length === 0) return;
   console.log(`[smoke-linux-install] DEB: installing the artifact's declared dependencies: ${missing.join(" ")}`);
   command(
@@ -257,7 +258,8 @@ function assertDebDependencies(artifact) {
     "apt-get could not install the DEB's declared dependencies",
     { DEBIAN_FRONTEND: "noninteractive" },
   );
-  const stillMissing = missing.filter((name) => !dpkgStatus(name).startsWith("ii"));
+  const installed = dpkgInstalled();
+  const stillMissing = missing.filter((name) => !installed.has(name));
   if (stillMissing.length > 0) {
     fail(`apt-get did not install the DEB's declared dependencies: ${stillMissing.join(" ")}`);
   }
@@ -356,28 +358,29 @@ function acceptDeb(artifact) {
 }
 
 function acceptRpm(artifact) {
-  execFileSync("rpm", ["--initdb"], { stdio: "ignore" });
+  fs.mkdirSync(rpmdb, { recursive: true, mode: 0o755 });
+  execFileSync("rpm", ["--dbpath", rpmdb, "--initdb"], { stdio: "ignore" });
   assertRpmDependencies(artifact);
 
   console.log("[smoke-linux-install] RPM: fresh install with rpm -i");
-  command("rpm", ["--install", ...rpmDependencyArgs, artifact], "rpm -i could not install the Workbench RPM");
+  command("rpm", ["--dbpath", rpmdb, "--install", ...rpmDependencyArgs, artifact], "rpm -i could not install the Workbench RPM");
   assertInstalled("rpm", version, "the fresh RPM install");
   assertInstalledFiles("RPM");
   assertDataFolder("the fresh RPM install");
   console.log("[smoke-linux-install] RPM: launch the installed app and check its window title");
   launchInstalledApp();
-  command("rpm", ["--erase", PACKAGE_NAME], "rpm -e could not remove the Workbench RPM");
+  command("rpm", ["--dbpath", rpmdb, "--erase", PACKAGE_NAME], "rpm -e could not remove the Workbench RPM");
   assertRemoved("rpm", "the RPM erase");
   assertDataFolder("the RPM erase");
 
   console.log("[smoke-linux-install] RPM: same-name upgrade from 0.1.7 with rpm -U");
-  command("rpm", ["--install", buildLegacyRpm()], "rpm could not install the legacy RPM fixture");
+  command("rpm", ["--dbpath", rpmdb, "--install", ...rpmDependencyArgs, buildLegacyRpm()], "rpm could not install the legacy RPM fixture");
   assertInstalled("rpm", LEGACY_PACKAGE_VERSION, "the legacy RPM fixture");
-  command("rpm", ["--upgrade", ...rpmDependencyArgs, artifact], "rpm -U could not upgrade the Workbench RPM");
+  command("rpm", ["--dbpath", rpmdb, "--upgrade", ...rpmDependencyArgs, artifact], "rpm -U could not upgrade the Workbench RPM");
   assertInstalled("rpm", version, "the RPM upgrade");
   assertInstalledFiles("RPM after upgrade");
   assertDataFolder("the RPM upgrade");
-  command("rpm", ["--erase", PACKAGE_NAME], "rpm -e could not remove the upgraded Workbench RPM");
+  command("rpm", ["--dbpath", rpmdb, "--erase", PACKAGE_NAME], "rpm -e could not remove the upgraded Workbench RPM");
   assertRemoved("rpm", "the RPM erase after upgrade");
   assertDataFolder("the RPM erase after upgrade");
 }
@@ -409,7 +412,7 @@ try {
     execFileSync("dpkg", ["--purge", PACKAGE_NAME], { stdio: "ignore" });
   } catch {}
   try {
-    execFileSync("rpm", ["--erase", PACKAGE_NAME], { stdio: "ignore" });
+    execFileSync("rpm", ["--dbpath", rpmdb, "--erase", PACKAGE_NAME], { stdio: "ignore" });
   } catch {}
   fs.rmSync(workspace, { recursive: true, force: true });
 }
