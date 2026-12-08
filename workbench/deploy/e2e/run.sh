@@ -10,7 +10,8 @@
 # OMB_INSTALL_IMAGE set (the workflow builds this checkout's image and serves it from a registry on the runner), that
 # image is installed instead of the published release, and at the end an install of the release before the sandbox
 # (OLD_IMAGE) is updated to it with update.sh, as an existing server is: it keeps working, says the sandbox is off and
-# how to turn it on, and the installer run again turns it on. Runs on Ubuntu 22.04 and 24.04.
+# how to turn it on, and the installer run again turns it on. That last lane needs OLD_IMAGE in the registry; a missing
+# one is reported as skipped, with a note in the step summary, never as a failed pull. Runs on Ubuntu 22.04 and 24.04.
 #   OUT=<evidence folder> bash deploy/e2e/run.sh
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -344,6 +345,22 @@ if [ -n "${OMB_INSTALL_IMAGE:-}" ]; then
 fi
 
 if [ -n "${OMB_INSTALL_IMAGE:-}" ]; then
+  # The release from before the sandbox is a published tag, not part of this checkout: the lane runs only when that tag
+  # is really in the registry. It never was (issue #40), so a missing one is a skipped lane with a note, not a pull that
+  # fails for a reason no installer can fix.
+  if ! sudo docker manifest inspect "$OLD_IMAGE" >/dev/null 2>&1; then
+    step "skip: the pre-sandbox upgrade lane needs $OLD_IMAGE, which is not in the registry"
+    printf 'SKIP: %s is not in the registry (it was never published). The install -> update.sh upgrade from before the sandbox was not run.\n' "$OLD_IMAGE" | tee "$OUT/skip-pre-sandbox.txt"
+    if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+      {
+        echo "### Skipped: install -> update.sh upgrade from before the sandbox"
+        echo ""
+        echo "The image $OLD_IMAGE is not in the registry (it was never published), so that lane did not run. The rest of the installer e2e ran against this checkout's image."
+      } >>"$GITHUB_STEP_SUMMARY"
+    fi
+    printf '\nAll other steps passed; the pre-sandbox upgrade lane was skipped. Evidence: %s\n' "$OUT"
+    exit 0
+  fi
   step "an install from before the sandbox ($OLD_IMAGE), updated with update.sh to this version: it keeps working and says how to turn the sandbox on"
   sudo rm -rf "$DIR"
   BEFORE=("${AS_ROOT[@]}" env "${SETTINGS[@]}" "OMB_INSTALL_IMAGE=$OLD_IMAGE" "${UMASK_000[@]}" "$ROOT/deploy/install.sh")

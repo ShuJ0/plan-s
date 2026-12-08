@@ -262,7 +262,7 @@ it("Connect to another computer never sits grey without saying why: it says it i
   expect(form.querySelector("[data-connect-problem]")?.textContent).toBe("Can't reach 192.168.1.21:8799. Check the server is running and reachable from this computer.");
 });
 
-it("Connect to another computer says how another computer's desktop app is opened from here: its Add a device → Computer link, or My Cloud", async () => {
+it("Connect to another computer says a desktop app can't be opened from here, and names an old phone code as such", async () => {
   const probe = vi.fn(async (address: string): Promise<unknown> => (address === "123456"
     ? { outcome: "problem", problem: "oldCode" }
     : { outcome: "problem", problem: "desktopApp", host: "192.168.1.30:8799" }));
@@ -272,20 +272,18 @@ it("Connect to another computer says how another computer's desktop app is opene
   const serverChoice = document.querySelector('[data-place-add-choice="server"]');
   if (serverChoice) await click(serverChoice);
   const form = document.querySelector('[data-place-add="own-server"]')!;
-  expect(form.querySelector("[data-connect-other-computer]")?.textContent).toBe("For another computer running the Workbench app: on that computer, open Settings → Devices → Add a device and choose Computer, then paste the link it makes here.");
+  expect(form.querySelector("[data-connect-other-computer]"), "no instruction for a page this build does not have").toBeNull();
   await type(form.querySelector("[data-own-server-link]"), "192.168.1.30:8799");
   await settle();
   const line = form.querySelector("[data-connect-problem]")?.textContent ?? "";
-  expect(line).toContain("192.168.1.30:8799 is a Workbench desktop app. To open it from here, open Settings → Devices → Add a device on it and choose Computer, then paste the link it makes.");
-  expect(line).toContain("My Cloud");
-  expect(line).not.toMatch(/can't connect to another|isn't a Workbench server/);
+  expect(line).toBe("192.168.1.30:8799 is a Workbench desktop app. Connecting to a desktop app from here is not available in this build.");
+  expect(line).not.toMatch(/Settings →|can't connect to another|isn't a Workbench server/);
   expect((form.querySelector("[data-own-server-connect]") as HTMLButtonElement).disabled).toBe(true);
   await type(form.querySelector("[data-own-server-link]"), "123456");
   await settle();
   const code = form.querySelector("[data-connect-problem]")?.textContent ?? "";
-  expect(code).toContain("That code is for the phone app. To open that computer from here, open Settings → Devices → Add a device on it and choose Computer, then paste the link it makes.");
-  expect(code).toContain("My Cloud");
-  expect(code).not.toMatch(/can't connect to another|older Workbench/);
+  expect(code).toBe("That code is for the phone app. Connecting to a desktop app from here is not available in this build.");
+  expect(code).not.toMatch(/Settings →|can't connect to another|older Workbench/);
 });
 
 it("an address typed key by key stays in its box; a pasted one moves on to the code", async () => {

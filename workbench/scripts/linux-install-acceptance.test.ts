@@ -24,6 +24,7 @@ import {
   PACKAGE_NAME,
   dataFolderProblems,
   desktopEntryProblems,
+  dpkgInstalledNames,
   installedPackageProblems,
   launcherMarkerProblems,
   legacyDebControl,
@@ -294,6 +295,24 @@ describe("package manager dependency declarations", () => {
     expect(missingDependencies({ depends: ["a", "b", "c"], installed: ["a", "c"] })).toEqual(["b"]);
   });
 
+  it("counts an installed t64 package's Provides as the pre-transition dependency", () => {
+    // Ubuntu 24.04 renamed these libraries in the time_t transition; the DEB
+    // still declares the names electron-builder emits, and the t64 packages
+    // Provide them, so dpkg-query by the declared name alone would call them missing.
+    const query = [
+      "libgtk-3-0t64\tii \tlibgtk-3-0 (= 3.24.41-4ubuntu1.3)",
+      "libatspi2.0-0t64\tii \tlibatspi2.0-0 (= 2.52.0-1build1), libatspi2.0-0 (= 2.52.0-1build1)",
+      "libnotify4\tii \t",
+      "libsecret-1-0\trc \t",
+    ].join("\n");
+    const installed = dpkgInstalledNames(query);
+    expect(installed.has("libgtk-3-0")).toBe(true);
+    expect(installed.has("libatspi2.0-0")).toBe(true);
+    expect(installed.has("libnotify4")).toBe(true);
+    expect(installed.has("libsecret-1-0")).toBe(false);
+    expect(missingDependencies({ depends: ["libgtk-3-0", "libatspi2.0-0"], installed: [...installed] })).toEqual([]);
+  });
+
   it("accepts the RPM dependency declarations Fedora resolves", () => {
     const requires = [
       "gtk3",
@@ -327,6 +346,7 @@ describe("smoke-linux-install.mjs imports", () => {
     for (const name of [
       "dataFolderProblems",
       "desktopEntryProblems",
+      "dpkgInstalledNames",
       "installedPackageProblems",
       "launcherMarkerProblems",
       "legacyDebControl",

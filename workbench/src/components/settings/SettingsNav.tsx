@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
-import { ArrowUpRight, ChevronRight, ChevronsUpDown, Laptop, Search, UserRound, X } from "lucide-react";
+import { ArrowUpRight, ChevronRight, ChevronsUpDown, Laptop, Search, X } from "lucide-react";
 import { placeInitials } from "@/lib/places";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -7,11 +7,7 @@ import { productName } from "@/lib/brand";
 import { setAdvancedMode, useAdvancedMode } from "@/lib/interface-mode";
 import { SIMPLE_ONLY } from "@/lib/simple-only";
 import { useStoreSelector } from "@/state/store-select";
-import { InitialsAvatar } from "../Avatar";
-import { profileInitials } from "../SidebarProfileMenu";
 import { Switch, SettingsTag } from "../SettingsPrimitives";
-import { accountLine, useAccountSummary, useYou } from "./account-summary";
-import { devicesDot, devicesPlaceKey, useDevicesSignal, type NavDot } from "./devices-signal";
 import type { SettingsPlace } from "./settings-context";
 import { OWNERS, pageById, type SearchHit, type SettingsContext, type SettingsOwner, type SettingsPage, type SettingsPageId } from "./settings-index";
 import { useUpdaterState } from "@/lib/updater";
@@ -44,14 +40,6 @@ export function AppIcon({ size }: { size: number }) {
   );
 }
 
-export function YouAvatar({ size }: { size: number }) {
-  const { profile } = useYou();
-  const { email } = useAccountSummary();
-  const initials = profileInitials(profile?.name?.trim() || profile?.email?.trim() ? profile : { email: email ?? undefined });
-  return <InitialsAvatar initials={initials} avatarUrl={profile?.avatarUrl} size={size} fontSize={Math.round(size * 0.42)} className="bg-ink/[0.08]"
-    fallback={initials === "?" ? <UserRound size={Math.round(size * 0.5)} aria-hidden="true" /> : undefined} />;
-}
-
 /** The place's one status line under its name: bots on This computer, power on a Cloud. */
 export function usePlaceSubLine(place: SettingsPlace): string {
   const count = useStoreSelector((state) => (place.kind === "computer" ? state.bots.length : 0));
@@ -71,14 +59,12 @@ export function useAppSubLine(desktop: boolean): string {
 }
 
 export function ownerLabel(owner: SettingsOwner, place: SettingsPlace, desktop: boolean): string {
-  if (owner === "place") return place.name;
-  if (owner === "account") return t("settings.page.account");
-  return desktop ? t("settings.page.app") : t("settings.page.browser");
+  return owner === "place" ? place.name : desktop ? t("settings.page.app") : t("settings.page.browser");
 }
 
 export function pageLabel(page: SettingsPage, place: SettingsPlace, desktop: boolean): string {
   if (page.id === "overview") return place.name;
-  if (page.id === "account" || page.id === "app") return ownerLabel(page.owner, place, desktop);
+  if (page.id === "app") return ownerLabel(page.owner, place, desktop);
   return t(page.labelKey);
 }
 
@@ -99,24 +85,7 @@ function IdentityRow({ page, current, badge, name, line, onOpen, narrow }: {
   );
 }
 
-type Dot = { tone: NavDot; label: string };
-
-/** The mark beside Devices, said in words too: amber while a device or the private network needs the person, green while
- * a phone is connected and nothing does. Before Devices has been read, the phones alone decide it. */
-function useDevicesDot(place: SettingsPlace, _enabled: boolean): Dot | null {
-  const seen = useDevicesSignal(devicesPlaceKey(place));
-  if (seen) {
-    const tone = devicesDot(seen);
-    return tone && { tone, label: t(tone === "warning" ? "settings.nav.devicesNeedYou" : "settings.nav.phoneConnectedAllClear") };
-  }
-  return null;
-}
-
-function PageDot({ dot }: { dot: Dot }) {
-  return <span role="img" aria-label={dot.label} title={dot.label} data-settings-dot={dot.tone} className={cn("size-1.5 shrink-0 rounded-full", dot.tone === "success" ? "bg-success" : "bg-warning")} />;
-}
-
-function PageItem({ page, label, current, dot, onOpen }: { page: SettingsPage; label: string; current: boolean; dot?: Dot | null; onOpen: () => void }) {
+function PageItem({ page, label, current, onOpen }: { page: SettingsPage; label: string; current: boolean; onOpen: () => void }) {
   const Icon = page.icon;
   return (
     <button type="button" data-settings-page={page.id} data-settings-section={page.id} aria-current={current ? "page" : undefined} onClick={onOpen}
@@ -126,7 +95,6 @@ function PageItem({ page, label, current, dot, onOpen }: { page: SettingsPage; l
         <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap [grid-area:1/1]">{label}</span>
         <span aria-hidden="true" className="invisible h-0 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap font-medium [grid-area:1/1]">{label}</span>
       </span>
-      {dot && <PageDot dot={dot} />}
     </button>
   );
 }
@@ -191,21 +159,13 @@ function moveFocus(event: ReactKeyboardEvent<HTMLElement>) {
 }
 
 export function SettingsNav({ ctx, place, pages, current, query, hits, keyHits, onKey, onQuery, onOpen, onHit, onClose, narrow, onAdvanced = setAdvancedMode }: NavProps) {
-  const summary = useAccountSummary();
-  const { profile } = useYou();
-  // Until main shares the account with a Cloud's page, its email is the one the place knows you by.
-  const account = { ...summary, email: summary.email ?? (summary.plan ? profile?.email ?? null : null) };
   const placeLine = usePlaceSubLine(place);
   const appLine = useAppSubLine(ctx.desktop);
-  const devicesMark = useDevicesDot(place, !ctx.client);
   const listRef = useRef<HTMLDivElement>(null);
-  const openSource = ctx.desktop;
   const lines: Record<SettingsOwner, { badge: ReactNode; name: string; line: string; page: SettingsPageId }> = {
     place: { badge: <PlaceBadge place={place} size={24} />, name: place.name, line: placeLine, page: "overview" },
-    account: { badge: <YouAvatar size={24} />, name: t("settings.page.account"), line: accountLine(account, { browser: !ctx.desktop, place: place.name, openSource }), page: "account" },
     app: { badge: <AppIcon size={24} />, name: ctx.desktop ? t("settings.page.app") : t("settings.page.browser"), line: appLine, page: "app" },
   };
-  const dot = (page: SettingsPageId) => (page === "devices" ? devicesMark : null);
   const searching = query.trim() !== "";
   return (
     <nav aria-label={t("settings.title")} className={cn("flex min-h-0 flex-col", narrow ? "flex-1" : "w-[220px] shrink-0 shadow-[inset_-0.5px_0_0_var(--settings-edge)]")}>
@@ -233,11 +193,10 @@ export function SettingsNav({ ctx, place, pages, current, query, hits, keyHits, 
                     className="flex h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-2 text-left text-[14px] leading-5 text-ink hover:bg-menu-hover">
                     <span className="flex w-6 shrink-0 justify-center">{page.icon && <page.icon size={16} aria-hidden="true" className="text-ink-secondary" />}</span>
                     <span className="min-w-0 flex-1 truncate">{t(page.labelKey)}</span>
-                    {dot(page.id) && <PageDot dot={dot(page.id)!} />}
                     <ChevronRight size={14} aria-hidden="true" className="text-ink-tertiary rtl:-scale-x-100" />
                   </button>
                 ) : (
-                  <PageItem key={page.id} page={page} label={t(page.labelKey)} current={current === page.id} dot={dot(page.id)} onOpen={() => onOpen(page.id)} />
+                  <PageItem key={page.id} page={page} label={t(page.labelKey)} current={current === page.id} onOpen={() => onOpen(page.id)} />
                 ))}
               </div>
             </div>
@@ -325,7 +284,6 @@ function highlight(label: string, query: string): ReactNode {
 
 export function hitLabel(hit: SearchHit, place: SettingsPlace, desktop: boolean): string {
   if (hit.entry.id === "page:overview") return place.name;
-  if (hit.entry.id === "page:account") return t("settings.page.account");
   if (hit.entry.id === "page:app") return desktop ? t("settings.page.app") : t("settings.page.browser");
   return t(hit.entry.macLabelKey && isMacPlatform() ? hit.entry.macLabelKey : hit.entry.labelKey, { app: productName(), helper: "" });
 }
@@ -364,21 +322,21 @@ function HitRow({ ctx, place, hit, query, onHit }: { ctx: SettingsContext; place
 }
 
 const PAGE_OWNER: Record<SettingsPageId, SettingsOwner> = {
-  overview: "place", devices: "place", ai: "place", bots: "place", desktops: "place", vault: "place", usage: "place", transfer: "place", storage: "place",
-  data: "place", people: "place", installations: "place", account: "account", plan: "app", app: "app", general: "app", appearance: "app", privacy: "app", features: "place",
+  overview: "place", ai: "place", bots: "place", desktops: "place", vault: "place", usage: "place", storage: "place",
+  data: "place", installations: "place", plan: "app", app: "app", general: "app", appearance: "app",
 };
 
 const PAGE_KEY: Partial<Record<SettingsPageId, Parameters<typeof t>[0]>> = {
-  devices: "settings.page.devices", ai: "settings.group.ai", bots: "settings.page.bots", desktops: "settings.page.desktops",
-  vault: "settings.section.vault", usage: "settings.page.spending", transfer: "settings.page.importExport", storage: "settings.page.storage", data: "settings.page.data", people: "settings.section.people",
-  installations: "settings.section.workspaces", plan: "settings.page.plan", general: "settings.section.general", appearance: "settings.section.appearance", privacy: "settings.general.privacy", features: "settings.page.features",
+  ai: "settings.group.ai", bots: "settings.page.bots", desktops: "settings.page.desktops",
+  vault: "settings.section.vault", usage: "settings.page.spending", storage: "settings.page.storage", data: "settings.page.data",
+  installations: "settings.section.workspaces", plan: "settings.page.plan", general: "settings.section.general", appearance: "settings.section.appearance",
 };
 
 /** A result's second line: its owner and its page ("This computer › Devices"), or what a jump opens. */
 export function searchWhere(hit: SearchHit, place: SettingsPlace, ctx: SettingsContext): { owner: string; page?: string } | null {
   const entry = hit.entry;
   if (entry.jump) return { owner: searchLocation(hit, place, ctx) };
-  if (entry.id.startsWith("page:") && (entry.page === "overview" || entry.page === "account" || entry.page === "app")) return null;
+  if (entry.id.startsWith("page:") && (entry.page === "overview" || entry.page === "app")) return null;
   const owner = PAGE_OWNER[entry.page];
   const ownerName = hit.elsewhere ? t("rail.thisComputer") : owner === "place" ? place.name : ownerLabel(owner, place, ctx.desktop);
   const pageKey = PAGE_KEY[entry.page];
@@ -400,7 +358,7 @@ export function searchLocation(hit: SearchHit, place: SettingsPlace, ctx: Settin
   if (pageKey && !entry.id.startsWith("page:")) parts.push(t(pageKey));
   const label = hitLabel(hit, place, ctx.desktop);
   if (entry.sectionKey && t(entry.sectionKey) !== label) parts.push(t(entry.sectionKey));
-  if (entry.id.startsWith("page:") && (entry.page === "overview" || entry.page === "account" || entry.page === "app")) return "";
+  if (entry.id.startsWith("page:") && (entry.page === "overview" || entry.page === "app")) return "";
   return parts.join(" › ");
 }
 

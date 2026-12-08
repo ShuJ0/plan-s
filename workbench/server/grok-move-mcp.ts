@@ -270,7 +270,7 @@ function sendExport(args: unknown, inbox: MoveInbox, now: number): ToolResult {
     return refused(`Nothing was saved: this link has taken all it can hold. Tell the person to import what has arrived in ${productName()}, then send the rest.`);
   }
   const app = productName();
-  return said(`Arrived in ${app}. ${bots.map(received).join(" ")} The person can now import ${bots.length === 1 ? "it" : "them"} in ${app}, under Settings → Import & export.`);
+  return said(`Arrived in ${app}. ${bots.map(received).join(" ")}`);
 }
 
 const NOTHING_SAVED = "Nothing was saved: ";
@@ -297,7 +297,7 @@ function sendPage(args: unknown, inbox: MoveInbox, now: number): ToolResult {
   if (!compiled.ok) return refused(`${NOTHING_SAVED}${compiled.error.replace(/^jsx: /, "`page`: ")}`);
   if (!inbox.addAsset({ kind: "page", at: now, bot, title, page, ...(source ? { source } : {}) })) return full();
   const app = productName();
-  return said(`Arrived in ${app}: the page "${title}" for ${bot}. The person imports it in ${app}, under Settings → Import & export, and it opens in ${bot}'s Library.`);
+  return said(`Arrived in ${app}: the page "${title}" for ${bot}.`);
 }
 
 const FILE_REFUSALS: Partial<Record<SkillFileRefusal, string>> = {

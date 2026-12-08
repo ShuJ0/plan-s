@@ -56,18 +56,17 @@ SIGKILL 限制（见 #27）；验收以相关子集和 electron node tests 为�
 - What's new 的 Cloud/Team 网站按钮移除；team invite 仍使用服务器下发的团队页地址，不是硬编码上游域。
 - 保留的运行期上游端点（accounts 控制面、cloud 反馈上报、relay 传输、companion broker）不是用户点击的链接，逐项理由与白名单见 ADR。
 
-Help Center / approval-levels 仍指向私有仓库 `ShuJ0/plan-s` 的 `docs/`；仓库公开前这些链接不可读，属于 #39 跟踪的发布链路阻塞（见上文与 ADR）。
+Help Center / approval-levels 指向 `ShuJ0/plan-s` 的 `docs/`；仓库公开后 Help Center 可匿名读取，但 `docs/approval-levels.md` 不存在，approval-levels 链接仍 404，属于 #39 跟踪的发布/文档链路阻塞（见上文与 ADR）。
 `src/lib/app-links.ts` 导出的链接集合由 `src/lib/app-links.test.ts` 钉住；组件或服务器下发的 URL 不在该测试范围内。
 
 ### 自动更新的真实状态（重要）
 
-`ShuJ0/plan-s` 是**私有仓库**，且目前**没有任何 release**。因此：
+`ShuJ0/plan-s` 已是**公开仓库**，但仍**没有任何 release**。因此：
 
-- 打包产物里的 `app-update.yml` 指向 `ShuJ0/plan-s`，但未认证请求读不到私有仓库的 release；`latest*.yml` 与 `channels/stable.json` 在首个 release 发布前都不存在。
-- 在发布首个 release（并让安装者具备仓库读取权限）之前，检查更新会得到“无更新 / 读取失败”，不会再把用户带到上游；自动更新不会静默降级为别的源。
-- AppImage 等 `/releases/latest/download/...` 稳定链接同样要等首个 release 才有内容。
-- 自托管 Docker/Podman 的默认镜像为 `ghcr.io/shuj0/workbench`（`deploy/install.sh`、`compose.yaml`、`deploy/podman/install.sh` 与 `docker.yml` 的发布端一致）；当前镜像尚未发布。私有仓库的 GHCR 包也会拒绝匿名拉取（401），所以自托管安装要么把包公开，要么在部署机上 `docker login ghcr.io`（或用本地构建的镜像）。
-- `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer（`main/workbench/deploy/install.sh`、`main/workbench/deploy/podman/install.sh`）与 `channels/stable.json` 链接要求仓库公开；仓库仍私有时，`curl` 安装需要可读的仓库或本地副本。
+- raw 文件已可匿名读取：`main/workbench/deploy/install.sh`、`main/workbench/deploy/podman/install.sh`、`main/workbench/deploy/box/prepare-host.sh` 与 `main/workbench/deploy/box/profiles/` 下的两个沙箱 profile、`main/workbench/server/model-manifest/model-manifest.json` 都不需要 GitHub 账号或 token。安装器按已安装版本的 tag（没有就退回 `main`）从同一个公开树取 `update.sh`、`update-runner.sh`、`compose.box.yaml` 和沙箱 profile；应用仍带随包的 `BUNDLED_MODEL_MANIFEST`，raw 清单读不到时继续用它。
+- 仍缺首个 release：`channels/stable.json`（`channels` 分支由首次 Promote to stable 创建）、`latest*.yml`、`/releases/latest/download/...` 稳定链接和 `ghcr.io/shuj0/workbench` 镜像都要等首个 release 发布并 promote 之后才有内容。在它们出现前，安装器会在版本检查（读取最新 release / 镜像）处停下并打印 FIX；检查更新会得到“无更新 / 读取失败”，不会把用户带到上游；自动更新不会静默降级为别的源。
+- 自托管 Docker/Podman 的默认镜像为 `ghcr.io/shuj0/workbench`（`deploy/install.sh`、`compose.yaml`、`deploy/podman/install.sh` 与 `docker.yml` 的发布端一致）；当前镜像尚未发布。Cloud home 镜像（`-cloud-home`）已随 cloud-home 栈退役，见 [ADR-0004](../docs/adr/0004-cloud-home-image-retired.md)。仓库公开后，`docker.yml` 用 `GITHUB_TOKEN`（`packages: write`）推送，首次发布后预期可匿名 `docker pull`；GitHub 不会自动把已有的 package 改为 public，若匿名拉取返回 401，owner 需在 package 设置把 `workbench` 改为 public（Package settings → Danger Zone → Change visibility），或让部署机 `docker login ghcr.io`（也可用本地构建的镜像）。
+- 结论：`curl` 下载安装脚本本身现在可以匿名完成；安装/升级的端到端仍被首个 release、公开镜像和 `channels/stable.json` 阻塞（见 [`../docs/deploy-vps.md`](../docs/deploy-vps.md)）。
 
 ## 打包（macOS，未签名链路仅 arm64）
 
@@ -126,7 +125,7 @@ pnpm test:packaged-server   # 用打包后的 dist-server 起真服务
   本机不配置证书时 electron-builder 会跳过签名（`CSC_IDENTITY_AUTO_DISCOVERY=false` 可显式跳过）。
 - 未签名的 app/dmg 首次打开会被 Gatekeeper 拦：右键「打开」，或 `xattr -dr com.apple.quarantine <path>`。
   未签名产物仅供本机验收，不要分发。
-- `electron-builder.yml` 的 `publish.owner/repo` 指向 `ShuJ0/plan-s`；因为仓库私有且尚无 release，
+- `electron-builder.yml` 的 `publish.owner/repo` 指向 `ShuJ0/plan-s`；因为尚无 release，
   `app-update.yml` / `latest-mac.yml` 的自动更新在首个 release 前不可用（见上文「自动更新的真实状态」）。
 - 图标按 #34 要求保持上游原样，不在本次改名范围内（所有图标文件相对 `0613032` 零改动）；`build/icon.svg` 与 `public/app-icon.svg` 的 `<title>` 仍是上游名，属 ADR 0002 白名单。
 
@@ -184,7 +183,7 @@ RPM lane 用 `rpm -qpR` 断言产物声明了 Fedora 需要的 8 个依赖（`gt
 但 Ubuntu 的 rpm 数据库不认识 dpkg 装的系统包，直接 `rpm -i` 必然报缺依赖，所以脚本在 Ubuntu 上
 用 `--nodeps` 装（依赖声明由静态断言覆盖）；在 Fedora 上设 `OMB_RPM_RESOLVE_DEPS=1` 让 rpm 正常解析。
 
-旧版本用合成包而不是下载历史 release：`ShuJ0/plan-s` 是私有仓库且没有 release，CI 里取不到旧产物。
+旧版本用合成包而不是下载历史 release：`ShuJ0/plan-s` 还没有带 Linux 产物的 release，CI 里取不到旧产物。
 合成包只用同包名、旧版本号和旧品牌 desktop entry，升级路径与真实旧包一致（见 `docs/adr/0003-linux-package-acceptance.md`）。
 
 本机（macOS）能执行的部分：
@@ -217,26 +216,41 @@ spending limit 无法启动 job，所以还没有 ci.yml 全绿证据；恢复�
 Ubuntu 22.04/24.04 上完成真实 install + profile + prepare-host + sandbox + HTTPS + uninstall；
 最后拉旧 GHCR 镜像被拒属 #40。当前仍不能当成 CI 已全绿。
 
-Linux 安装/升级验收脚本仍可直接运行；这次迁移没有把下面步骤加进 workflow。要接入 CI，在三个 Linux 打包
-job（`release.yml` 的 `linux`、`package-linux.yml` 的 `package`、`ci.yml` 的 `package-linux`）各加一步：
+**CI 接线（已验证）**：`.github/workflows/package-linux.yml` 的 `package` job 现在以 root 跑完整验收，
+run [48102447426](https://github.com/ShuJ0/plan-s/actions/runs/48102447426)（2026-12-08 UTC）整体 `success`。
+步骤 "Accept a real DEB/RPM install, same-name upgrade, and uninstall" 排在 `/opt` 父目录检查之后、
+in-place DEB smoke 之前；脚本自己安装并 purge/erase 两种包，所以后面的 `smoke-deb-upgrade.mjs` 仍从
+“未安装”开始。job `timeout-minutes` 从 30 提到 45。`release.yml` 的 `linux` 与 `ci.yml` 的
+`package-linux` 两个 job 仍未接这一步（本票只改 `package-linux.yml`）。
 
-```yaml
-      - name: Accept a real DEB/RPM install, same-name upgrade, and uninstall
-        run: |
-          deb=(release/*.deb)
-          rpm=(release/*.rpm)
-          test "${#deb[@]}" -eq 1
-          test "${#rpm[@]}" -eq 1
-          sudo --preserve-env=RUNNER_TEMP node scripts/smoke-linux-install.mjs "${deb[0]}" "${rpm[0]}"
-```
+这次 run 的验收结果：DEB lane（全新 `dpkg -i`、窗口标题启动、`0.1.7` → `0.1.196` 升级、purge）与
+RPM lane（全新 `rpm -i`、窗口标题启动、`0.1.7` → `0.1.196` `rpm -U`、`rpm -e`）全部通过，日志末行是
+`[smoke-linux-install] OK: openmausbot 0.1.196 fresh-installed, upgraded from 0.1.7, and uninstalled as Workbench; .workbench survived`
+（`~/.workbench` 的预置文件全程未变）。同 run 里 `smoke-deb-upgrade.mjs`、`smoke:deb-command`、
+installed-browser smoke 与 `smoke:linux-package` 也通过。
 
-并在这些 job 的 apt 安装列表里补 `rpm`（含 `rpmbuild`）；`desktop-file-utils`、`xvfb`、`dbus-x11` 已在列表里。
-`apparmor` 与其它 `Depends` 由脚本用 apt 补齐（runner 上已有 apt 缓存，脚本只需 `apt-get install`）。
+真实行为修正（初版文档写错的地方）：
 
-**尚未验证（必须在 Linux 上执行）**：上面那条 `sudo node scripts/smoke-linux-install.mjs ...` 的真实运行；
-Fedora 上的 `dnf install` 与不带 `--nodeps` 的 `rpm -i`（Ubuntu 的 rpm 数据库无法解析 Fedora 包依赖，
-这是本票发现并记录的阻塞点，不是脚本能绕过的）；
-真实 GNOME/Wayland 会话里的启动与 CUA 行为（仍按 CONTRIBUTING 的 Ubuntu release checklist 人工验收）。
+- Ubuntu/Debian 的 `rpm` 会打印 "RPM should not be used directly install RPM packages, use Alien instead!"，
+  但它只是警告，事务仍会执行；Debian 的 `rpmdb-in-home.patch` 把默认数据库放到 `~/.rpmdb`。脚本给
+  `rpm --initdb/-i/-U/-e/-q` 统一传临时 `--dbpath`，否则安装和查询会因 `HOME` 不同落在不同数据库。
+- 合成旧 RPM 的安装也要 `--nodeps`：rpmbuild 会给 fixture 的脚本文件加 `Requires: /bin/sh`，Ubuntu 的
+  rpm 数据库不认识 dpkg 装出来的 `/bin/sh`。真实包与旧包的全部 rpm 事务都用 `--nodeps`（Fedora 上可用
+  `OMB_RPM_RESOLVE_DEPS=1` 走正常解析）。
+- Ubuntu 24.04 的 t64 重命名（`libgtk-3-0t64` / `libatspi2.0-0t64` Provide 旧名）由脚本按 `Provides`
+  判断已安装，避免 apt 已选中 provider 后仍被判成缺依赖。
+
+同一 job 的 "Prove an AppImage update lands on the launched path" 需要真实发布 feed：本次 run 里
+`latest-linux.yml` 是 404（还没有 Linux release），步骤写出
+`##[notice]No published Linux release feed at https://github.com/ShuJ0/plan-s/releases/latest/download/latest-linux.yml (needs #39).`
+并跳过，没有运行 `pnpm smoke:linux-update`；首个 Linux release 之后它才会真正执行。
+
+**仍未覆盖（不要当成已验证）**：
+
+- Fedora 上的 `dnf install` 与不带 `--nodeps` 的 `rpm -i`：本次 CI 证据只来自 Ubuntu 24.04，Ubuntu 的
+  rpm 数据库无法解析 Fedora 包依赖（本票发现并记录的阻塞点）。
+- 真实 GNOME/Wayland 会话里的启动与 CUA 行为（仍按 CONTRIBUTING 的 Ubuntu release checklist 人工验收）。
+- AppImage 发布 feed 的差分更新：本次被跳过，等待首个 Linux release（#39）。
 
 ## 已删功能的残留清理（#25）
 

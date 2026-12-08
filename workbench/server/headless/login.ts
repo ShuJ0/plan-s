@@ -3,6 +3,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { hostname } from "node:os";
 
+import { cliCommand } from "../cli-invocation.ts";
 import { EXIT, flag, HeadlessError, oneOf, usageError } from "./args.ts";
 import { BOT_SHELL_HINT, BOT_SHELL_REFUSAL } from "./bot-shell.ts";
 import { loadMcp, namedServer } from "./client.ts";
@@ -158,7 +159,7 @@ export async function logoutVerb(ctx: VerbContext): Promise<VerbOutcome> {
   return {
     result: { ok: true, signedOut: name, url: server.url, sessionEnded: ended },
     exitCode: EXIT.done,
-    human: [`Signed out of "${server.label}" (${server.url}).${ended ? "" : " The server could not be reached, so its session ends on its own date; Settings → Devices removes it now."}`],
+    human: [`Signed out of "${server.label}" (${server.url}).${ended ? "" : ` The server could not be reached, so its session ends on its own date; ${cliCommand("devices revoke ID")} removes it now.`}`],
   };
 }
 

@@ -87,6 +87,26 @@ jobs:
             fi
           fi
           echo "should_release=$should_release" >> "$GITHUB_OUTPUT"
+      - name: Refuse to start without signing credentials
+        if: steps.pin.outputs.should_release == 'true'
+        env:
+          MAC_CERT_P12_BASE64: ${{ secrets.MAC_CERT_P12_BASE64 }}
+          MAC_CERT_PASSWORD: ${{ secrets.MAC_CERT_PASSWORD }}
+          APPLE_API_KEY_P8_BASE64: ${{ secrets.APPLE_API_KEY_P8_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: |
+          missing=()
+          [ -n "$MAC_CERT_P12_BASE64" ] || missing+=(MAC_CERT_P12_BASE64)
+          [ -n "$MAC_CERT_PASSWORD" ] || missing+=(MAC_CERT_PASSWORD)
+          [ -n "$APPLE_API_KEY_P8_BASE64" ] || missing+=(APPLE_API_KEY_P8_BASE64)
+          [ -n "$APPLE_API_KEY_ID" ] || missing+=(APPLE_API_KEY_ID)
+          [ -n "$APPLE_API_ISSUER_ID" ] || missing+=(APPLE_API_ISSUER_ID)
+          if [ "${#missing[@]}" -ne 0 ]; then
+            echo "::error::release needs signing credentials; missing repository secrets: ${missing[*]}"
+            exit 1
+          fi
+          echo "signing credentials present: Developer ID certificate and App Store Connect API key"
       - name: Refuse to overwrite a published canonical release
         if: steps.pin.outputs.should_release == 'true'
         env:

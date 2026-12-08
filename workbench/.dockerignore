@@ -28,7 +28,7 @@ tmp
 *.zip
 *.log
 
-# Platforms and docs not used by the server/cloud-home Docker build
+# Platforms and docs not used by the server Docker build
 # electron/ stays: the server and the web app import many of its modules.
 electron/resources/cloudflared*
 ios

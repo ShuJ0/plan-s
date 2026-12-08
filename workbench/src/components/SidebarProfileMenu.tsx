@@ -681,11 +681,11 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
       onOpen: () => openSettings("overview"),
     } : {
       name,
-      // A browser's line would name the server's address; Settings → Your account keeps it.
+      // A browser's line would name the server's address; the account line in the menu keeps it.
       line: !desktop && place.kind === "server" ? profile?.email?.trim() ?? ""
         : accountLine({ ...summary, email: summary.email ?? (summary.plan ? profile?.email ?? null : null) }, { browser: !desktop, place: place.name, openSource }),
       avatar: <InitialsAvatar initials={profileInitials(profile)} avatarUrl={profile?.avatarUrl} size={32} fontSize={13} className="bg-ink/[0.08]" />,
-      onOpen: () => openSettings("account"),
+      onOpen: () => openSettings("overview"),
     },
     invite: invite ? () => void openExternalLink(invite) : null,
     plan: plan ? { key: "plan", label: t("settings.page.plan"), ...(plan.line ? { subtitle: plan.line } : {}), icon: <CreditCard size={16} />, onSelect: plan.open } : null,

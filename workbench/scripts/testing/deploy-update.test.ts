@@ -33,10 +33,10 @@ function tree(dir: string, prefix = ""): Record<string, string> {
   return files;
 }
 
-/** A stable.json as promote-stable.yml writes it: the newest entry first, then every version stable before it. */
+/** A stable.json as promote-stable.yml writes it: the server image only (ADR-0004), newest entry first. */
 function stableRecord(version: string, image: string, earlier: string[] = []) {
   const history = [version, ...earlier].map((entry, at) => ({ version: entry, promotedAt: `2026-11-${String(10 - at).padStart(2, "0")}T00:00:00.000Z` }));
-  return JSON.stringify({ channel: "stable", version, image, cloudHomeImage: `${REPO}-cloud-home@${id("9")}`, platforms: ["linux/amd64", "linux/arm64"], promotedAt: history[0]!.promotedAt, history }, null, 2);
+  return JSON.stringify({ channel: "stable", version, image, platforms: ["linux/amd64", "linux/arm64"], promotedAt: history[0]!.promotedAt, history }, null, 2);
 }
 
 /** A Compose install on version 0.1.150 with some data, and a stable channel that names `target`. */

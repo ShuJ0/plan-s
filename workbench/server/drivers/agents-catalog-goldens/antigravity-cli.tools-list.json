@@ -1830,7 +1830,6 @@
           "card": {
             "type": "string",
             "enum": [
-              "other-computers",
               "ai-sign-in"
             ]
           },
