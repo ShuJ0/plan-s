@@ -16,6 +16,8 @@ const evidenceSchema = z.object({
     response: z.object({ result: z.object({ isError: z.boolean().optional(), content: z.array(z.object({ text: z.string() })) }) }).optional(),
   })),
 });
+const stepTool = (step: unknown) => z.object({ tool: z.string() }).safeParse(step).data?.tool;
+
 const messagesSchema = z.object({
   messages: z.array(z.object({
     role: z.string(),
@@ -152,15 +154,21 @@ async function newRoom(f: ImageFixture, name: string, lead: { id: string }, help
   })).group;
 }
 
-it("makes an image for a person's line in a room and shows it there once, under the member's name", async () => withImageFixture(async (f) => {
+it("refuses an image for a person's line in a room, and makes and shows nothing", async () => withImageFixture(async (f) => {
   await f.configure({ imageGen: { primary: { provider: "custom", model: "fixture-image" }, customUrl: f.images.url } });
   const lead = await f.newBot("Room painter");
   const helper = await f.newBot("Room helper");
-  f.savePlan({ [lead.id]: { steps: [{ tool: "generate_image", arguments: { prompt: "a lighthouse at dusk" } }], reply: "Here it is." } });
+  f.savePlan({ [lead.id]: { steps: [{ tool: "generate_image", arguments: { prompt: "a lighthouse at dusk" } }], reply: "I can't make images in a room." } });
   const room = await newRoom(f, "Image room", lead, helper);
   await f.typed(`/api/groups/${room.id}/messages`, { text: "Make a lighthouse picture", sendId: "room_send_image_1234" });
-  await expect.poll(async () => (await roomOf(f, room.id)).messages.flatMap((message) => message.attachments ?? []).filter((attachment) => attachment.kind === "image").length, { timeout: 30_000 }).toBe(1);
-  expect(f.images.requests).toHaveLength(1);
+  await expect.poll(() => {
+    try { return f.turnOf(lead.id).evidence.some((entry) => stepTool(entry.step) === "generate_image"); } catch { return false; }
+  }, { timeout: 30_000 }).toBe(true);
+  const answered = f.turnOf(lead.id).evidence.find((entry) => stepTool(entry.step) === "generate_image")?.response?.result;
+  expect(answered?.isError).toBe(true);
+  expect(answered?.content[0]?.text).toContain("Images are made only for a person's own message");
+  expect(f.images.requests).toEqual([]);
+  expect((await roomOf(f, room.id)).messages.flatMap((message) => message.attachments ?? []).filter((attachment) => attachment.kind === "image")).toEqual([]);
 }), 90_000);
 
 it("makes no image for a goal's coordinator, whose files never reach the room's public reply", async () => withImageFixture(async (f) => {

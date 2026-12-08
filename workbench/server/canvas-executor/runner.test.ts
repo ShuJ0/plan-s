@@ -1,5 +1,4 @@
-import { test } from "node:test";
-import assert from "node:assert/strict";
+import { expect, test } from "vitest";
 import { createRunner, type Engine, type WorkflowNode } from "./runner.ts";
 
 function fakeEngine(): { engine: Engine; calls: { id: string; inputs: Record<string, unknown> }[] } {
@@ -22,7 +21,7 @@ test("没有输出卡就拒绝运行", async () => {
     nodes: [{ id: "t1", card: "text", params: { value: "你好" } }],
     links: [],
   });
-  assert.deepEqual(outcome, { ok: false, error: "no-output" });
+  expect(outcome).toEqual({ ok: false, error: "no-output" });
 });
 
 test("按拓扑序执行，被连线的参数以线上游为准", async () => {
@@ -39,10 +38,10 @@ test("按拓扑序执行，被连线的参数以线上游为准", async () => {
       { from: "p1", to: "c1", toInput: "persona" },
     ],
   });
-  assert.deepEqual(outcome, { ok: true, order: ["t1", "p1", "c1"] });
-  assert.deepEqual(calls.map((c) => c.id), ["t1", "p1", "c1"]);
-  assert.deepEqual(calls[1].inputs, { tone: "冷静", body: { out: "t1" } });
-  assert.deepEqual(calls[2].inputs, { model: "deepseek", persona: { out: "p1" } });
+  expect(outcome).toEqual({ ok: true, order: ["t1", "p1", "c1"] });
+  expect(calls.map((c) => c.id)).toEqual(["t1", "p1", "c1"]);
+  expect(calls[1].inputs).toEqual({ tone: "冷静", body: { out: "t1" } });
+  expect(calls[2].inputs).toEqual({ model: "deepseek", persona: { out: "p1" } });
 });
 
 test("成环会被拒绝", async () => {
@@ -58,5 +57,5 @@ test("成环会被拒绝", async () => {
       { from: "c1", to: "a", toInput: "value" },
     ],
   });
-  assert.deepEqual(outcome, { ok: false, error: "cycle" });
+  expect(outcome).toEqual({ ok: false, error: "cycle" });
 });

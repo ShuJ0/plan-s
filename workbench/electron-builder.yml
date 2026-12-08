@@ -218,9 +218,6 @@ linux:
   icon: build/icon.svg
   category: Utility
   executableName: openmausbot
-  # Keep the DEB/RPM package name stable across the rebrand, so an upgrade
-  # replaces the installed package instead of installing a second copy.
-  packageName: openmausbot
   synopsis: Your own team of AI bots, in a chat app
   description: A local-first chat app for running a team of AI agents.
   maintainer: ShuJ0 <shuj0@users.noreply.github.com>
@@ -246,6 +243,9 @@ linux:
       Keywords: AI;Agents;Chat;Productivity;
 
 deb:
+  # Keep the DEB/RPM package name stable across the rebrand, so an upgrade
+  # replaces the installed package instead of installing a second copy.
+  packageName: openmausbot
   packageCategory: utils
   priority: optional
   # Add the narrow browser policy's parser without replacing Electron's
@@ -260,6 +260,7 @@ deb:
 # secure the package directories and the Chromium sandbox; the browser policy
 # step only acts on hosts that have AppArmor, so no apparmor dependency here.
 rpm:
+  packageName: openmausbot
   # Own the install folder as well, so removing the package leaves no empty directories.
   # No /usr/lib/.build-id links: another RPM bundling the same Electron binary
   # would own the same link paths and the install would fail with a file conflict.

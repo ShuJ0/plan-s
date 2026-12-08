@@ -833,31 +833,14 @@ describe("POST /api/bots/:id/messages/guarded with a reaction another app relaye
   });
 });
 
-describe("POST /api/bots/:id/messages from a registered phone", () => {
-  it("notes a phone's send by its id on the plain and guarded routes, and gives one without an id its own", async () => {
-    const { store, bot, threadId, state, post } = await fixture();
-    store.patchBot(bot.id, { approvalMode: "ask", autoApprove: false });
-    state.fromPhone = true;
-    expect((await post({ threadId, sendId: SEND, text: "Remind me at five" })).status).toBe(202);
-    const guarded = await post({ threadId, sendId: OTHER_SEND, text: "And at six", expectedActiveLeafId: store.activeLeaf(threadId), expectedApprovalMode: "ask" }, "/guarded");
-    expect(guarded.status, JSON.stringify(guarded.body)).toBe(202);
-    const minted = await post({ threadId, text: "And at seven" });
-    expect(minted.status).toBe(202);
-
-    const mintedId = state.accepted[2]!.sendId;
-    expect(mintedId).toMatch(/^[A-Za-z0-9_-]{16,80}$/);
-    expect(minted.body.message.sendId).toBe(mintedId);
-    expect(state.phoneSends).toEqual([SEND, OTHER_SEND, mintedId]);
-  });
-
-  it("notes nothing from the computer, with or without an id, and nothing for a send refused before acceptance", async () => {
+describe("POST /api/bots/:id/messages send ids", () => {
+  it("keeps a caller's send id, leaves a send without one unnumbered, and refuses another bot's thread before acceptance", async () => {
     const { threadId, state, post } = await fixture();
     expect((await post({ threadId, sendId: SEND, text: "Remind me at five" })).status).toBe(202);
     expect((await post({ threadId, text: "And at six" })).status).toBe(202);
     expect(state.accepted.map((input) => input.sendId)).toEqual([SEND, undefined]);
-    state.fromPhone = true;
     expect((await post({ threadId: "someone-elses-thread", sendId: OTHER_SEND, text: "Hi" })).status).toBe(409);
-    expect(state.phoneSends).toEqual([]);
+    expect(state.accepted).toHaveLength(2);
   });
 });
 

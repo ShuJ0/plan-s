@@ -49,7 +49,18 @@ it("starts the server with the original workspace after an interrupted restore p
 }, 60_000);
 
 it("restores an encrypted workspace through the real server and continues its original chat", async () => {
-  const result = await verifyWorkspaceBackup();
+  // The fixture puts its own node in the data folder as a link outside it; drop that scaffolding once the source
+  // engine has run, so the backup is tested on workspace data rather than on a link it correctly refuses.
+  let sourceDataDir: string | undefined;
+  let nodeLinkRemoved = false;
+  const result = await verifyWorkspaceBackup((event) => {
+    const entry = event as { source?: { dataDir?: string }; command?: string[] };
+    if (entry.source?.dataDir) sourceDataDir = entry.source.dataDir;
+    if (!nodeLinkRemoved && sourceDataDir && entry.command?.[0] === "messages") {
+      nodeLinkRemoved = true;
+      rmSync(join(sourceDataDir, "bin", process.platform === "win32" ? "node.exe" : "node"), { force: true });
+    }
+  });
   console.info(JSON.stringify(result));
   expect(result).toMatchObject({
     ok: true, identicalIds: true, transcriptPreserved: true, conversationContinued: true,

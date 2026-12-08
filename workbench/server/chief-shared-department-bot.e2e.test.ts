@@ -56,7 +56,7 @@ afterAll(async () => {
   await fixture?.close();
 });
 
-it("lets the Chief list and change a shared bot in its department, on the card when fewer people see it, and not one outside it", async () => {
+it("changes a shared bot in its department on the card when fewer people see it, not one outside it, and lists no team setup catalog", async () => {
   const chief = await bot("Dept Chief");
   const editor = await bot("Editor");
   const desk = await bot("Desk");
@@ -71,13 +71,8 @@ it("lets the Chief list and change a shared bot in its department, on the card w
   const token = (await minted.json() as any).token as string;
 
   const catalog = await api("GET", "/api/internal/team-setup-catalog", undefined, token);
-  expect(catalog.status, JSON.stringify(catalog.body)).toBe(200);
-  expect(catalog.body.bots).toHaveLength(3);
-  expect(catalog.body.bots).toEqual(expect.arrayContaining([
-    expect.objectContaining({ id: chief.id, name: "Dept Chief" }),
-    { id: editor.id, section: "Editing", chiefOfStaff: false, restricted: true },
-    expect.objectContaining({ id: desk.id, name: "Desk", section: "Editing" }),
-  ]));
+  expect(catalog.status, JSON.stringify(catalog.body)).toBe(404);
+  expect(catalog.body).toEqual({ error: "unknown internal endpoint" });
 
   const change = (target: any) => api("POST", "/api/internal/profile-requests", { fromBotId: chief.id, fromThreadId: chief.threadId,
     forBotId: target.id, changes: { title: "Proofreader" }, reason: "The person asked." }, token);
