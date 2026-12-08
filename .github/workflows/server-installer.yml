@@ -3,7 +3,8 @@ name: Server installer
 # The self-hosted server's installer (deploy/install.sh) on stock ubuntu-24.04 and ubuntu-22.04 runners, as a person runs
 # it on a fresh server: shellcheck, its checks against made-up servers, then the checks and a real install of this
 # checkout's image with the bots' sandbox on, required and holding, an update to it from the release before the sandbox
-# with update.sh, and the installer run again turning the sandbox on (deploy/e2e/run.sh). It talks to no production service and needs no secret of its own: only the workflow's own
+# with update.sh (when that release is in the registry; otherwise the lane is skipped in the step summary), and the
+# installer run again turning the sandbox on (deploy/e2e/run.sh). It talks to no production service and needs no secret of its own: only the workflow's own
 # GITHUB_TOKEN, read-only, for the installer's lookup of the newest release (OMB_INSTALL_GITHUB_TOKEN).
 on:
   pull_request:

@@ -124,9 +124,9 @@ echo
 
 ## 5. 提升 stable
 
-`stable` 是自托管服务器跟随的通道。`promote-stable.yml` 把 `ghcr.io/shuj0/workbench` 与
-`ghcr.io/shuj0/workbench-cloud-home` 的 `stable` tag 移到该 release 已发布的 digest，并把记录写到
-`channels` 分支的 `stable.json`；它不重新构建镜像。
+`stable` 是自托管服务器跟随的通道。`promote-stable.yml` 把 `ghcr.io/shuj0/workbench` 的 `stable` tag
+移到该 release 已发布的 digest，并把记录写到
+`channels` 分支的 `stable.json`；它不重新构建镜像。Cloud home 镜像已退役（ADR-0004），只提升服务端镜像。
 
 ```sh
 # 发布后我们自己的 Cloud 跑满 48 小时
@@ -138,16 +138,16 @@ gh workflow run promote-stable.yml --repo ShuJ0/plan-s --ref main \
   -f version=X.Y.Z -f urgent=true
 ```
 
-要求：`vX.Y.Z` 是已发布且非 prerelease 的 release；两个镜像的 `vX.Y.Z` 都带所需平台（server 为
-linux/amd64 + linux/arm64，cloud-home 为 linux/amd64）。第一次运行会创建 `channels` 分支。
+要求：`vX.Y.Z` 是已发布且非 prerelease 的 release；`ghcr.io/shuj0/workbench:vX.Y.Z` 带
+linux/amd64 + linux/arm64。第一次运行会创建 `channels` 分支。
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/ShuJ0/plan-s/channels/stable.json \
-  | jq '{version,image,cloudHomeImage,releaseUrl,promotedAt,history}'
+  | jq '{version,image,releaseUrl,promotedAt,history}'
 docker buildx imagetools inspect ghcr.io/shuj0/workbench:stable
 ```
 
-`stable.json` 的 `image`/`cloudHomeImage` 必须是 digest 固定的引用；`version` 是刚提升的版本。仓库已公开，
+`stable.json` 的 `image` 必须是 digest 固定的引用；`version` 是刚提升的版本。仓库已公开，
 `raw.githubusercontent.com` 的读取不需要认证。
 
 ## 6. 回滚

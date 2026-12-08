@@ -65,7 +65,7 @@ Help Center / approval-levels 指向 `ShuJ0/plan-s` 的 `docs/`；仓库公开�
 
 - raw 文件已可匿名读取：`main/workbench/deploy/install.sh`、`main/workbench/deploy/podman/install.sh`、`main/workbench/deploy/box/prepare-host.sh` 与 `main/workbench/deploy/box/profiles/` 下的两个沙箱 profile、`main/workbench/server/model-manifest/model-manifest.json` 都不需要 GitHub 账号或 token。安装器按已安装版本的 tag（没有就退回 `main`）从同一个公开树取 `update.sh`、`update-runner.sh`、`compose.box.yaml` 和沙箱 profile；应用仍带随包的 `BUNDLED_MODEL_MANIFEST`，raw 清单读不到时继续用它。
 - 仍缺首个 release：`channels/stable.json`（`channels` 分支由首次 Promote to stable 创建）、`latest*.yml`、`/releases/latest/download/...` 稳定链接和 `ghcr.io/shuj0/workbench` 镜像都要等首个 release 发布并 promote 之后才有内容。在它们出现前，安装器会在版本检查（读取最新 release / 镜像）处停下并打印 FIX；检查更新会得到“无更新 / 读取失败”，不会把用户带到上游；自动更新不会静默降级为别的源。
-- 自托管 Docker/Podman 的默认镜像为 `ghcr.io/shuj0/workbench`（`deploy/install.sh`、`compose.yaml`、`deploy/podman/install.sh` 与 `docker.yml` 的发布端一致）；当前镜像尚未发布。GHCR 包默认私有，即使仓库公开，匿名拉取也会 401：发布时要把包设为 public，或者在部署机上 `docker login ghcr.io`（或用本地构建的镜像）。
+- 自托管 Docker/Podman 的默认镜像为 `ghcr.io/shuj0/workbench`（`deploy/install.sh`、`compose.yaml`、`deploy/podman/install.sh` 与 `docker.yml` 的发布端一致）；当前镜像尚未发布。Cloud home 镜像（`-cloud-home`）已随 cloud-home 栈退役，见 [ADR-0004](../docs/adr/0004-cloud-home-image-retired.md)。仓库公开后，`docker.yml` 用 `GITHUB_TOKEN`（`packages: write`）推送，首次发布后预期可匿名 `docker pull`；GitHub 不会自动把已有的 package 改为 public，若匿名拉取返回 401，owner 需在 package 设置把 `workbench` 改为 public（Package settings → Danger Zone → Change visibility），或让部署机 `docker login ghcr.io`（也可用本地构建的镜像）。
 - 结论：`curl` 下载安装脚本本身现在可以匿名完成；安装/升级的端到端仍被首个 release、公开镜像和 `channels/stable.json` 阻塞（见 [`../docs/deploy-vps.md`](../docs/deploy-vps.md)）。
 
 ## 打包（macOS，未签名链路仅 arm64）
