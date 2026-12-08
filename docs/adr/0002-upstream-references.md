@@ -14,7 +14,7 @@
 
 本 ADR 记录两件事：
 
-1. 哪些上游文本/标识**必须保留**（法律归属、第三方声明、图标、兼容读取、上游二进制例外），逐项给出理由；
+1. 哪些上游文本/标识**必须保留**（法律归属、第三方声明、图标、兼容读取），逐项给出理由；
 2. 运行时身份（appId、协议、数据目录、launcher 标记、npm 包、更新源）的迁移方案、兼容窗口与回滚。
 
 硬约束：Apache-2.0 的版权/许可文本不能删；商标替换不等于版权替换。用户明确要求图标不动。
@@ -103,7 +103,7 @@ Docs、Pricing、Accounts、Cloud 或 Relay 页面。本仓库没有公开文档
 git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
 ```
 
-本 ADR 提交后的剩余命中为 **29 个文件 / 64 行**（`git grep -n`），全部是下列白名单：
+本 ADR 提交后的剩余命中为 **33 个文件 / 75 行**（`git grep -n`），全部是下列白名单：
 
 | 文件 | 处 | 为什么保留 |
 | --- | --- | --- |
@@ -113,9 +113,13 @@ git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
 | `public/novnc-NOTICE.txt` | 1 | noVNC 的第三方声明。 |
 | `build/icon.svg` | 1 | 图标按本次要求**保持不动**；其 `<title>` 仍是上游名，属明确例外。 |
 | `public/app-icon.svg` | 1 | 同理：用户明确要求图标不变，已回退到 `0613032` 的版本。 |
+| `README.md` | 1 | 旧 launcher 标记 `X-OpenMausBot-LocalApp` 的兼容读取说明。 |
 | `third_party/**` | 29 | 第三方组件的来源、版本、签名与再分发声明；逐文件列在下方。 |
-| `server/browser-engine-release.ts` | 1 | 唯一保留的上游二进制 release asset URL（见下一节）。 |
-| `server/browser-engine.test.ts` | 1 | 上述 URL 的 pin 断言，保证不会被静默改掉。 |
+| `cloudflare/composio-broker/README.md` | 2 | connected-apps broker 的历史文档标题与 connector 说明；不影响运行时身份。 |
+| `deploy/box/profiles/README.md` | 4 | 上游 sandbox profile 的来源、版本与许可说明（文件按原样复制）。 |
+| `deploy/box/profiles/seccomp-omb-home.json` | 1 | 上游 profile 内的注释文本；文件按原样复制，不参与运行时语义。 |
+| `scripts/linux-install-acceptance.mjs` | 3 | 旧 launcher 标记与桌面项 `Name` 的升级兼容 fixture。 |
+| `scripts/linux-install-acceptance.test.ts` | 2 | 上述兼容 fixture 的回归断言。 |
 | `server/tool-schema-profile.ts` | 1 | 上游 issue 链接 `milind-soni/OpenMausBot#7341`；AGENTS 明确允许引用上游 issue，它是 64K 工具 JSON 预算的实测来源，改指自有仓库会指向不存在的 issue。 |
 | `shared/package-fixtures/legacy-botmrr.v1.md` | 2 | 旧版 BotMRR 包 fixture；`author.name` 与正文模拟上游生成的包，用于迁移/导入覆盖。 |
 | `shared/package-fixtures/legacy-team.v1.json` | 1 | 与上一条成对，测试 v1 JSON 与 Markdown 读成同一个 v2 文档；保留上游作者名使 fixture 真实。 |
@@ -170,19 +174,29 @@ git grep -n -e 'OpenMausBot' -e '\bMausBot\b'
 | `shared/skill-burger/fixtures/qa-delegation-run.json` | `mausbot.com` | 技能 fixture 里的示例 QA 目标，属于测试数据。 |
 | `.well-known/funding-manifest-urls` | `mausbot.com` | 上游项目的 funding manifest，属于来源/归属信息，不是产品入口。 |
 
-## 唯一的上游二进制例外
+## Windows 浏览器二进制（自有公开资产）
 
-`server/browser-engine-release.ts` 的 `win32-x64` 资产继续指向：
+`server/browser-engine-release.ts` 的 `win32-x64` 是 pinned 的 Windows 冷启动修复构建，现由本仓库的
+**prerelease** 提供公开、匿名的不可变下载：
 
 ```
-https://github.com/milind-soni/OpenMausBot/releases/download/browser-engine-v0.36.0-omb.1/agent-browser-win32-x64-0.36.0-omb.1.exe
+https://github.com/ShuJ0/plan-s/releases/download/browser-engine-v0.36.0-omb.1/agent-browser-win32-x64-0.36.0-omb.1.exe
 ```
 
-理由：这是 pinned Windows 冷启动修复（0.36.0-omb.1）的**唯一公开下载**，并带 SHA-256
-`33bee834f6a6072ec8688b0914726e0262874d758f69f27e8baf7eaac6b5ed15` 与 13,806,080 bytes 的 pin。
-本仓库是私有仓库，自建 release asset 对未认证下载会 404；上游 0.39.0 没有该修复，不能替换为未验证构建。
-若将来上游该 asset 消失，需要先自建公开可读的镜像并重跑 Windows 冷启动验收，才能改 URL。
-代码旁有指向本 ADR 的注释。
+- 版本 `0.36.0-omb.1`，SHA-256 `33bee834f6a6072ec8688b0914726e0262874d758f69f27e8baf7eaac6b5ed15`，
+  13,806,080 bytes；asset 名保持不变。
+- 字节来自上游 `milind-soni/OpenMausBot` 的 `browser-engine-v0.36.0-omb.1` release（tag commit
+  `ca1742be32e5b79b92b6da2ee15c7523f9d64ac4`，2026-09-07）：下载后逐字节核对 SHA-256 与大小，再原样上传，
+  未修改任何字节。上游 `provenance.json` 记录的基础版本为 `vercel-labs/agent-browser` commit
+  `eb05921bad874cd2a1b4fa5d1149f1ed26576cae`，加上 PR #1781 的 Windows handle-inheritance backport。
+- 该 release 是 **prerelease、不是 latest**：它只用来给 Windows 打包提供不可变 URL，canonical release 仍由
+  #39 的发布链路负责；不要把它提升为 latest。
+- 许可证：agent-browser 为 Apache-2.0，原始 license 与 axe-core 第三方 notices 原样保留在 `third_party/browser/`
+  （上游 release 没有根级 NOTICE）。
+- 上游 0.39.0 仍没有该修复；在替换构建通过 Windows 原生冷启动验收前，保留这个 revision。
+- 2026-12-08 用无 token 的 `curl -fsSL` 验证：HTTP 200，13,806,080 bytes，SHA-256 与 pin 一致。
+- 更新步骤：新构建先通过 Windows 冷启动验收，再把新资产上传到新的 pinned release（不覆盖已有 asset），
+  最后同时更新 `server/browser-engine-release.ts` 与 `server/browser-engine.test.ts` 的 version/URL/SHA-256/大小。
 
 ## 保留的小写标识符与已知缺口
 
@@ -204,7 +218,8 @@ https://github.com/milind-soni/OpenMausBot/releases/download/browser-engine-v0.3
   Help Center / docs / approval-levels 仍指向私有仓库 `ShuJ0/plan-s` 的 docs，仓库公开前不可读，受 #39 阻塞（发布链路缺口，见下）。
 - 运行期仍保留少量上游运营域（accounts / cloud / relay / `mcp.mausbot.com` 等）：它们不是用户点击的链接，且都可由
   环境变量或服务器下发的地址覆盖；逐项理由见“上游运营域名（小写）白名单”。
-- 上游浏览器二进制 URL 依赖上游仓库可用性（见上）。
+- Windows 浏览器二进制已改为本仓库 prerelease 的自有公开资产（见上），不再依赖上游 asset 的可用性；
+  但替换构建仍须先通过 Windows 冷启动验收。
 - 指向私有仓库 `ShuJ0/plan-s` 的链接与数据源要求仓库（含 docs 与 GHCR 包）公开（#39）：`src/lib/app-links.ts` 的
   Help Center / docs / releases / approval-levels 链接、`shared/release-notes.ts` 的 release notes 文件、
   `server/update-check.ts` 返回的 release 页，以及 `server/model-manifest/manifest.ts`、`deploy/`、
