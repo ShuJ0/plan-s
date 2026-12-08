@@ -619,13 +619,13 @@ describe("plan usage fetcher", () => {
     expect(report.providers.map((row) => row.id)).toEqual(["codex"]);
   });
 
-  it("reads each Cloud ChatGPT account's limits from its own Codex home, never the first account's", async () => {
+  it("reads each hosted ChatGPT account's limits from its own Codex home, never the first account's", async () => {
     const instances = {
       codex: { driver: "codex" },
       chatgpt: { driver: "codex", displayName: "ChatGPT plan", config: { authMode: "chatgpt-plan" } },
       "chatgpt-work": { driver: "codex", displayName: "Work", config: { authMode: "chatgpt-plan" } },
     };
-    const accounts = planAccountsFromInstances(instances, { OMB_CLOUD_ROLE: "home" });
+    const accounts = planAccountsFromInstances(instances, { OMB_ADMIN_WORKSPACE: "fixture" });
     expect(accounts).toEqual([
       { id: "codex", name: "Codex", driver: "codex", environment: {} },
       { id: "chatgpt", name: "ChatGPT plan", driver: "codex", environment: { CODEX_HOME: chatgptAccountHome("chatgpt") } },

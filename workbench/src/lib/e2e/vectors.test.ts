@@ -7,7 +7,7 @@ import { admission, credentialHash, keyId, psk } from "./credentials.ts";
 import { CONN_BYTES, encodePayload1, importKeyPair, isPublicKey, phoneHello, prologue, type SessionKeys, type TraceStep, type TransportByte } from "./noise.ts";
 
 const VECTORS = new URL("./vectors/", import.meta.url);
-const text = readFileSync(new URL("v1.json", VECTORS), "utf8");
+const text = readFileSync(new URL("v1.json", VECTORS), "utf8").replace(/\r\n/g, "\n");
 const v = JSON.parse(text);
 const bytes = (hex: string) => Uint8Array.from(Buffer.from(hex, "hex"));
 const hex = (data: Uint8Array) => Buffer.from(data).toString("hex");

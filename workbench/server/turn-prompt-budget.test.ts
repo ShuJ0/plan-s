@@ -76,7 +76,7 @@ const PROMPT_BUDGET_BASELINE: Record<string, number> = {
   // +290 on purpose: how to do one kind of task (format, required fields, corrections) goes in that task's skill, not MEMORY.md.
   "memory-rules": 2338,
   "setup": 2396,
-  "meetings": 296,
+  "meetings": 268,
   "computer-selection": 1269,
   "credential": 895,
   "routine": 2624,
@@ -94,7 +94,7 @@ const PROMPT_BUDGET_BASELINE: Record<string, number> = {
   "codex:direct-chat": 8718,
   "codex:setup-chat": 11114,
   "codex:resumed-instructions": 213,
-  "codex:volatile-note": 97,
+  "codex:volatile-note": 95,
 };
 
 describe("Workbench's prompt text per turn", () => {

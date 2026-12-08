@@ -15,6 +15,7 @@
     "dist-electron/**",
     "dist-native/**",
     "dist-server/**",
+    "cloudflare/**",
     "electron/vendor/**",
     "release/**",
     "third_party/**",

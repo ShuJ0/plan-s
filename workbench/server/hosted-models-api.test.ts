@@ -191,8 +191,9 @@ describe("hosted model policy in the full runtime", () => {
   it("advertises only assignments and reconciles saved choices without changing conversation history", async () => {
     await expectCatalog(INITIAL);
     const health = await api("GET", "/api/health/hosted");
-    expect(health.status).toBe(200);
-    expect(health.headers.get("x-omb-hosted-model-policy")).toBe("1");
+    expect(health.status).toBe(503);
+    expect(health.body.error).toBe("Hosted workspace readiness is unavailable.");
+    expect(health.headers.get("x-omb-hosted-model-policy")).toBeNull();
     const current = await bots();
     const stale = current.find((bot) => bot.id === primary.id)!;
     expect(stale.modelSelection).toEqual({ instanceId: "claude", model: INITIAL.anthropic[0] });

@@ -50,7 +50,7 @@ describe("the headless command line", () => {
     expect(await runHeadless(["help", "run"], { io })).toBe(0);
     expect(out[0]).toContain("Give a bot or room one job and wait until it, and every teammate it asked, is done.");
     expect(await runHeadless(["team", "apply", "--help"], { io })).toBe(0);
-    expect(out[1]).toContain("a second apply prints \"No changes.\"");
+    expect(out[1]).toContain("Team setup is not available in this build.");
     expect(USAGE).toContain("openmausbot run BOT \"do this\"         give a bot one job and wait until it and every teammate it asked are done");
   });
 

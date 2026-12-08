@@ -9,7 +9,7 @@
     "repository": {
       "url": "https://github.com/ShuJ0/plan-s.git",
       "provider": "github",
-      "revision": "1d9224ae12adfdd1a6cc70549db135261b90bbf3"
+      "revision": "bada2e02c14fbf8ef2956a22a35b60c55b3a2720"
     }
   },
   "layout": {
@@ -608,19 +608,20 @@
         "16 个 workflow 位于仓库根 .github/workflows，合并后 gh workflow list 全部 active；删除 connector/relay/docs/enterprise 的 5 个死 workflow —— ci.yml:9 · server-installer.yml:3",
         "workflow 统一以 workbench/ 为工作目录；ci-scope.mjs 在根运行并剥离 workbench/ 前缀；PR #48 首跑通过 preflight/build/macOS/Windows/packaged-server/evals/browser/npm",
         "自托管：install.sh 从 main/workbench 取 deploy/box 的 prepare-host、compose 与两个沙箱 profile；prepare-host 默认 $here/profiles —— install.sh:26-31,895-902 · prepare-host.sh:17-18",
-        "Ubuntu 22.04/24.04 真机 install + profile + prepare-host + sandbox + HTTPS + uninstall 已通过；仍红：私有 GHCR 镜像匿名拉取（#40）、Windows 冷启动缺 dist-native/browser/win32-x64（#42）",
-        "package-linux 已补 NODE_OPTIONS=6GB；renderer 冒烟已改 Details tab / DOM 选择。GitHub Actions 因账户计费或 spending limit 未启动 job；#45 按本地 Mac 验收关闭，#52 跟踪恢复后补跑完整 ci.yml"
+        "Ubuntu 22.04/24.04 真机 install + profile + prepare-host + sandbox + HTTPS + uninstall 已通过；仍红：GHCR 包未发布，Server installer 的 compose pull 被拒（#40），Windows 冷启动缺 dist-native/browser/win32-x64（#42）",
+        "仓库已转公开，Actions 计费阻塞消失；package-linux 的 6GB heap 与 renderer 选择器已在真实 CI 通过；#52 继续跟踪 #43 的 DEB/RPM 安装验收与 #39 的 release gate"
       ]
     },
     {
       "dot": "emerald",
-      "title": "本轮验证（1d9224a）",
+      "title": "本轮验证（bada2e0）",
       "items": [
-        "PR #51 合并到 main；#49 关闭；#45 按本地 Mac 验收关闭；#52 跟踪 Actions 恢复后补跑 ci.yml",
-        "typecheck / lint 通过；electron node tests 1311 pass / 0 fail / 11 skip；packaged server 8/8",
-        "server/index 315 pass；team 10 files 210 pass；misc 10 files 266 pass；ACP 4 files 67 pass；places/settings 89 pass",
-        "CI run 47845074844 的 job 未启动：GitHub Actions billing/spending limit；没有 ci.yml 全绿证据",
-        "#40/#42 发布资产仍是独立阻塞；#50 跟踪 Settings 退役文案；本轮不发布 release，不改变仓库可见性"
+        "PR #61 合并到 main（bada2e0）；#56/#57/#58/#59/#60 关闭；#45/#49 此前已关闭",
+        "ci.yml：PR run 48073501410 32/32 全绿；main push run 48077927982 27/27 全绿（4 个 scope 跳过）",
+        "覆盖 8 个 vitest shard（Linux+Windows）、renderer smoke、package-linux 的 DEB 构建/同包名升级/卸载、macOS smokes、Windows CUA、packaged server",
+        "本地：41 个改动测试文件 401 pass；electron node tests 1311 pass / 0 fail / 11 skip；typecheck / oxlint 干净",
+        "顺带修复：打包 app 启动即崩（main.mjs 悬空引用）、electron-builder 26 配置、connect 对话框 i18n、canvas runner 误收集、lending 停顿阈值",
+        "仍红：Docker image 的 cloud-home target 引用已删除模块、Server installer 的 GHCR 拉取被拒（#40）；#52/#43 仍待"
       ]
     }
   ]
