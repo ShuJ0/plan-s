@@ -135,9 +135,9 @@ jobs:
           # descriptor and the health probe, which only the running server serves.
           for i in $(seq 1 45); do
             if curl -skf --max-time 2 https://localhost/.well-known/openmausbot/environment | grep -q '"environmentId"' &&
-              curl -skf --max-time 2 https://localhost/api/health | grep -qx '{"app":"openmausbot"}'; then break; fi
+              curl -skf --max-time 2 https://localhost/api/health | grep -q '^{"app":"openmausbot"}$'; then break; fi
             sleep 2
-            if [ "$i" = "45" ]; then docker compose -f deploy/docker-compose.yml logs; echo "caddy never answered"; exit 1; fi
+            if [ "$i" = "45" ]; then docker compose -f deploy/docker-compose.yml logs; echo "the descriptor and health probe never answered through Caddy"; exit 1; fi
           done
           code() { curl -sk -o /dev/null -w '%{http_code}' --max-time 5 "$@"; }
           body() { curl -sk --max-time 10 "$@"; }

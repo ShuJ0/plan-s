@@ -4315,7 +4315,6 @@
   "engineSetup.installChecking": "जाँच रहे हैं कि यह शुरू होता है…",
   "modelgoOffer.videoLabel": "सेटिंग्स, AI: पॉइंटर ModelGo सेट करता है और एक कुंजी पेस्ट करता है।",
   "whatsNew.server.title": "आपका अपना सर्वर, बिना टर्मिनल के",
-  "whatsNew.server.body": "कोई Mac या Linux मशीन चुनें जिसमें आप SSH से साइन इन कर सकते हैं, जैसे घर पर रखा Mac mini या किराए की मशीन। {app} वहाँ खुद को इंस्टॉल करता है और जुड़ा रहता है। यह {settings} → {devices} → {add} → {server} में है।",
   "whatsNew.server.open": "अपना सर्वर जोड़ें",
   "whatsNew.server.videoLabel": "सेटिंग्स, डिवाइस, अपना सर्वर जोड़ें: एक मशीन चुनी जाती है, हर चरण पूरा होता है, और वह तैयार है।",
   "settings.privacy.offTheGrid.title": "ऑफ़ द ग्रिड",

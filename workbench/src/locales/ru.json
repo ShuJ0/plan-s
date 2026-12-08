@@ -7780,7 +7780,6 @@
   "engineSetup.installChecking": "Проверяем, что он запускается…",
   "modelgoOffer.videoLabel": "Настройки, ИИ: указатель настраивает ModelGo и вставляет ключ.",
   "whatsNew.server.title": "Свой сервер, без терминала",
-  "whatsNew.server.body": "Выберите Mac или Linux-машину, на которую вы входите по SSH, например Mac mini дома или арендованную машину. {app} сам установится там и останется на связи. Это в разделе {settings} → {devices} → {add} → {server}.",
   "whatsNew.server.open": "Добавить свой сервер",
   "whatsNew.server.videoLabel": "Настройки, Устройства, Добавить свой сервер: выбирается машина, каждый шаг отмечается, и всё готово.",
   "settings.privacy.offTheGrid.title": "Вне сети",

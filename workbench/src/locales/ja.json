@@ -12831,7 +12831,6 @@
   "engineSetup.installChecking": "起動できるか確認しています…",
   "modelgoOffer.videoLabel": "設定、AI：ポインターが ModelGo を設定し、キーを貼り付けます。",
   "whatsNew.server.title": "自分のサーバーを、ターミナルなしで",
-  "whatsNew.server.body": "SSH でサインインできる Mac または Linux マシン（自宅の Mac mini や借りているマシンなど）を選ぶと、{app} がそこに自分でインストールされ、接続されたままになります。場所は {settings} → {devices} → {add} → {server} です。",
   "whatsNew.server.open": "自分のサーバーを追加",
   "whatsNew.server.videoLabel": "設定、デバイス、自分のサーバーを追加：マシンを選ぶと各ステップにチェックが付き、準備完了になります。",
   "settings.privacy.offTheGrid.title": "オフグリッド",

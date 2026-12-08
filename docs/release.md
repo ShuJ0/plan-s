@@ -165,7 +165,7 @@ docker buildx imagetools inspect ghcr.io/shuj0/workbench:stable
     -f version=<previous> -f soaked=true -f allow_older=true
   ```
 
-  写 `stable.json` 失败时，workflow 会把两个 `stable` tag 放回 record 仍指向的 digest；`stable.json` 的
+  写 `stable.json` 失败时，workflow 会把服务器镜像的 `stable` tag 放回 record 仍指向的 digest；`stable.json` 的
   `history` 保留 90 天内提升过的版本。
 - **镜像/npm 包**：按 tag 推送的制品不可变；回滚等于发新版本并重新提升 stable。
 

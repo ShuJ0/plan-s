@@ -13016,7 +13016,7 @@
   "engineSetup.installChecking": "Checking that it starts…",
   "modelgoOffer.videoLabel": "Settings, AI: the pointer sets up ModelGo and pastes a key.",
   "whatsNew.server.title": "Your own server, no terminal needed",
-  "whatsNew.server.body": "Pick a Mac or Linux machine you can sign in to with SSH, like a Mac mini at home or one you rent. {app} installs itself there and stays connected. It's in {settings} → {devices} → {add} → {server}.",
+  "whatsNew.server.body": "Pick a Mac or Linux machine you can sign in to with SSH, like a Mac mini at home or one you rent. {app} installs itself there and stays connected.",
   "whatsNew.server.open": "Add your own server",
   "whatsNew.server.videoLabel": "Settings, Devices, Add your own server: a machine is picked, each step checks off, and it's ready.",
   "settings.privacy.offTheGrid.title": "Off the grid",

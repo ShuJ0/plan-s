@@ -4852,7 +4852,6 @@
   "engineSetup.installChecking": "Prüfe, ob sie startet …",
   "modelgoOffer.videoLabel": "Einstellungen, KI: Der Zeiger richtet ModelGo ein und fügt einen Schlüssel ein.",
   "whatsNew.server.title": "Dein eigener Server, ganz ohne Terminal",
-  "whatsNew.server.body": "Wähle einen Mac oder Linux-Rechner, bei dem du dich per SSH anmelden kannst, etwa einen Mac mini zu Hause oder einen gemieteten. {app} installiert sich dort selbst und bleibt verbunden. Zu finden unter {settings} → {devices} → {add} → {server}.",
   "whatsNew.server.open": "Eigenen Server hinzufügen",
   "whatsNew.server.videoLabel": "Einstellungen, Geräte, Eigenen Server hinzufügen: Ein Rechner wird gewählt, jeder Schritt wird abgehakt, und er ist bereit.",
   "settings.privacy.offTheGrid.title": "Unter dem Radar",

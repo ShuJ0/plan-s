@@ -56,19 +56,13 @@ where they belong instead of adding new places.
   Settings. Don't add a second home for the same setting.
 - **No new settings.** No new global settings, toggles or hidden flags. Make
   the behaviour automatic with a good default. An optional field on something
-  the person sets up is fine. One exception: **Settings → Features**, a short
-  list of plain on/off switches for whole features some people don't want
-  (Skill Burger, thread tabs, room feed). It's there so
-  Simple mode can turn off one feature at a time without switching to
-  Advanced. A switch goes there only when its off state is clean: the feature
-  is hidden whole, and nothing the person made is lost.
-  A second, by the owner's call: two looks a bot changes when the person asks
+  the person sets up is fine.
+  Two, by the owner's call: two looks a bot changes when the person asks
   (`app_settings`), in either mode. How plan usage shows beside the model (bars,
   the default, or one ring) has a row in Appearance in Advanced mode; the order of
   the composer's end buttons has no row. Both default to what the app drew before.
-  A third, by the owner's call: **Chat text size** in Appearance (Small, Medium
-  or Large, on this device), in either mode. Medium is the default and draws
-  today's 15 / 22px.
+  And **Chat text size** in Appearance (Small, Medium or Large, on this device), in
+  either mode: Medium is the default and draws today's 15 / 22px.
 - **No new asks.** No new permission asks, approval cards, confirm dialogs,
   nags or waits that interrupt the person, and no default below Full access.
   A bot gets on with the work; a change that needs undoing gets **Undo**.
@@ -368,7 +362,10 @@ talks.
   "OK", "Submit" or "Yes".
 - **Errors say what happened and what to do next:** "Couldn't reach Gmail.
   Check that you're online and try again." Never blame the person, never show
-  a raw error code without a sentence before it.
+  a raw error code without a sentence before it. When no page or control this
+  build can reach would fix the cause, the error still says what happened and
+  offers what the app can do (Try again, Copy diagnostics) instead of a step
+  that names a page or control that does not exist.
 - **Name controls exactly as they're labelled.** If copy says "open
   Automations", the button reads "Automations" (a test checks this).
 - **Use the product's words.** "Workbench Cloud" or "the Cloud", "cloud

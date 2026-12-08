@@ -33,7 +33,6 @@ const READS: Record<string, number> = {
   "src/components/ForkPanel.tsx": 1,
   "src/components/HelperIntro.tsx": 1,
   "src/components/HelperSetup.tsx": 3,
-  "src/components/ImportSettings.tsx": 1,
   "src/components/LiveCallSettings.tsx": 1,
   "src/components/LiveKeyNeeded.tsx": 1,
   "src/components/LiveKeySetup.tsx": 1,

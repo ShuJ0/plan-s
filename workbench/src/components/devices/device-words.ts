@@ -63,8 +63,6 @@ const NETWORK_SHORT: Record<PrivateNetworkState, LocaleKey> = {
 /** Two or three words for the map. */
 export const networkShort = (network: PrivateNetwork): string => (network.state === "ready" && !network.shared ? t("devicesPage.network.short.computersOff") : t(NETWORK_SHORT[network.state]));
 
-/** The Devices anchor that opens a named SSH server's row, from wherever else the server is listed. */
-export const sshServerAnchor = (alias: string) => `ssh:${alias}`;
 export const sshAliasOfAnchor = (anchor: string | null) => (anchor?.startsWith("ssh:") ? anchor.slice(4) || null : null);
 
 /** A computer's name on the private network without the network's own suffix: "ada-macbook", not "ada-macbook.tail4c2e.ts.net". */

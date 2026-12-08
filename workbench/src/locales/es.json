@@ -7033,7 +7033,6 @@
   "engineSetup.installChecking": "Comprobando que se inicia…",
   "modelgoOffer.videoLabel": "Ajustes, IA: el puntero configura ModelGo y pega una clave.",
   "whatsNew.server.title": "Tu propio servidor, sin terminal",
-  "whatsNew.server.body": "Elige un Mac o una máquina Linux en la que puedas iniciar sesión con SSH, como un Mac mini en casa o uno que alquiles. {app} se instala allí y se mantiene conectado. Está en {settings} → {devices} → {add} → {server}.",
   "whatsNew.server.open": "Añadir tu propio servidor",
   "whatsNew.server.videoLabel": "Ajustes, Dispositivos, Añadir tu propio servidor: se elige una máquina, cada paso se completa y queda listo.",
   "settings.privacy.offTheGrid.title": "Fuera del radar",

@@ -12470,7 +12470,6 @@
   "engineSetup.installDownloading": "正在下載… {done} / {total} MB",
   "engineSetup.installChecking": "正在確認能否啟動…",
   "whatsNew.server.title": "你自己的伺服器，不需要終端機",
-  "whatsNew.server.body": "選一台你能用 SSH 登入的 Mac 或 Linux 機器，例如家裡的 Mac mini 或租用的機器。{app} 會自己安裝到那裡並保持連線。位置在 {settings} → {devices} → {add} → {server}。",
   "whatsNew.server.open": "新增自己的伺服器",
   "whatsNew.server.videoLabel": "設定、裝置、新增自己的伺服器：選好一台機器，各個步驟依序打勾，接著就完成了。",
   "modelgoOffer.videoLabel": "設定、AI：指標設定 ModelGo 並貼上一個金鑰。",

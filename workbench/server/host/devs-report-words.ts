@@ -15,6 +15,6 @@ export function notYetLine(outcome: Extract<SendOutcome, { retry: true }>, langu
 export const refusedLine = (detail: string, language: string | undefined) => serverLine(language, "server.reports.refused", { detail: detail.replace(/[.\s]+$/, "") });
 export const fullLine = (count: number, language: string | undefined) => serverLine(language, "server.reports.full", { count });
 export const droppedLine = (language: string | undefined) => serverLine(language, "server.reports.dropped");
-/** Why @devs sends nothing. The privacy switches have no Settings page in this build. */
+/** Why @devs sends nothing. */
 export const offLine = (language: string | undefined, offTheGrid = false) =>
   serverLine(language, offTheGrid ? "server.reports.offTheGrid" : "server.reports.off");

@@ -12999,7 +12999,6 @@
   "engineSetup.installChecking": "Verificando se ela inicia…",
   "modelgoOffer.videoLabel": "Configurações, IA: o ponteiro configura o ModelGo e cola uma chave.",
   "whatsNew.server.title": "Seu próprio servidor, sem terminal",
-  "whatsNew.server.body": "Escolha um Mac ou uma máquina Linux em que você entra por SSH, como um Mac mini em casa ou uma máquina alugada. O {app} se instala lá sozinho e continua conectado. Fica em {settings} → {devices} → {add} → {server}.",
   "whatsNew.server.open": "Adicionar seu próprio servidor",
   "whatsNew.server.videoLabel": "Configurações, Dispositivos, Adicionar seu próprio servidor: uma máquina é escolhida, cada etapa é concluída e tudo fica pronto.",
   "settings.privacy.offTheGrid.title": "Fora do radar",
