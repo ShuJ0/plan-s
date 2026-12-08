@@ -66,7 +66,7 @@ Help Center / approval-levels 仍指向私有仓库 `ShuJ0/plan-s` 的 `docs/`�
 - 打包产物里的 `app-update.yml` 指向 `ShuJ0/plan-s`，但未认证请求读不到私有仓库的 release；`latest*.yml` 与 `channels/stable.json` 在首个 release 发布前都不存在。
 - 在发布首个 release（并让安装者具备仓库读取权限）之前，检查更新会得到“无更新 / 读取失败”，不会再把用户带到上游；自动更新不会静默降级为别的源。
 - AppImage 等 `/releases/latest/download/...` 稳定链接同样要等首个 release 才有内容。
-- 自托管 Docker/Podman 的默认镜像为 `ghcr.io/shuj0/workbench`（`deploy/install.sh`、`compose.yaml`、`deploy/podman/install.sh` 与 `docker.yml` 的发布端一致）；当前镜像尚未发布。私有仓库的 GHCR 包也会拒绝匿名拉取（401），所以自托管安装要么把包公开，要么在部署机上 `docker login ghcr.io`（或用本地构建的镜像）。
+- 自托管 Docker/Podman 的默认镜像为 `ghcr.io/shuj0/workbench`（`deploy/install.sh`、`compose.yaml`、`deploy/podman/install.sh` 与 `docker.yml` 的发布端一致）；当前镜像尚未发布。Cloud home 镜像已退役，见 [ADR-0004](../docs/adr/0004-cloud-home-image-retired.md)。仓库公开后，`docker.yml` 用 `GITHUB_TOKEN`（`packages: write`）推送，首次发布后预期可匿名 `docker pull`；GitHub 不会自动把已有的 package 改为 public，若匿名拉取返回 401，owner 需在 GitHub 的 package 设置把 `workbench` 改为 public（Package settings → Danger Zone → Change visibility），或让部署机 `docker login ghcr.io`（也可用本地构建的镜像）。
 - `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer（`main/workbench/deploy/install.sh`、`main/workbench/deploy/podman/install.sh`）与 `channels/stable.json` 链接要求仓库公开；仓库仍私有时，`curl` 安装需要可读的仓库或本地副本。
 
 ## 打包（macOS，未签名链路仅 arm64）

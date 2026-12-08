@@ -76,9 +76,8 @@ const ENTRY_POINTS = [
   "bot-box/box-check.ts",
 ];
 
-// Single-file standalone entry points: copied to remote hosts (meetbot),
-// executed inside isolated sandboxes (box-bridge/box-probe), or run as root
-// with file-level trust checks (cloud-home-start).
+// Single-file standalone entry points: copied to remote hosts (meetbot) or
+// executed inside isolated sandboxes (box-bridge/box-probe).
 const STANDALONE_ENTRIES = [
   // the bot box (server/bot-box): the in-box bridge and the probe run inside a box
   "bot-box/box-bridge.ts",
