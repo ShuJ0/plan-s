@@ -700,7 +700,9 @@ describe("a bot with 11,000 conversations (server/lending-memory.ts)", () => {
   afterAll(() => rmSync(root, { recursive: true, force: true }));
   // The server's own work per snapshot is a few milliseconds (the folder list, and handing it to the worker); the rest of
   // the limit is room for a shared test machine.
-  const LIMIT_MS = 200;
+  // A shared runner can add hundreds of ms of GC to one sample (Windows shards measured 519ms); the contrast with the
+  // same-thread scan below is what proves the work moved off the loop.
+  const LIMIT_MS = process.platform === "win32" ? 800 : 200;
 
   /** The longest the event loop went without a turn while `work` ran, and how long `work` took. */
   async function longestStall(work: () => Promise<unknown>): Promise<{ stall: number; took: number }> {
