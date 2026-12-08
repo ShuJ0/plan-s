@@ -42,7 +42,7 @@ it("offers no switch with one place, in a browser, or on a paired desktop", asyn
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(host.querySelector("[data-settings-place-switch]")).toBeNull();
   vi.stubGlobal("ogb", { remoteClient: { active: true }, workspaces: { settingsPlaces: async () => 3, settingsMenu: vi.fn() } });
-  flushSync(() => root.render(createElement(PlaceSwitch, { page: "devices" })));
+  flushSync(() => root.render(createElement(PlaceSwitch, { page: "app" })));
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(host.querySelector("[data-settings-place-switch]")).toBeNull();
 });

@@ -5,7 +5,6 @@ import { FEEDBACK_URL, HELP_CENTER_URL, desktopAppVersion, openExternalLink } fr
 import { t } from "@/lib/i18n";
 import { useStoreDispatch } from "@/state/store-select";
 import { AboutDialog } from "../../AboutDialog";
-import { DailyCheckinRow, OffTheGridRow, UsageDataRow } from "../../PrivacyRows";
 import { ChatTextSizeRow, ChatWidthRow, FontRow, SidebarToolsLayoutRow, UsageIndicatorRow } from "../../AppearanceSelectRows";
 import {
   ColorUserBubblesRow, FollowUpRow, LanguageRow, PinnedCirclesRow, ReplayTourRow, SendKeyRow, ShowThreadsRow,
@@ -146,12 +145,6 @@ export function GeneralPage() {
       </SettingsGroup></AdvancedPagePart>
     )}
   </>;
-}
-
-export function PrivacyPage() {
-  return <SettingsGroup label={t("settings.general.privacy")} block="privacy">
-    <SettingsRows><OffTheGridRow /><UsageDataRow /><DailyCheckinRow /></SettingsRows>
-  </SettingsGroup>;
 }
 
 function ThemePickerRow({ open, onToggle }: { open: boolean; onToggle: () => void }) {

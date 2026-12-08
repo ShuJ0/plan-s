@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { BUNDLED_MODEL_MANIFEST, engineCatalogFrom } from "./bundled.ts";
@@ -9,6 +10,7 @@ import {
   MANIFEST_ON_DEMAND_TTL_MS,
   MANIFEST_RETRY_MS,
   MANIFEST_TTL_MS,
+  MODEL_MANIFEST_URL,
   ModelManifestStore,
   modelManifestCachePath,
   withCliVersionGate,
@@ -63,6 +65,15 @@ function writeCache(dir: string, data: unknown, fetchedAtMs = NOW - 1000): void 
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, JSON.stringify({ fetchedAtMs, manifest: data }));
 }
+
+describe("the download address", () => {
+  it("names the manifest this repository ships", () => {
+    const address = new URL(MODEL_MANIFEST_URL);
+    const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
+    const shipped = join(repoRoot, address.pathname.split("/").slice(4).join("/"));
+    expect(existsSync(shipped), `${MODEL_MANIFEST_URL} does not name a file in this repository`).toBe(true);
+  });
+});
 
 describe("reading the current list", () => {
   it("starts from the bundled copy and never touches the network", () => {
