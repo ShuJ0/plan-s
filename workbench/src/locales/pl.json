@@ -7725,7 +7725,6 @@
   "engineSetup.installChecking": "Sprawdzanie, czy się uruchamia…",
   "modelgoOffer.videoLabel": "Ustawienia, AI: wskaźnik konfiguruje ModelGo i wkleja klucz.",
   "whatsNew.server.title": "Własny serwer, bez terminala",
-  "whatsNew.server.body": "Wybierz Maca lub maszynę z Linuksem, do której logujesz się przez SSH, na przykład Maca mini w domu albo wynajętą maszynę. {app} sam się tam zainstaluje i pozostanie połączony. Znajdziesz to w {settings} → {devices} → {add} → {server}.",
   "whatsNew.server.open": "Dodaj własny serwer",
   "whatsNew.server.videoLabel": "Ustawienia, Urządzenia, Dodaj własny serwer: wybierana jest maszyna, każdy krok zostaje odhaczony i gotowe.",
   "settings.privacy.offTheGrid.title": "Poza siecią",

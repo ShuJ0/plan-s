@@ -39,8 +39,7 @@ export function ScopeLine({ page, ctx, place }: { page: SettingsPage; ctx: Setti
     );
   }
   const badge = page.owner === "place" ? <PlaceBadge place={place} size={14} /> : <AppIcon size={14} />;
-  // This app's settings are still kept per place's page until they follow the device (S1), so its line makes no
-  // "same on every place" promise yet.
+  // This app's settings are kept per place, so its line makes no "same on every place" promise.
   const text = page.owner === "place" ? forPlace(place.name)
     : ctx.desktop ? <span className="text-ink">{t("settings.scope.app", { app: productName() })}</span> : <span className="text-ink-secondary">{t("settings.scope.browser")}</span>;
   return (

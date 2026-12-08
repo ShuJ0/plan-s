@@ -6706,7 +6706,6 @@
   "engineSetup.installChecking": "Đang kiểm tra xem nó có khởi động được không…",
   "modelgoOffer.videoLabel": "Cài đặt, AI: con trỏ thiết lập ModelGo và dán một khóa.",
   "whatsNew.server.title": "Máy chủ của riêng bạn, không cần terminal",
-  "whatsNew.server.body": "Chọn một máy Mac hoặc Linux mà bạn đăng nhập được bằng SSH, như một chiếc Mac mini ở nhà hoặc một máy bạn thuê. {app} tự cài đặt ở đó và luôn giữ kết nối. Có trong {settings} → {devices} → {add} → {server}.",
   "whatsNew.server.open": "Thêm máy chủ của riêng bạn",
   "whatsNew.server.videoLabel": "Cài đặt, Thiết bị, Thêm máy chủ của riêng bạn: chọn một máy, từng bước được đánh dấu, và máy đã sẵn sàng.",
   "settings.privacy.offTheGrid.title": "Ngoài vùng phủ sóng",

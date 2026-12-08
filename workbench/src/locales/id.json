@@ -12681,7 +12681,6 @@
   "engineSetup.installChecking": "Memeriksa apakah bisa berjalan…",
   "modelgoOffer.videoLabel": "Pengaturan, AI: penunjuk menyiapkan ModelGo dan menempelkan kunci.",
   "whatsNew.server.title": "Server Anda sendiri, tanpa terminal",
-  "whatsNew.server.body": "Pilih Mac atau mesin Linux yang bisa Anda masuki lewat SSH, seperti Mac mini di rumah atau mesin sewaan. {app} memasang dirinya di sana dan tetap terhubung. Ada di {settings} → {devices} → {add} → {server}.",
   "whatsNew.server.open": "Tambahkan server Anda sendiri",
   "whatsNew.server.videoLabel": "Pengaturan, Perangkat, Tambahkan server Anda sendiri: sebuah mesin dipilih, setiap langkah dicentang, dan siap.",
   "settings.privacy.offTheGrid.title": "Di luar jangkauan",

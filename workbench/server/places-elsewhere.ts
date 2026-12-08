@@ -44,7 +44,7 @@ export function onePlace(here: Kind | null): string {
   return `Bots work together only within one place, so a bot on another of the person's places (their computer, a server or My Cloud) can't be reached from here; if it may live there, tell the person plainly.${how}`;
 }
 /** On this computer's page in the desktop app, with My Cloud: its bots move there. */
-const CLOUD_HOW = `choose "Bring them together", or turn off "Keep this computer's bots on this computer" in Settings → Plan & billing → This computer and My Cloud together`;
+const CLOUD_HOW = `choose "Bring them together"`;
 
 /** A place whose bots the app read longer ago than this is said with how long ago. */
 export const STALE_MS = 6 * 60 * 60_000;

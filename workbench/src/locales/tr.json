@@ -6527,7 +6527,6 @@
   "engineSetup.installChecking": "Başladığı kontrol ediliyor…",
   "modelgoOffer.videoLabel": "Ayarlar, Yapay zekâ: imleç ModelGo'yu kurar ve bir anahtar yapıştırır.",
   "whatsNew.server.title": "Kendi sunucunuz, terminal gerekmeden",
-  "whatsNew.server.body": "SSH ile oturum açabildiğiniz bir Mac veya Linux makinesi seçin; evdeki bir Mac mini ya da kiraladığınız bir makine olabilir. {app} kendini oraya kurar ve bağlı kalır. {settings} → {devices} → {add} → {server} bölümünde.",
   "whatsNew.server.open": "Kendi sunucunuzu ekleyin",
   "whatsNew.server.videoLabel": "Ayarlar, Cihazlar, Kendi sunucunuzu ekleyin: bir makine seçilir, her adım işaretlenir ve hazır olur.",
   "settings.privacy.offTheGrid.title": "Şebeke dışı",

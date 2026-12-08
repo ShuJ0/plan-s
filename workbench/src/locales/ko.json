@@ -8244,7 +8244,6 @@
   "engineSetup.installChecking": "실행되는지 확인하는 중…",
   "modelgoOffer.videoLabel": "설정, AI: 포인터가 ModelGo를 설정하고 키를 붙여 넣습니다.",
   "whatsNew.server.title": "내 서버, 터미널 없이",
-  "whatsNew.server.body": "SSH로 로그인할 수 있는 Mac이나 Linux 기기를 고르세요. 집에 있는 Mac mini나 빌린 기기도 됩니다. {app}이(가) 그곳에 스스로 설치되고 계속 연결됩니다. {settings} → {devices} → {add} → {server}에 있습니다.",
   "whatsNew.server.open": "내 서버 추가",
   "whatsNew.server.videoLabel": "설정, 기기, 내 서버 추가: 기기를 고르면 각 단계가 체크되고 준비가 끝납니다.",
   "settings.privacy.offTheGrid.title": "오프 더 그리드",

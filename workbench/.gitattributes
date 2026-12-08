@@ -50,8 +50,7 @@ scripts/tighten-ratchets.mjs text eol=lf
 companion/src/e2e/vectors/** text eol=lf
 relay/test/vectors/** text eol=lf
 
-# The Fly deployment Caddyfiles are read by Caddy as written, so they stay LF even after the image lane retired
-# (ADR-0004).
+# The Fly deployment Caddyfiles are read by Caddy as written, so they stay LF.
 deploy/fly/Caddyfile* text eol=lf
 deploy/fly/*.caddy text eol=lf
 

@@ -26,10 +26,10 @@ export const WHATS_NEW_POPUP = "[data-whats-new]";
 const TITLES: Record<WhatsNewSlide, LocaleKey> = {
   server: "whatsNew.server.title", modelgo: "modelgoOffer.title", pro: "whatsNew.cloud.title", team: "whatsNew.team.title", together: "together.notice.title",
 };
-/** A slide's words; Server names Settings' page and steps as the app labels them. */
+/** A slide's words. */
 function body(slide: WhatsNewSlide): string {
   switch (slide) {
-    case "server": return t("whatsNew.server.body", { app: productName(), settings: t("settings.title"), devices: t("settings.page.devices"), add: t("devicesPage.add"), server: t("devicesPage.add.server") });
+    case "server": return t("whatsNew.server.body", { app: productName() });
     case "modelgo": return t("modelgoOffer.line");
     case "pro": return t("whatsNew.cloud.body");
     case "team": return t("whatsNew.team.bodyInbox");
@@ -108,8 +108,7 @@ function ClipPicture({ slide, active }: { slide: keyof typeof PICTURES; active: 
  * starts at a slide's title and stays inside; Escape (while focus is inside), ×, a click outside, Not now and Got it end it,
  * and so does every button that opens something. `report` counts each slide seen once and each step. `onBuy` opens the
  * app's own Add a Cloud for a slide: Get Pro, and Start a Team for someone with a plan of their own, whom the website's Get
- * Team would only tell to write in. `onSetUpServer` opens Settings → Devices → Add your own server; `onAddKey` opens where
- * this person saves the sponsor's key.
+ * Team would only tell to write in. `onAddKey` opens where this person saves the sponsor's key.
  */
 export function WhatsNewPopup({ view, report, onBuy, onSetUpServer, onAddKey, onDone }: {
   view: WhatsNewView; report: (action: WhatsNewAction, slide: WhatsNewSlide) => void; onBuy: (slide: PlanSlide) => void; onSetUpServer?: () => void;

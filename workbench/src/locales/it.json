@@ -12670,7 +12670,6 @@
   "engineSetup.installChecking": "Verifico che si avvii…",
   "modelgoOffer.videoLabel": "Impostazioni, IA: il puntatore configura ModelGo e incolla una chiave.",
   "whatsNew.server.title": "Il tuo server personale, senza terminale",
-  "whatsNew.server.body": "Scegli un Mac o una macchina Linux a cui puoi accedere con SSH, come un Mac mini a casa o una macchina a noleggio. {app} si installa lì da solo e resta connesso. Si trova in {settings} → {devices} → {add} → {server}.",
   "whatsNew.server.open": "Aggiungi un tuo server",
   "whatsNew.server.videoLabel": "Impostazioni, Dispositivi, Aggiungi un tuo server: si sceglie una macchina, ogni passaggio si spunta ed è pronto.",
   "settings.privacy.offTheGrid.title": "Fuori dai radar",

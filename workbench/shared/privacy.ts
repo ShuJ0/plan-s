@@ -72,6 +72,3 @@ export function privacyStatus(config: PrivacyConfig | undefined, env: Env): Priv
     ...(checkinForced ? { dailyCheckinForcedBy: checkinForced } : {}),
   };
 }
-
-/** The Settings page both switches are on, by its page id. */
-export const PRIVACY_SETTINGS_PAGE = "privacy";
