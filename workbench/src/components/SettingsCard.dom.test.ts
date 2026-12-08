@@ -11,10 +11,6 @@ type CompanionState = any;
 const f = vi.hoisted(() => ({ here: true, state: null as object | null, act: null as unknown }));
 vi.mock("@/lib/companion-bridge", () => ({ pageIsThisComputer: () => f.here }));
 vi.mock("@/state/store", () => ({ useStore: () => ({ state: { config: {} }, dispatch: () => {} }), api: async () => ({}) }));
-vi.mock("./ServerPairingCard", async () => {
-  const { createElement: h } = await import("react");
-  return { ServerPairingCard: (props: { forComputer?: boolean }) => h("div", { "data-pairing-card": props.forComputer ? "computer" : "phone" }) };
-});
 vi.mock("./PhoneSetupFlow", () => ({
   companionBridge: () => ({}),
   companionAccountBridge: () => null,
@@ -27,8 +23,8 @@ vi.mock("./PhoneSetupFlow", () => ({
 
 const { RichMessageRow, richRowKind } = await import("./RichMessageRow");
 
-const TEXT = "Let my other computers connect: this is turned on in Workbench on the computer itself, in Settings → Devices, with the switch on the Private network row.";
-const message = { id: "m1", role: "bot", kind: "text", text: TEXT, settingsCard: { id: "other-computers" } } as unknown as Message;
+const TEXT = "AI sign-in: the person signs in to their AI accounts in Settings → AI → Providers.";
+const message = { id: "m1", role: "bot", kind: "text", text: TEXT, settingsCard: { id: "ai-sign-in" } } as unknown as Message;
 const off = { on: false, since: null };
 const state = (tailscale: object = off, extra: Partial<CompanionState> = {}) => ({ enabled: false, keepAwake: false, port: 8810, devices: [], pairing: null, notices: [], routes: { wifi: off, relay: off, https: off, tailscale }, ...extra });
 

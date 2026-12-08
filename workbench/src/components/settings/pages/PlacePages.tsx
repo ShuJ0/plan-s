@@ -36,7 +36,6 @@ import { DesktopKinds } from "../DesktopKinds";
 import { SkillsSection } from "../../SkillsSection";
 const TeammateSkillsSettings = (): null => null;
 import { ThreadConcurrencySettings } from "../../ThreadConcurrencySettings";
-const usePhonePlaceState = (_open: boolean): { kind: string; connected: boolean; count: number } => ({ kind: "none", connected: false, count: 0 });
 import { KeysPage } from "../../keys/KeysPage";
 import { KEYS_ANCHOR_FOR_FOCUS } from "../../keys/key-focus";
 import { BrowserProfilesRow, ExperimentalFeaturesRow, NewBotEffortRow } from "../../AppSettingsRows";
@@ -76,10 +75,7 @@ export function OverviewPage() {
   const sandboxShown = useStoreSelector((state) => Boolean(state.config?.botSandbox));
   const engines = useStoreSelector((state) => state.instances.filter((instance) => instance.snapshot.state === "available").length);
   const [note, dismiss] = useGroupedNote();
-  const phone = usePhonePlaceState(!ctx.client);
   const teamOwner = false;
-  const phoneValue = phone.kind === "paired" || phone.kind === "attention" ? t("settings.glance.phonePaired", { count: phone.count })
-    : phone.kind === "none" ? t("settings.glance.notSetUp") : undefined;
   const apps = useConnectedAppCount();
   return <>
     {note && (
@@ -96,7 +92,6 @@ export function OverviewPage() {
     {place.kind === "server" && !ctx.client && ctx.admin && <LicenceCard enabled />}
     <SettingsGroup label={t("settings.overview.glance")} block="glance">
       <SettingsRows>
-        {!ctx.client && <SettingsLinkRow title={t("settings.page.devices")} value={phoneValue} onClick={() => go("devices", "phones")} data={{ "data-glance": "devices" }} />}
         {!ctx.client && <SettingsLinkRow title={t("settings.group.ai")} onClick={() => go("ai", "providers")} data={{ "data-glance": "ai" }}
           value={ctx.admin ? engines > 0 ? t("settings.glance.aiReady", { count: engines }) : t("settings.glance.aiStart") : t("settings.glance.aiAdmin")} />}
         {/* Simple's sidebar footer has Connect apps right beside the avatar, so Simple's Overview leaves the jump out and
@@ -211,8 +206,4 @@ export function DesktopsPage() {
     )}
     {ctx.savedSteps && <AdvancedSection anchor="automation"><SettingsGroup label={t("settings.desktops.automation")} block="automation"><SettingsRows><SavedStepsRow /></SettingsRows></SettingsGroup></AdvancedSection>}
   </>;
-}
-
-export function MoveSection() {
-  return null;
 }

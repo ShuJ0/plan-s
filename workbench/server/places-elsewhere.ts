@@ -44,7 +44,7 @@ export function onePlace(here: Kind | null): string {
   return `Bots work together only within one place, so a bot on another of the person's places (their computer, a server or My Cloud) can't be reached from here; if it may live there, tell the person plainly.${how}`;
 }
 /** On this computer's page in the desktop app, with My Cloud: its bots move there. */
-const CLOUD_HOW = `choose "Bring them together", or turn off "Keep this computer's bots on this computer" in Settings → Import & export → Move to My Cloud`;
+const CLOUD_HOW = `choose "Bring them together", or turn off "Keep this computer's bots on this computer" in Settings → Plan & billing → This computer and My Cloud together`;
 
 /** A place whose bots the app read longer ago than this is said with how long ago. */
 export const STALE_MS = 6 * 60 * 60_000;
@@ -67,7 +67,7 @@ function bringTogether(place: Place, self: Elsewhere["self"], to: "bot" | "perso
   if (place.kind === "team") return moveToTeam(place, self, to);
   const home = place.kind === "computer" ? self : self.kind === "computer" ? place : null;
   if (!home || home.kind === "computer") {
-    return `To bring ${to === "bot" ? "their" : "your"} bots together by hand, export a backup in Settings → Import & export on one place and import it on the other.`;
+    return `Bots work together only within one place, so ${to === "bot" ? "their" : "your"} bots in these two places can't be brought together from here.`;
   }
   // On a Cloud, the move starts on the computer's page: never "move to My Cloud" from here.
   const how = home.kind === "cloud"
