@@ -1,13 +1,13 @@
 # CI 验收矩阵（#52）
 
-核对时间：2026-12-08 15:35–16:26 UTC（Asia/Shanghai 23:35–00:26）。仓库 `ShuJ0/plan-s` 已公开；除特别注明外，下面的证据都是 GitHub Actions 上真实完成的 run。Linux/Docker 验收只能在这里跑：本机没有 Docker daemon（只有 podman），无法在本地复现 Ubuntu 安装。
+核对时间：2026-12-08 15:35–16:30 UTC（Asia/Shanghai 23:35–00:30）。仓库 `ShuJ0/plan-s` 已公开；除特别注明外，下面的证据都是 GitHub Actions 上真实完成的 run。Linux/Docker 验收只能在这里跑：本机没有 Docker daemon（只有 podman），无法在本地复现 Ubuntu 安装。
 
 ## 验收矩阵
 
 | 验收面 | workflow / job | 证明什么 | 当前证据（2026-12-08） | 结果 |
 | --- | --- | --- | --- | --- |
 | 完整 CI | `ci.yml`（gate job `CI`） | preflight/lint/typecheck/build、8×Linux + 8×Windows vitest shard、packaged server、behavior evals、无 enterprise 构建、macOS smokes、renderer smoke、browser identity；gate 逐项核对必需 job | PR #61 run [48073501410](https://github.com/ShuJ0/plan-s/actions/runs/48073501410)（head `7900564`，merge `bada2e0`）；main push [48077927982](https://github.com/ShuJ0/plan-s/actions/runs/48077927982)、[48081971758](https://github.com/ShuJ0/plan-s/actions/runs/48081971758) | 32/32 job success；两个 main run success |
-| Linux 包安装/升级/卸载验收 | `package-linux.yml`（job `DEB + RPM + AppImage (Ubuntu 24.04 x64)`） | 构建 DEB/RPM/AppImage，并用 `smoke-linux-install.mjs` 做真实安装、同名升级、卸载检查；in-place DEB 升级、剪贴板命令安装、AppImage 更新、安装后启动 | `fix/43-linux-acceptance`（`cf19c44`，PR #67）run [48102447426](https://github.com/ShuJ0/plan-s/actions/runs/48102447426) | success：DEB/RPM 全新安装、启动、0.1.7→0.1.196 同名升级和卸载全部通过；AppImage 更新 lane 因没有已发布 feed（`latest-linux.yml` 404）按设计跳过并输出 `::notice`；artifact 已上传 |
+| Linux 包安装/升级/卸载验收 | `package-linux.yml`（job `DEB + RPM + AppImage (Ubuntu 24.04 x64)`） | 构建 DEB/RPM/AppImage，并用 `smoke-linux-install.mjs` 做真实安装、同名升级、卸载检查；in-place DEB 升级、剪贴板命令安装、AppImage 更新、安装后启动 | `fix/43-linux-acceptance`（`cf19c44`，PR #67，已合入 `fd4c6e6`）run [48102447426](https://github.com/ShuJ0/plan-s/actions/runs/48102447426) | success：DEB/RPM 全新安装、启动、0.1.7→0.1.196 同名升级和卸载全部通过；AppImage 更新 lane 因没有已发布 feed（`latest-linux.yml` 404）按设计跳过并输出 `::notice`；artifact 已上传 |
 | CI 内的 Linux 包 smoke | `ci.yml` job `package + smoke (Ubuntu 24.04 x64)` | 构建 .deb/.AppImage、`smoke-deb-upgrade`、安装后启动与浏览器 smoke | run [48073501410](https://github.com/ShuJ0/plan-s/actions/runs/48073501410) | success；不覆盖真实 DEB/RPM 安装与卸载验收 |
 | 自托管 server 安装器 | `server-installer.yml`（ubuntu-22.04、ubuntu-24.04） | shellcheck、安装器单测、本 checkout 镜像经 runner 本地 registry 的真实 install / update / 重跑 / uninstall | PR #65 run [48088285382](https://github.com/ShuJ0/plan-s/actions/runs/48088285382)（head `7a37489`） | success ×2 |
 | Docker 镜像 build + boot smoke | `docker.yml` jobs `build image + boot smoke` / `arm64 image + boot smoke` | 构建镜像并启动：健康检查、UI、DuckDB、内置 Chrome、tenant stack + Caddy 配对、bot sandbox、arm64 | PR #65 run [48088285251](https://github.com/ShuJ0/plan-s/actions/runs/48088285251)（head `7a37489`） | success ×2；`publish to GHCR` skipped（PR 不发布） |
@@ -34,7 +34,7 @@ gh run rerun 48102447426 --repo ShuJ0/plan-s
 
 #43 合入后把 `--ref` 换成 `main`。workflow 只上传 artifact，不发布 release。
 
-当前证据：run [48102447426](https://github.com/ShuJ0/plan-s/actions/runs/48102447426)（`fix/43-linux-acceptance` `cf19c44`，2026-12-08 16:09–16:25 UTC）success。`smoke-linux-install` 打印 `OK: openmausbot 0.1.196 fresh-installed, upgraded from 0.1.7, and uninstalled as Workbench; .workbench survived`，随后 in-place DEB 升级、剪贴板命令安装、浏览器和安装后生命周期检查都通过，artifact 带 `SHA256SUMS-ubuntu-x64.txt` 上传。AppImage 更新步骤执行时 `latest-linux.yml` 返回 404，按设计输出 `::notice` 并跳过实际 smoke（依赖 #39 的第一个 release）。同一分支更早的 run 48095521594、48099236985 分别暴露了 rpmdb 未固定和 legacy RPM fixture 依赖未跳过的问题，已由 `6dc44ad`、`cf19c44` 修掉。
+当前证据：run [48102447426](https://github.com/ShuJ0/plan-s/actions/runs/48102447426)（`fix/43-linux-acceptance` `cf19c44`，2026-12-08 16:09–16:25 UTC）success。`smoke-linux-install` 打印 `OK: openmausbot 0.1.196 fresh-installed, upgraded from 0.1.7, and uninstalled as Workbench; .workbench survived`，随后 in-place DEB 升级、剪贴板命令安装、浏览器和安装后生命周期检查都通过，artifact 带 `SHA256SUMS-ubuntu-x64.txt` 上传。RPM 验收用的是 Ubuntu 自带的 rpm，依赖以 `--nodeps` 跳过安装；Fedora/dnf 的依赖解析不在这个 workflow 的覆盖范围内。PR #67 已于 2026-12-08 16:28 UTC 合入 `integration/release-ops`（merge `fd4c6e6`）。AppImage 更新步骤执行时 `latest-linux.yml` 返回 404，按设计输出 `::notice` 并跳过实际 smoke（依赖 #39 的第一个 release）。同一分支更早的 run 48095521594、48099236985 分别暴露了 rpmdb 未固定和 legacy RPM fixture 依赖未跳过的问题，已由 `6dc44ad`、`cf19c44` 修掉。
 
 ### `server-installer.yml`
 
@@ -91,5 +91,5 @@ gh workflow run promote-stable.yml --repo ShuJ0/plan-s --ref main \
 
 ### 分支状态（写本文时）
 
-- Linux DEB/RPM 验收已在 `fix/43-linux-acceptance` 上变绿（run 48102447426），但 #43 / PR #67 仍未合入 `integration/release-ops`；合入后需要在集成分支（以及合入 main 后）按上面的命令重跑一次，作为集成分支的验收。
-- main（`9987b94`）尚未合入 `integration/release-ops`（`30998b5`）：release gate 与 #40 的 Docker 修复目前只在集成分支上，main 的 Docker lane 在集成合并前会继续红。
+- Linux DEB/RPM 验收已在 `fix/43-linux-acceptance` 上变绿（run 48102447426），PR #67 已合入 `integration/release-ops`（merge `fd4c6e6`）；合入 main 之前，还需要在集成分支按上面的命令重跑一次（run 48102447426 只证明该分支），作为集成分支的验收。
+- main（`9987b94`）尚未合入 `integration/release-ops`（`fd4c6e6`）：release gate 与 #40 的 Docker 修复目前只在集成分支上，main 的 Docker lane 在集成合并前会继续红。
