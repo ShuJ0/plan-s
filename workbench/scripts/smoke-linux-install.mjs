@@ -374,7 +374,7 @@ function acceptRpm(artifact) {
   assertDataFolder("the RPM erase");
 
   console.log("[smoke-linux-install] RPM: same-name upgrade from 0.1.7 with rpm -U");
-  command("rpm", ["--dbpath", rpmdb, "--install", buildLegacyRpm()], "rpm could not install the legacy RPM fixture");
+  command("rpm", ["--dbpath", rpmdb, "--install", ...rpmDependencyArgs, buildLegacyRpm()], "rpm could not install the legacy RPM fixture");
   assertInstalled("rpm", LEGACY_PACKAGE_VERSION, "the legacy RPM fixture");
   command("rpm", ["--dbpath", rpmdb, "--upgrade", ...rpmDependencyArgs, artifact], "rpm -U could not upgrade the Workbench RPM");
   assertInstalled("rpm", version, "the RPM upgrade");
