@@ -62,7 +62,7 @@ type StepId = "network" | "reach" | "app" | "signin" | "version";
 const PROBLEM: Record<PlaceReach, Problem> = {
   "tailscale-off": { step: "network", reason: "devices.reach.why.tailscaleOff", next: ["devices.reach.do.openTailscale"] },
   "other-network": { step: "network", reason: "devices.reach.why.otherNetwork", next: ["devices.reach.do.switchNetwork"] },
-  "this-machine-only": { step: "reach", reason: "devices.reach.why.thisMachineOnly", next: ["devices.reach.do.newLink"] },
+  "this-machine-only": { step: "reach", reason: "devices.reach.why.thisMachineOnly", next: [] },
   asleep: { step: "reach", reason: "devices.reach.why.asleep", next: ["devices.reach.do.wake"] },
   "not-answering": { step: "reach", reason: "devices.reach.why.notAnswering", next: ["devices.reach.do.checkOn"] },
   "address-unknown": { step: "reach", reason: "devices.reach.why.addressUnknown", next: ["devices.reach.do.checkAddress"] },
@@ -71,7 +71,7 @@ const PROBLEM: Record<PlaceReach, Problem> = {
   unreachable: { step: "reach", reason: "devices.reach.why.unreachable", next: ["devices.reach.do.checkOn"] },
   "not-running": { step: "app", reason: "devices.reach.why.notRunning", next: ["devices.reach.do.openApp"] },
   "something-else": { step: "app", reason: "devices.reach.why.somethingElse", next: ["devices.reach.do.checkAddress"] },
-  "access-removed": { step: "signin", reason: "devices.reach.why.accessRemoved", next: ["devices.reach.do.pairAgain"] },
+  "access-removed": { step: "signin", reason: "devices.reach.why.accessRemoved", next: [] },
   "needs-update": { step: "version", reason: "devices.reach.why.needsUpdate", next: ["devices.reach.do.update"] },
 };
 

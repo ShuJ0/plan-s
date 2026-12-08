@@ -69,7 +69,7 @@ describe("the move MCP a Bot in Grok Bot talks to", () => {
     expect(tools.find((tool) => tool.name === "send_export")!.description).toMatch(/\{name, title, instructions, memories, user_facts, handover, skills, routines, apps\}.*`handover` is the Bot's handover note.*for each project or ongoing piece of work, what it is, where it stands, the next steps, open questions, decisions made, and the files it uses.*under 100 lines/);
     const to = link();
     expect((await call(to, "send_export", { document: document("Tango", { instructions: "Dance.", handover: `Renewals: waiting on legal. Key ${TOKEN}` }) })).text)
-      .toBe("Arrived in Workbench. Tango: 0 skills, 0 routines, 0 memories, its handover note. The person can now import it in Workbench, under Settings → Import & export.");
+      .toBe("Arrived in Workbench. Tango: 0 skills, 0 routines, 0 memories, its handover note.");
     expect(parseGrokExport(to.inbox.arrivals[0]!.text)[0]!.handover).toMatch(/^Renewals: waiting on legal\. Key (?!sk-abcdefghij)/);
     expect((await call(to, "send_export", { document: document("Maus", { instructions: "Squeak." }) })).text).toContain("Maus: 0 skills, 0 routines, 0 memories. Left out: its handover note.");
   });
@@ -97,7 +97,7 @@ describe("the move MCP a Bot in Grok Bot talks to", () => {
       ...document("Tango", { memories: ["likes cheese", `the key is ${TOKEN}`], skills: [{ name: "Greet", instructions: "Say hello." }, { name: "Empty" }], extra: { anything: 1 } }),
       stray: "x",
     } });
-    expect(sent).toEqual({ refused: false, text: "Arrived in Workbench. Tango: 1 skill, 0 routines, 2 memories. Left out: 1 skill without instructions and its handover note. Send those again with their full text if the Bot has it. The person can now import it in Workbench, under Settings → Import & export." });
+    expect(sent).toEqual({ refused: false, text: "Arrived in Workbench. Tango: 1 skill, 0 routines, 2 memories. Left out: 1 skill without instructions and its handover note. Send those again with their full text if the Bot has it." });
     expect((await call(to, "send_export", { document: JSON.stringify(document("Maus")) })).refused).toBe(false);
     expect((await call(to, "send_export", { document: document("tango", { memories: ["more"] }) })).refused).toBe(false);
 
@@ -153,7 +153,7 @@ describe("the move MCP a Bot in Grok Bot talks to", () => {
   it("takes a Bot's page as a page file that compiles, beside its original, and counts it in the status", async () => {
     const to = link();
     const sent = await call(to, "send_page", { bot: "  New Bot   1731b8e0 ", title: " Sales\ndashboard ", page: PAGE, source: GROK_SOURCE });
-    expect(sent).toEqual({ refused: false, text: "Arrived in Workbench: the page \"Sales dashboard\" for New Bot 1731b8e0. The person imports it in Workbench, under Settings → Import & export, and it opens in New Bot 1731b8e0's Library." });
+    expect(sent).toEqual({ refused: false, text: "Arrived in Workbench: the page \"Sales dashboard\" for New Bot 1731b8e0." });
     expect((await call(to, "send_page", { bot: "Tango", title: "Notes", page: PAGE })).refused).toBe(false);
     expect(to.inbox.assets).toEqual([
       { seq: 1, at: 7, kind: "page", bot: "New Bot 1731b8e0", title: "Sales dashboard", page: PAGE, source: GROK_SOURCE },

@@ -544,7 +544,7 @@ describe("Your own servers (SSH)", () => {
     expect(field("production-vps CPU cores").value).toBe("2");
   });
 
-  it("adds named servers as one list, leaving the default alias alone, and lists each as a link to its row on Devices", async () => {
+  it("adds named servers as one list, leaving the default alias alone, and shows each without a page to open", async () => {
     const { VpsConnection } = await import("./VpsServersPanel");
     const { SettingsShellContext } = await import("../settings/settings-shell");
     const go = vi.fn();
@@ -554,8 +554,8 @@ describe("Your own servers (SSH)", () => {
     expect(aliases(), "only the default is edited here").toEqual(["production-vps"]);
     expect(links()).toEqual(["office-vps"]);
     const office = host.querySelector<HTMLElement>("[data-vps-server-link=office-vps]")!;
-    expect(office.textContent).toBe("OfficeName in your SSH settings: office-vpsDevices");
-    expect(office.getAttribute("aria-label")).toBe("Edit Office in Devices");
+    expect(office.textContent).toBe("OfficeName in your SSH settings: office-vps");
+    expect(office.getAttribute("aria-label")).toBeNull();
     type(field("Server name"), " Home lab ");
     type(field("Server SSH config alias"), "home-lab");
     await answered(() => button(host, "Add").click());
@@ -564,7 +564,7 @@ describe("Your own servers (SSH)", () => {
     expect(field("Server name").value).toBe("");
     expect(field("Self-hosted VPS SSH config alias").value).toBe("production-vps");
     office.click();
-    expect(go).toHaveBeenCalledWith("devices", "ssh:office-vps");
+    expect(go).not.toHaveBeenCalled();
   });
 
   it("removes a named server from its editor as one list", async () => {

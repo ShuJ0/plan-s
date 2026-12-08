@@ -93,7 +93,7 @@ it("a team's Cloud is called by the team's name, a person's own Cloud My Cloud",
   expect(pairTitle(null, "code")).toBe("Connect to this Workbench");
 });
 
-it("without a code: the command where it works, the app's Settings where the app runs the server, never a command it refuses", () => {
+it("without a code: the command where it works, and nothing where the app would have made one, never a command it refuses", () => {
   const descriptor = (selfUpdate: "operator" | "desktop-managed", capabilities: Record<string, unknown> = {}) =>
     ({ environmentId: "e", label: "MacBook", platform: "darwin", version: "1", capabilities: { remoteSessions: true as const, selfUpdate, ...capabilities } }) as EnvironmentDescriptor;
   expect(noCodeHint(null, false), "before the server describes itself, as before").toBe("command");
@@ -103,7 +103,8 @@ it("without a code: the command where it works, the app's Settings where the app
   expect(noCodeHint(descriptor("desktop-managed"), true), "the app's own window: its Settings is the page that won't open").toBe("reopen");
   expect(noCodeHint(descriptor("operator", { cloudHome: true }), false)).toBeNull();
   expect(noCodeHint(descriptor("operator", { cloudHome: true, cloudTeam: true }), false)).toBeNull();
-  expect(en["pair.noCode.app"]).toContain("Settings → Devices");
+  expect(en["pair.noCode.app"]).toContain("not available in this build");
+  expect(en["pair.noCode.app"]).not.toContain("Settings → Devices");
   expect(en["pair.noCode.app"]).not.toContain("openmausbot pair");
   expect(en["pair.noCode.reopen"]).toContain("{app}");
 });
