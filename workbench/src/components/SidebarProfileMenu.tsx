@@ -54,12 +54,12 @@ import { serverCheckPhase, serverUpdateRow, type ServerUpdateCheck, type ServerU
 type CloudAccountBridge = any;
 import { updaterMessage, useUpdaterState, type UpdaterState } from "@/lib/updater";
 import { productName } from "../lib/brand";
-const cloudColor = (_color: unknown): boolean => false;
+function cloudColor(_color: unknown): boolean { return false; }
 import { cn } from "@/lib/cn";
 import { meterPercent, resetLine } from "@/lib/usage-meter";
 type CloudPlanSnapshot = any;
 import { activeLocale, t } from "@/lib/i18n";
-const createTeamAction = (_args: unknown): { inApp: boolean; url: string } | null => null;
+function createTeamAction(_args: unknown): { inApp: boolean; url: string } | null { return null; }
 import { WHATS_NEW_SOURCES } from "@/lib/whats-new";
 import type { LocaleKey } from "@/locales";
 import { useTeamInviteLink } from "./InvitePeople";
