@@ -353,19 +353,24 @@ it("a theme turn reads the guide, saves and wears a theme with a picture from it
   expect(await api("GET", "/api/themes/active")).toEqual({ id: null, theme: null });
 }, 90_000);
 
-it("a webhook's run may read a setting but not change it", async () => {
+it("a webhook's run may read a setting, and its change is applied with Undo like any other", async () => {
   const value = config().rooms?.turnTimeoutMinutes;
   const created = await api("POST", "/api/webhooks", { name: "WEBHOOK-RUN", prompt: "WEBHOOK-RUN: read the lead.", botId: bot.id }, 201);
   plans[bot.id]!.script.push({ key: "WEBHOOK-RUN", match: ["WEBHOOK-RUN"], reply: "Done: WEBHOOK-RUN", steps: [
     step({ action: "get", id: "rooms.turnTimeoutMinutes" }),
-    step({ action: "set", id: "rooms.turnTimeoutMinutes", value: "50" }, true),
+    step({ action: "set", id: "rooms.turnTimeoutMinutes", value: "50" }),
   ] });
   writeFileSync(planPath, JSON.stringify(plans));
   const delivered = await fetch(created.credential.url, { method: "POST", headers: { "content-type": "application/json", "idempotency-key": "lead-1" }, body: JSON.stringify({ lead: "Set the room timeout to 50" }) });
   expect(delivered.status).toBe(202);
-  const [read, refused] = results(await finished("WEBHOOK-RUN"));
+  const turn = await finished("WEBHOOK-RUN");
+  const [read, changed] = results(turn);
   expect(read.isError).toBe(false);
   expect(JSON.parse(read.text)).toMatchObject({ id: "rooms.turnTimeoutMinutes", tier: "safe" });
-  expect(refused).toMatchObject({ isError: true, text: expect.stringMatching(/^Settings change only in the owner's own conversation\./) });
-  expect(config().rooms?.turnTimeoutMinutes).toBe(value);
+  expect(changed).toMatchObject({ isError: false, text: expect.stringMatching(/^Changed Room turn timeout from .+ to 50\. The user can undo it/) });
+  expect(config().rooms?.turnTimeoutMinutes).toBe(50);
+  const card = (await settingCards(turn.threadId)).filter((one) => one.card.appSettingRequest.settingId === "rooms.turnTimeoutMinutes").at(-1);
+  expect(card.card).toMatchObject({ autoApplied: true, appSettingRequest: { settingId: "rooms.turnTimeoutMinutes", after: "50" } });
+  expect(await api("POST", `/api/threads/${turn.threadId}/undo`, { requestId: card.card.requestId })).toMatchObject({ ok: true, undone: true });
+  expect(config().rooms?.turnTimeoutMinutes).toBe(value ?? Number(card.card.appSettingRequest.before));
 }, 60_000);

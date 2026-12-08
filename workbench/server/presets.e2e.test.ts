@@ -1,19 +1,16 @@
-import { createHash, randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 
 import { launchVerificationServer } from "../scripts/control-omb.ts";
-import { canonicalJson, parsePackageDocument } from "../shared/package-format.ts";
 import { createLibraryPackageExport } from "./package-export.ts";
-import { NO_PRESETS_MESSAGE } from "./package-import.ts";
 import { ORG_PRESET_REMOVE_MESSAGE, PRESET_UNAVAILABLE_MESSAGE, presetFromDefaults } from "./presets.ts";
 
 const FIXTURES = join(import.meta.dirname, "..", "shared", "package-fixtures");
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 const skill = (name: string) => `---\nname: ${name}\ndescription: ${name} steps.\n---\n\n# ${name}\n`;
 
-it("imports a library file of presets and creates bots from file and organization presets", async () => {
+it("creates bots from file and organization presets, and refuses the team-file import this build does not ship", async () => {
   const fixture = await launchVerificationServer();
   console.log(JSON.stringify({ fixture: fixture.info }));
   const url = fixture.info.url;
@@ -42,11 +39,18 @@ it("imports a library file of presets and creates bots from file and organizatio
     const saved = createLibraryPackageExport({ name: "Support agent", published: null, preset: built.value, skipped: built.skipped });
     expect(JSON.stringify(saved.document)).not.toMatch(/Presets-Fixture-77|"approvalMode"|"composio"|"browser"|"alwaysAllow"|Bash\(|"modelSelection"|Check the inbox|"enabled"/);
 
-    const imported = await call("POST", "/api/teams/import", { ...saved.document, trust: "org", org: { installId: "x" } });
-    expect(imported.status).toBe(201);
-    expect(imported.body).toMatchObject({ name: "Support agent", section: "", bots: [], groups: [], routines: [], offeredSkills: ["follow-up"],
-      presets: [{ id: expect.any(String), key: "new-bot-defaults", name: "Support agent" }] });
-    const fileId = imported.body.presets[0].id as string;
+    const pkg = saved.document.package;
+    const [preset] = pkg.presets!;
+    const installId = "preset-fixture-1";
+    const fileId = "file-preset-1";
+    mkdirSync(join(fixture.info.dataDir, "org-library"), { recursive: true });
+    writeFileSync(presetsFile, JSON.stringify({ version: 1,
+      content: { [installId]: { skills: pkg.skills?.entries ?? [], playbooks: [] } },
+      presets: [{ id: fileId, source: "file", installId, packageId: pkg.id, packageName: pkg.name, release: pkg.release,
+        key: preset.key, name: preset.name, ...(preset.description === undefined ? {} : { description: preset.description }), bot: preset.bot,
+        ...(preset.skills === undefined ? {} : { skills: preset.skills }), ...(preset.seed === undefined ? {} : { seed: preset.seed }), addedAt: Date.now() }] }));
+    expect(await call("POST", "/api/teams/import", { ...saved.document, trust: "org", org: { installId: "x" } }))
+      .toEqual({ status: 404, body: { error: "no route: POST /api/teams/import" } });
     const listed = (await ok("GET", "/api/bot-presets")).presets;
     expect(listed).toEqual([expect.objectContaining({ id: fileId, source: "file", name: "Support agent", packageName: "Support agent", release: "1.0.0",
       skillsEnabled: false, skills: [{ name: "follow-up", description: "follow-up steps." }], notes: ["MEMORY.md", "memory/tone.md"] })]);
@@ -81,7 +85,7 @@ it("imports a library file of presets and creates bots from file and organizatio
     expect((await call("POST", "/api/bots", { name: "Nobody", preset: 5 })).status).toBe(400);
     const skillsOnly = JSON.parse(readFileSync(join(FIXTURES, "library-only.v2.json"), "utf8"));
     delete skillsOnly.package.presets;
-    expect(await call("POST", "/api/teams/import", skillsOnly)).toEqual({ status: 400, body: { error: NO_PRESETS_MESSAGE, code: "no_bots" } });
+    expect(await call("POST", "/api/teams/import", skillsOnly)).toEqual({ status: 404, body: { error: "no route: POST /api/teams/import" } });
     expect((await ok("GET", "/api/bots")).bots.length).toBe(before);
 
     expect(await call("DELETE", "/api/bot-presets/org-preset-1")).toEqual({ status: 409, body: { error: ORG_PRESET_REMOVE_MESSAGE } });
@@ -93,63 +97,20 @@ it("imports a library file of presets and creates bots from file and organizatio
   }
 }, 120_000);
 
-it("offers an organization library's presets in New bot until the publisher withdraws the release", async () => {
-  const sha = (value: string) => createHash("sha256").update(value).digest("hex");
-  const key = randomBytes(32).toString("hex");
-  const fixture = await launchVerificationServer({ ...process.env, OMB_TEST_ORG_LIBRARY_KEY: key });
-  console.log(JSON.stringify({ fixture: fixture.info }));
-  const call = async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
-    const response = await fetch(`${fixture.info.url}${path}`, {
-      method, headers: { "content-type": "application/json", ...headers }, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
+it("offers no organization library: its shelf and install routes are unknown and install nothing", async () => {
+  const fixture = await launchVerificationServer();
+  const call = async (method: string, path: string) => {
+    const response = await fetch(`${fixture.info.url}${path}`, { method, headers: { "content-type": "application/json" } });
     return { status: response.status, body: await response.json() as any };
   };
   try {
-    const document: any = parsePackageDocument(JSON.parse(readFileSync(join(FIXTURES, "library-only.v2.json"), "utf8")), { trust: "file" });
-    document.package.publisher = { organization: "acme", name: "Acme Partners" };
-    const bytes = canonicalJson(document);
-    const digest = sha(bytes);
-    const blobs = join(fixture.info.dataDir, "org-library", "blobs");
-    mkdirSync(blobs, { recursive: true });
-    writeFileSync(join(blobs, `${digest}.json`), bytes, { mode: 0o600 });
-    const packageId = "44444444-4444-4444-8444-444444444444";
-    const catalog = (withdrawn: boolean) => JSON.stringify({
-      format: "openmaus.org-library", version: 1, libraryVersion: withdrawn ? 2 : 1, organization: { id: "11111111-1111-4111-8111-111111111111", name: "Customer Co" },
-      packages: [{
-        packageId, ref: "acme/sales-skills", name: "Sales skills", tagline: document.package.tagline, kind: "library",
-        publisher: { organizationId: "33333333-3333-4333-8333-333333333333", name: "Acme Partners", self: false }, mode: "available", offAction: "keep",
-        release: withdrawn ? null : { version: "2.0.1", sha256: digest, sizeBytes: Buffer.byteLength(bytes), formatVersion: 2, publishedAt: 1_700_000_000_000, notes: "" },
-        withdrawnReleases: withdrawn ? [{ version: "2.0.1", sha256: digest }] : [],
-        contents: { bots: 0, skills: 2, presets: 1, rooms: 0, routines: 0, connections: 0, botNames: [] },
-        scanFindings: 0,
-      }],
-    });
-    const relay = (body: string) => call("POST", "/api/testing/org-library", {
-      library: { adminOrigin: "https://admin.example.com", organizationId: "11111111-1111-4111-8111-111111111111", organizationName: "Customer Co", digest: sha(body), catalog: body },
-    }, { "x-openmausbot-test-org-library": key });
-    expect((await relay(catalog(false))).status).toBe(200);
-    const added = await call("POST", "/api/org-library/add", { packageId });
-    expect(added.status).toBe(201);
-    expect(added.body.presets).toEqual([{ id: expect.any(String), key: "support", name: "Support agent" }]);
-    const presetId = added.body.presets[0].id as string;
-    const state = JSON.parse(readFileSync(join(fixture.info.dataDir, "org-library", "state.json"), "utf8"));
-    expect(state.installs[added.body.installId].presets).toEqual({ support: { presetId, r: expect.stringMatching(/^[0-9a-f]{64}$/) } });
-    expect((await call("GET", "/api/bot-presets")).body.presets).toEqual([expect.objectContaining({
-      id: presetId, source: "org", publisherName: "Acme Partners", skillsEnabled: true, skills: [{ name: "objection-handling", description: "Answer common objections." }],
-    })]);
-    const created = await call("POST", "/api/bots", { name: "Sky", useDefaults: false, preset: presetId });
-    expect(created.status).toBe(201);
-    expect((await call("GET", `/api/bots/${created.body.bot.id}/skills`)).body.skills)
-      .toEqual([expect.objectContaining({ name: "objection-handling", enabled: true, source: "org:acme/sales-skills@2.0.1" })]);
-    expect((await call("POST", "/api/org-library/add", { packageId })).body).toEqual({ alreadyAdded: true, installId: added.body.installId });
-
-    expect((await relay(catalog(true))).status).toBe(200);
-    await expect.poll(async () => (await call("GET", "/api/bot-presets")).body.presets, { timeout: 10_000 }).toEqual([]);
-    expect((await call("POST", "/api/bots", { name: "Sky 2", useDefaults: false, preset: presetId })).status).toBe(404);
-    expect((await call("GET", "/api/bots")).body.bots.some((bot: { id: string }) => bot.id === created.body.bot.id)).toBe(true);
-    expect((await call("GET", `/api/bots/${created.body.bot.id}/skills`)).body.skills)
-      .toEqual([expect.objectContaining({ name: "objection-handling", enabled: false, source: "org:acme/sales-skills@2.0.1" })]);
+    for (const path of ["/api/org-library", "/api/org-library/skills", "/api/org-library/packages/44444444-4444-4444-8444-444444444444"]) {
+      expect(await call("GET", path)).toEqual({ status: 404, body: { error: `no route: GET ${path}` } });
+    }
+    expect(await call("POST", "/api/org-library/add")).toEqual({ status: 404, body: { error: "no route: POST /api/org-library/add" } });
+    expect((await call("GET", "/api/bot-presets")).body).toEqual({ presets: [] });
+    expect((await call("GET", "/api/bots")).body.bots.some((bot: { section?: string }) => bot.section === "Sales desk")).toBe(false);
   } finally {
     await fixture.close();
   }
-}, 120_000);
+}, 60_000);

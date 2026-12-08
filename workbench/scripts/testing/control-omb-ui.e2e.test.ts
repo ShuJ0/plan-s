@@ -101,6 +101,13 @@ const refsNamed = (snapshot: Record<string, any>, name: string, role?: string) =
     .filter(([, element]) => element.name === name && (!role || element.role === role))
     .map(([id]) => `@${id}`);
 
+/** The chat header's pill enters the bot panel through the bot's capability canvas, which covers the chat: leaving it
+ * is the pill's own way back to the conversation. */
+async function leaveCanvas(handle: string) {
+  await expect.poll(async () => (await ui("eval", handle, "--js", "Boolean(document.querySelector('[data-canvas-exit]'))")).result, { timeout: 10_000 }).toBe(true);
+  await ui("click", handle, "--name", "Leave Pepper's canvas");
+}
+
 describe("control-omb ui drives the real renderer", () => {
   let launched: Launched | undefined;
 
@@ -119,6 +126,7 @@ describe("control-omb ui drives the real renderer", () => {
     await ui("wait-settle", info.ui, "--timeout", "60");
     // The chat's ⋯ items live in the bot panel, which the chat header's pill opens.
     await ui("click", info.ui, "--name", "Open Pepper's profile");
+    await leaveCanvas(info.ui);
     await ui("eval", info.ui, "--js", "document.querySelector('[data-panel-tab=\"details\"]')?.click(); true");
     await expect.poll(async () => (await ui("eval", info.ui, "--js", "(() => { const item = document.querySelector('[data-panel-item=\"find\"]'); if (!item) return false; item.click(); return true; })()")).result, { timeout: 10_000 }).toBe(true);
     await ui("type", info.ui, "--name", "Find in this conversation", "--text", "zebra");
@@ -196,7 +204,6 @@ describe("control-omb ui drives the real renderer", () => {
       };
       return true;
     })()`);
-    await click("You");
     await click("Settings");
     // Settings is a lazy chunk: it paints once the chunk arrives. Keys sit on the AI page, under Other services.
     await expect.poll(() => evaluate(`(() => {
@@ -346,13 +353,14 @@ describe("control-omb ui drives the real renderer", () => {
     expect(png.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
 
     await ui("click", info.ui, "--name", "Open Pepper's profile");
+    await leaveCanvas(info.ui);
     await ui("click", info.ui, "--name", "Inspector");
     // A local page fetches a screen when it opens, so the panel arrives just after the click.
     const inspected = await vi.waitFor(async () => {
       const snapshot = await ui("snapshot", info.ui);
       expect(snapshot.snapshot).toContain('complementary "Inspector"');
       return snapshot;
-    }, { timeout: 5_000, interval: 100 });
+    }, { timeout: 15_000, interval: 100 });
     const runLog = (inspected.snapshot as string).slice((inspected.snapshot as string).indexOf('complementary "Inspector"'));
     expect(runLog).toContain('tab "Run Log" [selected');
     expect(runLog).toContain("pnpm control:omb doctor");

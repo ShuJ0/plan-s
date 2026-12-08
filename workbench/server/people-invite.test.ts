@@ -12,11 +12,11 @@ import { freePortBlock } from "./testing/ports.ts";
 
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(SERVER_DIR, "..");
-let port: number;
 const HOST = "acme.agentada.test";
 const ADA = "ada@example.test";
 const BOB = "bob@acme.test";
 
+let port: number;
 let home: string;
 let child: ChildProcess;
 let stub: ControlPlaneStub;
@@ -79,15 +79,6 @@ const cookieOf = (reply: Reply): string => {
   return (first ?? "").split(";")[0];
 };
 
-async function signIn(email: string, label: string): Promise<{ reply: Reply; cookie: string }> {
-  const started = await remote("/api/auth/email/start", { body: { email } });
-  if (started.status !== 200) return { reply: started, cookie: "" };
-  const reply = await remote("/api/auth/email/verify", { body: { email, code: stub.otp, label } });
-  return { reply, cookie: cookieOf(reply) };
-}
-
-const as = (cookie: string) => (path: string, init: CallInit = {}) => remote(path, { ...init, headers: { cookie, ...init.headers } });
-
 beforeAll(async () => {
   port = await freePortBlock([0, 1]);
   stub = await startControlPlaneStub();
@@ -96,7 +87,6 @@ beforeAll(async () => {
   mkdirSync(join(home, ".openmausbot"), { recursive: true });
   mkdirSync(join(staticDir, "assets"), { recursive: true });
   writeFileSync(join(staticDir, "index.html"), "<!doctype html><title>Served UI</title>");
-  // No sign-in list on disk and none in the environment: nobody is welcome yet.
   writeFileSync(join(home, ".openmausbot", "config.json"), JSON.stringify({ instances: { fixture: { driver: "people-invite-test-shadow" } } }));
   child = spawn(process.execPath, [join(SERVER_DIR, "index.ts")], {
     cwd: ROOT,
@@ -139,99 +129,35 @@ afterAll(async () => {
   if (home) await removeTempDir(home);
 });
 
-describe("adding people to a hosted workspace", () => {
-  let ada: (path: string, init?: CallInit) => Promise<Reply>;
-  let bobCookie = "";
-  let bobAdminCookie = "";
-  let bobTicket = "";
-
-  it("offers no email sign-in until the owner names the first admin", async () => {
+describe("people and sign-in on this server", () => {
+  it("never offers email sign-in: a sign-in list is configuration only, and nothing is mailed or minted", async () => {
     expect((await remote("/.well-known/openmausbot/environment")).body.capabilities.emailSignIn).toBe(false);
     const early = await remote("/api/auth/email/start", { body: { email: ADA } });
-    expect(early.status).toBe(404);
-    expect(early.body.error).toMatch(/not set up/);
+    expect(early.status).toBe(403);
+    expect(early.body.errorKey).toBe("serverError.auth.proxyPair");
+    expect(cookieOf(early)).toBe("");
+    expect((await owner("/api/auth/email/start", { body: { email: ADA } })).status).toBe(404);
 
-    const saved = await owner("/api/config", { method: "PUT", body: { signIn: { admins: [ADA], members: [] } } });
+    const saved = await owner("/api/config", { method: "PUT", body: { signIn: { admins: [ADA], members: [BOB] } } });
     expect(saved.status).toBe(200);
-    expect((await owner("/api/config")).body.signIn).toEqual({ admins: [ADA], members: [] });
-    expect((await remote("/.well-known/openmausbot/environment")).body.capabilities.emailSignIn).toBe(true);
-    expect(stub.calls).not.toContain("POST /api/auth/email-otp/send-verification-otp");
+    expect((await owner("/api/config")).body.signIn).toEqual({ admins: [ADA], members: [BOB] });
+    expect((await remote("/.well-known/openmausbot/environment")).body.capabilities.emailSignIn).toBe(false);
+    expect((await remote("/api/auth/email/start", { body: { email: ADA } })).status).toBe(403);
+    expect((await owner("/api/auth/email/start", { body: { email: ADA } })).status).toBe(404);
+    expect((await owner("/api/auth/email/verify", { body: { email: BOB, code: stub.otp } })).status).toBe(404);
+    expect(stub.calls).toEqual([]);
+    const sessions = (await owner("/api/auth/sessions")).body.sessions as Array<{ email?: string }>;
+    expect(sessions.some((session) => session.email === ADA || session.email === BOB)).toBe(false);
   });
 
-  it("lets that admin sign in and invite a member the way the People card does", async () => {
-    const adaSignIn = await signIn(ADA, "Ada's laptop");
-    expect(adaSignIn.reply.status).toBe(200);
-    expect(adaSignIn.reply.body.session).toMatchObject({ email: ADA, scopes: ["admin", "client"] });
-    ada = as(adaSignIn.cookie);
-
-    const config = await ada("/api/config");
-    expect(config.status).toBe(200);
-    expect(config.body.signIn).toEqual({ admins: [ADA], members: [] });
-    const sessions = await ada("/api/auth/sessions");
-    expect(sessions.body.sessions.map((s: { email?: string }) => s.email)).toEqual([ADA]);
-    const usage = await ada("/api/usage?groupBy=user");
-    expect(usage.status).toBe(200);
-    expect(Array.isArray(usage.body.groups)).toBe(true);
-    const domain = await ada("/api/settings/custom-domain");
-    expect(domain.body.publicUrl).toBe(`https://${HOST}`);
-
-    const invited = await ada("/api/config", { method: "PUT", body: { signIn: { admins: [ADA], members: [BOB] } } });
-    expect(invited.status).toBe(200);
-    expect((await ada("/api/config")).body.signIn).toEqual({ admins: [ADA], members: [BOB] });
-
-    const page = await remote(`/pair?email=${encodeURIComponent(BOB)}`);
-    expect(page.status).toBe(200);
-    expect(String(page.headers["content-type"])).toMatch(/text\/html/);
-    expect(page.body).toContain("Served UI");
-
-    const bob = await signIn(BOB, "Bob's phone");
-    expect(bob.reply.status).toBe(200);
-    expect(bob.reply.body.session).toMatchObject({ email: BOB, scopes: ["client"] });
-    bobCookie = bob.cookie;
-    expect((await as(bobCookie)("/api/bots")).status).toBe(200);
-    expect((await as(bobCookie)("/api/config", { method: "PUT", body: { signIn: { admins: [BOB], members: [] } } })).status).toBe(403);
-    expect((await ada("/api/config")).body.signIn).toEqual({ admins: [ADA], members: [BOB] });
-    const listed = await ada("/api/auth/sessions");
-    expect(listed.body.sessions.find((s: { email?: string; label: string }) => s.email === BOB)?.label).toBe("Bob's phone");
-  });
-
-  it("applies a promotion to the next sign-in, and refuses new sign-ins after removal", async () => {
-    expect((await ada("/api/config", { method: "PUT", body: { signIn: { admins: [ADA, BOB], members: [] } } })).status).toBe(200);
-    expect((await as(bobCookie)("/api/config", { method: "PUT", body: { language: "en" } })).status).toBe(403);
-    const again = await signIn(BOB, "Bob's laptop");
-    expect(again.reply.body.session.scopes).toEqual(["admin", "client"]);
-    bobAdminCookie = again.cookie;
-    const ticket = await as(bobCookie)("/api/auth/stream-ticket", { body: {} });
-    expect(ticket.status).toBe(200);
-    bobTicket = ticket.body.ticket;
-
-    expect((await ada("/api/config", { method: "PUT", body: { signIn: { admins: [ADA], members: [] } } })).status).toBe(200);
-    const refused = await remote("/api/auth/email/start", { body: { email: BOB } });
-    expect(refused.status).toBe(403);
-    expect(refused.body.error).toMatch(/not on this server's sign-in list/);
-    expect(stub.calls.filter((c) => c === "POST /api/auth/email-otp/send-verification-otp")).toHaveLength(3);
-  });
-
-  it("immediately revokes every removed account device and its tickets, without reviving them on reinvitation", async () => {
-    expect((await as(bobCookie)("/api/bots")).status).toBe(401);
-    expect((await as(bobAdminCookie)("/api/bots")).status).toBe(401);
-    expect((await remote(`/api/events?ticket=${bobTicket}`)).status).toBe(401);
-    const listed = await ada("/api/auth/sessions");
-    const bobs = listed.body.sessions.filter((s: { email?: string }) => s.email === BOB);
-    expect(bobs).toHaveLength(0);
-    expect((await ada("/api/auth/sessions")).body.sessions.map((s: { email?: string }) => s.email)).toEqual([ADA]);
-    expect((await ada("/api/config", { method: "PUT", body: { signIn: { admins: [ADA], members: [BOB] } } })).status).toBe(200);
-    expect((await as(bobCookie)("/api/bots")).status).toBe(401);
-    expect((await as(bobAdminCookie)("/api/bots")).status).toBe(401);
-    const fresh = await signIn(BOB, "Bob's fresh sign-in");
-    expect(fresh.reply.status).toBe(200);
-    expect((await as(fresh.cookie)("/api/bots")).status).toBe(200);
-  });
-
-  it("welcomes a whole domain from one entry", async () => {
-    expect((await ada("/api/config", { method: "PUT", body: { signIn: { admins: [ADA], members: ["@acme.test"] } } })).status).toBe(200);
-    const carol = await signIn("carol@acme.test", "Carol's tablet");
-    expect(carol.reply.body.session).toMatchObject({ email: "carol@acme.test", scopes: ["client"] });
-    expect((await signIn("carol@acme.test.evil", "Impostor")).reply.status).toBe(403);
+  it("has no people or invite routes to add anyone with", async () => {
+    const people = await owner("/api/people");
+    expect(people.status).toBe(404);
+    expect(people.body).toEqual({ error: "no route: GET /api/people" });
+    const imported = await owner("/api/teams/import", { method: "POST", body: { members: [BOB] } });
+    expect(imported.status).toBe(404);
+    expect(imported.body).toEqual({ error: "no route: POST /api/teams/import" });
+    expect((await remote("/api/people")).status).toBe(403);
+    expect(stub.calls).toEqual([]);
   });
 });

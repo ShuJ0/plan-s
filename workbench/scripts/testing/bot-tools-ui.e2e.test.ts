@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
 import { waitForExit } from "../../server/testing/cleanup.ts";
-import { BOT_ROLES } from "../../src/lib/bot-roles.ts";
 import { runControlOmb } from "../control-omb.ts";
 import { UI_TOOLS_DIR } from "./control-omb-ui.ts";
 
@@ -28,7 +27,7 @@ describe("bot setup and tools in the real renderer", () => {
     await waitForExit(child, { graceMs: 30_000 });
   });
 
-  (enabled ? it : it.skip)("makes bots at once, configures per-bot MCP access, and recovers a rejected ready-made bot", async () => {
+  (enabled ? it : it.skip)("makes bots at once, configures per-bot MCP access, and rolls back a rejected profile step", async () => {
     let stdout = "";
     let stderr = "";
     // Windows kill("SIGINT") terminates immediately instead of delivering a
@@ -59,21 +58,22 @@ describe("bot setup and tools in the real renderer", () => {
       document.querySelector('[data-chathead-pill]')?.click();
       return false;
     })()`), { timeout: 10_000 }).toBe(true);
-    // Its MCP servers are on Bot settings → Apps it can use.
-    const openApps = async () => {
-      await openPanel();
-      // The panel is a lazy chunk; Details holds the Apps row once it has painted.
-      await expect.poll(() => evaluate("(() => { const tab = document.querySelector('[data-panel-tab=\"details\"]'); tab?.click(); return Boolean(tab); })()"), { timeout: 10_000 }).toBe(true);
-      await expect.poll(() => evaluate("Boolean(document.querySelector('[data-panel-page=\"apps\"]'))"), { timeout: 10_000 }).toBe(true);
-      await evaluate("document.querySelector('[data-panel-page=\"apps\"]').click(); true");
+    // A bot's apps and MCP servers are on its own Apps page; the Apps panel's Bot access lists open it for one bot.
+    const openApps = async (name: string) => {
+      await click("Settings");
+      await expect.poll(() => evaluate("Boolean(document.querySelector('[data-settings-search]'))"), { timeout: 10_000 }).toBe(true);
+      await ui("type", "--name", "Search settings", "--text", "apps");
+      await expect.poll(() => evaluate("Boolean(document.querySelector('[data-settings-hit=\"apps\"]'))"), { timeout: 10_000 }).toBe(true);
+      await evaluate("document.querySelector('[data-settings-hit=\"apps\"]').click(); true");
+      await expect.poll(() => evaluate("Boolean(document.querySelector('[data-tour=\"apps-panel\"] [data-apps-filter=\"all\"]'))"), { timeout: 10_000 }).toBe(true);
+      await evaluate("document.querySelector('[data-tour=\"apps-panel\"] [data-apps-filter=\"all\"]').click(); true");
+      await expect.poll(() => evaluate("Boolean(document.querySelector('[data-tour=\"apps-panel\"] details summary'))"), { timeout: 10_000 }).toBe(true);
+      await evaluate("document.querySelector('[data-tour=\"apps-panel\"] details summary').click(); true");
+      await click(`Manage ${name}’s access`);
+      await expect.poll(() => evaluate("document.querySelector('[data-panel-page-view]')?.getAttribute('data-panel-page-view') ?? null"), { timeout: 10_000 }).toBe("apps");
       await expect.poll(snapshot, { timeout: 10_000 }).toContain("Connect another app");
-    };
-    const reviewReadyBot = async (name: string, title: string) => {
-      await click("New or share");
-      await click("Templates");
-      await expect.poll(snapshot, { timeout: 20_000 }).toContain(`Add ${name}, ${title}`);
-      await click(`Add ${name}, ${title}`);
-      await expect.poll(snapshot, { timeout: 10_000 }).toContain("Starting role");
+      // The page slides in from the window edge; its rows take a real click only once it has come to rest.
+      await expect.poll(() => evaluate("(() => { const page = document.querySelector('[data-panel-page-view=\"apps\"]'); if (!page) return false; const box = page.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth; })()"), { timeout: 10_000 }).toBe(true);
     };
     const dialogCount = () => evaluate("document.querySelectorAll('[role=dialog]').length");
     const original = await bots();
@@ -114,7 +114,7 @@ describe("bot setup and tools in the real renderer", () => {
     // exercises the same external open action as the shipped chat header.
     await runControlOmb(["send", "--bot", created[0].id, "--text", "Reply briefly for the sidebar test.", "--url", info.url]);
     expect((await runControlOmb(["wait", "--bot", created[0].id, "--timeout", "20", "--url", info.url]) as { status: string }).status).toBe("settled");
-    await openApps();
+    await openApps(created[0].name);
     expect(await evaluate("Boolean(document.querySelector('[data-simple-mcp]'))")).toBe(false);
     const settingsPage = () => evaluate("document.querySelector('[data-settings-page][aria-current=\"page\"]')?.getAttribute('data-settings-page') ?? null");
     const searchValue = () => evaluate("document.querySelector('[data-settings-search]')?.value ?? null");
@@ -157,7 +157,7 @@ describe("bot setup and tools in the real renderer", () => {
     await closeSettings();
 
     // Add the server where every app is added, from the panel's Connect another app.
-    await openApps();
+    await openApps(created[0].name);
     await evaluate("document.querySelector('[data-panel-link=\"add-app\"]').click(); true");
     await click("MCP servers");
     // The registry loads on mount; Add MCP server is disabled until it finishes.
@@ -189,12 +189,12 @@ describe("bot setup and tools in the real renderer", () => {
     await press("Escape");
     const useFixture = `${created[0].name} can use fixture`;
     const fixtureSwitch = () => evaluate(`document.querySelector(${JSON.stringify(`[aria-label="${useFixture}"]`)})?.getAttribute('aria-checked') ?? null`);
-    await openApps();
+    await openApps(created[0].name);
     await expect.poll(fixtureSwitch, { timeout: 10_000 }).toBe("true");
     await click(useFixture);
     await expect.poll(async () => (await bots()).find((bot) => bot.id === created[0].id)?.mcpServers, { timeout: 10_000 }).toEqual([]);
     await press("Escape");
-    await openApps();
+    await openApps(created[0].name);
     await expect.poll(fixtureSwitch, { timeout: 10_000 }).toBe("false");
 
     // New bot from above settings puts the new bot's chat in front: no
@@ -204,14 +204,13 @@ describe("bot setup and tools in the real renderer", () => {
     await expect.poll(async () => (await bots()).length, { timeout: 10_000 }).toBe(beforeShortcut.length + 1);
     await expect.poll(dialogCount, { timeout: 10_000 }).toBe(0);
 
-    // A failed profile step must roll back the incomplete ready-made bot and
-    // leave its review open, over Templates, for a single successful retry.
+    // A failed profile step must roll back the incomplete bot; a second try makes it.
     const beforeFailure = await bots();
     await evaluate(`(() => {
       const fetch = window.fetch.bind(window);
       window.fetch = (input, init) => {
         const path = input instanceof Request ? input.url : String(input);
-        if (init?.method === 'PATCH' && /\\/api\\/bots\\/[^/]+$/.test(path) && typeof init.body === 'string' && JSON.parse(init.body).soul) {
+        if (init?.method === 'PATCH' && /\\/api\\/bots\\/[^/]+$/.test(path) && typeof init.body === 'string' && JSON.parse(init.body).name) {
           window.fetch = fetch;
           return Promise.resolve(new Response(JSON.stringify({error:'Fixture preset rejected'}), {status:409, headers:{'content-type':'application/json'}}));
         }
@@ -219,16 +218,14 @@ describe("bot setup and tools in the real renderer", () => {
       };
       return true;
     })()`);
-    const ops = BOT_ROLES.find((role) => role.id === "ops")!;
-    await reviewReadyBot(ops.name, ops.title);
-    await click("Create bot");
+    await press("Control+n");
     await expect.poll(snapshot, { timeout: 10_000 }).toContain("Fixture preset rejected");
     expect((await bots()).map(bot => bot.id)).toEqual(beforeFailure.map(bot => bot.id));
-    expect(await dialogCount()).toBe(2);
-    await click("Create bot");
+    expect(await dialogCount()).toBe(0);
+    await press("Control+n");
     await expect.poll(async () => (await bots()).length, { timeout: 10_000 }).toBe(beforeFailure.length + 1);
+    expect((await bots()).filter(bot => !beforeFailure.some(old => old.id === bot.id))).toHaveLength(1);
     await expect.poll(dialogCount, { timeout: 10_000 }).toBe(0);
-    expect((await bots()).filter(bot => !beforeFailure.some(old => old.id === bot.id))).toMatchObject([{ name: ops.name, soul: ops.soul }]);
     const logs = await ui("console");
     expect((logs.messages as Array<{ type: string; text: string }>).filter((entry) => entry.type === "error")).toEqual([]);
     if (child?.connected) child.send("stop");
