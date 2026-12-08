@@ -63,14 +63,14 @@
   update-check 会按既有逻辑报“读取失败/无更新”，不会回退到上游；
 - README 已如实说明“在首个 release 与仓库可读性就绪前，自动更新不可用”；
 - `/releases/latest/download/Workbench.AppImage` 等稳定链接同样要等首个 release；
-- `docker.yml` 发布的主镜像与 Cloud home 镜像分别是 `ghcr.io/<owner>/workbench` 与
-  `ghcr.io/<owner>/workbench-cloud-home`（`<owner>` 为小写仓库 owner），与 `deploy/install.sh`、`compose.yaml`、
-  `deploy/podman/install.sh` 拉取的名字一致；`promote-stable.yml` 移动 stable tag 时也用同一个名字。当前还没有
-  发布过这两个镜像。
-- 私有仓库的 GHCR 包拒绝匿名拉取（401）：自托管 Docker/Podman 安装要么把包公开，要么在部署机上
-  `docker login ghcr.io`，或用本地构建的镜像。
-- `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer / `channels/stable.json` 链接要求仓库公开；仓库仍私有时，
-  `curl ... | sh` 安装需要可读的仓库或本地副本。
+- `docker.yml` 只发布 `ghcr.io/<owner>/workbench`（`<owner>` 为小写仓库 owner），与 `deploy/install.sh`、
+  `compose.yaml`、`deploy/podman/install.sh` 拉取的名字一致；`promote-stable.yml` 只移动这个镜像的 stable tag。
+  Cloud home 镜像（`-cloud-home`）已退役，见 ADR-0004。当前还没有发布过镜像。
+- 仓库现已公开；publish job 有 `packages: write`，首次发布后预期可匿名拉取。若 GitHub 仍把 package 默认为
+  private（匿名 pull 401），owner 必须在 package 设置里把 `workbench` 改为 public（Package settings →
+  Danger Zone → Change visibility），或让部署机 `docker login ghcr.io`。详见 ADR-0004。
+- `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer 链接现在可匿名读取；`channels/stable.json` 要等
+  `promote-stable.yml` 第一次运行后才存在（见 `docs/release.md`）。
 
 ### 4. 上游 issue / PR / 文档链接
 

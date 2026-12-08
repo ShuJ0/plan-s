@@ -386,7 +386,7 @@ export function importedSkillsFor(botId: string, shadowed: ReadonlySet<string>, 
   });
 }
 
-export const IMPORTED_CHANGED_WARNING = "its files changed after it was brought in — bring it in again from Settings → Import & export → Bring things in → From your AI apps";
+export const IMPORTED_CHANGED_WARNING = "its files changed after it was brought in";
 
 export type ImportedSkillListing = SkillListing & { origin: "imported"; listed: boolean; file?: string; sourceGone: boolean };
 

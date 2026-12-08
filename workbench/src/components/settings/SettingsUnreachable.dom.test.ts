@@ -28,12 +28,12 @@ const show = async () => {
   return host.querySelector<HTMLElement>("[data-settings-unreachable]")!;
 };
 
-it("says its sign-in was removed when the place answers but no longer takes it, with what to do and Copy diagnostics", async () => {
+it("says its sign-in was removed when the place answers but no longer takes it, with Copy diagnostics", async () => {
   vi.stubGlobal("fetch", vi.fn(async (path: string) => new Response("{}", { status: path === "/api/health" ? 200 : 401 })));
   const card = await show();
   expect(card.getAttribute("data-settings-unreachable")).toBe("access-removed");
   expect(card.textContent).toContain("Studio Mac mini no longer lets this computer in");
-  expect(host.querySelector("[data-settings-unreachable-next]")?.textContent).toContain("Pair again");
+  expect(host.querySelector("[data-settings-unreachable-next]"), "no Pair again row without a Devices page").toBeNull();
   expect(host.querySelector("[data-copy-diagnostics]")).not.toBeNull();
 });
 

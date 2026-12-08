@@ -131,7 +131,7 @@ describe("openmausbot pair", () => {
     expect(printed()).not.toMatch(/[▀▄█]/);
   });
 
-  it("when the desktop app owns the server, says to pair from the app instead of showing the raw refusal", async () => {
+  it("when the desktop app owns the server, says pairing is not available instead of showing the raw refusal", async () => {
     fetchMock.mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.endsWith("/api/health")) return Response.json({ app: "openmausbot", pid: 12345 });
@@ -146,7 +146,8 @@ describe("openmausbot pair", () => {
     expect(failure).toBeInstanceOf(Error);
     const message = (failure as Error).message;
     expect(message).toContain("The Workbench desktop app runs this server");
-    expect(message).toContain("Settings → Devices");
+    expect(message).toContain("Pairing a phone or another computer is not available in this build.");
+    expect(message).not.toContain("Settings → Devices");
     // A terminal `serve` would not get the keys the app keeps in its own credential store, so it is not offered.
     expect(message).not.toContain("openmausbot serve");
     expect(message).not.toContain("server refused to mint a pairing code");
