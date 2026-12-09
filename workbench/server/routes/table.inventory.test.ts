@@ -4,6 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import { createCachesRoutes } from "./caches.ts";
 import { createTaskRoutes } from "./tasks.ts";
+import { createThreadRoutes, createThreadService } from "./threads.ts";
+import { createTtsRoutes } from "./tts.ts";
 import { createUpdateCheckRoutes } from "./update-check.ts";
 import { createUsageRoutes } from "./usage.ts";
 import { createJobRoutes } from "./jobs.ts";
@@ -36,6 +38,14 @@ const TASKS_DELETE = /^\/api\/bots\/([\w-]+)\/tasks\/delete$/;
 const TASK = /^\/api\/bots\/([\w-]+)\/tasks\/([\w-]+)$/;
 const TASK_TITLE = /^\/api\/bots\/([\w-]+)\/tasks\/([\w-]+)\/title$/;
 const USAGE_TRACE = /^\/api\/usage\/traces\/([^/]{1,600})$/;
+const THREAD_BOT = /^\/api\/bots\/([\w-]+)$/;
+const THREAD_GOALS = /^\/api\/threads\/([\w-]+)\/goals$/;
+const THREAD_MESSAGES = /^\/api\/threads\/([\w-]+)\/messages$/;
+const THREAD_MESSAGE_IMAGE = /^\/api\/threads\/([\w-]+)\/messages\/([\w-]+)\/image$/;
+const THREAD_MESSAGE_TOOL = /^\/api\/threads\/([\w-]+)\/messages\/([\w-]+)\/tool$/;
+const THREAD_MESSAGE_FILE = /^\/api\/threads\/([\w-]+)\/messages\/([\w-]+)\/file$/;
+const THREAD_ATTACHMENT = /^\/api\/attachments\/([\w.-]+)$/;
+const THREAD_EXPORT = /^\/api\/threads\/([\w-]+)\/export$/;
 
 /** The migrated modules' tables, as the application router receives them. */
 export const MIGRATED: Record<string, RouteEntry[]> = {
@@ -51,6 +61,8 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
     publicBot: stub, publicGroup: stub, broadcast: () => {},
   }),
   tasks: createTaskRoutes(stub),
+  threads: createThreadRoutes(createThreadService({ keptAttachments: () => null } as never)),
+  tts: createTtsRoutes({ config: () => ({}) }),
   updateCheck: createUpdateCheckRoutes({
     check: async () => ({}) as never,
     server: { status: async () => ({}), request: async () => ({ status: 202, body: {} }) } as never,
@@ -108,6 +120,33 @@ describe("migrated route tables", () => {
         ["PATCH", TASK.source],
         ["DELETE", TASK.source],
         ["POST", TASK_TITLE.source],
+      ],
+      threads: [
+        ["POST", JOB_STOP.source],
+        ["GET", JOB.source],
+        ["GET", "/api/bots"],
+        ["GET", THREAD_BOT.source],
+        ["GET", THREAD_GOALS.source],
+        ["GET", THREAD_MESSAGES.source],
+        ["GET", THREAD_MESSAGE_IMAGE.source],
+        ["GET", THREAD_MESSAGE_TOOL.source],
+        ["GET", THREAD_MESSAGE_FILE.source],
+        ["POST", THREAD_MESSAGE_FILE.source],
+        ["POST", "/api/attachments"],
+        ["POST", "/api/files"],
+        ["GET", "/api/attachment-storage"],
+        ["POST", "/api/attachment-storage"],
+        ["GET", THREAD_ATTACHMENT.source],
+        ["DELETE", THREAD_ATTACHMENT.source],
+        ["GET", "/api/search"],
+        ["GET", THREAD_EXPORT.source],
+      ],
+      tts: [
+        ["POST", "/api/tts/prepare"],
+        ["GET", "/api/tts/voices"],
+        ["POST", "/api/tts/voices/add"],
+        ["POST", "/api/tts/speak"],
+        ["POST", "/api/tts/transcribe"],
       ],
       updateCheck: [
         ["GET", "/api/updates/server"],
