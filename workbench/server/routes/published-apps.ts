@@ -5,7 +5,7 @@ import type { VisibleSet } from "../bot-visibility.ts";
 import type { PublishedApps } from "../host/published-apps.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { checkFraming, type Framing } from "../web-panel-framing.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
 
 export interface PublishedAppsRouteDeps {
   apps: PublishedApps;
@@ -30,25 +30,36 @@ const deleteBody = z.object({ id: z.string().min(1).max(300) }).strict();
  * Security: the list and the delete answer from the viewer's own list (host/published-apps.ts), so an id of an app they
  * are not shown reads as one that does not exist. The framing check reaches only an address in that list or a public
  * hosting address (a Netlify site's, a published page's), and answers with a verdict, never a page's content. */
-export function createPublishedAppsRoutes(deps: PublishedAppsRouteDeps): RouteHandler {
+export function createPublishedAppsRoutes(deps: PublishedAppsRouteDeps): RouteEntry[] {
   const framing = deps.framing ?? checkFraming;
-  return async ({ req, res, url, path, method, auth, json, readBody }) => {
-    if (path === "/api/published-apps" && method === "GET") {
-      const [apps, included] = await Promise.all([deps.apps.list(deps.visibleFor(auth), auth), deps.apps.allowance()]);
-      return json(res, 200, { apps, ...(included ? { included } : {}) } satisfies PublishedAppsList);
-    }
-    if (path === "/api/published-apps/framing" && method === "GET") {
-      const page = url.searchParams.get("url"), origin = url.searchParams.get("origin");
-      if (!page || !origin) return json(res, 400, { error: "url and origin are required." });
-      if (!isNetlifySiteUrl(page) && !isPageUrl(page) && !await deps.apps.lists(deps.visibleFor(auth), auth, page)) return json(res, 404, { error: "No such published app." });
-      return json(res, 200, { framing: await framing(page, origin) });
-    }
-    if (path === "/api/published-apps/delete" && method === "POST") {
-      const body = deleteBody.safeParse(await readBody(req, 4_096));
-      if (!body.success) return json(res, 400, { error: "Delete takes id, the published app to delete." });
-      const answer = await deps.apps.remove(deps.visibleFor(auth), auth, body.data.id);
-      return json(res, answer.status, answer.body);
-    }
-    return PASS;
-  };
+  return [
+    {
+      method: "GET",
+      path: "/api/published-apps",
+      handler: async ({ res, auth, json }) => {
+        const [apps, included] = await Promise.all([deps.apps.list(deps.visibleFor(auth), auth), deps.apps.allowance()]);
+        return json(res, 200, { apps, ...(included ? { included } : {}) } satisfies PublishedAppsList);
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/published-apps/framing",
+      handler: async ({ res, url, auth, json }) => {
+        const page = url.searchParams.get("url"), origin = url.searchParams.get("origin");
+        if (!page || !origin) return json(res, 400, { error: "url and origin are required." });
+        if (!isNetlifySiteUrl(page) && !isPageUrl(page) && !await deps.apps.lists(deps.visibleFor(auth), auth, page)) return json(res, 404, { error: "No such published app." });
+        return json(res, 200, { framing: await framing(page, origin) });
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/published-apps/delete",
+      handler: async ({ req, res, auth, json, readBody }) => {
+        const body = deleteBody.safeParse(await readBody(req, 4_096));
+        if (!body.success) return json(res, 400, { error: "Delete takes id, the published app to delete." });
+        const answer = await deps.apps.remove(deps.visibleFor(auth), auth, body.data.id);
+        return json(res, answer.status, answer.body);
+      },
+    },
+  ];
 }

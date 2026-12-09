@@ -9,7 +9,7 @@ import { readDepartmentCoordination, readDepartmentMeta, writeDepartmentCoordina
 import type { BotRecord, Store } from "../store.ts";
 import type { TeamComputers } from "../team-computers.ts";
 import { USER_ERROR, userError, type UserErrorKey } from "../user-errors.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteContext, RouteEntry } from "./table.ts";
 
 const STORE_REFUSALS: readonly UserErrorKey[] = ["serverError.department.notFound", "serverError.department.nameRule",
   "serverError.department.duplicate", "serverError.department.renameBusy", "serverError.department.emptyFirst", "serverError.department.deleteBusy", "serverError.department.generalChief"];
@@ -86,7 +86,7 @@ const departmentMetaFor = (deps: SidebarSectionRouteDeps, auth: RequestAuth): De
     : readDepartmentMeta(visible.sections(deps.store.sections));
 };
 
-export function createSidebarSectionRoutes(deps: SidebarSectionRouteDeps): RouteHandler {
+export function createSidebarSectionRoutes(deps: SidebarSectionRouteDeps): RouteEntry[] {
   const { store, teamComputers, assertTeamComputerChangeIdle, wireBot } = deps;
   const MAX_WORKSPACE_BOTS = deps.maxBots;
   const createSidebarSectionSchema = z.object({
@@ -97,140 +97,185 @@ export function createSidebarSectionRoutes(deps: SidebarSectionRouteDeps): Route
     createDefaultGroup: z.boolean().optional(),
   }).strict();
 
-  return async ({ req, res, url, path, method, auth, json, readBody }) => {
-    if (path === "/api/sidebar-sections" && method === "GET") {
-      return json(res, 200, { sections: store.sections });
+  /** Rename or delete one department, from the same query parameter. */
+  const renameOrDelete = async ({ req, res, url, method, json, readBody }: RouteContext) => {
+    const section = url.searchParams.get("section")?.trim();
+    if (!section) return json(res, 400, { error: "Choose a named department" });
+    if (method === "DELETE" && teamComputers.forSection(section)) return json(res, 409, userError("serverError.department.unassignComputer"));
+    let nextName: string | null = null;
+    if (method === "PATCH") {
+      const parsed = z.object({ name: z.string().trim().min(1).max(60) }).strict().safeParse(await readBody(req));
+      if (!parsed.success) return json(res, 400, userError("serverError.department.nameLength"));
+      nextName = parsed.data.name;
     }
-    if (path === "/api/sidebar-sections/meta" && method === "GET") {
-      return json(res, 200, departmentMetaFor(deps, auth));
-    }
-    if (path === "/api/sidebar-sections/members" && method === "PUT") {
-      const section = departmentSectionKey(url.searchParams.get("section"));
-      if (!section) return json(res, 400, { error: "Choose a named department" });
-      // Someone who may not manage the department gets what a missing one answers, so the route cannot probe names.
-      if (!store.sections.includes(section) || !deps.mayManage(auth, section)) return json(res, 404, userError("serverError.department.notFound"));
-      const parsed = membersBodySchema.safeParse(await readBody(req));
-      if (!parsed.success) return json(res, 400, { error: "people must be a list of department members" });
-      const people = writeDepartmentMembers(section, parsed.data.people);
-      deps.peopleChanged?.(section);
-      deps.broadcastDepartmentMeta?.();
-      return json(res, 200, { section, people, departmentMeta: departmentMetaFor(deps, auth) });
-    }
-    if (path === "/api/sidebar-sections/defaults" && method === "PUT") {
-      const section = departmentSectionKey(url.searchParams.get("section"));
-      if (!section) return json(res, 400, { error: "Choose a named department" });
-      if (!store.sections.includes(section) || !deps.mayManage(auth, section)) return json(res, 404, userError("serverError.department.notFound"));
-      const parsed = defaultsBodySchema.safeParse(await readBody(req));
-      if (!parsed.success) return json(res, 400, { error: "invalid department defaults" });
-      const raw = parsed.data;
-      const defaults = writeDepartmentDefaults(section, {
-        ...(raw.modelSelection ? { modelSelection: raw.modelSelection } : {}),
-        ...(raw.approvalMode ? { approvalMode: raw.approvalMode } : {}),
-        ...(raw.mcpServers ? { mcpServers: raw.mcpServers } : {}),
-        ...(raw.soul ? { soul: raw.soul } : {}),
-      });
-      deps.broadcastDepartmentMeta?.();
-      return json(res, 200, { section, defaults, departmentMeta: departmentMetaFor(deps, auth) });
-    }
-    if (path === "/api/sidebar-sections/coordination" && method === "PUT") {
-      const parsed = coordinationBodySchema.safeParse(await readBody(req));
-      if (!parsed.success) return json(res, 400, { error: "coordination must specify enabled, optional mode, and optional links" });
-      const coordination = writeDepartmentCoordination({ reach: readDepartmentCoordination().reach, ...parsed.data });
-      deps.coordinationChanged?.(coordination);
-      deps.broadcastDepartmentMeta?.();
-      deps.syncDefaultGroups?.();
-      return json(res, 200, { coordination, departmentMeta: readDepartmentMeta() });
-    }
-    // The department order is one list every client shows (the desktop sidebar, a phone). A reorder names only the
-    // departments it moves; the rest keep their places. `first` is a device offering the order it showed before the
-    // order was shared: it applies only while nobody has set one.
-    if (path === "/api/sidebar-sections/order" && method === "PUT") {
-      const parsed = z.object({ sections: z.array(z.string().min(1)).min(1), first: z.boolean().optional() }).strict().safeParse(await readBody(req));
-      if (!parsed.success || new Set(parsed.data.sections).size !== parsed.data.sections.length) return json(res, 400, { error: ORDER_INVALID });
-      // A hidden department gets the same answer as a missing one, so the list cannot probe the workspace.
-      const visible = deps.visibleFor(auth);
-      const shown = new Set(visible.sections(store.sections));
-      const unknown = parsed.data.sections.find((name) => !shown.has(name));
-      if (unknown !== undefined) return json(res, 400, { error: `unknown department: ${unknown}` });
-      const sections = store.reorderSections(parsed.data.sections, parsed.data.first);
-      if (!sections) return json(res, 400, { error: ORDER_INVALID });
-      return json(res, 200, { sections: visible.sections(sections) });
-    }
-    if (path === "/api/sidebar-sections" && (method === "PATCH" || method === "DELETE")) {
-      const section = url.searchParams.get("section")?.trim();
-      if (!section) return json(res, 400, { error: "Choose a named department" });
-      if (method === "DELETE" && teamComputers.forSection(section)) return json(res, 409, userError("serverError.department.unassignComputer"));
-      let nextName: string | null = null;
-      if (method === "PATCH") {
-        const parsed = z.object({ name: z.string().trim().min(1).max(60) }).strict().safeParse(await readBody(req));
-        if (!parsed.success) return json(res, 400, userError("serverError.department.nameLength"));
-        nextName = parsed.data.name;
-      }
-      const error = nextName === null ? store.deleteSection(section) : store.renameSection(section, nextName);
-      if (error) return json(res, error === "No such department" ? 404 : 409, storeRefusal(error));
-      deps.renamed?.(section, nextName);
-      deps.broadcastDepartmentMeta?.();
-      if (nextName) deps.syncDefaultGroups?.(nextName);
-      return json(res, 200, { sections: store.sections });
-    }
-    // A department's bots. `/api/sidebar-sections` is admin-scoped; `/bots` is the same change for a Lead, who is a
-    // client session: their own department only, and only bots they can edit, in or out.
-    const leadMove = path === "/api/sidebar-sections/bots";
-    if (method === "PUT" && (path === "/api/sidebar-sections" || leadMove)) {
-      const section = url.searchParams.get("section")?.trim();
-      if (!section || !store.sections.includes(section) || (leadMove && !deps.mayManage(auth, section))) return json(res, 404, userError("serverError.department.notFound"));
-      const ids = z.array(z.string().regex(/^[\w-]+$/)).max(MAX_WORKSPACE_BOTS);
-      const parsed = z.object({ addBotIds: ids, removeBotIds: ids }).strict().safeParse(await readBody(req));
-      if (!parsed.success) return json(res, 400, { error: "Provide addBotIds and removeBotIds" });
-      if (leadMove && [...parsed.data.addBotIds, ...parsed.data.removeBotIds].some((id) => !deps.mayEditBot(auth, id))) {
-        return json(res, 403, { error: "Only people who can edit a bot can move it into or out of this department." });
-      }
-      for (const [botIds, destination] of [[parsed.data.addBotIds, section], [parsed.data.removeBotIds, undefined]] as const) {
-        for (const id of botIds) {
-          const bot = store.bot(id);
-          if (bot) assertTeamComputerChangeIdle(bot, { ...bot, section: destination });
-        }
-      }
-      const result = store.updateTeamMembers(section, parsed.data.addBotIds, parsed.data.removeBotIds);
-      if (!result.ok) return json(res, result.reason === "unavailable" ? 404 : 409, result.reason === "chief-conflict" ? userError("serverError.department.moveChiefConflict")
-          : result.reason === "membership-changed" ? userError("serverError.department.membershipChanged")
-          : { error: "One or more bots are unavailable" });
-      deps.syncDefaultGroups?.(section);
-      const visible = deps.visibleFor(auth);
-      return json(res, 200, { sections: visible.everything || !visible.member ? store.sections : visible.sections(store.sections), bots: result.bots.map(wireBot) });
-    }
-    if (method === "POST" && path === "/api/sidebar-sections") {
-      const parsed = createSidebarSectionSchema.safeParse(await readBody(req));
-      if (!parsed.success) {
-        return json(res, 400, { error: "Provide a department name and up to 100 valid botIds" });
-      }
-      const name = parsed.data.name.trim();
-      if (name.length > 60) {
-        return json(res, 400, { error: "name must be at most 60 characters" });
-      }
-      const botIds = [...new Set(parsed.data.botIds)];
-      if (!name && !botIds.length) return json(res, 400, { error: "Department name is required" });
-      for (const botId of botIds) {
-        const bot = store.bot(botId);
-        if (bot) assertTeamComputerChangeIdle(bot, { ...bot, section: name || undefined });
-      }
-      const result = store.setBotsSection(botIds, name);
-      if (!result.ok) {
-        if (result.reason === "chief-conflict") {
-          return json(res, 409, {
-            ...userError("serverError.department.oneChief"),
-          });
-        }
-        return json(res, 404, { error: "one or more bots are unavailable" });
-      }
-      if (name && parsed.data.people?.length) {
-        writeDepartmentMembers(name, normalizeDepartmentPeople(parsed.data.people));
-        deps.peopleChanged?.(name);
-        deps.broadcastDepartmentMeta?.();
-      }
-      if (name) deps.syncDefaultGroups?.(name);
-      return json(res, 200, { section: name, sections: store.sections, bots: result.bots.map(wireBot) });
-    }
-    return PASS;
+    const error = nextName === null ? store.deleteSection(section) : store.renameSection(section, nextName);
+    if (error) return json(res, error === "No such department" ? 404 : 409, storeRefusal(error));
+    deps.renamed?.(section, nextName);
+    deps.broadcastDepartmentMeta?.();
+    if (nextName) deps.syncDefaultGroups?.(nextName);
+    return json(res, 200, { sections: store.sections });
   };
+
+  // A department's bots. `/api/sidebar-sections` is admin-scoped; `/bots` is the same change for a Lead, who is a
+  // client session: their own department only, and only bots they can edit, in or out.
+  const moveBots = async ({ req, res, url, auth, json, readBody }: RouteContext, leadMove: boolean) => {
+    const section = url.searchParams.get("section")?.trim();
+    if (!section || !store.sections.includes(section) || (leadMove && !deps.mayManage(auth, section))) return json(res, 404, userError("serverError.department.notFound"));
+    const ids = z.array(z.string().regex(/^[\w-]+$/)).max(MAX_WORKSPACE_BOTS);
+    const parsed = z.object({ addBotIds: ids, removeBotIds: ids }).strict().safeParse(await readBody(req));
+    if (!parsed.success) return json(res, 400, { error: "Provide addBotIds and removeBotIds" });
+    if (leadMove && [...parsed.data.addBotIds, ...parsed.data.removeBotIds].some((id) => !deps.mayEditBot(auth, id))) {
+      return json(res, 403, { error: "Only people who can edit a bot can move it into or out of this department." });
+    }
+    for (const [botIds, destination] of [[parsed.data.addBotIds, section], [parsed.data.removeBotIds, undefined]] as const) {
+      for (const id of botIds) {
+        const bot = store.bot(id);
+        if (bot) assertTeamComputerChangeIdle(bot, { ...bot, section: destination });
+      }
+    }
+    const result = store.updateTeamMembers(section, parsed.data.addBotIds, parsed.data.removeBotIds);
+    if (!result.ok) return json(res, result.reason === "unavailable" ? 404 : 409, result.reason === "chief-conflict" ? userError("serverError.department.moveChiefConflict")
+        : result.reason === "membership-changed" ? userError("serverError.department.membershipChanged")
+        : { error: "One or more bots are unavailable" });
+    deps.syncDefaultGroups?.(section);
+    const visible = deps.visibleFor(auth);
+    return json(res, 200, { sections: visible.everything || !visible.member ? store.sections : visible.sections(store.sections), bots: result.bots.map(wireBot) });
+  };
+
+  return [
+    {
+      method: "GET",
+      path: "/api/sidebar-sections",
+      handler: async ({ res, json }) => json(res, 200, { sections: store.sections }),
+    },
+    {
+      method: "GET",
+      path: "/api/sidebar-sections/meta",
+      handler: async ({ res, auth, json }) => json(res, 200, departmentMetaFor(deps, auth)),
+    },
+    {
+      method: "PUT",
+      path: "/api/sidebar-sections/members",
+      handler: async ({ req, res, url, auth, json, readBody }) => {
+        const section = departmentSectionKey(url.searchParams.get("section"));
+        if (!section) return json(res, 400, { error: "Choose a named department" });
+        // Someone who may not manage the department gets what a missing one answers, so the route cannot probe names.
+        if (!store.sections.includes(section) || !deps.mayManage(auth, section)) return json(res, 404, userError("serverError.department.notFound"));
+        const parsed = membersBodySchema.safeParse(await readBody(req));
+        if (!parsed.success) return json(res, 400, { error: "people must be a list of department members" });
+        const people = writeDepartmentMembers(section, parsed.data.people);
+        deps.peopleChanged?.(section);
+        deps.broadcastDepartmentMeta?.();
+        return json(res, 200, { section, people, departmentMeta: departmentMetaFor(deps, auth) });
+      },
+    },
+    {
+      method: "PUT",
+      path: "/api/sidebar-sections/defaults",
+      handler: async ({ req, res, url, auth, json, readBody }) => {
+        const section = departmentSectionKey(url.searchParams.get("section"));
+        if (!section) return json(res, 400, { error: "Choose a named department" });
+        if (!store.sections.includes(section) || !deps.mayManage(auth, section)) return json(res, 404, userError("serverError.department.notFound"));
+        const parsed = defaultsBodySchema.safeParse(await readBody(req));
+        if (!parsed.success) return json(res, 400, { error: "invalid department defaults" });
+        const raw = parsed.data;
+        const defaults = writeDepartmentDefaults(section, {
+          ...(raw.modelSelection ? { modelSelection: raw.modelSelection } : {}),
+          ...(raw.approvalMode ? { approvalMode: raw.approvalMode } : {}),
+          ...(raw.mcpServers ? { mcpServers: raw.mcpServers } : {}),
+          ...(raw.soul ? { soul: raw.soul } : {}),
+        });
+        deps.broadcastDepartmentMeta?.();
+        return json(res, 200, { section, defaults, departmentMeta: departmentMetaFor(deps, auth) });
+      },
+    },
+    {
+      method: "PUT",
+      path: "/api/sidebar-sections/coordination",
+      handler: async ({ req, res, json, readBody }) => {
+        const parsed = coordinationBodySchema.safeParse(await readBody(req));
+        if (!parsed.success) return json(res, 400, { error: "coordination must specify enabled, optional mode, and optional links" });
+        const coordination = writeDepartmentCoordination({ reach: readDepartmentCoordination().reach, ...parsed.data });
+        deps.coordinationChanged?.(coordination);
+        deps.broadcastDepartmentMeta?.();
+        deps.syncDefaultGroups?.();
+        return json(res, 200, { coordination, departmentMeta: readDepartmentMeta() });
+      },
+    },
+    {
+      // The department order is one list every client shows (the desktop sidebar, a phone). A reorder names only the
+      // departments it moves; the rest keep their places. `first` is a device offering the order it showed before the
+      // order was shared: it applies only while nobody has set one.
+      method: "PUT",
+      path: "/api/sidebar-sections/order",
+      handler: async ({ req, res, auth, json, readBody }) => {
+        const parsed = z.object({ sections: z.array(z.string().min(1)).min(1), first: z.boolean().optional() }).strict().safeParse(await readBody(req));
+        if (!parsed.success || new Set(parsed.data.sections).size !== parsed.data.sections.length) return json(res, 400, { error: ORDER_INVALID });
+        // A hidden department gets the same answer as a missing one, so the list cannot probe the workspace.
+        const visible = deps.visibleFor(auth);
+        const shown = new Set(visible.sections(store.sections));
+        const unknown = parsed.data.sections.find((name) => !shown.has(name));
+        if (unknown !== undefined) return json(res, 400, { error: `unknown department: ${unknown}` });
+        const sections = store.reorderSections(parsed.data.sections, parsed.data.first);
+        if (!sections) return json(res, 400, { error: ORDER_INVALID });
+        return json(res, 200, { sections: visible.sections(sections) });
+      },
+    },
+    {
+      method: "PATCH",
+      path: "/api/sidebar-sections",
+      handler: async (ctx) => renameOrDelete(ctx),
+    },
+    {
+      method: "DELETE",
+      path: "/api/sidebar-sections",
+      handler: async (ctx) => renameOrDelete(ctx),
+    },
+    {
+      method: "PUT",
+      path: "/api/sidebar-sections",
+      handler: async (ctx) => moveBots(ctx, false),
+    },
+    {
+      method: "PUT",
+      path: "/api/sidebar-sections/bots",
+      handler: async (ctx) => moveBots(ctx, true),
+    },
+    {
+      method: "POST",
+      path: "/api/sidebar-sections",
+      handler: async ({ req, res, json, readBody }) => {
+        const parsed = createSidebarSectionSchema.safeParse(await readBody(req));
+        if (!parsed.success) {
+          return json(res, 400, { error: "Provide a department name and up to 100 valid botIds" });
+        }
+        const name = parsed.data.name.trim();
+        if (name.length > 60) {
+          return json(res, 400, { error: "name must be at most 60 characters" });
+        }
+        const botIds = [...new Set(parsed.data.botIds)];
+        if (!name && !botIds.length) return json(res, 400, { error: "Department name is required" });
+        for (const botId of botIds) {
+          const bot = store.bot(botId);
+          if (bot) assertTeamComputerChangeIdle(bot, { ...bot, section: name || undefined });
+        }
+        const result = store.setBotsSection(botIds, name);
+        if (!result.ok) {
+          if (result.reason === "chief-conflict") {
+            return json(res, 409, {
+              ...userError("serverError.department.oneChief"),
+            });
+          }
+          return json(res, 404, { error: "one or more bots are unavailable" });
+        }
+        if (name && parsed.data.people?.length) {
+          writeDepartmentMembers(name, normalizeDepartmentPeople(parsed.data.people));
+          deps.peopleChanged?.(name);
+          deps.broadcastDepartmentMeta?.();
+        }
+        if (name) deps.syncDefaultGroups?.(name);
+        return json(res, 200, { section: name, sections: store.sections, bots: result.bots.map(wireBot) });
+      },
+    },
+  ];
 }

@@ -17,7 +17,7 @@ afterEach(async () => {
 
 async function serve(enabled = true) {
   const calls: string[] = [];
-  const routes = [createSkillShareRoutes({
+  const routes = createSkillShareRoutes({
     enabled: () => enabled,
     botExists: (id) => id === "bot-1",
     cardRefusal: (_auth, threadId) => threadId === "guest-thread" ? "read-only access" : null,
@@ -29,7 +29,7 @@ async function serve(enabled = true) {
       calls.push(`bot ${botId} ${name}`);
       return SHARED;
     },
-  })];
+  });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin"] } as unknown as RequestAuth;

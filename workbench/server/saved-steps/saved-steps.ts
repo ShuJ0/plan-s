@@ -4,7 +4,7 @@ import type { AppConfig } from "../config.ts";
 import type { RuntimeEvent } from "../contracts.ts";
 import { createComputerJournalRoutes, type DeskJournalSink } from "../routes/computer-journal.ts";
 import { createSavedStepsRoutes } from "../routes/saved-steps.ts";
-import type { RouteHandler } from "../routes/table.ts";
+import type { RouteEntry, RouteHandler } from "../routes/table.ts";
 import type { Message } from "../store.ts";
 import { openComputerCaller } from "./computer-client.ts";
 import { SavedStepsDispatch, type DispatchDeps, type EngineSlots } from "./dispatch.ts";
@@ -64,7 +64,7 @@ export interface SavedSteps {
   journalMode(owner: RequestOwner | undefined): boolean | "desk";
   /** Saved steps can run on this server (macOS only in v1), whatever the setting says; clients show the switch only then. */
   here(): boolean;
-  routes: RouteHandler;
+  routes: RouteEntry[];
   journalRoutes(internal: { capability: JournalCapability; readBody(): Promise<unknown> }): RouteHandler;
   requestSettled(settled: SettledRequest): void;
   requestEnded(threadId: string, generations: ReadonlySet<string>): void;

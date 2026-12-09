@@ -4,7 +4,7 @@
 // A saved password goes into the encrypted store and no route ever returns it.
 import type { RequestAuth } from "../request-auth.ts";
 import type { SignInVaultChoices } from "../vault/choices.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteContext, RouteEntry } from "./table.ts";
 
 export type SignInOutcome = "done" | "cancelled";
 
@@ -23,41 +23,76 @@ export interface SignInCardRouteDeps {
 
 const HIDDEN: Answer = { status: 404, body: { error: "no such sign-in request" } };
 
-const CARD = /^\/api\/bots\/([\w-]+)\/sign-in-cards\/([\w-]+)\/(done|cancel|save-login|saved-logins|use-login)$/u;
+const SAVE_LOGIN = /^\/api\/bots\/([\w-]+)\/sign-in-cards\/([\w-]+)\/save-login$/u;
+const SAVED_LOGINS = /^\/api\/bots\/([\w-]+)\/sign-in-cards\/([\w-]+)\/saved-logins$/u;
+const USE_LOGIN = /^\/api\/bots\/([\w-]+)\/sign-in-cards\/([\w-]+)\/use-login$/u;
+const SETTLED = /^\/api\/bots\/([\w-]+)\/sign-in-cards\/([\w-]+)\/(done|cancel)$/u;
 
-export function createSignInCardRoutes(deps: SignInCardRouteDeps): RouteHandler {
-  return async ({ req, res, url, path, method, auth, json, readBody }) => {
-    const m = CARD.exec(path);
-    if (!m) return PASS;
-    if (m[3] === "save-login" && method === "GET") {
-      const threadId = url.searchParams.get("threadId") ?? "";
-      const result = deps.threadVisible(auth, threadId) ? await deps.saveTarget(m[1]!, threadId, m[2]!) : HIDDEN;
-      return json(res, result.status, result.body);
-    }
-    if (m[3] === "saved-logins" && method === "GET") {
-      const threadId = url.searchParams.get("threadId") ?? "";
-      res.setHeader("cache-control", "no-store");
-      const result = deps.vault && deps.threadVisible(auth, threadId) ? deps.vault.list(m[1]!, threadId, m[2]!) : { status: 200, body: { choices: [] } };
-      return json(res, result.status, result.body);
-    }
-    if (method !== "POST" || m[3] === "saved-logins") return PASS;
-    if (m[3] === "save-login" || m[3] === "use-login") {
-      // JSON only, so a form posted from another local page cannot save one.
-      const mediaType = String(req.headers["content-type"] ?? "").split(";", 1)[0]!.trim().toLowerCase();
-      if (mediaType !== "application/json") return json(res, 415, { error: "content-type must be application/json" });
-      const body = await readBody(req, 16_384);
-      const fields = body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
-      const threadId = String(fields.threadId ?? "");
-      if (m[3] === "use-login") {
-        const used = deps.vault && deps.threadVisible(auth, threadId) ? deps.vault.use(m[1]!, threadId, m[2]!, fields.loginId) : HIDDEN;
-        return json(res, used.status, used.body);
-      }
-      const result = deps.threadVisible(auth, threadId) ? await deps.saveLogin(m[1]!, threadId, m[2]!, fields, auth) : HIDDEN;
-      return json(res, result.status, result.body);
-    }
-    const body = await readBody(req);
-    const threadId = String(body.threadId ?? "");
-    const result = deps.threadVisible(auth, threadId) ? deps.settle(m[1]!, threadId, m[2]!, m[3] === "done" ? "done" : "cancelled", undefined, body.note) : HIDDEN;
-    return json(res, result.status, result.body);
-  };
+/** JSON only, so a form posted from another local page cannot save one. */
+const jsonFields = async ({ req, readBody }: RouteContext) => {
+  const mediaType = String(req.headers["content-type"] ?? "").split(";", 1)[0]!.trim().toLowerCase();
+  if (mediaType !== "application/json") return null;
+  const body = await readBody(req, 16_384);
+  return body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
+};
+
+export function createSignInCardRoutes(deps: SignInCardRouteDeps): RouteEntry[] {
+  return [
+    {
+      method: "GET",
+      path: SAVE_LOGIN,
+      handler: async ({ res, url, auth, json }, match) => {
+        const [, botId, messageId] = match!;
+        const threadId = url.searchParams.get("threadId") ?? "";
+        const result = deps.threadVisible(auth, threadId) ? await deps.saveTarget(botId, threadId, messageId) : HIDDEN;
+        return json(res, result.status, result.body);
+      },
+    },
+    {
+      method: "GET",
+      path: SAVED_LOGINS,
+      handler: async ({ res, url, auth, json }, match) => {
+        const [, botId, messageId] = match!;
+        const threadId = url.searchParams.get("threadId") ?? "";
+        res.setHeader("cache-control", "no-store");
+        const result = deps.vault && deps.threadVisible(auth, threadId) ? deps.vault.list(botId, threadId, messageId) : { status: 200, body: { choices: [] } };
+        return json(res, result.status, result.body);
+      },
+    },
+    {
+      method: "POST",
+      path: SAVE_LOGIN,
+      handler: async (ctx, match) => {
+        const [, botId, messageId] = match!;
+        const fields = await jsonFields(ctx);
+        if (!fields) return ctx.json(ctx.res, 415, { error: "content-type must be application/json" });
+        const threadId = String(fields.threadId ?? "");
+        const result = deps.threadVisible(ctx.auth, threadId) ? await deps.saveLogin(botId, threadId, messageId, fields, ctx.auth) : HIDDEN;
+        return ctx.json(ctx.res, result.status, result.body);
+      },
+    },
+    {
+      method: "POST",
+      path: USE_LOGIN,
+      handler: async (ctx, match) => {
+        const [, botId, messageId] = match!;
+        const fields = await jsonFields(ctx);
+        if (!fields) return ctx.json(ctx.res, 415, { error: "content-type must be application/json" });
+        const threadId = String(fields.threadId ?? "");
+        const used = deps.vault && deps.threadVisible(ctx.auth, threadId) ? deps.vault.use(botId, threadId, messageId, fields.loginId) : HIDDEN;
+        return ctx.json(ctx.res, used.status, used.body);
+      },
+    },
+    {
+      method: "POST",
+      path: SETTLED,
+      handler: async ({ req, res, auth, json, readBody }, match) => {
+        const [, botId, messageId, action] = match!;
+        const body = await readBody(req);
+        const threadId = String(body.threadId ?? "");
+        const result = deps.threadVisible(auth, threadId) ? deps.settle(botId, threadId, messageId, action === "done" ? "done" : "cancelled", undefined, body.note) : HIDDEN;
+        return json(res, result.status, result.body);
+      },
+    },
+  ];
 }

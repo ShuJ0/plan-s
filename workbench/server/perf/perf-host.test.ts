@@ -5,9 +5,12 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { EngineLimitsReport } from "../../shared/limit-reset.ts";
 import type { RuntimeEvent } from "../contracts.ts";
 import { createPerfDiagnosticsRoutes, PERF_DIAGNOSTICS_PATH } from "../routes/perf-diagnostics.ts";
-import { PASS, type RouteContext } from "../routes/table.ts";
+import { dispatchRoutes, PASS, type RouteContext, type RouteEntry } from "../routes/table.ts";
 import { createPerfHost, LOG_EVERY_MS, PERF_FILE, PERF_UNAVAILABLE, rateLimitedLog } from "./perf-host.ts";
 import { createProcessSampler } from "./process-sampler.ts";
+
+/** What the table answers for this context; PASS when it declines, as the handler did before the table. */
+const handle = async (routes: RouteEntry[], ctx: RouteContext) => (await dispatchRoutes(routes, ctx)) ? undefined : PASS;
 
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
@@ -107,16 +110,16 @@ describe("the host's guard rails", () => {
 
 describe("GET /api/diagnostics/performance", () => {
   it("answers with the text and passes every other request on", async () => {
-    const route = createPerfDiagnosticsRoutes({ text: () => "## Performance\nLast hour: 0 turns" });
+    const routes = createPerfDiagnosticsRoutes({ text: () => "## Performance\nLast hour: 0 turns" });
     const sent: Array<{ status: number; body: unknown }> = [];
     const headers: Record<string, string> = {};
     const context = (path: string, method = "GET") => ({
       path, method, res: { setHeader: (name: string, value: string) => { headers[name] = value; } },
       json: (_res: unknown, status: number, body: unknown) => { sent.push({ status, body }); },
     }) as unknown as RouteContext;
-    expect(await route(context("/api/limit-resets"))).toBe(PASS);
-    expect(await route(context(PERF_DIAGNOSTICS_PATH, "POST"))).toBe(PASS);
-    await route(context(PERF_DIAGNOSTICS_PATH));
+    expect(await handle(routes, context("/api/limit-resets"))).toBe(PASS);
+    expect(await handle(routes, context(PERF_DIAGNOSTICS_PATH, "POST"))).toBe(PASS);
+    await handle(routes, context(PERF_DIAGNOSTICS_PATH));
     expect(sent).toEqual([{ status: 200, body: { text: "## Performance\nLast hour: 0 turns" } }]);
     expect(headers["cache-control"]).toBe("no-store");
   });

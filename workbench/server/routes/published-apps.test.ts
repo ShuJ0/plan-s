@@ -26,7 +26,7 @@ async function fixture() {
       ? { status: 200 as const, body: { ok: true as const } } : { status: 404 as const, body: { error: "No such published app.", code: "gone" as const } }),
   };
   const framing = vi.fn(async () => "allowed" as const);
-  const routes = [createPublishedAppsRoutes({ apps: apps as unknown as PublishedApps, visibleFor: (auth) => (auth === AUTH ? VISIBLE : (undefined as never)), framing })];
+  const routes = createPublishedAppsRoutes({ apps: apps as unknown as PublishedApps, visibleFor: (auth) => (auth === AUTH ? VISIBLE : (undefined as never)), framing });
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     void dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: AUTH, json, readBody })
