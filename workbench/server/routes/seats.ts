@@ -3,7 +3,7 @@
 import type { SignInAllowList } from "../license-seats.ts";
 import { registerSeatSources } from "../license-seats.ts";
 import type { PublicSession } from "../sessions.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
 
 export type SeatSession = Pick<PublicSession, "email" | "token"> & { scopes?: readonly string[] };
 
@@ -35,13 +35,14 @@ export interface SeatsRouteDeps {
 
 /** Also hands the count to license-seats.ts, which limits invites on a licensed server: this route is made once, with the
  * server's one sign-in list and session registry. */
-export function createSeatsRoutes(deps: SeatsRouteDeps): RouteHandler {
+export function createSeatsRoutes(deps: SeatsRouteDeps): RouteEntry[] {
   registerSeatSources({
     used: () => seatCount(deps.signInList(), deps.sessions()), usedWith: (list) => seatCount(list, deps.sessions()),
     domains: () => { const list = deps.signInList(); return [...new Set([...list.admins, ...list.members].filter((entry) => entry.startsWith("@")))]; },
   });
-  return async ({ res, path, method, json }) => {
-    if (path !== "/api/seats" || method !== "GET") return PASS;
-    return json(res, 200, { seats: seatCount(deps.signInList(), deps.sessions()) });
-  };
+  return [{
+    method: "GET",
+    path: "/api/seats",
+    handler: async ({ res, json }) => json(res, 200, { seats: seatCount(deps.signInList(), deps.sessions()) }),
+  }];
 }

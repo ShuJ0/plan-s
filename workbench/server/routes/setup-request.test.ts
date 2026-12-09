@@ -8,7 +8,7 @@ import { requiredScope } from "../request-auth.ts";
 import { openSetupOffer, setupTurnText, takeSetupRequest } from "../setup-request.ts";
 import { Store } from "../store.ts";
 import { createSetupRequestRoutes } from "./setup-request.ts";
-import { PASS } from "./table.ts";
+import { dispatchRoutes } from "./table.ts";
 
 const person: RequestAuth = { kind: "loopback", scopes: ["admin", "client"] };
 const member = { kind: "session", scopes: ["client"], via: "bearer", session: { id: "s1" } } as unknown as RequestAuth;
@@ -28,14 +28,14 @@ function setup(refusal: string | null = null, options: { canSetUp?: boolean; sen
     const line = store.appendMessage(threadId, { role: "user", kind: "text", text });
     return { ok: true as const, message: takeSetupRequest(store, { botId, threadId, line, person: true, mounted: true }) ?? line };
   };
-  const route = createSetupRequestRoutes({ store, language: () => "es", sendRefusal: () => refusal, presser: () => presser,
+  const routes = createSetupRequestRoutes({ store, language: () => "es", sendRefusal: () => refusal, presser: () => presser,
     canSetUp: () => options.canSetUp ?? true, send });
   const as = (who: string | undefined, caller: RequestAuth = member) => { presser = who; auth = caller; };
   const call = async (method: string, body: unknown, botId = bot.id, path = `/api/bots/${botId}/setup-request`) => {
     let answer: { status: number; body: any } | undefined;
-    const handled = await route({ req: {} as never, res: {} as never, url: new URL(`http://x${path}`), path, method, auth,
+    const handled = await dispatchRoutes(routes, { req: {} as never, res: {} as never, url: new URL(`http://x${path}`), path, method, auth,
       json: (_res: unknown, status: number, value: unknown) => { answer = { status, body: value }; }, readBody: async () => body } as never);
-    return handled === PASS ? "pass" : answer!;
+    return handled ? answer! : "pass";
   };
   return { store, bot, call, as, sent, waiting: () => store.taskByThread(bot.id, bot.threadId)?.setupRequest };
 }

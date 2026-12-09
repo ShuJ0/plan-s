@@ -3,7 +3,10 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import ts from "@typescript/typescript6";
 import { describe, expect, it, vi } from "vitest";
 import { createInternalSignInRoutes } from "./sign-in.ts";
-import { dispatchRoutes, PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, PASS, type RouteContext, type RouteEntry } from "./table.ts";
+
+/** The entry the table matches for this context; PASS when it declines, as the handler did before the table. */
+const handle = async (routes: RouteEntry[], ctx: RouteContext) => (await dispatchRoutes(routes, ctx)) ? undefined : PASS;
 
 function context(path: string, method = "POST", body: unknown = {}): RouteContext {
   // These handlers only hand req/res to the injected reader/reply; no sockets.
@@ -23,7 +26,7 @@ describe("internal sign-in route", () => {
     const readBody = vi.fn(() => new Promise<{ site: string; reason: string }>(resolve => { release = resolve; }));
     const request = vi.fn(() => result);
     const ctx = context("/api/internal/request-sign-in");
-    const pending = dispatchRoutes([createInternalSignInRoutes({ readBody, request })], ctx);
+    const pending = dispatchRoutes(createInternalSignInRoutes({ readBody, request }), ctx);
     expect(readBody).toHaveBeenCalledOnce();
     expect(request).not.toHaveBeenCalled();
     release({ site: "https://example.com/login", reason: "Fixture task", fromBotId: "other" } as never);
@@ -35,16 +38,16 @@ describe("internal sign-in route", () => {
 
   it.each([400, 403, 409])("preserves a %s request refusal", async status => {
     const ctx = context("/api/internal/request-sign-in");
-    await createInternalSignInRoutes({
+    await handle(createInternalSignInRoutes({
       readBody: async () => ({}), request: () => ({ status, error: "fixture refusal" }),
-    })(ctx);
+    }), ctx);
     expect(ctx.json).toHaveBeenCalledExactlyOnceWith(ctx.res, status, { error: "fixture refusal" });
   });
 
   it.each([null, [], ["example.com"], "example.com", 0, true].map(body => ({ body })))("rejects a non-object body $body before creating a card", async ({ body }) => {
     const request = vi.fn(() => result);
     const ctx = context("/api/internal/request-sign-in");
-    await createInternalSignInRoutes({ readBody: async () => body, request })(ctx);
+    await handle(createInternalSignInRoutes({ readBody: async () => body, request }), ctx);
     expect(request).not.toHaveBeenCalled();
     expect(ctx.json).toHaveBeenCalledExactlyOnceWith(ctx.res, 400, { error: "request body must be a JSON object" });
   });
@@ -53,7 +56,7 @@ describe("internal sign-in route", () => {
     const error = Object.assign(new Error("body/capability/provenance refusal"), { status });
     const request = vi.fn(() => result);
     const ctx = context("/api/internal/request-sign-in");
-    await expect(createInternalSignInRoutes({ readBody: vi.fn().mockRejectedValue(error), request })(ctx)).rejects.toBe(error);
+    await expect(handle(createInternalSignInRoutes({ readBody: vi.fn().mockRejectedValue(error), request }), ctx)).rejects.toBe(error);
     expect(request).not.toHaveBeenCalled();
     expect(ctx.readBody).not.toHaveBeenCalled();
     expect(ctx.json).not.toHaveBeenCalled();
@@ -68,7 +71,7 @@ describe("internal sign-in route", () => {
     const readBody = vi.fn(async () => ({}));
     const request = vi.fn(() => result);
     const ctx = context(path!, method);
-    expect(await createInternalSignInRoutes({ readBody, request })(ctx)).toBe(PASS);
+    expect(await handle(createInternalSignInRoutes({ readBody, request }), ctx)).toBe(PASS);
     expect(readBody).not.toHaveBeenCalled();
     expect(ctx.readBody).not.toHaveBeenCalled();
     expect(request).not.toHaveBeenCalled();
@@ -77,7 +80,7 @@ describe("internal sign-in route", () => {
   it("lets request errors reach the existing outer handler", async () => {
     const error = new Error("fixture persistence failure");
     const ctx = context("/api/internal/request-sign-in");
-    await expect(createInternalSignInRoutes({ readBody: async () => ({}), request: () => { throw error; } })(ctx)).rejects.toBe(error);
+    await expect(handle(createInternalSignInRoutes({ readBody: async () => ({}), request: () => { throw error; } }), ctx)).rejects.toBe(error);
     expect(ctx.json).not.toHaveBeenCalled();
   });
 });

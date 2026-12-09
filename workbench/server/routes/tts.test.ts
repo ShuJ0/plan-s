@@ -5,17 +5,17 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import type { AppConfig } from "../config.ts";
 import { addHeldSecretScrubber } from "../redact.ts";
 import { VOICE_FIRST_BLOCK_MAX_CHARS } from "../tts/speech-text.ts";
-import { PASS } from "./table.ts";
+import { dispatchRoutes, PASS } from "./table.ts";
 import { createTtsRoutes, TRANSCRIBE_MAX_BYTES } from "./tts.ts";
 
 async function call(method: string, path: string, body: unknown = {}, cfg = {} as AppConfig, req = {} as never) {
   const answers: Array<[number, unknown]> = [];
-  const out = await createTtsRoutes({ config: () => cfg })({
+  const handled = await dispatchRoutes(createTtsRoutes({ config: () => cfg }), {
     req, res: { on() {}, off() {}, writableEnded: false } as never, url: new URL(`http://x${path}`), path: new URL(`http://x${path}`).pathname, method,
     auth: { kind: "loopback", scopes: ["admin", "client"] },
     json: ((_res: unknown, status: number, value: unknown) => { answers.push([status, value]); }) as never, readBody: (async () => body) as never,
   });
-  return { out, answers };
+  return { out: handled ? undefined : PASS, answers };
 }
 
 describe("voice routes", () => {
@@ -299,7 +299,7 @@ describe("speaking a reply through a one-clip-at-a-time local server", () => {
       end(bytes: Buffer) { out.bytes = bytes; res.writableEnded = true; },
     };
     void closed?.then(() => listeners.forEach((fn) => fn()));
-    await createTtsRoutes({ config: () => cfg })({
+    await dispatchRoutes(createTtsRoutes({ config: () => cfg }), {
       req: {} as never, res: res as never, url: new URL("http://x/api/tts/speak"), path: "/api/tts/speak", method: "POST",
       auth: { kind: "loopback", scopes: ["admin", "client"] },
       json: ((_res: unknown, status: number, value: unknown) => { out.json = [status, value]; }) as never,

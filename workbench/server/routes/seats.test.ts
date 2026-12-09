@@ -36,10 +36,10 @@ describe("seat count", () => {
   });
 
   it("answers with the number alone, to an admin and to the server's own loopback, never to a chat-only session", async () => {
-    const routes = [createSeatsRoutes({
+    const routes = createSeatsRoutes({
       signInList: () => ({ admins: ["ada@example.test"], members: [] }),
       sessions: () => [{ email: "grace@example.test" }],
-    })];
+    });
     const server = createServer(async (req, res) => {
       const url = new URL(req.url ?? "/", "http://localhost");
       const handled = await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: { kind: "loopback", scopes: ["admin"] }, json, readBody });

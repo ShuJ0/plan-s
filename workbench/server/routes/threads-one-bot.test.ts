@@ -42,7 +42,7 @@ async function serve(store: Store, hidden: string): Promise<string> {
     publicGroupState: () => ({}),
     botComputerControlSnapshot: () => ({ held: false, helpReason: null }),
   } as unknown as ThreadServiceDeps;
-  const routes = [createThreadRoutes(createThreadService(deps))];
+  const routes = createThreadRoutes(createThreadService(deps));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin"] } as RequestAuth;

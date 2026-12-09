@@ -7,7 +7,7 @@
 import type { BotFootprintReport } from "../perf/bot-footprint.ts";
 import type { StorageReport, VolumeBytes } from "../perf/disk-usage.ts";
 import type { MeasureAnswer } from "../perf/storage-measure.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
 
 export const PERF_DIAGNOSTICS_PATH = "/api/diagnostics/performance";
 export const BOT_FOOTPRINT_PATH = "/api/diagnostics/bots";
@@ -26,24 +26,51 @@ export interface StorageViewDeps {
   measureStorage?(): MeasureAnswer | null;
 }
 
-export function createPerfDiagnosticsRoutes(deps: { text(): string; bots?(): BotFootprintReport | null; storage?(): StorageReport | null; launch?(part: unknown): { ok: boolean; complete: boolean } | null } & StorageViewDeps): RouteHandler {
-  return async ({ req, res, path, method, json, readBody }) => {
-    if (method === "POST" && path === STORAGE_MEASURE_PATH) {
-      res.setHeader("cache-control", "no-store");
-      const answer = deps.measureStorage?.() ?? null;
-      return json(res, answer ? 200 : 404, answer ?? { started: false, running: false, inS: 0 });
-    }
-    if (method === "POST" && path === LAUNCH_PATH) {
-      res.setHeader("cache-control", "no-store");
-      const noted = deps.launch ? deps.launch(await readBody(req, LAUNCH_BODY_MAX).catch(() => null)) : null;
-      return json(res, noted ? 200 : 404, noted ?? { ok: false, complete: false });
-    }
-    if (method !== "GET" || (path !== PERF_DIAGNOSTICS_PATH && path !== BOT_FOOTPRINT_PATH && path !== STORAGE_PATH)) return PASS;
-    res.setHeader("cache-control", "no-store");
-    if (path === BOT_FOOTPRINT_PATH) return json(res, 200, { bots: deps.bots?.() ?? null });
-    if (path === STORAGE_PATH) return json(res, 200, await storageBody(deps));
-    return json(res, 200, { text: deps.text() });
-  };
+export function createPerfDiagnosticsRoutes(deps: { text(): string; bots?(): BotFootprintReport | null; storage?(): StorageReport | null; launch?(part: unknown): { ok: boolean; complete: boolean } | null } & StorageViewDeps): RouteEntry[] {
+  return [
+    {
+      method: "POST",
+      path: STORAGE_MEASURE_PATH,
+      handler: async ({ res, json }) => {
+        res.setHeader("cache-control", "no-store");
+        const answer = deps.measureStorage?.() ?? null;
+        return json(res, answer ? 200 : 404, answer ?? { started: false, running: false, inS: 0 });
+      },
+    },
+    {
+      method: "POST",
+      path: LAUNCH_PATH,
+      handler: async ({ req, res, json, readBody }) => {
+        res.setHeader("cache-control", "no-store");
+        const noted = deps.launch ? deps.launch(await readBody(req, LAUNCH_BODY_MAX).catch(() => null)) : null;
+        return json(res, noted ? 200 : 404, noted ?? { ok: false, complete: false });
+      },
+    },
+    {
+      method: "GET",
+      path: PERF_DIAGNOSTICS_PATH,
+      handler: async ({ res, json }) => {
+        res.setHeader("cache-control", "no-store");
+        return json(res, 200, { text: deps.text() });
+      },
+    },
+    {
+      method: "GET",
+      path: BOT_FOOTPRINT_PATH,
+      handler: async ({ res, json }) => {
+        res.setHeader("cache-control", "no-store");
+        return json(res, 200, { bots: deps.bots?.() ?? null });
+      },
+    },
+    {
+      method: "GET",
+      path: STORAGE_PATH,
+      handler: async ({ res, json }) => {
+        res.setHeader("cache-control", "no-store");
+        return json(res, 200, await storageBody(deps));
+      },
+    },
+  ];
 }
 
 async function storageBody(deps: { storage?(): StorageReport | null } & StorageViewDeps) {
