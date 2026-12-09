@@ -13,7 +13,8 @@ import { forgetProjectAuthConfigs } from "./composio-project.ts";
 import { forgetUserChoices } from "./composio-user-choice.ts";
 import { DISCOVERY_PAGES, decideUser, discoverUsers, personalKeyRefusal, switchUser, userForSavedKey, usersState } from "./composio-users.ts";
 import { createComposioUserRoutes } from "./routes/composio-users.ts";
-import { createConfigRoutes, type ConfigRouteDeps } from "./routes/config.ts";
+import { createConfigRoutes } from "./routes/config.ts";
+import { createConfigService, type ConfigServiceDeps } from "./routes/config-service.ts";
 
 const KEY = "ak_existing";
 const SECRET = "tok_SECRET_never_leaves";
@@ -187,8 +188,8 @@ async function saveKeyThroughConfigRoute(key: string, current: AppConfig["compos
     providerConfigBusy: { get: () => false, set: () => undefined },
     localVmModeChangeBusy: { set: () => undefined },
     computerProviderConfigTransitions: { add: () => undefined, delete: () => undefined },
-  } as unknown as ConfigRouteDeps;
-  await createConfigRoutes(deps)({
+  } as unknown as ConfigServiceDeps;
+  await createConfigRoutes(createConfigService(deps))({
     req: {}, res: {}, url: new URL("http://host/api/config"), path: "/api/config", method: "PUT", auth: {},
     json: (_res: unknown, status: number, body: unknown) => { replies.push({ status, body }); },
     readBody: async () => ({ composio: { apiKey: key } }),

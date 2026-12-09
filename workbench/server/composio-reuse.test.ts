@@ -5,7 +5,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { prepareProjectSession } from "./composio.ts";
 import { forgetProjectAuthConfigs } from "./composio-project.ts";
-import { createConfigRoutes, type ConfigRouteDeps } from "./routes/config.ts";
+import { createConfigRoutes } from "./routes/config.ts";
+import { createConfigService, type ConfigServiceDeps } from "./routes/config-service.ts";
 
 let api: Server;
 let accounts: Array<Record<string, unknown>> = [];
@@ -144,8 +145,8 @@ describe("who may look for an earlier installation's user", () => {
       providerConfigBusy: { get: () => false, set: () => undefined },
       localVmModeChangeBusy: { set: () => undefined },
       computerProviderConfigTransitions: { add: () => undefined, delete: () => undefined },
-    } as unknown as ConfigRouteDeps;
-    await createConfigRoutes(deps)({
+    } as unknown as ConfigServiceDeps;
+    await createConfigRoutes(createConfigService(deps))({
       req: {},
       res: {},
       url: new URL("http://host/api/config"),
