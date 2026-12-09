@@ -83,8 +83,8 @@ describe("internal sign-in route", () => {
 });
 
 function internalDispatch(factory: string): { call: ts.CallExpression; before: string; source: ts.SourceFile } {
-  const text = readFileSync(new URL("../index.ts", import.meta.url), "utf8");
-  const source = ts.createSourceFile("index.ts", text, ts.ScriptTarget.Latest, true);
+  const text = readFileSync(new URL("./internal.ts", import.meta.url), "utf8");
+  const source = ts.createSourceFile("internal.ts", text, ts.ScriptTarget.Latest, true);
   const calls: ts.CallExpression[] = [];
   function visit(node: ts.Node) {
     if (ts.isCallExpression(node) && node.expression.getText(source) === factory) calls.push(node);
@@ -93,10 +93,20 @@ function internalDispatch(factory: string): { call: ts.CallExpression; before: s
   visit(source);
   expect(calls).toHaveLength(1);
   const call = calls[0]!;
+  const createInternalRoutes = source.statements.find(
+    (statement): statement is ts.FunctionDeclaration =>
+      ts.isFunctionDeclaration(statement) && statement.name?.text === "createInternalRoutes",
+  );
+  expect(createInternalRoutes, "createInternalRoutes must stay in internal.ts").toBeDefined();
+  const handler = createInternalRoutes!.body?.statements
+    .filter(ts.isReturnStatement)
+    .map((statement) => statement.expression)
+    .find((expression): expression is ts.ArrowFunction => expression !== undefined && ts.isArrowFunction(expression));
+  expect(handler, `${factory} must stay inside the handler createInternalRoutes returns`).toBeDefined();
   let enclosing: ts.Node | undefined = call.parent;
-  while (enclosing && !(ts.isIfStatement(enclosing) && enclosing.expression.getText(source) === 'path.startsWith("/api/internal/")')) enclosing = enclosing.parent;
-  expect(enclosing, `${factory} must not move into the global route table`).toBeDefined();
-  return { call, before: text.slice(enclosing!.getStart(source), call.getStart(source)), source };
+  while (enclosing && enclosing !== handler) enclosing = enclosing.parent;
+  expect(enclosing, `${factory} must not move into the global route table`).toBe(handler);
+  return { call, before: text.slice(handler!.getStart(source), call.getStart(source)), source };
 }
 
 it.each(["createInternalSignInRoutes", "createInternalThreadRoutes", "createInternalMcpRoutes"])("keeps %s inside the internal capability gate", (factory) => {
