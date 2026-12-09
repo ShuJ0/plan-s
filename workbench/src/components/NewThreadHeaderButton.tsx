@@ -4,11 +4,12 @@ import { cn } from "@/lib/cn";
 import { useStoreDispatch } from "@/state/store-select";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { useBotHasThreads, useThreadTabsShown } from "./HeaderThreadTabs";
+import { desktop } from "@/lib/desktop";
 
 export function NewThreadHeaderButton({ botId }: { botId: string }) {
   const dispatch = useStoreDispatch();
   const tabs = useThreadTabsShown();
-  const simplePill = !useAdvancedMode() && window.ogb?.remoteClient?.active !== true;
+  const simplePill = !useAdvancedMode() && desktop()?.remoteClient?.active !== true;
   const pillHasIt = useBotHasThreads(botId) && simplePill;
   if (pillHasIt) return null;
   return (

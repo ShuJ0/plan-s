@@ -3,7 +3,7 @@ import type { Coordinator, HandoffView } from "../coordinator.ts";
 import { mainThreadChoicePatch } from "../main-thread.ts";
 import { reachablePeers } from "../peer-roster.ts";
 import { isProjectEmoji, threadTitleFrom, type BotRecord, type Store, type TaskRecord } from "../store.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteContext, RouteEntry, RouteMatch } from "./table.ts";
 import { closeRoomThreadAtTurnEnd } from "../room-thread-close.ts";
 import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { WAIT_THREAD_ENDED_REASON } from "../host/archived-waits.ts";
@@ -40,149 +40,152 @@ export function createInternalThreadRoutes(deps: {
   queuedReason(node: HandoffView, showTitle?: (threadId: string) => boolean): string;
   /** The caller's body, read only while its turn still holds the capability. */
   readBody(): Promise<unknown>;
-}): RouteHandler {
+}): RouteEntry[] {
   const { store, coordinator, from, fromThreadId } = deps;
-  return async ({ res, url, path, method, json }) => {
-    // list_threads: the caller's own threads plus, on reachable peers, only threads it opened; a peer's other threads are its own business.
-    if (method === "GET" && path === "/api/internal/threads") {
-      if (!deps.ownsThread(from.id, fromThreadId)) {
-        return json(res, 403, { error: "source conversation does not belong to sender" });
-      }
-      const visible: { bot: BotRecord; task: TaskRecord; openedAt: number; openedBy?: string }[] = [];
-      for (const task of store.tasks(from.id)) {
-        if (deps.shown(task.threadId)) visible.push({ bot: from, task, openedAt: task.openedBy?.at ?? task.createdAt });
-      }
-      for (const peer of reachablePeers(store.bots, from)) {
-        for (const task of store.tasks(peer.id)) {
-          const opener = task.openedBy;
-          if (!opener || !deps.shown(task.threadId)) continue;
-          const mine = opener.botId === from.id;
-          if (!mine && !chiefTidies(from, task, store.bot(opener.botId), peer)) continue;
-          visible.push({ bot: peer, task, openedAt: opener.at, ...(mine ? {} : { openedBy: opener.name }) });
-        }
-      }
-      visible.sort((a, b) => b.openedAt - a.openedAt);
-      const asked = Number(url.searchParams.get("page"));
-      const page = Number.isSafeInteger(asked) && asked > 0 ? asked : 1;
-      const start = (page - 1) * THREADS_PAGE;
-      const selected = visible.slice(start, start + THREADS_PAGE);
-      if (selected.length === 0) return json(res, 200, { threads: [], total: visible.length, page, pageSize: THREADS_PAGE });
-      const pageThreads = new Map<string, Set<string>>();
-      for (const { bot, task } of selected) {
-        let bots = pageThreads.get(task.threadId);
-        if (!bots) { bots = new Set(); pageThreads.set(task.threadId, bots); }
-        bots.add(bot.id);
-      }
-      const activity = coordinator.threadActivity(pageThreads);
-      const threads = selected.map(({ bot, task, openedAt, openedBy }): ThreadRow => {
-        const state: ThreadState = (!task.closedBy && task.activity === "waiting-on-you") || activity.awaitingAnswer.has(task.threadId) ? "waiting-on-you"
-          : deps.threadBusy(bot.id, task.threadId) ? "running"
-          : deps.queuedThreadPosition(bot.id, task.threadId) !== null || activity.activeDirect.has(task.threadId) ? "queued"
-          : task.closedBy ? "closed" : "idle";
-        const node = state === "queued" ? activity.queued.get(task.threadId)?.get(bot.id) : undefined;
-        return {
-          threadId: task.threadId, botId: bot.id, botName: bot.name, title: task.title,
-          state, unread: task.unread === true, openedAt, delegationId: task.openedBy?.delegationId,
-          own: bot.id === from.id, ...(node ? { waiting: deps.queuedReason(node, bot.id === from.id ? deps.shown : undefined), delegationId: node.id } : {}),
-          ...(openedBy !== undefined ? { openedBy } : {}), ...(task.archivedAt !== undefined ? { archived: true } : {}),
-        };
-      });
-      return json(res, 200, { threads, total: visible.length, page, pageSize: THREADS_PAGE });
-    }
-    // rename_thread names only the conversation the turn speaks in. A room's thread is the room's, and an automation's
-    // chat keeps the name its runs find it by.
-    if (method === "POST" && path === "/api/internal/thread-title") {
-      if (!deps.ownsThread(from.id, fromThreadId)) {
-        return json(res, 403, { error: "source conversation does not belong to sender" });
-      }
-      const body = await deps.readBody() as { title?: unknown } | null;
-      const title = typeof body?.title === "string" ? body.title.replace(/\s+/g, " ").trim() : "";
-      if (!title) return json(res, 400, { error: "rename_thread needs a title: one short line" });
-      const task = store.taskByThread(from.id, fromThreadId);
-      if (!task) return json(res, 404, { error: "this conversation is not one of your own threads (a room's thread keeps the room's name)" });
-      if (task.routineRunId || task.title.endsWith(" · Results")) {
-        return json(res, 409, { error: `#${task.title} holds an automation's results and keeps its name` });
-      }
-      const previous = task.title;
-      const renamed = store.renameTask(from.id, fromThreadId, threadTitleFrom(title));
-      if (!renamed) return json(res, 404, { error: "this conversation is not one of your own threads" });
-      return json(res, 200, { renamed: true, title: renamed.title, previous });
-    }
-    // set_main_thread: a bot sets or clears its own main thread, as the person's "Set as main thread" does, under the same
-    // rule (an open conversation, never an automation run or an archived one). Never a teammate's.
-    if (method === "POST" && path === "/api/internal/main-thread") {
-      if (!deps.ownsThread(from.id, fromThreadId)) {
-        return json(res, 403, { error: "source conversation does not belong to sender" });
-      }
-      const body = await deps.readBody() as { mainThreadId?: unknown; clear?: unknown } | null;
-      if (body?.clear === true) {
-        store.patchBot(from.id, mainThreadChoicePatch([], null)!);
-        return json(res, 200, { cleared: true });
-      }
-      const threadId = typeof body?.mainThreadId === "string" && body.mainThreadId.trim() ? body.mainThreadId.trim() : fromThreadId;
-      const task = store.taskByThread(from.id, threadId);
-      if (!task || !deps.shown(threadId)) {
-        return json(res, 404, { error: "that is not one of your own threads (a room's thread or a teammate's cannot be your main thread) — call list_threads" });
-      }
-      const choice = mainThreadChoicePatch(deps.mainThreadTasks(from.id), threadId);
-      if (!choice) {
-        const why = task.routineRunId ? "it holds an automation run" : task.archivedAt !== undefined ? "it is archived" : "it is not one of your conversations that can be main";
-        return json(res, 409, { error: `#${task.title} cannot be your main thread: ${why}` });
-      }
-      store.patchBot(from.id, choice);
-      return json(res, 200, { threadId, title: task.title });
-    }
-    // chat_folders: a bot lists and creates its own sidebar folders and moves its own threads, under the person's rules.
-    if ((method === "GET" && path === "/api/internal/folders") || (method === "POST" && (path === "/api/internal/folders" || path === "/api/internal/folders/move"))) {
-      if (!deps.ownsThread(from.id, fromThreadId)) {
-        return json(res, 403, { error: "source conversation does not belong to sender" });
-      }
-      if (method === "GET") {
-        const folders = store.bot(from.id)?.projects ?? [];
-        const own = store.tasks(from.id).filter((one) => one.projectId && deps.shown(one.threadId));
-        return json(res, 200, {
-          folders: folders.map((folder) => ({
-            ...folder, threads: own.filter((one) => one.projectId === folder.id).map((one) => ({ threadId: one.threadId, title: one.title })),
-          })),
-        });
-      }
-      const body = await deps.readBody() as Record<string, unknown> | null;
-      // Read after the body: the person may have added or removed a folder meanwhile.
-      const folders = store.bot(from.id)?.projects ?? [];
-      const sameName = (name: string) => folders.filter((folder) => folder.name.toLowerCase() === name.toLowerCase());
-      if (path === "/api/internal/folders") {
-        const name = typeof body?.name === "string" ? body.name.trim() : "";
-        if (!name || name.length > 80) return json(res, 400, { error: "the folder needs a name of 1 to 80 characters" });
-        if (body?.emoji != null && !isProjectEmoji(body.emoji)) return json(res, 400, { error: "emoji must be a single emoji, or left out" });
-        const existing = sameName(name)[0];
-        if (existing) return json(res, 200, { folder: existing, existed: true });
-        const folder = store.createProject(from.id, name, isProjectEmoji(body?.emoji) ? body.emoji : undefined);
-        if (!folder) return json(res, 404, { error: "your bot is gone" });
-        return json(res, 200, { folder });
-      }
-      if (body?.moveThreadId != null && typeof body.moveThreadId !== "string") return json(res, 400, { error: "thread_id must be a thread id from list_threads, or left out for this thread" });
-      if (typeof body?.folder !== "string") return json(res, 400, { error: "folder must be a folder name or id, or \"\" to take the thread out of its folder" });
-      const threadId = typeof body.moveThreadId === "string" && body.moveThreadId.trim() ? body.moveThreadId.trim() : fromThreadId;
-      const task = store.taskByThread(from.id, threadId);
-      if (!task || !deps.shown(threadId)) {
-        return json(res, 404, { error: "that is not one of your own threads (a room's thread or a teammate's stays where it is) — call list_threads" });
-      }
-      const wanted = body.folder.trim();
-      const byId = folders.find((folder) => folder.id === wanted);
-      const named = byId ? [byId] : wanted ? sameName(wanted) : [];
-      if (wanted && named.length === 0) return json(res, 404, { error: `you have no folder named "${wanted}" — create it first, or call chat_folders with action list` });
-      if (named.length > 1) return json(res, 409, { error: `you have ${named.length} folders named "${wanted}" — use the folder id from chat_folders list` });
-      const folder = named[0];
-      if (!store.patchTask(from.id, threadId, { projectId: folder?.id })) return json(res, 404, { error: "that thread is gone" });
-      return json(res, 200, { threadId, title: task.title, folder: folder ?? null });
-    }
-    // close_thread folds a thread, never deletes it (a person's confirmed action), and never while it runs.
-    const closeMatch = method === "POST" ? path.match(/^\/api\/internal\/threads\/([\w-]+)\/close$/) : null;
-    if (!closeMatch) return PASS;
+
+  // list_threads: the caller's own threads plus, on reachable peers, only threads it opened; a peer's other threads are its own business.
+  const list = async ({ res, url, json }: RouteContext) => {
     if (!deps.ownsThread(from.id, fromThreadId)) {
       return json(res, 403, { error: "source conversation does not belong to sender" });
     }
-    const threadId = closeMatch[1]!;
+    const visible: { bot: BotRecord; task: TaskRecord; openedAt: number; openedBy?: string }[] = [];
+    for (const task of store.tasks(from.id)) {
+      if (deps.shown(task.threadId)) visible.push({ bot: from, task, openedAt: task.openedBy?.at ?? task.createdAt });
+    }
+    for (const peer of reachablePeers(store.bots, from)) {
+      for (const task of store.tasks(peer.id)) {
+        const opener = task.openedBy;
+        if (!opener || !deps.shown(task.threadId)) continue;
+        const mine = opener.botId === from.id;
+        if (!mine && !chiefTidies(from, task, store.bot(opener.botId), peer)) continue;
+        visible.push({ bot: peer, task, openedAt: opener.at, ...(mine ? {} : { openedBy: opener.name }) });
+      }
+    }
+    visible.sort((a, b) => b.openedAt - a.openedAt);
+    const asked = Number(url.searchParams.get("page"));
+    const page = Number.isSafeInteger(asked) && asked > 0 ? asked : 1;
+    const start = (page - 1) * THREADS_PAGE;
+    const selected = visible.slice(start, start + THREADS_PAGE);
+    if (selected.length === 0) return json(res, 200, { threads: [], total: visible.length, page, pageSize: THREADS_PAGE });
+    const pageThreads = new Map<string, Set<string>>();
+    for (const { bot, task } of selected) {
+      let bots = pageThreads.get(task.threadId);
+      if (!bots) { bots = new Set(); pageThreads.set(task.threadId, bots); }
+      bots.add(bot.id);
+    }
+    const activity = coordinator.threadActivity(pageThreads);
+    const threads = selected.map(({ bot, task, openedAt, openedBy }): ThreadRow => {
+      const state: ThreadState = (!task.closedBy && task.activity === "waiting-on-you") || activity.awaitingAnswer.has(task.threadId) ? "waiting-on-you"
+        : deps.threadBusy(bot.id, task.threadId) ? "running"
+        : deps.queuedThreadPosition(bot.id, task.threadId) !== null || activity.activeDirect.has(task.threadId) ? "queued"
+        : task.closedBy ? "closed" : "idle";
+      const node = state === "queued" ? activity.queued.get(task.threadId)?.get(bot.id) : undefined;
+      return {
+        threadId: task.threadId, botId: bot.id, botName: bot.name, title: task.title,
+        state, unread: task.unread === true, openedAt, delegationId: task.openedBy?.delegationId,
+        own: bot.id === from.id, ...(node ? { waiting: deps.queuedReason(node, bot.id === from.id ? deps.shown : undefined), delegationId: node.id } : {}),
+        ...(openedBy !== undefined ? { openedBy } : {}), ...(task.archivedAt !== undefined ? { archived: true } : {}),
+      };
+    });
+    return json(res, 200, { threads, total: visible.length, page, pageSize: THREADS_PAGE });
+  };
+
+  // rename_thread names only the conversation the turn speaks in. A room's thread is the room's, and an automation's
+  // chat keeps the name its runs find it by.
+  const rename = async ({ res, json }: RouteContext) => {
+    if (!deps.ownsThread(from.id, fromThreadId)) {
+      return json(res, 403, { error: "source conversation does not belong to sender" });
+    }
+    const body = await deps.readBody() as { title?: unknown } | null;
+    const title = typeof body?.title === "string" ? body.title.replace(/\s+/g, " ").trim() : "";
+    if (!title) return json(res, 400, { error: "rename_thread needs a title: one short line" });
+    const task = store.taskByThread(from.id, fromThreadId);
+    if (!task) return json(res, 404, { error: "this conversation is not one of your own threads (a room's thread keeps the room's name)" });
+    if (task.routineRunId || task.title.endsWith(" · Results")) {
+      return json(res, 409, { error: `#${task.title} holds an automation's results and keeps its name` });
+    }
+    const previous = task.title;
+    const renamed = store.renameTask(from.id, fromThreadId, threadTitleFrom(title));
+    if (!renamed) return json(res, 404, { error: "this conversation is not one of your own threads" });
+    return json(res, 200, { renamed: true, title: renamed.title, previous });
+  };
+
+  // set_main_thread: a bot sets or clears its own main thread, as the person's "Set as main thread" does, under the same
+  // rule (an open conversation, never an automation run or an archived one). Never a teammate's.
+  const setMain = async ({ res, json }: RouteContext) => {
+    if (!deps.ownsThread(from.id, fromThreadId)) {
+      return json(res, 403, { error: "source conversation does not belong to sender" });
+    }
+    const body = await deps.readBody() as { mainThreadId?: unknown; clear?: unknown } | null;
+    if (body?.clear === true) {
+      store.patchBot(from.id, mainThreadChoicePatch([], null)!);
+      return json(res, 200, { cleared: true });
+    }
+    const threadId = typeof body?.mainThreadId === "string" && body.mainThreadId.trim() ? body.mainThreadId.trim() : fromThreadId;
+    const task = store.taskByThread(from.id, threadId);
+    if (!task || !deps.shown(threadId)) {
+      return json(res, 404, { error: "that is not one of your own threads (a room's thread or a teammate's cannot be your main thread) — call list_threads" });
+    }
+    const choice = mainThreadChoicePatch(deps.mainThreadTasks(from.id), threadId);
+    if (!choice) {
+      const why = task.routineRunId ? "it holds an automation run" : task.archivedAt !== undefined ? "it is archived" : "it is not one of your conversations that can be main";
+      return json(res, 409, { error: `#${task.title} cannot be your main thread: ${why}` });
+    }
+    store.patchBot(from.id, choice);
+    return json(res, 200, { threadId, title: task.title });
+  };
+
+  // chat_folders: a bot lists and creates its own sidebar folders and moves its own threads, under the person's rules.
+  const folders = async ({ res, json }: RouteContext, action: "list" | "create" | "move") => {
+    if (!deps.ownsThread(from.id, fromThreadId)) {
+      return json(res, 403, { error: "source conversation does not belong to sender" });
+    }
+    if (action === "list") {
+      const folders = store.bot(from.id)?.projects ?? [];
+      const own = store.tasks(from.id).filter((one) => one.projectId && deps.shown(one.threadId));
+      return json(res, 200, {
+        folders: folders.map((folder) => ({
+          ...folder, threads: own.filter((one) => one.projectId === folder.id).map((one) => ({ threadId: one.threadId, title: one.title })),
+        })),
+      });
+    }
+    const body = await deps.readBody() as Record<string, unknown> | null;
+    // Read after the body: the person may have added or removed a folder meanwhile.
+    const folders = store.bot(from.id)?.projects ?? [];
+    const sameName = (name: string) => folders.filter((folder) => folder.name.toLowerCase() === name.toLowerCase());
+    if (action === "create") {
+      const name = typeof body?.name === "string" ? body.name.trim() : "";
+      if (!name || name.length > 80) return json(res, 400, { error: "the folder needs a name of 1 to 80 characters" });
+      if (body?.emoji != null && !isProjectEmoji(body.emoji)) return json(res, 400, { error: "emoji must be a single emoji, or left out" });
+      const existing = sameName(name)[0];
+      if (existing) return json(res, 200, { folder: existing, existed: true });
+      const folder = store.createProject(from.id, name, isProjectEmoji(body?.emoji) ? body.emoji : undefined);
+      if (!folder) return json(res, 404, { error: "your bot is gone" });
+      return json(res, 200, { folder });
+    }
+    if (body?.moveThreadId != null && typeof body.moveThreadId !== "string") return json(res, 400, { error: "thread_id must be a thread id from list_threads, or left out for this thread" });
+    if (typeof body?.folder !== "string") return json(res, 400, { error: "folder must be a folder name or id, or \"\" to take the thread out of its folder" });
+    const threadId = typeof body.moveThreadId === "string" && body.moveThreadId.trim() ? body.moveThreadId.trim() : fromThreadId;
+    const task = store.taskByThread(from.id, threadId);
+    if (!task || !deps.shown(threadId)) {
+      return json(res, 404, { error: "that is not one of your own threads (a room's thread or a teammate's stays where it is) — call list_threads" });
+    }
+    const wanted = body.folder.trim();
+    const byId = folders.find((folder) => folder.id === wanted);
+    const named = byId ? [byId] : wanted ? sameName(wanted) : [];
+    if (wanted && named.length === 0) return json(res, 404, { error: `you have no folder named "${wanted}" — create it first, or call chat_folders with action list` });
+    if (named.length > 1) return json(res, 409, { error: `you have ${named.length} folders named "${wanted}" — use the folder id from chat_folders list` });
+    const folder = named[0];
+    if (!store.patchTask(from.id, threadId, { projectId: folder?.id })) return json(res, 404, { error: "that thread is gone" });
+    return json(res, 200, { threadId, title: task.title, folder: folder ?? null });
+  };
+
+  // close_thread folds a thread, never deletes it (a person's confirmed action), and never while it runs.
+  const close = async ({ res, json }: RouteContext, match: RouteMatch) => {
+    if (!deps.ownsThread(from.id, fromThreadId)) {
+      return json(res, 403, { error: "source conversation does not belong to sender" });
+    }
+    const threadId = match![1]!;
     const room = threadId === fromThreadId ? store.groupByThread(threadId) : undefined;
     if (room && !room.dm) {
       const task = store.groupTaskByThread(room.id, threadId);
@@ -218,4 +221,14 @@ export function createInternalThreadRoutes(deps: {
     store.setTaskClosedBy(owner.id, threadId, { botId: from.id, name: from.name, at: Date.now() });
     return json(res, 200, { closed: true, threadId, title: task.title, botName: owner.name, archived: task.archivedAt !== undefined });
   };
+
+  return [
+    { method: "GET", path: "/api/internal/threads", handler: list },
+    { method: "POST", path: "/api/internal/thread-title", handler: rename },
+    { method: "POST", path: "/api/internal/main-thread", handler: setMain },
+    { method: "GET", path: "/api/internal/folders", handler: (ctx) => folders(ctx, "list") },
+    { method: "POST", path: "/api/internal/folders", handler: (ctx) => folders(ctx, "create") },
+    { method: "POST", path: "/api/internal/folders/move", handler: (ctx) => folders(ctx, "move") },
+    { method: "POST", path: /^\/api\/internal\/threads\/([\w-]+)\/close$/, handler: close },
+  ];
 }

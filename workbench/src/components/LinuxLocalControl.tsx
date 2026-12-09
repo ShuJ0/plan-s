@@ -14,6 +14,7 @@ import { t } from "@/lib/i18n";
 import { pageOnRemoteServer } from "@/lib/local-computer";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
 import { serverFetch } from "@/lib/relay-server";
+import { desktop } from "@/lib/desktop";
 
 const LINUX_GUIDE_URL =
   "https://github.com/ShuJ0/plan-s/blob/main/docs/linux-desktop.md#enable-local-control";
@@ -39,7 +40,7 @@ export function LinuxLocalControl() {
   const bundledDriver = local.driverSource === "bundled";
 
   const run = async (action: "enable" | "disable" | "retry") => {
-    if (!window.ogb?.localControl) return;
+    if (!desktop()?.localControl) return;
     setPending(action);
     setError(null);
     try {
@@ -50,7 +51,7 @@ export function LinuxLocalControl() {
           return;
         }
       }
-      await window.ogb.localControl[action]();
+      await desktop()!.localControl[action]();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
     } finally {

@@ -11,7 +11,8 @@ import type { ModelSelection } from "../contracts.ts";
 import { json, readBody } from "../harness/http.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { Store } from "../store.ts";
-import { createThreadRoutes, type ThreadRouteDeps } from "./threads.ts";
+import { dispatchRoutes } from "./table.ts";
+import { createThreadRoutes, createThreadService, type ThreadServiceDeps } from "./threads.ts";
 
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
 const highWaterMark = 16 * 1024;
@@ -98,14 +99,14 @@ async function fixture() {
     companionMutationToken: () => undefined,
     cliOwnerToken: () => undefined,
     messageFileRootsForThread: () => [root],
-  } as unknown as ThreadRouteDeps;
-  const handle = createThreadRoutes(deps);
+  } as unknown as ThreadServiceDeps;
+  const routes = createThreadRoutes(createThreadService(deps));
   const path = `/api/threads/${bot.threadId}/messages/${message.id}/file`;
   const call = (res: ServerResponse) => {
     const req = Readable.from([Buffer.from(JSON.stringify({ path: captured.path }))]) as IncomingMessage;
     req.headers = { "content-type": "application/json" };
     req.method = "POST";
-    const result = handle({
+    const result = dispatchRoutes(routes, {
       req, res, url: new URL(path, "http://127.0.0.1"), path, method: "POST", auth, json, readBody,
     });
     pending = result;
@@ -181,7 +182,7 @@ describe("POST /api/threads/:threadId/messages/:messageId/file", () => {
           },
           setHeader(k: string, v: string) { headers[k.toLowerCase()] = v; return res; },
         }) as unknown as ServerResponse;
-        const handle = createThreadRoutes({
+        const routes = createThreadRoutes(createThreadService({
           store,
           viewerFor: () => ({}),
           visibleTo: () => ({ bot: () => true, group: () => true, thread: () => true }),
@@ -192,14 +193,14 @@ describe("POST /api/threads/:threadId/messages/:messageId/file", () => {
           messageFileRootsForThread: () => [root],
           hostedWorkspace: opts.hostedWorkspace ?? false,
           ...(opts.ownerOutsideFileRefuse ? { ownerOutsideFileRefuse: opts.ownerOutsideFileRefuse } : {}),
-        } as unknown as ThreadRouteDeps);
+        } as unknown as ThreadServiceDeps));
         const path = `/api/threads/${bot.threadId}/messages/${message.id}/file`;
         const url = new URL(`${path}${opts.query ?? ""}`, "http://127.0.0.1");
         const req = Readable.from(opts.method === "GET" ? [] : [Buffer.from(JSON.stringify(opts.body ?? {}))]) as IncomingMessage;
         req.headers = { "content-type": "application/json" };
         req.method = opts.method ?? "POST";
         try {
-          await handle({ req, res, url, path, method: opts.method ?? "POST", auth: opts.caller ?? auth, json, readBody });
+          await dispatchRoutes(routes, { req, res, url, path, method: opts.method ?? "POST", auth: opts.caller ?? auth, json, readBody });
         } catch (err) {
           const status = (err as { status?: number } | null)?.status ?? 500;
           const code = (err as { code?: string } | null)?.code;

@@ -1,4 +1,5 @@
 import { lazy, Suspense, type ComponentProps } from "react";
+import { desktop } from "@/lib/desktop";
 
 // The dialog reads the public-suffix list (shared/logins), which the launch bundle leaves out: it loads on first open.
 const Dialog = lazy(() => import("./CookieImportDialog").then((module) => ({ default: module.CookieImportDialog })));
@@ -15,7 +16,7 @@ export function siteOfAddress(address: string): string {
 
 /** Whether this app can import a sign-in for a bot here: the desktop app, with the server's import ready. */
 export function cookieImportAvailable(config: { browserEngine?: { cookieImport?: true } } | null | undefined): boolean {
-  return config?.browserEngine?.cookieImport === true && Boolean(window.ogb?.browserCookies);
+  return config?.browserEngine?.cookieImport === true && Boolean(desktop()?.browserCookies);
 }
 
 /** The sign-in import dialog, loaded the first time it opens. */

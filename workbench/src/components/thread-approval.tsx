@@ -8,6 +8,7 @@ import type { ApprovalModeSelector } from "./ApprovalModeSelector";
 import { CommandAllowlistDialog } from "./lazy-screens";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
 import { LocalComputerAutoWarning } from "./LocalComputerAutoWarning";
+import { desktop } from "@/lib/desktop";
 
 export type ApprovalChoice = ComponentProps<typeof ApprovalModeSelector>;
 
@@ -17,11 +18,11 @@ export function useThreadApproval(bot: Bot | undefined): { choice: ApprovalChoic
   const dispatch = useStoreDispatch(), instances = useStoreSelector((state) => state.instances);
   const { capabilities } = useDesktopCapabilities();
   const ownerOrAdmin = useOwnerOrAdmin();
-  const remoteClient = window.ogb?.remoteClient?.active === true;
+  const remoteClient = desktop()?.remoteClient?.active === true;
   const [warning, setWarning] = useState<{ botId: string; threadId: string } | null>(null);
   const [allowlist, setAllowlist] = useState<{ botId: string; botName: string; threadId: string } | null>(null);
   const engine = bot ? instances.find((instance) => instance.instanceId === bot.modelSelection.instanceId) : undefined;
-  const trusted = Boolean(!remoteClient && window.ogb?.approvals && capabilities.host.packaged);
+  const trusted = Boolean(!remoteClient && desktop()?.approvals && capabilities.host.packaged);
   const onSelect = (mode: ApprovalMode) => {
     if (!bot || mode === approvalModeFor(bot)) return;
     if (mode === "custom" && !trusted) return;

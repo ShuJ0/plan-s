@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 
-import { api, useStore, type ConfigStatus } from "@/state/store";
+import type { ConfigStatus } from "@/state/store";
+import { useSettingsStore } from "@/state/store-domains";
+import { sendConfig } from "@/state/config-write-store";
 import { liveDisclosure, liveKeyCopy } from "@/lib/call-mode";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { desktop } from "@/lib/desktop";
 
 /**
  * The server binds a key to the provider set when the key arrives, so the provider select is held while a save is
@@ -15,8 +18,8 @@ export function LiveKeySetup({ onSaved, onSaving, locked = false, compact = fals
   locked?: boolean;
   compact?: boolean;
 }) {
-  const { state, dispatch } = useStore();
-  const provider = state.config?.live?.provider;
+  const { config, dispatch } = useSettingsStore();
+  const provider = config?.live?.provider;
   const azure = provider === "azure";
   const custom = provider === "custom";
   const fish = provider === "fish";
@@ -38,9 +41,10 @@ export function LiveKeySetup({ onSaved, onSaving, locked = false, compact = fals
     onSaving?.(true);
     setError(null);
     try {
-      const status: ConfigStatus = window.ogb?.setCredential
-        ? await window.ogb.setCredential(fish ? "fishAudioKey" : gemini ? "geminiTtsKey" : elevenlabs ? "ttsKey" : "openaiLiveKey", value)
-        : await api("/api/config", { method: "PUT", body: JSON.stringify(fish ? { tts: { fishKey: value } } : gemini ? { tts: { geminiKey: value } } : elevenlabs ? { tts: { key: value } } : { live: { key: value } }) });
+      const bridge = desktop();
+      const status: ConfigStatus = bridge?.setCredential
+        ? await bridge.setCredential(fish ? "fishAudioKey" : gemini ? "geminiTtsKey" : elevenlabs ? "ttsKey" : "openaiLiveKey", value)
+        : await sendConfig({ patch: fish ? { tts: { fishKey: value } } : gemini ? { tts: { geminiKey: value } } : elevenlabs ? { tts: { key: value } } : { live: { key: value } } });
       dispatch({ type: "configStatus", config: status });
       // The save may finish after the prompt was dismissed; never turn it into a call the user already cancelled.
       if (!mounted.current) return;
@@ -66,7 +70,7 @@ export function LiveKeySetup({ onSaved, onSaving, locked = false, compact = fals
     >
       <div className="text-[14px] font-medium text-ink">{t(copy.title)}</div>
       <div className="text-[13px] leading-[1.45] text-ink-secondary">{t(copy.explain)}</div>
-      <div className="text-[13px] leading-[1.45] text-ink-secondary">{liveDisclosure({ cloudHome: state.config?.cloudHome === true, azure, custom, fish, gemini, elevenlabs })}</div>
+      <div className="text-[13px] leading-[1.45] text-ink-secondary">{liveDisclosure({ cloudHome: config?.cloudHome === true, azure, custom, fish, gemini, elevenlabs })}</div>
       <input
         type="password"
         autoComplete="off"

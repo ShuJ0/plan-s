@@ -11,7 +11,7 @@ import { json, readBody } from "../harness/http.ts";
 import type { PublishedPageRecord } from "../pages/store.ts";
 import { requiredScope, type RequestAuth } from "../request-auth.ts";
 import { createBotLibraryRoutes } from "./bot-library.ts";
-import { dispatchRoutes } from "./table.ts";
+import { dispatchRoutes, type RouteEntry } from "./table.ts";
 
 const servers: Server[] = [];
 const folders: string[] = [];
@@ -40,7 +40,7 @@ async function fixture(seen: { bot: boolean; hidden: readonly string[] }) {
     },
     fileReplies: () => [],
   };
-  const routes = [createBotLibraryRoutes({
+  const routes: RouteEntry[] = createBotLibraryRoutes({
     bot: (id) => (id === BOT.id ? BOT : null),
     visibleFor: (auth) => {
       expect(auth).toBe(ADA);
@@ -49,7 +49,7 @@ async function fixture(seen: { bot: boolean; hidden: readonly string[] }) {
     pages: () => [PAGE],
     rows,
     folder: (botId, threadId) => join(root, botId === BOT.id ? threadId : "wrong bot"),
-  })];
+  });
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     void dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: ADA, json, readBody })

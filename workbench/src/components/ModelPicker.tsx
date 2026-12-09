@@ -39,6 +39,7 @@ import { usePickerPane } from "@/lib/model-picker-pane";
 import { SimpleModelTrigger } from "./ModelPickerTrigger";
 import { USAGE_WARN_WIDENS, UsageBars, UsageMenuRows } from "./EngineUsage";
 import { Select } from "./Select";
+import { desktop } from "@/lib/desktop";
 
 const COMPACT_MODEL_COUNT = 5;
 
@@ -513,7 +514,7 @@ export function ModelPicker({
       {t("model.lookingLocal")}
     </div>
   );
-  const remote = window.ogb?.remoteClient?.active === true;
+  const remote = desktop()?.remoteClient?.active === true;
   const canSetUpGlm = advanced && !remote && ownerOrAdmin === true && !state.instances.some(isGlmInstance) && (state.instances.length === 0 || state.instances.some((instance) => !instance.readOnly));
   const setUpGlm = () => { setRailId(GLM_SETUP_ID); setFullView(true); };
   const levels = offeredEffortLevels(active, selection.model);

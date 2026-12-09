@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { productName } from "@/lib/brand";
 import { t } from "@/lib/i18n";
 import { usePageVisible } from "@/lib/page-visible";
+import { desktop } from "@/lib/desktop";
 
 export type LendView = DesktopLendView;
 
@@ -41,7 +42,7 @@ export function lendLine(view: LendView, app = productName()): string {
 /** `id`: the saved server, on this app's own page; null on a server's own page, where it is that server. `enabled`: false
  * reads nothing (a row that isn't a server saved by hand). */
 export function useLendComputer(id: string | null, enabled = true) {
-  const bridge = window.ogb?.lendComputer;
+  const bridge = desktop()?.lendComputer;
   const [view, setView] = useState<LendView | null>(null);
   const [pending, setPending] = useState<boolean | null>(null);
   const [error, setError] = useState("");

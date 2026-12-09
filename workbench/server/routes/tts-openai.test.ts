@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 import type { AppConfig } from "../config.ts";
 import { json, readBody } from "../harness/http.ts";
 import * as openai from "../tts/openai.ts";
+import { dispatchRoutes } from "./table.ts";
 import { createTtsRoutes } from "./tts.ts";
 
 let server: Server;
@@ -12,7 +13,7 @@ beforeAll(async () => {
   const route = createTtsRoutes({ config: () => cfg });
   server = createServer((req, res) => {
     const address = new URL(req.url ?? "/", "http://localhost");
-    void route({ req, res, url: address, path: address.pathname, method: req.method ?? "GET", json, readBody,
+    void dispatchRoutes(route, { req, res, url: address, path: address.pathname, method: req.method ?? "GET", json, readBody,
       auth: { kind: "loopback", scopes: ["admin", "client"] } });
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

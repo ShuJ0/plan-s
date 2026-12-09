@@ -13,6 +13,7 @@ import {
 import { productName } from "@/lib/brand";
 import { t } from "@/lib/i18n";
 import { useOtherServerName } from "@/lib/other-server";
+import { desktop } from "@/lib/desktop";
 
 /** The app's own version first; `server` (useOtherServerName: set only when the app's window shows another server) adds a
  * line naming it with the version its page runs. A browser, or an app too old to say, keeps the page's version on one line. */
@@ -46,7 +47,7 @@ export function AboutDialog({ open, onClose }: { open: boolean; onClose: () => v
 
   if (!open) return null;
 
-  const [version, connected] = aboutVersionLines({ app: window.ogb?.app, bundle: appVersion(), platform: platformLabel(window.ogb?.platform), server });
+  const [version, connected] = aboutVersionLines({ app: desktop()?.app, bundle: appVersion(), platform: platformLabel(desktop()?.platform), server });
 
   return (
     <div

@@ -2,7 +2,7 @@
 import { createReadStream } from "node:fs";
 
 import type { BrowserEvidence } from "../browser-evidence.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 export interface BrowserEvidenceRouteDeps {
   evidence: Pick<BrowserEvidence, "list" | "imageFile" | "exportTar">;
@@ -18,12 +18,9 @@ function count(value: string | null, min: number, max: number): number | null | 
   return number >= min && number <= max ? number : null;
 }
 
-export function createBrowserEvidenceRoutes(deps: BrowserEvidenceRouteDeps): RouteHandler {
-  return async ({ res, url, path, method, json }) => {
-    if (method !== "GET") return PASS;
-    let m = /^\/api\/threads\/([\w-]+)\/evidence$/u.exec(path);
-    if (m) {
-      if (!deps.threadExists(m[1]!)) return json(res, 404, { error: "no such conversation" });
+export function createBrowserEvidenceRoutes(deps: BrowserEvidenceRouteDeps): RouteEntry[] {
+  const list = async ({ res, url, json }: Parameters<RouteEntry["handler"]>[0], m: RegExpExecArray | null) => {
+      if (!deps.threadExists(m![1]!)) return json(res, 404, { error: "no such conversation" });
       const generation = url.searchParams.get("generation");
       const after = count(url.searchParams.get("after"), 0, Number.MAX_SAFE_INTEGER);
       const limit = count(url.searchParams.get("limit"), 1, 500);
@@ -31,24 +28,22 @@ export function createBrowserEvidenceRoutes(deps: BrowserEvidenceRouteDeps): Rou
         return json(res, 400, { error: "generation, after and limit must be a turn id, a step number and 1-500" });
       }
       res.setHeader("cache-control", "no-store");
-      return json(res, 200, { threadId: m[1], ...deps.evidence.list(m[1]!, { ...(generation ? { generation } : {}), ...(after !== undefined ? { after } : {}), ...(limit !== undefined ? { limit } : {}) }) });
-    }
-    m = /^\/api\/threads\/([\w-]+)\/evidence\.tar$/u.exec(path);
-    if (m) {
-      if (!deps.threadExists(m[1]!)) return json(res, 404, { error: "no such conversation" });
+      return json(res, 200, { threadId: m![1], ...deps.evidence.list(m![1]!, { ...(generation ? { generation } : {}), ...(after !== undefined ? { after } : {}), ...(limit !== undefined ? { limit } : {}) }) });
+  };
+  const tar = async ({ res, json }: Parameters<RouteEntry["handler"]>[0], m: RegExpExecArray | null) => {
+      if (!deps.threadExists(m![1]!)) return json(res, 404, { error: "no such conversation" });
       res.writeHead(200, {
         "content-type": "application/x-tar",
-        "content-disposition": `attachment; filename="browser-steps-${m[1]}.tar"`,
+        "content-disposition": `attachment; filename="browser-steps-${m![1]}.tar"`,
         "cache-control": "no-store",
         "x-content-type-options": "nosniff",
       });
-      try { await deps.evidence.exportTar(m[1]!, res); res.end(); }
+      try { await deps.evidence.exportTar(m![1]!, res); res.end(); }
       catch { res.destroy(); }
       return;
-    }
-    m = /^\/api\/threads\/([\w-]+)\/evidence\/([A-Za-z0-9-]{8,64})\/(step-\d{6,12}\.jpg)$/u.exec(path);
-    if (!m) return PASS;
-    const file = deps.threadExists(m[1]!) ? deps.evidence.imageFile(m[1]!, m[2]!, m[3]!) : null;
+  };
+  const image = async ({ res, json }: Parameters<RouteEntry["handler"]>[0], m: RegExpExecArray | null) => {
+    const file = deps.threadExists(m![1]!) ? deps.evidence.imageFile(m![1]!, m![2]!, m![3]!) : null;
     if (!file) return json(res, 404, { error: "no such screenshot" });
     res.writeHead(200, {
       "content-type": "image/jpeg",
@@ -63,4 +58,9 @@ export function createBrowserEvidenceRoutes(deps: BrowserEvidenceRouteDeps): Rou
       stream.pipe(res);
     });
   };
+  return [
+    { method: "GET", path: /^\/api\/threads\/([\w-]+)\/evidence$/u, handler: list },
+    { method: "GET", path: /^\/api\/threads\/([\w-]+)\/evidence\.tar$/u, handler: tar },
+    { method: "GET", path: /^\/api\/threads\/([\w-]+)\/evidence\/([A-Za-z0-9-]{8,64})\/(step-\d{6,12}\.jpg)$/u, handler: image },
+  ];
 }

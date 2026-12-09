@@ -12,6 +12,7 @@ import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-se
 
 import { SidebarSectionHeader } from "./SidebarSectionHeader";
 import { UpdateIndicator } from "./UpdateIndicator";
+import { desktop } from "@/lib/desktop";
 
 
 function NavRow({
@@ -90,7 +91,7 @@ export function SidebarAppsButton() {
 export function useAutomationsNeedYou(): boolean {
   const { routines, webhooks, routineRuns, bots } = useStoreSelector((state) => ({ routines: state.routines, webhooks: state.webhooks, routineRuns: state.routineRuns, bots: state.bots }), sameFields);
   const appTriggers = useAppTriggers();
-  const routinesOnly = typeof window !== "undefined" && window.ogb?.remoteClient?.active === true;
+  const routinesOnly = typeof window !== "undefined" && desktop()?.remoteClient?.active === true;
   const unseenProblem = useMemo(() => hasUnseenProblemRun(automationsFrom({
     routines, webhooks: routinesOnly ? [] : webhooks, appTriggers: appTriggers.triggers, runs: routineRuns, bots,
   })), [routines, webhooks, appTriggers.triggers, routineRuns, bots, routinesOnly]);

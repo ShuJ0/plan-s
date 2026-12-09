@@ -6,7 +6,7 @@ import { startFakeOpenRouterVideo, type FakeOpenRouterVideo } from "../testing/f
 import { createVideoProviders } from "../video-generation.ts";
 import { modelgoImageModels } from "./image-settings.ts";
 import { createMediaModelRoutes, mediaModels } from "./media-models.ts";
-import { PASS } from "./table.ts";
+import { PASS, dispatchRoutes } from "./table.ts";
 
 let openrouter: FakeOpenRouterVideo;
 afterEach(() => openrouter?.stop());
@@ -68,7 +68,8 @@ describe("the image and video models the chat's menu offers", () => {
 
   it("answers GET /api/media/models and nothing else", async () => {
     const t = await setup();
-    const handler = createMediaModelRoutes({ config: () => ({ xai: { key: "xai-secret" } }), providers: t.deps.providers, fetch: t.route });
+    const entries = createMediaModelRoutes({ config: () => ({ xai: { key: "xai-secret" } }), providers: t.deps.providers, fetch: t.route });
+    const handler = async (ctx: never) => (await dispatchRoutes(entries, ctx)) ? undefined : PASS;
     let sent: unknown;
     const res = { setHeader: () => res } as never;
     const json = ((_res: unknown, status: number, body: unknown) => { sent = { status, body }; }) as never;

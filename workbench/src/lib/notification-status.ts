@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { requestNotificationPermission } from "./notify";
+import { desktop as desktopBridge } from "@/lib/desktop";
 
 type DesktopBridge = NonNullable<NonNullable<Window["ogb"]>["desktopNotifications"]>;
 export type DesktopNotificationStatus = NonNullable<Awaited<ReturnType<NonNullable<DesktopBridge["status"]>>>>;
@@ -67,9 +68,9 @@ interface Snapshot {
   detail: string | null;
 }
 
-const bridge = () => (typeof window === "undefined" ? undefined : window.ogb?.desktopNotifications);
+const bridge = () => (typeof window === "undefined" ? undefined : desktopBridge()?.desktopNotifications);
 const browserPermission = (): BrowserNotificationPermission => (typeof Notification === "undefined" ? "unsupported" : Notification.permission);
-const platform = () => (typeof window === "undefined" ? undefined : window.ogb?.platform);
+const platform = () => (typeof window === "undefined" ? undefined : desktopBridge()?.platform);
 
 let desktop: DesktopNotificationStatus | null | undefined;
 let browserTestFailed = false;

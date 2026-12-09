@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { requiredScope, serviceAllowed } from "../request-auth.ts";
 import { createPerfDiagnosticsRoutes, STORAGE_MEASURE_PATH, STORAGE_PATH } from "../routes/perf-diagnostics.ts";
-import type { RouteContext } from "../routes/table.ts";
+import { dispatchRoutes, type RouteContext } from "../routes/table.ts";
 import type { StorageReport } from "./disk-usage.ts";
 import { cloudStorage, createPerfHost } from "./perf-host.ts";
 import { createStorageMeasure, MEASURE_GAP_MS, readVolumeNow } from "./storage-measure.ts";
@@ -74,7 +74,7 @@ describe("the storage routes", () => {
   const report = { v: 1, at: START, running: false } as unknown as StorageReport;
   async function call(method: "GET" | "POST", path: string, deps: Parameters<typeof createPerfDiagnosticsRoutes>[0]) {
     let answered: { status: number; body: unknown } | null = null;
-    await createPerfDiagnosticsRoutes(deps)({
+    await dispatchRoutes(createPerfDiagnosticsRoutes(deps), {
       req: {} as RouteContext["req"], res: { setHeader: () => undefined } as unknown as RouteContext["res"], url: new URL(`http://x${path}`), path, method,
       auth: {} as RouteContext["auth"], json: ((_res: unknown, status: number, body: unknown) => { answered = { status, body }; }) as unknown as RouteContext["json"],
       readBody: (async () => null) as unknown as RouteContext["readBody"],

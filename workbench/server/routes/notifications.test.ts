@@ -7,7 +7,7 @@ import type { NotificationLogEntry } from "../../shared/notification.ts";
 import { clearNotificationLog, forgetNotificationReader, insertNotificationLog, markNotificationLogRead, recentNotificationLog } from "../message-db.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { createNotificationRoutes, notificationListedFor, readThreadNotifications } from "./notifications.ts";
-import { dispatchRoutes } from "./table.ts";
+import { dispatchRoutes, type RouteEntry } from "./table.ts";
 
 const servers: Server[] = [];
 afterEach(async () => {
@@ -22,7 +22,7 @@ async function serve(
   reaches?: (auth: RequestAuth, entry: NotificationLogEntry) => boolean,
 ) {
   const deps = { recent: vi.fn(() => entries), markRead: vi.fn(), clear: vi.fn() };
-  const routes = [createNotificationRoutes(deps, notificationListedFor(shown, reaches))];
+  const routes: RouteEntry[] = createNotificationRoutes(deps, notificationListedFor(shown, reaches));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const handled = await dispatchRoutes(routes, {

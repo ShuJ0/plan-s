@@ -1,5 +1,6 @@
 import { t } from "@/lib/i18n";
 import { useWindowPlace, windowPlaceName } from "../WindowPlaceTitle";
+import { desktop } from "@/lib/desktop";
 
 export type PlaceKind = "computer" | "cloud" | "team" | "server";
 
@@ -13,7 +14,7 @@ export interface SettingsPlace {
 
 /** The desktop app's own page for this computer: not a browser, a server's page, or client mode. */
 export function pageIsThisComputer(): boolean {
-  return typeof window !== "undefined" && window.ogb?.app?.ownPage === true && window.ogb?.remoteClient?.active !== true;
+  return typeof window !== "undefined" && desktop()?.app?.ownPage === true && desktop()?.remoteClient?.active !== true;
 }
 
 /** The place on screen as Settings names it: the same name as the rail and the title bar, This computer by default. */

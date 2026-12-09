@@ -11,6 +11,7 @@ import { json, readBody } from "../harness/http.ts";
 import type { OnePasswordLogins } from "../onepassword.ts";
 import { requiredScope, type RequestAuth } from "../request-auth.ts";
 import { createLoginRoutes, LOGIN_ERRORS, parseBitwardenSecretsCredentials } from "../routes/logins.ts";
+import { createLoginService } from "../routes/logins-service.ts";
 import { dispatchRoutes } from "../routes/table.ts";
 import { createVaultRoutes } from "../routes/vault.ts";
 import { encryptForBitwarden, fakeBws, type FakeBwsSecret } from "../testing/fake-bws.ts";
@@ -337,7 +338,7 @@ describe("Settings → Vault → Bitwarden Secrets Manager", () => {
       list: () => [], status: () => ({ connected: false }) } as unknown as OnePasswordLogins;
     const logins = new BotLogins(store, onePassword, () => [], () => {}, null, secrets);
     const deps = logins.routes((id) => id === "pepper");
-    const routes = [createLoginRoutes(deps), createVaultRoutes({ logins: deps, secrets: store, linked: () => logins.linkedSecrets(), reader: () => (team ? TEAM_READER : { person: "m1", team: false }) })];
+    const routes = [createLoginRoutes(createLoginService(deps)), createVaultRoutes({ logins: deps, secrets: store, linked: () => logins.linkedSecrets(), reader: () => (team ? TEAM_READER : { person: "m1", team: false }) })];
     const server = createServer(async (req, res) => {
       const url = new URL(req.url ?? "/", "http://localhost");
       const auth = { kind: "loopback", scopes: ["admin"] } as unknown as RequestAuth;

@@ -2,7 +2,7 @@
 // The system temp folder is searched only when the person asks (other apps start the same runtime). Answers carry sizes and counts, never paths.
 import type { LeftoverRemoval, LeftoverScan } from "../drivers/antigravity-temp.ts";
 import { HOSTED_PROVIDER_SETTINGS_ERROR } from "../hosted-models.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 export interface AntigravityLeftoverRouteDeps {
   hosted: boolean;
@@ -11,16 +11,13 @@ export interface AntigravityLeftoverRouteDeps {
   remove(): Promise<LeftoverRemoval>;
 }
 
-const ROUTE = /^\/api\/instances\/([\w.-]+)\/leftover-files(\/remove)?$/u;
+const ONE = /^\/api\/instances\/([\w.-]+)\/leftover-files$/u;
+const REMOVE = /^\/api\/instances\/([\w.-]+)\/leftover-files\/remove$/u;
 export const BUSY_LEFTOVER_ERROR = "Already looking for leftover files. Try again in a moment.";
 
-export function createAntigravityLeftoverRoutes(deps: AntigravityLeftoverRouteDeps): RouteHandler {
+export function createAntigravityLeftoverRoutes(deps: AntigravityLeftoverRouteDeps): RouteEntry[] {
   let busy = false;
-  return async ({ req, res, path, method, json, readBody }) => {
-    const match = ROUTE.exec(path);
-    if (!match) return PASS;
-    const removing = Boolean(match[2]);
-    if (method !== (removing ? "POST" : "GET")) return PASS;
+  const leftover = async (removing: boolean, { req, res, json, readBody }: Parameters<RouteEntry["handler"]>[0], match: RegExpExecArray | null) => {
     if (deps.hosted) return json(res, 403, { error: HOSTED_PROVIDER_SETTINGS_ERROR });
     if (removing) {
       // JSON-only, so a hostile page cannot send it as a simple request.
@@ -29,7 +26,7 @@ export function createAntigravityLeftoverRoutes(deps: AntigravityLeftoverRouteDe
       }
       await readBody(req, 4096);
     }
-    if (!deps.isAntigravity(match[1]!)) return json(res, 404, { error: "Only Antigravity has leftover files to clear." });
+    if (!deps.isAntigravity(match![1]!)) return json(res, 404, { error: "Only Antigravity has leftover files to clear." });
     if (busy) return json(res, 409, { error: BUSY_LEFTOVER_ERROR });
     busy = true;
     res.setHeader("cache-control", "no-store");
@@ -46,4 +43,8 @@ export function createAntigravityLeftoverRoutes(deps: AntigravityLeftoverRouteDe
       busy = false;
     }
   };
+  return [
+    { method: "GET", path: ONE, handler: (ctx, match) => leftover(false, ctx, match) },
+    { method: "POST", path: REMOVE, handler: (ctx, match) => leftover(true, ctx, match) },
+  ];
 }

@@ -4,8 +4,10 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { api, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { SETTINGS_INPUT, SettingsField, SettingsFormFoot, SettingsGroup, SettingsRows, StatusDot } from "./SettingsPrimitives";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { desktop } from "@/lib/desktop";
 
 const TOKEN_URL = "https://dash.cloudflare.com/profile/api-tokens";
 const ACCOUNT_ID = /^[0-9a-f]{32}$/i;
@@ -39,12 +41,13 @@ export function WorkersAiKeyCard({ failureText }: { failureText: (result: { reas
     try {
       // The account ID first: the token's check on save needs it.
       if (accountChanged || (draft && !savedAccount)) {
-        applied(await api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify({ decider: { workersAiAccountId: accountId } }) }));
+        applied(await sendConfig({ patch: { decider: { workersAiAccountId: accountId } } }));
       }
       if (draft || clearing) {
-        applied(window.ogb?.setCredential
-          ? await window.ogb.setCredential("workersAiToken", draft)
-          : await api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify({ decider: { workersAiToken: draft } }) }));
+        const bridge = desktop();
+        applied(bridge?.setCredential
+          ? await bridge.setCredential("workersAiToken", draft)
+          : await sendConfig({ patch: { decider: { workersAiToken: draft } } }));
       }
       setToken("");
       setAccount(null);

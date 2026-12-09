@@ -6,6 +6,7 @@ import type { ConfigStatus, Group, Message, useStore } from "@/state/store";
 import { ACTION_ICON, type MessageMenuItem } from "@/components/MessageActions";
 import { useSpeakAction } from "@/components/SpeakButton";
 import { openConversationDialog, TEAM_MEMORY_ITEM, TeamMemorySavesContext } from "@/components/conversation-share/conversation-share";
+import { desktop } from "@/lib/desktop";
 
 export type PinAction = { pinned: boolean; onToggle: () => void; hint?: string };
 
@@ -17,7 +18,7 @@ export function replyAndCopy(onReply: () => void, text: string): MessageMenuItem
 }
 
 export function roomPin(group: Pick<Group, "id" | "pinnedMessageId">, message: Message, dispatch: ReturnType<typeof useStore>["dispatch"]): PinAction | undefined {
-  if (window.ogb?.remoteClient?.active) return undefined;
+  if (desktop()?.remoteClient?.active) return undefined;
   const pinned = group.pinnedMessageId === message.id;
   return {
     pinned,

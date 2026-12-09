@@ -22,7 +22,8 @@ import { sendingSession } from "../sending-sessions.ts";
 import { ownWindowLine } from "../own-window-sends.ts";
 import { typedWords } from "../typed-sends.ts";
 import { USER_ERROR } from "../user-errors.ts";
-import { createBotMessageRoutes, type BotMessageRouteDeps } from "./bot-messages.ts";
+import { createBotMessageRoutes } from "./bot-messages.ts";
+import { createBotMessageService, type BotMessageServiceDeps } from "./bot-messages-service.ts";
 import { dispatchRoutes } from "./table.ts";
 
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
@@ -45,29 +46,29 @@ class DirectSendRefused extends Error {
   }
 }
 
-type AcceptInput = Parameters<BotMessageRouteDeps["acceptDirectSend"]>[0];
+type AcceptInput = Parameters<BotMessageServiceDeps["acceptDirectSend"]>[0];
 
-async function fixture(over: Partial<Record<keyof BotMessageRouteDeps, unknown>> = {}, desktopManaged = true) {
+async function fixture(over: Partial<Record<keyof BotMessageServiceDeps, unknown>> = {}, desktopManaged = true) {
   const store = new Store(() => sonnet);
   const bot = store.createBot({ name: "Scout" });
   const threadId = bot.threadId;
   const sequencer = new SendSequencer();
-  type StartOpts = NonNullable<Parameters<BotMessageRouteDeps["startTurn"]>[2]>;
+  type StartOpts = NonNullable<Parameters<BotMessageServiceDeps["startTurn"]>[2]>;
   const state: {
     accepted: AcceptInput[]; hold: Promise<void> | null; refuse: DirectSendRefused | null; busy: boolean;
     prompts: string[];
     started: Array<{ text: string; opts: StartOpts }>;
-    relayed: Array<Parameters<BotMessageRouteDeps["relayedReaction"]>>;
+    relayed: Array<Parameters<BotMessageServiceDeps["relayedReaction"]>>;
     serverPresses: Array<{ threadId: string; messageId: string; type: string }>; serverAnswer: "handled" | "refused" | null; records: string | null;
     fromPhone: boolean; phoneSends: string[]; setupSaw: boolean[];
   } = { accepted: [], hold: null, refuse: null, busy: false, prompts: [], started: [], relayed: [], serverPresses: [], serverAnswer: null, records: null, fromPhone: false, phoneSends: [], setupSaw: [] };
-  const startTurn: BotMessageRouteDeps["startTurn"] = async (botId, text, opts = {}) => {
+  const startTurn: BotMessageServiceDeps["startTurn"] = async (botId, text, opts = {}) => {
     state.started.push({ text, opts });
     state.prompts.push(promptWithReply(text, opts.replyTo));
     return store.appendMessage(opts.threadId ?? store.bot(botId)!.threadId, { role: "user", kind: "text", text, replyToId: opts.replyTo?.id, sendId: opts.sendId });
   };
 
-  const accept: BotMessageRouteDeps["acceptDirectSend"] = (input, guardedStart) => {
+  const accept: BotMessageServiceDeps["acceptDirectSend"] = (input, guardedStart) => {
     state.accepted.push(input);
     if (guardedStart) return guardedStart(store.projectBotForTask(input.botId, input.threadId)!);
     state.prompts.push(promptWithReply(input.text, input.replyTo));
@@ -92,7 +93,7 @@ async function fixture(over: Partial<Record<keyof BotMessageRouteDeps, unknown>>
       return { ok: true as const, threadId: input.threadId, message };
     });
   };
-  const replyTarget: BotMessageRouteDeps["resolveReplyTarget"] = (thread, value) => {
+  const replyTarget: BotMessageServiceDeps["resolveReplyTarget"] = (thread, value) => {
     if (value === undefined || value === null || value === "") return undefined;
     const target = store.messagesFor(thread).find((message) => message.id === value);
     if (!target || (target.kind !== "text" && target.kind !== "widget") || !target.text?.trim()) {
@@ -125,7 +126,7 @@ async function fixture(over: Partial<Record<keyof BotMessageRouteDeps, unknown>>
     turnSelection: () => undefined,
     registry: { get: () => ({ instanceId: "claude", driverKind: "claudeAgent" }) },
     policyModelRefusal: () => undefined,
-    relayedReaction: (...args: Parameters<BotMessageRouteDeps["relayedReaction"]>) => { state.relayed.push(args); },
+    relayedReaction: (...args: Parameters<BotMessageServiceDeps["relayedReaction"]>) => { state.relayed.push(args); },
     fromPhone: () => state.fromPhone,
     notePhoneSend: (sendId: string) => { state.phoneSends.push(sendId); },
     pressRecords: () => state.records,
@@ -134,8 +135,8 @@ async function fixture(over: Partial<Record<keyof BotMessageRouteDeps, unknown>>
       return state.serverAnswer;
     },
     ...over,
-  } as unknown as BotMessageRouteDeps;
-  const routes = [createBotMessageRoutes(deps)];
+  } as unknown as BotMessageServiceDeps;
+  const routes = createBotMessageRoutes(createBotMessageService(deps));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {

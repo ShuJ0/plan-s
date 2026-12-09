@@ -6,7 +6,8 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { z } from "zod";
 import { waitForLocalVmReady } from "@/lib/local-vm-readiness";
 import { CalendarClock, ChevronRight, Columns2, Globe, Hand, Loader2, Maximize2, Monitor, Moon, Power, Settings, X } from "lucide-react";
-import { api, ApiError, currentTaskBot, type Bot, type ConfigStatus } from "@/state/store"; import { sameFields, useStoreActions, useStoreSelector } from "@/state/store-select";
+import { api, ApiError, currentTaskBot, type Bot, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store"; import { sameFields, useStoreActions, useStoreSelector } from "@/state/store-select";
 import { setAdvancedMode, useAdvancedMode } from "@/lib/interface-mode";
 import { SIMPLE_ONLY } from "@/lib/simple-only";
 import { ComputerFilesPane } from "./ComputerFilesPane";
@@ -51,6 +52,7 @@ import { openPlaceAction, panelCloudRefusal, placeBlocked, placeFacts, placeHasI
 import type { PlaceActionId, PlaceFacts, PlaceView } from "../../shared/place-view";
 import { t } from "@/lib/i18n";
 import { LocalizedPanelError, panelErrorText } from "@/lib/computer-messages";
+import { desktop } from "@/lib/desktop";
 
 interface VpsComputerStatus {
   configured: boolean;
@@ -333,7 +335,7 @@ export function ComputerPanel({
 
   useEffect(() => {
     let alive = true;
-    const dv = window.ogb?.desktopViewer;
+    const dv = desktop()?.desktopViewer;
     if (dv?.currentState) {
       void dv
         .currentState()
@@ -763,12 +765,12 @@ export function ComputerPanel({
   // 15+), so repeated empty frames mean denied.
   const [localMisses, setLocalMisses] = useState(0);
   useEffect(() => {
-    if (panelView !== "computer" || phase !== "local" || !computerStatusCurrent || !window.ogb || isLinux || !pageVisible) return;
+    if (panelView !== "computer" || phase !== "local" || !computerStatusCurrent || !desktop() || isLinux || !pageVisible) return;
     let alive = true;
     setLocalMisses(0);
     const shoot = async () => {
       try {
-        const url = await window.ogb!.screenFrame();
+        const url = await desktop()!.screenFrame();
         if (alive && url) setLocalFrame(url);
         else if (alive) setLocalMisses((n) => n + 1);
       } catch {
@@ -887,7 +889,7 @@ export function ComputerPanel({
   takeControlNow.current = takeControl;
   const handBack = async () => {
     setError(null);
-    void window.ogb?.desktopViewer?.close(bot.id);
+    void desktop()?.desktopViewer?.close(bot.id);
     await takeover.handBack().catch((cause) => setError(cause instanceof Error ? cause : String(cause)));
   };
 
@@ -1040,9 +1042,9 @@ export function ComputerPanel({
     setError(null);
     try {
       if (!builtInBrowserEnabled(state.config)) {
-        const config: ConfigStatus = await api("/api/config", {
+        const config: ConfigStatus = await sendConfig({
           method: "PATCH",
-          body: JSON.stringify({ features: { browser: true } }),
+          patch: { features: { browser: true } },
         });
         dispatch({ type: "configStatus", config });
       }
@@ -1365,7 +1367,7 @@ export function ComputerPanel({
               {bot.computer === "cloud" && (phase === "unconfigured" || phase === "error") && cloudView.action?.id !== "add-boat-key" && placeActionButton(cloudView)}
               {phase === "local" && !isLinux && localMisses >= 3 && (
                 <button
-                  onClick={() => window.ogb?.permOpenSettings?.("screen")}
+                  onClick={() => desktop()?.permOpenSettings?.("screen")}
                   className="mt-1 rounded-lg bg-control px-3 py-1.5 text-[12px] text-ink hover:bg-raised-hover"
                 >
                   {t("computer.openSettings")}
@@ -1494,7 +1496,7 @@ export function ComputerPanel({
         {advanced &&
           phase === "vm" &&
           vmStatus?.mode === "per-bot" &&
-          window.ogb?.desktopWorkspace &&
+          desktop()?.desktopWorkspace &&
           onOpenVmWorkspace && (
             <button
               type="button"

@@ -15,15 +15,16 @@ import { CitationBadge } from "./CitationUI";
 import type { CitationAttachment } from "@/lib/citations";
 import { t } from "@/lib/i18n";
 import { attachNoticeText, pasteSummaryText, sizeText } from "@/lib/attach-notice";
+import { desktop } from "@/lib/desktop";
 
 /** Electron 32 removed File.path — only the preload can name a file. */
 export function pathForFile(file: File): string {
-  return window.ogb?.getPathForFile?.(file) ?? "";
+  return desktop()?.getPathForFile?.(file) ?? "";
 }
 
 /** A file's place for a bot on this same computer: the desktop app on its own server, never one paired to another. */
 export function localPathForFile(file: File): string {
-  return window.ogb?.remoteClient?.active === true ? "" : pathForFile(file);
+  return desktop()?.remoteClient?.active === true ? "" : pathForFile(file);
 }
 
 export function ComposerAttachments({

@@ -9,6 +9,7 @@ import { useDesktopCapabilities } from "./DesktopCapabilities";
 import { lendLine, useLendComputer } from "@/lib/use-lend-computer";
 import { cn } from "@/lib/cn";
 import { Switch } from "./SettingsPrimitives";
+import { desktop } from "@/lib/desktop";
 
 /** `setting`: a Settings switch row's type (a 14 px title, a 13 px line), with no box of its own. */
 type Look = "row" | "panel" | "setting";
@@ -44,7 +45,7 @@ export function LendComputerSwitch({ id, look = "row", onChoose, quietReasons = 
  * that only the app on a computer can lend it, with where to get it. Nothing on this app's own page. */
 export function LendHere({ appNeeded = false }: { appNeeded?: boolean }) {
   const { capabilities } = useDesktopCapabilities();
-  if (window.ogb?.lendComputer && pageOnRemoteServer(capabilities)) return <LendComputerSwitch id={null} look="panel" quietReasons={!appNeeded} />;
+  if (desktop()?.lendComputer && pageOnRemoteServer(capabilities)) return <LendComputerSwitch id={null} look="panel" quietReasons={!appNeeded} />;
   if (!appNeeded || capabilities.host.label !== "Browser") return null;
   return <p data-lend-browser className="mt-3 text-center text-[12px] leading-4 text-ink-secondary">
     {t("lend.browser", { app: productName() })}{" "}
@@ -55,7 +56,7 @@ export function LendHere({ appNeeded = false }: { appNeeded?: boolean }) {
 /** The add form: lend to the server being added once it is paired, if it turns out to be the person's own. Off unless
  * turned on; never shown when pairing a saved server again, where off would read as stopping it. */
 export function AddFormLendSwitch({ address }: { address: string }) {
-  const wish = window.ogb?.lendComputer?.wish;
+  const wish = desktop()?.lendComputer?.wish;
   const [on, setOn] = useState(false);
   const trimmed = address.trim();
   useEffect(() => { if (wish && trimmed) void wish(trimmed, on).catch(() => {}); }, [wish, trimmed, on]);

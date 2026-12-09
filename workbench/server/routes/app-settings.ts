@@ -1,6 +1,6 @@
 import { isWindowPrefId, WINDOW_PREFS, windowPrefReportSchema, type WindowPrefId } from "../../shared/app-settings.ts";
 import type { RequestAuth } from "../request-auth.ts";
-import { PASS, type RouteContext, type RouteHandler } from "./table.ts";
+import { PASS, type RouteContext, type RouteEntry, type RouteHandler } from "./table.ts";
 
 export const INTERNAL_APP_SETTINGS_PATH = "/api/internal/app-settings";
 export const WINDOW_PREFS_PATH = "/api/window-prefs";
@@ -27,8 +27,10 @@ export function createWindowPrefs(deps: {
   windowOpen(): boolean;
 }) {
   const values = new Map<WindowPrefId, unknown>();
-  const routes: RouteHandler = async ({ req, res, path, method, auth, json, readBody }) => {
-    if (method !== "PUT" || path !== WINDOW_PREFS_PATH) return PASS;
+  const routes: RouteEntry[] = [{
+    method: "PUT",
+    path: WINDOW_PREFS_PATH,
+    handler: async ({ req, res, auth, json, readBody }) => {
     if (!deps.ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner's window reports its preferences." });
     const parsed = windowPrefReportSchema.safeParse(await readBody(req));
     if (!parsed.success) return json(res, 400, { error: "values must be an object of preference id to value" });
@@ -36,7 +38,8 @@ export function createWindowPrefs(deps: {
       if (isWindowPrefId(id) && WINDOW_PREFS[id].safeParse(value).success) values.set(id, value);
     }
     return json(res, 200, { ok: true });
-  };
+    },
+  }];
   return {
     routes,
     read: (id: WindowPrefId) => values.get(id),

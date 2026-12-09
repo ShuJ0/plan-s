@@ -5,7 +5,9 @@ import { FISH_TTS_MODELS, type FishTtsModel } from "../../shared/fish-voice";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check, Loader2, Volume2 } from "lucide-react";
 
-import { api, useStore, type Bot, type ConfigStatus } from "@/state/store";
+import { api, type Bot, type ConfigStatus } from "@/state/store";
+import { useSettingsStore } from "@/state/store-domains";
+import { sendConfig } from "@/state/config-write-store";
 import { useDesktopCapabilities } from "@/components/DesktopCapabilities";
 import { speaker } from "@/lib/tts";
 import { useSpeech } from "@/lib/tts/useSpeech";
@@ -28,6 +30,7 @@ import { Switch } from "./SettingsPrimitives";
 import { KeysLink } from "./keys/KeysLink";
 import { VOICE_PLAYBACK_RATES } from "../../shared/voice-playback";
 import { imeComposing } from "@/lib/send-key";
+import { desktop } from "@/lib/desktop";
 
 export function VoiceSettings({
   bot,
@@ -38,8 +41,8 @@ export function VoiceSettings({
   onPatch: (patch: Partial<Pick<Bot, "voice" | "speakReplies" | "voiceNotes" | "voiceNoteEveryReply">> & { voicePlaybackRate?: number | null }) => void;
   workspaceConfigurationLocked?: boolean;
 }) {
-  const { state, dispatch } = useStore();
-  const tts = state.config?.tts;
+  const { config, dispatch } = useSettingsStore();
+  const tts = config?.tts;
   const advanced = useAdvancedMode();
 
   const [keyDraft, setKeyDraft] = useState<VoiceKeyDraft>({ provider: null, value: "" });
@@ -217,7 +220,7 @@ export function VoiceSettings({
     setSwitching(true);
     setKeyDraft({ provider: null, value: "" });
     setError(null);
-    api("/api/config", { method: "PUT", body: JSON.stringify({ tts: { provider: next } }) })
+    sendConfig({ patch: { tts: { provider: next } } })
       .then((status: ConfigStatus) => {
         if (next === "openai" && currentBot.current.id === bot.id && !OPENAI_VOICES.some((voice) => voice === currentBot.current.voice)) {
           onPatch({ voice: DEFAULT_OPENAI_VOICE });
@@ -241,12 +244,10 @@ export function VoiceSettings({
     if (!nextKey || !cloudProvider || keyDraft.provider !== cloudProvider.id) return Promise.resolve();
     setSaving(true);
     setError(null);
-    const request = window.ogb?.setCredential
-      ? window.ogb.setCredential(cloudProvider.credential, nextKey)
-      : api("/api/config", {
-          method: "PUT",
-          body: JSON.stringify({ tts: { [cloudProvider.configField]: nextKey } }),
-        });
+    const bridge = desktop();
+    const request = bridge?.setCredential
+      ? bridge.setCredential(cloudProvider.credential, nextKey)
+      : sendConfig({ patch: { tts: { [cloudProvider.configField]: nextKey } } });
     return request
       .then((status: ConfigStatus) => {
         dispatch({ type: "configStatus", config: status });
@@ -266,7 +267,7 @@ export function VoiceSettings({
     }
     setSavingServer(true);
     setError(null);
-    return api("/api/config", { method: "PUT", body: JSON.stringify({ tts: { baseUrl: next, model: model.trim() } }) })
+    return sendConfig({ patch: { tts: { baseUrl: next, model: model.trim() } } })
       .then((status: ConfigStatus) => dispatch({ type: "configStatus", config: status }))
       .catch((e: Error) => setError(e.message))
       .finally(() => setSavingServer(false));
@@ -276,7 +277,7 @@ export function VoiceSettings({
     if (fishModel === tts?.fishModel || savingFishModel) return;
     setSavingFishModel(true);
     setError(null);
-    api("/api/config", { method: "PUT", body: JSON.stringify({ tts: { fishModel } }) })
+    sendConfig({ patch: { tts: { fishModel } } })
       .then((status: ConfigStatus) => dispatch({ type: "configStatus", config: status }))
       .catch((e: Error) => setError(e.message))
       .finally(() => setSavingFishModel(false));
@@ -511,7 +512,7 @@ export function VoiceSettings({
         <label className="mt-4 block text-[13px] text-ink-secondary">
           {t("voice.gemini.model")}
           <Select value={tts.model || "gemini-3.8-flash-lite-tts"} className="mt-2 w-full" onChange={(event) => {
-            void api("/api/config", { method: "PUT", body: JSON.stringify({ tts: { model: event.target.value } }) })
+            void sendConfig({ patch: { tts: { model: event.target.value } } })
               .then((status: ConfigStatus) => dispatch({ type: "configStatus", config: status }))
               .catch((error: Error) => setError(error.message));
           }}>

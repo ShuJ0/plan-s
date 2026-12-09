@@ -34,7 +34,8 @@ import { shortPath } from "@/lib/short-path";
 import { activeLocale, t } from "@/lib/i18n";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { roomMemoryCaptureEnabled } from "@/lib/feature-flags";
-import { api, ApiError, type Bot, type ConfigStatus } from "@/state/store";
+import { ApiError, type Bot, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { Switch } from "../SettingsPrimitives";
 import { useDesktopCapabilities } from "../DesktopCapabilities";
 import { inputCls } from "./field";
@@ -264,9 +265,9 @@ export function MemorySection({ bot, active = true, onToggle }: { bot: Bot; acti
     setRoomsSaving(true);
     setRoomsError("");
     try {
-      const config: ConfigStatus = await api("/api/config", {
+      const config: ConfigStatus = await sendConfig({
         method: "PATCH",
-        body: JSON.stringify({ features: { roomMemoryCapture: !learnFromRooms } }),
+        patch: { features: { roomMemoryCapture: !learnFromRooms } },
       });
       dispatch({ type: "configStatus", config });
     } catch (cause) {

@@ -4,21 +4,28 @@
 import { SUGGESTED_SECTION_SIZE } from "../../shared/app-suggestions.ts";
 import type { AppSuggestions } from "../host/app-suggestions.ts";
 import type { BotRecord } from "../store.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { PASS, type RouteEntry, type RouteHandler } from "./table.ts";
 
 const MAX_LIMIT = 20;
 const MAX_QUERY = 200;
 
-export function createAppSuggestionRoutes(host: Pick<AppSuggestions, "suggest" | "pick">): RouteHandler {
-  return async ({ res, url, path, method, json }) => {
-    if (method === "GET" && path === "/api/connectors/suggestions") {
-      const limit = Number(url.searchParams.get("limit"));
-      const botId = url.searchParams.get("botId") ?? undefined, about = url.searchParams.get("for")?.trim().toLowerCase() || undefined;
-      return json(res, 200, await host.suggest({ limit: Number.isInteger(limit) && limit > 0 ? Math.min(limit, MAX_LIMIT) : SUGGESTED_SECTION_SIZE, ...(botId ? { botId } : {}), ...(about ? { about } : {}) }));
-    }
-    if (method === "POST" && path === "/api/connectors/suggestions/pick") return json(res, 200, await host.pick(SUGGESTED_SECTION_SIZE));
-    return PASS;
-  };
+export function createAppSuggestionRoutes(host: Pick<AppSuggestions, "suggest" | "pick">): RouteEntry[] {
+  return [
+    {
+      method: "GET",
+      path: "/api/connectors/suggestions",
+      handler: async ({ res, url, json }) => {
+        const limit = Number(url.searchParams.get("limit"));
+        const botId = url.searchParams.get("botId") ?? undefined, about = url.searchParams.get("for")?.trim().toLowerCase() || undefined;
+        return json(res, 200, await host.suggest({ limit: Number.isInteger(limit) && limit > 0 ? Math.min(limit, MAX_LIMIT) : SUGGESTED_SECTION_SIZE, ...(botId ? { botId } : {}), ...(about ? { about } : {}) }));
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/connectors/suggestions/pick",
+      handler: async ({ res, json }) => json(res, 200, await host.pick(SUGGESTED_SECTION_SIZE)),
+    },
+  ];
 }
 
 export interface AppFindDeps {

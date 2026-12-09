@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Check, Copy, Download, ExternalLink, KeyRound, Loader2, LogIn, TerminalSquare, X } from "lucide-react";
-import { api, ApiError, type InstanceInfo, useStore } from "@/state/store";
+import { api, ApiError, type InstanceInfo } from "@/state/store";
+import { useSettingsStore } from "@/state/store-domains";
+import { useStoreActions, useStoreDispatch } from "@/state/store-select";
 import { cn } from "@/lib/cn";
 import { useSignInStarted } from "@/lib/connect-ai-events";
 import { intlLocale, t } from "@/lib/i18n";
@@ -21,6 +23,7 @@ import { openKeySettings } from "./keys/key-focus";
 import { KeyRow, SavedKeyLine } from "./keys/KeyRow";
 import { OllamaStatusLine } from "./OllamaStatusLine";
 import { keyOnlyEngine } from "../../shared/engine-sign-in";
+import { desktop } from "@/lib/desktop";
 
 export function needsSignIn(instance: InstanceInfo | undefined): boolean {
   return instance?.snapshot.state === "available" && instance.snapshot.authenticated === false;
@@ -36,7 +39,7 @@ export function needsCli(instance: InstanceInfo | undefined): boolean {
 }
 
 export function serverTerminal(cloudHome: boolean): boolean {
-  return Boolean(window.ogb?.openInstallTerminal) && window.ogb?.remoteClient?.active !== true && !cloudHome;
+  return Boolean(desktop()?.openInstallTerminal) && desktop()?.remoteClient?.active !== true && !cloudHome;
 }
 
 export function CommandRow({
@@ -66,7 +69,7 @@ export function CommandRow({
     : status === "failed" ? <X size={size} className="text-danger" /> : <Copy size={size} />;
 
   const openTerminal = async () => {
-    const opened = await window.ogb!.openInstallTerminal!(command);
+    const opened = await desktop()!.openInstallTerminal!(command);
     settle(opened ? "opened" : "copied");
   };
 
@@ -154,7 +157,8 @@ export function CommandRow({
 }
 
 function ServerEngineInstall({ instance, mode, command, quiet = false }: { instance: InstanceInfo; mode: "install" | "update"; command: string | null; quiet?: boolean }) {
-  const { state, dispatch, refreshModels } = useStore();
+  const { config } = useSettingsStore();
+  const { dispatch, refreshModels } = useStoreActions();
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -210,7 +214,7 @@ function ServerEngineInstall({ instance, mode, command, quiet = false }: { insta
       {terminalCommand && (
         <details className="rounded-lg border border-hairline/50 bg-app px-2.5 py-2 text-[12px] text-ink-secondary">
           <summary className="cursor-pointer select-none">{t("engineSetup.preferTerminal")}</summary>
-          <CommandRow command={terminalCommand} actionLabel={t(mode === "update" ? "engineSetup.openUpdate" : "engineSetup.openInstall")} compact allowTerminal={state.config?.cloudHome !== true} />
+          <CommandRow command={terminalCommand} actionLabel={t(mode === "update" ? "engineSetup.openUpdate" : "engineSetup.openInstall")} compact allowTerminal={config?.cloudHome !== true} />
         </details>
       )}
     </div>
@@ -313,7 +317,8 @@ function ManagedEngineSetup({ instance, signInOnly, autoStart = false, onDone }:
   autoStart?: boolean;
   onDone?: () => void;
 }) {
-  const { state, refreshInstances, refreshModels } = useStore();
+  const { config } = useSettingsStore();
+  const { refreshInstances, refreshModels } = useStoreActions();
   const signInStarted = useSignInStarted(instance.instanceId);
   const [busy, setBusy] = useState<"install" | "signin" | "complete" | "check" | null>(null);
   const [cancelling, setCancelling] = useState(false);
@@ -379,7 +384,8 @@ function ManagedEngineSetup({ instance, signInOnly, autoStart = false, onDone }:
   });
 
   const openLink = async (link: string) => {
-    if (window.ogb?.openExternal) await window.ogb.openExternal(link);
+    const bridge = desktop();
+    if (bridge?.openExternal) await bridge.openExternal(link);
     else window.open(link, "_blank", "noopener,noreferrer");
   };
 
@@ -478,7 +484,7 @@ function ManagedEngineSetup({ instance, signInOnly, autoStart = false, onDone }:
     );
   }
 
-  const cloudHome = state.config?.cloudHome === true;
+  const cloudHome = config?.cloudHome === true;
   const pasteFirst = cloudHome || remotePlace !== null;
   const waiting = busy !== null || cancelling;
   return (
@@ -584,7 +590,7 @@ export const openKeysFor = (instance?: InstanceInfo) =>
   openKeySettings(instance ? keyForInstance(instance.instanceId) ?? (instance.driverKind === "openai-compat" ? "openaiCompat" : undefined) : undefined);
 
 export function ApiKeyHint({ instance }: { instance: InstanceInfo }) {
-  const key = window.ogb?.remoteClient?.active === true ? undefined : inlineKey(instance);
+  const key = desktop()?.remoteClient?.active === true ? undefined : inlineKey(instance);
   return (
     <>
       <div className="mt-0.5 text-[12px] leading-4 text-ink-tertiary">{t("model.apiKeyHint")}</div>
@@ -612,8 +618,8 @@ export function InstanceAccountNotes({ instance, listsModels }: { instance: Inst
 }
 
 function ApiKeyEngineSetup({ instance, className, unframed, configured = false }: { instance: InstanceInfo; className?: string; unframed: boolean; configured?: boolean }) {
-  const { dispatch } = useStore();
-  const remote = window.ogb?.remoteClient?.active === true;
+  const dispatch = useStoreDispatch();
+  const remote = desktop()?.remoteClient?.active === true;
   const inline = remote ? undefined : inlineKey(instance);
   const copy = configured
     ? { title: "engineSetup.apiKey.configuredTitle", description: remote ? "engineSetup.apiKey.configuredRemote" : inline ? null : "engineSetup.apiKey.configuredDescription", action: "engineSetup.apiKey.change" } as const
@@ -649,7 +655,7 @@ function ApiKeyEngineSetup({ instance, className, unframed, configured = false }
 }
 
 function CheckEnginesAgain() {
-  const { refreshInstances } = useStore();
+  const { refreshInstances } = useStoreActions();
   const [busy, setBusy] = useState(false);
   return (
     <button type="button" disabled={busy} className="ui-button" onClick={() => { setBusy(true); void refreshInstances().finally(() => setBusy(false)); }}>
@@ -685,10 +691,10 @@ export function EngineSetup({
   /** Under an account row, which already names the engine. */
   inAccount?: boolean;
 }) {
-  const { state } = useStore();
+  const { config } = useSettingsStore();
   const signInStarted = useSignInStarted(instance.instanceId);
   const claudeWay = claudeWayFor(instance, useClaudeSignInWay());
-  const cloudHome = state.config?.cloudHome === true;
+  const cloudHome = config?.cloudHome === true;
   const install = instance.install;
   const installCommand = installCommandFor(install);
   const signInCommand = install?.signInCommand;

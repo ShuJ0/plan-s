@@ -884,12 +884,13 @@ describe("presets from the shelf", () => {
   it("New bot follows the library's own install statuses, saved or not, and never its file", async () => {
     const app = await installation();
     const { createBotPresetRoutes } = await import("./routes/bot-presets.ts");
+    const { dispatchRoutes } = await import("./routes/table.ts");
     const library = app.open();
     const route = createBotPresetRoutes({ presets: app.importDeps.presets, orgStatuses: () => library.installStatuses() });
     const offered = async () => {
       let answer: { status: number; body: any } | undefined;
       const json = (_res: unknown, status: number, body: unknown) => { answer = { status, body }; };
-      await route({ path: "/api/bot-presets", method: "GET", res: {}, json } as any);
+      await dispatchRoutes(route, { url: new URL("http://x/api/bot-presets"), path: "/api/bot-presets", method: "GET", res: {}, json } as any);
       expect(answer!.status).toBe(200);
       return answer!.body.presets.map((preset: { source: string; key: string }) => `${preset.source}:${preset.key}`);
     };

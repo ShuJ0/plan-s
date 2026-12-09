@@ -17,7 +17,7 @@ import { appDocRefs } from "../message-db.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { Store } from "../store.ts";
 import { createLocalAppsRoutes } from "./local-apps.ts";
-import { dispatchRoutes } from "./table.ts";
+import { dispatchRoutes, type RouteEntry } from "./table.ts";
 
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
 const servers: Server[] = [];
@@ -37,14 +37,14 @@ async function fixture(seen: (person: string, threadId: string) => boolean = () 
   const chatApps: ChatApps = createChatApps({ store, dataDir: DATA_DIR, sweeps: false, references: () => [...appDocRefs(), ...localAppDocRefs(DATA_DIR)] });
   const localApps: LocalApps = createLocalApps({ chat: store, docs: chatApps.docs, dataDir: DATA_DIR, ...(options.starters ? { starters: options.starters } : {}) });
   closers.push(chatApps, localApps);
-  const routes = [createLocalAppsRoutes({
+  const routes: RouteEntry[] = createLocalAppsRoutes({
     apps: localApps, store,
     visibleFor: (auth) => auth.kind === "session"
       ? { everything: options.everything === true, thread: (threadId) => seen(auth.session.id, threadId) }
       : { everything: true, thread: () => true },
     live: (auth) => auth.kind !== "session" || (options.live?.(auth.session.id) ?? true),
     threadRefusal: (auth, threadId) => (auth.kind === "session" && auth.session.id === "guest" && threadId === bot.threadId ? "Guests change only their own conversations." : null),
-  })];
+  });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {

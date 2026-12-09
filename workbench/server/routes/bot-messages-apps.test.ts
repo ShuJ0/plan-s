@@ -20,7 +20,8 @@ import { acceptedSendMatch, sendFingerprint, SendSequencer } from "../send-idemp
 import { _queuedCount, drainSteeredMessages, queuedSteeredMessage, queueSteeredMessage } from "../steer-queue.ts";
 import { Store, type Message } from "../store.ts";
 import { typedWords } from "../typed-sends.ts";
-import { createBotMessageRoutes, type BotMessageRouteDeps } from "./bot-messages.ts";
+import { createBotMessageRoutes } from "./bot-messages.ts";
+import { createBotMessageService, type BotMessageServiceDeps } from "./bot-messages-service.ts";
 import { dispatchRoutes } from "./table.ts";
 
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
@@ -45,7 +46,7 @@ class DirectSendRefused extends Error {
   }
 }
 
-type AcceptInput = Parameters<BotMessageRouteDeps["acceptDirectSend"]>[0];
+type AcceptInput = Parameters<BotMessageServiceDeps["acceptDirectSend"]>[0];
 
 async function fixture() {
   const store = new Store(() => sonnet);
@@ -56,7 +57,7 @@ async function fixture() {
   const sequencer = new SendSequencer();
   const state = { accepted: [] as AcceptInput[], prompts: [] as string[], mode: "start" as "start" | "steer" | "queue", refuse: null as DirectSendRefused | null };
 
-  const accept: BotMessageRouteDeps["acceptDirectSend"] = (input, guardedStart) => {
+  const accept: BotMessageServiceDeps["acceptDirectSend"] = (input, guardedStart) => {
     state.accepted.push(input);
     if (guardedStart) return guardedStart(store.projectBotForTask(input.botId, input.threadId)!);
     return sequencer.run(input.sendId ? `bot:${input.botId}:${input.threadId}:${input.sendId}` : undefined, sendFingerprint(input.text, input.replyTo?.id), async () => {
@@ -106,8 +107,8 @@ async function fixture() {
     phoneSecretSubmissions: { hasThread: () => false },
     fromPhone: () => false,
     notePhoneSend: () => {},
-  } as unknown as BotMessageRouteDeps;
-  const routes = [createBotMessageRoutes(deps)];
+  } as unknown as BotMessageServiceDeps;
+  const routes = createBotMessageRoutes(createBotMessageService(deps));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {

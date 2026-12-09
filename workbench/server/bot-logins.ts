@@ -6,7 +6,7 @@ import type { FillCandidate } from "./login-fill.ts";
 import { receiveLoginHandoff, type ConnectionHandoffAnswer, type ConnectionHandoffWhat, type LoginHandoffResult } from "./login-handoff.ts";
 import type { VaultReader, VaultStore } from "./vault-store.ts";
 import type { OnePasswordLogins } from "./onepassword.ts";
-import type { LoginRouteDeps } from "./routes/logins.ts";
+import type { LoginServiceDeps } from "./routes/logins-service.ts";
 import { savedSecretsPrompt } from "./system-prompt.ts";
 import { findLinkedSecret, linkedCandidates, linkedSecretNames, linkedSecrets, linkedSites, readLinkedSecret, type LinkedSecretUse, type VaultProvider } from "./vault/providers.ts";
 import type { BitwardenLogins } from "./host/bitwarden-vault.ts";
@@ -171,7 +171,7 @@ export class BotLogins {
     return { ...config, onePassword: { connected: Boolean(this.store.onePasswordToken()) } };
   }
 
-  routes(botExists: (id: string) => boolean): LoginRouteDeps {
+  routes(botExists: (id: string) => boolean): LoginServiceDeps {
     return {
       list: () => this.store.list(),
       create: (input) => this.store.create(input),
@@ -217,7 +217,7 @@ export class BotLogins {
 }
 
 /** Connecting checks the credentials first and keeps them only once Bitwarden accepted them. */
-function bitwardenRoutes(store: VaultStore, bitwarden: BitwardenLogins): NonNullable<LoginRouteDeps["bitwarden"]> {
+function bitwardenRoutes(store: VaultStore, bitwarden: BitwardenLogins): NonNullable<LoginServiceDeps["bitwarden"]> {
   return {
     status: () => bitwarden.status(),
     list: () => { void bitwarden.fresh(); return bitwarden.items().flatMap(({ kind, ...item }) => (kind === "login" ? [item as LoginSummary] : [])); },
@@ -236,7 +236,7 @@ function bitwardenRoutes(store: VaultStore, bitwarden: BitwardenLogins): NonNull
 }
 
 /** Connecting checks the token first and keeps it only once Bitwarden accepted it. */
-function bitwardenSecretsRoutes(store: VaultStore, secrets: BitwardenSecrets): NonNullable<LoginRouteDeps["bitwardenSecrets"]> {
+function bitwardenSecretsRoutes(store: VaultStore, secrets: BitwardenSecrets): NonNullable<LoginServiceDeps["bitwardenSecrets"]> {
   return {
     status: () => secrets.status(),
     list: () => { void secrets.fresh(); return secrets.items().flatMap(({ kind, ...item }) => (kind === "login" ? [item as LoginSummary] : [])); },

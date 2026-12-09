@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
-import { api, type ConfigStatus } from "@/state/store";
+import type { ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { cn } from "@/lib/cn";
 import { vpsAliasOfServerId } from "../../../shared/bot-computers";
@@ -32,7 +33,7 @@ export function useVpsSave() {
   return (body: { vps?: { sshAlias: string; memoryGb?: number; cpus?: number }; vpsServers?: VpsNamedServer[] }, key: string): Promise<string | null> => {
     if (savingKey !== null) return Promise.reject(new Error(""));
     setSavingKey(key);
-    return api("/api/config", { method: "PUT", body: JSON.stringify(body) })
+    return sendConfig({ patch: body })
       .then(({ notice, ...status }: ConfigStatus & { notice?: string }) => {
         dispatch({ type: "configStatus", config: status });
         return notice ?? null;

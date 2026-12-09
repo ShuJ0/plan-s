@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { api, type ConfigStatus } from "@/state/store";
+import { api } from "@/state/store";
+import { useConfigWrite } from "@/state/config-write-store";
 import { productName } from "@/lib/brand";
 import { t } from "@/lib/i18n";
 import {
@@ -10,7 +11,7 @@ import {
 import { CONNECTION_NAME, MediaConnectionCard } from "./MediaConnectionCard";
 import { SETTINGS_INLINE_INPUT, SettingRow, SettingsGroup, SettingsRows, StatusDot } from "./SettingsPrimitives";
 import { Select } from "./Select";
-import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { sameFields, useStoreSelector } from "@/state/store-select";
 
 const PROVIDER_LABEL: Record<VideoProvider, string> = CONNECTION_NAME;
 
@@ -29,16 +30,17 @@ const AUTO = "\u0000auto";
 const noDot = <span aria-hidden="true" className="mr-1.5 inline-block size-1.5 rounded-full bg-ink/20" />;
 
 export function VideoGenerationSettings() {
-  const state = useStoreSelector((s) => ({ config: s.config }), sameFields), dispatch = useStoreDispatch();
+  const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
   const status = state.config?.videoGen;
   const provider = status?.provider ?? "openrouter";
   const model = status?.model ?? VIDEO_DEFAULT_MODELS[provider];
   const ready = status?.ready === true;
   const auto = status?.auto === true;
   const [models, setModels] = useState<VideoModelList | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [cap, setCap] = useState<string | null>(null);
+  const { save: saveConfig, saving, error } = useConfigWrite({
+    errorText: (cause) => cause instanceof Error ? cause.message : String(cause),
+  });
   const disabled = saving || !state.config;
 
   // Each provider has its own models, so the list is read again when the provider changes.
@@ -52,17 +54,8 @@ export function VideoGenerationSettings() {
     return () => { cancelled = true; };
   }, [provider]);
 
-  const save = async (videoGen: object) => {
-    setSaving(true);
-    setError(null);
-    try {
-      const next: ConfigStatus = await api("/api/config", { method: "PUT", body: JSON.stringify({ videoGen }) });
-      dispatch({ type: "configStatus", config: next });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : String(cause));
-    } finally {
-      setSaving(false);
-    }
+  const save = (videoGen: object) => {
+    void saveConfig({ patch: { videoGen } });
   };
   const commitCap = () => {
     if (cap === null) return;

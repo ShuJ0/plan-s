@@ -1,6 +1,7 @@
 // Security: the key is write-only; the server reports configured-or-not, never the value.
 import { useEffect, useState } from "react";
 import { api, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
@@ -9,6 +10,7 @@ import { Select } from "./Select";
 import { WorkersAiKeyCard } from "./WorkersAiKeyCard";
 import { openKeySettings } from "./keys/key-focus";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { desktop } from "@/lib/desktop";
 
 type CustomApi = "systemone" | "decisions" | "chat";
 const customApiOf = (api: string | undefined): CustomApi => (api === "decisions" || api === "chat" ? api : "systemone");
@@ -196,7 +198,7 @@ export function DecisionModelSettings() {
     setSwitching(true);
     setError(null);
     try {
-      applied(await api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify({ decider: decision }) }));
+      applied(await sendConfig({ patch: { decider: decision } }));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally {
@@ -226,9 +228,10 @@ export function DecisionModelSettings() {
     setError(null);
     setVerdict(null);
     try {
-      const status = window.ogb?.setCredential
-        ? await window.ogb.setCredential(KEY_SLOT[provider].credential, draft)
-        : await api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify({ decider: { [KEY_SLOT[provider].field]: draft } }) });
+      const bridge = desktop();
+      const status = bridge?.setCredential
+        ? await bridge.setCredential(KEY_SLOT[provider].credential, draft)
+        : await sendConfig({ patch: { decider: { [KEY_SLOT[provider].field]: draft } } });
       applied(status);
       setValue("");
     } catch (cause) {

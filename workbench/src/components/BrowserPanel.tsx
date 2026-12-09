@@ -3,7 +3,8 @@ import { Globe, Hand, Loader2, LockKeyhole, Moon, X } from "lucide-react";
 import { browserUnavailableReason } from "@/lib/feature-flags";
 import { t } from "@/lib/i18n";
 import { usePageVisible } from "@/lib/page-visible";
-import { api, useStore, type Bot } from "@/state/store";
+import { api, type Bot } from "@/state/store";
+import { useDesktopStore, useSettingsStore } from "@/state/store-domains";
 import { BrowserProfilesManager } from "./BrowserProfilesManager";
 import { ChromeRow, type BrowserNav, type BrowserTab } from "./browser/ChromeRow";
 import { ExtensionsMenu, extensionsOf, type BrowserExtension } from "./browser/ExtensionsMenu";
@@ -22,6 +23,7 @@ import { passkeyWallAt } from "../../shared/passkey-wall";
 import { followBounds } from "@/lib/follow-bounds";
 import { useNativeViewObscured } from "@/lib/native-view-obscured";
 import { CookieImportDialog, cookieImportAvailable, siteOfAddress } from "./browser/cookie-import";
+import { desktop } from "@/lib/desktop";
 
 const BrowserDesktop = lazy(() => import("./browser/BrowserDesktop").then((module) => ({ default: module.BrowserDesktop })));
 
@@ -48,13 +50,14 @@ function tabsOf(value: unknown): BrowserTab[] {
  * hold: one of the same person's, when none of their views uses it or when they take it over here.
  */
 export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserSignIn; page?: BrowserPage }) {
-  const { state } = useStore();
+  const { config } = useSettingsStore();
+  const { computerControl } = useDesktopStore();
   const [fallback, setFallback] = useState(false);
-  const stream = state.config?.browserEngine?.engine === "chrome" && !fallback;
+  const stream = config?.browserEngine?.engine === "chrome" && !fallback;
   const [noDesktop, setNoDesktop] = useState(false);
-  const desktopView = stream && state.config?.browserEngine?.desktopView === true && !noDesktop;
+  const desktopView = stream && config?.browserEngine?.desktopView === true && !noDesktop;
   // The desktop app shows this browser natively over the page area; the stream underneath shows through any overlay.
-  const paneMode = stream && state.config?.browserEngine?.pane === true && Boolean(window.ogb?.browserPane);
+  const paneMode = stream && config?.browserEngine?.pane === true && Boolean(desktop()?.browserPane);
   // The page shows as a remote desktop or a native pane, not from the stream's pictures: the stream's tab list, which comes
   // once the browser runs, ends the starting state rather than a first picture.
   const pageNotFromFrames = useRef(false);
@@ -104,11 +107,11 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
   const signInPage = useRef<string | null>(null);
   const pageNow = useRef<string | null>(null);
   const latest = useRef({ openSignInPage: () => {}, takeControl: () => {} });
-  const signInOpen = state.computerControl?.[bot.id]?.help?.place === "browser";
+  const signInOpen = computerControl?.[bot.id]?.help?.place === "browser";
   const scopedThread = null;
   keepNow.current = kept || signInOpen;
   const profileName = bot.browserProfile === "guest" ? t("browser.panel.temporary")
-    : state.config?.browserProfiles?.find((profile) => profile.id === bot.browserProfile)?.name ?? t("browser.panel.ownBrowser", { name: bot.name });
+    : config?.browserProfiles?.find((profile) => profile.id === bot.browserProfile)?.name ?? t("browser.panel.ownBrowser", { name: bot.name });
   useLayoutEffect(() => {
     const pane = panel.current;
     const toolbar = footer.current;
@@ -349,9 +352,9 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
   }, [shown]);
   const typingReady = connected && you;
   const obscured = useNativeViewObscured(showProfiles || showTyping || showImport, paneMode);
-  const profile = state.config?.browserProfiles?.find((candidate) => candidate.id === bot.browserProfile);
-  const importable = cookieImportAvailable(state.config) && bot.browserProfile !== "guest"
-    && !(profile?.browser === "chrome" && state.config?.browserEngine?.myChrome === true);
+  const profile = config?.browserProfiles?.find((candidate) => candidate.id === bot.browserProfile);
+  const importable = cookieImportAvailable(config) && bot.browserProfile !== "guest"
+    && !(profile?.browser === "chrome" && config?.browserEngine?.myChrome === true);
   // A page's alert, confirm or prompt is answered in the panel's own card, under where the native pane would be.
   const paneVisible = paneMode && shown && connected && !asleep && !heldElsewhere && !gone && !starting && !obscured && !control?.dialog;
   const paneShown = useRef(paneVisible);
@@ -367,7 +370,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
   }, [stream, covered, connected]);
   paneShown.current = paneVisible;
   useEffect(() => {
-    const bridge = window.ogb?.browserPane;
+    const bridge = desktop()?.browserPane;
     if (!paneMode || !bridge) return;
     const threadId = scopedThread ?? null;
     const profile = bot.browserProfile ?? null;
@@ -395,8 +398,8 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
   const passkeyWall = passkeyWallAt(nav.url);
   // A My Chrome profile stays on agent-browser even when the Chrome engine is on: one with its own Chrome address, or any
   // while My Chrome is available or My Cloud could lend it.
-  const engine = state.config?.browserEngine;
-  const myChrome = (state.config?.browserProfiles ?? []).some((profile) => profile.id === bot.browserProfile && profile.browser === "chrome"
+  const engine = config?.browserEngine;
+  const myChrome = (config?.browserProfiles ?? []).some((profile) => profile.id === bot.browserProfile && profile.browser === "chrome"
     && (profile.attachedChrome === true || engine?.myChrome === true || engine?.myChromeLendable === true));
   return <div ref={panel} className={maximized
     ? "fixed inset-0 z-50 flex flex-col overflow-hidden bg-card text-ink"
@@ -457,7 +460,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
       takeStatus={takeStatus}
       hint={t(kept || signInOpen ? "browser.control.keptHint" : "browser.control.yoursHint", { name: bot.name })}
       commandsReady={commandsReady}
-      closesLastTab={state.config?.browserEngine?.engine === "chrome" && !myChrome}
+      closesLastTab={config?.browserEngine?.engine === "chrome" && !myChrome}
       profileName={profileName}
       fullscreen={fullscreen}
       maximized={maximized}
@@ -517,8 +520,8 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
 }
 
 export function BrowserPanel({ bot, signIn, page }: { bot: Bot; signIn?: BrowserSignIn; page?: BrowserPage }) {
-  const { state } = useStore();
-  const engine = state.config?.browserEngine;
+  const { config } = useSettingsStore();
+  const engine = config?.browserEngine;
   const [requested, setRequested] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [admin, setAdmin] = useState<boolean | null>(null);
@@ -534,7 +537,7 @@ export function BrowserPanel({ bot, signIn, page }: { bot: Bot; signIn?: Browser
   if (engine?.kind === "engine" && !installing && !engine.installError) return <LiveBrowser key={bot.id} bot={bot} signIn={signIn} page={page} />;
   return <div className="flex min-h-0 flex-1 flex-col items-start justify-center gap-3 rounded-xl bg-card p-5">
     <div className="text-[15px] font-medium text-ink">{engine?.kind === "engine" ? t("browser.panel.installIncomplete") : t("browser.panel.engineNotInstalled")}</div>
-    <p className="text-[13px] leading-relaxed text-ink-secondary">{engine?.kind === "engine" ? t("browser.panel.installIncompleteHelp") : engine?.installable && admin !== false ? t("browser.panel.engineNotInstalledHelp", { name: bot.name }) : browserUnavailableReason(state.config)}</p>
+    <p className="text-[13px] leading-relaxed text-ink-secondary">{engine?.kind === "engine" ? t("browser.panel.installIncompleteHelp") : engine?.installable && admin !== false ? t("browser.panel.engineNotInstalledHelp", { name: bot.name }) : browserUnavailableReason(config)}</p>
     {engine?.installable || engine?.kind === "engine" ? <button type="button" onClick={() => void install()} disabled={installing || admin !== true} className="rounded-lg bg-accent px-3 py-1.5 text-[13px] font-medium text-accent-ink disabled:opacity-60">{installing ? t("browser.panel.installing") : engine?.kind === "engine" ? t("browser.panel.retryInstall") : t("browser.panel.installEngine")}</button> : null}
     {(engine?.installError || error) && <p role="alert" className="text-[12px] text-danger">{error ?? engine?.installError}</p>}
   </div>;

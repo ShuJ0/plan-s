@@ -5,9 +5,10 @@ import { emailGateDone } from "@/lib/analytics";
 import { anchorFor, cardAnswered, nextSpotlight, placementFor, tourComplete, type ChatObservation, type SpotlightId } from "@/lib/first-conversation";
 import { t } from "@/lib/i18n";
 import type { MausState } from "@/lib/mascot";
-import { api } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { Spotlight } from "./Spotlight";
+import { desktop } from "@/lib/desktop";
 
 const COPY: Record<SpotlightId, { key: "onboarding.spot.composer" | "onboarding.spot.model" | "onboarding.spot.approval" | "onboarding.spot.connector"; mascot: MausState }> = {
   "spot.composer": { key: "onboarding.spot.composer", mascot: "happy" },
@@ -26,7 +27,7 @@ export function FirstConversationTour({ quiet = false }: { quiet?: boolean }) {
   }), sameFields);
   const dispatch = useStoreDispatch();
   const advanced = useAdvancedMode();
-  const remoteClient = window.ogb?.remoteClient?.active === true;
+  const remoteClient = desktop()?.remoteClient?.active === true;
   const record = state.config?.onboarding;
   const [dismissed, setDismissed] = useState<string[]>([]);
   const seen = useMemo(() => [...(record?.hintsSeen ?? []), ...dismissed, "spot.composer", "spot.model"], [record?.hintsSeen, dismissed]);
@@ -70,7 +71,7 @@ export function FirstConversationTour({ quiet = false }: { quiet?: boolean }) {
     setActive(null);
     const patch = hintSeenPatch(record, id);
     if (!patch) return;
-    void api("/api/config", { method: "PUT", body: JSON.stringify(patch) })
+    void sendConfig({ patch })
       .then((config) => dispatch({ type: "configStatus", config }))
       .catch(() => {});
   }, [active, record, dispatch]);

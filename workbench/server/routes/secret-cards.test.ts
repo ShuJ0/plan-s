@@ -5,7 +5,7 @@ import type { SecretCards } from "../host/secret-cards.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { SessionRecord } from "../sessions.ts";
 import { createSecretCardRoutes, secretAnswerRefusal, type SecretAnswerContext } from "./secret-cards.ts";
-import type { RouteContext } from "./table.ts";
+import { dispatchRoutes, type RouteContext } from "./table.ts";
 
 const session = (scopes: Array<"admin" | "client">): RequestAuth => ({
   kind: "session", via: "bearer", scopes, session: { id: "s1", email: "ada@example.test" } as SessionRecord,
@@ -58,7 +58,7 @@ describe("POST /api/bots/<bot>/secret-cards/<card>/save", () => {
   it("hands the value to the card's own save, and answers without it", async () => {
     const { handler, saveCustomSecret } = route();
     const ctx = context({ threadId: "thread-1", value: "sk_live_canary" });
-    await handler(ctx);
+    await dispatchRoutes(handler, ctx);
     expect(saveCustomSecret).toHaveBeenCalledExactlyOnceWith("atlas", "thread-1", "card-1", "sk_live_canary");
     expect(ctx.json).toHaveBeenCalledExactlyOnceWith(ctx.res, 200, { provided: true, resumed: true });
   });
@@ -66,7 +66,7 @@ describe("POST /api/bots/<bot>/secret-cards/<card>/save", () => {
   it("keeps the unowned conversation refusal as uncoded English", async () => {
     const { handler, saveCustomSecret } = route({ context: team(null, "p:bob") });
     const ctx = context({ threadId: "thread-1", value: "sk_live_canary" });
-    await handler(ctx);
+    await dispatchRoutes(handler, ctx);
     expect(saveCustomSecret).not.toHaveBeenCalled();
     expect(ctx.json).toHaveBeenCalledExactlyOnceWith(ctx.res, 403, { error: "Only a workspace admin can enter this secret." });
   });
@@ -78,7 +78,7 @@ describe("POST /api/bots/<bot>/secret-cards/<card>/save", () => {
   ] as const)("refuses %s before anything is kept", async (_name, over, status) => {
     const { handler, saveCustomSecret } = route("visible" in over || "context" in over ? over as never : {});
     const ctx = context({ threadId: "thread-1", value: "sk_live_canary" }, "contentType" in over ? over.contentType : "application/json");
-    await handler(ctx);
+    await dispatchRoutes(handler, ctx);
     expect(saveCustomSecret).not.toHaveBeenCalled();
     expect(vi.mocked(ctx.json).mock.calls[0]?.[1]).toBe(status);
     expect(JSON.stringify(vi.mocked(ctx.json).mock.calls)).not.toContain("sk_live_canary");
@@ -105,10 +105,10 @@ describe("Use a saved one: GET .../saved and POST .../use", () => {
   it("names the choices and uses the one picked", async () => {
     const { handler, useSavedSecret } = route();
     const list = context("GET", "saved");
-    await handler(list);
+    await dispatchRoutes(handler, list);
     expect(list.json).toHaveBeenCalledExactlyOnceWith(list.res, 200, { choices: [{ id: "s1", name: "Stripe secret key" }] });
     const use = context("POST", "use", { threadId: "thread-1", itemId: "s1" });
-    await handler(use);
+    await dispatchRoutes(handler, use);
     expect(useSavedSecret).toHaveBeenCalledExactlyOnceWith("atlas", "thread-1", "card-1", "s1");
     expect(use.json).toHaveBeenCalledExactlyOnceWith(use.res, 200, { provided: true, resumed: true });
   });
@@ -117,7 +117,7 @@ describe("Use a saved one: GET .../saved and POST .../use", () => {
     for (const [over, contentType, status] of [[{}, "text/plain", 415], [{ visible: false }, "application/json", 404], [{ context: team("p:ada", "p:bob") }, "application/json", 403]] as const) {
       const { handler, useSavedSecret } = route(over);
       const use = context("POST", "use", { threadId: "thread-1", itemId: "s1" }, contentType);
-      await handler(use);
+      await dispatchRoutes(handler, use);
       expect(useSavedSecret).not.toHaveBeenCalled();
       expect(vi.mocked(use.json).mock.calls[0]?.[1]).toBe(status);
     }
@@ -149,7 +149,7 @@ describe("POST /api/bots/<bot>/secret-cards/<card>/provide", () => {
   it("refuses anything that is not a paired phone's companion request, without reading the card", async () => {
     const { handler, secretMessage } = route();
     const ctx = context({ threadId: "thread-1", envelope: "sealed" });
-    await handler(ctx);
+    await dispatchRoutes(handler, ctx);
     expect(secretMessage).not.toHaveBeenCalled();
     expect(ctx.json).toHaveBeenCalledExactlyOnceWith(ctx.res, 403, { error: "Secure phone entry must come from a paired phone" });
   });
@@ -157,14 +157,14 @@ describe("POST /api/bots/<bot>/secret-cards/<card>/provide", () => {
   it("answers a paired phone's envelope for an unknown or other conversation with the ordinary missing-card refusal", async () => {
     const { handler } = route(false);
     const ctx = context({ threadId: "thread-1", envelope: "sealed" }, PAIRED);
-    await handler(ctx);
+    await dispatchRoutes(handler, ctx);
     expect(ctx.json).toHaveBeenCalledExactlyOnceWith(ctx.res, 404, { error: "no such credential request", errorKey: "serverError.secret.missing" });
   });
 
   it("tells a paired phone that secure entry is unavailable in this build, and keeps the envelope out of the answer", async () => {
     const { handler } = route();
     const ctx = context({ threadId: "thread-1", envelope: "sealed-canary" }, PAIRED);
-    await handler(ctx);
+    await dispatchRoutes(handler, ctx);
     expect(ctx.json).toHaveBeenCalledExactlyOnceWith(ctx.res, 503, { error: "Secure phone entry is unavailable in this build." });
     expect(JSON.stringify(vi.mocked(ctx.json).mock.calls)).not.toContain("sealed-canary");
   });

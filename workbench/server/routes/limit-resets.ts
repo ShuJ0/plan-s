@@ -9,7 +9,7 @@ import type { RequestAuth } from "../request-auth.ts";
 import type { LimitResetClock } from "../limit-resets.ts";
 import type { RoutineRequestService } from "../routine-requests.ts";
 import type { Routine, RoutineManager } from "../routines.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
 
 export interface LimitResetRouteDeps {
   clock: LimitResetClock;
@@ -84,37 +84,52 @@ export async function continueAfterReset(deps: LimitResetRouteDeps, botId: strin
   }
 }
 
-export function createLimitResetRoutes(deps: LimitResetRouteDeps): RouteHandler {
-  return async ({ req, res, url, path, method, auth, json, readBody }) => {
-    if (path === "/api/limit-resets" && method === "GET") {
-      res.setHeader("cache-control", "no-store");
-      const fresh = deps.clock.ensureFresh();
-      if (url.searchParams.get("refresh") === "1" || deps.clock.report().checkedAt === 0) await fresh;
-      return json(res, 200, deps.clock.report());
-    }
-    if (path === "/api/limit-resets/release" && method === "POST") {
-      const body = await readBody(req, 4096) as Record<string, unknown> | null;
-      const engine = exactId(body?.engine);
-      if (!engine) return json(res, 400, { error: "engine is required" });
-      deps.clock.release(engine);
-      return json(res, 200, deps.clock.report());
-    }
-    if (path === "/api/limit-resets/continue" && method === "POST") {
-      const body = await readBody(req, 4096) as Record<string, unknown> | null;
-      const botId = exactId(body?.botId), threadId = exactId(body?.threadId);
-      if (!botId || !threadId) return json(res, 400, { error: "botId and threadId are required" });
-      const made = await continueAfterReset(deps, botId, threadId, auth);
-      return json(res, made.status, made.ok ? { routine: made.routine, ...(made.messageId ? { messageId: made.messageId } : {}) } : { error: made.error });
-    }
-    if (path === "/api/limit-resets/after-reset" && method === "POST") {
-      const body = await readBody(req, 4096) as Record<string, unknown> | null;
-      const routineId = text(body?.routineId, 200), engine = text(body?.engine, 128);
-      if (!routineId || !engine) return json(res, 400, { error: "routineId and engine are required" });
-      const reset = deps.clock.resetAt(engine);
-      if (reset === null) return json(res, 409, { error: "That limit's reset time is not known yet." });
-      const routine = deps.routines.deferNextRun(routineId, Math.max(reset + AFTER_RESET_MS, (deps.now ?? Date.now)()));
-      return routine ? json(res, 200, { routine }) : json(res, 404, { error: "no such automation" });
-    }
-    return PASS;
-  };
+export function createLimitResetRoutes(deps: LimitResetRouteDeps): RouteEntry[] {
+  return [
+    {
+      method: "GET",
+      path: "/api/limit-resets",
+      handler: async ({ res, url, json }) => {
+        res.setHeader("cache-control", "no-store");
+        const fresh = deps.clock.ensureFresh();
+        if (url.searchParams.get("refresh") === "1" || deps.clock.report().checkedAt === 0) await fresh;
+        return json(res, 200, deps.clock.report());
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/limit-resets/release",
+      handler: async ({ req, res, json, readBody }) => {
+        const body = await readBody(req, 4096) as Record<string, unknown> | null;
+        const engine = exactId(body?.engine);
+        if (!engine) return json(res, 400, { error: "engine is required" });
+        deps.clock.release(engine);
+        return json(res, 200, deps.clock.report());
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/limit-resets/continue",
+      handler: async ({ req, res, auth, json, readBody }) => {
+        const body = await readBody(req, 4096) as Record<string, unknown> | null;
+        const botId = exactId(body?.botId), threadId = exactId(body?.threadId);
+        if (!botId || !threadId) return json(res, 400, { error: "botId and threadId are required" });
+        const made = await continueAfterReset(deps, botId, threadId, auth);
+        return json(res, made.status, made.ok ? { routine: made.routine, ...(made.messageId ? { messageId: made.messageId } : {}) } : { error: made.error });
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/limit-resets/after-reset",
+      handler: async ({ req, res, json, readBody }) => {
+        const body = await readBody(req, 4096) as Record<string, unknown> | null;
+        const routineId = text(body?.routineId, 200), engine = text(body?.engine, 128);
+        if (!routineId || !engine) return json(res, 400, { error: "routineId and engine are required" });
+        const reset = deps.clock.resetAt(engine);
+        if (reset === null) return json(res, 409, { error: "That limit's reset time is not known yet." });
+        const routine = deps.routines.deferNextRun(routineId, Math.max(reset + AFTER_RESET_MS, (deps.now ?? Date.now)()));
+        return routine ? json(res, 200, { routine }) : json(res, 404, { error: "no such automation" });
+      },
+    },
+  ];
 }

@@ -1,6 +1,7 @@
 import { ArrowUpRight, KeyRound, Loader2, RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { useStore } from "@/state/store";
+import { useSettingsStore } from "@/state/store-domains";
+import { useStoreActions } from "@/state/store-select";
 import { EngineGroupLabel } from "@/components/EngineGroupLabel";
 import { EngineSetup, installCommandFor } from "@/components/EngineSetup";
 import { InstanceProviderMark } from "@/components/ProviderIcons";
@@ -9,10 +10,12 @@ import { splitEngineRail } from "@/lib/engine-rail";
 import { t } from "@/lib/i18n";
 import { productName } from "../lib/brand";
 import { openKeySettings } from "./keys/key-focus";
+import { desktop } from "@/lib/desktop";
 
 export function NoEngines() {
-  const { state, dispatch, refreshInstances } = useStore();
-  const remoteClient = window.ogb?.remoteClient?.active === true;
+  const { instances, dispatch } = useSettingsStore();
+  const { refreshInstances } = useStoreActions();
+  const remoteClient = desktop()?.remoteClient?.active === true;
   const [rechecking, setRechecking] = useState(false);
   const recheck = async () => {
     setRechecking(true);
@@ -40,7 +43,7 @@ export function NoEngines() {
     );
   }
 
-  const engines = state.instances
+  const engines = instances
     .filter((i) => i.install)
     .sort((a, b) => {
       const aCmd = installCommandFor(a.install) ? 0 : 1;
@@ -77,7 +80,7 @@ export function NoEngines() {
               <>
                 {subscription.length > 0 && <EngineGroupLabel className="px-1">{t("engines.cloud")}</EngineGroupLabel>}
                 {subscription.map(card)}
-                {api.length > 0 && window.ogb?.remoteClient?.active !== true && (
+                {api.length > 0 && desktop()?.remoteClient?.active !== true && (
                   <button
                     type="button"
                     data-no-engines-api-keys

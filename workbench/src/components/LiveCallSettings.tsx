@@ -7,13 +7,16 @@ import {
 import { intlLocale, t } from "@/lib/i18n";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { liveDisclosure, liveKeyCopy, liveKeyFormKey } from "@/lib/call-mode";
-import { api, useStore, type Bot, type ConfigStatus } from "@/state/store";
+import { api, type Bot, type ConfigStatus } from "@/state/store";
+import { useSettingsStore } from "@/state/store-domains";
+import { sendConfig } from "@/state/config-write-store";
 import type { LiveHistoryLimits, LiveSettings } from "../../shared/wire";
 import { LiveKeySetup } from "./LiveKeySetup";
 import { LiveProviderSettings } from "./LiveProviderSettings";
 import { BotLiveVoiceSelect } from "./BotLiveVoiceSelect";
 import { KeysLink } from "./keys/KeysLink";
 import { Select } from "./Select";
+import { desktop } from "@/lib/desktop";
 
 const IDLE_CHOICES = [1, 2, 3, 5, 10, 15, 30, 60];
 const HISTORY_MESSAGE_CHOICES = [0, 4, 8, 16, 32, 64, 100, 128, 200];
@@ -28,9 +31,9 @@ function limitChoices(choices: number[], current: number, min: number, max: numb
 
 /** With `bot`, the bot on the call: it can have a voice of its own, and the other voice is the default for every other bot. */
 export function LiveCallSettings({ bot, onClose }: { bot?: Pick<Bot, "id" | "name" | "liveVoice" | "liveOverride">; onClose: () => void }) {
-  const { state, dispatch } = useStore();
+  const { config, dispatch } = useSettingsStore();
   const advanced = useAdvancedMode();
-  const live: LiveSettings = state.config?.live ?? { configured: false, voice: "", readTypedReplies: true, idleMinutes: 5 };
+  const live: LiveSettings = config?.live ?? { configured: false, voice: "", readTypedReplies: true, idleMinutes: 5 };
   const [saving, setSaving] = useState(false);
   const [changingKey, setChangingKey] = useState(false);
   const [keySaving, setKeySaving] = useState(false);
@@ -61,7 +64,7 @@ export function LiveCallSettings({ bot, onClose }: { bot?: Pick<Bot, "id" | "nam
     setError(null);
     try {
       const body = await api<{ live: LiveSettings }>("/api/live/settings", { method: "PATCH", body: JSON.stringify(patch) });
-      if (state.config) dispatch({ type: "configStatus", config: { ...state.config, live: body.live } });
+      if (config) dispatch({ type: "configStatus", config: { ...config, live: body.live } });
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : String(saveError));
     } finally {
@@ -73,9 +76,10 @@ export function LiveCallSettings({ bot, onClose }: { bot?: Pick<Bot, "id" | "nam
     setSaving(true);
     setError(null);
     try {
-      const status: ConfigStatus = window.ogb?.setCredential
-        ? await window.ogb.setCredential("openaiLiveKey", "")
-        : await api("/api/config", { method: "PUT", body: JSON.stringify({ live: { key: "" } }) });
+      const bridge = desktop();
+      const status: ConfigStatus = bridge?.setCredential
+        ? await bridge.setCredential("openaiLiveKey", "")
+        : await sendConfig({ patch: { live: { key: "" } } });
       dispatch({ type: "configStatus", config: status });
     } catch (removeError) {
       setError(removeError instanceof Error ? removeError.message : String(removeError));
@@ -227,8 +231,8 @@ export function LiveCallSettings({ bot, onClose }: { bot?: Pick<Bot, "id" | "nam
         <div className="-mt-2 text-[12px] text-ink-tertiary">{t(live.keySource === "openai" ? "call.live.keyFromApiKeys" : "call.live.needsKey")} <KeysLink id="openai" purpose="liveCalls" /></div>
       )}
       {/* Keyed by provider and endpoint: a key typed for one is never saved for another. */}
-      {changingKey && <LiveKeySetup key={liveKeyFormKey(state.config?.live)} compact locked={providerSaving} onSaving={setKeySaving} onSaved={() => setChangingKey(false)} />}
-      <div className="text-[12px] text-ink-tertiary">{liveDisclosure({ cloudHome: state.config?.cloudHome === true, azure, custom, fish, gemini, elevenlabs })} {t(copy.cost)}</div>
+      {changingKey && <LiveKeySetup key={liveKeyFormKey(config?.live)} compact locked={providerSaving} onSaving={setKeySaving} onSaved={() => setChangingKey(false)} />}
+      <div className="text-[12px] text-ink-tertiary">{liveDisclosure({ cloudHome: config?.cloudHome === true, azure, custom, fish, gemini, elevenlabs })} {t(copy.cost)}</div>
       </>}
       {error && <div className="text-[12px] text-danger">{error}</div>}
     </div>

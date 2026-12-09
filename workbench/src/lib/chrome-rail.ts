@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import type { ChromeRailState } from "../../electron/chrome-rail.mjs";
+import { desktop } from "@/lib/desktop";
 
 let current: ChromeRailState | null = null;
 let started = false;
 const listeners = new Set<(state: ChromeRailState | null) => void>();
 
-const bridge = () => (typeof window === "undefined" ? undefined : window.ogb?.rail);
+const bridge = () => (typeof window === "undefined" ? undefined : desktop()?.rail);
 
 function publish(next: ChromeRailState | null) {
   current = next;

@@ -19,8 +19,9 @@ import { Select } from "./Select";
 import { cn } from "@/lib/cn";
 import { localizeComputerProblem } from "@/lib/computer-messages";
 import { computerInventoryRequest, jsonPostRequest, type ComputerApiRequest } from "@/lib/computer-requests";
-import { useStore } from "@/state/store";
-import { VpsComputersCard } from "./VpsComputersCard"; import { KeysLink } from "./keys/KeysLink"; import { serverFetch } from "@/lib/relay-server";
+import { useSettingsStore } from "@/state/store-domains";
+import { VpsComputersCard } from "./VpsComputersCard";
+import { desktop } from "@/lib/desktop"; import { KeysLink } from "./keys/KeysLink"; import { serverFetch } from "@/lib/relay-server";
 
 type Action = "pull" | "run" | "start" | "stop" | "remove" | "recreate";
 
@@ -762,7 +763,7 @@ function SafetyLine({ perBot, path }: { perBot: boolean; path: string }) {
 }
 
 export function LocalComputerSection({ privateOnly = false }: { privateOnly?: boolean }) {
-  const cloudHome = useStore().state.config?.cloudHome === true;
+  const cloudHome = useSettingsStore().config?.cloudHome === true;
   const [status, setStatus] = useState<Status | null>(null);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState<Action | null>(null);
@@ -960,7 +961,7 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
     return body as Status;
   };
 
-  const confirmAction = (message: string) => window.ogb?.confirm ? window.ogb.confirm(message) : window.confirm(message);
+  const confirmAction = (message: string) => desktop()?.confirm ? desktop()!.confirm(message) : window.confirm(message);
 
   const act = async (action: Action) => {
     if (pending !== null || actionController.current) return;

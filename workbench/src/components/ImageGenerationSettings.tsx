@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { api, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
@@ -11,6 +12,7 @@ import { LearnMore, SETTINGS_INLINE_INPUT, SETTINGS_INPUT, SettingRow, SettingsF
 import { Select } from "./Select";
 import { productName } from "@/lib/brand";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { desktop } from "@/lib/desktop";
 
 const PROVIDER_LABEL: Record<ImageProvider, string> = { ...CONNECTION_NAME, higgsfield: "Higgsfield", custom: "Custom" };
 /** A key saved for images alone, from before a provider's connection covered them. It is used until it is removed. */
@@ -77,11 +79,11 @@ export function ImageGenerationSettings() {
     return () => { cancelled = true; };
   }, [unread]);
 
-  const save = async (patch: object) => {
+  const save = async (patch: Record<string, unknown>) => {
     setSaving(true);
     setError(null);
     try {
-      const next: ConfigStatus = await api("/api/config", { method: "PUT", body: JSON.stringify(patch) });
+      const next: ConfigStatus = await sendConfig({ patch });
       dispatch({ type: "configStatus", config: next });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
@@ -296,9 +298,10 @@ function ConnectionCard({ provider, status }: { provider: ConnectionProvider; st
   const separate = provider === "openai" || provider === "gemini" ? SEPARATE_KEYS[provider] : null;
   const separateKey = separate?.saved(status) && {
     remove: async () => {
-      const next: ConfigStatus = await (window.ogb?.setCredential
-        ? window.ogb.setCredential(separate.credential, "")
-        : api("/api/config", { method: "PUT", body: JSON.stringify(separate.patch) }));
+      const bridge = desktop();
+      const next: ConfigStatus = await (bridge?.setCredential
+        ? bridge.setCredential(separate.credential, "")
+        : sendConfig({ patch: separate.patch }));
       dispatch({ type: "configStatus", config: next });
     },
   };
@@ -338,12 +341,15 @@ function CustomEndpointCard({ status }: { status: ImageGenStatus | undefined }) 
       setSaving(false);
     }
   };
-  const saveKey = (key: string) => run(async () => window.ogb?.setCredential
-    ? window.ogb.setCredential("customImageApiKey", key)
-    : api("/api/config", { method: "PUT", body: JSON.stringify({ imageGen: { customApiKey: key } }) }));
+  const saveKey = (key: string) => run(async () => {
+    const bridge = desktop();
+    return bridge?.setCredential
+      ? bridge.setCredential("customImageApiKey", key)
+      : sendConfig({ patch: { imageGen: { customApiKey: key } } });
+  });
   const saveUrl = () => run(async () => {
     const normalized = customUrl.trim() ? normalizeImageGenerationUrl(customUrl.trim()) : "";
-    return api("/api/config", { method: "PUT", body: JSON.stringify({ imageGen: { customUrl: normalized } }) });
+    return sendConfig({ patch: { imageGen: { customUrl: normalized } } });
   });
 
   const test = async () => {

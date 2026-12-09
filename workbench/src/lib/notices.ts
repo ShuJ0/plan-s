@@ -1,4 +1,5 @@
 import { hintSeen, hintSeenPatch, type OnboardingStatus } from "@/lib/onboarding";
+import { desktop as desktopBridge } from "@/lib/desktop";
 
 /** "Workbench is better with your team": once per person whom What's new has nothing for (a Team Cloud's members), on every
  * surface but a branded build or an organization's desktop. On a Team Cloud its record is each person's (TEAM_PERSONAL_HINTS). */
@@ -148,7 +149,7 @@ export function dismissNotice(record: OnboardingStatus | undefined, id: string):
  * covers count as seen in this browser and on this desktop. Returns the ids, for the caller's own save of the record. */
 export function skipWhatsNew(): string[] {
   const ids = [WHATS_NEW_NOTICE, ...WHATS_NEW_COVERS];
-  const desktop = typeof window === "undefined" || window.ogb?.remoteClient?.active ? undefined : window.ogb?.desktopNotices;
+  const desktop = typeof window === "undefined" || desktopBridge()?.remoteClient?.active ? undefined : desktopBridge()?.desktopNotices;
   for (const id of ids) {
     store(id, "1");
     void desktop?.seen(id).catch(() => {});

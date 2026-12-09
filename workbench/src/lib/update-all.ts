@@ -4,6 +4,7 @@ import type { Device } from "./devices";
 import { t } from "./i18n";
 import { runNote, SERVER_UPDATE_DEADLINE_MS } from "./server-update";
 import { updaterMessage, useUpdaterState } from "./updater";
+import { desktop } from "@/lib/desktop";
 
 export type { UpdateAllRow, UpdateAllView };
 
@@ -132,7 +133,7 @@ export function rowFor(view: UpdateAllView | null, device: Device): { id: string
  * app's update as its updater reports it. `servers`: the saved servers' ids, so a new one is asked about too.
  */
 export function useUpdateAll(enabled: boolean, servers: string) {
-  const bridge = enabled ? window.ogb?.updateAll : undefined;
+  const bridge = enabled ? desktop()?.updateAll : undefined;
   const updater = useUpdaterState();
   const [survey, setSurvey] = useState<UpdateAllSurvey | null>(null);
   const [view, setView] = useState<UpdateAllView | null>(null);

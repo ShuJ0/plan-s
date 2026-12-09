@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, TriangleAlert } from "lucide-react";
-import { api, type ConfigStatus } from "@/state/store";
+import type { ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -21,7 +22,7 @@ export function OpenCodeProviderKeys() {
   const busy = adding || removing !== null;
 
   const put = (target: string, value: string) =>
-    api("/api/config", { method: "PUT", body: JSON.stringify({ opencodeGo: { providerKeys: { [target]: value } } }) })
+    sendConfig({ patch: { opencodeGo: { providerKeys: { [target]: value } } } })
       .then((status: ConfigStatus) => dispatch({ type: "configStatus", config: status }));
 
   const add = () => {
@@ -116,7 +117,7 @@ export function AnthropicEveryClaudeBot() {
     if (saving) return;
     setSaving(true);
     setError(null);
-    api("/api/config", { method: "PUT", body: JSON.stringify({ anthropic: { everyClaudeBot: !on } }) })
+    sendConfig({ patch: { anthropic: { everyClaudeBot: !on } } })
       .then((status: ConfigStatus) => dispatch({ type: "configStatus", config: status }))
       .catch((e) => setError(e.message))
       .finally(() => setSaving(false));
@@ -156,7 +157,7 @@ export function OpenAiCompatUrl() {
     savingRef.current = true;
     setSaving(true);
     setError(null);
-    api("/api/config", { method: "PUT", body: JSON.stringify({ openaiCompat: { url: value.trim() } }) })
+    sendConfig({ patch: { openaiCompat: { url: value.trim() } } })
       .then((status: ConfigStatus) => dispatch({ type: "configStatus", config: status }))
       .catch((e) => setError(e.message))
       .finally(() => { savingRef.current = false; setSaving(false); });
@@ -208,7 +209,7 @@ export function VoiceServerUrl() {
     savingRef.current = true;
     setSaving(true);
     setError(null);
-    api("/api/config", { method: "PUT", body: JSON.stringify({ tts: { baseUrl: next } }) })
+    sendConfig({ patch: { tts: { baseUrl: next } } })
       .then((status: ConfigStatus) => dispatch({ type: "configStatus", config: status }))
       .catch((e: Error) => setError(e.message))
       .finally(() => { savingRef.current = false; setSaving(false); });

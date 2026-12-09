@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { json, readBody } from "../harness/http.ts";
-import { PASS, dispatchRoutes, type RouteHandler } from "./table.ts";
+import { PASS, dispatchRoutes, type Route, type RouteEntry } from "./table.ts";
 
 const servers: Server[] = [];
 afterEach(async () => {
@@ -11,7 +11,7 @@ afterEach(async () => {
 });
 
 /** As handleRequest serves it: the table first, then the caller's stand-in for index.ts's inline routes. */
-async function serve(routes: RouteHandler[]): Promise<{ base: string; outcomes: boolean[] }> {
+async function serve(routes: Route[]): Promise<{ base: string; outcomes: boolean[] }> {
   const outcomes: boolean[] = [];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
@@ -86,5 +86,75 @@ describe("route table dispatch", () => {
     const response = await fetch(`${base}/api/example`);
     expect(response.status).toBe(500);
     expect(await response.json()).toEqual({ error: "nope" });
+  });
+
+  it("answers a table entry when its method and literal path match, skipping the ones that do not", async () => {
+    const seen: string[] = [];
+    const { base } = await serve([
+      { method: "GET", path: "/api/elsewhere", handler: async () => { seen.push("path"); } },
+      { method: "POST", path: "/api/example", handler: async () => { seen.push("method"); } },
+      { method: "GET", path: "/api/example", handler: async ({ res, json: reply }) => { seen.push("hit"); reply(res, 200, { from: "entry" }); } },
+    ]);
+    const response = await fetch(`${base}/api/example`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ from: "entry" });
+    expect(seen).toEqual(["hit"]);
+  });
+
+  it("gives a pattern entry the path's captures", async () => {
+    const { base } = await serve([
+      { method: "GET", path: /^\/api\/items\/([\w-]+)$/, handler: async ({ res, json: reply }, match) => { reply(res, 200, { id: match![1] }); } },
+    ]);
+    expect(await (await fetch(`${base}/api/items/abc-1`)).json()).toEqual({ id: "abc-1" });
+  });
+
+  it("skips a pattern entry whose path does not match", async () => {
+    const seen: string[] = [];
+    const { base } = await serve([
+      { method: "GET", path: /^\/api\/items\/([\w-]+)$/, handler: async ({ res, json: reply }) => { seen.push("pattern"); reply(res, 200, { from: "pattern" }); } },
+      async ({ res, json: reply }) => { seen.push("old"); reply(res, 200, { from: "old" }); },
+    ]);
+    expect(await (await fetch(`${base}/api/other`)).json()).toEqual({ from: "old" });
+    expect(seen).toEqual(["old"]);
+  });
+
+  it("keeps table order, so a literal listed before a pattern is answered first", async () => {
+    const seen: string[] = [];
+    const { base } = await serve([
+      { method: "GET", path: "/api/items/latest", handler: async ({ res, json: reply }) => { seen.push("literal"); reply(res, 200, { from: "literal" }); } },
+      { method: "GET", path: /^\/api\/items\/([\w-]+)$/, handler: async ({ res, json: reply }) => { seen.push("pattern"); reply(res, 200, { from: "pattern" }); } },
+    ]);
+    expect(await (await fetch(`${base}/api/items/latest`)).json()).toEqual({ from: "literal" });
+    expect(seen).toEqual(["literal"]);
+  });
+
+  it("lets an entry pass on, and stops the chain when an entry answered but returned PASS", async () => {
+    const seen: string[] = [];
+    const { base } = await serve([
+      { method: "GET", path: "/api/example", handler: async () => { seen.push("passing-entry"); return PASS; } },
+      { method: "GET", path: "/api/example", handler: async ({ res, json: reply }) => { seen.push("answering-entry"); reply(res, 200, { from: "entry" }); return PASS; } },
+      { method: "GET", path: "/api/example", handler: async ({ res, json: reply }) => { seen.push("after"); reply(res, 200, { from: "after" }); } },
+    ]);
+    const response = await fetch(`${base}/api/example`);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ from: "entry" });
+    expect(seen).toEqual(["passing-entry", "answering-entry"]);
+  });
+
+  it("runs old handlers and table entries in one ordered table", async () => {
+    const seen: string[] = [];
+    const { base, outcomes } = await serve([
+      async () => { seen.push("old-pass"); return PASS; },
+      { method: "GET", path: "/api/example", handler: async ({ res, json: reply }) => { seen.push("entry"); reply(res, 200, { from: "entry" }); } },
+      async ({ res, json: reply }) => { seen.push("old-after"); reply(res, 200, { from: "old" }); },
+    ]);
+    expect(await (await fetch(`${base}/api/example`)).json()).toEqual({ from: "entry" });
+    expect(seen).toEqual(["old-pass", "entry"]);
+    expect(outcomes).toEqual([true]);
+  });
+
+  it("types an entry's handler as one that may still pass", () => {
+    const entry: RouteEntry = { method: "GET", path: "/api/example", handler: async () => PASS };
+    expect(entry.method).toBe("GET");
   });
 });

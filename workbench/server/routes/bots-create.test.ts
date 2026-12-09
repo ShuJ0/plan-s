@@ -11,8 +11,8 @@ import type { ModelSelection } from "../contracts.ts";
 import { BOTS_FILE } from "../registry-store.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { Store, type BotRecord } from "../store.ts";
-import { createBotCreateRoutes, type BotCreateRouteDeps } from "./bots-create.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { createBotCreateRoutes, createBotCreateService, type BotCreateServiceDeps } from "./bots-create.ts";
+import { dispatchRoutes, PASS, type RouteContext } from "./table.ts";
 
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
 
@@ -20,7 +20,7 @@ beforeEach(() => {
   rmSync(DATA_DIR, { recursive: true, force: true });
 });
 
-function fixture(options: { newBotComputer?: BotCreateRouteDeps["newBotComputer"]; cfg?: Partial<AppConfig> } = {}) {
+function fixture(options: { newBotComputer?: BotCreateServiceDeps["newBotComputer"]; cfg?: Partial<AppConfig> } = {}) {
   const store = new Store(() => sonnet);
   const asked: ModelSelection[] = [];
   const deps = {
@@ -43,11 +43,11 @@ function fixture(options: { newBotComputer?: BotCreateRouteDeps["newBotComputer"
     cloudOwnerSession: () => false,
     wireBot: (record: BotRecord) => record as unknown as WireBot,
     ...(options.newBotComputer ? { newBotComputer: (selection: ModelSelection) => { asked.push(selection); return options.newBotComputer!(selection); } } : {}),
-  } as unknown as BotCreateRouteDeps;
-  const handler = createBotCreateRoutes(deps);
+  } as unknown as BotCreateServiceDeps;
+  const handler = createBotCreateRoutes(createBotCreateService(deps));
   const post = async (body: Record<string, unknown>) => {
     const sent: Array<{ status: number; body: any }> = [];
-    const out = await handler({
+    const out = await dispatchRoutes(handler, {
       req: { headers: {} } as unknown as IncomingMessage,
       res: {} as ServerResponse,
       url: new URL("http://localhost/api/bots"),

@@ -17,8 +17,8 @@ import type { BotRecord, TaskRecord } from "../store.ts";
 import { teamComputerOwner } from "../team-computers.ts";
 import * as vps from "../vps-computer.ts";
 import { BOT_COMPUTERS_PATH, botComputerRows, createBotComputersRoute, type BotComputersHost, type BotComputersRouteDeps } from "./bot-computers.ts";
-import { createComputerRoutes, type ComputerRouteDeps } from "./computers.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { createComputerRoutes, createComputerService, type ComputerServiceDeps } from "./computers.ts";
+import { dispatchRoutes, PASS, type Route, type RouteContext } from "./table.ts";
 
 const seams = vi.hoisted(() => {
   const calls: string[] = [];
@@ -83,9 +83,9 @@ function fixture(bots: BotRecord[], over: Partial<BotComputersHost> = {}) {
   return { deps, frames };
 }
 
-const call = async (handler: ReturnType<typeof createBotComputersRoute>, auth: RequestAuth = { kind: "loopback", scopes: ["admin", "client"] }) => {
+const call = async (handler: Route | readonly Route[], auth: RequestAuth = { kind: "loopback", scopes: ["admin", "client"] }) => {
   const sent: Array<{ status: number; body: BotComputersPayload }> = [];
-  const out = await handler({
+  const out = await dispatchRoutes(Array.isArray(handler) ? handler : [handler], {
     req: { headers: {} } as IncomingMessage, res: { setHeader: () => {} } as unknown as ServerResponse,
     url: new URL(`http://127.0.0.1${BOT_COMPUTERS_PATH}`), path: BOT_COMPUTERS_PATH, method: "GET", auth,
     json: ((_res: ServerResponse, status: number, body: BotComputersPayload) => { sent.push({ status, body }); }) as RouteContext["json"],
@@ -114,9 +114,9 @@ describe("GET /api/computers/bots", () => {
     const asked: string[] = [];
     const real = { ...deps, computerControl: { snapshot: () => ({ held: false }) }, managedCloudComputerOwners: () => [], computerProviderConfigTransitions: new Set(),
       teamComputers: { ...deps.teamComputers, list: () => [TEAM] }, botHasActiveTurn: () => false, teamComputerInUse: () => false };
-    const handler = createComputerRoutes(new Proxy(real, {
+    const handler = createComputerRoutes(createComputerService(new Proxy(real, {
       get: (target, key) => (key in target ? target[key as keyof typeof target] : (...args: unknown[]) => { asked.push(String(key)); throw new Error(`${String(key)}(${args.length})`); }),
-    }) as unknown as ComputerRouteDeps);
+    }) as unknown as ComputerServiceDeps));
     asked.length = 0;
     seams.calls.length = 0;
     const { out, sent } = await call(handler);

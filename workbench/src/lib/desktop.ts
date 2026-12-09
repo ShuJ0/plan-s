@@ -26,11 +26,32 @@ const browserCapabilities: DesktopCapabilities = {
   },
 };
 
+/** The bridge the Electron preload injects; absent in the browser. */
+export type DesktopBridge = NonNullable<Window["ogb"]>;
+
+let fake: { bridge: Window["ogb"] } | null = null;
+
+/** This page's desktop bridge, or undefined in the browser. All renderer code reads the bridge through this port. */
+export function desktop(): Window["ogb"] {
+  if (fake) return fake.bridge;
+  return typeof window === "undefined" ? undefined : window.ogb;
+}
+
+/** Tests only: stand in a bridge (null for none) until resetFakeDesktop(). */
+export function installFakeDesktop(bridge: Partial<DesktopBridge> | null): void {
+  fake = { bridge: (bridge ?? undefined) as Window["ogb"] };
+}
+
+/** Tests only: return desktop() to the page's own bridge. */
+export function resetFakeDesktop(): void {
+  fake = null;
+}
+
 let cached: DesktopCapabilities | null = null;
 let cacheRevision = 0;
 
 export function initialDesktopCapabilities(): DesktopCapabilities {
-  const platform = typeof window === "undefined" ? undefined : window.ogb?.platform;
+  const platform = desktop()?.platform;
   if (!platform) return browserCapabilities;
   const isMac = platform === "darwin";
   const isWindows = platform === "win32";
@@ -55,11 +76,12 @@ export function initialDesktopCapabilities(): DesktopCapabilities {
 
 export async function loadDesktopCapabilities(): Promise<DesktopCapabilities> {
   if (cached) return cached;
-  if (!window.ogb?.getCapabilities) return browserCapabilities;
+  const bridge = desktop();
+  if (!bridge?.getCapabilities) return browserCapabilities;
   const revisionAtStart = cacheRevision;
   let loaded: DesktopCapabilities;
   try {
-    loaded = await window.ogb.getCapabilities();
+    loaded = await bridge.getCapabilities();
   } catch {
     loaded = browserCapabilities;
   }
@@ -82,5 +104,6 @@ export function cacheDesktopCapabilities(capabilities: DesktopCapabilities): Des
 /** The desktop bridge that saves a switch with its approval reset to Ask. A paired desktop has none: its own app runs no
  * server behind that bridge, so the host takes the switch over HTTP. */
 export function askResetBridge() {
-  return typeof window === "undefined" || window.ogb?.remoteClient?.active ? undefined : window.ogb?.approvals;
+  const bridge = desktop();
+  return bridge?.remoteClient?.active ? undefined : bridge?.approvals;
 }

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { requiredScope } from "../request-auth.ts";
 import { createAppFindRoute, createAppSuggestionRoutes } from "../routes/app-suggestions.ts";
-import { PASS } from "../routes/table.ts";
+import { dispatchRoutes, PASS } from "../routes/table.ts";
 import { createAppSuggestions, SUGGESTIONS_FILE, WANTED_TTL_MS } from "./app-suggestions.ts";
 
 const card = (slug: string, label = slug) => ({ slug, label, blurb: `${label} things`, logo: null, domain: null });
@@ -201,20 +201,23 @@ describe("the routes", () => {
     expect(requiredScope("POST", "/api/connectors/suggestions/pick")).toBe("admin");
   });
 
+  const run = async (routes: ReturnType<typeof createAppSuggestionRoutes>, ctx: Parameters<typeof dispatchRoutes>[1]) =>
+    (await dispatchRoutes(routes, ctx)) ? undefined : PASS;
+
   it("passes on the card's bot and app, and bounds the limit", async () => {
     const suggest = vi.fn(async () => ({ cards: [], pick: "available" as const }));
     const route = createAppSuggestionRoutes({ suggest, pick: vi.fn() } as never);
-    await route(context("GET", "/api/connectors/suggestions", "?botId=b1&for=Gmail&limit=999").ctx);
+    await run(route, context("GET", "/api/connectors/suggestions", "?botId=b1&for=Gmail&limit=999").ctx);
     expect(suggest).toHaveBeenCalledWith({ botId: "b1", about: "gmail", limit: 20 });
-    await expect(route(context("GET", "/api/connectors/catalog").ctx)).resolves.toBe(PASS);
+    await expect(run(route, context("GET", "/api/connectors/catalog").ctx)).resolves.toBe(PASS);
   });
 
   it("asks for a pick only on the POST", async () => {
     const pick = vi.fn(async () => ({ cards: [], pick: "picked" as const }));
     const route = createAppSuggestionRoutes({ suggest: vi.fn(async () => ({ cards: [], pick: "available" as const })), pick } as never);
-    await route(context("GET", "/api/connectors/suggestions").ctx);
+    await run(route, context("GET", "/api/connectors/suggestions").ctx);
     expect(pick).not.toHaveBeenCalled();
-    await route(context("POST", "/api/connectors/suggestions/pick").ctx);
+    await run(route, context("POST", "/api/connectors/suggestions/pick").ctx);
     expect(pick).toHaveBeenCalledOnce();
   });
 

@@ -1,7 +1,8 @@
 import { brandStatus } from "@/lib/brand";
 import { t } from "@/lib/i18n";
-import { useStore } from "@/state/store";
+import { useRoutinesStore } from "@/state/store-domains";
 import { localDesktopPage } from "./onboarding/WelcomeGate";
+import { desktop } from "@/lib/desktop";
 
 export type SchedulePlace = { kind: "cloud" } | { kind: "server" } | { kind: "local"; next: "add-cloud" | "open-cloud" | null };
 
@@ -29,9 +30,9 @@ export function schedulePlace({ cloudHome, local, plan, ready, offersAllowed }: 
 }
 
 export function RoutineScheduleNote() {
-  const { state, dispatch } = useStore();
-  const local = localDesktopPage() && window.ogb?.remoteClient?.active !== true;
-  const place = schedulePlace({ cloudHome: state.config?.cloudHome === true, local, plan: null, ready: false,
+  const { cloudHome, dispatch } = useRoutinesStore();
+  const local = localDesktopPage() && desktop()?.remoteClient?.active !== true;
+  const place = schedulePlace({ cloudHome, local, plan: null, ready: false,
     offersAllowed: brandStatus().source !== "file" });
   const link = "text-left underline underline-offset-2 hover:text-ink";
   return <p data-routine-schedule-note={place.kind === "local" ? place.next ?? "local" : place.kind} className="text-[11px] leading-relaxed text-ink-secondary">

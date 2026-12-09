@@ -10,6 +10,7 @@ import { useStorageReport } from "@/lib/use-storage-report";
 import { useStoreSelector } from "@/state/store-select";
 import { workspacesAvailable } from "../WorkspacesSection";
 import type { SettingsContext } from "./settings-index";
+import { desktop as desktopBridge } from "@/lib/desktop";
 
 export function useSettingsContext(): SettingsContext {
   const config = useStoreSelector((state) => state.config);
@@ -17,7 +18,7 @@ export function useSettingsContext(): SettingsContext {
   const admin = useOwnerOrAdmin() === true;
   const places = usePlaces();
   const known = useKnownPlaceCount();
-  const ogb = typeof window === "undefined" ? undefined : window.ogb;
+  const ogb = typeof window === "undefined" ? undefined : desktopBridge();
   const client = ogb?.remoteClient?.active === true;
   const cloud = config?.cloudHome === true;
   const team = Boolean(config?.team);
@@ -39,7 +40,7 @@ export function useSettingsContext(): SettingsContext {
 function useKnownPlaceCount(): number {
   const [count, setCount] = useState(0);
   useEffect(() => {
-    const environments = window.ogb?.remoteClient?.active ? undefined : window.ogb?.environments;
+    const environments = desktopBridge()?.remoteClient?.active ? undefined : desktopBridge()?.environments;
     if (!environments) return;
     let alive = true;
     void environments.state().then((next) => { if (alive) setCount(next?.environments?.length ?? 0); }).catch(() => {});
@@ -61,7 +62,7 @@ export interface OtherPlace {
 export function useOtherPlaces(page?: string): OtherPlace[] {
   const { places } = usePlaces();
   const [listed, setListed] = useState<OtherPlace[]>([]);
-  const environments = typeof window === "undefined" || window.ogb?.remoteClient?.active ? undefined : window.ogb?.environments;
+  const environments = typeof window === "undefined" || desktopBridge()?.remoteClient?.active ? undefined : desktopBridge()?.environments;
   useEffect(() => {
     if (!environments || places.length > 0) return;
     let alive = true;
@@ -77,14 +78,14 @@ export function useOtherPlaces(page?: string): OtherPlace[] {
     }).catch(() => {});
     return () => { alive = false; };
   }, [environments, places.length]);
-  const open = typeof window === "undefined" ? undefined : window.ogb?.workspaces?.open;
+  const open = typeof window === "undefined" ? undefined : desktopBridge()?.workspaces?.open;
   if (places.length > 0) {
     return places.filter((place: RailPlace) => !place.active).map((place: RailPlace) => ({
       key: place.id, name: place.name, kind: place.kind, color: place.color ?? null, open: () => void open?.(place.id),
     }));
   }
   // A Cloud's page in the desktop window can't read the rail's list, but This computer is always on it.
-  const openComputer = typeof window === "undefined" || window.ogb?.remoteClient?.active ? undefined : window.ogb?.rail?.openComputer;
+  const openComputer = typeof window === "undefined" || desktopBridge()?.remoteClient?.active ? undefined : desktopBridge()?.rail?.openComputer;
   if (listed.length === 0 && openComputer && !true) {
     return [{ key: "computer", name: t("rail.thisComputer"), kind: "computer", color: null, open: () => void openComputer(page).catch(() => {}) }];
   }

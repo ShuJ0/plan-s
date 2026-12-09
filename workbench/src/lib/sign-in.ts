@@ -1,5 +1,6 @@
 import type { ComputerHelpRef } from "../../shared/wire";
 import { api } from "@/state/store";
+import { desktop } from "@/lib/desktop";
 
 /** `note`: the person's own words for the bot, sent with the answer. */
 export async function answerSignIn(ref: Pick<ComputerHelpRef, "botId" | "threadId" | "messageId" | "place">, answer: "done" | "cancel", note?: string): Promise<void> {
@@ -7,9 +8,9 @@ export async function answerSignIn(ref: Pick<ComputerHelpRef, "botId" | "threadI
     method: "POST",
     body: JSON.stringify({ threadId: ref.threadId, ...(note?.trim() ? { note: note.trim() } : {}) }),
   });
-  if (ref.place === "vm") void window.ogb?.desktopViewer?.close(ref.botId).catch(() => false);
+  if (ref.place === "vm") void desktop()?.desktopViewer?.close(ref.botId).catch(() => false);
 }
 
 export function signInHostIsHere(): boolean {
-  return Boolean(window.ogb) && window.ogb?.remoteClient?.active !== true;
+  return Boolean(desktop()) && desktop()?.remoteClient?.active !== true;
 }

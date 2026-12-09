@@ -13,7 +13,7 @@ import { requiredScope } from "../request-auth.ts";
 import type { Assignment } from "../runtime/types.ts";
 import { Store } from "../store.ts";
 import { createJobRoutes } from "./jobs.ts";
-import { dispatchRoutes } from "./table.ts";
+import { dispatchRoutes, type RouteEntry } from "./table.ts";
 
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
 const servers: Server[] = [];
@@ -39,7 +39,7 @@ async function serve(f: Fixture, recheckMs = 60_000): Promise<string> {
     },
   });
   f.subscribers = () => listeners;
-  const routes = [createJobRoutes({
+  const routes: RouteEntry[] = createJobRoutes({
     store,
     coordinator: { job: () => {
       f.reads += 1;
@@ -62,7 +62,7 @@ async function serve(f: Fixture, recheckMs = 60_000): Promise<string> {
     sessions: { isLive: (id: string) => id === "phone" && f.session?.live === true },
     now: () => 5_000,
     recheckMs,
-  })];
+  });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {

@@ -1,9 +1,10 @@
 import { createElement, Fragment, type ReactNode } from "react";
 import { t } from "@/lib/i18n";
+import { desktop } from "@/lib/desktop";
 
 /** "Open System Settings" on a line about a permission the computer refused, where the desktop app can open its pane. */
 export function OpenSystemSettings({ pane }: { pane: "mic" | "speech" }) {
-  const open = typeof window === "undefined" ? undefined : window.ogb?.permOpenSettings;
+  const open = typeof window === "undefined" ? undefined : desktop()?.permOpenSettings;
   if (typeof open !== "function") return null;
   return (
     <button type="button" data-open-system-settings={pane} onClick={() => void open(pane).catch(() => {})}

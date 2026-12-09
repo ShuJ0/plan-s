@@ -4,7 +4,7 @@
 import { ownerOrAdmin, type RequestAuth } from "../request-auth.ts";
 import { askForSetup, cancelSetupRequest, type SetupRequestStore } from "../setup-request.ts";
 import type { Message } from "../store.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteContext, RouteEntry } from "./table.ts";
 import { refusalBody, userError } from "../user-errors.ts";
 
 export interface SetupRequestRouteDeps {
@@ -26,47 +26,64 @@ const PATH = /^\/api\/bots\/([\w-]+)\/setup-request$/;
 const ID = /^[\w-]{1,128}$/;
 const PICK_LIMIT = 500;
 
-export function createSetupRequestRoutes(deps: SetupRequestRouteDeps): RouteHandler {
+export function createSetupRequestRoutes(deps: SetupRequestRouteDeps): RouteEntry[] {
   /** Conversations whose pick is on its way: a second tap, a letter key or another tab must not send it twice. */
   const picking = new Set<string>();
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    const m = path.match(PATH);
-    if (!m || (method !== "POST" && method !== "DELETE")) return PASS;
-    const botId = m[1]!;
+  /** The body both methods read, and the conversation it names; null once it has written the refusal. */
+  const read = async ({ req, res, auth, json, readBody }: RouteContext, botId: string) => {
     const body = await readBody(req, 2048);
     const threadId = typeof body?.threadId === "string" ? body.threadId : "";
-    if (!ID.test(threadId)) return json(res, 400, { error: "threadId is required" });
-    if (!deps.store.bot(botId)) return json(res, 404, { error: "no such bot" });
+    if (!ID.test(threadId)) { json(res, 400, { error: "threadId is required" }); return null; }
+    if (!deps.store.bot(botId)) { json(res, 404, { error: "no such bot" }); return null; }
     const refused = deps.sendRefusal(auth, threadId);
-    if (refused) return json(res, 403, { error: refused });
-    if (method === "DELETE") {
-      // An owner or admin may clear someone else's, so one never strands the chat.
-      const outcome = cancelSetupRequest(deps.store, botId, threadId, deps.presser(auth), { admin: ownerOrAdmin(auth) });
-      if (outcome === "unknown") return json(res, 404, userError("serverError.setup.missingConversation"));
-      if (outcome === "refused") return json(res, 403, userError("serverError.setup.stopOwner"));
-      return json(res, 200, { ok: true });
-    }
-    const picked = body?.text === undefined ? undefined : typeof body.text === "string" ? body.text.trim() : "";
-    if (picked !== undefined && (!picked || picked.length > PICK_LIMIT)) {
-      return json(res, 400, { error: `text must be the words of a choice, at most ${PICK_LIMIT} characters` });
-    }
-    if (deps.store.taskByThread(botId, threadId) && !deps.canSetUp(botId, threadId)) return json(res, 409, userError("serverError.setup.noTools"));
-    const key = `${botId}:${threadId}`;
-    if (picking.has(key)) return json(res, 409, { ...userError("serverError.chat.answerSent") });
-    const asked = askForSetup(deps.store, botId, threadId, deps.language(), deps.presser(auth), picked !== undefined);
-    if (!asked.ok) return json(res, asked.status, refusalBody(asked));
-    if (picked === undefined) return json(res, 200, asked);
-    picking.add(key);
-    try {
-      const sent = await deps.send(auth, botId, threadId, picked);
-      return json(res, 200, { ok: true, ...(sent.message ? { message: sent.message } : {}) });
-    } catch (error) {
-      const status = (error as { status?: unknown } | null)?.status;
-      if (typeof status !== "number") throw error;
-      deps.store.patchTask(botId, threadId, { setupRequest: undefined });
-      return json(res, status, { error: error instanceof Error ? error.message : String(error) });
-    } finally {
-      picking.delete(key);
-    }
+    if (refused) { json(res, 403, { error: refused }); return null; }
+    return { body, threadId };
   };
+  return [
+    {
+      method: "POST",
+      path: PATH,
+      handler: async (ctx, match) => {
+        const botId = match![1];
+        const asked = await read(ctx, botId);
+        if (!asked) return;
+        const { body, threadId } = asked;
+        const picked = body?.text === undefined ? undefined : typeof body.text === "string" ? body.text.trim() : "";
+        if (picked !== undefined && (!picked || picked.length > PICK_LIMIT)) {
+          return ctx.json(ctx.res, 400, { error: `text must be the words of a choice, at most ${PICK_LIMIT} characters` });
+        }
+        if (deps.store.taskByThread(botId, threadId) && !deps.canSetUp(botId, threadId)) return ctx.json(ctx.res, 409, userError("serverError.setup.noTools"));
+        const key = `${botId}:${threadId}`;
+        if (picking.has(key)) return ctx.json(ctx.res, 409, { ...userError("serverError.chat.answerSent") });
+        const offered = askForSetup(deps.store, botId, threadId, deps.language(), deps.presser(ctx.auth), picked !== undefined);
+        if (!offered.ok) return ctx.json(ctx.res, offered.status, refusalBody(offered));
+        if (picked === undefined) return ctx.json(ctx.res, 200, offered);
+        picking.add(key);
+        try {
+          const sent = await deps.send(ctx.auth, botId, threadId, picked);
+          return ctx.json(ctx.res, 200, { ok: true, ...(sent.message ? { message: sent.message } : {}) });
+        } catch (error) {
+          const status = (error as { status?: unknown } | null)?.status;
+          if (typeof status !== "number") throw error;
+          deps.store.patchTask(botId, threadId, { setupRequest: undefined });
+          return ctx.json(ctx.res, status, { error: error instanceof Error ? error.message : String(error) });
+        } finally {
+          picking.delete(key);
+        }
+      },
+    },
+    {
+      method: "DELETE",
+      path: PATH,
+      handler: async (ctx, match) => {
+        const asked = await read(ctx, match![1]);
+        if (!asked) return;
+        // An owner or admin may clear someone else's, so one never strands the chat.
+        const outcome = cancelSetupRequest(deps.store, match![1], asked.threadId, deps.presser(ctx.auth), { admin: ownerOrAdmin(ctx.auth) });
+        if (outcome === "unknown") return ctx.json(ctx.res, 404, userError("serverError.setup.missingConversation"));
+        if (outcome === "refused") return ctx.json(ctx.res, 403, userError("serverError.setup.stopOwner"));
+        return ctx.json(ctx.res, 200, { ok: true });
+      },
+    },
+  ];
 }

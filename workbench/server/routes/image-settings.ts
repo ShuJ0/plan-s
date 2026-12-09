@@ -9,7 +9,7 @@ import { higgsfieldReady } from "../higgsfield-mcp.ts";
 import { customImageUrl, imageProviderKey, imageSlots, type ImageCredentials } from "../image-generation.ts";
 import { modelgoCatalog, modelgoImageApi, modelgoModels, modelgoOffers } from "../modelgo-media.ts";
 import { checkProviderKey, type ProviderKeyKind } from "../provider-key-check.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
 
 export const GEMINI_OPENAI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai";
 const testSchema = z.object({ provider: z.enum(IMAGE_PROVIDERS) });
@@ -81,36 +81,53 @@ export async function modelgoImageModels(fetchImpl: typeof fetch, key: string): 
   }) ?? null;
 }
 
-export function createImageSettingsRoutes(deps: { config: () => ImageCredentials; fetch?: typeof fetch }): RouteHandler {
+export function createImageSettingsRoutes(deps: { config: () => ImageCredentials; fetch?: typeof fetch }): RouteEntry[] {
   const models = createOpenRouterModelCatalog({ fetch: deps.fetch, output: "image", curated: IMAGE_MODEL_CHOICES.openrouter });
-  return async ({ req, res, path, method, json, readBody }) => {
-    if (method === "POST" && path === "/api/bot-defaults/avatar") {
-      const body = await readBody(req);
-      if (!body || typeof body !== "object" || Array.isArray(body)) return json(res, 400, { error: "avatar preview must be a JSON object" });
-      const profile = parseBotProfilePatch(body.profile, true);
-      if (!profile.ok) return json(res, 400, { error: profile.error });
-      const checked = avatarGenerationRequestSchema.safeParse({ prompt: body.prompt });
-      if (!checked.success) return json(res, 400, { error: checked.error.message });
-      const generated = await generateAvatarImage(deps.config(), {
-        name: profile.patch.name ?? "", title: profile.patch.title ?? "", description: profile.patch.description ?? "",
-      }, checked.data.prompt, deps.fetch);
-      return json(res, 200, { dataUrl: `data:${generated.mime};base64,${generated.bytes.toString("base64")}` });
-    }
-    if (path === "/api/images/openrouter-models" && method === "GET") {
-      res.setHeader("cache-control", "no-store");
-      return json(res, 200, await models.load());
-    }
-    if (path === "/api/images/modelgo-models" && method === "GET") {
-      res.setHeader("cache-control", "no-store");
-      const usable = await modelgoImageModels(deps.fetch ?? fetch, imageProviderKey(deps.config(), "modelgo"));
-      return json(res, 200, usable
-        ? { source: "modelgo", models: usable.map((id) => ({ id, name: id, group: id === IMAGE_DEFAULT_MODELS.modelgo ? "recommended" : "more" })) }
-        : { source: "builtin", models: [] });
-    }
-    if (path !== "/api/images/test" || method !== "POST") return PASS;
-    const parsed = testSchema.safeParse(await readBody(req, 8192));
-    if (!parsed.success) return json(res, 400, { error: `provider must be one of ${IMAGE_PROVIDERS.join(", ")}` });
-    res.setHeader("cache-control", "no-store");
-    return json(res, 200, await testImageProvider(deps.config(), parsed.data.provider, deps.fetch));
-  };
+  return [
+    {
+      method: "POST",
+      path: "/api/bot-defaults/avatar",
+      handler: async ({ req, res, json, readBody }) => {
+        const body = await readBody(req);
+        if (!body || typeof body !== "object" || Array.isArray(body)) return json(res, 400, { error: "avatar preview must be a JSON object" });
+        const profile = parseBotProfilePatch(body.profile, true);
+        if (!profile.ok) return json(res, 400, { error: profile.error });
+        const checked = avatarGenerationRequestSchema.safeParse({ prompt: body.prompt });
+        if (!checked.success) return json(res, 400, { error: checked.error.message });
+        const generated = await generateAvatarImage(deps.config(), {
+          name: profile.patch.name ?? "", title: profile.patch.title ?? "", description: profile.patch.description ?? "",
+        }, checked.data.prompt, deps.fetch);
+        return json(res, 200, { dataUrl: `data:${generated.mime};base64,${generated.bytes.toString("base64")}` });
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/images/openrouter-models",
+      handler: async ({ res, json }) => {
+        res.setHeader("cache-control", "no-store");
+        return json(res, 200, await models.load());
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/images/modelgo-models",
+      handler: async ({ res, json }) => {
+        res.setHeader("cache-control", "no-store");
+        const usable = await modelgoImageModels(deps.fetch ?? fetch, imageProviderKey(deps.config(), "modelgo"));
+        return json(res, 200, usable
+          ? { source: "modelgo", models: usable.map((id) => ({ id, name: id, group: id === IMAGE_DEFAULT_MODELS.modelgo ? "recommended" : "more" })) }
+          : { source: "builtin", models: [] });
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/images/test",
+      handler: async ({ req, res, json, readBody }) => {
+        const parsed = testSchema.safeParse(await readBody(req, 8192));
+        if (!parsed.success) return json(res, 400, { error: `provider must be one of ${IMAGE_PROVIDERS.join(", ")}` });
+        res.setHeader("cache-control", "no-store");
+        return json(res, 200, await testImageProvider(deps.config(), parsed.data.provider, deps.fetch));
+      },
+    },
+  ];
 }

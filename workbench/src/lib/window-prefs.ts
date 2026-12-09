@@ -21,9 +21,10 @@ import { latestWebPanels, setWebPanels } from "./web-panel-preferences";
 import { newWebPanelId, validateWebPanel, type WebPanel } from "./web-panels";
 import { onWindowPrefChanged } from "./window-pref-changes";
 import { serverFetch } from "./relay-server";
+import { desktop } from "@/lib/desktop";
 
 type Pref<I extends WindowPrefId> = { read(): unknown; write(value: WindowPrefValue<I>): unknown };
-const ogb = () => (typeof window === "undefined" ? undefined : window.ogb);
+const ogb = () => (typeof window === "undefined" ? undefined : desktop());
 
 // Called, never referenced at load: many tests mock these modules with only the exports they use.
 const PREFS: { [I in WindowPrefId]: Pref<I> } = {

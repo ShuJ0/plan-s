@@ -6,9 +6,10 @@ import type { MausState } from "@/lib/mascot";
 import { hintSeenPatch } from "@/lib/onboarding";
 import { sendKeyLabel, useSendKey } from "@/lib/send-key";
 import type { LocaleKey } from "@/locales";
-import { api } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { Spotlight } from "./Spotlight";
+import { desktop } from "@/lib/desktop";
 
 const MASCOT: Record<TourStep["id"], MausState> = {
   "tour.composer": "happy",
@@ -111,7 +112,7 @@ export function GuidedTour() {
           ? { onboarding: { hintsSeen: withTourFinished(latestRecord.current) } }
           : id ? hintSeenPatch(latestRecord.current, id) : null;
         if (!patch) return;
-        const config = await api("/api/config", { method: "PUT", body: JSON.stringify(patch), signal: AbortSignal.timeout(10_000) });
+        const config = await sendConfig({ patch, signal: AbortSignal.timeout(10_000) });
         latestRecord.current = config.onboarding;
         dispatch({ type: "configStatus", config });
       });
@@ -185,7 +186,7 @@ export function GuidedTour() {
   }, [active, step, advance]);
 
   if (!active || !step) return null;
-  if (window.ogb?.remoteClient?.active === true) return null;
+  if (desktop()?.remoteClient?.active === true) return null;
 
   const { current, total } = stepNumber(step);
   const closing = step.id === "tour.done";

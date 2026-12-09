@@ -11,7 +11,7 @@ import { closeMessageDb } from "../message-db.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { Store, type BotRecord } from "../store.ts";
 import { dispatchRoutes } from "./table.ts";
-import { createThreadRoutes, type ThreadRouteDeps } from "./threads.ts";
+import { createThreadRoutes, createThreadService, type ThreadServiceDeps } from "./threads.ts";
 
 type WireRow = { id: string; text?: string };
 type Listed = { id: string; threadId: string; messages: WireRow[]; hasMore: boolean; activeLeafId: string | null };
@@ -38,8 +38,8 @@ async function serve(store: Store): Promise<string> {
     publicBotQueuedMessages: () => ({}),
     publicGroupState: () => ({}),
     botComputerControlSnapshot: () => ({ held: false, helpReason: null }),
-  } as unknown as ThreadRouteDeps;
-  const routes = [createThreadRoutes(deps)];
+  } as unknown as ThreadServiceDeps;
+  const routes = createThreadRoutes(createThreadService(deps));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin"] } as RequestAuth;

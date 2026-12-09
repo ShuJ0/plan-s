@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { Laptop, Loader2, Unplug } from "lucide-react";
 import { Select } from "./Select";
 import { Card } from "./SettingsPrimitives";
+import { desktop } from "@/lib/desktop";
 
 const inputClass =
   "w-full rounded-lg border border-hairline/40 bg-inset px-3 py-2 text-[14px] text-ink placeholder:text-ink-secondary focus:outline-none";
@@ -25,8 +26,8 @@ export function isServerPairingLink(input: string): boolean {
 
 /** `legacyOnly`: only an installation already in client mode sees this card, to leave it before the mode ends. */
 export function RemoteComputerSection({ hideWhenUnavailable = false, legacyOnly = false }: { hideWhenUnavailable?: boolean; legacyOnly?: boolean }) {
-  const bridge = window.ogb?.remoteClient;
-  const environments = window.ogb?.environments;
+  const bridge = desktop()?.remoteClient;
+  const environments = desktop()?.environments;
   const [state, setState] = useState<DesktopRemoteClientState>({ active: bridge?.active === true });
   const [connection, setConnection] = useState<"server" | "companion">(environments ? "server" : "companion");
   const [serverLink, setServerLink] = useState("");

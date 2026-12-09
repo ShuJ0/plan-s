@@ -21,6 +21,7 @@ import { Layer, useIsTopLayer } from "./Layer";
 import { CLOUD_SWATCH_ORDER, SWATCH_COLOR, SwatchRadios, swatchFill } from "./SwatchRadios";
 import { AddFormLendSwitch } from "./LendComputerSwitch";
 import { SETTINGS_INPUT } from "./SettingsPrimitives";
+import { desktop } from "@/lib/desktop";
 
 const FIELD = "h-9 w-full rounded-[8px] border border-ink/15 bg-transparent px-3 text-[14px] text-ink outline-none transition-[border-color] duration-150 placeholder:text-ink-tertiary disabled:opacity-60 motion-reduce:transition-none";
 const PRIMARY = "ui-button ui-button-primary ui-button-pill";
@@ -98,7 +99,7 @@ export function OwnServerLink({ onBack, onConnected, connect = null, start = nul
   const [failureKind, setFailureKind] = useState<string | null>(null);
   const [peers, setPeers] = useState<Array<{ id: string; hostName: string; address: string }>>([]);
   const codeField = useRef<HTMLInputElement>(null);
-  const workspaces = window.ogb?.workspaces;
+  const workspaces = desktop()?.workspaces;
   const canProbe = typeof workspaces?.probe === "function";
   useEffect(() => {
     if (start?.locked || typeof workspaces?.tailscalePeers !== "function") return;
@@ -321,7 +322,7 @@ export function NewLocalWorkspace({ places, onBack, onDone }: { places: readonly
  * on a sheet of its own. */
 export function NewLocalFromMenu() {
   const [open, setOpen] = useState(false);
-  useEffect(() => (window.ogb?.remoteClient?.active ? undefined : window.ogb?.workspaces?.onNewLocal?.(() => setOpen(true))), []);
+  useEffect(() => (desktop()?.remoteClient?.active ? undefined : desktop()?.workspaces?.onNewLocal?.(() => setOpen(true))), []);
   if (!open) return null;
   return <RailSheet focusKey="local" onClose={() => setOpen(false)}>
     <NewLocalWorkspace places={[]} onBack={null} onDone={() => setOpen(false)} />

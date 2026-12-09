@@ -15,10 +15,10 @@ afterEach(async () => {
 async function fixture() {
   const forgets: Array<[string, string]> = [];
   const held = new Set(["b1/r1"]);
-  const routes = [createSavedStepsRoutes({
+  const routes = createSavedStepsRoutes({
     bot: (id) => (id === "b1" ? { id } : undefined),
     forget: (botId, recipeId) => { forgets.push([botId, recipeId]); return held.delete(`${botId}/${recipeId}`); },
-  })];
+  });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin", "client"] } as RequestAuth;

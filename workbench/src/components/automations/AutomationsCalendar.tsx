@@ -16,6 +16,7 @@ import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { useRoutineRunsFrom } from "@/state/older-routine-runs";
 import { CalendarGrid, EventDetails, EventEditor, QuickComposer, type CalendarEventItem, type EventKind, type EventSeed } from "../RoutineCalendarPage";
 import type { ResetDrop } from "../routines/LimitResetMarkers";
+import { desktop } from "@/lib/desktop";
 
 const NO_BOTS: Bot[] = [];
 
@@ -30,7 +31,7 @@ export function AutomationsCalendar({ botFilter, department = "all", selectedAut
 }) {
   const routines = useStoreSelector((state) => state.routines), routineRuns = useStoreSelector((state) => state.routineRuns);
   const bots = useBotsApartFromTurns(), groups = useGroupsApartFromTurns(), dispatch = useStoreDispatch();
-  const routinesOnly = window.ogb?.remoteClient?.active === true;
+  const routinesOnly = desktop()?.remoteClient?.active === true;
   const [days, setDays] = useState<1 | 7>(() => (window.innerWidth < 640 ? 1 : 7));
   const [anchor, setAnchor] = useState(() => startOfDay(Date.now()));
   const [calls, setCalls] = useState<CalendarCall[]>([]);

@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { Minus, Square, Copy, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { desktop } from "@/lib/desktop";
 
 /** Drawn by the renderer because the WCO overlay API cannot style hover. They fill the right end of the window frame's
  * top bar (WindowFrameBar), which keeps their width clear. */
@@ -9,7 +10,7 @@ export function WindowCaptionButtons({ visible }: { visible: boolean }) {
   const [maximized, setMaximized] = useState(false);
 
   useEffect(() => {
-    const controls = window.ogb?.windowControls;
+    const controls = desktop()?.windowControls;
     if (!controls) return;
     let alive = true;
     void controls.state().then(({ maximized }) => {
@@ -23,7 +24,7 @@ export function WindowCaptionButtons({ visible }: { visible: boolean }) {
   }, []);
 
   if (!visible) return null;
-  const controls = window.ogb?.windowControls;
+  const controls = desktop()?.windowControls;
 
   // SAFETY: Electron's -webkit-app-region is not in React's CSSProperties type; the renderer accepts it as an inline
   // style.

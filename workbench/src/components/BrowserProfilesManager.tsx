@@ -2,6 +2,7 @@ import { useContext, useEffect, useId, useState } from "react";
 import { SETTINGS_INPUT, SettingRow, SettingsEmptyRow, SettingsField, SettingsGroup, SettingsLook, SettingsRows } from "./SettingsPrimitives";
 import { SettingsDialog } from "./settings/SettingsDialog";
 import { Globe, Plus, Trash2 } from "lucide-react";
+import { readConfig, sendConfig } from "@/state/config-write-store";
 import { api, ApiError, type Bot, type BotAnnouncement, type BrowserProfile, type ConfigStatus } from "@/state/store";
 import { sameFields, useStoreActions, useStoreSelector } from "@/state/store-select";
 import { browserProfileDeletionBlockReason, browserProfilesMutation, newBrowserProfileId } from "@/lib/browser-profiles";
@@ -48,7 +49,7 @@ export function BrowserProfilesManager({ bot, onProfileChanged, disabled = false
     setError(cause instanceof Error ? cause.message : t("settings.profiles.saveError"));
     if (cause instanceof ApiError && cause.status === 409) {
       try {
-        const config: ConfigStatus = await api("/api/config");
+        const config: ConfigStatus = await readConfig();
         dispatch({ type: "configStatus", config });
       } catch {
         setError(t("settings.profiles.refreshError"));
@@ -59,9 +60,9 @@ export function BrowserProfilesManager({ bot, onProfileChanged, disabled = false
 
   const save = async (next: BrowserProfile[]): Promise<boolean> => {
     try {
-      const config: ConfigStatus = await api("/api/config", {
+      const config: ConfigStatus = await sendConfig({
         method: "PATCH",
-        body: JSON.stringify(browserProfilesMutation(profiles, next)),
+        patch: browserProfilesMutation(profiles, next),
       });
       dispatch({ type: "configStatus", config });
       return true;

@@ -7,6 +7,7 @@ import { openExternalLink } from "./app-links";
 import { openAppPreview, type AppPreview } from "./app-preview";
 import { browserAvailable, builtInBrowserEnabled, type FeatureFlagConfig } from "./feature-flags";
 import { knownPublishedApp, showable } from "./published-apps";
+import { desktop as desktopBridge } from "@/lib/desktop";
 
 export const PAGES_DOMAIN = "mausbot.page";
 
@@ -106,7 +107,7 @@ export function usePageOpener(options: { beside?: boolean } = {}): (url: string)
   const beside = options.beside === true;
   return useCallback((url: string) => {
     const app = latest.current, state = app?.state();
-    const botId = app && state ? pagePanelBot(url, { selectedId: state.selectedId, bots: state.bots ?? [], groups: state.groups ?? [], config: state.config, desktop: window.ogb }) : null;
+    const botId = app && state ? pagePanelBot(url, { selectedId: state.selectedId, bots: state.bots ?? [], groups: state.groups ?? [], config: state.config, desktop: desktopBridge() }) : null;
     if (app && botId) {
       requestPanelPage(botId, url);
       app.dispatch({ type: "toggleComputer", open: true });

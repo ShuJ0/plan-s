@@ -15,6 +15,7 @@ import type { EmailConnectRequest, EmailOutgoingFields } from "../../shared/emai
 import { productName } from "@/lib/brand";
 import { VaultChoices } from "./VaultChoices";
 import { desktopStore } from "./keys/key-save";
+import { desktop } from "@/lib/desktop";
 
 // Security: the value goes straight to the host's settings, never into the chat.
 
@@ -53,7 +54,7 @@ export function SecretRequestCard({
   const custom = secret.target === CUSTOM_SECRET_TARGET;
   // A page reached through a desktop paired to another computer: a key that computer keeps in its own encrypted store can
   // only be typed there. Anything its server keeps, a custom secret or a provider key, is typed here like on any page.
-  const onlyOnHost = window.ogb?.remoteClient?.active === true && secret.target !== CUSTOM_SECRET_TARGET && desktopCredentialSlot(secret.target) !== null && !isProviderCredentialTarget(secret.target);
+  const onlyOnHost = desktop()?.remoteClient?.active === true && secret.target !== CUSTOM_SECRET_TARGET && desktopCredentialSlot(secret.target) !== null && !isProviderCredentialTarget(secret.target);
   const outcome = credentialResumeOutcome(secret);
   const provided = outcome === "provided";
   const declined = outcome === "dismissed";

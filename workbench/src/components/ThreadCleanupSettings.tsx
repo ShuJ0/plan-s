@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { t } from "@/lib/i18n";
 import { SETTINGS_INLINE_INPUT, SettingRow, SettingsGroup, SettingsRows, Switch } from "./SettingsPrimitives";
 import { cn } from "@/lib/cn";
@@ -63,9 +63,9 @@ export function ThreadCleanupSettings() {
     setError("");
     setErrorKnob(null);
     try {
-      const config: ConfigStatus = await api("/api/config", {
+      const config = await sendConfig({
         method: "PATCH",
-        body: JSON.stringify({ threads: patch }),
+        patch: { threads: patch },
       });
       dispatch({ type: "configStatus", config });
     } catch (cause) {

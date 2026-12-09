@@ -9,7 +9,7 @@ import { SERVER_ROOT } from "../proxy-paths.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { createServerUpdater, SERVER_UPDATE_DIR, SERVER_UPDATE_DIR_ENV, type ServerUpdater } from "../server-update.ts";
 import { createUpdateChecker, installKind, updateChannel, type UpdateCheck } from "../update-check.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
 
 export interface UpdateCheckRouteDeps {
   check(options?: { fresh?: boolean }): Promise<UpdateCheck>;
@@ -25,21 +25,41 @@ export function mayUpdateServer(auth: RequestAuth): boolean {
   return auth.kind === "session" && auth.scopes.includes("admin");
 }
 
-export function createUpdateCheckRoutes(deps: UpdateCheckRouteDeps): RouteHandler {
-  return async ({ req, res, url, path, method, json, auth }) => {
-    if (path === "/api/updates/server" && deps.server && (method === "GET" || method === "POST")) {
-      if (!mayUpdateServer(auth)) return json(res, 403, { error: "Only an admin of this server, signed in, can update it.", code: "admin_only" });
-      if (method === "GET") return json(res, 200, await deps.server.status());
-      const done = await deps.server.request(deps.actor?.(auth, req) ?? { kind: "loopback" });
-      return json(res, done.status, done.body);
-    }
-    if (path !== "/api/updates/check" || method !== "GET") return PASS;
-    try {
-      return json(res, 200, await deps.check({ fresh: url.searchParams.get("fresh") === "1" }));
-    } catch (error) {
-      return json(res, 502, { error: `Could not check for updates: ${error instanceof Error ? error.message : String(error)}` });
-    }
-  };
+export function createUpdateCheckRoutes(deps: UpdateCheckRouteDeps): RouteEntry[] {
+  const server = deps.server;
+  const serverRoutes: RouteEntry[] = server ? [
+    {
+      method: "GET",
+      path: "/api/updates/server",
+      handler: async ({ res, auth, json }) => {
+        if (!mayUpdateServer(auth)) return json(res, 403, { error: "Only an admin of this server, signed in, can update it.", code: "admin_only" });
+        return json(res, 200, await server.status());
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/updates/server",
+      handler: async ({ req, res, auth, json }) => {
+        if (!mayUpdateServer(auth)) return json(res, 403, { error: "Only an admin of this server, signed in, can update it.", code: "admin_only" });
+        const done = await server.request(deps.actor?.(auth, req) ?? { kind: "loopback" });
+        return json(res, done.status, done.body);
+      },
+    },
+  ] : [];
+  return [
+    ...serverRoutes,
+    {
+      method: "GET",
+      path: "/api/updates/check",
+      handler: async ({ res, url, json }) => {
+        try {
+          return json(res, 200, await deps.check({ fresh: url.searchParams.get("fresh") === "1" }));
+        } catch (error) {
+          return json(res, 502, { error: `Could not check for updates: ${error instanceof Error ? error.message : String(error)}` });
+        }
+      },
+    },
+  ];
 }
 
 export function serverUpdateChecker(where: { desktopManaged: boolean; managed: boolean }): () => Promise<UpdateCheck> {

@@ -3,7 +3,7 @@
 import type { BrowserSitesTarget, SignedInSites } from "../browser-sites.ts";
 import { refusalBody } from "../user-errors.ts";
 import type { ServerErrorBody } from "../../shared/server-text.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 export type BrowserSitesRef = { profile: string } | { bot: string };
 
@@ -27,9 +27,12 @@ function failure(error: unknown): string {
   return error instanceof Error && error.message ? error.message : "Could not read this browser's sign-ins.";
 }
 
-export function createBrowserSiteRoutes(deps: BrowserSitesRouteDeps): RouteHandler {
-  return async ({ req, res, url, path, method, json, readBody }) => {
-    if (path === "/api/browser-sites" && method === "GET") {
+export function createBrowserSiteRoutes(deps: BrowserSitesRouteDeps): RouteEntry[] {
+  return [
+    {
+      method: "GET",
+      path: "/api/browser-sites",
+      handler: async ({ res, url, json }) => {
       const which = ref({ profile: url.searchParams.get("profile") ?? undefined, bot: url.searchParams.get("bot") ?? undefined });
       if (!which) return json(res, 400, { error: "Name one browser profile or one bot." });
       const target = await deps.target(which, threadOf(url.searchParams.get("threadId")));
@@ -37,8 +40,12 @@ export function createBrowserSiteRoutes(deps: BrowserSitesRouteDeps): RouteHandl
       res.setHeader("cache-control", "no-store");
       try { return json(res, 200, await deps.list(target)); }
       catch (error) { return json(res, 503, { error: failure(error) }); }
-    }
-    if (path !== "/api/browser-sites/sign-out" || method !== "POST") return PASS;
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/browser-sites/sign-out",
+      handler: async ({ req, res, json, readBody }) => {
     // JSON only, so a form posted from another local page cannot sign anyone out.
     const mediaType = String(req.headers["content-type"] ?? "").split(";", 1)[0]!.trim().toLowerCase();
     if (mediaType !== "application/json") return json(res, 415, { error: "content-type must be application/json" });
@@ -50,5 +57,7 @@ export function createBrowserSiteRoutes(deps: BrowserSitesRouteDeps): RouteHandl
     if ("error" in target) return json(res, target.status, refusalBody(target));
     try { return json(res, 200, await deps.signOut(target, body.site ?? null)); }
     catch (error) { return json(res, 503, { error: failure(error) }); }
-  };
+      },
+    },
+  ];
 }

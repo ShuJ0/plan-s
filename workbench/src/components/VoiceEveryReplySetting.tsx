@@ -1,24 +1,15 @@
-import { useContext, useState } from "react";
-import { api, type ConfigStatus } from "@/state/store";
-import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { useContext } from "react";
+import { useConfigWrite } from "@/state/config-write-store";
+import { useStoreSelector } from "@/state/store-select";
 import { t } from "@/lib/i18n";
 import { SettingRow, SettingsLook, Switch } from "./SettingsPrimitives";
 
 /** The installation's "Voice note with every reply": each bot follows it unless its own Voice & alerts says otherwise. */
 export function VoiceEveryReplySetting() {
   const on = useStoreSelector((s) => s.config?.tts?.everyReply === true);
-  const dispatch = useStoreDispatch();
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { save, saving, error } = useConfigWrite();
   const settings = useContext(SettingsLook);
-  const toggle = () => {
-    setSaving(true);
-    setError(null);
-    api("/api/config", { method: "PUT", body: JSON.stringify({ tts: { everyReply: !on } }) })
-      .then((status: ConfigStatus) => dispatch({ type: "configStatus", config: status }))
-      .catch((failure: Error) => setError(failure.message))
-      .finally(() => setSaving(false));
-  };
+  const toggle = () => { void save({ patch: { tts: { everyReply: !on } } }); };
   // In Settings it is a row of the Voice and calls card, which leads with icons: an empty slot keeps its title on the
   // card's one text edge (x + 60).
   if (settings) {

@@ -6,7 +6,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { launchHealth, launchLines } from "./launch-report.ts";
 import { createLaunchTimings, LAUNCH_DAYS_KEPT, LAUNCH_FILE, LAUNCH_MARKS, LAUNCH_RING_CAP, LAUNCH_SETTLE_MS, parseLaunchPart } from "./launch-timings.ts";
 import { createPerfDiagnosticsRoutes, LAUNCH_PATH } from "../routes/perf-diagnostics.ts";
-import { PASS } from "../routes/table.ts";
+import { dispatchRoutes, PASS, type RouteContext, type RouteEntry } from "../routes/table.ts";
+
+/** What the table answers for this context; PASS when it declines, as the handler did before the table. */
+const handle = async (routes: RouteEntry[], ctx: RouteContext) => (await dispatchRoutes(routes, ctx)) ? undefined : PASS;
 
 const START = 1_800_000_000_000;
 const DAY = 86_400_000;
@@ -194,8 +197,8 @@ describe("the launch record in the reports", () => {
 describe("POST /api/diagnostics/launch", () => {
   const call = async (launch: ((part: unknown) => { ok: boolean; complete: boolean } | null) | undefined, body: unknown, method = "POST") => {
     const sent: Array<{ status: number; body: unknown }> = [];
-    const route = createPerfDiagnosticsRoutes({ text: () => "", ...(launch ? { launch } : {}) });
-    const out = await route({
+    const routes = createPerfDiagnosticsRoutes({ text: () => "", ...(launch ? { launch } : {}) });
+    const out = await handle(routes, {
       req: {} as never, res: { setHeader() {} } as never, url: new URL(`http://127.0.0.1${LAUNCH_PATH}`), path: LAUNCH_PATH, method, auth: {} as never,
       json: ((_res: unknown, status: number, payload: unknown) => { sent.push({ status, body: payload }); }) as never,
       readBody: (async () => { if (body instanceof Error) throw body; return body; }) as never,
