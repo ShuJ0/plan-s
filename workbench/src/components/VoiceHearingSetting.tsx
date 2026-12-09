@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { useConfigWrite } from "@/state/config-write";
+import { useConfigWrite } from "@/state/config-write-store";
 import { sameFields, useStoreSelector } from "@/state/store-select";
 import { intlLocale, t } from "@/lib/i18n";
 import { ownElevenLabsKey, scribeChosen } from "@/lib/speech";

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { api } from "@/state/store";
-import { useConfigWrite } from "@/state/config-write";
+import { useConfigWrite } from "@/state/config-write-store";
 import { productName } from "@/lib/brand";
 import { t } from "@/lib/i18n";
 import {

@@ -1,7 +1,7 @@
 import { claudeUserMcpEnabled, claudeUserSkillsEnabled } from "@/lib/feature-flags";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
-import { useConfigWrite } from "@/state/config-write";
+import { useConfigWrite } from "@/state/config-write-store";
 import { useStoreSelector } from "@/state/store-select";
 import { Switch } from "./SettingsPrimitives";
 

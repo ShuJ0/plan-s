@@ -8,6 +8,7 @@ import { intlLocale, t } from "@/lib/i18n";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { liveDisclosure, liveKeyCopy, liveKeyFormKey } from "@/lib/call-mode";
 import { api, useStore, type Bot, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import type { LiveHistoryLimits, LiveSettings } from "../../shared/wire";
 import { LiveKeySetup } from "./LiveKeySetup";
 import { LiveProviderSettings } from "./LiveProviderSettings";
@@ -75,7 +76,7 @@ export function LiveCallSettings({ bot, onClose }: { bot?: Pick<Bot, "id" | "nam
     try {
       const status: ConfigStatus = window.ogb?.setCredential
         ? await window.ogb.setCredential("openaiLiveKey", "")
-        : await api("/api/config", { method: "PUT", body: JSON.stringify({ live: { key: "" } }) });
+        : await sendConfig({ patch: { live: { key: "" } } });
       dispatch({ type: "configStatus", config: status });
     } catch (removeError) {
       setError(removeError instanceof Error ? removeError.message : String(removeError));

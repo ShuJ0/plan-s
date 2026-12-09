@@ -1,4 +1,4 @@
-import { useConfigWrite } from "@/state/config-write";
+import { useConfigWrite } from "@/state/config-write-store";
 import { t } from "@/lib/i18n";
 import { continueAfterLimitEnabled } from "@/lib/feature-flags";
 import { SettingRow, SettingsRows, Switch } from "./SettingsPrimitives";

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { type ConfigStatus } from "@/state/store";
-import { sendConfig } from "@/state/config-write";
+import { sendConfig } from "@/state/config-write-store";
 import { t } from "@/lib/i18n";
 import { LearnMore, SettingRow, SettingsRows, Switch } from "./SettingsPrimitives";
 import { Select } from "./Select";

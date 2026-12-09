@@ -1,6 +1,7 @@
 import { FIELD_EDGE } from "./SettingsPrimitives";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { api, type ConfigStatus } from "@/state/store";
+import { api } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { t } from "@/lib/i18n";
 import { saveTeamProfile } from "@/lib/own-profile";
 import { createAboutMeDraft } from "./about-me-draft";
@@ -18,7 +19,7 @@ export function AboutMeSettings() {
     draft = { team: savesToTeam, controller: createAboutMeDraft(confirmed, async (sent) => {
       const profile = savesToTeam.current
         ? await saveTeamProfile({ aboutMe: sent })
-        : (await api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify({ profile: { aboutMe: sent } }), timeoutMs: 10_000 })).profile;
+        : (await sendConfig({ patch: { profile: { aboutMe: sent } }, timeoutMs: 10_000 })).profile;
       dispatch({ type: "profileSaved", profile: { aboutMe: profile?.aboutMe ?? sent } });
     }) };
     drafts.set(dispatch, draft);

@@ -7,7 +7,7 @@ vi.mock("./store", () => ({
   useStore: () => ({ state: {}, dispatch: vi.fn() }),
 }));
 
-import { readConfig, sendConfig } from "./config-write";
+import { readConfig, sendConfig } from "./config-write-store";
 import type { ConfigStatus } from "./store";
 
 const saved = { rooms: {} } as unknown as ConfigStatus;

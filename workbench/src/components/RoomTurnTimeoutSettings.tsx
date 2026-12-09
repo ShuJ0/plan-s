@@ -7,7 +7,7 @@ import {
   MIN_ROOM_TURN_TIMEOUT_MINUTES,
   parseRoomTurnTimeoutMinutes,
 } from "@/lib/room-turn-timeout";
-import { useConfigWrite } from "@/state/config-write";
+import { useConfigWrite } from "@/state/config-write-store";
 import { t } from "@/lib/i18n";
 import { sameFields, useStoreSelector } from "@/state/store-select";
 

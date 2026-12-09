@@ -9,7 +9,7 @@ import {
   skillReviewSteps,
   skillReviewUnavailableEngines,
 } from "@/lib/feature-flags";
-import { useConfigWrite } from "@/state/config-write";
+import { useConfigWrite } from "@/state/config-write-store";
 import { t } from "@/lib/i18n";
 import { MoreText, SETTINGS_INLINE_INPUT, SettingRow, Switch } from "./SettingsPrimitives";
 import { sameFields, sameItems, useStoreSelector } from "@/state/store-select";

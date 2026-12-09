@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { imeComposing } from "@/lib/send-key";
 import { cn } from "@/lib/cn";
-import { sendConfig } from "@/state/config-write";
+import { sendConfig } from "@/state/config-write-store";
 
 /** What a paired phone calls this computer; empty keeps the default. Saved when the field loses focus or on Enter. */
 export function ComputerNameRow({ saved, onSaved, className }: { saved: string; onSaved: (name: string) => void; className?: string }) {

@@ -2,7 +2,7 @@ import { useContext, useEffect, useId, useState } from "react";
 import { SETTINGS_INPUT, SettingRow, SettingsEmptyRow, SettingsField, SettingsGroup, SettingsLook, SettingsRows } from "./SettingsPrimitives";
 import { SettingsDialog } from "./settings/SettingsDialog";
 import { Globe, Plus, Trash2 } from "lucide-react";
-import { readConfig, sendConfig } from "@/state/config-write";
+import { readConfig, sendConfig } from "@/state/config-write-store";
 import { api, ApiError, type Bot, type BotAnnouncement, type BrowserProfile, type ConfigStatus } from "@/state/store";
 import { sameFields, useStoreActions, useStoreSelector } from "@/state/store-select";
 import { browserProfileDeletionBlockReason, browserProfilesMutation, newBrowserProfileId } from "@/lib/browser-profiles";

@@ -1,6 +1,6 @@
 import { shareLearnedSkillsMode, skillAuthoringEnabled, skillsLibraryEnabled } from "@/lib/feature-flags";
 import { t } from "@/lib/i18n";
-import { useConfigWrite } from "@/state/config-write";
+import { useConfigWrite } from "@/state/config-write-store";
 import { SkillReviewSettings } from "./SkillReviewSettings";
 import { MoreText, Segmented, SettingRow } from "./SettingsPrimitives";
 import { sameFields, useStoreSelector } from "@/state/store-select";

@@ -6,7 +6,7 @@ import type { MausState } from "@/lib/mascot";
 import { hintSeenPatch } from "@/lib/onboarding";
 import { sendKeyLabel, useSendKey } from "@/lib/send-key";
 import type { LocaleKey } from "@/locales";
-import { api } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { Spotlight } from "./Spotlight";
 
@@ -111,7 +111,7 @@ export function GuidedTour() {
           ? { onboarding: { hintsSeen: withTourFinished(latestRecord.current) } }
           : id ? hintSeenPatch(latestRecord.current, id) : null;
         if (!patch) return;
-        const config = await api("/api/config", { method: "PUT", body: JSON.stringify(patch), signal: AbortSignal.timeout(10_000) });
+        const config = await sendConfig({ patch, signal: AbortSignal.timeout(10_000) });
         latestRecord.current = config.onboarding;
         dispatch({ type: "configStatus", config });
       });

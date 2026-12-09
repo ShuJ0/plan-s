@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import type { PrivacyConfig } from "../../shared/privacy";
 import type { ConfigStatus } from "@/state/config-status";
 import { api } from "@/state/api";
+import { submitConfig } from "@/state/config-write";
 import { setAnalyticsEnabled } from "./analytics";
 import { onUsageDataChange, remoteIconsAllowed, usageDataOn } from "./usage-data";
 
@@ -14,7 +15,7 @@ export const useUsageDataOn = (): boolean => useSyncExternalStore(onUsageDataCha
 export const useRemoteIcons = (): boolean => useSyncExternalStore(onUsageDataChange, remoteIconsAllowed, remoteIconsAllowed);
 
 async function savePrivacy(privacy: PrivacyConfig): Promise<ConfigStatus> {
-  return api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify({ privacy }), signal: AbortSignal.timeout(10_000) });
+  return submitConfig((path, init) => api<ConfigStatus>(path, init), { patch: { privacy }, signal: AbortSignal.timeout(10_000) });
 }
 
 /** This page's choice, and the server's where this person may change its settings (`canSave`); the server's new

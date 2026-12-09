@@ -1,6 +1,6 @@
 import { FIELD_EDGE } from "./SettingsPrimitives";
 import { useEffect, useSyncExternalStore } from "react";
-import { api, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { t } from "@/lib/i18n";
 import { createAboutMeDraft } from "./about-me-draft";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
@@ -13,7 +13,7 @@ export function EveryBotRules() {
   let controller = drafts.get(dispatch);
   if (!controller) {
     controller = createAboutMeDraft(confirmed ?? "", async (sent) => {
-      const config = await api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify({ everyBotRules: sent }), timeoutMs: 10_000 });
+      const config = await sendConfig({ patch: { everyBotRules: sent }, timeoutMs: 10_000 });
       dispatch({ type: "configStatus", config });
     });
     drafts.set(dispatch, controller);

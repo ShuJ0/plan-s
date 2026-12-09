@@ -14,7 +14,7 @@ import { t } from "@/lib/i18n";
 import { readMembership } from "@/lib/membership";
 import type { SessionState } from "@/lib/session";
 import { readSharedSessionState } from "@/lib/shared-session";
-import { readConfig } from "@/state/config-write";
+import { readConfig } from "@/state/config-write-store";
 import { api } from "@/state/api";
 import { useStoreSelector } from "@/state/store-select";
 import { Select } from "../Select";

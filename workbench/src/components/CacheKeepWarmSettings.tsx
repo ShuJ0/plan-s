@@ -1,5 +1,5 @@
 import type { ConfigStatus } from "@/state/store";
-import { useConfigWrite } from "@/state/config-write";
+import { useConfigWrite } from "@/state/config-write-store";
 import { t } from "@/lib/i18n";
 import { SettingRow, Switch } from "./SettingsPrimitives";
 import { productName } from "@/lib/brand";
