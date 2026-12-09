@@ -12,7 +12,7 @@ import { json, readBody } from "../harness/http.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { Store } from "../store.ts";
 import { dispatchRoutes } from "./table.ts";
-import { createThreadRoutes, type ThreadRouteDeps } from "./threads.ts";
+import { createThreadRoutes, createThreadService, type ThreadServiceDeps } from "./threads.ts";
 
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
 const servers: Server[] = [];
@@ -32,8 +32,8 @@ async function serve(store: Store): Promise<string> {
     desktopMutationToken: () => undefined,
     companionMutationToken: () => undefined,
     cliOwnerToken: () => undefined,
-  } as unknown as ThreadRouteDeps;
-  const routes = [createThreadRoutes(deps)];
+  } as unknown as ThreadServiceDeps;
+  const routes = [createThreadRoutes(createThreadService(deps))];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {

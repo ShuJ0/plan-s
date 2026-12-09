@@ -6,7 +6,7 @@ import type { AppConfig } from "../config.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { BotRecord } from "../store.ts";
 import * as vps from "../vps-computer.ts";
-import { createComputerRoutes, type ComputerRouteDeps } from "./computers.ts";
+import { createComputerRoutes, createComputerService, type ComputerServiceDeps } from "./computers.ts";
 import { PASS, type RouteContext } from "./table.ts";
 
 vi.mock("../vps-computer.ts", async (importOriginal) => {
@@ -32,8 +32,8 @@ function fixture(bots: BotRecord[], cfg: AppConfig) {
     claimManagedVpsMutation: () => () => {},
     teamComputers: { list: () => [] },
     routines: () => null,
-  } as unknown as ComputerRouteDeps;
-  const handler = createComputerRoutes(deps);
+  } as unknown as ComputerServiceDeps;
+  const handler = createComputerRoutes(createComputerService(deps));
   const postRemove = async (body: Record<string, unknown>) => {
     const sent: Array<{ status: number; body: any }> = [];
     const out = await handler({
