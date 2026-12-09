@@ -12,7 +12,7 @@ import type { ModelSelection } from "./contracts.ts";
 import { audienceOf, configureDepartmentAccess, departmentHasExtraPeople, departmentLevel, departmentShares, inDepartment } from "./department-access.ts";
 import { privateUntilShared } from "./new-bot-sharing.ts";
 import type { RequestAuth } from "./request-auth.ts";
-import { createBotCreateRoutes, type BotCreateRouteDeps } from "./routes/bots-create.ts";
+import { createBotCreateRoutes, createBotCreateService, type BotCreateServiceDeps } from "./routes/bots-create.ts";
 import { PASS, type RouteContext } from "./routes/table.ts";
 import { departmentPeopleNow, ensureSections, writeDepartmentMembers } from "./section-context.ts";
 import { Store, type BotRecord } from "./store.ts";
@@ -28,14 +28,14 @@ const member = (email: string): Viewer => ({ kind: "member", email });
 
 function teamCloud() {
   const store = Object.assign(new Store(() => sonnet), { newBotSharing: privateUntilShared });
-  const handler = createBotCreateRoutes({
+  const handler = createBotCreateRoutes(createBotCreateService({
     store, cfg: {} as AppConfig, presetStore: { resolve: () => null }, orgInstallStatuses: () => new Map(),
     hostedWorkspace: false, hostedFullAccessRefusal: "", desktopManaged: true, maxWorkspaceBots: 100, paused: () => false,
     cloudOwnerKey: null, hostedModels: null, cloudRoutineAuthors: null, routines: () => null, storedAvatarExists: () => false,
     defaultSelection: async () => sonnet, checkedModelSelection: (raw: unknown) => ({ ok: true, selection: raw as ModelSelection }),
     cloudOwnerSession: () => false, wireBot: (record: BotRecord) => record as unknown as WireBot,
     team: { name: "Acme", people: { has: (email: string) => ORGANIZATION.has(email) } },
-  } as unknown as BotCreateRouteDeps);
+  } as unknown as BotCreateServiceDeps));
   const auth = { kind: "session", scopes: ["admin", "client"], session: { id: "s", email: OLIVE, membershipAuthority: "team" } } as unknown as RequestAuth;
   const create = async (body: Record<string, unknown>): Promise<BotRecord> => {
     const sent: Array<{ status: number; body: any }> = [];
