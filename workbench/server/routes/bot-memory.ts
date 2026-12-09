@@ -209,25 +209,21 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteEntry[] {
     {
       method: "GET",
       path: /^\/api\/bots\/([\w-]+)\/memory\/mine$/,
-      handler: async (ctx, match) => {
-      const { res, method, auth, json } = ctx;
+      handler: async ({ res, auth, json }, match) => {
       const m = match!;
       const layer = deps.bot(m[1]) ? deps.ownLayer?.(auth, m[1]) ?? null : null;
       if (!layer) return json(res, 404, { error: "no such bot" });
-      if (!m[2]) return json(res, 200, memoryOverview(layer));
-      if (!["GET", "PUT", "DELETE"].includes(method)) return PASS;
-      return serveFile(ctx, layer, (change) => change());
+      return json(res, 200, memoryOverview(layer));
       },
     },
     {
       method: "GET",
       path: /^\/api\/bots\/([\w-]+)\/memory\/mine\/file$/,
       handler: async (ctx, match) => {
-      const { res, method, auth, json } = ctx;
+      const { res, auth, json } = ctx;
       const m = match!;
       const layer = deps.bot(m[1]) ? deps.ownLayer?.(auth, m[1]) ?? null : null;
       if (!layer) return json(res, 404, { error: "no such bot" });
-      if (!["GET", "PUT", "DELETE"].includes(method)) return PASS;
       return serveFile(ctx, layer, (change) => change());
       },
     },
@@ -235,11 +231,10 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteEntry[] {
       method: "PUT",
       path: /^\/api\/bots\/([\w-]+)\/memory\/mine\/file$/,
       handler: async (ctx, match) => {
-      const { res, method, auth, json } = ctx;
+      const { res, auth, json } = ctx;
       const m = match!;
       const layer = deps.bot(m[1]) ? deps.ownLayer?.(auth, m[1]) ?? null : null;
       if (!layer) return json(res, 404, { error: "no such bot" });
-      if (!["GET", "PUT", "DELETE"].includes(method)) return PASS;
       return serveFile(ctx, layer, (change) => change());
       },
     },
@@ -247,11 +242,10 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteEntry[] {
       method: "DELETE",
       path: /^\/api\/bots\/([\w-]+)\/memory\/mine\/file$/,
       handler: async (ctx, match) => {
-      const { res, method, auth, json } = ctx;
+      const { res, auth, json } = ctx;
       const m = match!;
       const layer = deps.bot(m[1]) ? deps.ownLayer?.(auth, m[1]) ?? null : null;
       if (!layer) return json(res, 404, { error: "no such bot" });
-      if (!["GET", "PUT", "DELETE"].includes(method)) return PASS;
       return serveFile(ctx, layer, (change) => change());
       },
     },
