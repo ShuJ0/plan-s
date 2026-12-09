@@ -1,24 +1,17 @@
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 import type { BotSettingsService } from "./bot-settings-service.ts";
 
 export { createBotSettingsService } from "./bot-settings-service.ts";
 
-export function createBotSettingsRoutes(service: BotSettingsService): RouteHandler {
-  return async (ctx) => {
-    const { path, method } = ctx;
-    let m: RegExpMatchArray | null = null;
-    m = path.match(/^\/api\/bots\/([\w-]+)\/avatar\/generate$/);
-    if (m && method === "POST") return service.generateAvatar(ctx, m);
-    m = path.match(/^\/api\/bots\/([\w-]+)\/profile$/);
-    if (m && method === "PATCH") return service.patchProfile(ctx, m);
-    m = path.match(/^\/api\/bots\/([\w-]+)\/model$/);
-    if (m && method === "PATCH") return service.patchModel(ctx, m);
-    m = path.match(/^\/api\/bots\/([\w-]+)\/read$/);
-    if (m && method === "POST") return service.markRead(ctx, m);
-    m = path.match(/^\/api\/bots\/([\w-]+)\/command-allowlist(?:\/([\w-]+))?$/);
-    if (m && ["GET", "POST", "DELETE"].includes(method)) return service.commandAllowlist(ctx, m);
-    m = path.match(/^\/api\/bots\/([\w-]+)\/always-allow$/);
-    if (m && method === "POST") return service.alwaysAllow(ctx, m);
-    return PASS;
-  };
+export function createBotSettingsRoutes(service: BotSettingsService): RouteEntry[] {
+  return [
+    { method: "POST", path: /^\/api\/bots\/([\w-]+)\/avatar\/generate$/, handler: (ctx, m) => service.generateAvatar(ctx, m!) },
+    { method: "PATCH", path: /^\/api\/bots\/([\w-]+)\/profile$/, handler: (ctx, m) => service.patchProfile(ctx, m!) },
+    { method: "PATCH", path: /^\/api\/bots\/([\w-]+)\/model$/, handler: (ctx, m) => service.patchModel(ctx, m!) },
+    { method: "POST", path: /^\/api\/bots\/([\w-]+)\/read$/, handler: (ctx, m) => service.markRead(ctx, m!) },
+    { method: "GET", path: /^\/api\/bots\/([\w-]+)\/command-allowlist(?:\/([\w-]+))?$/, handler: (ctx, m) => service.commandAllowlist(ctx, m!) },
+    { method: "POST", path: /^\/api\/bots\/([\w-]+)\/command-allowlist(?:\/([\w-]+))?$/, handler: (ctx, m) => service.commandAllowlist(ctx, m!) },
+    { method: "DELETE", path: /^\/api\/bots\/([\w-]+)\/command-allowlist(?:\/([\w-]+))?$/, handler: (ctx, m) => service.commandAllowlist(ctx, m!) },
+    { method: "POST", path: /^\/api\/bots\/([\w-]+)\/always-allow$/, handler: (ctx, m) => service.alwaysAllow(ctx, m!) },
+  ];
 }

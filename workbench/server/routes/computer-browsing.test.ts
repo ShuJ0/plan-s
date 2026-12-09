@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createComputerBrowsingRoutes, siteOf } from "./computer-browsing.ts";
-import { PASS } from "./table.ts";
+import { dispatchRoutes, PASS } from "./table.ts";
 
 const bots = [
   { id: "ada", browserProfile: undefined },
@@ -17,12 +17,12 @@ const pages: Record<string, string> = {
   eve: "https://news.example.org/",
 };
 
-async function request(handler: ReturnType<typeof createComputerBrowsingRoutes>, path = "/api/computers/browsing", method = "GET") {
+async function request(routes: ReturnType<typeof createComputerBrowsingRoutes>, path = "/api/computers/browsing", method = "GET") {
   let body: unknown;
-  const result = await handler({
+  const result = (await dispatchRoutes(routes, {
     res: { setHeader: () => {} }, url: new URL(`http://127.0.0.1${path}`), path, method,
     json: (_res: unknown, _status: number, value: unknown) => { body = value; },
-  } as any);
+  } as any)) ? undefined : PASS;
   return { result, body };
 }
 

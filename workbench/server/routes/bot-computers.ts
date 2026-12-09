@@ -12,7 +12,7 @@ import type { SurfacePlan } from "../surface.ts";
 import { teamComputerOwner, type TeamComputers } from "../team-computers.ts";
 import { lastVpsStatus, vpsContainerName } from "../vps-computer.ts";
 import { vpsConfigForBot, vpsSshAliasForBot } from "../vps-hosts.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 export const BOT_COMPUTERS_PATH = "/api/computers/bots";
 
@@ -158,11 +158,14 @@ export function botComputerRows(deps: BotComputersRouteDeps, visible: ReturnType
 }
 
 /** GET /api/computers/bots → BotComputersPayload. Admin-only like every computer route; rows only for what the caller sees. */
-export function createBotComputersRoute(deps: BotComputersRouteDeps): RouteHandler {
-  return async ({ res, path, method, auth, json }) => {
-    if (method !== "GET" || path !== BOT_COMPUTERS_PATH) return PASS;
+export function createBotComputersRoute(deps: BotComputersRouteDeps): RouteEntry[] {
+  return [{
+    method: "GET",
+    path: BOT_COMPUTERS_PATH,
+    handler: async ({ res, auth, json }) => {
     res.setHeader("cache-control", "private, no-store");
     const payload: BotComputersPayload = { now: deps.now?.() ?? Date.now(), rows: botComputerRows(deps, deps.botComputers.visibleFor(auth)) };
     return json(res, 200, payload);
-  };
+    },
+  }];
 }

@@ -16,7 +16,7 @@ import type { ManagedVpsInventory } from "../vps-computer.ts";
 import { stillHeldUnread } from "../host/room-reads.ts";
 import { createBotPatchRoutes } from "./bot-patch.ts";
 import { createBotPatchService, type BotPatchServiceDeps } from "./bot-patch-service.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, PASS, type RouteContext } from "./table.ts";
 
 vi.mock("../vps-computer.ts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../vps-computer.ts")>();
@@ -70,7 +70,7 @@ function fixture(extra: Partial<BotPatchServiceDeps> = {}) {
   const handler = createBotPatchRoutes(createBotPatchService(deps));
   const patch = async (botId: string, body: Record<string, unknown>, as: { auth?: RequestAuth; headers?: Record<string, string> } = {}) => {
     const sent: Array<{ status: number; body: any }> = [];
-    const out = await handler({
+    const out = await dispatchRoutes(handler, {
       req: { headers: as.headers ?? {} } as unknown as IncomingMessage,
       res: {} as ServerResponse,
       url: new URL(`http://localhost/api/bots/${botId}`),

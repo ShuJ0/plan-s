@@ -17,7 +17,7 @@ async function serve() {
   const asked: BrowserSitesRef[] = [];
   const threads: Array<string | null> = [];
   const signedOut: Array<{ session: string; site: string | null }> = [];
-  const routes = [createBrowserSiteRoutes({
+  const routes = createBrowserSiteRoutes({
     target: (which, threadId) => {
       asked.push(which);
       threads.push(threadId);
@@ -26,7 +26,7 @@ async function serve() {
     },
     list: async () => ({ running: false, sites: [{ site: "example.com", cookies: 2, storage: 1, direct: true }] }),
     signOut: async (target, site) => { signedOut.push({ session: target.session, site }); return { running: true, sites: [] }; },
-  })];
+  });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin"] } as unknown as RequestAuth;

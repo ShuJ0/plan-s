@@ -16,13 +16,13 @@ afterEach(async () => {
 const SECRET_PATH = "C:\\Users\\ada\\AppData\\Local\\Temp\\_MEI000022222";
 
 async function serve(deps: Partial<AntigravityLeftoverRouteDeps> = {}): Promise<string> {
-  const routes = [createAntigravityLeftoverRoutes({
+  const routes = createAntigravityLeftoverRoutes({
     hosted: false,
     isAntigravity: (id) => id === "antigravity",
     find: async () => ({ folders: [{ path: SECRET_PATH, where: "system", bytes: 2_000 }], bytes: 2_000, complete: true }),
     remove: async () => ({ removed: 1, freedBytes: 2_000, remaining: 0 }),
     ...deps,
-  })];
+  });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const handled = await dispatchRoutes(routes, {

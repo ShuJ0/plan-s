@@ -42,7 +42,7 @@ it("refuses an MCP card's Turn on from a local browser while a bot is busy, and 
       return true;
     },
   } as unknown as BotMessageServiceDeps;
-  const routes = [createBotMessageRoutes(createBotMessageService(deps))];
+  const routes = createBotMessageRoutes(createBotMessageService(deps));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin", "client"] } as RequestAuth;

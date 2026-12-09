@@ -13,7 +13,7 @@ import { audienceOf, configureDepartmentAccess, departmentHasExtraPeople, depart
 import { privateUntilShared } from "./new-bot-sharing.ts";
 import type { RequestAuth } from "./request-auth.ts";
 import { createBotCreateRoutes, createBotCreateService, type BotCreateServiceDeps } from "./routes/bots-create.ts";
-import { PASS, type RouteContext } from "./routes/table.ts";
+import { dispatchRoutes, PASS, type RouteContext } from "./routes/table.ts";
 import { departmentPeopleNow, ensureSections, writeDepartmentMembers } from "./section-context.ts";
 import { Store, type BotRecord } from "./store.ts";
 
@@ -39,7 +39,7 @@ function teamCloud() {
   const auth = { kind: "session", scopes: ["admin", "client"], session: { id: "s", email: OLIVE, membershipAuthority: "team" } } as unknown as RequestAuth;
   const create = async (body: Record<string, unknown>): Promise<BotRecord> => {
     const sent: Array<{ status: number; body: any }> = [];
-    const out = await handler({
+    const out = await dispatchRoutes(handler, {
       req: { headers: {} } as unknown as IncomingMessage, res: {} as ServerResponse, url: new URL("http://localhost/api/bots"),
       path: "/api/bots", method: "POST", auth,
       json: ((_res: ServerResponse, status: number, response: unknown) => { sent.push({ status, body: response }); }) as RouteContext["json"],

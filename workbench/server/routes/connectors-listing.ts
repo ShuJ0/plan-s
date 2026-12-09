@@ -4,7 +4,7 @@ import type { AppConfig } from "../config.ts";
 import type * as Composio from "../composio.ts";
 import type { ConnectorServiceState } from "../composio.ts";
 import type { RequestAuth } from "../request-auth.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 export interface ConnectorListingDeps {
   cfg(): AppConfig;
@@ -15,11 +15,9 @@ export interface ConnectorListingDeps {
   own?(auth: RequestAuth, services: Record<string, ConnectorServiceState>): Promise<{ services: Record<string, unknown>; ownApps?: true }>;
 }
 
-export function createConnectorListingRoutes(deps: ConnectorListingDeps): RouteHandler {
+export function createConnectorListingRoutes(deps: ConnectorListingDeps): RouteEntry[] {
   const { composio } = deps;
-  return async ({ req, res, path, method, auth, json }) => {
-    if (method !== "GET") return PASS;
-    if (path === "/api/connectors/catalog") {
+  const catalog = async ({ res, json }: Parameters<RouteEntry["handler"]>[0]) => {
       const cfg = deps.cfg();
       const { cards, source, pagination } = await composio.listToolkits(cfg);
       return json(res, 200, {
@@ -30,8 +28,8 @@ export function createConnectorListingRoutes(deps: ConnectorListingDeps): RouteH
         cards,
         ...(pagination ? { pagination } : {}),
       });
-    }
-    if (path === "/api/connectors/connected") {
+  };
+  const connected = async ({ req, res, auth, json }: Parameters<RouteEntry["handler"]>[0]) => {
       const cfg = deps.cfg();
       const availability = composio.connectorAvailability(cfg);
       if (availability !== "configured") {
@@ -49,7 +47,9 @@ export function createConnectorListingRoutes(deps: ConnectorListingDeps): RouteH
         inventoryComplete: inventory.complete,
         ...(deps.own ? await deps.own(auth, inventory.services) : { services: inventory.services }),
       });
-    }
-    return PASS;
   };
+  return [
+    { method: "GET", path: "/api/connectors/catalog", handler: catalog },
+    { method: "GET", path: "/api/connectors/connected", handler: connected },
+  ];
 }

@@ -12,7 +12,7 @@ import type { AdminActionRow } from "../admin-activity.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { BotRecord, GroupRecord, Store } from "../store.ts";
 import { userError } from "../user-errors.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 const ONE_BOT = /^\/api\/bots\/([\w-]{1,128})\/access$/;
 
@@ -60,13 +60,14 @@ export function writeAccess(deps: Pick<BotAccessRouteDeps, "store" | "publicGrou
   return updated;
 }
 
-export function createBotAccessRoutes(deps: BotAccessRouteDeps): RouteHandler {
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    const one = method === "PUT" ? ONE_BOT.exec(path) : null;
-    if (!one) return PASS;
+export function createBotAccessRoutes(deps: BotAccessRouteDeps): RouteEntry[] {
+  return [{
+    method: "PUT",
+    path: ONE_BOT,
+    handler: async ({ req, res, auth, json, readBody }, one) => {
     const { team, people, store } = deps;
     if (!team || !people) return json(res, 400, { error: "Only a team's bots are shared." });
-    const bot = store.bot(one[1]!);
+    const bot = store.bot(one![1]!);
     if (!bot) return json(res, 404, userError("serverError.bot.missing"));
     if (deps.levelOf(auth, bot.id) !== "edit") return json(res, 403, refusalFor(bot.name, "edit"));
     const parsed = parseBotAccess(await readBody(req));
@@ -82,5 +83,6 @@ export function createBotAccessRoutes(deps: BotAccessRouteDeps): RouteHandler {
       deps.shared?.(auth, updated, before, settled.access);
     }
     return updated ? json(res, 200, { bot: deps.wireBot(updated) }) : json(res, 404, userError("serverError.bot.missing"));
-  };
+    },
+  }];
 }

@@ -30,7 +30,7 @@ import { createBotComputersRoute, type BotComputersHost } from "./bot-computers.
 import { createComputerBrowsingRoutes, type ComputerBrowsingRouteDeps } from "./computer-browsing.ts";
 import { createComputerFramesRoutes, createMapFrames } from "./computer-frames.ts";
 import { createComputerUsageRoutes } from "./computer-usage.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, PASS, type RouteContext, type RouteEntry, type RouteHandler } from "./table.ts";
 
 /** "Delete" and "Delete and recreate" keep the desktop's website sign-ins: its Firefox profile moves into the workspace first. */
 async function keepSignInsBeforeRemove(target: LocalVmTarget): Promise<void> {
@@ -114,13 +114,15 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
     claimTeamComputerLifecycle, claimBotComputerLifecycle, claimCloudInventoryRequest, claimManagedCloudComputerMutation,
     claimManagedVpsMutation, cloudComputerUsed,
   } = deps;
-  const usage = createComputerUsageRoutes(deps);
+  /** This service composes tables into one handler: an entry that answers ends the dispatch; none leaves the request. */
+  const asHandler = (routes: readonly RouteEntry[]): RouteHandler => async (ctx) => (await dispatchRoutes(routes, ctx)) ? undefined : PASS;
+  const usage = asHandler(createComputerUsageRoutes(deps));
   // A map owner is a bot id or a team computer's key; a bot's hold may sit on the shared desktop's key.
   const frameDeps = { ...deps, computerControl: { snapshot: botComputerControlSnapshot } };
   const mapFrames = createMapFrames(frameDeps);
-  const frames = createComputerFramesRoutes(frameDeps, mapFrames);
-  const botComputers = createBotComputersRoute({ ...deps, frames: mapFrames });
-  const browsing = createComputerBrowsingRoutes(deps);
+  const frames = asHandler(createComputerFramesRoutes(frameDeps, mapFrames));
+  const botComputers = asHandler(createBotComputersRoute({ ...deps, frames: mapFrames }));
+  const browsing = asHandler(createComputerBrowsingRoutes(deps));
   const handleTeamComputers = async (ctx: RouteContext, m?: RegExpMatchArray | null): Promise<void> => {
     const { req, res, method, auth, json, readBody } = ctx;
     if (!m) {

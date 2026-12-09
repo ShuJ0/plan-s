@@ -29,14 +29,14 @@ async function serve(deps: Partial<CalendarCallRouteDeps> = {}, state: { exists?
     remove: vi.fn(() => state.exists !== false),
   };
   const ensureRoom = vi.fn(() => room);
-  const routes = [createCalendarCallRoutes({
+  const routes = createCalendarCallRoutes({
     calls,
     audienceConflict: () => state.conflict ?? null,
     ensureRoom,
     roomView: () => ({ id: "room" }),
     messages: () => [{ id: "m1" }],
     ...deps,
-  })];
+  });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {

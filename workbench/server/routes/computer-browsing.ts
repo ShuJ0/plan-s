@@ -1,6 +1,6 @@
 import type { MapBrowsingPayload } from "../../shared/map-computer.ts";
 import type { BotRecord, Store } from "../store.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 export interface ComputerBrowsingRouteDeps {
   store: Pick<Store, "bots">;
@@ -22,9 +22,11 @@ export function siteOf(url: string | null): string | null {
 }
 
 /** GET /api/computers/browsing → `{ bots: [{ botId, site }] }`: the site each working bot's browser shows. Admin-only like every computer route. */
-export function createComputerBrowsingRoutes(deps: ComputerBrowsingRouteDeps): RouteHandler {
-  return async ({ res, path, method, json }) => {
-    if (method !== "GET" || path !== "/api/computers/browsing") return PASS;
+export function createComputerBrowsingRoutes(deps: ComputerBrowsingRouteDeps): RouteEntry[] {
+  return [{
+    method: "GET",
+    path: "/api/computers/browsing",
+    handler: async ({ res, json }) => {
     res.setHeader("cache-control", "private, no-store");
     const bots = deps.store.bots.flatMap((bot) => {
       if (bot.hidden || !deps.botHasActiveTurn(bot.id)) return [];
@@ -33,5 +35,6 @@ export function createComputerBrowsingRoutes(deps: ComputerBrowsingRouteDeps): R
     });
     const payload: MapBrowsingPayload = { bots };
     return json(res, 200, payload);
-  };
+    },
+  }];
 }

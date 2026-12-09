@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { createClaudeAccountSchema } from "../claude-accounts.ts";
 import type { InstanceConfigMap } from "../contracts.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 export interface AntigravityAccountRouteDeps {
   instances(): InstanceConfigMap;
@@ -14,9 +14,11 @@ export interface AntigravityAccountRouteDeps {
 
 const addAccount = createClaudeAccountSchema.pick({ displayName: true }).extend({ sourceInstanceId: z.string().min(1).max(200) });
 
-export function createAntigravityAccountRoutes(deps: AntigravityAccountRouteDeps): RouteHandler {
-  return async ({ req, res, path, method, json, readBody }) => {
-    if (method !== "POST" || path !== "/api/instances/antigravity-accounts") return PASS;
+export function createAntigravityAccountRoutes(deps: AntigravityAccountRouteDeps): RouteEntry[] {
+  return [{
+    method: "POST",
+    path: "/api/instances/antigravity-accounts",
+    handler: async ({ req, res, json, readBody }) => {
     if (!String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) return json(res, 415, { error: "content-type must be application/json" });
     const parsed = addAccount.safeParse(await readBody(req, 8192));
     if (!parsed.success) return json(res, 400, { error: "Enter an account name (up to 80 characters) and select an Antigravity provider." });
@@ -34,5 +36,6 @@ export function createAntigravityAccountRoutes(deps: AntigravityAccountRouteDeps
     });
     if (!answered) return json(res, 409, { error: "provider settings are already being updated" });
     return answered;
-  };
+    },
+  }];
 }

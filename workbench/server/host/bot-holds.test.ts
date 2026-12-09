@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createBotHoldRoutes } from "../routes/bot-holds.ts";
-import type { RouteContext } from "../routes/table.ts";
+import { dispatchRoutes, type RouteContext } from "../routes/table.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
 import { createBotHolds } from "./bot-holds.ts";
 
@@ -95,12 +95,13 @@ describe("pausing every bot", () => {
 });
 
 describe("the pause routes", () => {
-  function call(routes: ReturnType<typeof createBotHoldRoutes>, method: string, body?: unknown, path = "/api/paused") {
+  async function call(routes: ReturnType<typeof createBotHoldRoutes>, method: string, body?: unknown, path = "/api/paused") {
     const out: { status?: number; body?: Record<string, unknown> } = {};
-    return routes({ req: {} as never, res: {} as never, url: new URL(`http://x${path}`), path, method, auth: { kind: "loopback" } as never,
+    await dispatchRoutes(routes, { req: {} as never, res: {} as never, url: new URL(`http://x${path}`), path, method, auth: { kind: "loopback" } as never,
       json: ((_res: unknown, status: number, value: Record<string, unknown>) => { out.status = status; out.body = value; }) as never,
       readBody: (async () => body) as never,
-    } as RouteContext).then(() => out);
+    } as RouteContext);
+    return out;
   }
 
   it("pauses, stops only the bots that just became paused, records it, and resumes without stopping anything", async () => {
