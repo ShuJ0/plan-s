@@ -26,7 +26,7 @@ async function fixture(overrides: Partial<ReactionRouteDeps> = {}) {
     cloudGuestSendRefusal: () => null,
     ...overrides,
   };
-  const routes = [createReactionRoutes(deps)];
+  const routes = createReactionRoutes(deps);
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin", "client"] } as RequestAuth;

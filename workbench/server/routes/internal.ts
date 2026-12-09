@@ -1755,10 +1755,10 @@ export function createInternalRoutes(deps: InternalRouteDeps): RouteHandler {
       }
       if (await dispatchRoutes([createInternalMcpRoutes(createInternalMcpService(mcpServerDeps(internalSender, internalCapability.threadId, internalCapability.generation)), readInternalBody), createInternalAppSettingsRoutes({ readBody: readInternalBody, handle: (body) => appSettings.handle(body, internalCapability) })], { req, res, url, path, method, auth, json, readBody })) return;
       if (await dispatchRoutes([createInternalCredentialRequestRoutes({ readBody: readInternalBody, request: (body) => secretCards.requestCredential(internalSender, internalCapability.threadId, body) })], { req, res, url, path, method, auth, json, readBody })) return;
-      if (await dispatchRoutes([createInternalSignInRoutes({
+      if (await dispatchRoutes(createInternalSignInRoutes({
         readBody: readInternalBody,
         request: (body) => handoffRequests.request(internalSender, internalCapability.threadId, body),
-      })], { req, res, url, path, method, auth, json, readBody })) return;
+      }), { req, res, url, path, method, auth, json, readBody })) return;
       if (method === "POST" && path === "/api/internal/fill-login") {
         const body = await readInternalBody();
         const outcome = await fillLoginForTurn(internalSender, internalCapability, body.username, body.submit, body.email);

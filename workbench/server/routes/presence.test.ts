@@ -2,13 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { RequestAuth } from "../request-auth.ts";
 import { createPresenceRoutes } from "./presence.ts";
+import { dispatchRoutes } from "./table.ts";
 
 function call(auth: RequestAuth, body: unknown, active = vi.fn(async () => ({ returned: true })), team = false) {
   const answers: Array<[number, unknown]> = [];
   const heard = vi.fn((_auth: RequestAuth, _language: string) => {});
   const sawChat = vi.fn((_auth: RequestAuth, _threadId: string, _typing: boolean) => {});
-  const route = createPresenceRoutes({ isOwner: (who) => who.scopes.includes("admin"), active, heard, sawChat, ...(team ? { member: () => ({ returned: false }) } : {}) });
-  const done = route({
+  const routes = createPresenceRoutes({ isOwner: (who) => who.scopes.includes("admin"), active, heard, sawChat, ...(team ? { member: () => ({ returned: false }) } : {}) });
+  const done = dispatchRoutes(routes, {
     req: {} as never, res: {} as never, url: new URL("http://x/api/presence/active"), path: "/api/presence/active", method: "POST", auth,
     json: ((_res: unknown, status: number, value: unknown) => { answers.push([status, value]); }) as never, readBody: (async () => body) as never,
   });
