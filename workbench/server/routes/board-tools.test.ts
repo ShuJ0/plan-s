@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { createBoard } from "../board/host.ts";
 import type { RequestAuth } from "../request-auth.ts";
-import { createBoardToolRoutes } from "./board-tools.ts";
+import { createBoardToolRoutes, createBoardToolService } from "./board-tools.ts";
 import { callRoute } from "./call-route.ts";
 
 const dirs: string[] = [];
@@ -19,7 +19,7 @@ function tools() {
   const board = createBoard({ dataDir: dir, log: () => {}, alive: (_groupId, threadId) => threads.has(threadId), roomBots: (groupId) => (groupId === room.id ? room.memberIds : null) });
   const told: Array<{ threadId: string; to: string; title: string }> = [];
   let opened = 0;
-  const route = createBoardToolRoutes({
+  const route = createBoardToolRoutes(createBoardToolService({
     board, on: () => true, requireActive: () => {}, botId: () => "echo", threadId: () => "mkt-thread", readBody: async () => body,
     botName: (id) => ({ echo: "Echo", quill: "Quill" } as Record<string, string>)[id],
     rooms: () => [room], roomOf: () => room,
@@ -30,7 +30,7 @@ function tools() {
       : raw.toLowerCase() === "dana" ? { error: "Dana can't see this room, so the piece can't be theirs." } : { error: `Nobody called "${raw}" is in Acme.` },
     tell: (_botId, threadId, to, title) => { told.push({ threadId, to: to.key, title }); },
     tooManyLaters: () => "stopped",
-  });
+  }));
   let body: unknown;
   const add = async (items: unknown[]) => {
     body = { items };

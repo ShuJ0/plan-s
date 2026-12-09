@@ -11,7 +11,7 @@ import { Socket } from "node:net";
 
 import { createImageToolRoutes, generateImageForTurn, IMAGE_MESSAGES } from "./routes/image-tools.ts";
 import { videoModels } from "./routes/media-models.ts";
-import { createVideoToolRoutes, generateVideoForTurn, VIDEO_MESSAGES, type VideoToolDeps } from "./routes/video-tools.ts";
+import { createVideoToolRoutes, createVideoToolService, generateVideoForTurn, VIDEO_MESSAGES, type VideoToolDeps } from "./routes/video-tools.ts";
 import { fakeModelgo } from "./testing/fake-modelgo.ts";
 import { startFakeOpenRouterVideo, type FakeOpenRouterVideo } from "./testing/fake-openrouter-video.ts";
 import { recordMediaCards } from "./testing/media-card-recorder.ts";
@@ -317,10 +317,10 @@ describe("with no key connected", () => {
     const t = await providers();
     const cfg: VideoCredentials = {};
     const media = recordMediaCards();
-    const routes = createVideoToolRoutes({
+    const routes = createVideoToolRoutes(createVideoToolService({
       config: () => cfg, providers: t.videoProviders, router: t.router, dataDir: scratch(), conversationImage: () => null, liveTurn: () => "turn",
       card: media.open, clock: { now: () => 0, sleep: async () => {} },
-    });
+    }));
     const first = context("/api/internal/videos/generate", { prompt: "waves" });
     await routes.internal(first.ctx);
     expect(first.answer()).toEqual({ status: 409, body: { error: VIDEO_MESSAGES.notSetUp } });

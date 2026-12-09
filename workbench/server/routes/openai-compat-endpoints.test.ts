@@ -8,7 +8,7 @@ import type { InstanceConfigMap } from "../contracts.ts";
 import { json, readBody } from "../harness/http.ts";
 import { endpointBaseUrl, endpointDisplayUrl, endpointModelsReadable } from "../openai-compat-endpoints.ts";
 import { requiredScope, type RequestAuth } from "../request-auth.ts";
-import { createInstanceRoutes, type InstanceRouteDeps } from "./instances.ts";
+import { createInstanceRoutes, createInstanceService, type InstanceServiceDeps } from "./instances.ts";
 import { dispatchRoutes } from "./table.ts";
 
 const servers: Server[] = [];
@@ -49,8 +49,8 @@ async function serve(options: {
     threadBusy: () => false,
     botForThread: () => null,
     activeGroupTurnForBot: () => null,
-  } as unknown as InstanceRouteDeps;
-  const routes = [createInstanceRoutes(deps)];
+  } as unknown as InstanceServiceDeps;
+  const routes = [createInstanceRoutes(createInstanceService(deps))];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const handled = await dispatchRoutes(routes, {

@@ -18,7 +18,7 @@ import { ProviderAuthSessions } from "../provider-auth-sessions.ts";
 import { requiredScope, resolveRequestAuth, serviceAllowed, type RequestAuth } from "../request-auth.ts";
 import { SessionRegistry } from "../sessions.ts";
 import { makeFakeDriver } from "../testing/fake-driver.ts";
-import { createInstanceRoutes, type InstanceRouteDeps } from "./instances.ts";
+import { createInstanceRoutes, createInstanceService, type InstanceServiceDeps } from "./instances.ts";
 import { dispatchRoutes } from "./table.ts";
 
 const servers: Server[] = [];
@@ -26,7 +26,7 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map((server) => new Promise((done) => server.close(done))));
 });
 
-async function serve(extra: Partial<InstanceRouteDeps> = {}, authFor: RequestAuth | ((req: IncomingMessage, url: URL) => RequestAuth | null) = { kind: "loopback", scopes: ["admin"] }) {
+async function serve(extra: Partial<InstanceServiceDeps> = {}, authFor: RequestAuth | ((req: IncomingMessage, url: URL) => RequestAuth | null) = { kind: "loopback", scopes: ["admin"] }) {
   const fake = makeFakeDriver();
   const registry = new ProviderRegistry([fake.driver]);
   await registry.load({ a: { driver: "fake" } });
@@ -55,8 +55,8 @@ async function serve(extra: Partial<InstanceRouteDeps> = {}, authFor: RequestAut
     botForThread: () => null,
     activeGroupTurnForBot: () => null,
     ...extra,
-  } as unknown as InstanceRouteDeps;
-  const routes = [createInstanceRoutes(deps)];
+  } as unknown as InstanceServiceDeps;
+  const routes = [createInstanceRoutes(createInstanceService(deps))];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = typeof authFor === "function" ? authFor(req, url) : authFor;
@@ -188,7 +188,7 @@ describe("the engine list", () => {
     const describeInstances = async () => [{ instanceId: "a", driverKind: "fake", displayName: "Fake", models: { default: "m", options: [{ id: "m", label: "M" }] },
       capabilities: { queueing: true }, cli: "/home/owner/bin/fake", cliCandidates: ["/home/owner/bin/fake"], url: "https://llm.internal.example",
       claudeAccount: { configDir: "/home/owner/.claude" }, snapshot: { state: "available", authenticated: true, account: { email: "owner@example.test" } } }];
-    const { call, fake } = await serve({ describeInstances } as Partial<InstanceRouteDeps>, member);
+    const { call, fake } = await serve({ describeInstances } as Partial<InstanceServiceDeps>, member);
     const { instances } = await call("GET", "/api/instances?fresh=1");
     expect(instances).toEqual([{ instanceId: "a", driverKind: "fake", displayName: "Fake", readOnly: true, models: { default: "m", options: [{ id: "m", label: "M" }] },
       capabilities: { queueing: true }, snapshot: { state: "available", authenticated: true } }]);
@@ -249,8 +249,8 @@ describe("installing an engine's own build from Settings", () => {
       threadBusy: () => false,
       botForThread: () => null,
       activeGroupTurnForBot: () => null,
-    } as unknown as InstanceRouteDeps;
-    const routes = [createInstanceRoutes(deps)];
+    } as unknown as InstanceServiceDeps;
+    const routes = [createInstanceRoutes(createInstanceService(deps))];
     const server = createServer(async (req, res) => {
       const url = new URL(req.url ?? "/", "http://localhost");
       await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: { kind: "loopback", scopes: ["admin"] }, json, readBody });
@@ -617,7 +617,7 @@ describe("signing Claude in from this computer's terminal", () => {
   afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
   /** The server's own request check in front of the routes, as the desktop app's server runs it. */
-  async function desktopServer(extra: Partial<InstanceRouteDeps> = {}) {
+  async function desktopServer(extra: Partial<InstanceServiceDeps> = {}) {
     const dir = mkdtempSync(join(tmpdir(), "omb-claude-terminal-"));
     dirs.push(dir);
     const sessions = new SessionRegistry({ file: join(dir, "sessions.json") });
@@ -743,7 +743,7 @@ describe("a pasted Claude sign-in code", () => {
     const { base, registry } = await serve({
       providerAuthSessions: new ProviderAuthSessions({ trace: createSignInTrace({ dataDir }) }),
       broadcast: (payload) => { events.push(payload); },
-    } as Partial<InstanceRouteDeps>);
+    } as Partial<InstanceServiceDeps>);
     Object.assign(registry.get("a")!, {
       authenticationMethod: "paste-code",
       startAuthentication: () => login.start(), getAuthentication: (flowId: string) => login.get(flowId),
