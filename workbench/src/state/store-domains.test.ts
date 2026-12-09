@@ -7,7 +7,7 @@ import { initialState, type AppState } from "./store";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 import { StoreSourceContext, type StoreSource } from "./store-context";
-import { useRoutinesStore, useSettingsStore } from "./store-domains";
+import { useBotsStore, useRoutinesStore, useSettingsStore } from "./store-domains";
 
 function testStore(initial: AppState = initialState) {
   let state = initial;
@@ -98,5 +98,25 @@ describe("store domains", () => {
     store.set({ config: { cloudHome: true } as AppState["config"] });
     expect(draws).toBe(4);
     expect(seen!.cloudHome).toBe(true);
+  });
+
+  it("bots: draws again when the bot list changes, not when another domain does", () => {
+    const store = testStore();
+    let draws = 0;
+    let seen: ReturnType<typeof useBotsStore> | null = null;
+    function Probe() { draws += 1; seen = useBotsStore(); return null; }
+
+    mount(store.source, createElement(Probe));
+    expect(draws).toBe(1);
+    expect(seen!.bots).toEqual([]);
+    expect(seen!.dispatch).toBe(store.dispatch);
+
+    store.set({ selectedId: "someone" });
+    expect(draws).toBe(1);
+
+    const bots = [...store.source.getState().bots];
+    store.set({ bots });
+    expect(draws).toBe(2);
+    expect(seen!.bots).toBe(bots);
   });
 });

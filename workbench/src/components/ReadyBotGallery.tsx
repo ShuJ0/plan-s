@@ -8,7 +8,8 @@ import { READY_BOT_CATEGORIES, READY_BOTS, matchesReadyBot, readyBot, readyBotCo
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
-import { useStore, type Bot } from "@/state/store";
+import type { Bot } from "@/state/store";
+import { useBotsStore, useSettingsStore } from "@/state/store-domains";
 import { desktop } from "@/lib/desktop";
 
 const APP_LABELS: Record<string, string> = {
@@ -28,10 +29,11 @@ export function ReadyBotGallery({ search, onDialog, onAdded }: {
   onAdded: (bot: Bot) => void;
 }) {
   const [category, setCategory] = useState<ReadyBotCategory | null>(null);
-  const { state, dispatch } = useStore();
+  const { bots, dispatch } = useBotsStore();
+  const { config } = useSettingsStore();
   const [adding, setAdding] = useState<string | null>(null);
   const open = (id: string | null) => {
-    if (id !== null && stoppedAtBotLimit(state)) return;
+    if (id !== null && stoppedAtBotLimit({ bots, config })) return;
     // A paired device may not read the host's New bot defaults that the review is filled from.
     if (id !== null && desktop()?.remoteClient?.active) { dispatch({ type: "newBot", onCreated: onAdded }); return; }
     setAdding(id); onDialog(id !== null);

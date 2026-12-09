@@ -47,7 +47,6 @@ const READS: Record<string, number> = {
   "src/components/NoEngines.tsx": 1,
   "src/components/NotificationsPanel.tsx": 3,
   "src/components/OllamaServer.tsx": 1,
-  "src/components/ReadyBotGallery.tsx": 1,
   "src/components/RoutineCalendarPage.tsx": 3,
   "src/components/SetupOffer.tsx": 1,
   "src/components/SimpleHelperIntro.tsx": 1,

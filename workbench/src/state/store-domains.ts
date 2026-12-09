@@ -29,3 +29,14 @@ export function useRoutinesStore(): RoutinesStore {
   const dispatch = useStoreDispatch();
   return { routines, routineRuns, cloudHome, dispatch };
 }
+/** The bots domain: the bots this person can open. */
+export interface BotsStore {
+  bots: AppState["bots"];
+  dispatch: Dispatch<Action>;
+}
+
+export function useBotsStore(): BotsStore {
+  const bots = useStoreSelector((state) => state.bots);
+  const dispatch = useStoreDispatch();
+  return { bots, dispatch };
+}
