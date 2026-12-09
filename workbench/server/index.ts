@@ -243,7 +243,7 @@ const SESSION_READ_MAX_CHARS = 8_000;
 import { personOf, promptWithReply, replyTargetIn, speakerOf, transcriptText, type PersonName, type ReplyTarget } from "./replies.ts";
 import type { DataContext } from "./data-context.ts";
 import { promptWithDataContext } from "../shared/data-context.ts";
-import { admit, roomTurnHolds } from "./admission.ts";
+import { admit, roomTurnHolds } from "./admission.ts"; import { approvalSettlingRefusal, capabilityTurnRefusal, cloudComputerChangingOutcome, hostedModelRefusal, managedPolicyTurnRefusal, missingProviderOutcome, pausedTurnRefusal, providerAccountChangingRefusal, providerTransitionOutcome, roomTurnRefusal, threadBusyRefusal, threadLimitRefusal, turnRefusalError } from "./turn-admission.ts";
 import {
   drainSteeredMessages,
   hasQueuedPersonMessage, hasQueuedSteeredMessages,
@@ -7290,7 +7290,11 @@ async function beginTurn(
   workspaceMaintenance.assertAvailable(); moveFreeze.assertTurns();
   const profile = store.bot(botId); assertBotHere(profile);
   if (!profile) throw Object.assign(new Error("no such bot"), { status: 404 });
-  const threadId = opts?.threadId ?? profile.threadId, paused = botHolds.text(botId, threadLanguage(threadId)) ?? starterCaps.pausedText(botId, threadLanguage(threadId), threadId, opts?.automationSource !== undefined || opts?.cardContinuation === true || opts?.continuesRun === true); if (paused) throw Object.assign(new Error(paused), { status: 409, code: botHolds.held(botId) ? BOT_HELD_CODE : BOT_PAUSED_CODE });
+  const threadId = opts?.threadId ?? profile.threadId;
+  const heldWords = botHolds.text(botId, threadLanguage(threadId));
+  const paused = pausedTurnRefusal({ held: botHolds.held(botId), heldWords,
+    pausedWords: heldWords ? null : starterCaps.pausedText(botId, threadLanguage(threadId), threadId, opts?.automationSource !== undefined || opts?.cardContinuation === true || opts?.continuesRun === true) });
+  if (paused) throw turnRefusalError(paused);
   const continuingRoutine = opts?.cardContinuation ? activeRoutineRunForThread(threadId) : null;
   if (continuingRoutine) {
     const onDispatchError = opts?.onDispatchError;
@@ -7308,51 +7312,49 @@ async function beginTurn(
   limitFailovers.restore(botId, threadId);
   const bot = store.projectBotForTask(botId, threadId);
   if (!bot) throw Object.assign(new Error("no such task"), { status: 404 });
-  if (bot.approvalGrant) {
-    throw Object.assign(new Error("this bot's approval level is still being confirmed — try again"), { status: 409, code: "settling" });
-  }
+  const approval = approvalSettlingRefusal(Boolean(bot.approvalGrant));
+  if (approval) throw turnRefusalError(approval);
   const answer = turnAnswers(threadId, opts);
   let computerSkipped: string | undefined;
-  const transitionError = providerTransitionForTurn(bot, opts?.runOn, threadId);
-  if (transitionError && !answer.incident) throw Object.assign(new Error(transitionError), { status: 409 });
-  if (transitionError) computerSkipped = transitionError; const linkLimited = linkLimits.limited(opts?.coordination?.id); if (linkLimited) computerSkipped ??= LINK_COMMANDS_OFF;
-  if (providerInstancesChanging.has(bot.modelSelection.instanceId)) {
-    throw Object.assign(new Error("this provider account is being updated — try again shortly"), { status: 409, code: "settling" });
-  }
+  const transition = providerTransitionOutcome(providerTransitionForTurn(bot, opts?.runOn, threadId), answer.incident);
+  if (transition.refusal) throw turnRefusalError(transition.refusal);
+  if (transition.computerSkipped) computerSkipped = transition.computerSkipped; const linkLimited = linkLimits.limited(opts?.coordination?.id); if (linkLimited) computerSkipped ??= LINK_COMMANDS_OFF;
+  const accountChanging = providerAccountChangingRefusal(providerInstancesChanging.has(bot.modelSelection.instanceId));
+  if (accountChanging) throw turnRefusalError(accountChanging);
   assertWithinBudget(cfg, DATA_DIR); if (!opts?.continuesRun) usageCapGate.assertTurn(botId, personWaiting({ ...opts, peerAsk: opts?.peerAsk ?? opts?.userMessage?.peerAsk }, threadStanding(botId, threadId)) || activeRoutineRunForThread(threadId)?.byPerson === true, threadLanguage(threadId));
-  if (cloudLifecycleBusyBots.has(botId)) {
-    const changing = "this bot's cloud computer is being changed — wait for it to finish";
-    if (!answer.incident) throw Object.assign(new Error(changing), { status: 409, code: "settling" });
-    computerSkipped ??= changing;
-  }
-  if (threadBusy(botId, threadId)) throw Object.assign(new Error("this thread is already working — interrupt it first"), { status: 409, code: "thread_busy" });
-  if (roomTurnHolds(activeGroupTurnForBot(botId, threadId), threadId, opts?.allowRoomTurnElsewhere === true)) {
-    throw Object.assign(new Error("the bot is already working in a channel — wait for it to finish"), { status: 409, code: "thread_busy" });
-  }
-  if (botAtThreadCapacity(botId, threadId, Boolean(opts?.coordination || opts?.peerAsk || opts?.commsDepth || opts?.cardContinuation || opts?.computerSelectionContinuation))) {
-    throw Object.assign(new Error(botThreadLimitText(cfg, botThreadsHost(cloudPlanTier.starter()))), { status: 409, code: "thread_limit" });
-  }
+  const cloudChanging = cloudComputerChangingOutcome(cloudLifecycleBusyBots.has(botId), answer.incident);
+  if (cloudChanging.refusal) throw turnRefusalError(cloudChanging.refusal);
+  if (cloudChanging.computerSkipped) computerSkipped ??= cloudChanging.computerSkipped;
+  const busy = threadBusyRefusal(threadBusy(botId, threadId));
+  if (busy) throw turnRefusalError(busy);
+  const roomBusy = roomTurnRefusal(roomTurnHolds(activeGroupTurnForBot(botId, threadId), threadId, opts?.allowRoomTurnElsewhere === true));
+  if (roomBusy) throw turnRefusalError(roomBusy);
+  const atCapacity = botAtThreadCapacity(botId, threadId, Boolean(opts?.coordination || opts?.peerAsk || opts?.commsDepth || opts?.cardContinuation || opts?.computerSelectionContinuation));
+  const limit = threadLimitRefusal(atCapacity, atCapacity ? botThreadLimitText(cfg, botThreadsHost(cloudPlanTier.starter())) : "");
+  if (limit) throw turnRefusalError(limit);
   // Revoke what a previous turn left behind before minting this turn's integrations.
   revokeEarlierTurnCapabilities(threadId);
   if (opts?.automationSource === "webhook" || opts?.unattended) markUnattended(bot.id, threadId);
   else if (opts?.automationSource === undefined && !opts?.commsDepth && !opts?.cardContinuation) clearUnattended(threadId);
   const task = store.taskByThread(bot.id, threadId);
   if (!task) throw Object.assign(new Error("no such task"), { status: 404 });
-  if (hostedModels && !hostedModels.allows(bot.modelSelection)) throw Object.assign(new Error(hostedModels.error()), { status: 409 });
+  const hosted = hostedModelRefusal(hostedModels && !hostedModels.allows(bot.modelSelection) ? hostedModels.error() : null);
+  if (hosted) throw turnRefusalError(hosted);
   const plan = turnSurfacePlan(bot, opts?.runOn, threadId);
   const instance = registry.get(bot.modelSelection.instanceId);
   if (!instance) {
-    if (removedComputerInstanceIds(cfg.instances).has(bot.modelSelection.instanceId)) void retryComputerEngineMove();
-    throw Object.assign(new Error(`provider instance "${bot.modelSelection.instanceId}" is unavailable — pick another model in settings`), { status: 409 });
+    const missing = missingProviderOutcome({ missing: true, instanceId: bot.modelSelection.instanceId, removedComputerInstance: removedComputerInstanceIds(cfg.instances).has(bot.modelSelection.instanceId) });
+    if (missing.retryMove) void retryComputerEngineMove();
+    throw turnRefusalError(missing.refusal);
   }
-  const policyRefusal = policyModelRefusal(instance) ?? teamConnections.tierModelRefusal(threadId, opts?.sender?.id, { driverKind: instance.driverKind, name: engineName(instance.instanceId) }, bot.modelSelection.model) ?? undefined;
-  if (policyRefusal) throw Object.assign(new Error(policyRefusal), { status: 409, code: "managed_policy" });
+  const policy = managedPolicyTurnRefusal(policyModelRefusal(instance) ?? teamConnections.tierModelRefusal(threadId, opts?.sender?.id, { driverKind: instance.driverKind, name: engineName(instance.instanceId) }, bot.modelSelection.model) ?? undefined);
+  if (policy) throw turnRefusalError(policy);
   const toolScope = toolScopeForTurn(bot.id);
   guestDrivenTurns.delete(threadId); linkLimits.begin(threadId, linkLimited, instance.driverKind);
   const guestConfined = cloudGuestDriven(threadId) || cloudGuestDrivenHandoff(opts?.coordination?.id) || botApiThread(threadId);
-  if (guestConfined && instance.adapter.capabilities.guestTurns !== "confined") {
-    throw Object.assign(new Error(botApiThread(threadId) ? serverLine(threadLanguage(threadId), "server.botApi.engineRefusal") : guestEngineRefusal(threadId)), { status: 409, code: "guest_engine" });
-  } if (linkLimited && instance.adapter.capabilities.guestTurns !== "confined") throw Object.assign(new Error(LINK_ENGINE_REFUSAL), { status: 409, code: "link_engine" });
+  const capability = capabilityTurnRefusal({ guestConfined, botApi: botApiThread(threadId), guestTurns: instance.adapter.capabilities.guestTurns, linkLimited,
+    guestWords: () => guestEngineRefusal(threadId), botApiWords: () => serverLine(threadLanguage(threadId), "server.botApi.engineRefusal"), linkWords: LINK_ENGINE_REFUSAL });
+  if (capability) throw turnRefusalError(capability);
   const resolvedImages = extractTurnImages(text);
   const usesNativeImageInput = instance.adapter.capabilities.nativeImageInput === true;
   let providerText = promptWithDataContext(usesNativeImageInput ? resolvedImages.text : text, opts?.dataContext);
