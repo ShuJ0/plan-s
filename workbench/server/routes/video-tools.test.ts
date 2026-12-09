@@ -8,7 +8,7 @@ import { recordMediaCards } from "../testing/media-card-recorder.ts";
 import { FAKE_CLIP, startFakeOpenRouterVideo, type FakeOpenRouterVideo } from "../testing/fake-openrouter-video.ts";
 import { createVideoDailyCap, VIDEO_DAY_FILE } from "../video-daily-cap.ts";
 import { createVideoProviders, VIDEO_DEADLINE_MS, type VideoCredentials } from "../video-generation.ts";
-import { createVideoToolRoutes, generateVideoForTurn, VIDEO_MESSAGES, type VideoToolDeps } from "./video-tools.ts";
+import { createVideoToolRoutes, createVideoToolService, generateVideoForTurn, VIDEO_MESSAGES, type VideoToolDeps } from "./video-tools.ts";
 import { PASS } from "./table.ts";
 
 const KEY = "sk-or-v1-secret";
@@ -288,7 +288,7 @@ describe("the generate_video route", () => {
   async function served() {
     const t = await setup();
     const live = new Map([["thread", "turn-1"]]);
-    const routes = createVideoToolRoutes({ config: () => t.deps.cfg, providers: t.deps.providers, dataDir: t.dataDir, conversationImage: () => null, liveTurn: (threadId) => live.get(threadId), card: (_turn, ask) => t.deps.card(ask), clock: t.deps.clock });
+    const routes = createVideoToolRoutes(createVideoToolService({ config: () => t.deps.cfg, providers: t.deps.providers, dataDir: t.dataDir, conversationImage: () => null, liveTurn: (threadId) => live.get(threadId), card: (_turn, ask) => t.deps.card(ask), clock: t.deps.clock }));
     const passed: unknown[] = [];
     const server = createServer((req: IncomingMessage, res: ServerResponse) => {
       let body = "";
