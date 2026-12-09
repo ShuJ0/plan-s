@@ -1,4 +1,4 @@
-import { api, ApiError, retryRequest, snapshotArrays } from "./api"; import { fetchConfig } from "./config-write"; import { serverFetch } from "@/lib/relay-server";
+import { api, ApiError, snapshotArrays } from "./api"; import { fetchConfig } from "./config-write"; import { serverFetch } from "@/lib/relay-server";
 import { cancelGroupQueued, steerGroupQueued } from "./group-queue-actions"; import { claudeSignInWay, type ClaudeSignInWay } from "@/lib/claude-sign-in";
 import { capHeldInBackground, loadOlderPage, MESSAGE_PAGE_SIZE, olderThanHeld, reduceOlderMessages, reduceTrimHeldMessages } from "./message-history"; import { EMPTY_DEPARTMENT_META, type DepartmentMetaSnapshot } from "../../shared/departments";
 import { readChatSnapshot } from "./chat-snapshot";
@@ -32,7 +32,7 @@ import type { ModelVariantOption, RuntimeEvent } from "../../shared/runtime-even
 import type { MausColor, MausMotion } from "@/lib/mascot";
 import type { BotAvatarCrop } from "../../shared/bot-avatar";
 import { approvalModeFor, type ApprovalMode } from "../../shared/approval-mode";
-import { desktop, askResetBridge, desktopCapabilitiesNow } from "@/lib/desktop"; import { isBotLimitRefusal, showCreatedPaused, stoppedAtBotLimit } from "@/lib/bot-limit";
+import { desktop, desktopCapabilitiesNow } from "@/lib/desktop"; import { isBotLimitRefusal } from "@/lib/bot-limit";
 import { followBotModel, sameModelSelection } from "../../shared/thread-model";
 import type { BotBodyId } from "../../shared/bot-body";
 import { StoreRefContext } from "./store-ref-context";
@@ -50,7 +50,6 @@ import {
 } from "../../shared/skill-request";
 import type { Routine, RoutineInput, RoutineRun, RoutineRunLimits, RoutineRunStatusFilter } from "@/lib/routines";
 import type { WebhookAttempt, WebhookIngressStatus, WebhookTrigger } from "@/lib/webhooks";
-import { duplicateBotProfile, restrictedCopyRequest } from "@/lib/bot-duplicate";
 import { holdMarkedUnread, launchTagged, markVisibleBotThreadsRead, markVisibleGroupThreadsRead, type ReadReason } from "./read-visible"; import { feedThreadAction, roomFeedShows } from "@/lib/room-feed";
 import { applyWindowPref } from "@/lib/window-prefs"; import { applyThemeFrame } from "@/lib/theme/runtime"; import { appCatalogAnnounced } from "@/lib/app-catalog-signal";
 import { placeUnreadDivider, threadOpensUnread, threadReadCursor, unreadDividerFor, type UnreadDivider } from "@/lib/unread-divider";
@@ -66,6 +65,7 @@ import { speechOwner, spokenReplyStream } from "@/lib/spoken-reply-stream";
 import { t } from "@/lib/i18n";
 export { formatTime } from "@/lib/clock-time";
 import { createBotPatchQueue, flushWhenLeaving, keepaliveFits, type BotUpdatePatch } from "./bot-patch-queue"; import { createNewTaskOnce } from "./new-task-once"; import { createNewChat, reduceNewChat, type MakeNewChatAction, type NewChat } from "./new-chat";
+import { createBotHandlers } from "./handlers/bots";
 import { createDesktopFrameHandlers } from "./handlers/desktop";
 import { createRoutineHandlers } from "./handlers/routines";
 import { createSettingsHandlers } from "./handlers/settings";
@@ -2099,7 +2099,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const olderPagesInFlight = new Set<string>();
     const newTaskOnce = createNewTaskOnce(), runNewChat = createNewChat({ state: () => store.getState(), rawDispatch, dispatch: (action) => wrapped(action), showError: (error) => showError(error),
       settled: (botId, threadId) => waitForExecutionSettings(stateRef.current.bots.filter((bot) => bot.id === botId), threadId), navigated: (botId) => navigation.set(botId, (navigation.get(botId) ?? 0) + 1), create: (botId, projectId) => botPatchQueue.flush(botId).then(() => api<{ bot: Bot }>(`/api/bots/${botId}/tasks`, { method: "POST", body: JSON.stringify({ projectId }) })) });
-    let creatingBot = false;
     let noticeTimer: ReturnType<typeof setTimeout> | undefined;
     const showError = (e: unknown) => { if (isBotLimitRefusal(e)) return; if (isNoAiRefusal(e)) wrapped({ type: "notice", notice: { kind: "note", botName: null, text: e.message } }); else rawDispatch({ type: "error", message: e instanceof Error ? e.message : String(e) }); };
     const showSavedState = (owner: SavedOwner) => (error: unknown) => {
@@ -2146,43 +2145,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (threadId) await taskWrites.get(threadId)?.execution;
     };
 
-    const persistTaskPatch = (botId: string, threadId: string, patch: TaskUpdatePatch) => {
-      const previous = taskWrites.get(threadId);
-      const defaults = patch.updateBotDefault || patch.approvalMode !== undefined
-        ? [...taskWrites.values()].filter((write) => write.botId === botId) : [];
-      const promise = Promise.all([previous?.promise, ...defaults.map((write) => write.promise)].map((save) => save?.catch(() => {})))
-        .then(async () => {
-          const askBridge = patch.resetApprovalToAsk ? askResetBridge() : undefined;
-          if (askBridge) return askBridge.setMode(botId, "ask", {
-            threadId, modelSelection: patch.modelSelection, updateBotDefault: Boolean(patch.updateBotDefault),
-          });
-          return persistTaskApproval(botId, threadId, patch, desktopApprovalBridge());
-        });
-      const execution = Promise.all([previous?.execution, promise]);
-      void execution.catch(() => {});
-      const pending = { botId, updatesDefault: Boolean(patch.updateBotDefault || previous?.updatesDefault), patch: { ...previous?.patch, ...patch }, promise, execution };
-      taskWrites.set(threadId, pending);
-      void pending.promise.then((bot) => {
-        if (taskWrites.get(threadId) !== pending) return;
-        taskWrites.delete(threadId);
-        if (bot) rawDispatch({ type: "botPatched", bot: withTaskWrites(bot) });
-      }).catch((error) => {
-        showError(error);
-        // Keep blocking sends while reconciliation fails (it is asked again) or a newer write owns this lane.
-        if (taskWrites.get(threadId) === pending) {
-          pending.patch = {};
-          retryRequest(() => taskWrites.get(threadId) === pending, () => readOneBot(botId, MESSAGE_PAGE_SIZE).then((read) => {
-            const bot = taskWrites.get(threadId) === pending ? read : null;
-            if (bot) {
-              rawDispatch({ type: "botPatched", bot: withTaskWrites(bot) });
-              taskWrites.delete(threadId);
-            }
-          }));
-        }
-      });
-    };
-
     const handlers: ActionHandlers = {
+      ...createBotHandlers({
+        rawDispatch, dispatch: (action) => wrapped(action), state: () => stateRef.current, showError, showThreads: () => showThreadsRef.current,
+        withTaskWrites, botPatchQueue, taskWrites, persistTaskApproval, desktopApprovalBridge, requestConfirmedBotDeletion, currentTaskBot,
+      }),
       ...createRoutineHandlers({ rawDispatch, showError, waitForExecutionSettings }),
     };
 
@@ -2465,59 +2432,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           }
           break;
         }
-        case "newBot": { if (stoppedAtBotLimit(stateRef.current)) break;
-          // A double click lands before React paints the pending state.
-          if (creatingBot || stateRef.current.botCreationPending) break;
-          creatingBot = true;
-          rawDispatch({ type: "botCreationPending", on: true });
-          void import("@/lib/new-bot")
-            .then(({ makeNewBot }) => makeNewBot(action, stateRef.current.bots, wrapped, showThreadsRef.current))
-            .catch(showError)
-            .finally(() => {
-              creatingBot = false;
-              rawDispatch({ type: "botCreationPending", on: false });
-            });
-          break;
-        }
-        case "duplicateBot": { if (stoppedAtBotLimit(stateRef.current)) break;
-          const source = stateRef.current.bots.find((b) => b.id === action.botId);
-          if (!source) break;
-          const duplicateProfile = duplicateBotProfile(source);
-          // A copy of a restricted bot is restricted from its first moment.
-          api("/api/bots", {
-            method: "POST",
-            body: JSON.stringify(restrictedCopyRequest(source)),
-          })
-            .then(({ bot, paused }) =>
-              api(`/api/bots/${bot.id}`, {
-                method: "PATCH",
-                body: JSON.stringify(duplicateProfile),
-              }).then(({ bot: patched }) => {
-                rawDispatch({ type: "botAdded", bot: { ...bot, ...patched, messages: bot.messages } });
-                if (paused) showCreatedPaused(bot.id);
-              }),
-            )
-            .catch(showError);
-          break;
-        }
-        case "deleteBot":
-          rawDispatch({ type: "botDeletionPending", botId: action.botId, on: true });
-          void requestConfirmedBotDeletion(
-            action.botId,
-            async (botId) => {
-              // Flush first so an older debounced PATCH cannot land after a successful DELETE.
-              await botPatchQueue.flush(botId);
-              return api<{ notice?: string } | undefined>(`/api/bots/${botId}`, { method: "DELETE" });
-            },
-            (botId, answer) => {
-              botPatchQueue.cancel(botId);
-              rawDispatch({ type: "deleteBot", botId });
-              if (answer?.notice) wrapped({ type: "notice", notice: { kind: "note", botName: null, text: answer.notice } });
-            },
-          )
-            .catch(showError)
-            .finally(() => rawDispatch({ type: "botDeletionPending", botId: action.botId, on: false }));
-          break;
         case "markUnread":
           api(`/api/bots/${action.botId}`, { method: "PATCH", body: JSON.stringify({ unread: true }) }).catch(() => {});
           break;
@@ -2618,80 +2532,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         case "deleteGroup":
           api(`/api/groups/${action.groupId}`, { method: "DELETE" }).catch(showError);
           break;
-        case "setModel":
-          if (action.threadId) {
-            persistTaskPatch(action.botId, action.threadId, {
-              modelSelection: action.selection,
-              ...(action.updateBotDefault ? { updateBotDefault: true } : {}),
-              ...(action.resetApprovalToAsk ? { resetApprovalToAsk: true } : {}),
-            });
-            break;
-          }
-          if (botBeforeUpdate) {
-            botPatchQueue.enqueue(
-              action.botId,
-              { modelSelection: action.selection, threadId: botBeforeUpdate.switchingTo ?? botBeforeUpdate.threadId },
-              botBeforeUpdate,
-            );
-          }
-          break;
-        case "updateTask":
-          persistTaskPatch(action.botId, action.threadId, action.patch);
-          break;
-        case "refreshTaskPermissions": {
-          const bot = stateRef.current.bots.find((candidate) => candidate.id === action.botId);
-          const task = bot?.tasks?.find((candidate) => candidate.threadId === action.threadId);
-          if (!bot || !task) {
-            showError(new Error(t("task.threadGone")));
-            break;
-          }
-          const mode = approvalModeFor(bot);
-          const current = approvalModeFor(currentTaskBot(bot, action.threadId));
-          const acknowledgeLocalAuto = action.acknowledgeLocalAuto === true;
-          const bridge = desktopApprovalBridge();
-          const viaBridge = mode === "custom" || current === "custom" || (mode === "full" && bridge !== undefined);
-          const refreshed = viaBridge
-            ? bridge
-              ? bridge.setMode(action.botId, mode, {
-                threadId: action.threadId, threadOnly: true, refreshPermissions: true, acknowledgeLocalAuto,
-              })
-              : Promise.reject(new Error(t("approvalMode.needsDesktopApp")))
-            : api<{ bot: BotAnnouncement }>(`/api/bots/${action.botId}/tasks/${action.threadId}`, {
-              method: "PATCH",
-              body: JSON.stringify({ refreshPermissions: true, ...(acknowledgeLocalAuto ? { acknowledgeLocalAuto: true } : {}) }),
-            }).then((result) => result.bot);
-          void refreshed.then((updated) => {
-            if (updated) rawDispatch({ type: "botPatched", bot: withTaskWrites(updated) });
-          }).catch(showError);
-          break;
-        }
-        case "followBotModel":
-          void api<{ bot: BotAnnouncement; busy?: number }>(`/api/bots/${action.botId}/threads/follow-model`, { method: "POST", body: "{}" })
-            .then(({ bot, busy }) => { rawDispatch({ type: "botPatched", bot: withTaskWrites(bot) }); action.onSettled?.({ busy: busy ?? 0 }); })
-            .catch(showError);
-          break;
-        case "createProject":
-          api(`/api/bots/${action.botId}/projects`, { method: "POST", body: JSON.stringify({ name: action.name, emoji: action.emoji }) })
-            .then(({ bot, project }) => {
-              dispatch({ type: "botPatched", bot });
-              action.onCreated?.(project);
-            }).catch((error) => { showError(error); action.onError?.(error instanceof Error ? error.message : String(error)); });
-          break;
-        case "updateProject":
-          api(`/api/bots/${action.botId}/projects/${action.projectId}`, { method: "PATCH", body: JSON.stringify(action.patch) })
-            .then(({ bot }) => { dispatch({ type: "botPatched", bot }); action.onSaved?.(); })
-            .catch((error) => { showError(error); action.onError?.(error instanceof Error ? error.message : String(error)); });
-          break;
-        case "deleteProject":
-          api(`/api/bots/${action.botId}/projects/${action.projectId}`, { method: "DELETE" })
-            .then(({ bot }) => { dispatch({ type: "botPatched", bot }); action.onDeleted?.(); })
-            .catch((error) => { showError(error); action.onError?.(error instanceof Error ? error.message : String(error)); });
-          break;
-        case "reorderProjects":
-          api(`/api/bots/${action.botId}/projects/order`, { method: "PATCH", body: JSON.stringify({ projectIds: action.projectIds }) })
-            .then(({ bot }) => { dispatch({ type: "botPatched", bot }); action.onSaved?.(); })
-            .catch((error) => { showError(error); action.onError?.(error instanceof Error ? error.message : String(error)); });
-          break;
         case "interrupt":
           sendStop(api, action, showError);
           break;
@@ -2791,12 +2631,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             action.onError?.();
           });
           break;
-        case "updateBot": {
-          if (botBeforeUpdate) {
-            botPatchQueue.enqueue(action.botId, action.patch, botBeforeUpdate);
-          }
-          break;
-        }
         default:
           break;
       }
