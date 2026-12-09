@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createCachesRoutes } from "./caches.ts";
+import { createDeciderRoutes } from "./decider.ts";
 import { createTaskRoutes } from "./tasks.ts";
 import { createThreadRoutes, createThreadService } from "./threads.ts";
 import { createTtsRoutes } from "./tts.ts";
@@ -50,6 +51,7 @@ const THREAD_EXPORT = /^\/api\/threads\/([\w-]+)\/export$/;
 /** The migrated modules' tables, as the application router receives them. */
 export const MIGRATED: Record<string, RouteEntry[]> = {
   caches: createCachesRoutes({ available: () => false, report: async () => ({}), clearCaches: async () => ({}) } as never),
+  decider: createDeciderRoutes({ decider: stub, config: () => ({}) } as never),
   notifications: createNotificationRoutes(),
   localApps: createLocalAppsRoutes({ apps: stub, store: stub, visibleFor: () => ({ everything: true, thread: () => true }) }),
   jobs: createJobRoutes({
@@ -84,6 +86,7 @@ describe("migrated route tables", () => {
   it("lists the same method and path rows, in the same order", () => {
     expect(INVENTORY).toEqual({
       caches: [["GET", "/api/caches"], ["POST", "/api/caches/clear"]],
+      decider: [["GET", "/api/decider/models"], ["POST", "/api/decider/test"]],
       notifications: [
         ["GET", "/api/notifications"],
         ["POST", "/api/notifications/read-all"],
