@@ -14,7 +14,8 @@ import {
   useState,
   type RefObject,
 } from "react";
-import { api, useStore, type Action, type Bot } from "@/state/store";
+import { api, type Action, type Bot } from "@/state/store";
+import { useBotsStore, useDesktopStore } from "@/state/store-domains";
 import { useCaptionChrome } from "@/components/DesktopCapabilities";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -449,14 +450,15 @@ export function LocalVmWorkspace({
   onClose,
   onOpenComputer,
 }: LocalVmWorkspaceProps) {
-  const { state, dispatch } = useStore();
+  const { bots, dispatch } = useBotsStore();
+  const { computerControl } = useDesktopStore();
   const { dragProps } = useCaptionChrome();
   const eligibleBots = useMemo(
-    () => state.bots.filter((bot) => bot.computer === "vm" && !bot.hidden),
-    [state.bots],
+    () => bots.filter((bot) => bot.computer === "vm" && !bot.hidden),
+    [bots],
   );
   const [slots, setSlots] = useState<LocalVmWorkspaceSlots>(() =>
-    initialLocalVmWorkspaceSlots(state.bots, primaryBotId),
+    initialLocalVmWorkspaceSlots(bots, primaryBotId),
   );
   const slotsRef = useRef(slots);
   const [controlledBotId, setControlledBotId] = useState<string | null>(null);
@@ -511,10 +513,10 @@ export function LocalVmWorkspace({
 
   useEffect(() => {
     setSlots((current) => {
-      const next = reconcileLocalVmWorkspaceSlots(current, state.bots);
+      const next = reconcileLocalVmWorkspaceSlots(current, bots);
       return next[0] === current[0] && next[1] === current[1] ? current : next;
     });
-  }, [state.bots]);
+  }, [bots]);
 
   // Opening is read-only: a hold may belong to the legacy viewer or another surface, so observe it, never silently
   // release it.
@@ -713,7 +715,7 @@ export function LocalVmWorkspace({
               obscured={obscured}
               active={Boolean(bot && controlledBotId === bot.id)}
               heldElsewhere={Boolean(
-                bot && state.computerControl[bot.id]?.held && controlledBotId !== bot.id
+                bot && computerControl[bot.id]?.held && controlledBotId !== bot.id
               )}
               controlPending={controlPending}
               onSelect={(next) => void selectSlot(index, next)}

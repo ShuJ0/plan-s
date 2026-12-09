@@ -1,6 +1,7 @@
 import { ArrowUpRight, KeyRound, Loader2, RefreshCw } from "lucide-react";
 import { useState } from "react";
-import { useStore } from "@/state/store";
+import { useSettingsStore } from "@/state/store-domains";
+import { useStoreActions } from "@/state/store-select";
 import { EngineGroupLabel } from "@/components/EngineGroupLabel";
 import { EngineSetup, installCommandFor } from "@/components/EngineSetup";
 import { InstanceProviderMark } from "@/components/ProviderIcons";
@@ -12,7 +13,8 @@ import { openKeySettings } from "./keys/key-focus";
 import { desktop } from "@/lib/desktop";
 
 export function NoEngines() {
-  const { state, dispatch, refreshInstances } = useStore();
+  const { instances, dispatch } = useSettingsStore();
+  const { refreshInstances } = useStoreActions();
   const remoteClient = desktop()?.remoteClient?.active === true;
   const [rechecking, setRechecking] = useState(false);
   const recheck = async () => {
@@ -41,7 +43,7 @@ export function NoEngines() {
     );
   }
 
-  const engines = state.instances
+  const engines = instances
     .filter((i) => i.install)
     .sort((a, b) => {
       const aCmd = installCommandFor(a.install) ? 0 : 1;

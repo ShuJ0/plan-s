@@ -1,8 +1,8 @@
 import { CanvasHost } from "@/components/bot-panel/CanvasHost";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, Loader2, Menu } from "lucide-react";
-import { openBot, StoreProvider, useStore } from "@/state/store";
-import { sameFields, useStoreSelector } from "@/state/store-select";
+import { openBot, StoreProvider } from "@/state/store";
+import { sameFields, useStoreActions, useStoreSelector } from "@/state/store-select";
 import { nextShortcutBot, shortcutBots, shownBotIds } from "@/lib/sidebar-shortcut-order";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { useWelcomeViewer } from "@/components/onboarding/welcome-viewer";
@@ -86,7 +86,8 @@ function needsYouVersion(bots: readonly { id: string; activity?: string; tasks?:
 }
 
 function Shell({ viewer: _viewer }: { viewer: WelcomeViewer | null }) {
-  const { state, dispatch } = useStore();
+  const state = useStoreSelector((source) => source);
+  const { dispatch } = useStoreActions();
   const needsYou = needsYouVersion(state.bots, state.groups, state.notifications);
   useInboxLoader(`${inboxVersion(state.bots) ?? ""}|${needsYou}`);
   useEffect(() => { refreshPublishedApps(); }, []);
