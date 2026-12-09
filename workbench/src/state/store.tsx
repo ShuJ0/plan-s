@@ -67,6 +67,8 @@ import { speechOwner, spokenReplyStream } from "@/lib/spoken-reply-stream";
 import { t } from "@/lib/i18n";
 export { formatTime } from "@/lib/clock-time";
 import { createBotPatchQueue, flushWhenLeaving, keepaliveFits, type BotUpdatePatch } from "./bot-patch-queue"; import { createNewTaskOnce } from "./new-task-once"; import { createNewChat, reduceNewChat, type MakeNewChatAction, type NewChat } from "./new-chat";
+import { createRoutineHandlers } from "./handlers/routines";
+import { runActionHandler, type ActionHandlers, type HandlerContext } from "./handlers/types";
 import { liveCallFromFrame, nextLiveCallLookup } from "./live-call";
 import { isNoAiRefusal, useChatErrorClear } from "./chat-error";
 import { openLiveEvents, placeFrames, publishLiveFrame, publishMissedFrames, withoutScreenPixels } from "@/lib/live-events"; import { keptPlaceBots } from "@/lib/place-chat";
@@ -2179,6 +2181,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       });
     };
 
+    const handlers: ActionHandlers = {
+      ...createRoutineHandlers({ rawDispatch, showError, waitForExecutionSettings }),
+    };
+
     /** Capture before the optimistic reducer runs, so approval/model writes cannot race a resuming response. */
     const executionBotsForThread = (threadId: string): Bot[] => {
       const snapshot = stateRef.current;
@@ -2244,6 +2250,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (action.type !== "send") return undefined;
         return botBeforeSend ? openOnboardingCard(botBeforeSend) : undefined;
       })();
+      const context: HandlerContext = { botBeforeUpdate, botBeforeSend, leafBeforeEdit, executionBotsBeforeAction, quizBeforeSend };
       const threadOf = (s: AppState) => { const bot = s.bots.find((b) => b.id === s.selectedId); return s.groups.find((g) => g.id === s.selectedId)?.threadId ?? bot?.switchingTo ?? bot?.threadId; }, previousOpened = threadOf(store.getState());
       if (action.type === "notice" && action.notice?.threadId !== undefined && action.notice.threadId !== previousOpened) return;
       if (
@@ -2253,6 +2260,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ) rawDispatch(action);
       const cur = store.getState(), opened = threadOf(cur);
       if (previousOpened !== opened && cur.notice?.threadId && opened && cur.notice.threadId !== opened) rawDispatch({ type: "notice", notice: null });
+      runActionHandler(handlers, action, context);
       switch (action.type) {
         case "loadOlderMessages": {
           loadOlderPage(action, store.getState(), olderPagesInFlight, rawDispatch, showError);
@@ -2262,39 +2270,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (noticeTimer !== undefined) clearTimeout(noticeTimer);
           noticeTimer = action.notice ? setTimeout((shown) => { if (store.getState().notice === shown) rawDispatch({ type: "notice", notice: null }); }, action.notice.kind === "note" ? 20_000 : 6000, action.notice) : undefined;
           break;
-        case "createRoutine":
-          api("/api/routines", { method: "POST", body: JSON.stringify(action.input) }).catch(showError);
-          break;
-        case "updateRoutine":
-          api(`/api/routines/${action.routineId}`, { method: "PATCH", body: JSON.stringify(action.patch) })
-            .then(({ routine }) => rawDispatch({ type: "routinePatched", routine }), showError);
-          break;
-        case "deleteRoutine":
-          api(`/api/routines/${action.routineId}`, { method: "DELETE" }).catch(showError);
-          break;
-        case "runRoutine":
-          void waitForExecutionSettings(executionBotsBeforeAction)
-            .then(() => api(`/api/routines/${action.routineId}/run`, { method: "POST" }))
-            .then(({ run }) => action.onStarted?.(run))
-            .catch((error) => {
-              if (action.onError) action.onError(error);
-              else showError(error);
-            })
-            .finally(() => action.onSettled?.());
-          break;
-        case "cancelRoutineRun":
-          api(`/api/routine-runs/${action.runId}/cancel`, { method: "POST" }).catch(showError);
-          break;
         case "loadDataSheet":
           api(DATA_ROUTES.sheet(action.botId))
             .then((body) => rawDispatch({ type: "dataSheet", sheet: dataSheetFromResponse(body, action.botId), tables: dataTablesFromResponse(body) }))
             .catch((error) => (action.onError ?? showError)(error instanceof Error ? error.message : String(error)));
-          break;
-        case "markRoutineRunSeen":
-          api(`/api/routine-runs/${action.runId}/seen`, { method: "POST" }).catch(showError);
-          break;
-        case "markAllRoutineRunsSeen":
-          api("/api/routine-runs/seen-all", { method: "POST" }).catch(showError);
           break;
         case "cancelQueued":
           void api(`/api/bots/${action.botId}/queue/${action.queueId}`, { method: "DELETE", body: JSON.stringify({ threadId: action.threadId }) })
