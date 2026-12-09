@@ -14,7 +14,8 @@ import { Store, type BotRecord } from "../store.ts";
 import * as vps from "../vps-computer.ts";
 import type { ManagedVpsInventory } from "../vps-computer.ts";
 import { stillHeldUnread } from "../host/room-reads.ts";
-import { createBotPatchRoutes, type BotPatchRouteDeps } from "./bot-patch.ts";
+import { createBotPatchRoutes } from "./bot-patch.ts";
+import { createBotPatchService, type BotPatchServiceDeps } from "./bot-patch-service.ts";
 import { PASS, type RouteContext } from "./table.ts";
 
 vi.mock("../vps-computer.ts", async (importOriginal) => {
@@ -42,7 +43,7 @@ beforeEach(() => {
   lifecycleBusy.mockReturnValue(false);
 });
 
-function fixture(extra: Partial<BotPatchRouteDeps> = {}) {
+function fixture(extra: Partial<BotPatchServiceDeps> = {}) {
   const store = new Store(() => sonnet);
   const bot = store.createBot({ name: "Scout" });
   const cfg = { vps: { sshAlias: "production-vps" } } as AppConfig;
@@ -65,8 +66,8 @@ function fixture(extra: Partial<BotPatchRouteDeps> = {}) {
     activeGroupTurnForBot: () => null,
     groupTurnsForBot: () => [],
     ...extra,
-  } as unknown as BotPatchRouteDeps;
-  const handler = createBotPatchRoutes(deps);
+  } as unknown as BotPatchServiceDeps;
+  const handler = createBotPatchRoutes(createBotPatchService(deps));
   const patch = async (botId: string, body: Record<string, unknown>, as: { auth?: RequestAuth; headers?: Record<string, string> } = {}) => {
     const sent: Array<{ status: number; body: any }> = [];
     const out = await handler({
@@ -119,7 +120,7 @@ describe("PATCH /api/bots/:id image model", () => {
       registry: { get: (id: string) => id === "claude" ? claude : id === "codex" ? codex : null },
       checkedModelSelection: chosen,
       supportsApprovalMode: () => true,
-    } as unknown as Partial<BotPatchRouteDeps>);
+    } as unknown as Partial<BotPatchServiceDeps>);
 
     const saved = await patch(bot.id, { imageModelSelection: { instanceId: "codex", model: "gpt-6" } });
     expect(saved.status).toBe(200);
@@ -136,7 +137,7 @@ describe("PATCH /api/bots/:id image model", () => {
       registry: { get: (id: string) => id === "claude" ? claude : id === "text" ? textOnly : null },
       checkedModelSelection: chosen,
       supportsApprovalMode: () => true,
-    } as unknown as Partial<BotPatchRouteDeps>);
+    } as unknown as Partial<BotPatchServiceDeps>);
 
     expect(await patch(bot.id, { imageModelSelection: { instanceId: "text", model: "claude-sonnet-5" } }))
       .toEqual({ status: 400, body: { error: "This AI cannot receive images." } });
@@ -150,7 +151,7 @@ describe("PATCH /api/bots/:id image model", () => {
       registry: { get: (id: string) => id === "claude" ? claude : id === "openai" ? openai : null },
       checkedModelSelection: chosen,
       supportsApprovalMode: () => true,
-    } as unknown as Partial<BotPatchRouteDeps>);
+    } as unknown as Partial<BotPatchServiceDeps>);
 
     expect(await patch(bot.id, { imageModelSelection: { instanceId: "openai", model: "gpt-5" } }))
       .toEqual({ status: 400, body: { error: "The backup cannot use the same workspace." } });
@@ -163,7 +164,7 @@ describe("PATCH /api/bots/:id image model", () => {
       registry: { get: (id: string) => id === "claude" ? claude : id === "codex" ? codex : null },
       checkedModelSelection: chosen,
       supportsApprovalMode: () => false,
-    } as unknown as Partial<BotPatchRouteDeps>);
+    } as unknown as Partial<BotPatchServiceDeps>);
 
     expect(await patch(bot.id, { imageModelSelection: { instanceId: "codex", model: "gpt-6" } }))
       .toEqual({ status: 400, body: { error: "This image AI does not support this bot's approval level." } });
@@ -175,7 +176,7 @@ describe("PATCH /api/bots/:id image model", () => {
       registry: { get: () => claude },
       checkedModelSelection: chosen,
       supportsApprovalMode: () => true,
-    } as unknown as Partial<BotPatchRouteDeps>);
+    } as unknown as Partial<BotPatchServiceDeps>);
 
     expect((await patch(bot.id, { imageModelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).status).toBe(200);
     expect(store.bot(bot.id)?.imageModelSelection).toBeUndefined();
@@ -586,7 +587,7 @@ describe("PATCH /api/bots/:id connectorScopes", () => {
     const { store, bot, patch } = fixture({
       interruptAllDirectThreads: async () => { store.patchBot(otherBotId, { busy: true }); },
       routines: () => ({ activeBotRunForBot: () => null }),
-    } as unknown as Partial<BotPatchRouteDeps>);
+    } as unknown as Partial<BotPatchServiceDeps>);
     otherBotId = store.createBot({ name: "Other worker" }).id;
     const firstOnly: ConnectorScopes = { apps: { gmail: "read" }, accounts: { gmail: ["first"] } };
     store.patchBot(bot.id, { computer: "local", connectorScopes: firstOnly });
@@ -607,7 +608,7 @@ describe("PATCH /api/bots/:id connectorScopes", () => {
         store.patchBot(otherBotId, { busy: true });
       },
       routines: () => ({ activeBotRunForBot: () => null }),
-    } as unknown as Partial<BotPatchRouteDeps>);
+    } as unknown as Partial<BotPatchServiceDeps>);
     botId = bot.id;
     otherBotId = store.createBot({ name: "Other worker" }).id;
     const firstAndSecond: ConnectorScopes = { apps: { gmail: "read" }, accounts: { gmail: ["first", "second"] } };
@@ -710,7 +711,7 @@ describe("PATCH /api/bots/:id fallback", () => {
         ? { ok: false as const, status: 400, error: `effort "turbo" is not recognized` }
         : { ok: true as const, selection: { instanceId: row.instanceId, model: row.model.trim(), ...(row.effort ? { effort: row.effort } : {}), ...(row.variant ? { variant: row.variant } : {}) } };
     });
-    const { store, bot, patch } = fixture({ registry: { get: () => engine }, checkedModelSelection } as unknown as Partial<BotPatchRouteDeps>);
+    const { store, bot, patch } = fixture({ registry: { get: () => engine }, checkedModelSelection } as unknown as Partial<BotPatchServiceDeps>);
 
     const refused = await patch(bot.id, { fallback: [{ instanceId: "codex", model: "gpt-6", effort: "turbo" }] });
     expect(refused.status).toBe(400);
@@ -734,7 +735,7 @@ describe("PATCH /api/bots/:id fallback", () => {
   it("refuses a new backup that cannot take over the bot's workspace", async () => {
     const claude = { instanceId: "claude", driverKind: "claudeAgent", enabled: true, adapter: { capabilities: {} } } as unknown as ProviderInstance;
     const openai = { instanceId: "openai", driverKind: "openai-compat", enabled: true, adapter: { capabilities: {} } } as unknown as ProviderInstance;
-    const { store, bot, patch } = fixture({ registry: { get: (id: string) => id === "claude" ? claude : id === "openai" ? openai : null } } as unknown as Partial<BotPatchRouteDeps>);
+    const { store, bot, patch } = fixture({ registry: { get: (id: string) => id === "claude" ? claude : id === "openai" ? openai : null } } as unknown as Partial<BotPatchServiceDeps>);
 
     const refused = await patch(bot.id, { fallback: [{ instanceId: "openai", model: "gpt-5" }] });
     expect(refused).toEqual({ status: 400, body: { error: "The backup cannot use the same workspace." } });
@@ -746,7 +747,7 @@ describe("PATCH /api/bots/:id fallback", () => {
   it("refuses a new backup that drops a tool the primary uses", async () => {
     const claude = { instanceId: "claude", driverKind: "claudeAgent", enabled: true, adapter: { capabilities: { composioMcp: true } } } as unknown as ProviderInstance;
     const bare = { instanceId: "other-claude", driverKind: "claudeAgent", enabled: true, adapter: { capabilities: { composioMcp: false } } } as unknown as ProviderInstance;
-    const { bot, patch } = fixture({ registry: { get: (id: string) => id === "claude" ? claude : id === "other-claude" ? bare : null } } as unknown as Partial<BotPatchRouteDeps>);
+    const { bot, patch } = fixture({ registry: { get: (id: string) => id === "claude" ? claude : id === "other-claude" ? bare : null } } as unknown as Partial<BotPatchServiceDeps>);
 
     const refused = await patch(bot.id, { fallback: [{ instanceId: "other-claude", model: "claude-haiku-5" }] });
     expect(refused).toEqual({ status: 400, body: { error: "The backup does not support all of this AI's tools and attachments." } });
@@ -755,7 +756,7 @@ describe("PATCH /api/bots/:id fallback", () => {
   it("keeps an already-saved incompatible backup editable", async () => {
     const claude = { instanceId: "claude", driverKind: "claudeAgent", enabled: true, adapter: { capabilities: {} } } as unknown as ProviderInstance;
     const openai = { instanceId: "openai", driverKind: "openai-compat", enabled: true, adapter: { capabilities: {} } } as unknown as ProviderInstance;
-    const { store, bot, patch } = fixture({ registry: { get: (id: string) => id === "claude" ? claude : id === "openai" ? openai : null } } as unknown as Partial<BotPatchRouteDeps>);
+    const { store, bot, patch } = fixture({ registry: { get: (id: string) => id === "claude" ? claude : id === "openai" ? openai : null } } as unknown as Partial<BotPatchServiceDeps>);
     store.patchBot(bot.id, { fallback: [{ instanceId: "openai", model: "gpt-5" }] });
 
     const saved = await patch(bot.id, { fallback: [{ instanceId: "openai", model: "gpt-5" }, { instanceId: "claude", model: "claude-haiku-5" }] });
