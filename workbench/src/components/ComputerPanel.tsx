@@ -6,7 +6,8 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { z } from "zod";
 import { waitForLocalVmReady } from "@/lib/local-vm-readiness";
 import { CalendarClock, ChevronRight, Columns2, Globe, Hand, Loader2, Maximize2, Monitor, Moon, Power, Settings, X } from "lucide-react";
-import { api, ApiError, currentTaskBot, type Bot, type ConfigStatus } from "@/state/store"; import { sameFields, useStoreActions, useStoreSelector } from "@/state/store-select";
+import { api, ApiError, currentTaskBot, type Bot, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store"; import { sameFields, useStoreActions, useStoreSelector } from "@/state/store-select";
 import { setAdvancedMode, useAdvancedMode } from "@/lib/interface-mode";
 import { SIMPLE_ONLY } from "@/lib/simple-only";
 import { ComputerFilesPane } from "./ComputerFilesPane";
@@ -1040,9 +1041,9 @@ export function ComputerPanel({
     setError(null);
     try {
       if (!builtInBrowserEnabled(state.config)) {
-        const config: ConfigStatus = await api("/api/config", {
+        const config: ConfigStatus = await sendConfig({
           method: "PATCH",
-          body: JSON.stringify({ features: { browser: true } }),
+          patch: { features: { browser: true } },
         });
         dispatch({ type: "configStatus", config });
       }

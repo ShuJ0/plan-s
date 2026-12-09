@@ -4,33 +4,18 @@ import { productName } from "@/lib/brand";
 import { browserAvailable, browserUnavailableReason, builtInBrowserEnabled } from "@/lib/feature-flags";
 import { t } from "@/lib/i18n";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
-import { api, type ConfigStatus } from "@/state/store";
+import { useConfigWrite } from "@/state/config-write-store";
 import { Select } from "./Select";
 import { MoreText, SettingRow, Switch } from "./SettingsPrimitives";
-import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { sameFields, useStoreSelector } from "@/state/store-select";
 
 /** Saves one config change through PATCH /api/config, one at a time, and shows the server's answer or its error. */
 export function useConfigSave() {
-  const dispatch = useStoreDispatch();
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const save = async (patch: Record<string, unknown>) => {
-    if (saving) return;
-    setSaving(true);
-    setError("");
-    try {
-      const config: ConfigStatus = await api("/api/config", {
-        method: "PATCH",
-        body: JSON.stringify(patch),
-      });
-      dispatch({ type: "configStatus", config });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("settings.experimental.error"));
-    } finally {
-      setSaving(false);
-    }
-  };
-  return { saving, error, save };
+  const { save, saving, error } = useConfigWrite({
+    dedupe: true,
+    errorText: (cause) => cause instanceof Error ? cause.message : t("settings.experimental.error"),
+  });
+  return { saving, error, save: (patch: Record<string, unknown>) => save({ method: "PATCH", patch }) };
 }
 
 export function BuiltInBrowserRow() {

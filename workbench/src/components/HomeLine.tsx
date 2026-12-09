@@ -9,7 +9,7 @@ import { HOME_LINE_NOTICE, homeLineShown, homeLineStage } from "@/lib/notices";
 import { hintSeenPatch } from "@/lib/onboarding";
 import { computerName } from "@/lib/places";
 import { setNotificationPlace } from "@/lib/notify";
-import { api } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 
 type Line = { kind: "left"; name: string } | { kind: "clean"; saved?: boolean } | { kind: "profile"; name?: string };
@@ -47,7 +47,7 @@ export function HomeLine() {
   const informational = line?.kind === "profile";
   const stage = informational && record ? homeLineStage(record, Date.now()) : null;
   const save = (patch: ReturnType<typeof homeLineShown>) => {
-    if (patch) void api("/api/config", { method: "PUT", body: JSON.stringify(patch) }).then((config) => dispatch({ type: "configStatus", config })).catch(() => {});
+    if (patch) void sendConfig({ patch }).then((config) => dispatch({ type: "configStatus", config })).catch(() => {});
   };
   useEffect(() => { if (stage === "due") save(homeLineShown(record, Date.now())); }, [stage]);
   useEffect(() => {

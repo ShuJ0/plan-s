@@ -1,10 +1,10 @@
-import { useRef, useState } from "react";
-import { api, type ConfigStatus } from "@/state/store";
+import type { ConfigStatus } from "@/state/store";
+import { useConfigWrite } from "@/state/config-write-store";
 import { t } from "@/lib/i18n";
 import { SettingRow, Switch } from "./SettingsPrimitives";
 import { productName } from "@/lib/brand";
 import { Select } from "./Select";
-import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { sameFields, useStoreSelector } from "@/state/store-select";
 
 type KeepWarm = NonNullable<ConfigStatus["cacheKeepWarm"]>;
 
@@ -12,29 +12,15 @@ type KeepWarm = NonNullable<ConfigStatus["cacheKeepWarm"]>;
 export const KEEP_WARM_WINDOWS = [60, 120, 180, 360, 720] as const;
 
 export function CacheKeepWarmSettings() {
-  const state = useStoreSelector((s) => ({ config: s.config }), sameFields), dispatch = useStoreDispatch();
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const inFlight = useRef(false);
+  const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
+  const { save: saveConfig, saving, error } = useConfigWrite({
+    dedupe: true,
+    errorText: (cause) => cause instanceof Error ? cause.message : t("settings.keepWarm.error"),
+  });
   const current = state.config?.cacheKeepWarm;
   if (!current) return null;
-  const save = async (next: KeepWarm) => {
-    if (inFlight.current) return;
-    inFlight.current = true;
-    setSaving(true);
-    setError("");
-    try {
-      const config = await api<ConfigStatus>("/api/config", {
-        method: "PUT",
-        body: JSON.stringify({ cacheKeepWarm: { enabled: next.enabled, windowMinutes: next.windowMinutes } }),
-      });
-      dispatch({ type: "configStatus", config });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("settings.keepWarm.error"));
-    } finally {
-      inFlight.current = false;
-      setSaving(false);
-    }
+  const save = (next: KeepWarm) => {
+    void saveConfig({ patch: { cacheKeepWarm: { enabled: next.enabled, windowMinutes: next.windowMinutes } } });
   };
   const windows: number[] = KEEP_WARM_WINDOWS.includes(current.windowMinutes as typeof KEEP_WARM_WINDOWS[number])
     ? [...KEEP_WARM_WINDOWS] : [...KEEP_WARM_WINDOWS, current.windowMinutes].sort((a, b) => a - b);
