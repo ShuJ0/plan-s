@@ -9,7 +9,7 @@
     "repository": {
       "url": "https://github.com/ShuJ0/plan-s.git",
       "provider": "github",
-      "revision": "55a22bd062f67bca99bab8812ce3017dc9ca1a6a"
+      "revision": "7c4dbaf436336af4cd8e046d7d227b147dafafa4"
     }
   },
   "layout": {
@@ -21,20 +21,26 @@
       "type": "cloud",
       "label": "发布 lane",
       "sublabel": "release.yml · draft → publish",
-      "tag": "本次决策",
-      "explanation": "GitHub Actions 从 pinned commit 出包并组装 draft。macOS 的签名、公证、staple 只在 5 个 Apple secrets 齐全时启用；否则只出 Windows NSIS 与 Linux deb/rpm/AppImage。publish 之后才创建 tag，并由 tag 触发 docker/npm 发布。",
+      "tag": "已落地 · v0.1.196",
+      "explanation": "GitHub Actions 从 pinned commit 出包并组装 draft。5 个 Apple secrets 齐全时构建、签名、公证 macOS；缺失时只出 Windows NSIS 与 Linux deb/rpm/AppImage（v0.1.196 即此模式）。publish 之后创建 tag，并由 tag 触发 docker/npm 发布。",
       "sources": [
         {
           "path": ".github/workflows/release.yml",
-          "line": 90,
-          "end_line": 108,
-          "label": "凭据检查"
+          "line": 94,
+          "end_line": 118,
+          "label": "凭据检测与 macos output"
         },
         {
           "path": ".github/workflows/release.yml",
-          "line": 552,
-          "end_line": 599,
-          "label": "assemble 资产完整性"
+          "line": 587,
+          "end_line": 620,
+          "label": "assemble 按模式校验资产"
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "line": 785,
+          "end_line": 800,
+          "label": "publish 后 dispatch"
         }
       ]
     },
@@ -48,9 +54,9 @@
       "sources": [
         {
           "path": "docs/release.md",
-          "line": 33,
-          "end_line": 47,
-          "label": "5 个凭据清单"
+          "line": 30,
+          "end_line": 36,
+          "label": "5 个凭据与用途"
         }
       ]
     },
@@ -60,7 +66,7 @@
       "label": "GitHub Releases",
       "sublabel": "latest.yml · latest-linux.yml · stable.json",
       "tag": "公开只读",
-      "explanation": "未认证即可读：/releases/latest/download/<稳定文件名> 和 raw 上的 channels/stable.json。latest-mac.yml 只在签名模式下出现，因此未签名发布不会给 macOS 客户端一个可用的更新 feed。",
+      "explanation": "未认证即可读：/releases/latest/download/<稳定文件名> 与 raw 上的 channels/stable.json 已可用（v0.1.196）。latest-mac.yml 不存在，因此 macOS 客户端不会收到可用的更新 feed。",
       "sources": [
         {
           "path": "workbench/electron-builder.yml",
@@ -75,8 +81,8 @@
       "type": "cloud",
       "label": "stable 提升",
       "sublabel": "promote-stable.yml · 48h 或 urgent",
-      "tag": "#41 依赖",
-      "explanation": "只接受已发布版本：把 server 镜像的 stable tag 移到该版本已发布的 digest，并首次创建 channels 分支、写 stable.json。首个版本可用 urgent 跳过 48 小时 soak。",
+      "tag": "#41 已落地",
+      "explanation": "只接受已发布版本：把 server 镜像的 stable tag 移到该版本已发布的 digest，并首次创建 channels 分支、写 stable.json。v0.1.196 用 urgent 跳过 48 小时 soak。",
       "sources": [
         {
           "path": ".github/workflows/promote-stable.yml",
@@ -220,8 +226,8 @@
       "dot": "cyan",
       "title": "release.yml 的两种模式",
       "items": [
-        "5 个 Apple secrets 齐全：mac（签名/公证/staple）+ Windows + Linux 全量，latest-mac.yml 进入发布集",
-        "缺失：mac job 跳过，assemble 只要求 latest.yml / latest-linux.yml，draft 仍完整可发布",
+        "5 个 secrets 齐全：mac（签名/公证/staple）+ Windows + Linux 全量，latest-mac.yml 进入发布集",
+        "缺失（v0.1.196）：mac job skipped，assemble 只要求 latest.yml / latest-linux.yml，draft 仍完整可发布",
         "有凭据后不改代码：补齐 secrets，mac job 与 mac feed 自动恢复"
       ]
     },
@@ -229,9 +235,18 @@
       "dot": "emerald",
       "title": "首个 release 之后（#41）",
       "items": [
-        "publish 后 /releases/latest/download/latest.yml 未认证 200；tag 触发 docker.yml 发 vX.Y.Z 镜像",
-        "promote-stable 用 urgent 首次创建 channels 分支并写 stable.json；raw 未认证 200",
-        "macOS 没有 latest-mac.yml，客户端不会得到“有更新”的假信号"
+        "publish 后 latest.yml / latest-linux.yml 未认证 200；tag 触发 docker.yml 发 v0.1.196 镜像",
+        "promote-stable urgent 首次创建 channels 分支并写 stable.json；raw 未认证 200",
+        "macOS 没有 latest-mac.yml（404），客户端不会得到“有更新”的假信号"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "证据（2026-12-09）",
+      "items": [
+        "release run 48306630564；release lane CI 48306741210 attempt 2；stable promote 48327506618",
+        "GHCR v0.1.196 / stable / latest 同一 digest；docker run 48325418939",
+        "main = 7c4dbaf；#39/#41 关闭"
       ]
     }
   ]

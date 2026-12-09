@@ -9,7 +9,7 @@
     "repository": {
       "url": "https://github.com/ShuJ0/plan-s.git",
       "provider": "github",
-      "revision": "55a22bd062f67bca99bab8812ce3017dc9ca1a6a"
+      "revision": "7c4dbaf436336af4cd8e046d7d227b147dafafa4"
     }
   },
   "layout": {
@@ -605,21 +605,21 @@
       "dot": "amber",
       "title": "发布与自托管真实状态（#39 决策：不付 Apple 费用）",
       "items": [
-        "不付 Apple 费用：发行版只做 Windows + Linux；macOS 用源码 pnpm package:mac 本地出未签名 .app，仅供自用，不分发",
-        "release.yml 按 5 个 Apple secrets 是否存在决定是否构建 macOS；缺失时 mac job 跳过，assemble 只校验 latest.yml / latest-linux.yml",
-        "有凭据后无需改代码：补齐 MAC_CERT_* 与 APPLE_API_* 后 mac job 与 latest-mac.yml 自动回到发布集",
-        "Docker 仍只发布 ghcr.io/shuj0/workbench；cloud-home 镜像退役；Windows 浏览器引擎用自有 browser-engine-v0.36.0-omb.1",
-        "首个 release 的稳定链接与 channels/stable.json 由 release.yml + promote-stable.yml 产生（#39/#41 收口）"
+        "不付 Apple 费用：v0.1.196 已发布 Windows + Linux（12 个资产）；mac job 按 ADR-0005 跳过，macOS 用 `pnpm package:mac` 从源码构建",
+        "`release.yml` 的 prepare 检测 5 个 secrets 并输出 `macos`；缺失时只跑 Windows/Linux，assemble 只校验 `latest.yml` / `latest-linux.yml`；补齐后自动恢复 macOS",
+        "首个 release 与 stable 通道已收口：`promote-stable` 写 `channels/stable.json`（0.1.196；GHCR `stable`/`latest`/`v0.1.196` 同一 digest），#39/#41 关闭",
+        "Docker 只发布 `ghcr.io/shuj0/workbench`；cloud-home 镜像退役；Windows 浏览器引擎用自有 `browser-engine-v0.36.0-omb.1`",
+        "未认证链接：`latest.yml` / `latest-linux.yml` / `Workbench.AppImage` / `stable.json` 200；`latest-mac.yml` 404 是 ADR-0005 的设计"
       ]
     },
     {
       "dot": "emerald",
       "title": "本轮验证（2026-12-09）",
       "items": [
-        "main = 55a22bd；#40/#42/#43/#50/#52 关闭，#39/#41 收口到“无 Apple 付费”发布路径",
-        "夜间全量 CI（schedule 48237847072）39/39 绿；push run 48123925025 有 PlacesRail 循环导入与 lending-memory 阈值两处 flake",
-        "依赖：#54 katex 0.18.2、#55 undici 6.29.2 已合并；#53 tar 8 因 Parser/brotli API 不兼容关闭",
-        "DEB/RPM 真实安装/升级在 package-linux.yml 通过；Windows 引擎冷启动修复与自有 release 资产已合入"
+        "main = 7c4dbaf（PR #70/#91 合并）；#39/#41 关闭",
+        "release run 48306630564 success（mac skipped）；release lane CI 48306741210 attempt 2 绿；PR #70 CI 48297955581 attempt 3 绿",
+        "promote-stable 48327506618（urgent）success；docker v0.1.196 48325418939 success；stable.json 与 GHCR digest 一致",
+        "夜间全量 schedule 48237847072 39/39 绿；PlacesRail TDZ 与 Windows lending-memory 仍偶发（本轮重跑 1-2 次）"
       ]
     }
   ]
