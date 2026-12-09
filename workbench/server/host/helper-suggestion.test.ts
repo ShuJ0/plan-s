@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { RequestAuth } from "../request-auth.ts";
 import { createHelperSuggestionRoutes } from "../routes/helper-suggestion.ts";
+import { dispatchRoutes } from "../routes/table.ts";
 import { Store } from "../store.ts";
 import { createHelperSuggestion, HELPER_KEY_SUGGESTION_TEXT } from "./helper-suggestion.ts";
 import { proactiveOwner } from "./proactive-owner.ts";
@@ -108,7 +109,7 @@ describe("the add-a-key suggestion", () => {
     const route = createHelperSuggestionRoutes({ notNow: (threadId, messageId, auth) => s.suggestion.notNow(threadId, messageId, auth, []) });
     const answer = async (auth: RequestAuth, body: unknown) => {
       let status = 0;
-      await route({ req: {} as never, res: {} as never, url: new URL("http://x/"), path: "/api/helpers/suggestion/not-now", method: "POST", auth, json: (_res: unknown, code: number) => { status = code; }, readBody: async () => body } as never);
+      await dispatchRoutes(route, { req: {} as never, res: {} as never, url: new URL("http://x/"), path: "/api/helpers/suggestion/not-now", method: "POST", auth, json: (_res: unknown, code: number) => { status = code; }, readBody: async () => body } as never);
       return status;
     };
     expect(await answer(guest, { threadId: s.thread(), messageId: posted })).toBe(403);

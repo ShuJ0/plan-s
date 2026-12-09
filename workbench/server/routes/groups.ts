@@ -4,7 +4,7 @@ import type { VisibleSet } from "../bot-visibility.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { GroupDefaultResponder, GroupRecord, Store } from "../store.ts";
 import type { ThreadStarters } from "../thread-starters.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { PASS, type RouteEntry } from "./table.ts";
 
 export interface GroupRouteDeps {
   store: Pick<Store, "bot" | "group" | "messagesFor" | "patchGroup" | "sections">;
@@ -45,112 +45,132 @@ export function checkedGroupResponder(value: unknown, memberIds: string[]): Grou
   return null;
 }
 
-export function createGroupRoutes(deps: GroupRouteDeps): RouteHandler {
+export function createGroupRoutes(deps: GroupRouteDeps): RouteEntry[] {
   const { store, actorKey, threadStarters, createChannel, publicGroupState } = deps;
   const CLOUD_HOME = deps.cloudHome;
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    let m: RegExpMatchArray | null = null;
-    const visible = deps.visibleFor(auth);
-    const own = (group: WireGroup) => deps.groupFor?.(auth, group) ?? group;
-    if (method === "POST" && path === "/api/groups") {
-      const body = await readBody(req);
-      const hiddenMember = Array.isArray(body?.memberIds) ? body.memberIds.find((id: unknown) => typeof id === "string" && store.bot(id) && !visible.bot(id)) : undefined;
-      if (hiddenMember) return json(res, 400, { error: `unknown channel member: ${String(hiddenMember)}` });
-      const group = createChannel(body);
-      // On a Cloud home whoever opens a room names it (cloudThreadRefusal).
-      if (CLOUD_HOME && auth.kind === "session") threadStarters.set(group.threadId, actorKey(auth));
-      return json(res, 201, { group: { ...own(publicGroupState(group)), messages: [] } } satisfies RoomCreateResponse);
-    }
-    if (method === "POST" && path === "/api/groups/default" && deps.ensureDefaultGroup) {
-      const body = await readBody(req);
-      const kind = body?.kind;
-      if (kind !== "team" && kind !== "department") {
-        return json(res, 400, { error: "kind must be team or department" });
-      }
-      if (kind === "department") {
-        const section = typeof body?.section === "string" ? body.section.trim() : "";
-        if (!section) return json(res, 400, { error: "section is required for department default group" });
-        if ((!visible.everything && !visible.sections(store.sections).includes(section)) || deps.mayOpenDepartment?.(auth, section) === false) {
-          return json(res, 404, { error: "No such department" });
+  const own = (auth: RequestAuth, group: WireGroup) => deps.groupFor?.(auth, group) ?? group;
+
+  return [
+    {
+      method: "POST",
+      path: "/api/groups",
+      handler: async ({ req, res, auth, json, readBody }) => {
+        const visible = deps.visibleFor(auth);
+        const body = await readBody(req);
+        const hiddenMember = Array.isArray(body?.memberIds) ? body.memberIds.find((id: unknown) => typeof id === "string" && store.bot(id) && !visible.bot(id)) : undefined;
+        if (hiddenMember) return json(res, 400, { error: `unknown channel member: ${String(hiddenMember)}` });
+        const group = createChannel(body);
+        // On a Cloud home whoever opens a room names it (cloudThreadRefusal).
+        if (CLOUD_HOME && auth.kind === "session") threadStarters.set(group.threadId, actorKey(auth));
+        return json(res, 201, { group: { ...own(auth, publicGroupState(group)), messages: [] } } satisfies RoomCreateResponse);
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/groups/default",
+      handler: async ({ req, res, auth, json, readBody }) => {
+        const ensureDefaultGroup = deps.ensureDefaultGroup;
+        if (!ensureDefaultGroup) return PASS;
+        const visible = deps.visibleFor(auth);
+        const body = await readBody(req);
+        const kind = body?.kind;
+        if (kind !== "team" && kind !== "department") {
+          return json(res, 400, { error: "kind must be team or department" });
         }
-        const result = deps.ensureDefaultGroup({ kind: "department", section });
+        if (kind === "department") {
+          const section = typeof body?.section === "string" ? body.section.trim() : "";
+          if (!section) return json(res, 400, { error: "section is required for department default group" });
+          if ((!visible.everything && !visible.sections(store.sections).includes(section)) || deps.mayOpenDepartment?.(auth, section) === false) {
+            return json(res, 404, { error: "No such department" });
+          }
+          const result = ensureDefaultGroup({ kind: "department", section });
+          if ("error" in result) return json(res, result.status, { error: result.error });
+          if (result.created && CLOUD_HOME && auth.kind === "session") threadStarters.set(result.group.threadId, actorKey(auth));
+          return json(res, result.created ? 201 : 200, {
+            group: { ...own(auth, publicGroupState(result.group)), messages: store.messagesFor(result.group.threadId) },
+            created: result.created,
+          });
+        }
+        const result = ensureDefaultGroup({ kind: "team" });
         if ("error" in result) return json(res, result.status, { error: result.error });
+        if (!visible.everything && !deps.visibleFor(auth).group(result.group.id)) {
+          return json(res, 403, { error: "You do not have access to this team group" });
+        }
         if (result.created && CLOUD_HOME && auth.kind === "session") threadStarters.set(result.group.threadId, actorKey(auth));
         return json(res, result.created ? 201 : 200, {
-          group: { ...own(publicGroupState(result.group)), messages: store.messagesFor(result.group.threadId) },
+          group: { ...own(auth, publicGroupState(result.group)), messages: store.messagesFor(result.group.threadId) },
           created: result.created,
         });
-      }
-      const result = deps.ensureDefaultGroup({ kind: "team" });
-      if ("error" in result) return json(res, result.status, { error: result.error });
-      if (!visible.everything && !deps.visibleFor(auth).group(result.group.id)) {
-        return json(res, 403, { error: "You do not have access to this team group" });
-      }
-      if (result.created && CLOUD_HOME && auth.kind === "session") threadStarters.set(result.group.threadId, actorKey(auth));
-      return json(res, result.created ? 201 : 200, {
-        group: { ...own(publicGroupState(result.group)), messages: store.messagesFor(result.group.threadId) },
-        created: result.created,
-      });
-    }
-    if (method === "POST" && path === "/api/groups/cross-department" && deps.createCrossDepartmentGroup) {
-      const body = await readBody(req);
-      const sections = Array.isArray(body?.sections) ? body.sections.filter((s: unknown): s is string => typeof s === "string") : [];
-      const botIds = Array.isArray(body?.botIds) ? body.botIds.filter((id: unknown): id is string => typeof id === "string") : undefined;
-      if (botIds) {
-        const hiddenMember = botIds.find((id: string) => store.bot(id) && !visible.bot(id));
-        if (hiddenMember) return json(res, 400, { error: `unknown channel member: ${hiddenMember}` });
-      }
-      if (!visible.everything) {
-        const visibleSectionSet = new Set(visible.sections(store.sections));
-        if (sections.some((section: string) => !visibleSectionSet.has(section.trim()))) {
-          return json(res, 403, { error: "You can only coordinate departments you have access to" });
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/groups/cross-department",
+      handler: async ({ req, res, auth, json, readBody }) => {
+        if (!deps.createCrossDepartmentGroup) return PASS;
+        const visible = deps.visibleFor(auth);
+        const body = await readBody(req);
+        const sections = Array.isArray(body?.sections) ? body.sections.filter((s: unknown): s is string => typeof s === "string") : [];
+        const botIds = Array.isArray(body?.botIds) ? body.botIds.filter((id: unknown): id is string => typeof id === "string") : undefined;
+        if (botIds) {
+          const hiddenMember = botIds.find((id: string) => store.bot(id) && !visible.bot(id));
+          if (hiddenMember) return json(res, 400, { error: `unknown channel member: ${hiddenMember}` });
         }
-      }
-      const result = deps.createCrossDepartmentGroup({
-        sections,
-        botIds,
-        name: typeof body?.name === "string" ? body.name : undefined,
-        bulletin: typeof body?.bulletin === "string" ? body.bulletin : undefined,
-      });
-      if ("error" in result) return json(res, result.status, { error: result.error });
-      if (CLOUD_HOME && auth.kind === "session") threadStarters.set(result.group.threadId, actorKey(auth));
-      return json(res, 201, { group: { ...own(publicGroupState(result.group)), messages: [] } } satisfies RoomCreateResponse);
-    }
-    m = path.match(/^\/api\/groups\/([\w-]+)\/setup$/);
-    if (m && method === "PATCH") {
-      const group = store.group(m[1]);
-      if (!group) return json(res, 404, { error: "no such room" });
-      if (group.dm) return json(res, 400, { error: "direct-message channels do not have room setup" });
-      const body = await readBody(req);
-      if (body.action !== "complete" && body.action !== "skip") {
-        return json(res, 400, { error: "action must be complete or skip" });
-      }
-      const settled = group.setupCompletedAt != null || group.setupSkippedAt != null;
-      const talkedIn = store.messagesFor(group.threadId).length > 0;
-      if (settled && (talkedIn || body.action === "skip")) {
-        return json(res, 200, { group: own(publicGroupState(group)) } satisfies RoomUpdateResponse);
-      }
-      if (talkedIn) return json(res, 409, { error: "room setup must be finished before the first message" });
+        if (!visible.everything) {
+          const visibleSectionSet = new Set(visible.sections(store.sections));
+          if (sections.some((section: string) => !visibleSectionSet.has(section.trim()))) {
+            return json(res, 403, { error: "You can only coordinate departments you have access to" });
+          }
+        }
+        const result = deps.createCrossDepartmentGroup({
+          sections,
+          botIds,
+          name: typeof body?.name === "string" ? body.name : undefined,
+          bulletin: typeof body?.bulletin === "string" ? body.bulletin : undefined,
+        });
+        if ("error" in result) return json(res, result.status, { error: result.error });
+        if (CLOUD_HOME && auth.kind === "session") threadStarters.set(result.group.threadId, actorKey(auth));
+        return json(res, 201, { group: { ...own(auth, publicGroupState(result.group)), messages: [] } } satisfies RoomCreateResponse);
+      },
+    },
+    {
+      method: "PATCH",
+      path: /^\/api\/groups\/([\w-]+)\/setup$/,
+      handler: async ({ req, res, auth, json, readBody }, match) => {
+        const groupId = match![1]!;
+        const group = store.group(groupId);
+        if (!group) return json(res, 404, { error: "no such room" });
+        if (group.dm) return json(res, 400, { error: "direct-message channels do not have room setup" });
+        const body = await readBody(req);
+        if (body.action !== "complete" && body.action !== "skip") {
+          return json(res, 400, { error: "action must be complete or skip" });
+        }
+        const settled = group.setupCompletedAt != null || group.setupSkippedAt != null;
+        const talkedIn = store.messagesFor(group.threadId).length > 0;
+        if (settled && (talkedIn || body.action === "skip")) {
+          return json(res, 200, { group: own(auth, publicGroupState(group)) } satisfies RoomUpdateResponse);
+        }
+        if (talkedIn) return json(res, 409, { error: "room setup must be finished before the first message" });
 
-      const patch: Partial<Pick<GroupRecord, "cwd" | "defaultResponder" | "bulletin" | "setupCompletedAt" | "setupSkippedAt">> = {};
-      if (body.action === "complete") {
-        const checked = validateBotCwd(body.cwd ?? null);
-        if (!checked.ok) return json(res, 400, { error: checked.error });
-        if (typeof body.bulletin !== "string") return json(res, 400, { error: "bulletin must be a string" });
-        if (body.bulletin.length > 12_000) return json(res, 400, { error: "bulletin must be at most 12000 characters" });
-        const responder = checkedGroupResponder(body.defaultResponder, group.memberIds);
-        if (!responder) return json(res, 400, { error: "invalid default responder" });
-        patch.cwd = checked.cwd ?? undefined;
-        patch.defaultResponder = responder;
-        patch.bulletin = body.bulletin;
-        patch.setupCompletedAt = group.setupCompletedAt ?? Date.now();
-      } else {
-        patch.setupSkippedAt = Date.now();
-      }
-      const updated = store.patchGroup(m[1], patch);
-      if (!updated) return json(res, 404, { error: "no such room" });
-      return json(res, 200, { group: own(publicGroupState(updated)) } satisfies RoomUpdateResponse);
-    }
-    return PASS;
-  };
+        const patch: Partial<Pick<GroupRecord, "cwd" | "defaultResponder" | "bulletin" | "setupCompletedAt" | "setupSkippedAt">> = {};
+        if (body.action === "complete") {
+          const checked = validateBotCwd(body.cwd ?? null);
+          if (!checked.ok) return json(res, 400, { error: checked.error });
+          if (typeof body.bulletin !== "string") return json(res, 400, { error: "bulletin must be a string" });
+          if (body.bulletin.length > 12_000) return json(res, 400, { error: "bulletin must be at most 12000 characters" });
+          const responder = checkedGroupResponder(body.defaultResponder, group.memberIds);
+          if (!responder) return json(res, 400, { error: "invalid default responder" });
+          patch.cwd = checked.cwd ?? undefined;
+          patch.defaultResponder = responder;
+          patch.bulletin = body.bulletin;
+          patch.setupCompletedAt = group.setupCompletedAt ?? Date.now();
+        } else {
+          patch.setupSkippedAt = Date.now();
+        }
+        const updated = store.patchGroup(groupId, patch);
+        if (!updated) return json(res, 404, { error: "no such room" });
+        return json(res, 200, { group: own(auth, publicGroupState(updated)) } satisfies RoomUpdateResponse);
+      },
+    },
+  ];
 }

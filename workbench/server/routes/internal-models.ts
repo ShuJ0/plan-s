@@ -1,6 +1,6 @@
 import { EFFORT_LEVELS, type ModelSelection } from "../../shared/wire.ts";
 import type { EngineHint } from "../host/engine-hints.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
 
 /** Per engine without `search`, as in t3code's orchestrator_capabilities: one call lands whole in the bot's context. */
 export const MENU_SHORT = 8;
@@ -148,11 +148,14 @@ export function modelMenu(input: {
 export function createInternalModelRoutes(deps: {
   requireActive(): void;
   menu(search: string | undefined): ModelMenu | null;
-}): RouteHandler {
-  return async ({ res, url, path, method, json }) => {
-    if (method !== "GET" || path !== "/api/internal/models") return PASS;
-    deps.requireActive();
-    const menu = deps.menu(url.searchParams.get("search")?.trim().slice(0, SEARCH_MAX_CHARS) || undefined);
-    return menu ? json(res, 200, menu) : json(res, 404, { error: "This bot no longer exists." });
-  };
+}): RouteEntry[] {
+  return [{
+    method: "GET",
+    path: "/api/internal/models",
+    handler: async ({ res, url, json }) => {
+      deps.requireActive();
+      const menu = deps.menu(url.searchParams.get("search")?.trim().slice(0, SEARCH_MAX_CHARS) || undefined);
+      return menu ? json(res, 200, menu) : json(res, 404, { error: "This bot no longer exists." });
+    },
+  }];
 }

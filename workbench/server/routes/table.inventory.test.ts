@@ -21,6 +21,17 @@ import { createBrowserEvidenceRoutes } from "./browser-evidence.ts";
 import { createBrowserSiteRoutes } from "./browser-sites.ts";
 import { createCachesRoutes } from "./caches.ts";
 import { createDeciderRoutes } from "./decider.ts";
+import { createGroupOrderRoutes } from "./group-order.ts";
+import { createGroupRoutes } from "./groups.ts";
+import { createHelperSuggestionRoutes } from "./helper-suggestion.ts";
+import { createHostedSlackRoutes } from "./hosted-slack.ts";
+import { createImageSettingsRoutes } from "./image-settings.ts";
+import { createInternalMcpRoutes } from "./internal-mcp.ts";
+import { createInternalModelRoutes } from "./internal-models.ts";
+import { createInternalThreadRoutes } from "./internal-threads.ts";
+import { createLimitResetRoutes } from "./limit-resets.ts";
+import { createLiveRoutes } from "./live.ts";
+import { createMediaModelRoutes } from "./media-models.ts";
 import { createTaskRoutes } from "./tasks.ts";
 import { createThreadRoutes, createThreadService } from "./threads.ts";
 import { createTtsRoutes } from "./tts.ts";
@@ -94,6 +105,17 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   browserSites: createBrowserSiteRoutes({} as never),
   caches: createCachesRoutes({ available: () => false, report: async () => ({}), clearCaches: async () => ({}) } as never),
   decider: createDeciderRoutes({ decider: stub, config: () => ({}) } as never),
+  groupOrder: createGroupOrderRoutes({} as never),
+  groups: createGroupRoutes({} as never),
+  helperSuggestion: createHelperSuggestionRoutes({} as never),
+  hostedSlack: createHostedSlackRoutes({} as never),
+  imageSettings: createImageSettingsRoutes({} as never),
+  internalMcp: createInternalMcpRoutes({} as never, async () => ({})),
+  internalModels: createInternalModelRoutes({} as never),
+  internalThreads: createInternalThreadRoutes({} as never),
+  limitResets: createLimitResetRoutes({} as never),
+  live: createLiveRoutes({} as never),
+  mediaModels: createMediaModelRoutes({} as never),
   calendarCalls: createCalendarCallRoutes({} as never),
   channels: createChannelRoutes({} as never),
   composioUsers: createComposioUserRoutes({} as never),
@@ -184,6 +206,47 @@ describe("migrated route tables", () => {
       browserSites: [["GET", "/api/browser-sites"], ["POST", "/api/browser-sites/sign-out"]],
       caches: [["GET", "/api/caches"], ["POST", "/api/caches/clear"]],
       decider: [["GET", "/api/decider/models"], ["POST", "/api/decider/test"]],
+      groupOrder: [["PUT", "/api/groups/order"]],
+      groups: [
+        ["POST", "/api/groups"],
+        ["POST", "/api/groups/default"],
+        ["POST", "/api/groups/cross-department"],
+        ["PATCH", /^\/api\/groups\/([\w-]+)\/setup$/.source],
+      ],
+      helperSuggestion: [["POST", "/api/helpers/suggestion/not-now"]],
+      hostedSlack: [["GET", /^\/api\/bots\/([\w-]+)\/slack-management$/.source]],
+      imageSettings: [
+        ["POST", "/api/bot-defaults/avatar"],
+        ["GET", "/api/images/openrouter-models"],
+        ["GET", "/api/images/modelgo-models"],
+        ["POST", "/api/images/test"],
+      ],
+      internalMcp: [["GET", "/api/internal/mcp-servers"], ["POST", "/api/internal/mcp-servers"]],
+      internalModels: [["GET", "/api/internal/models"]],
+      internalThreads: [
+        ["GET", "/api/internal/threads"],
+        ["POST", "/api/internal/thread-title"],
+        ["POST", "/api/internal/main-thread"],
+        ["GET", "/api/internal/folders"],
+        ["POST", "/api/internal/folders"],
+        ["POST", "/api/internal/folders/move"],
+        ["POST", /^\/api\/internal\/threads\/([\w-]+)\/close$/.source],
+      ],
+      limitResets: [
+        ["GET", "/api/limit-resets"],
+        ["POST", "/api/limit-resets/release"],
+        ["POST", "/api/limit-resets/continue"],
+        ["POST", "/api/limit-resets/after-reset"],
+      ],
+      live: [
+        ["POST", "/api/live/session"],
+        ["POST", "/api/live/call/end"],
+        ["GET", "/api/live/call"],
+        ["POST", "/api/live/relay"],
+        ["POST", "/api/live/device-revoked"],
+        ["PATCH", "/api/live/settings"],
+      ],
+      mediaModels: [["GET", "/api/media/models"]],
       notifications: [
         ["GET", "/api/notifications"],
         ["POST", "/api/notifications/read-all"],
