@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 
 async function serve(deps: Partial<HostedSlackRouteDeps>): Promise<string> {
-  const routes = [createHostedSlackRoutes({ bot: (id) => BOTS[id], hostedReady: () => true, env: HOSTED, ...deps })];
+  const routes = createHostedSlackRoutes({ bot: (id) => BOTS[id], hostedReady: () => true, env: HOSTED, ...deps });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const handled = await dispatchRoutes(routes, {

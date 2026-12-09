@@ -19,7 +19,7 @@ afterEach(async () => {
 });
 
 async function serve(deps: LiveRouteDeps): Promise<string> {
-  const routes = [createLiveRoutes(deps)];
+  const routes = createLiveRoutes(deps);
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const handled = await dispatchRoutes(routes, {

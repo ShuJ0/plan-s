@@ -6,6 +6,7 @@ import * as runtimeStores from "../runtime/store.ts";
 import type { Assignment } from "../runtime/types.ts";
 import type { BotRecord, TaskRecord } from "../store.ts";
 import { createInternalThreadRoutes } from "./internal-threads.ts";
+import { dispatchRoutes } from "./table.ts";
 
 const lead = { id: "bot-lead", name: "Lead", section: "Work" } as BotRecord;
 const ops = { id: "bot-ops", name: "Ops", section: "Work" } as BotRecord;
@@ -32,7 +33,7 @@ async function listThreads(from: BotRecord) {
     readBody: async () => ({}),
   });
   let body: { threads: Array<Record<string, unknown>> } | undefined;
-  await route({ res: {}, url: new URL("http://x/api/internal/threads"), path: "/api/internal/threads", method: "GET", json: (_res: unknown, _status: number, value: never) => { body = value; } } as never);
+  await dispatchRoutes(route, { res: {}, url: new URL("http://x/api/internal/threads"), path: "/api/internal/threads", method: "GET", json: (_res: unknown, _status: number, value: never) => { body = value; } } as never);
   return body!.threads;
 }
 
@@ -68,7 +69,7 @@ describe("list_threads past the first 100", () => {
       threadBusy: (_botId, threadId) => busy(threadId), queuedThreadPosition: () => null, queuedReason: () => "", readBody: async () => ({}),
     });
     let body: { threads: Array<{ threadId: string; state: string }>; total: number; page: number; pageSize: number } | undefined;
-    await route({ res: {}, url: new URL(`http://x/api/internal/threads${query}`), path: "/api/internal/threads", method: "GET",
+    await dispatchRoutes(route, { res: {}, url: new URL(`http://x/api/internal/threads${query}`), path: "/api/internal/threads", method: "GET",
       json: (_res: unknown, _status: number, value: never) => { body = value; } } as never);
     return body!;
   }
@@ -156,7 +157,7 @@ describe("list_threads with the real runtime store", () => {
       const all = vi.spyOn(runtime, "all");
       try {
         let body: { threads: Array<Record<string, unknown>>; total: number; page: number } | undefined;
-        await route({ res: {}, url: new URL("http://x/api/internal/threads"), path: "/api/internal/threads", method: "GET",
+        await dispatchRoutes(route, { res: {}, url: new URL("http://x/api/internal/threads"), path: "/api/internal/threads", method: "GET",
           json: (_res: unknown, _status: number, value: never) => { body = value; } } as never);
         expect(body).toMatchObject({ total: 101, page: 1 });
         const rows = body?.threads ?? [];
@@ -173,7 +174,7 @@ describe("list_threads with the real runtime store", () => {
         const liveReads = all.mock.calls.filter(([filter]) => filter?.nonTerminal === true);
         expect(liveReads).toHaveLength(1);
         all.mockClear();
-        await route({ res: {}, url: new URL("http://x/api/internal/threads?page=3"), path: "/api/internal/threads", method: "GET",
+        await dispatchRoutes(route, { res: {}, url: new URL("http://x/api/internal/threads?page=3"), path: "/api/internal/threads", method: "GET",
           json: (_res: unknown, _status: number, value: never) => { body = value; } } as never);
         expect(body).toMatchObject({ threads: [], total: 101, page: 3 });
         expect(all.mock.calls.filter(([filter]) => filter?.nonTerminal === true)).toHaveLength(0);
@@ -203,7 +204,7 @@ describe("rename_thread on the conversation the turn speaks in", () => {
     });
     let status = 0;
     let answer: Record<string, unknown> | undefined;
-    await route({ res: {}, path: "/api/internal/thread-title", method: "POST", json: (_res: unknown, code: number, value: never) => { status = code; answer = value; } } as never);
+    await dispatchRoutes(route, { res: {}, path: "/api/internal/thread-title", method: "POST", json: (_res: unknown, code: number, value: never) => { status = code; answer = value; } } as never);
     return { status, answer: answer!, renamed };
   }
 
@@ -253,7 +254,7 @@ describe("set_main_thread on the sender's own threads", () => {
     });
     let status = 0;
     let answer: Record<string, unknown> | undefined;
-    await route({ res: {}, path: "/api/internal/main-thread", method: "POST", json: (_res: unknown, code: number, value: never) => { status = code; answer = value; } } as never);
+    await dispatchRoutes(route, { res: {}, path: "/api/internal/main-thread", method: "POST", json: (_res: unknown, code: number, value: never) => { status = code; answer = value; } } as never);
     return { status, answer: answer!, patched };
   }
 
@@ -311,7 +312,7 @@ describe("chat_folders on the sender's own folders and threads", () => {
       });
       let status = 0;
       let answer: Record<string, unknown> | undefined;
-      await route({ res: {}, url: new URL(`http://x${path}`), path, method, json: (_res: unknown, code: number, value: never) => { status = code; answer = value; } } as never);
+      await dispatchRoutes(route, { res: {}, url: new URL(`http://x${path}`), path, method, json: (_res: unknown, code: number, value: never) => { status = code; answer = value; } } as never);
       return { status, answer: answer! };
     }
     return { call, created, patched };
@@ -395,7 +396,7 @@ describe("close_thread on a thread where a question waits", () => {
       });
       const close = async (threadId: string) => {
         let reply: { status: number; body: Record<string, unknown> } | undefined;
-        await route({ res: {}, url: new URL(`http://x/api/internal/threads/${threadId}/close`), path: `/api/internal/threads/${threadId}/close`, method: "POST",
+        await dispatchRoutes(route, { res: {}, url: new URL(`http://x/api/internal/threads/${threadId}/close`), path: `/api/internal/threads/${threadId}/close`, method: "POST",
           json: (_res: unknown, status: number, body: never) => { reply = { status, body }; } } as never);
         return reply!;
       };

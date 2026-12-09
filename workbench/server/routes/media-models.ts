@@ -8,7 +8,7 @@ import { createOpenRouterModelCatalog } from "../decider/openrouter-models.ts";
 import { imageProviderKey, imageProviderName, type ImageCredentials } from "../image-generation.ts";
 import { planVideo, videoKey, type VideoCredentials, type VideoModel, type VideoProviders } from "../video-generation.ts";
 import { modelgoImageModels } from "./image-settings.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
 
 export interface ImageListing {
   /** OpenRouter's live image catalog, its curated models first. */
@@ -52,13 +52,16 @@ export async function mediaModels(cfg: ImageCredentials & VideoCredentials, deps
   return { images, videos };
 }
 
-export function createMediaModelRoutes(deps: { config: () => ImageCredentials & VideoCredentials; providers: VideoProviders; fetch?: typeof fetch }): RouteHandler {
+export function createMediaModelRoutes(deps: { config: () => ImageCredentials & VideoCredentials; providers: VideoProviders; fetch?: typeof fetch }): RouteEntry[] {
   const openrouter = createOpenRouterModelCatalog({ fetch: deps.fetch, output: "image", curated: IMAGE_MODEL_CHOICES.openrouter });
-  return async ({ res, path, method, json }) => {
-    if (path !== "/api/media/models" || method !== "GET") return PASS;
-    res.setHeader("cache-control", "no-store");
-    return json(res, 200, await mediaModels(deps.config(), {
-      providers: deps.providers, openrouterImages: () => openrouter.load(), modelgoImages: (key) => modelgoImageModels(deps.fetch ?? fetch, key),
-    }));
-  };
+  return [{
+    method: "GET",
+    path: "/api/media/models",
+    handler: async ({ res, json }) => {
+      res.setHeader("cache-control", "no-store");
+      return json(res, 200, await mediaModels(deps.config(), {
+        providers: deps.providers, openrouterImages: () => openrouter.load(), modelgoImages: (key) => modelgoImageModels(deps.fetch ?? fetch, key),
+      }));
+    },
+  }];
 }

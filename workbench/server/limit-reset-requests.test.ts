@@ -10,7 +10,7 @@ import { LimitResetClock } from "./limit-resets.ts";
 import { RoutineRequestService, type RoutineRequestMessage, type RoutineRequestOptionCard, type RoutineRequestStore } from "./routine-requests.ts";
 import { RoutineManager } from "./routines.ts";
 import { continueAfterReset, continueInstructions, createLimitResetRoutes, pickUpInstructions } from "./routes/limit-resets.ts";
-import { PASS, type RouteContext } from "./routes/table.ts";
+import { PASS, dispatchRoutes, type RouteContext } from "./routes/table.ts";
 
 const NOW = Date.parse("2026-10-19T10:00:00Z");
 const HOUR = 3_600_000;
@@ -135,7 +135,7 @@ describe("the limit-reset routes", () => {
   function routes(reset: number | null = NOW + 2 * HOUR) {
     const h = harness(reset);
     const created = vi.fn();
-    const handler = createLimitResetRoutes({
+    const entries = createLimitResetRoutes({
       clock: h.clock, now: () => NOW, routines: h.routines, requests: h.service, engineName: (engine) => engine === "claude" ? "Claude" : engine,
       threadTitle: (botId, threadId) => botId === "scout" && threadId === "thread-1" ? "Quarterly report" : null,
       threadEngine: () => "claude", created,
@@ -147,7 +147,7 @@ describe("the limit-reset routes", () => {
         json: (_res: unknown, code: number, value: unknown) => { status = code; payload = value; },
         readBody: async () => body ?? null,
       } as unknown as RouteContext;
-      const out = await handler(ctx);
+      const out = (await dispatchRoutes(entries, ctx)) ? undefined : PASS;
       return out === PASS ? null : { status, body: payload };
     };
     return { ...h, call, created };

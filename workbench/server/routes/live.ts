@@ -8,7 +8,7 @@ import { LIVE_STANDBY_IDLE_SECONDS_MAX, LIVE_STANDBY_IDLE_SECONDS_MIN } from "..
 import { LiveCallBusyError, type LiveCallController } from "../live-call-controller.ts";
 import { LIVE_CODEX_REFUSAL } from "../live-access.ts";
 import { RELAY_POLL_MS } from "../live-fish.ts";
-import { PASS, type RouteContext, type RouteHandler } from "./table.ts";
+import { type RouteContext, type RouteEntry } from "./table.ts";
 
 export interface LiveRouteDeps {
   calls: Pick<LiveCallController, "start" | "end" | "current" | "deviceRevoked"> & Partial<Pick<LiveCallController, "codexRefusal">>;
@@ -91,75 +91,90 @@ async function bodyOf(req: IncomingMessage, readBody: RouteContext["readBody"]):
   }
 }
 
-export function createLiveRoutes(deps: LiveRouteDeps): RouteHandler {
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    if (!path.startsWith("/api/live/")) return PASS;
-
-    if (method === "POST" && path === "/api/live/session") {
-      const parsed = sessionBody.safeParse(await bodyOf(req, readBody));
-      if (!parsed.success) return json(res, 400, { error: "The call request was not valid." });
-      const target = deps.resolveTarget(parsed.data.botId, parsed.data.threadId);
-      if (!target) return json(res, 404, { error: "That bot or chat does not exist." });
-      try {
-        const device = companionDevice(req);
-        const started = await deps.calls.start({ auth, ...(device ? { device } : {}), ...target, client: parsed.data.client, ...(parsed.data.sdp ? { sdp: parsed.data.sdp } : {}),
-          ...(parsed.data.relays ? { relays: parsed.data.relays } : {}), ...(parsed.data.verbatim ? { verbatim: true } : {}) });
-        return json(res, 201, { call: started.call, transport: started.fish ?? started.gemini ?? started.elevenlabs ?? { type: "webrtc", sdp: started.sdp } });
-      } catch (error) {
-        if (error instanceof LiveCallBusyError) return json(res, 409, { error: error.message, activeCall: error.call });
-        if (error instanceof LiveSessionError) {
-          return json(res, error.status, error.status === 409 ? { error: error.message, needsKey: true } : { error: error.message });
+export function createLiveRoutes(deps: LiveRouteDeps): RouteEntry[] {
+  return [
+    {
+      method: "POST",
+      path: "/api/live/session",
+      handler: async ({ req, res, auth, json, readBody }) => {
+        const parsed = sessionBody.safeParse(await bodyOf(req, readBody));
+        if (!parsed.success) return json(res, 400, { error: "The call request was not valid." });
+        const target = deps.resolveTarget(parsed.data.botId, parsed.data.threadId);
+        if (!target) return json(res, 404, { error: "That bot or chat does not exist." });
+        try {
+          const device = companionDevice(req);
+          const started = await deps.calls.start({ auth, ...(device ? { device } : {}), ...target, client: parsed.data.client, ...(parsed.data.sdp ? { sdp: parsed.data.sdp } : {}),
+            ...(parsed.data.relays ? { relays: parsed.data.relays } : {}), ...(parsed.data.verbatim ? { verbatim: true } : {}) });
+          return json(res, 201, { call: started.call, transport: started.fish ?? started.gemini ?? started.elevenlabs ?? { type: "webrtc", sdp: started.sdp } });
+        } catch (error) {
+          if (error instanceof LiveCallBusyError) return json(res, 409, { error: error.message, activeCall: error.call });
+          if (error instanceof LiveSessionError) {
+            return json(res, error.status, error.status === 409 ? { error: error.message, needsKey: true } : { error: error.message });
+          }
+          throw error;
         }
-        throw error;
-      }
-    }
-
-    if (method === "POST" && path === "/api/live/call/end") {
-      const parsed = endBody.safeParse(await bodyOf(req, readBody));
-      if (!parsed.success) return json(res, 400, { error: "The request was not valid." });
-      const call = await deps.calls.end(parsed.data.callId);
-      return call ? json(res, 200, { call }) : json(res, 404, { error: "That call is not running." });
-    }
-
-    if (method === "GET" && path === "/api/live/call") return json(res, 200, { call: deps.calls.current() });
-
-    if (method === "POST" && path === "/api/live/relay") {
-      const parsed = relayBody.safeParse(await bodyOf(req, readBody));
-      if (!parsed.success) return json(res, 400, { error: "The call update was not valid." });
-      const relay = deps.fishRelay(parsed.data.sessionId, parsed.data.token);
-      if (!relay) return json(res, 404, { error: "That call is not running." });
-      if (parsed.data.events?.length) relay.receive(parsed.data.events, parsed.data.from);
-      return json(res, 200, await relay.poll(parsed.data.wait && !parsed.data.events?.length ? RELAY_POLL_MS : 0));
-    }
-
-    if (method === "POST" && path === "/api/live/device-revoked") {
-      if (req.headers["x-openmausbot-companion"] !== "1") return json(res, 403, { error: "Only the phone companion can report an unpaired phone." });
-      const device = companionDevice(req);
-      if (!device) return json(res, 400, { error: "The unpaired phone was not named." });
-      deps.deviceRevoked?.(device);
-      return json(res, 200, { call: deps.calls.deviceRevoked(device) });
-    }
-
-    if (method === "PATCH" && path === "/api/live/settings") {
-      const parsed = settingsBody.safeParse(await bodyOf(req, readBody));
-      if (!parsed.success) {
-        const field = parsed.error.issues[0]?.path[0];
-        if (field === "azureEndpoint") return json(res, 400, { error: "The Azure endpoint must be the https address of an Azure OpenAI resource, like https://my-resource.openai.azure.com." });
-        if (field === "azureDeployment") return json(res, 400, { error: "The Azure deployment name may use letters, digits, '-', '_' and '.', up to 64 characters." });
-        if (field === "customEndpoint") return json(res, 400, { error: "The custom endpoint must be an https address, like https://gateway.example.com/v1, or http only on this computer (127.0.0.1 or localhost)." });
-        if (field === "customModel") return json(res, 400, { error: "The model may use letters, digits, '-', '_', '.', ':' and '/', up to 64 characters." });
-        return json(res, 400, { error: "Those Live settings are not valid." });
-      }
-      if (parsed.data.provider === "codex") {
-        const refusal = deps.calls.codexRefusal ? deps.calls.codexRefusal(auth) : LIVE_CODEX_REFUSAL;
-        if (refusal) return json(res, 403, { error: refusal });
-      }
-      if (!Object.keys(parsed.data).length) return json(res, 400, { error: "nothing to save" });
-      const historyError = liveHistoryLimitError(parsed.data, parsed.data.provider ?? deps.settings().provider);
-      if (historyError) return json(res, 400, { error: historyError });
-      return json(res, 200, { live: await deps.saveSettings(parsed.data) });
-    }
-
-    return PASS;
-  };
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/live/call/end",
+      handler: async ({ req, res, json, readBody }) => {
+        const parsed = endBody.safeParse(await bodyOf(req, readBody));
+        if (!parsed.success) return json(res, 400, { error: "The request was not valid." });
+        const call = await deps.calls.end(parsed.data.callId);
+        return call ? json(res, 200, { call }) : json(res, 404, { error: "That call is not running." });
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/live/call",
+      handler: async ({ res, json }) => json(res, 200, { call: deps.calls.current() }),
+    },
+    {
+      method: "POST",
+      path: "/api/live/relay",
+      handler: async ({ req, res, json, readBody }) => {
+        const parsed = relayBody.safeParse(await bodyOf(req, readBody));
+        if (!parsed.success) return json(res, 400, { error: "The call update was not valid." });
+        const relay = deps.fishRelay(parsed.data.sessionId, parsed.data.token);
+        if (!relay) return json(res, 404, { error: "That call is not running." });
+        if (parsed.data.events?.length) relay.receive(parsed.data.events, parsed.data.from);
+        return json(res, 200, await relay.poll(parsed.data.wait && !parsed.data.events?.length ? RELAY_POLL_MS : 0));
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/live/device-revoked",
+      handler: async ({ req, res, json }) => {
+        if (req.headers["x-openmausbot-companion"] !== "1") return json(res, 403, { error: "Only the phone companion can report an unpaired phone." });
+        const device = companionDevice(req);
+        if (!device) return json(res, 400, { error: "The unpaired phone was not named." });
+        deps.deviceRevoked?.(device);
+        return json(res, 200, { call: deps.calls.deviceRevoked(device) });
+      },
+    },
+    {
+      method: "PATCH",
+      path: "/api/live/settings",
+      handler: async ({ req, res, auth, json, readBody }) => {
+        const parsed = settingsBody.safeParse(await bodyOf(req, readBody));
+        if (!parsed.success) {
+          const field = parsed.error.issues[0]?.path[0];
+          if (field === "azureEndpoint") return json(res, 400, { error: "The Azure endpoint must be the https address of an Azure OpenAI resource, like https://my-resource.openai.azure.com." });
+          if (field === "azureDeployment") return json(res, 400, { error: "The Azure deployment name may use letters, digits, '-', '_' and '.', up to 64 characters." });
+          if (field === "customEndpoint") return json(res, 400, { error: "The custom endpoint must be an https address, like https://gateway.example.com/v1, or http only on this computer (127.0.0.1 or localhost)." });
+          if (field === "customModel") return json(res, 400, { error: "The model may use letters, digits, '-', '_', '.', ':' and '/', up to 64 characters." });
+          return json(res, 400, { error: "Those Live settings are not valid." });
+        }
+        if (parsed.data.provider === "codex") {
+          const refusal = deps.calls.codexRefusal ? deps.calls.codexRefusal(auth) : LIVE_CODEX_REFUSAL;
+          if (refusal) return json(res, 403, { error: refusal });
+        }
+        if (!Object.keys(parsed.data).length) return json(res, 400, { error: "nothing to save" });
+        const historyError = liveHistoryLimitError(parsed.data, parsed.data.provider ?? deps.settings().provider);
+        if (historyError) return json(res, 400, { error: historyError });
+        return json(res, 200, { live: await deps.saveSettings(parsed.data) });
+      },
+    },
+  ];
 }

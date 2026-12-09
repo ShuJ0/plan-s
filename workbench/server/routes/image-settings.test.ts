@@ -8,7 +8,7 @@ import type { ImageCredentials } from "../image-generation.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { createImageSettingsRoutes } from "./image-settings.ts";
 import { fakeModelgo } from "../testing/fake-modelgo.ts";
-import { PASS } from "./table.ts";
+import { PASS, dispatchRoutes } from "./table.ts";
 
 const entry = (id: string, outputs: string[]) => ({ id, name: `Name of ${id}`, architecture: { output_modalities: outputs } });
 const catalog = (...models: unknown[]) => new Response(JSON.stringify({ data: models }), { status: 200 });
@@ -19,13 +19,13 @@ async function call(route: ReturnType<typeof createImageSettingsRoutes>, path: s
   const req = new IncomingMessage(new Socket());
   const res = new ServerResponse(req);
   let answer: { status: number; body: unknown } | null = null;
-  const out = await route({
+  const handled = await dispatchRoutes(route, {
     req, res, url: new URL(`http://localhost${path}`), path, method,
     readBody: async () => body,
     auth: { kind: "loopback", scopes: ["admin"] } as RequestAuth,
     json: (_res, status, sent) => { answer = { status, body: sent }; },
   });
-  return { out, answer: answer as { status: number; body: unknown } | null };
+  return { out: handled ? undefined : PASS, answer: answer as { status: number; body: unknown } | null };
 }
 
 const models = async (route: ReturnType<typeof createImageSettingsRoutes>) => listSchema.parse((await call(route, "/api/images/openrouter-models", "GET")).answer?.body);
