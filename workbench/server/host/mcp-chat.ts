@@ -12,7 +12,7 @@ import { mcpOAuthRedirectUri, type McpOAuthManager } from "../mcp-oauth.ts";
 import type { LentMcp } from "../lent-mcp.ts";
 import { listMcpServers } from "../mcp-registry.ts";
 import type { RequestAuth } from "../request-auth.ts";
-import { applyMcpChange, otherBotsGiven, showMcpActivity, type InternalMcpDeps } from "../routes/internal-mcp.ts";
+import { createInternalMcpService, otherBotsGiven, showMcpActivity, type InternalMcpServiceDeps } from "../routes/internal-mcp-service.ts";
 import type { BotRecord, Store } from "../store.ts";
 import { workspaceDir } from "../workspace.ts";
 import type { McpConfig } from "./mcp-config.ts";
@@ -55,7 +55,7 @@ export function createMcpChat(deps: McpChatDeps) {
     store, teamCloud: deps.teamCloud, language: threadLanguage,
     apply: async (request, fields) => {
       const bot = store.bot(request.botId);
-      return bot ? applyMcpChange(mcpServerDeps(bot, request.threadId), request, fields) : { state: "failed", text: "This bot no longer exists." };
+      return bot ? createInternalMcpService(mcpServerDeps(bot, request.threadId)).applyChange(request, fields) : { state: "failed", text: "This bot no longer exists." };
     },
     answer: answerCardNode,
     decide: (row) => appendDecision(DATA_DIR, { ...row, botName: store.bot(row.botId)?.name, tool: "mcp_server", source: row.decision === "card-shown" ? "no-grant" : "user" }),
@@ -84,7 +84,7 @@ export function createMcpChat(deps: McpChatDeps) {
 
   /** The mcp_server route for one bot in one conversation. `generation` is the live turn's; absent when the person's answer
    * to a card applies the change. */
-  function mcpServerDeps(sender: BotRecord, threadId: string, generation?: string): Omit<InternalMcpDeps, "readBody"> {
+  function mcpServerDeps(sender: BotRecord, threadId: string, generation?: string): InternalMcpServiceDeps {
     const from = store.groupByThread(threadId) ? { botId: sender.id, name: sender.name, color: sender.color } : undefined;
     return {
       sender, threadId,
@@ -120,7 +120,7 @@ export function createMcpChat(deps: McpChatDeps) {
   }
 
   /** In a live turn, whose lent computers it may use, and where a server it adds that needs the person's computer runs. */
-  function lentDeps(sender: BotRecord, threadId: string, generation: string | undefined): Pick<InternalMcpDeps, "lender" | "place"> {
+  function lentDeps(sender: BotRecord, threadId: string, generation: string | undefined): Pick<InternalMcpServiceDeps, "lender" | "place"> {
     const lending = deps.lending?.();
     if (!lending || !generation) return {};
     const lender = () => lending.principal({ botId: sender.id, threadId, generation });

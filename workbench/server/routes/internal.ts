@@ -129,7 +129,7 @@ import { createInternalAppSettingsRoutes } from "../routes/app-settings.ts";
 import { createAppFindRoute } from "../routes/app-suggestions.ts";
 import { createBurstProposalRoutes } from "../routes/burst.ts";
 import { createCheckBackToolRoutes, checkBackRefusal } from "../routes/check-backs.ts";
-import { createInternalMcpRoutes } from "../routes/internal-mcp.ts";
+import { createInternalMcpRoutes, createInternalMcpService } from "../routes/internal-mcp.ts";
 import { createInternalModelRoutes } from "../routes/internal-models.ts";
 import { createInternalThreadRoutes } from "../routes/internal-threads.ts";
 import { createInternalCredentialRequestRoutes } from "../routes/secret-cards.ts";
@@ -375,7 +375,7 @@ export interface InternalRouteDeps {
   createChannel: (value: unknown) => GroupRecord;
   phoneSecretSubmissions: PhoneSecretSubmissionRegistry;
   updateChannel: (groupId: string, value: unknown) => GroupRecord;
-  mcpServerDeps: (sender: BotRecord, threadId: string, generation?: string) => Omit<import("../routes/internal-mcp.ts").InternalMcpDeps, "readBody">;
+  mcpServerDeps: (sender: BotRecord, threadId: string, generation?: string) => import("../routes/internal-mcp-service.ts").InternalMcpServiceDeps;
   appSettings: { handle(body: Record<string, unknown>, turn: import("../app-settings/host.ts").Turn): Promise<{ status: number; body: Record<string, unknown>; }>; undo(args: { threadId: string; requestId: string; }): Promise<import("../app-settings/host.ts").UndoResult>; };
   secretCards: ReturnType<typeof createSecretCards>;
   handoffRequests: { request: (from: BotRecord, threadId: string, ask: import("../host/handoff-requests.ts").SignInAsk) => Promise<import("../host/handoff-requests.ts").SignInAsked>; boot: () => void; settled(messageId: string): void; pending: () => number; };
@@ -1753,9 +1753,7 @@ export function createInternalRoutes(deps: InternalRouteDeps): RouteHandler {
         const updated = updateChannel(room.id, patch);
         return json(res, 200, { ok: true, memberIds: updated.memberIds, memberCount: updated.memberIds.length, message: `Updated room “${updated.name}”.` });
       }
-      if (await dispatchRoutes([createInternalMcpRoutes({
-        ...mcpServerDeps(internalSender, internalCapability.threadId, internalCapability.generation), readBody: readInternalBody,
-      }), createInternalAppSettingsRoutes({ readBody: readInternalBody, handle: (body) => appSettings.handle(body, internalCapability) })], { req, res, url, path, method, auth, json, readBody })) return;
+      if (await dispatchRoutes([createInternalMcpRoutes(createInternalMcpService(mcpServerDeps(internalSender, internalCapability.threadId, internalCapability.generation)), readInternalBody), createInternalAppSettingsRoutes({ readBody: readInternalBody, handle: (body) => appSettings.handle(body, internalCapability) })], { req, res, url, path, method, auth, json, readBody })) return;
       if (await dispatchRoutes([createInternalCredentialRequestRoutes({ readBody: readInternalBody, request: (body) => secretCards.requestCredential(internalSender, internalCapability.threadId, body) })], { req, res, url, path, method, auth, json, readBody })) return;
       if (await dispatchRoutes([createInternalSignInRoutes({
         readBody: readInternalBody,
