@@ -7,7 +7,7 @@ import { queuedChannelSends } from "../channel-queue.ts";
 import type { VisibleSet } from "../bot-visibility.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { createBoardRoutes, type BoardPerson } from "../routes/board.ts";
-import { createBoardToolRoutes } from "../routes/board-tools.ts";
+import { createBoardToolRoutes, createBoardToolService } from "../routes/board-tools.ts";
 import { conversationLanguage, serverLine } from "../server-lines.ts";
 import type { Store } from "../store.ts";
 import { createBoardDispatcher, type BoardBrief } from "./dispatcher.ts";
@@ -156,7 +156,7 @@ export function createTeamBoard(deps: TeamBoardDeps) {
   return {
     board, routes, dispatcher,
     /** The bots' tools, for one internal request: its capability's bot and thread. */
-    toolRoutes: (turn: { requireActive(): void; botId(): string; threadId(): string; readBody(): Promise<unknown> }) => createBoardToolRoutes({
+    toolRoutes: (turn: { requireActive(): void; botId(): string; threadId(): string; readBody(): Promise<unknown> }) => createBoardToolRoutes(createBoardToolService({
       ...turn, board, on, minuteMs: 60_000 * scale,
       botName: (botId) => store.bot(botId)?.name,
       rooms: (botId) => store.groups.filter((room) => !room.dm && room.memberIds.includes(botId)).map((room) => ({ id: room.id, name: room.name, memberIds: room.memberIds })),
@@ -186,7 +186,7 @@ export function createTeamBoard(deps: TeamBoardDeps) {
         const bot = store.bot(botId);
         deps.askPerson(botId, threadId, { key: to.key }, line(threadId, "server.board.yours", { title }), line(threadId, "server.board.yoursTitle", { bot: bot?.name ?? botId, title }));
       },
-    }),
+    })),
     /** A person's chat line in a room thread whose item waits on a person: addressed to the bot that asked, with the move
      * that takes the item back to work once the line is sent. Null for every other line. */
     reply(groupId: string, threadId: string, text: string): { text: string; botId: string; resume(): void } | null {
