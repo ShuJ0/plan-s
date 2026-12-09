@@ -7,7 +7,7 @@ import { initialState, type AppState } from "./store";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 import { StoreSourceContext, type StoreSource } from "./store-context";
-import { useSettingsStore } from "./store-domains";
+import { useRoutinesStore, useSettingsStore } from "./store-domains";
 
 function testStore(initial: AppState = initialState) {
   let state = initial;
@@ -67,5 +67,36 @@ describe("store domains", () => {
     store.set({ config });
     expect(draws).toBe(2);
     expect(seen!.config).toBe(config);
+  });
+
+  it("routines: draws again when routines, runs, or the cloud home change", () => {
+    const store = testStore();
+    let draws = 0;
+    let seen: ReturnType<typeof useRoutinesStore> | null = null;
+    function Probe() { draws += 1; seen = useRoutinesStore(); return null; }
+
+    mount(store.source, createElement(Probe));
+    expect(draws).toBe(1);
+    expect(seen!.routines).toEqual([]);
+    expect(seen!.routineRuns).toEqual([]);
+    expect(seen!.cloudHome).toBe(false);
+    expect(seen!.dispatch).toBe(store.dispatch);
+
+    store.set({ selectedId: "someone" });
+    expect(draws).toBe(1);
+
+    const routines = [...store.source.getState().routines];
+    store.set({ routines });
+    expect(draws).toBe(2);
+    expect(seen!.routines).toBe(routines);
+
+    const routineRuns = [...store.source.getState().routineRuns];
+    store.set({ routineRuns });
+    expect(draws).toBe(3);
+    expect(seen!.routineRuns).toBe(routineRuns);
+
+    store.set({ config: { cloudHome: true } as AppState["config"] });
+    expect(draws).toBe(4);
+    expect(seen!.cloudHome).toBe(true);
   });
 });

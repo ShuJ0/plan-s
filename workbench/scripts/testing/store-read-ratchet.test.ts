@@ -49,7 +49,6 @@ const READS: Record<string, number> = {
   "src/components/OllamaServer.tsx": 1,
   "src/components/ReadyBotGallery.tsx": 1,
   "src/components/RoutineCalendarPage.tsx": 3,
-  "src/components/RoutineScheduleNote.tsx": 1,
   "src/components/SetupOffer.tsx": 1,
   "src/components/SimpleHelperIntro.tsx": 1,
   "src/components/TailnetComputers.tsx": 2,
