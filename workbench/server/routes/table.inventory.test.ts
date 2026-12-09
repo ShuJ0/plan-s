@@ -3,6 +3,9 @@
 import { describe, expect, it } from "vitest";
 
 import { createCachesRoutes } from "./caches.ts";
+import { createTaskRoutes } from "./tasks.ts";
+import { createUpdateCheckRoutes } from "./update-check.ts";
+import { createUsageRoutes } from "./usage.ts";
 import { createJobRoutes } from "./jobs.ts";
 import { createLocalAppsRoutes } from "./local-apps.ts";
 import { createNotificationRoutes } from "./notifications.ts";
@@ -24,6 +27,15 @@ const SHARE_LIBRARY_ONE = /^\/api\/share\/library\/([a-z0-9][a-z0-9-]{0,47})$/;
 const SHARE_TEMPLATE = /^\/api\/share\/([a-f0-9]{16})(\/publish|\/publish-repo|\/library|\/save|\/download)?$/;
 const FOLLOW_MODEL = /^\/api\/bots\/([\w-]+)\/threads\/follow-model$/;
 const UNDO = /^\/api\/threads\/([\w-]+)\/undo$/;
+const PROJECT_ORDER = /^\/api\/bots\/([\w-]+)\/projects\/order$/;
+const PROJECTS = /^\/api\/bots\/([\w-]+)\/projects$/;
+const PROJECT = /^\/api\/bots\/([\w-]+)\/projects\/([\w-]+)$/;
+const TASK_FORKS = /^\/api\/bots\/([\w-]+)\/tasks\/([\w-]+)\/forks$/;
+const TASKS = /^\/api\/bots\/([\w-]+)\/tasks$/;
+const TASKS_DELETE = /^\/api\/bots\/([\w-]+)\/tasks\/delete$/;
+const TASK = /^\/api\/bots\/([\w-]+)\/tasks\/([\w-]+)$/;
+const TASK_TITLE = /^\/api\/bots\/([\w-]+)\/tasks\/([\w-]+)\/title$/;
+const USAGE_TRACE = /^\/api\/usage\/traces\/([^/]{1,600})$/;
 
 /** The migrated modules' tables, as the application router receives them. */
 export const MIGRATED: Record<string, RouteEntry[]> = {
@@ -38,6 +50,12 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
     host: stub, bots: () => [], routines: () => [], localFolders: false, importDeps: async () => stub,
     publicBot: stub, publicGroup: stub, broadcast: () => {},
   }),
+  tasks: createTaskRoutes(stub),
+  updateCheck: createUpdateCheckRoutes({
+    check: async () => ({}) as never,
+    server: { status: async () => ({}), request: async () => ({ status: 202, body: {} }) } as never,
+  }),
+  usage: createUsageRoutes(stub),
   threadModels: createThreadModelRoutes(stub),
   timeZone: createTimeZoneRoutes({ adopts: false, dataDir: "", changed: () => {} }),
   undo: createUndoRoutes(stub),
@@ -77,6 +95,31 @@ describe("migrated route tables", () => {
         ["GET", SHARE_TEMPLATE.source],
         ["DELETE", SHARE_TEMPLATE.source],
         ["POST", SHARE_TEMPLATE.source],
+      ],
+      tasks: [
+        ["PATCH", PROJECT_ORDER.source],
+        ["POST", PROJECTS.source],
+        ["PATCH", PROJECT.source],
+        ["DELETE", PROJECT.source],
+        ["POST", TASK_FORKS.source],
+        ["POST", TASKS.source],
+        ["POST", TASKS_DELETE.source],
+        ["POST", TASK.source],
+        ["PATCH", TASK.source],
+        ["DELETE", TASK.source],
+        ["POST", TASK_TITLE.source],
+      ],
+      updateCheck: [
+        ["GET", "/api/updates/server"],
+        ["POST", "/api/updates/server"],
+        ["GET", "/api/updates/check"],
+      ],
+      usage: [
+        ["GET", "/api/usage/traces"],
+        ["GET", USAGE_TRACE.source],
+        ["GET", "/api/usage/insights"],
+        ["GET", "/api/usage"],
+        ["GET", "/api/usage.csv"],
       ],
       threadModels: [["POST", FOLLOW_MODEL.source]],
       timeZone: [["GET", "/api/time-zone"], ["PUT", "/api/time-zone"]],

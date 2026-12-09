@@ -20,7 +20,7 @@ import { insightReadRange, summarizeInsights, validTimeZone } from "../usage-ins
 import { DETAIL_MAX, ERROR_MAX } from "../usage-trace/detail.ts";
 import type { ToolReceipt, TraceRecorder } from "../usage-trace/recorder.ts";
 import { createTraceService, PAGE_MAX, type TraceServiceDeps } from "../usage-trace/service.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { PASS, type RouteContext, type RouteEntry, type RouteHandler } from "./table.ts";
 
 export interface UsageRouteDeps {
   dataDir: string;
@@ -62,49 +62,15 @@ export function notBilledShare(rows: readonly UsageRow[], onPlan: (instanceId: s
 }
 
 /** The usage endpoints: trace browsing plus the grouped token and cost summary with its CSV export. */
-export function createUsageRoutes(deps: UsageRouteDeps): RouteHandler {
+export function createUsageRoutes(deps: UsageRouteDeps): RouteEntry[] {
   const traces = createTraceService({ dataDir: deps.dataDir, recorder: deps.recorder, messages: deps.messages, liveBot: deps.liveBot });
-  return async ({ res, url, path, method, auth, json }) => {
-    if (method === "GET" && path === "/api/usage/traces") {
-      const range = parseUsageRange(url.searchParams.get("from"), url.searchParams.get("to"));
-      if (!range) return json(res, 400, { error: "from and to must be YYYY-MM-DD, from no later than to, at most a year apart" });
-      const offset = whole(url.searchParams.get("offset"), 0, 10_000_000);
-      const limit = whole(url.searchParams.get("limit"), 50, PAGE_MAX);
-      if (offset === null || !limit) return json(res, 400, { error: `offset must be a whole number and limit 1 to ${PAGE_MAX}` });
-      await flushUsageLedger(deps.dataDir);
-      res.setHeader("cache-control", "no-store");
-      return json(res, 200, await traces.list(range, { offset, limit }, deps.canSee(auth)));
-    }
-    const trace = method === "GET" ? TRACE.exec(path) : null;
-    if (trace) {
-      let id: string;
-      try { id = decodeURIComponent(trace[1]!); } catch { return json(res, 400, { error: "not a trace id" }); }
-      const around = url.searchParams.get("at");
-      if (around !== null && !/^\d{10,14}$/.test(around)) return json(res, 400, { error: "at must be a time in milliseconds" });
-      await flushUsageLedger(deps.dataDir);
-      const found = await traces.detail(id, around === null ? null : Number(around), deps.canSee(auth));
-      res.setHeader("cache-control", "no-store");
-      return found ? json(res, 200, found) : json(res, 404, { error: "no such trace" });
-    }
-    if (method === "GET" && path === "/api/usage/insights") {
-      const from = url.searchParams.get("from");
-      const to = url.searchParams.get("to");
-      const range = parseUsageRange(from, to);
-      if (!range || !from || !to) return json(res, 400, { error: "from and to must be YYYY-MM-DD, from no later than to, at most a year apart" });
-      const timeZone = validTimeZone(url.searchParams.get("tz") ?? "UTC");
-      if (!timeZone) return json(res, 400, { error: "tz must be an IANA time zone" });
-      await flushUsageLedger(deps.dataDir);
-      const rows = readUsage(deps.dataDir, insightReadRange(from, to)).map(deps.rowFor(auth));
-      res.setHeader("cache-control", "no-store");
-      return json(res, 200, summarizeInsights(rows, { from, to }, timeZone, deps.onPlan));
-    }
-    if (!(method === "GET" && (path === "/api/usage" || path === "/api/usage.csv"))) return PASS;
+  const usageReport = async ({ res, url, auth, json }: RouteContext, csv: boolean) => {
     const range = parseUsageRange(url.searchParams.get("from"), url.searchParams.get("to"));
     if (!range) return json(res, 400, { error: "from and to must be YYYY-MM-DD, from no later than to, at most a year apart" });
     await flushUsageLedger(deps.dataDir);
     const rows = readUsage(deps.dataDir, range).map(deps.rowFor(auth));
     const prices = deps.prices();
-    if (path === "/api/usage.csv") {
+    if (csv) {
       const stamp = (date: Date) => date.toISOString().slice(0, 10);
       res.writeHead(200, {
         "content-type": "text/csv; charset=utf-8",
@@ -137,6 +103,55 @@ export function createUsageRoutes(deps: UsageRouteDeps): RouteHandler {
       billing: prices ? { currency: deps.currency() } : null,
     });
   };
+  return [
+    {
+      method: "GET",
+      path: "/api/usage/traces",
+      handler: async ({ res, url, auth, json }) => {
+        const range = parseUsageRange(url.searchParams.get("from"), url.searchParams.get("to"));
+        if (!range) return json(res, 400, { error: "from and to must be YYYY-MM-DD, from no later than to, at most a year apart" });
+        const offset = whole(url.searchParams.get("offset"), 0, 10_000_000);
+        const limit = whole(url.searchParams.get("limit"), 50, PAGE_MAX);
+        if (offset === null || !limit) return json(res, 400, { error: `offset must be a whole number and limit 1 to ${PAGE_MAX}` });
+        await flushUsageLedger(deps.dataDir);
+        res.setHeader("cache-control", "no-store");
+        return json(res, 200, await traces.list(range, { offset, limit }, deps.canSee(auth)));
+      },
+    },
+    {
+      method: "GET",
+      path: TRACE,
+      handler: async ({ res, url, auth, json }, trace) => {
+        const m = trace!;
+        let id: string;
+        try { id = decodeURIComponent(m[1]!); } catch { return json(res, 400, { error: "not a trace id" }); }
+        const around = url.searchParams.get("at");
+        if (around !== null && !/^\d{10,14}$/.test(around)) return json(res, 400, { error: "at must be a time in milliseconds" });
+        await flushUsageLedger(deps.dataDir);
+        const found = await traces.detail(id, around === null ? null : Number(around), deps.canSee(auth));
+        res.setHeader("cache-control", "no-store");
+        return found ? json(res, 200, found) : json(res, 404, { error: "no such trace" });
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/usage/insights",
+      handler: async ({ res, url, auth, json }) => {
+        const from = url.searchParams.get("from");
+        const to = url.searchParams.get("to");
+        const range = parseUsageRange(from, to);
+        if (!range || !from || !to) return json(res, 400, { error: "from and to must be YYYY-MM-DD, from no later than to, at most a year apart" });
+        const timeZone = validTimeZone(url.searchParams.get("tz") ?? "UTC");
+        if (!timeZone) return json(res, 400, { error: "tz must be an IANA time zone" });
+        await flushUsageLedger(deps.dataDir);
+        const rows = readUsage(deps.dataDir, insightReadRange(from, to)).map(deps.rowFor(auth));
+        res.setHeader("cache-control", "no-store");
+        return json(res, 200, summarizeInsights(rows, { from, to }, timeZone, deps.onPlan));
+      },
+    },
+    { method: "GET", path: "/api/usage", handler: (ctx) => usageReport(ctx, false) },
+    { method: "GET", path: "/api/usage.csv", handler: (ctx) => usageReport(ctx, true) },
+  ];
 }
 
 const MAX_TOOL_NAME = 128;
