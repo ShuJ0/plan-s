@@ -14,4 +14,4 @@ export {
 };
 
 /** Modules with no wiring from index.ts are listed here; index.ts pushes the rest. */
-export const ROUTES: Route[] = [placeProxyRoutes, ownMcpHttpRoutes, webPanelRoutes, licenseRoutes];
+export const ROUTES: Route[] = [placeProxyRoutes, ownMcpHttpRoutes, ...webPanelRoutes, licenseRoutes];

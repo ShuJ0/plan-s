@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest
 
 import type { AppConfig } from "../config.ts";
 import { json, readBody } from "../harness/http.ts";
+import { dispatchRoutes } from "../routes/table.ts";
 
 let provider: Server;
 let api: Server;
@@ -40,10 +41,10 @@ beforeAll(async () => {
     return realFetch(url.origin === "https://api.cartesia.ai" ? providerUrl + url.pathname : input, init);
   });
   const { createTtsRoutes } = await import("../routes/tts.ts");
-  const route = createTtsRoutes({ config: () => config });
+  const routes = createTtsRoutes({ config: () => config });
   api = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
-    await route({
+    await dispatchRoutes(routes, {
       req, res, url, path: url.pathname, method: req.method ?? "GET", json, readBody,
       auth: { kind: "loopback", scopes: ["admin", "client"] },
     });
