@@ -8,6 +8,7 @@ export function createTaskRoutes(service: TaskService): RouteHandler & { deleteT
   const handle: RouteHandler = async (ctx) => {
     const { path, method } = ctx;
     let m: RegExpMatchArray | null = null;
+    // Folders never own settings, transcripts or working directories; the "project" wire names stay.
     m = path.match(/^\/api\/bots\/([\w-]+)\/projects\/order$/);
     if (m && method === "PATCH") return service.reorderProjects(ctx, m);
     m = path.match(/^\/api\/bots\/([\w-]+)\/projects(?:\/([\w-]+))?$/);
@@ -22,6 +23,7 @@ export function createTaskRoutes(service: TaskService): RouteHandler & { deleteT
     if (m && method === "POST") return service.deleteMany(ctx, m);
     m = path.match(/^\/api\/bots\/([\w-]+)\/tasks\/([\w-]+)$/);
     if (m && (method === "POST" || method === "PATCH" || method === "DELETE")) return service.task(ctx, m);
+    // A rename that lands while the one-shot runs wins; the late title is dropped.
     m = path.match(/^\/api\/bots\/([\w-]+)\/tasks\/([\w-]+)\/title$/);
     if (m && method === "POST") return service.retitle(ctx, m);
     return PASS;

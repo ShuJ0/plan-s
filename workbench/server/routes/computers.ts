@@ -34,6 +34,8 @@ export function createComputerRoutes(service: ComputerService): RouteHandler {
     if (m && method === "POST") return service.botLocalComputer(context, "action", m);
     m = path.match(/^\/api\/bots\/([\w-]+)\/local-computer\/screenshot$/);
     if (m && method === "POST") return service.botLocalComputer(context, "screenshot", m);
+    // Granted only to the control lease holding this bot's computer, and only with admin scope. The loopback companion
+    // sidecar gets the noVNC address (VNC password included); a directly paired phone gets only the lease-bound proxy.
     m = path.match(/^\/api\/bots\/([\w-]+)\/local-computer\/join$/);
     if (m && method === "POST") return service.botLocalComputer(context, "join", m);
     return PASS;
