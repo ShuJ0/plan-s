@@ -582,7 +582,7 @@ import { createMcpConfig } from "./host/mcp-config.ts";
 import { createMcpServerRoutes } from "./routes/mcp-servers.ts";
 import { createConnectionHealthHost } from "./host/connection-health-host.ts";import { createBitwardenVault } from "./host/bitwarden-vault.ts"; import { createBitwardenSecrets } from "./host/bitwarden-secrets.ts";
 import { createSetupImportRoutes } from "./routes/setup-import.ts";
-import { createComputerRoutes } from "./routes/computers.ts";
+import { createComputerRoutes, createComputerService } from "./routes/computers.ts";
 import { createStatusRoutes } from "./routes/status.ts";
 import { findAntigravityLeftovers, removeAntigravityLeftovers } from "./drivers/antigravity-temp.ts";
 import { withAntigravityThinking } from "./drivers/antigravity-models.ts";
@@ -11946,7 +11946,7 @@ ROUTES.push(createMcpServerRoutes({
   mcpServerResponse, savedCustomDomain, appCatalog: chatAppsMcp, config: mcpConfig, lender: sessionLendingPrincipal, connectionHealth, ownsVault: () => !CLOUD_TEAM && !HOSTED_WORKSPACE, place: (server, auth) => lentMcp.place(server, { principal: sessionLendingPrincipal(auth), ...(auth.kind === "session" ? { session: auth.session.id } : {}), newest: true }) }));
 ROUTES.push(createSetupImportRoutes({ local: DESKTOP_MANAGED && !CLOUD_HOME && !HOSTED_WORKSPACE, cfg, mcpPolicyRefusal, persistMcpServers: persistAnnouncedMcpServers,
   mcpConfigBusy: mcpConfig.busy, grokHost: createGrokHandoff({ store, coordinator, markOutside: (threadId) => outsideLineage.mark(threadId), startTurn }), store, grokAssets: { apps: chatApps, workspace: workspaceDir } }));
-ROUTES.push(createComputerRoutes({
+ROUTES.push(createComputerRoutes(createComputerService({
   store, cfg, sessions, teamComputers, computerControl,
   routines: () => routines,
   controlLeaseIdSchema, cloudLifecycleBusyBots, computerProviderConfigTransitions, localVmActiveThreads,
@@ -11959,7 +11959,7 @@ ROUTES.push(createComputerRoutes({
   managedCloudComputerOwners, providerTransitionMessage, botHasActiveTurn, localVmLeaseKey: sharedVm.leaseKey, botComputerControlSnapshot: sharedVm.snapshot,
   computerPreviewBot, computerPreviewSurface, claimTeamComputerLifecycle, claimBotComputerLifecycle,
   claimCloudInventoryRequest, claimManagedCloudComputerMutation, claimManagedVpsMutation, cloudComputerUsed: owner => cloudComputer.power.used(owner), cloudComputerOwner: botComputerControlKey, browserPageUrl,
-  botComputers: { surfacePlan: (bot, threadId) => turnSurfacePlan(bot, undefined, threadId), visibleFor: (auth) => visibleTo(viewerFor(auth)), engineCapabilities: (bot) => { const caps = registry.get(bot.modelSelection.instanceId)?.adapter.capabilities; return caps && { ...caps, localComputerMcp: localComputerAllowed(caps.localComputerMcp, approvalModeForTurn(bot)) }; }, cloudHome: Boolean(CLOUD_HOME), thisComputerConnected: () => desktopComputer.connection() !== null } }));
+  botComputers: { surfacePlan: (bot, threadId) => turnSurfacePlan(bot, undefined, threadId), visibleFor: (auth) => visibleTo(viewerFor(auth)), engineCapabilities: (bot) => { const caps = registry.get(bot.modelSelection.instanceId)?.adapter.capabilities; return caps && { ...caps, localComputerMcp: localComputerAllowed(caps.localComputerMcp, approvalModeForTurn(bot)) }; }, cloudHome: Boolean(CLOUD_HOME), thisComputerConnected: () => desktopComputer.connection() !== null } })));
 ROUTES.push(createStatusRoutes({
   store, cfg,
   staticDir: STATIC_DIR,
