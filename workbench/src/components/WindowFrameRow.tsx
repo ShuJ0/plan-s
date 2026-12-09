@@ -5,13 +5,14 @@ import { t } from "@/lib/i18n";
 import type { WindowFrameState } from "../../electron/desktop-prefs.mjs";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
 import { SettingRow, Switch } from "./SettingsPrimitives";
+import { desktop } from "@/lib/desktop";
 
 /** Settings' switch for the window's own frame, on macOS and Windows: this desktop's choice. macOS changes at once;
  * Windows draws its own title bar only from the next start, which the row says, with a way to restart where this page
  * may. */
 export function WindowFrameRow() {
   const { capabilities } = useDesktopCapabilities();
-  const bridge = typeof window === "undefined" ? undefined : window.ogb?.windowFrame;
+  const bridge = typeof window === "undefined" ? undefined : desktop()?.windowFrame;
   const [state, setState] = useState<WindowFrameState | null>(null);
   useEffect(() => {
     if (!bridge) return;
@@ -21,7 +22,7 @@ export function WindowFrameRow() {
   }, [bridge]);
   const platform = capabilities.host?.platform;
   if (!bridge || !state || (platform !== "darwin" && platform !== "win32")) return null;
-  const relaunch = window.ogb?.relaunch;
+  const relaunch = desktop()?.relaunch;
   const toggle = () => void bridge.set(!state.on).then(setState).catch(() => {});
   return <div data-window-frame-switch>
     <SettingRow title={t("settings.windowFrame.title")} subtitle={t("settings.windowFrame.subtitle")}>

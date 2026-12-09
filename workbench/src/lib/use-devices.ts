@@ -8,6 +8,7 @@ import { withBots } from "./device-bots";
 import { buildDevices, type Device, type DeviceSources, type LentDevice, type SignedInDevice } from "./devices";
 import { isOwnerOrAdmin } from "./session";
 import { readSharedSessionState } from "./shared-session";
+import { desktop as desktopBridge } from "@/lib/desktop";
 
 /** How often the page reads its sources again while it is open and shown. */
 export const DEVICES_POLL_MS = 5_000;
@@ -36,18 +37,18 @@ export function useDevices({ here, client, name, kind }: { here: boolean; client
   const [botRows, setBotRows] = useState<BotComputerRow[] | null>(null);
   const [tunnels, setTunnels] = useState<DeviceSources["tunnels"]>(null);
   const [answered, setAnswered] = useState(false);
-  useEffect(() => (here ? window.ogb?.serverInstall?.onTunnels((next) => setTunnels(next)) : undefined), [here]);
+  useEffect(() => (here ? desktopBridge()?.serverInstall?.onTunnels((next) => setTunnels(next)) : undefined), [here]);
   const alive = useRef(true);
 
   const read = useCallback(async () => {
     if (client) { setAnswered(true); return; }
-    const environments = here ? window.ogb?.environments : undefined;
+    const environments = here ? desktopBridge()?.environments : undefined;
     const session = await readSharedSessionState().catch(() => null);
     const admin = isOwnerOrAdmin(session);
     await Promise.allSettled([
       environments?.state().then((next) => { if (alive.current) setPlaces(next); }),
       environments?.status?.().then((next) => { if (alive.current) setStatuses(next); }),
-      (here ? window.ogb?.computerSharing?.servers?.() : undefined)?.then((next) => { if (alive.current) setLending(next); }),
+      (here ? desktopBridge()?.computerSharing?.servers?.() : undefined)?.then((next) => { if (alive.current) setLending(next); }),
       admin ? api<{ sessions?: SignedInDevice[]; current?: string | null }>("/api/auth/sessions")
         .then((body) => { if (alive.current) setSessions({ sessions: Array.isArray(body.sessions) ? body.sessions : [], current: typeof body.current === "string" ? body.current : null }); }) : undefined,
       // Which computer each bot works on: an admin route too, read in the background so a sleeping Cloud stays asleep.
@@ -64,7 +65,7 @@ export function useDevices({ here, client, name, kind }: { here: boolean; client
     alive.current = true;
     void read();
     const timer = window.setInterval(() => { if (document.visibilityState === "visible") void read(); }, DEVICES_POLL_MS);
-    const stop = here ? window.ogb?.environments?.onStatus?.(() => void read()) : undefined;
+    const stop = here ? desktopBridge()?.environments?.onStatus?.(() => void read()) : undefined;
     return () => { alive.current = false; window.clearInterval(timer); stop?.(); };
   }, [read, here]);
 
@@ -75,7 +76,7 @@ export function useDevices({ here, client, name, kind }: { here: boolean; client
   }, [vpsConfig]);
 
   const devices = useMemo(() => withBots(buildDevices({
-    here: { name, kind, version: desktopAppVersion(), desktop: typeof window !== "undefined" && Boolean(window.ogb) },
+    here: { name, kind, version: desktopAppVersion(), desktop: typeof window !== "undefined" && Boolean(desktopBridge()) },
     places, statuses, lending, sessions, lent, vps, tunnels,
   }), botRows, kind, (botId) => bots.find((bot) => bot.id === botId)?.name ?? null), [name, kind, places, statuses, lending, sessions, lent, vps, tunnels, botRows, bots]);
 

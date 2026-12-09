@@ -1,3 +1,5 @@
+import { desktop } from "@/lib/desktop";
+
 export const APP_NAME = "Workbench";
 export const APP_REPOSITORY = "https://github.com/ShuJ0/plan-s";
 export const DOCS_URL = `${APP_REPOSITORY}/tree/main/docs`;
@@ -28,7 +30,7 @@ export function appVersion(): string {
 }
 
 export function desktopAppVersion(): string {
-  return (typeof window !== "undefined" && window.ogb?.app?.version) || appVersion();
+  return (typeof window !== "undefined" && desktop()?.app?.version) || appVersion();
 }
 
 const PLATFORM_NAMES: Record<string, string> = {
@@ -42,8 +44,9 @@ export function platformLabel(platform?: string): string | null {
 }
 
 export async function openExternalLink(url: string): Promise<void> {
-  if (window.ogb?.openExternal) {
-    await window.ogb.openExternal(ownerPageId(url) ? await ownerPageOnce(url) : url);
+  const bridge = desktop();
+  if (bridge?.openExternal) {
+    await bridge.openExternal(ownerPageId(url) ? await ownerPageOnce(url) : url);
     return;
   }
   window.open(url, "_blank", "noopener,noreferrer");

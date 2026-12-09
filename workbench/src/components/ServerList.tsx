@@ -13,6 +13,7 @@ import { SettingsLinkRow, SettingsRows } from "./SettingsPrimitives";
 import { LendComputerSwitch } from "./LendComputerSwitch";
 import { PlaceBadge } from "./settings/SettingsNav";
 import { MakeHomeLine, useHomeOffers } from "./MakeHomeLine";
+import { desktop } from "@/lib/desktop";
 
 type Saved = Awaited<ReturnType<NonNullable<NonNullable<Window["ogb"]>["environments"]>["state"]>>;
 type Entry = Saved["environments"][number];
@@ -69,7 +70,7 @@ export function ServerList({ saved, busy, sharingOffered, ownServers = [], appVe
   saved: Saved; busy: boolean; sharingOffered: boolean; ownServers?: OwnServerSharing[]; appVersion: string | null;
   onSwitch: (id: string) => void; onForget: (id: string) => void; onComputerAccess: (id: string) => void;
 }) {
-  const bridge = window.ogb?.environments;
+  const bridge = desktop()?.environments;
   const [statuses, setStatuses] = useState<ServerStatus[]>([]);
   const [hidden, setHidden] = useState<string[]>([]);
   const [sheet, setSheet] = useState<Sheet>(null);

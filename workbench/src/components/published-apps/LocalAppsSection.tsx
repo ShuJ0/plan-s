@@ -9,6 +9,7 @@ import { addLocalAppToDesktop, installLocalApp, removeLocalAppFromDesktop, unins
 import type { Action, AppState } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { desktopFailedText, LocalAppCard, type InstallActions } from "./LocalAppCard";
+import { desktop } from "@/lib/desktop";
 
 export const REMOVE_UNDO_MS = 6_000;
 export const SECTION_TITLE = "text-[17px] font-semibold text-ink";
@@ -34,7 +35,7 @@ export function chatOfApp(app: LocalApp, state: Pick<AppState, "bots">): Action 
 }
 
 export function openAppWindow(id: string): (() => void) | undefined {
-  const bridge = window.ogb?.localApps;
+  const bridge = desktop()?.localApps;
   return bridge ? () => void bridge.openWindow(id).catch(() => undefined) : undefined;
 }
 

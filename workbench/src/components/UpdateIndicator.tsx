@@ -11,6 +11,7 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { useDesktopCapabilities, windowFramed } from "./DesktopCapabilities";
+import { desktop } from "@/lib/desktop";
 
 export function updateIndicatorShown(state: UpdaterState | null): boolean {
   return Boolean(state && ["downloading", "preparing", "downloaded", "installing"].includes(state.status));
@@ -158,7 +159,7 @@ export function UpdateCard({
     };
   }, [returnFocusRef]);
 
-  const updater = window.ogb?.updater;
+  const updater = desktop()?.updater;
   const handoff = state.installMode === "handoff";
   const highlights = releaseHighlights(state.releaseNotes);
   const downloading = status === "downloading" || status === "preparing";

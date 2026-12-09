@@ -6,6 +6,7 @@ import type { AppEventAttempt, AppEventCatalog, AppTrigger, AppTriggerFilter, Ap
 import type { ServerFrame } from "../../shared/wire";
 import { listenLiveFrames } from "@/lib/live-events";
 import { api } from "@/state/store";
+import { desktop } from "@/lib/desktop";
 
 export type { AppEventAttempt, AppEventCatalog, AppEventType, AppTrigger, AppTriggerFilter, AppTriggerService } from "../../shared/app-triggers";
 
@@ -55,7 +56,7 @@ export function loadAppTriggers(): Promise<void> {
 
 function start(): void {
   // A remote client reaches only routines, as for webhooks.
-  if (started || (typeof window !== "undefined" && window.ogb?.remoteClient?.active)) return;
+  if (started || (typeof window !== "undefined" && desktop()?.remoteClient?.active)) return;
   started = true;
   listenLiveFrames({ onFrame: applyAppTriggerFrame, onMissedFrames: () => void loadAppTriggers() });
   void loadAppTriggers();

@@ -9,6 +9,7 @@ import { t } from "@/lib/i18n";
 import { RefreshEngines } from "./EngineLibrary";
 import { keyForInstance } from "./keys/key-catalog";
 import { openKeySettings } from "./keys/key-focus";
+import { desktop } from "@/lib/desktop";
 
 /** After an install pointed this engine at the app's own copy: says so on its card, Ready or not, until dismissed. */
 export function AppCopyNotice({ instance, className }: { instance: InstanceInfo; className?: string }) {
@@ -33,7 +34,7 @@ export function AppCopyNotice({ instance, className }: { instance: InstanceInfo;
 /** Installed but not signed in. Only OpenCode ships such a build today, and its free models need no account. */
 export function AppCopySetup({ instance, className, unframed }: { instance: InstanceInfo; className?: string; unframed: boolean }) {
   const dispatch = useStoreDispatch();
-  const remote = window.ogb?.remoteClient?.active === true;
+  const remote = desktop()?.remoteClient?.active === true;
   return (
     <div data-engine-setup-app-copy className={cn(!unframed && "rounded-xl border border-hairline/40 bg-control/30 p-3", className)}>
       <div className="flex items-start gap-2.5">

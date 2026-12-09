@@ -29,6 +29,7 @@ import { Switch } from "./SettingsPrimitives";
 import { KeysLink } from "./keys/KeysLink";
 import { VOICE_PLAYBACK_RATES } from "../../shared/voice-playback";
 import { imeComposing } from "@/lib/send-key";
+import { desktop } from "@/lib/desktop";
 
 export function VoiceSettings({
   bot,
@@ -242,8 +243,9 @@ export function VoiceSettings({
     if (!nextKey || !cloudProvider || keyDraft.provider !== cloudProvider.id) return Promise.resolve();
     setSaving(true);
     setError(null);
-    const request = window.ogb?.setCredential
-      ? window.ogb.setCredential(cloudProvider.credential, nextKey)
+    const bridge = desktop();
+    const request = bridge?.setCredential
+      ? bridge.setCredential(cloudProvider.credential, nextKey)
       : sendConfig({ patch: { tts: { [cloudProvider.configField]: nextKey } } });
     return request
       .then((status: ConfigStatus) => {

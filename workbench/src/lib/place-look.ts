@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 type CloudSwatch = string | null;
 import type { PlaceColorOutcome, PlaceLook } from "../../electron/place-look.mjs";
+import { desktop } from "@/lib/desktop";
 
 let current: PlaceLook | null = null;
 let started = false;
 const listeners = new Set<(look: PlaceLook | null) => void>();
 
 function bridge() {
-  const workspaces = typeof window === "undefined" || window.ogb?.remoteClient?.active ? undefined : window.ogb?.workspaces;
+  const workspaces = typeof window === "undefined" || desktop()?.remoteClient?.active ? undefined : desktop()?.workspaces;
   return workspaces?.look ? workspaces : undefined;
 }
 

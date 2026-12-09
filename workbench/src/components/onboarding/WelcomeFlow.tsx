@@ -11,11 +11,12 @@ import { sendConfig } from "@/state/config-write-store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { aiReadyForChat, FirstAiScreen } from "./FirstAiScreen";
 import { localDesktopPage } from "./welcome-viewer";
+import { desktop } from "@/lib/desktop";
 
 /** A genuine first run on this computer's own page names the person after its account, where their profile has none
  * (never on a Cloud, a Team Cloud or a remote page). The name stays theirs to change in Settings. */
 async function nameFromComputer(config: ConfigStatus | null, done: (config: ConfigStatus) => void): Promise<void> {
-  const bridge = window.ogb;
+  const bridge = desktop();
   if (!config || config.onboarding?.completedAt || config.profile?.name?.trim() || config.cloudHome || config.team) return;
   if (!localDesktopPage() || bridge?.remoteClient?.active) return;
   const name = await bridge?.desktopProfile?.systemName().catch(() => null);

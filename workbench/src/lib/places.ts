@@ -8,6 +8,7 @@ type CloudRemoveOutcome = any;
 const ipcErrorText = (cause: unknown): string | null =>
   cause instanceof Error && cause.message ? cause.message.replace(/^Error invoking remote method '[^']*':\s*(?:\w*Error:\s*)?/u, "") : null;
 import { t } from "@/lib/i18n";
+import { desktop } from "@/lib/desktop";
 
 const NONE: RailState = { places: [], add: { cloud: false, link: false, address: false } };
 let current: RailState = NONE;
@@ -15,7 +16,7 @@ let started = false;
 const listeners = new Set<(state: RailState) => void>();
 
 function bridge() {
-  const workspaces = typeof window === "undefined" || window.ogb?.remoteClient?.active ? undefined : window.ogb?.workspaces;
+  const workspaces = typeof window === "undefined" || desktop()?.remoteClient?.active ? undefined : desktop()?.workspaces;
   return workspaces?.places ? workspaces : undefined;
 }
 
@@ -115,7 +116,7 @@ export function computerName(place: Pick<RailPlace, "profile"> & Partial<Pick<Ra
   return place.profile && place.named && place.name ? place.name : t("rail.thisComputer");
 }
 
-export type WorkspaceState = Awaited<ReturnType<NonNullable<NonNullable<typeof window.ogb>["workspaces"]>["state"]>>;
+export type WorkspaceState = Awaited<ReturnType<NonNullable<NonNullable<Window["ogb"]>["workspaces"]>["state"]>>;
 
 const CLOUD_HOME_NAME = "My Cloud";
 

@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { activeLocale, t } from "@/lib/i18n";
 import { en, type LocaleKey } from "@/locales";
 import type { UpdaterState } from "@/types/ogb";
+import { desktop } from "@/lib/desktop";
 
 export type { UpdaterState };
 
 export function useUpdaterState(): UpdaterState | null {
   const [state, setState] = useState<UpdaterState | null>(null);
-  useEffect(() => window.ogb?.updater?.onState(setState), []);
-  return window.ogb?.updater ? state : null;
+  useEffect(() => desktop()?.updater?.onState(setState), []);
+  return desktop()?.updater ? state : null;
 }
 
 const UPDATE_TEXT: Record<NonNullable<UpdaterState["messageCode"]>, LocaleKey> = {
@@ -39,5 +40,5 @@ export function updaterMessage(state: UpdaterState | null | undefined, { restart
 
 /** Restarts into the downloaded update (or, for a handed-off install, copies its command), as the update card's button does. */
 export function installUpdate(): Promise<void> {
-  return window.ogb?.updater?.install() ?? Promise.resolve();
+  return desktop()?.updater?.install() ?? Promise.resolve();
 }

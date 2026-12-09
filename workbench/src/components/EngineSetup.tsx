@@ -21,6 +21,7 @@ import { openKeySettings } from "./keys/key-focus";
 import { KeyRow, SavedKeyLine } from "./keys/KeyRow";
 import { OllamaStatusLine } from "./OllamaStatusLine";
 import { keyOnlyEngine } from "../../shared/engine-sign-in";
+import { desktop } from "@/lib/desktop";
 
 export function needsSignIn(instance: InstanceInfo | undefined): boolean {
   return instance?.snapshot.state === "available" && instance.snapshot.authenticated === false;
@@ -36,7 +37,7 @@ export function needsCli(instance: InstanceInfo | undefined): boolean {
 }
 
 export function serverTerminal(cloudHome: boolean): boolean {
-  return Boolean(window.ogb?.openInstallTerminal) && window.ogb?.remoteClient?.active !== true && !cloudHome;
+  return Boolean(desktop()?.openInstallTerminal) && desktop()?.remoteClient?.active !== true && !cloudHome;
 }
 
 export function CommandRow({
@@ -66,7 +67,7 @@ export function CommandRow({
     : status === "failed" ? <X size={size} className="text-danger" /> : <Copy size={size} />;
 
   const openTerminal = async () => {
-    const opened = await window.ogb!.openInstallTerminal!(command);
+    const opened = await desktop()!.openInstallTerminal!(command);
     settle(opened ? "opened" : "copied");
   };
 
@@ -379,7 +380,8 @@ function ManagedEngineSetup({ instance, signInOnly, autoStart = false, onDone }:
   });
 
   const openLink = async (link: string) => {
-    if (window.ogb?.openExternal) await window.ogb.openExternal(link);
+    const bridge = desktop();
+    if (bridge?.openExternal) await bridge.openExternal(link);
     else window.open(link, "_blank", "noopener,noreferrer");
   };
 
@@ -584,7 +586,7 @@ export const openKeysFor = (instance?: InstanceInfo) =>
   openKeySettings(instance ? keyForInstance(instance.instanceId) ?? (instance.driverKind === "openai-compat" ? "openaiCompat" : undefined) : undefined);
 
 export function ApiKeyHint({ instance }: { instance: InstanceInfo }) {
-  const key = window.ogb?.remoteClient?.active === true ? undefined : inlineKey(instance);
+  const key = desktop()?.remoteClient?.active === true ? undefined : inlineKey(instance);
   return (
     <>
       <div className="mt-0.5 text-[12px] leading-4 text-ink-tertiary">{t("model.apiKeyHint")}</div>
@@ -613,7 +615,7 @@ export function InstanceAccountNotes({ instance, listsModels }: { instance: Inst
 
 function ApiKeyEngineSetup({ instance, className, unframed, configured = false }: { instance: InstanceInfo; className?: string; unframed: boolean; configured?: boolean }) {
   const { dispatch } = useStore();
-  const remote = window.ogb?.remoteClient?.active === true;
+  const remote = desktop()?.remoteClient?.active === true;
   const inline = remote ? undefined : inlineKey(instance);
   const copy = configured
     ? { title: "engineSetup.apiKey.configuredTitle", description: remote ? "engineSetup.apiKey.configuredRemote" : inline ? null : "engineSetup.apiKey.configuredDescription", action: "engineSetup.apiKey.change" } as const

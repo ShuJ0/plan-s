@@ -19,6 +19,7 @@ import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { ASK_DARK_PRIMARY, ASK_QUIET_BUTTON } from "./AskCard";
 import { ELEVATED_CARD } from "./elevated";
 import { ServiceIcon, type ToolkitCard } from "./ServiceIcon";
+import { desktop } from "@/lib/desktop";
 
 /** Where the suggestion's Connect stands. */
 export type SuggestionPhase = "checking" | "ready" | "starting" | "waiting" | "stalled" | "failed" | "blocked" | "connected";
@@ -69,7 +70,7 @@ export function useSignInImport(botId: string, _threadId: string, site: string):
   const [offered, setOffered] = useState<string | null>(null);
   useEffect(() => {
     setOffered(null);
-    const bridge = window.ogb?.browserCookies;
+    const bridge = desktop()?.browserCookies;
     if (!ready || !site || !bridge) return;
     let live = true;
     void bridge.offer({ botId, threadId: scope, site }).then((answer) => { if (live && answer.offered) setOffered(site); }, () => undefined);

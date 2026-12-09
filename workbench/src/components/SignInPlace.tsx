@@ -3,6 +3,7 @@ import { useCopyFeedback } from "@/lib/copy-text";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useWindowPlace, windowPlaceName } from "./WindowPlaceTitle";
+import { desktop } from "@/lib/desktop";
 
 /** The place whose page the desktop app shows when it is not this computer: an engine signed in here is signed in
  * there, while the provider's page opens in this computer's browser. Null on this computer's own page, in a browser,
@@ -15,7 +16,7 @@ export function useRemoteSignInPlace(): string | null {
 /** Whether a link can still be opened once the click that asked for it is over: another place's page in the desktop app
  * has no bridge to this computer's browser, and Chromium blocks a late window.open as a popup. */
 export function opensLinkLater(): boolean {
-  return typeof window === "undefined" || !window.ogb || Boolean(window.ogb.openExternal);
+  return typeof window === "undefined" || !desktop() || Boolean(desktop()!.openExternal);
 }
 
 /** Says, on another place's page, which browser the sign-in uses and where it is kept. */

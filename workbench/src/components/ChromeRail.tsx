@@ -5,6 +5,7 @@ import { wearSkin } from "@/lib/skins";
 import { AccountsSheet, useAccountsSheet } from "./AccountMenu";
 import { DesktopCapabilitiesProvider } from "./DesktopCapabilities";
 import { PlacesRail } from "./PlacesRail";
+import { desktop } from "@/lib/desktop";
 
 /** The window's own rail of places (main's chrome-rail.mjs): this app's page in a narrow view at the window's left edge,
  * beside whichever place's page the window shows, in the skin and language of the app. Its sheets cover the window
@@ -13,7 +14,7 @@ export function ChromeRail() {
   usePageLanguage(effectiveLanguage(useLanguageChoice(), undefined));
   // The page beside the rail chose its skin. A worn theme chooses its own skin, so ask the server what is worn now
   // rather than painting that page's skin over the theme's.
-  useEffect(() => window.ogb?.rail?.onSkin?.((skin) => {
+  useEffect(() => desktop()?.rail?.onSkin?.((skin) => {
     void loadTheme().then(() => { if (!wornTheme()) wearSkin(skin); });
   }), []);
   const accounts = useAccountsSheet();

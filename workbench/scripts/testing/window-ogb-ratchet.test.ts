@@ -5,9 +5,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const ROOT = new URL("../../", import.meta.url);
-// 414 reads in 192 files at the review baseline, 5 of them in the adapter.
-const READ_CAP = 409;
-const FILE_CAP = 191;
+// 414 reads in 192 files at the review baseline; the adapter's own read is the only one left.
+const READ_CAP = 0;
+const FILE_CAP = 0;
 const ADAPTER = /^src\/lib\/desktop(?:\.ts|\/)/;
 
 function sourceFiles(): string[] {

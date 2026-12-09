@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { t } from "@/lib/i18n";
 import { savedKeysUnreadable } from "@/lib/saved-keys-reset";
+import { desktop } from "@/lib/desktop";
 
 /** The desktop's open "Reset saved keys" question, shared by every button so a remounted one cannot ask again. */
 let asking: Promise<void> | null = null;
@@ -25,7 +26,7 @@ export function SavedKeysReset({ notice = false }: { notice?: boolean }) {
   const reset = () => {
     if (asking) return;
     setPending(true);
-    const request = Promise.resolve(window.ogb?.credentialStore?.reset()).then(() => {}, () => {});
+    const request = Promise.resolve(desktop()?.credentialStore?.reset()).then(() => {}, () => {});
     asking = request.finally(() => {
       asking = null;
       setPending(false);

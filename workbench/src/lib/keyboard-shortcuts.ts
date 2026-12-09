@@ -2,6 +2,7 @@ import type { SendKey } from "./send-key";
 import { START_FRESH_KEYS } from "./start-fresh";
 import { t } from "@/lib/i18n";
 import { en, type LocaleKey } from "@/locales";
+import { desktop } from "@/lib/desktop";
 
 export interface ShortcutItem {
   id: string;
@@ -265,8 +266,8 @@ export function shouldOpenKeyboardShortcuts(event: KeyboardEvent): boolean {
 }
 
 export function isMacPlatform(): boolean {
-  if (typeof window !== "undefined" && window.ogb?.platform) {
-    return window.ogb.platform === "darwin";
+  if (typeof window !== "undefined" && desktop()?.platform) {
+    return desktop()!.platform === "darwin";
   }
   if (typeof navigator !== "undefined" && navigator.userAgent) {
     return navigator.userAgent.includes("Mac");

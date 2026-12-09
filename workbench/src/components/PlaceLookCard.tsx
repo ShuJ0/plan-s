@@ -9,6 +9,7 @@ import { SettingRow, SettingsRows } from "./SettingsPrimitives";
 import { SwatchRadios } from "./SwatchRadios";
 import { useSettingsPlace } from "./settings/settings-place";
 import { sameFields, useStoreSelector } from "@/state/store-select";
+import { desktop } from "@/lib/desktop";
 
 /** The sidebar's look, as two rows of Settings: its colour, in the six swatches the rail's circles use, and its picture,
  * kept on the place's own server for everyone there. Both start plain. This computer's colour is the app's own; a
@@ -20,7 +21,7 @@ export function PlaceLookRows() {
   const place = useSettingsPlace();
   const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
   const admin = useOwnerOrAdmin() === true;
-  const computer = window.ogb?.app?.ownPage === true;
+  const computer = desktop()?.app?.ownPage === true;
   const [pending, setPending] = useState<CloudSwatch | null>(null);
   const [outcome, setOutcome] = useState<PlaceColorOutcome | null>(null);
   const locked = look?.change === null;

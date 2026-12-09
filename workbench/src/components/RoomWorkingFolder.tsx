@@ -5,6 +5,7 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { shortPath } from "@/lib/short-path";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
+import { desktop } from "@/lib/desktop";
 
 /**
  * PATCHed directly, not via patchGroup: the server validates the path, and a rejected folder must not stick in local
@@ -16,7 +17,7 @@ export function RoomWorkingFolder({ group, heading = true }: { group: Group; hea
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const canPick = Boolean(window.ogb?.pickFolder);
+  const canPick = Boolean(desktop()?.pickFolder);
   const pinned = group.pinnedCwd;
   const locked = pinned !== undefined;
   const shownCwd = locked ? (pinned ?? undefined) : group.cwd;
@@ -34,7 +35,7 @@ export function RoomWorkingFolder({ group, heading = true }: { group: Group; hea
     }
   };
   const pick = async () => {
-    const chosen = await window.ogb?.pickFolder?.(group.cwd);
+    const chosen = await desktop()?.pickFolder?.(group.cwd);
     if (chosen) void save(chosen);
   };
 

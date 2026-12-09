@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { cacheDesktopCapabilities, initialDesktopCapabilities, loadDesktopCapabilities } from "@/lib/desktop";
+import { cacheDesktopCapabilities, desktop, initialDesktopCapabilities, loadDesktopCapabilities } from "@/lib/desktop";
 
 type DesktopState = {
   capabilities: DesktopCapabilities;
@@ -8,19 +8,19 @@ type DesktopState = {
 
 const DesktopContext = createContext<DesktopState>({
   capabilities: initialDesktopCapabilities(),
-  ready: typeof window === "undefined" || !window.ogb,
+  ready: !desktop(),
 });
 
 export function DesktopCapabilitiesProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<DesktopState>(() => ({
     capabilities: initialDesktopCapabilities(),
-    ready: typeof window === "undefined" || !window.ogb,
+    ready: !desktop(),
   }));
 
   useEffect(() => {
     let alive = true;
     let eventRevision = 0;
-    const unsubscribe = window.ogb?.onCapabilitiesChanged?.((capabilities) => {
+    const unsubscribe = desktop()?.onCapabilitiesChanged?.((capabilities) => {
       eventRevision += 1;
       if (alive) setState({ capabilities: cacheDesktopCapabilities(capabilities), ready: true });
     });

@@ -9,6 +9,7 @@ import type { LocaleKey } from "@/locales";
 import { sendConfig } from "@/state/config-write-store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { Spotlight } from "./Spotlight";
+import { desktop } from "@/lib/desktop";
 
 const MASCOT: Record<TourStep["id"], MausState> = {
   "tour.composer": "happy",
@@ -185,7 +186,7 @@ export function GuidedTour() {
   }, [active, step, advance]);
 
   if (!active || !step) return null;
-  if (window.ogb?.remoteClient?.active === true) return null;
+  if (desktop()?.remoteClient?.active === true) return null;
 
   const { current, total } = stepNumber(step);
   const closing = step.id === "tour.done";

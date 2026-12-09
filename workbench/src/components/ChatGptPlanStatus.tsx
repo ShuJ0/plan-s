@@ -3,12 +3,13 @@ import { ExternalLink } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { openExternalLink } from "@/lib/app-links";
 import { CodexMark } from "./ProviderIcons";
+import { desktop } from "@/lib/desktop";
 
 export const CHATGPT_USAGE_URL = "https://chatgpt.com/settings/usage";
 
 export function ManageUsageLink({ href, className, children }: { href: string; className: string; children?: ReactNode }) {
   return <a href={href} target="_blank" rel="noopener noreferrer" className={className} onClick={(event) => {
-    if (window.ogb?.openExternal) { event.preventDefault(); void openExternalLink(href); }
+    if (desktop()?.openExternal) { event.preventDefault(); void openExternalLink(href); }
   }}>{t("engineSetup.chatgpt.manageUsage")}{children}</a>;
 }
 

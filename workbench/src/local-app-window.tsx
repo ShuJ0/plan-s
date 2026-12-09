@@ -5,6 +5,7 @@ import { LocalAppView } from "@/components/published-apps/LocalAppView";
 import { productName } from "@/lib/brand";
 import { useLocalApps } from "@/lib/local-apps";
 import { BotEditorStore, initialState, type useStore } from "@/state/store";
+import { desktop } from "@/lib/desktop";
 
 /** "Go to chat" from here brings the main window to the app's conversation. */
 function chatLink(threadId: string, botId: string): string {
@@ -18,7 +19,7 @@ export function LocalAppWindow({ id }: { id: string }) {
   const { apps } = useLocalApps();
   const name = apps?.find((app) => app.id === id)?.name;
   useEffect(() => { document.title = name ? `${name} · ${productName()}` : productName(); }, [name]);
-  const openChat = window.ogb?.localApps?.openChat;
+  const openChat = desktop()?.localApps?.openChat;
   return (
     <BotEditorStore value={value}>
       <div data-local-app-window={id} className="flex h-dvh min-h-0 flex-col bg-app">

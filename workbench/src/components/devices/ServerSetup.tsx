@@ -9,6 +9,7 @@ import type { LocaleKey } from "@/locales";
 import { MakeHomeConfirm } from "../MakeHomeLine";
 import { SETTINGS_INPUT, SettingsField } from "../SettingsPrimitives";
 import { CommandRow } from "./PairCodePanel";
+import { desktop } from "@/lib/desktop";
 
 const BODY = "text-[13px] leading-[18px] text-ink-secondary";
 const OTHER = "\u0000other";
@@ -219,7 +220,7 @@ export interface ServerSetupProps {
 /** Your own server, set up from here: pick a machine this computer reaches over SSH, then one calm list of steps until
  * it's ready. The commands to copy stay one quiet link away. */
 export function ServerSetup({ advanced, manual, byHand, onByHand, onFinished }: ServerSetupProps) {
-  const bridge = window.ogb?.serverInstall;
+  const bridge = desktop()?.serverInstall;
   const [view, setView] = useState<InstallView | null>(null);
   const [hosts, setHosts] = useState<SshHost[] | null>(null);
   const [chosen, setChosen] = useState("");
@@ -239,7 +240,7 @@ export function ServerSetup({ advanced, manual, byHand, onByHand, onFinished }: 
   }, [bridge]);
   const resultId = view?.status === "done" ? view.result?.id ?? null : null;
   useEffect(() => {
-    const offers = window.ogb?.workspaces?.homeOffers;
+    const offers = desktop()?.workspaces?.homeOffers;
     if (!resultId || !offers) return;
     let current = true;
     // Main learns who owns a new server in the background: ask a few times while Ready is open.
@@ -275,7 +276,7 @@ export function ServerSetup({ advanced, manual, byHand, onByHand, onFinished }: 
     if (view.status === "done") {
       const finish = () => { const id = view.result?.id ?? null; reset(); onFinished(id); };
       return <Ready view={view} homeOffered={Boolean(resultId && homeOffers.includes(resultId))}
-        onOpen={() => { const id = view.result?.id; reset(); if (id) void window.ogb?.environments?.switch(id); }}
+        onOpen={() => { const id = view.result?.id; reset(); if (id) void desktop()?.environments?.switch(id); }}
         onDone={finish} onHomeStarted={finish} />;
     }
     return (
@@ -290,7 +291,7 @@ export function ServerSetup({ advanced, manual, byHand, onByHand, onFinished }: 
           {view.status === "failed" && <>
             <button type="button" data-setup-retry="" className="ui-button ui-button-primary" onClick={() => start(lastInput.current ?? { target: view.target ?? "" })}>{t("serverSetup.tryAgain")}</button>
             {failure && BY_HAND.has(failure.code) && <button type="button" className="ui-button" onClick={() => { reset(); onByHand(true); }}>{t("serverSetup.byHand")}</button>}
-            <CopyDetails text={setupDetails(view, window.ogb?.app?.version ?? null)} />
+            <CopyDetails text={setupDetails(view, desktop()?.app?.version ?? null)} />
             <button type="button" data-setup-back="" className="settings-quiet cursor-pointer" onClick={reset}>{t("serverSetup.change")}</button>
           </>}
         </span>
