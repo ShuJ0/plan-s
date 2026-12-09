@@ -20,11 +20,42 @@ export interface RouteContext {
 /** Resolve with PASS to decline; anything else means the request was answered. */
 export type RouteHandler = (ctx: RouteContext) => Promise<typeof PASS | void>;
 
+/** A path a table entry answers: the exact path, or a pattern whose captures its handler reads. */
+export type RoutePath = string | RegExp;
+
+/** A pattern entry's path captures; null for a literal entry. */
+export type RouteMatch = RegExpExecArray | null;
+
+/** An entry already matched, so it still declines with PASS but not with another path. */
+export type RouteEntryHandler = (ctx: RouteContext, match: RouteMatch) => Promise<typeof PASS | void>;
+
+/** One row of the route table: the method and path it answers, and its handler. */
+export interface RouteEntry {
+  readonly method: string;
+  readonly path: RoutePath;
+  readonly handler: RouteEntryHandler;
+}
+
+/** A route module: today's whole-table handler, or its entries for the application's table. */
+export type Route = RouteHandler | RouteEntry;
+
+const wrote = (res: ServerResponse) => res.headersSent || res.writableEnded;
+
 /** True means stop routing. A handler that wrote a response but returned PASS still counts as answered. */
-export async function dispatchRoutes(routes: readonly RouteHandler[], ctx: RouteContext): Promise<boolean> {
+export async function dispatchRoutes(routes: readonly Route[], ctx: RouteContext): Promise<boolean> {
   for (const route of routes) {
-    const out = await route(ctx);
-    if (out !== PASS || ctx.res.headersSent || ctx.res.writableEnded) return true;
+    if (typeof route === "function") {
+      const out = await route(ctx);
+      if (out !== PASS || wrote(ctx.res)) return true;
+      continue;
+    }
+    if (route.method !== ctx.method) continue;
+    let match: RouteMatch;
+    if (route.path instanceof RegExp) match = route.path.exec(ctx.path);
+    else if (route.path === ctx.path) match = null;
+    else continue;
+    const out = await route.handler(ctx, match);
+    if (out !== PASS || wrote(ctx.res)) return true;
   }
   return false;
 }
