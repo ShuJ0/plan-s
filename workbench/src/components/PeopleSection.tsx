@@ -222,9 +222,10 @@ export function PeopleSection({ simple = false, startOpen = false }: { simple?: 
         api("/api/settings/custom-domain").catch(() => null),
         serverFetch("/.well-known/openmausbot/environment").then((res) => (res.ok ? res.json() : null)).catch(() => null),
       ]);
+      const signIn = (config as { signIn?: SignInLists }).signIn;
       const current: SignInLists = {
-        admins: Array.isArray(config?.signIn?.admins) ? config.signIn.admins : [],
-        members: Array.isArray(config?.signIn?.members) ? config.signIn.members : [],
+        admins: Array.isArray(signIn?.admins) ? signIn.admins : [],
+        members: Array.isArray(signIn?.members) ? signIn.members : [],
       };
       const authority = readMembership(config);
       setMembership(authority);

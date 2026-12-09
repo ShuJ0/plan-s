@@ -1,29 +1,18 @@
-import { useState } from "react";
-import { api, type ConfigStatus } from "@/state/store";
+import { useConfigWrite } from "@/state/config-write";
 import { t } from "@/lib/i18n";
 import { continueAfterLimitEnabled } from "@/lib/feature-flags";
 import { SettingRow, SettingsRows, Switch } from "./SettingsPrimitives";
-import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { useStoreSelector } from "@/state/store-select";
 
 /** One switch: a turn that stops on a usage limit with a known reset sets up its own "continue when the limit resets". */
 export function ContinueAfterLimitSetting() {
-  const config = useStoreSelector((s) => s.config), dispatch = useStoreDispatch();
-  const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const config = useStoreSelector((s) => s.config);
+  const { save, saving, error } = useConfigWrite({ dedupe: true });
   const enabled = continueAfterLimitEnabled(config);
+  const failed = error !== null;
 
-  const toggle = async () => {
-    if (saving) return;
-    setSaving(true);
-    setFailed(false);
-    try {
-      const next: ConfigStatus = await api("/api/config", { method: "PATCH", body: JSON.stringify({ features: { continueAfterLimit: !enabled } }) });
-      dispatch({ type: "configStatus", config: next });
-    } catch {
-      setFailed(true);
-    } finally {
-      setSaving(false);
-    }
+  const toggle = () => {
+    void save({ method: "PATCH", patch: { features: { continueAfterLimit: !enabled } } });
   };
 
   return (

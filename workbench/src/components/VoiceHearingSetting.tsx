@@ -1,6 +1,6 @@
-import { useContext, useState } from "react";
-import { api, type ConfigStatus } from "@/state/store";
-import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { useContext } from "react";
+import { useConfigWrite } from "@/state/config-write";
+import { sameFields, useStoreSelector } from "@/state/store-select";
 import { intlLocale, t } from "@/lib/i18n";
 import { ownElevenLabsKey, scribeChosen } from "@/lib/speech";
 import { Select } from "./Select";
@@ -32,18 +32,11 @@ export function VoiceHearingSetting() {
     on: scribeChosen(s.config),
     language: s.config?.tts?.hearLanguage ?? "",
   }), sameFields);
-  const dispatch = useStoreDispatch();
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { save: saveConfig, saving, error } = useConfigWrite();
   const settings = useContext(SettingsLook);
   if (!hasKey) return null;
   const save = (tts: { hearWith?: "device" | "elevenlabs"; hearLanguage?: string }) => {
-    setSaving(true);
-    setError(null);
-    api("/api/config", { method: "PUT", body: JSON.stringify({ tts }) })
-      .then((status: ConfigStatus) => dispatch({ type: "configStatus", config: status }))
-      .catch((failure: Error) => setError(failure.message))
-      .finally(() => setSaving(false));
+    void saveConfig({ patch: { tts } });
   };
   const toggle = <Switch checked={on} disabled={saving} aria-label={t("voice.hearWithEleven")} onClick={() => save({ hearWith: on ? "device" : "elevenlabs" })} />;
   const picker = (
