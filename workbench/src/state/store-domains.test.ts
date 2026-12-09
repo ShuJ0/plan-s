@@ -1,0 +1,71 @@
+// @vitest-environment happy-dom
+import { act, createElement, type ReactNode } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { initialState, type AppState } from "./store";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+import { StoreSourceContext, type StoreSource } from "./store-context";
+import { useSettingsStore } from "./store-domains";
+
+function testStore(initial: AppState = initialState) {
+  let state = initial;
+  const listeners = new Set<() => void>();
+  const dispatch = vi.fn();
+  const source: StoreSource = {
+    getState: () => state,
+    subscribe: (listener) => { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    dispatch,
+    flushBotPatches: async () => null,
+    refreshInstances: async () => {},
+    refreshModels: async () => {},
+  };
+  return {
+    source,
+    dispatch,
+    set(patch: Partial<AppState>) {
+      act(() => {
+        state = { ...state, ...patch };
+        for (const listener of listeners) listener();
+      });
+    },
+  };
+}
+
+let host: HTMLDivElement | null = null;
+let root: Root | null = null;
+function mount(source: StoreSource, node: ReactNode) {
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  act(() => root!.render(createElement(StoreSourceContext.Provider, { value: source }, node)));
+}
+afterEach(() => {
+  if (root) act(() => root!.unmount());
+  host?.remove();
+  root = null;
+  host = null;
+});
+
+describe("store domains", () => {
+  it("settings: reads config and dispatch, and draws again only when config changes", () => {
+    const store = testStore();
+    let draws = 0;
+    let seen: ReturnType<typeof useSettingsStore> | null = null;
+    function Probe() { draws += 1; seen = useSettingsStore(); return null; }
+
+    mount(store.source, createElement(Probe));
+    expect(draws).toBe(1);
+    expect(seen!.config).toBeNull();
+    expect(seen!.dispatch).toBe(store.dispatch);
+
+    store.set({ connected: !store.source.getState().connected });
+    expect(draws).toBe(1);
+
+    const config = { cloudHome: true } as AppState["config"];
+    store.set({ config });
+    expect(draws).toBe(2);
+    expect(seen!.config).toBe(config);
+  });
+});

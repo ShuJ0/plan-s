@@ -61,7 +61,6 @@ const READS: Record<string, number> = {
   "src/components/UsageSection.tsx": 4,
   "src/components/VoiceEveryReplySetting.tsx": 1,
   "src/components/VoiceHearingSetting.tsx": 1,
-  "src/components/VoiceSettings.tsx": 1,
   "src/components/VoiceSetupDialog.tsx": 1,
   "src/components/WebPanelPage.tsx": 2,
   "src/components/WebhookTrigger.tsx": 1,
