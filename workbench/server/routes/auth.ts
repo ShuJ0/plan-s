@@ -27,7 +27,7 @@ import { z } from "zod";
 import type { GroupRecord } from "../store.ts";
 import type { HandoffOpener } from "../coordinator.ts";
 import type { InternalCapability } from "../internal-capability.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { PASS, type RouteEntry } from "./table.ts";
 
 export interface AuthRouteDeps {
   ENVIRONMENT_ID: string;
@@ -66,16 +66,18 @@ export interface AuthRouteDeps {
   mintInternalCapability: (capability: Omit<InternalCapability, "orphanExpiresAt" | "turnStartedAt">, { perTurn }?: { perTurn?: boolean | undefined; }) => string;
 }
 
-export function createAuthRoutes(deps: AuthRouteDeps): RouteHandler {
+export function createAuthRoutes(deps: AuthRouteDeps): RouteEntry[] {
   const { ENVIRONMENT_ID, HOSTED_WORKSPACE, CLOUD_HOME, ownHome, ownerLends, teamHost } = deps;
   const { threadStarters, actorKey, conversationShares, CLOUD_PERSONAL, cloudOwnerSession, reactorFor } = deps;
   const { sessions, SESSION_COOKIE, publicUrl, cfg, TEAM_LABEL, DESKTOP_MANAGED } = deps;
   const { sharedComputerControl, managedPolicy, sessionPersonName, orgLibrary, MAX_COMMS_DEPTH, store } = deps;
   const { activeInternalGenerationByThread, coordinator, ENDED, standInRoots, beginInternalCapabilityGeneration, connectorThread } = deps;
   const { handoffOpener, delegatedLevel, approvalModeForTurn, mintInternalCapability } = deps;
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    let m: RegExpMatchArray | null = null;
-    if (method === "GET" && path === "/api/auth/session") {
+  return [
+    {
+      method: "GET",
+      path: "/api/auth/session",
+      handler: async ({ res, auth, json }) => {
       return json(
         res,
         200,
@@ -97,17 +99,29 @@ export function createAuthRoutes(deps: AuthRouteDeps): RouteHandler {
               ...(reactorFor(auth).by !== "user" ? { reactor: reactorFor(auth).by } : {}),
             } satisfies SignedInSessionResponse,
       );
-    }
-    if (method === "POST" && path === "/api/auth/stream-ticket") {
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/auth/stream-ticket",
+      handler: async ({ res, auth, json }) => {
       if (auth.kind === "loopback") return json(res, 200, { ticket: null, reason: "loopback needs no ticket" });
       return json(res, 200, sessions.issueStreamTicket(auth.session.id));
-    }
-    if (method === "POST" && path === "/api/auth/logout") {
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/auth/logout",
+      handler: async ({ res, auth, json }) => {
       if (auth.kind === "session") sessions.revoke(auth.session.id);
       res.setHeader("set-cookie", clearSessionCookie(SESSION_COOKIE));
       return json(res, 200, { ok: true });
-    }
-    if (method === "POST" && path === "/api/auth/pairing") {
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/auth/pairing",
+      handler: async ({ req, res, auth, json, readBody }) => {
       const body = await readBody(req);
       // A session revoked while a slow client sends the body must not mint a replacement session.
       if (auth.kind === "session" && !sessions.isLive(auth.session.id)) {
@@ -139,15 +153,29 @@ export function createAuthRoutes(deps: AuthRouteDeps): RouteHandler {
           ? null
           : "this server has no public address to put in a link: set OMB_PUBLIC_URL, or open /pair on the address you use and type the code",
       });
-    }
-    if (method === "GET" && path === "/api/auth/pairing") return json(res, 200, { pairings: sessions.openPairings(), publicUrl: publicUrl() });
-    m = path.match(/^\/api\/auth\/pairing\/([\w-]+)$/);
-    if (m && method === "DELETE") {
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/auth/pairing",
+      handler: async ({ res, json }) => {
+        return json(res, 200, { pairings: sessions.openPairings(), publicUrl: publicUrl() });
+      },
+    },
+    {
+      method: "DELETE",
+      path: /^\/api\/auth\/pairing\/([\w-]+)$/,
+      handler: async ({ res, json }, match) => {
+      const m = match!;
       const cancelled = sessions.cancelPairing(m[1]);
       return json(res, cancelled ? 200 : 404, cancelled ? { ok: true } : { error: "no such pairing code" });
-    }
-    // Grants nothing by itself: it only keeps local bot turns and a remote screen action from using the screen at once.
-    if (method === "POST" && path === "/api/desktop/shared-computer-control" && (sharedComputersEnabled(cfg) || DESKTOP_MANAGED)) {
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/desktop/shared-computer-control",
+      handler: async ({ req, res, path, method, auth, json, readBody }) => {
+        if (!((sharedComputersEnabled(cfg) || DESKTOP_MANAGED))) return PASS;
       if (auth.kind !== "loopback") return json(res, 403, { error: "Local desktop only" });
       const body = await readBody(req, 1024);
       if (!sharedComputersEnabled(cfg) && !DESKTOP_MANAGED) return json(res, 404, { error: `no route: ${method} ${path}` });
@@ -160,18 +188,29 @@ export function createAuthRoutes(deps: AuthRouteDeps): RouteHandler {
         const busy = sharedComputerControl.acquire(body.id); if (busy) return json(res, 409, { error: busy, code: "bot" });
       }
       return json(res, 200, { ok: true });
-    }
-    if (method === "GET" && path === "/api/auth/sessions") {
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/auth/sessions",
+      handler: async ({ res, auth, json }) => {
       return json(res, 200, { sessions: sessions.list(sessionPersonName), current: auth.kind === "session" ? auth.session.id : null });
-    }
-    m = path.match(/^\/api\/auth\/sessions\/([\w-]+)$/);
-    if (m && method === "DELETE") {
+      },
+    },
+    {
+      method: "DELETE",
+      path: /^\/api\/auth\/sessions\/([\w-]+)$/,
+      handler: async ({ res, auth, json }, match) => {
+      const m = match!;
       const revoked = sessions.revoke(m[1]);
       if (auth.kind === "session" && auth.session.id === m[1]) res.setHeader("set-cookie", clearSessionCookie(SESSION_COOKIE));
       return json(res, revoked ? 200 : 404, revoked ? { ok: true } : { error: "no such session" });
-    }
-    // Test-only routes exist only when the launcher sets a high-entropy test key, which production builds never set.
-    if (method === "POST" && path === "/api/testing/org-library") {
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/testing/org-library",
+      handler: async ({ req, res, json, readBody }) => {
       const expected = Buffer.from(process.env.OMB_TEST_ORG_LIBRARY_KEY ?? "");
       const header = req.headers["x-openmausbot-test-org-library"];
       const actual = Buffer.from(Array.isArray(header) ? "" : String(header ?? ""));
@@ -182,8 +221,12 @@ export function createAuthRoutes(deps: AuthRouteDeps): RouteHandler {
       const applied = orgLibrary.applyRelay(body?.library ?? null);
       await orgLibrary.settled();
       return json(res, applied.ok ? 200 : 400, { ...applied, report: orgLibrary.lastReport() });
-    }
-    if (method === "POST" && path === "/api/testing/internal-capability") {
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/testing/internal-capability",
+      handler: async ({ req, res, json, readBody }) => {
       const expected = process.env.OMB_TEST_INTERNAL_CAPABILITY_KEY ?? "";
       const actual = Array.isArray(req.headers["x-openmausbot-test-capability"])
         ? ""
@@ -231,7 +274,7 @@ export function createAuthRoutes(deps: AuthRouteDeps): RouteHandler {
         openedThreads: 0,
       });
       return json(res, 201, { token });
-    }
-    return PASS;
-  };
+      },
+    },
+  ];
 }

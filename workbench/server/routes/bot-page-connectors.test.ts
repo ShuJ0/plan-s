@@ -60,7 +60,7 @@ async function fixture(options: { threadVisible?: ChatAppRouteDeps["threadVisibl
     apps: { configured: () => true, installation: (person) => fake.make(person ?? "home"), policyRefusal: () => undefined },
     decide: (row) => rows.push(row), log: () => {},
   });
-  const routes = [createChatAppRoutes({
+  const routes = createChatAppRoutes({
     store, apps: chatApps,
     ...(options.threadVisible ? { threadVisible: options.threadVisible } : {}),
     ...(options.threadRefusal ? { threadRefusal: options.threadRefusal } : {}),
@@ -71,7 +71,7 @@ async function fixture(options: { threadVisible?: ChatAppRouteDeps["threadVisibl
       fullAccess: () => options.full === true,
       ...(options.confined ? { confined: options.confined } : {}),
     },
-  })];
+  });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const person = req.headers["x-session"];

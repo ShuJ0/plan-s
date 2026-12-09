@@ -32,14 +32,14 @@ afterEach(async () => {
 
 async function serve(botId: string) {
   const store = { bot: (id: string) => (id === botId ? { id } : undefined), bots: [] } as unknown as Store;
-  const routes = [createBotSkillsRoutes({
+  const routes = createBotSkillsRoutes({
     store,
     cfg: {} as AppConfig,
     listBotSkills: (bot) => listSkills(bot.id),
     readBotSkillFile: (bot, name) => readSkillFile(bot.id, name),
     stagedSkillListing: (staged) => staged,
     team: false,
-  })];
+  });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin"] } as unknown as RequestAuth;
@@ -209,14 +209,14 @@ describe("whose GitHub sign-in a bot import uses", () => {
     };
     vi.stubGlobal("fetch", recording);
     const store = { bot: (id: string) => (id === botId ? { id } : undefined), bots: [] } as unknown as Store;
-    const routes = [createBotSkillsRoutes({
+    const routes = createBotSkillsRoutes({
       store,
       cfg: {} as AppConfig,
       listBotSkills: () => [],
       readBotSkillFile: () => null,
       stagedSkillListing: (staged) => staged,
       team,
-    })];
+    });
     const server = createServer(async (req, res) => {
       const url = new URL(req.url ?? "/", "http://localhost");
       if (!await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth, json, readBody })) json(res, 404, {});
@@ -346,7 +346,7 @@ describe("removing a skill from one bot", () => {
         return bot;
       },
     } as unknown as Store;
-    const routes = [createBotSkillsRoutes({
+    const routes = createBotSkillsRoutes({
       store,
       cfg: { features: { skillsLibrary: true } } as AppConfig,
       listBotSkills: (bot) => [
@@ -356,7 +356,7 @@ describe("removing a skill from one bot", () => {
       readBotSkillFile: () => null,
       stagedSkillListing: (staged) => staged,
       team: false,
-    })];
+    });
     const server = createServer(async (req, res) => {
       const url = new URL(req.url ?? "/", "http://localhost");
       const auth = { kind: "loopback", scopes: ["admin"] } as unknown as RequestAuth;
@@ -450,14 +450,14 @@ describe("removing a skill from one bot", () => {
       get bots() { return [bot]; },
       patchBot(_id: string, patch: { assignedSkills?: string[] }) { return Object.assign(bot, patch); },
     } as unknown as Store;
-    const routes = [createBotSkillsRoutes({
+    const routes = createBotSkillsRoutes({
       store,
       cfg: { features: { skillsLibrary: true } } as AppConfig,
       listBotSkills: () => [],
       readBotSkillFile: () => null,
       stagedSkillListing: (staged) => staged,
       team: false,
-    })];
+    });
     const server = createServer(async (req, res) => {
       const url = new URL(req.url ?? "/", "http://localhost");
       const auth = { kind: "loopback", scopes: ["admin"] } as unknown as RequestAuth;

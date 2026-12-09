@@ -9,7 +9,7 @@ import type { RequestAuth } from "../request-auth.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
 import { refusalBody, userError } from "../user-errors.ts";
 import { pageRpc } from "./bot-page-rpc.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 export { createChatApps };
 export { botApproval, createChatAppsMcp } from "../chat-apps-mcp.ts";
@@ -65,24 +65,26 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-export function createChatAppRoutes(deps: ChatAppRouteDeps): RouteHandler {
+export function createChatAppRoutes(deps: ChatAppRouteDeps): RouteEntry[] {
   const { store, apps } = deps;
   const contextRate = rowRate(120, 60_000);
   const pageRate = rowRate(APP_LIMITS.rpcPerMinute, 60_000);
 
-  return async ({ req, res, url, path, method, auth, json, readBody }) => {
-    let m = DOCUMENT.exec(path);
-    if (m && method === "GET") {
-      const threadId = m[1]!;
+  return [
+    {
+      method: "GET",
+      path: DOCUMENT,
+      handler: async ({ res, url, auth, json }, m) => {
+      const threadId = m![1]!;
       // An unknown thread answers before the store materialises it.
       if (!store.botByThread(threadId) && !store.groupByThread(threadId)) return json(res, 404, { error: "no such conversation" });
       const visible = deps.threadVisible;
       if (visible && !visible(auth, threadId)) return json(res, 404, { error: "no such conversation" });
-      if (!appRow(store, threadId, m[2]!)) return json(res, 404, { error: "no app on that message" });
+      if (!appRow(store, threadId, m![2]!)) return json(res, 404, { error: "no app on that message" });
       const asked = url.searchParams.get("rev");
       if (asked !== null && !/^\d{1,6}$/.test(asked)) return json(res, 400, { error: "rev must be a version number" });
-      if (m[3]) {
-        const page = apps.publishablePage(threadId, m[2]!, asked === null ? undefined : Number(asked));
+      if (m![3]) {
+        const page = apps.publishablePage(threadId, m![2]!, asked === null ? undefined : Number(asked));
         if (!page.ok) return json(res, page.status, refusalBody(page));
         if (page.files.length > 1) return json(res, 409, userError("serverError.page.downloadHasFiles"));
         const body = page.files[0]!.data;
@@ -101,16 +103,18 @@ export function createChatAppRoutes(deps: ChatAppRouteDeps): RouteHandler {
       // A folder page's files load from wherever this client reaches the app; it names that origin itself.
       const origin = webOrigin(url.searchParams.get("origin")) ?? webOrigin(url.origin) ?? undefined;
       const viewer = { key: auth.kind === "session" ? `session:${auth.session.id}` : auth.kind, allowed: () => !visible || visible(auth, threadId) };
-      const doc = apps.appDocument(threadId, m[2]!, asked === null ? undefined : Number(asked), origin, viewer);
+      const doc = apps.appDocument(threadId, m![2]!, asked === null ? undefined : Number(asked), origin, viewer);
       if (!doc) return json(res, 404, userError(asked === null ? "serverError.page.notStored" : "serverError.page.versionGone"));
       // `can` and `blocked` change with sign-in and settings: never cached.
       res.setHeader("cache-control", "private, no-store");
       return json(res, 200, doc);
-    }
-
-    m = APP_ACTION.exec(path);
-    if (!m || method !== "POST") return PASS;
-    const [, botId, messageId, action] = m as unknown as [string, string, string, "rpc" | "context"];
+      },
+    },
+    {
+      method: "POST",
+      path: APP_ACTION,
+      handler: async ({ req, res, auth, json, readBody }, m) => {
+      const [, botId, messageId, action] = m as unknown as [string, string, string, "rpc" | "context"];
     const body = await readBody(req, action === "rpc" ? APP_LIMITS.rpcArgumentsBytes + 16_384 : 64_000);
     if (!isRecord(body) || typeof body.threadId !== "string" || !/^[\w-]+$/.test(body.threadId)) {
       return json(res, 400, { error: "threadId is required" });
@@ -171,5 +175,7 @@ export function createChatAppRoutes(deps: ChatAppRouteDeps): RouteHandler {
       params: isRecord(body.params) ? body.params : {},
     });
     return json(res, answer.status, answer.body);
-  };
+      },
+    },
+  ];
 }

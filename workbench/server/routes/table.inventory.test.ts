@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createAntigravityAccountRoutes } from "./antigravity-accounts.ts";
+import { createAuthRoutes } from "./auth.ts";
 import { createAntigravityLeftoverRoutes } from "./antigravity-leftovers.ts";
 import { createAppSuggestionRoutes } from "./app-suggestions.ts";
 import { createWindowPrefs } from "./app-settings.ts";
@@ -13,15 +14,18 @@ import { createBotHoldRoutes } from "./bot-holds.ts";
 import { createBotLifecycleRoutes } from "./bot-lifecycle.ts";
 import { createBotLibraryRoutes } from "./bot-library.ts";
 import { createBotOrderRoutes } from "./bot-order.ts";
+import { createBotMemoryRoutes } from "./bot-memory.ts";
 import { createBotMessageRoutes } from "./bot-messages.ts";
 import { createBotPatchRoutes } from "./bot-patch.ts";
 import { createBotPresetRoutes } from "./bot-presets.ts";
 import { createBotSettingsRoutes } from "./bot-settings.ts";
+import { createBotSkillsRoutes } from "./bot-skills.ts";
 import { createBrowserEvidenceRoutes } from "./browser-evidence.ts";
 import { createBrowserSiteRoutes } from "./browser-sites.ts";
 import { createCachesRoutes } from "./caches.ts";
 import { createCalendarCallRoutes } from "./calendar-calls.ts";
 import { createChannelRoutes } from "./channels.ts";
+import { createChatAppRoutes } from "./chat-apps.ts";
 import { createComposioUserRoutes } from "./composio-users.ts";
 import { createConfigRoutes } from "./config.ts";
 import { createComputerFramesRoutes } from "./computer-frames.ts";
@@ -48,22 +52,26 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   antigravityAccounts: createAntigravityAccountRoutes({} as never),
   antigravityLeftovers: createAntigravityLeftoverRoutes({} as never),
   appSuggestions: createAppSuggestionRoutes({} as never),
+  auth: createAuthRoutes({} as never),
   botAccess: createBotAccessRoutes({} as never),
   botComputers: createBotComputersRoute({} as never),
   botCreate: createBotCreateRoutes({} as never),
   botHolds: createBotHoldRoutes({} as never),
   botLifecycle: createBotLifecycleRoutes({} as never),
   botLibrary: createBotLibraryRoutes({} as never),
+  botMemory: createBotMemoryRoutes({} as never),
   botMessages: createBotMessageRoutes({} as never),
   botOrder: createBotOrderRoutes({ store: stub, visibleFor: () => ({}) } as never),
   botPatch: createBotPatchRoutes({ workspace: {}, access: {}, engines: {}, browser: {}, runtime: {}, computers: {}, wire: {}, rooms: {} } as never),
   botPresets: createBotPresetRoutes({} as never),
   botSettings: createBotSettingsRoutes({} as never),
+  botSkills: createBotSkillsRoutes({} as never),
   browserEvidence: createBrowserEvidenceRoutes({} as never),
   browserSites: createBrowserSiteRoutes({} as never),
   caches: createCachesRoutes({ available: () => false, report: async () => ({}), clearCaches: async () => ({}) } as never),
   calendarCalls: createCalendarCallRoutes({} as never),
   channels: createChannelRoutes({} as never),
+  chatApps: createChatAppRoutes({} as never),
   composioUsers: createComposioUserRoutes({} as never),
   computerBrowsing: createComputerBrowsingRoutes({} as never),
   computerFrames: createComputerFramesRoutes({} as never),
@@ -93,6 +101,19 @@ describe("migrated route tables", () => {
     expect(INVENTORY).toEqual({
       antigravityAccounts: [["POST", "/api/instances/antigravity-accounts"]],
       appSuggestions: [["GET", "/api/connectors/suggestions"], ["POST", "/api/connectors/suggestions/pick"]],
+      auth: [
+        ["GET", "/api/auth/session"],
+        ["POST", "/api/auth/stream-ticket"],
+        ["POST", "/api/auth/logout"],
+        ["POST", "/api/auth/pairing"],
+        ["GET", "/api/auth/pairing"],
+        ["DELETE", /^\/api\/auth\/pairing\/([\w-]+)$/.source],
+        ["POST", "/api/desktop/shared-computer-control"],
+        ["GET", "/api/auth/sessions"],
+        ["DELETE", /^\/api\/auth\/sessions\/([\w-]+)$/.source],
+        ["POST", "/api/testing/org-library"],
+        ["POST", "/api/testing/internal-capability"],
+      ],
       antigravityLeftovers: [
         ["GET", /^\/api\/instances\/([\w.-]+)\/leftover-files$/u.source],
         ["POST", /^\/api\/instances\/([\w.-]+)\/leftover-files\/remove$/u.source],
@@ -103,6 +124,28 @@ describe("migrated route tables", () => {
       botHolds: [["POST", "/api/turns/stop"], ["GET", "/api/paused"], ["POST", "/api/paused"]],
       botLifecycle: [["POST", "/api/local-computer/interrupt"], ["DELETE", /^\/api\/bots\/([\w-]+)$/.source]],
       botLibrary: [["GET", /^\/api\/bots\/([\w-]+)\/library$/.source]],
+      botMemory: [
+        ["GET", /^\/api\/bots\/([\w-]+)\/memory$/.source],
+        ["PUT", /^\/api\/bots\/([\w-]+)\/memory$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/memory\/reviewed$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/memory\/file$/.source],
+        ["PUT", /^\/api\/bots\/([\w-]+)\/memory\/file$/.source],
+        ["DELETE", /^\/api\/bots\/([\w-]+)\/memory\/file$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/memory\/mine$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/memory\/mine\/file$/.source],
+        ["PUT", /^\/api\/bots\/([\w-]+)\/memory\/mine\/file$/.source],
+        ["DELETE", /^\/api\/bots\/([\w-]+)\/memory\/mine\/file$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/memory\/thread\/([\w-]+)$/.source],
+        ["PUT", /^\/api\/bots\/([\w-]+)\/memory\/thread\/([\w-]+)$/.source],
+        ["DELETE", /^\/api\/bots\/([\w-]+)\/memory\/thread\/([\w-]+)$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/memory\/journal$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/memory\/journal\/([\w-]+)\/revert$/.source],
+        ["GET", "/api/profile/learned"],
+        ["POST", /^\/api\/profile\/learned\/([\w-]+)\/remove$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/memory\/upkeep$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/memory\/tidy$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/memory\/open$/.source],
+      ],
       botMessages: [
         ["POST", /^\/api\/bots\/([\w-]+)\/messages(?:\/(guarded))?$/.source],
         ["DELETE", /^\/api\/bots\/([\w-]+)\/queue\/([\w-]+)$/.source],
@@ -134,6 +177,19 @@ describe("migrated route tables", () => {
         ["GET", /^\/api\/threads\/([\w-]+)\/evidence$/u.source],
         ["GET", /^\/api\/threads\/([\w-]+)\/evidence\.tar$/u.source],
         ["GET", /^\/api\/threads\/([\w-]+)\/evidence\/([A-Za-z0-9-]{8,64})\/(step-\d{6,12}\.jpg)$/u.source],
+      ],
+      botSkills: [
+        ["POST", /^\/api\/bots\/([\w-]+)\/skill-template$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/skills$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/skills$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)$/.source],
+        ["PATCH", /^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)$/.source],
+        ["DELETE", /^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)$/.source],
+        ["GET", /^\/api\/skills-library$/.source],
+        ["POST", /^\/api\/skills-library$/.source],
+        ["GET", /^\/api\/skills-library\/([a-z0-9-]+)$/.source],
+        ["PATCH", /^\/api\/skills-library\/([a-z0-9-]+)$/.source],
+        ["PUT", /^\/api\/bots\/([\w-]+)\/skills-library$/.source],
       ],
       browserSites: [["GET", "/api/browser-sites"], ["POST", "/api/browser-sites/sign-out"]],
       caches: [["GET", "/api/caches"], ["POST", "/api/caches/clear"]],
@@ -174,6 +230,10 @@ describe("migrated route tables", () => {
         ["POST", /^\/api\/groups\/([\w-]+)\/queue\/([\w-]+)\/steer$/.source],
         ["POST", /^\/api\/groups\/([\w-]+)\/members\/([\w-]+)\/compact$/.source],
         ["POST", /^\/api\/groups\/([\w-]+)\/interrupt$/.source],
+      ],
+      chatApps: [
+        ["GET", /^\/api\/threads\/([\w-]+)\/messages\/([\w-]+)\/app(\/download)?$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/apps\/([\w-]+)\/(rpc|context)$/.source],
       ],
       composioUsers: [["GET", "/api/connectors/composio-users"], ["POST", "/api/connectors/composio-users"]],
       computerBrowsing: [["GET", "/api/computers/browsing"]],
