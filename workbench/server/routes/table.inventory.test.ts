@@ -4,9 +4,11 @@ import { describe, expect, it } from "vitest";
 
 import { createAntigravityAccountRoutes } from "./antigravity-accounts.ts";
 import { createAntigravityLeftoverRoutes } from "./antigravity-leftovers.ts";
+import { createAppSuggestionRoutes } from "./app-suggestions.ts";
 import { createWindowPrefs } from "./app-settings.ts";
 import { createBotAccessRoutes } from "./bot-access.ts";
 import { createBotComputersRoute } from "./bot-computers.ts";
+import { createBotCreateRoutes } from "./bots-create.ts";
 import { createBotHoldRoutes } from "./bot-holds.ts";
 import { createBotLifecycleRoutes } from "./bot-lifecycle.ts";
 import { createBotLibraryRoutes } from "./bot-library.ts";
@@ -19,7 +21,9 @@ import { createBrowserEvidenceRoutes } from "./browser-evidence.ts";
 import { createBrowserSiteRoutes } from "./browser-sites.ts";
 import { createCachesRoutes } from "./caches.ts";
 import { createCalendarCallRoutes } from "./calendar-calls.ts";
+import { createChannelRoutes } from "./channels.ts";
 import { createComposioUserRoutes } from "./composio-users.ts";
+import { createConfigRoutes } from "./config.ts";
 import { createComputerFramesRoutes } from "./computer-frames.ts";
 import { createCustomDomainRoutes } from "./custom-domain.ts";
 import { createComputerBrowsingRoutes } from "./computer-browsing.ts";
@@ -43,8 +47,10 @@ const SHARE_TEMPLATE = /^\/api\/share\/([a-f0-9]{16})(\/publish|\/publish-repo|\
 export const MIGRATED: Record<string, RouteEntry[]> = {
   antigravityAccounts: createAntigravityAccountRoutes({} as never),
   antigravityLeftovers: createAntigravityLeftoverRoutes({} as never),
+  appSuggestions: createAppSuggestionRoutes({} as never),
   botAccess: createBotAccessRoutes({} as never),
   botComputers: createBotComputersRoute({} as never),
+  botCreate: createBotCreateRoutes({} as never),
   botHolds: createBotHoldRoutes({} as never),
   botLifecycle: createBotLifecycleRoutes({} as never),
   botLibrary: createBotLibraryRoutes({} as never),
@@ -57,10 +63,12 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   browserSites: createBrowserSiteRoutes({} as never),
   caches: createCachesRoutes({ available: () => false, report: async () => ({}), clearCaches: async () => ({}) } as never),
   calendarCalls: createCalendarCallRoutes({} as never),
+  channels: createChannelRoutes({} as never),
   composioUsers: createComposioUserRoutes({} as never),
   computerBrowsing: createComputerBrowsingRoutes({} as never),
   computerFrames: createComputerFramesRoutes({} as never),
   computerUsage: createComputerUsageRoutes({} as never),
+  config: createConfigRoutes({} as never),
   customDomain: createCustomDomainRoutes({} as never),
   connectorsListing: createConnectorListingRoutes({} as never),
   notifications: createNotificationRoutes(),
@@ -84,12 +92,14 @@ describe("migrated route tables", () => {
   it("lists the same method and path rows, in the same order", () => {
     expect(INVENTORY).toEqual({
       antigravityAccounts: [["POST", "/api/instances/antigravity-accounts"]],
+      appSuggestions: [["GET", "/api/connectors/suggestions"], ["POST", "/api/connectors/suggestions/pick"]],
       antigravityLeftovers: [
         ["GET", /^\/api\/instances\/([\w.-]+)\/leftover-files$/u.source],
         ["POST", /^\/api\/instances\/([\w.-]+)\/leftover-files\/remove$/u.source],
       ],
       botAccess: [["PUT", /^\/api\/bots\/([\w-]{1,128})\/access$/.source]],
       botComputers: [["GET", "/api/computers/bots"]],
+      botCreate: [["POST", "/api/bots"]],
       botHolds: [["POST", "/api/turns/stop"], ["GET", "/api/paused"], ["POST", "/api/paused"]],
       botLifecycle: [["POST", "/api/local-computer/interrupt"], ["DELETE", /^\/api\/bots\/([\w-]+)$/.source]],
       botLibrary: [["GET", /^\/api\/bots\/([\w-]+)\/library$/.source]],
@@ -147,10 +157,29 @@ describe("migrated route tables", () => {
         ["PATCH", /^\/api\/calendar-calls\/([\w-]+)$/.source],
         ["DELETE", /^\/api\/calendar-calls\/([\w-]+)$/.source],
       ],
+      channels: [
+        ["POST", /^\/api\/groups\/([\w-]+)\/tasks\/([\w-]+)\/forks$/.source],
+        ["POST", /^\/api\/groups\/([\w-]+)\/tasks$/.source],
+        ["GET", /^\/api\/groups\/([\w-]+)\/threads\/summary$/.source],
+        ["POST", /^\/api\/groups\/([\w-]+)\/tasks\/delete$/.source],
+        ["GET", /^\/api\/groups\/([\w-]+)\/tasks\/([\w-]+)\/owners$/.source],
+        ["POST", /^\/api\/groups\/([\w-]+)\/tasks\/([\w-]+)$/.source],
+        ["PATCH", /^\/api\/groups\/([\w-]+)\/tasks\/([\w-]+)$/.source],
+        ["DELETE", /^\/api\/groups\/([\w-]+)\/tasks\/([\w-]+)$/.source],
+        ["PATCH", /^\/api\/groups\/([\w-]+)$/.source],
+        ["POST", /^\/api\/groups\/([\w-]+)\/read$/.source],
+        ["DELETE", /^\/api\/groups\/([\w-]+)$/.source],
+        ["POST", /^\/api\/groups\/([\w-]+)\/messages$/.source],
+        ["DELETE", /^\/api\/groups\/([\w-]+)\/queue\/([\w-]+)$/.source],
+        ["POST", /^\/api\/groups\/([\w-]+)\/queue\/([\w-]+)\/steer$/.source],
+        ["POST", /^\/api\/groups\/([\w-]+)\/members\/([\w-]+)\/compact$/.source],
+        ["POST", /^\/api\/groups\/([\w-]+)\/interrupt$/.source],
+      ],
       composioUsers: [["GET", "/api/connectors/composio-users"], ["POST", "/api/connectors/composio-users"]],
       computerBrowsing: [["GET", "/api/computers/browsing"]],
       computerFrames: [["GET", "/api/computers/frames"]],
       computerUsage: [["GET", "/api/computers/usage"]],
+      config: [["GET", "/api/config"], ["PUT", "/api/config"], ["PATCH", "/api/config"]],
       customDomain: [["GET", "/api/settings/custom-domain"], ["DELETE", "/api/settings/custom-domain"], ["POST", "/api/settings/custom-domain"]],
       connectorsListing: [["GET", "/api/connectors/catalog"], ["GET", "/api/connectors/connected"]],
       jobs: [["POST", JOB_STOP.source], ["GET", JOB.source]],

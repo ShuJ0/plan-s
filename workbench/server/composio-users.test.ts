@@ -190,11 +190,11 @@ async function saveKeyThroughConfigRoute(key: string, current: AppConfig["compos
     localVmModeChangeBusy: { set: () => undefined },
     computerProviderConfigTransitions: { add: () => undefined, delete: () => undefined },
   } as unknown as ConfigServiceDeps;
-  await createConfigRoutes(createConfigService(deps))({
+  await dispatchRoutes(createConfigRoutes(createConfigService(deps)), {
     req: {}, res: {}, url: new URL("http://host/api/config"), path: "/api/config", method: "PUT", auth: {},
     json: (_res: unknown, status: number, body: unknown) => { replies.push({ status, body }); },
     readBody: async () => ({ composio: { apiKey: key } }),
-  } as unknown as Parameters<ReturnType<typeof createConfigRoutes>>[0]).catch(() => undefined);
+  } as never).catch(() => undefined);
   return replies;
 }
 
