@@ -18,12 +18,10 @@ that tag does not have them. The model manifest is
 `main/workbench/server/model-manifest/model-manifest.json`; the app also ships a bundled copy
 (`BUNDLED_MODEL_MANIFEST`) and keeps using it when the download fails.
 
-The release side is still missing. `https://raw.githubusercontent.com/ShuJ0/plan-s/channels/stable.json` answers 404
-until the first release is published and
-**Promote to stable** runs once; `releases/latest` and the `ghcr.io/shuj0/workbench` image are empty until that
-release exists. An install that finds no stable channel falls back to the newest release and stops at its version check
-("The newest Workbench release could not be read"), changing nothing. The anonymous `curl` above and every raw file it
-reads work now; the end-to-end install needs that first release and the stable promotion.
+The release side is in place: the first release (`v0.1.196`, Windows and Linux) is published, and
+`https://raw.githubusercontent.com/ShuJ0/plan-s/channels/stable.json` names it. `releases/latest` and the
+`ghcr.io/shuj0/workbench` image (tags `latest`, `stable`, `v0.1.196`) are public, so an install needs no
+GitHub account or token. macOS is not part of the release; build it from source (ADR-0005).
 
 ### Ubuntu 24.04 browser sandbox
 

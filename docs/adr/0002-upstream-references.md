@@ -56,24 +56,14 @@
 
 ### 3. 更新源与发布链路的真实状态
 
-`ShuJ0/plan-s` **已公开**（2026-12-08 核对：`visibility: public`），但当前**没有任何 release**。因此：
+`ShuJ0/plan-s` 已公开，并在 2026-12-09 发布了首个 release `v0.1.196`（Windows + Linux）。因此：
 
 - `electron-builder.yml` 的 `publish.owner/repo` 指向 `ShuJ0/plan-s`，产物内 `app-update.yml` 不再出现上游坐标；
-- `server/update-check.ts` 的 latest/stable URL 指向自有仓库；首个 release 发布前 stable channel 不存在（404），
-  update-check 会按既有逻辑报“读取失败/无更新”，不会回退到上游；
-- 首个 release 仍被两件事阻塞：为 macOS 签名/公证准备 5 个仓库 secrets（`MAC_CERT_P12_BASE64`、
-  `MAC_CERT_PASSWORD`、`APPLE_API_KEY_P8_BASE64`、`APPLE_API_KEY_ID`、`APPLE_API_ISSUER_ID`），以及一次
-  真实的 `release.yml` 运行；`release.yml` 的 `prepare` job 现在缺任何一个就在构建前失败，并用一行
-  `::error::` 列出全部缺失项。发布步骤见 `docs/release.md`；README 的公开状态文案由 #41 更新；
-- `/releases/latest/download/Workbench.AppImage` 等稳定链接同样要等首个 release；
-- `docker.yml` 只发布 `ghcr.io/<owner>/workbench`（`<owner>` 为小写仓库 owner），与 `deploy/install.sh`、
-  `compose.yaml`、`deploy/podman/install.sh` 拉取的名字一致；`promote-stable.yml` 只移动这个镜像的 stable tag。
-  Cloud home 镜像（`-cloud-home`）已退役，见 ADR-0004。当前还没有发布过镜像。
-- 仓库现已公开；publish job 有 `packages: write`，首次发布后预期可匿名拉取。若 GitHub 仍把 package 默认为
-  private（匿名 pull 401），owner 必须在 package 设置里把 `workbench` 改为 public（Package settings →
-  Danger Zone → Change visibility），或让部署机 `docker login ghcr.io`。详见 ADR-0004。
-- `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer 链接现在可匿名读取；`channels/stable.json` 要等
-  `promote-stable.yml` 第一次运行后才存在（见 `docs/release.md`）。
+- `server/update-check.ts` 的 latest/stable URL 指向自有仓库；`/releases/latest` 与 `channels/stable.json` 都已存在，update-check 不会回退到上游；
+- macOS 不在正式 release 中：签名/公证需要付费 Developer ID（ADR-0005）。`release.yml` 的 `prepare` 检测 5 个 secrets，缺失时跳过 mac job，Windows/Linux 照常发布；补齐后自动恢复 macOS；
+- `/releases/latest/download/Workbench.AppImage` 等稳定链接可用；
+- `docker.yml` 发布 `ghcr.io/<owner>/workbench`；`latest`、`stable`、`v0.1.196` 指向同一 digest，可匿名拉取。Cloud home 镜像退役见 ADR-0004；
+- `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer 链接与 `channels/stable.json` 都可匿名读取。
 
 ### 4. 上游 issue / PR / 文档链接
 
@@ -223,13 +213,13 @@ https://github.com/ShuJ0/plan-s/releases/download/browser-engine-v0.36.0-omb.1/a
   环境变量或服务器下发的地址覆盖；逐项理由见“上游运营域名（小写）白名单”。
 - Windows 浏览器二进制已改为本仓库 prerelease 的自有公开资产（见上），不再依赖上游 asset 的可用性；
   但替换构建仍须先通过 Windows 冷启动验收。
-- 指向 `ShuJ0/plan-s` 的链接与数据源：仓库已公开，`raw.githubusercontent.com` 的 installer/doc 链接可匿名读取；
-  `releases` 链接仍要等首个 release，`channels/stable.json` 要等首次 `promote-stable.yml`，GHCR 镜像要等首次
-  镜像发布并确认包为 public（#40）。涉及 `src/lib/app-links.ts` 的 Help Center / docs / releases /
+- 指向 `ShuJ0/plan-s` 的链接与数据源：仓库已公开；`raw.githubusercontent.com` 的 installer/doc 链接、
+  `releases` 下的稳定链接与 `channels/stable.json` 都可匿名读取（v0.1.196 起），GHCR 镜像 `latest` /
+  `stable` / `v0.1.196` 可匿名拉取（#40/#41）。涉及 `src/lib/app-links.ts` 的 Help Center / docs / releases /
   approval-levels 链接、`shared/release-notes.ts` 的 release notes 文件、`server/update-check.ts` 返回的
   release 页，以及 `server/model-manifest/manifest.ts`、`deploy/`、`src/lib/bot-sandbox.ts` 里
   `raw.githubusercontent.com/ShuJ0/plan-s` 的 installer/stable 链接。模型清单读取失败时回退到随包内置副本
-  （`BUNDLED_MODEL_MANIFEST`）；`curl` 安装器在 `channels` 分支存在前仍读不到 `stable.json`。
+  （`BUNDLED_MODEL_MANIFEST`）。
 - 发布链路：`release.yml` 的 legacy updater mirror（含 Publish 步骤里的 legacy edit/view）由仓库变量
   `LEGACY_RELEASES_REPO` 控制；未配置时只发布 canonical feed，npm/docker/connector/relay 的 dispatch 照常运行。
 - 图标文件保持上游原样（用户明确要求）。
@@ -238,6 +228,6 @@ https://github.com/ShuJ0/plan-s/releases/download/browser-engine-v0.36.0-omb.1/a
 
 - 用户首次启动新版本会看到系统重新询问 TCC 权限（appId 变了），这是预期的一次性成本；
 - 旧深链/旧数据/旧 launcher 不静默丢；代价是兼容读取代码至少保留一个版本；
-- 自动更新在首个 release 前不可用，README 已如实说明；
+- Windows/Linux 自动更新从 v0.1.196 起可用；macOS 没有签名，不提供自动更新（ADR-0005），README 已说明；
 - 上游运营域名的用户可见入口已清掉；运行期端点保留并逐项有理由。若将来补公开文档站，再把 Help Center / docs 从
   本仓库 docs 迁过去，并更新 `src/lib/app-links.test.ts` 的链接集合。

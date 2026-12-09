@@ -1,6 +1,6 @@
 # CI 验收矩阵（#52）
 
-核对时间：2026-12-08 15:35–16:30 UTC（Asia/Shanghai 23:35–00:30）。仓库 `ShuJ0/plan-s` 已公开；除特别注明外，下面的证据都是 GitHub Actions 上真实完成的 run。Linux/Docker 验收只能在这里跑：本机没有 Docker daemon（只有 podman），无法在本地复现 Ubuntu 安装。
+核对时间：2026-12-09 14:34–14:45 UTC（Asia/Shanghai 22:34–22:45）；2026-12-08 的历史矩阵保留。仓库 `ShuJ0/plan-s` 已公开；除特别注明外，下面的证据都是 GitHub Actions 上真实完成的 run。Linux/Docker 验收只能在这里跑：本机没有 Docker daemon（只有 podman），无法在本地复现 Ubuntu 安装。
 
 ## 验收矩阵
 
@@ -11,8 +11,8 @@
 | CI 内的 Linux 包 smoke | `ci.yml` job `package + smoke (Ubuntu 24.04 x64)` | 构建 .deb/.AppImage、`smoke-deb-upgrade`、安装后启动与浏览器 smoke | run [48073501410](https://github.com/ShuJ0/plan-s/actions/runs/48073501410) | success；不覆盖真实 DEB/RPM 安装与卸载验收 |
 | 自托管 server 安装器 | `server-installer.yml`（ubuntu-22.04、ubuntu-24.04） | shellcheck、安装器单测、本 checkout 镜像经 runner 本地 registry 的真实 install / update / 重跑 / uninstall | PR #65 run [48088285382](https://github.com/ShuJ0/plan-s/actions/runs/48088285382)（head `7a37489`） | success ×2 |
 | Docker 镜像 build + boot smoke | `docker.yml` jobs `build image + boot smoke` / `arm64 image + boot smoke` | 构建镜像并启动：健康检查、UI、DuckDB、内置 Chrome、tenant stack + Caddy 配对、bot sandbox、arm64 | PR #65 run [48088285251](https://github.com/ShuJ0/plan-s/actions/runs/48088285251)（head `7a37489`） | success ×2；`publish to GHCR` skipped（PR 不发布） |
-| Release gate | `release.yml` job `prepare` | 5 个 Apple secret 齐全才构建 macOS；缺失时记录 notice、跳过 mac job，Windows/Linux 继续发布 | `workbench/scripts/ci-workflow.test.ts`（本机 57 tests 通过）；真实发布 run 待首次 release 后补 | 待验收：首次 release 后补 run 证据 |
-| 版本 bump PR / stable 通道 | `prepare-release.yml` / `promote-stable.yml` | 开版本 PR；把已发布版本提升为 `stable` 并写 `channels/stable.json` | 两者从未运行 | 未验收，见“阻塞” |
+| Release gate | `release.yml` job `prepare` | 5 个 Apple secret 齐全才构建 macOS；缺失时记录 notice、跳过 mac job，Windows/Linux 继续发布 | release run [48306630564](https://github.com/ShuJ0/plan-s/actions/runs/48306630564)（v0.1.196）；CI lane [48306741210](https://github.com/ShuJ0/plan-s/actions/runs/48306741210) attempt 2 | success：12 个 Windows/Linux 资产，mac job skipped，`latest.yml` / `latest-linux.yml` 未认证 200，`latest-mac.yml` 404（ADR-0005） |
+| 版本 bump PR / stable 通道 | `prepare-release.yml` / `promote-stable.yml` | 开版本 PR；把已发布版本提升为 `stable` 并写 `channels/stable.json` | promote-stable run [48327506618](https://github.com/ShuJ0/plan-s/actions/runs/48327506618)（v0.1.196，urgent） | success：`stable.json` 200，digest 与 `stable`/`latest`/`v0.1.196` tag 一致 |
 
 ## 各 workflow 的复跑方式
 
@@ -59,7 +59,10 @@ gh workflow run docker.yml --repo ShuJ0/plan-s --ref main   # 只 build + smoke
 gh workflow run release.yml --repo ShuJ0/plan-s --ref main
 ```
 
-没有 5 个 Apple secret 时，`prepare` 输出 `::notice::No macOS signing credentials ...`，mac job skipped，assemble 只要求 Windows/Linux 资产；有凭据时同一个 workflow 自动恢复 macOS。首个 release 可直接带 `-f publish=true` 一次完成。完整的 draft/publish/回滚流程见 [docs/release.md](release.md)。
+首个 release v0.1.196 用 `-f publish=true` 一次发布（run 48306630564）：`prepare` 打印
+`::notice::No macOS signing credentials`，mac job skipped，Windows/Linux 资产与 `latest*.yml` 校验通过。
+后续版本走第 1 步的 bump PR；有 5 个 secrets 时同一个 workflow 自动恢复 macOS。完整的
+draft/publish/回滚流程见 [docs/release.md](release.md)。
 
 ### `promote-stable.yml`
 
@@ -68,30 +71,31 @@ gh workflow run promote-stable.yml --repo ShuJ0/plan-s --ref main \
   -f version=X.Y.Z -f soaked=true
 ```
 
-要求 `vX.Y.Z` 是已发布且非 prerelease 的 release，且 `ghcr.io/shuj0/workbench:vX.Y.Z` 带 linux/amd64 + linux/arm64。
+要求 `vX.Y.Z` 是已发布且非 prerelease 的 release，且 `ghcr.io/shuj0/workbench:vX.Y.Z` 带
+linux/amd64 + linux/arm64。首次提升 v0.1.196 用 `-f urgent=true`（run 48327506618）跳过 48 小时
+soak；之后按 48 小时 soak 执行。
 
-## 未解除的阻塞
+## 已解除的阻塞（2026-12-09）
 
 ### #39：release gate / Apple 签名与公证凭据
 
-- 决定不为 macOS 分发付费（[ADR-0005](adr/0005-no-paid-apple-release.md)）：`release.yml` 的 `prepare` 只检测 5 个 secret，不再 fail-fast；缺失时 mac job 跳过，Windows/Linux 照常发布。
-- `gh api repos/ShuJ0/plan-s/actions/secrets --jq .total_count` 为 `0`；本机只有 “Apple Development” 开发证书，没有 App Store Connect API key。
-- 首次 release 只含 Windows/Linux：`latest.yml`、`latest-linux.yml`、两平台安装包与稳定名副本；macOS 从源码构建。
-- 验收证据：`workbench/scripts/ci-workflow.test.ts` 57 tests 本机通过；真实 release run 与未认证 feed 在首次发布后补。
+- 决定不为 macOS 分发付费（[ADR-0005](adr/0005-no-paid-apple-release.md)）：`release.yml` 的 `prepare` 只检测 5 个 secret；缺失时 mac job skipped，Windows/Linux 照常发布。
+- v0.1.196 的 release run [48306630564](https://github.com/ShuJ0/plan-s/actions/runs/48306630564) success：12 个 Windows/Linux 资产，mac job skipped，`latest.yml` / `latest-linux.yml` 的 sha512 按字节校验通过。
+- CI 证据：PR #70 的 CI run [48297955581](https://github.com/ShuJ0/plan-s/actions/runs/48297955581) attempt 3 绿；release lane run [48306741210](https://github.com/ShuJ0/plan-s/actions/runs/48306741210) attempt 2 绿。
+- 未认证：`latest.yml` 200、`latest-linux.yml` 200、`Workbench.AppImage` 200；`latest-mac.yml` 404 是设计（ADR-0005）。
 
 ### #41：`channels` 分支 / `stable.json`
 
-- `gh api repos/ShuJ0/plan-s/branches/channels` → 404，`git ls-remote --heads origin channels` 为空。
-- 首次 `promote-stable.yml` 需要已发布版本和已推送的双架构镜像；#39 发布 tag 后 `docker.yml` 产生 `ghcr.io/shuj0/workbench:vX.Y.Z`，随后可首次创建 `channels` 分支。
-- 首次提升用 `-f urgent=true` 跳过新版本的 48 小时 soak；之后按 [docs/release.md](release.md) 第 5 节验证 record 与 `stable` tag 的 digest 一致。
+- 首次 promote run [48327506618](https://github.com/ShuJ0/plan-s/actions/runs/48327506618)（v0.1.196，urgent）success：创建 `channels` 分支，`stable.json` 未认证 200。
+- `stable.json`：`version: 0.1.196`、`image: ghcr.io/shuj0/workbench@sha256:2147628d1fcd6a46a98d4b5c227e48b16ae019b36e968733757d16f1a6a6a38b`、platforms linux/amd64 + linux/arm64。
+- 匿名 GHCR：`v0.1.196`、`stable`、`latest` 的 `Docker-Content-Digest` 都是 `sha256:2147...a38b`，与 `stable.json` 一致。
+- raw 安装链路：`workbench/deploy/install.sh`、`workbench/deploy/update.sh`、`workbench/server/model-manifest/model-manifest.json` 均未认证 200。
 
 ### GHCR 匿名 pull（首次发布后验证）
 
-- `latest` 镜像已匿名可读（#40 合入后 `docker.yml` 绿，run 48123924769）；带版本号的镜像要等首次 release 的 tag dispatch。
-- 首次发布（`release.yml` → 发布 tag → dispatch `docker.yml`）之后，用 `docker logout ghcr.io` 再 `docker pull ghcr.io/shuj0/workbench:vX.Y.Z` 验证匿名拉取，并确认 package 的可见性与公开仓库一致。
+- 首次版本 tag 镜像由 v0.1.196 的 `docker.yml` run [48325418939](https://github.com/ShuJ0/plan-s/actions/runs/48325418939) 发布；`latest` / `stable` / `v0.1.196` 共享同一 digest，匿名可读。
 
 ### 分支状态（写本文时）
 
-- main = 55a22bd（#68 release-ops 合并 + 架构图刷新）；#40/#42/#43/#50/#52 已关闭。
-- Linux DEB/RPM 验收 run 48102447426 已合入 main；nightly full CI 39/39 绿（run 48237847072），push run 48123925025 的两处 flake 已由重跑清除。
-- 首个 release 只剩 #39 的无凭据发布路径（本 PR）与 #41 的首次 promote。
+- main = `120617d`（PR #70 合并）；#39/#41 已关闭。
+- v0.1.196 已发布并 promote；`stable.json` 与 GHCR `stable` tag 一致。

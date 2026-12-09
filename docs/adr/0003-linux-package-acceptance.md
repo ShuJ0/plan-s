@@ -80,6 +80,7 @@ node scripts/smoke-linux-install.mjs --dry-run <deb> <rpm>      # 路径可不�
 - 同 run 的 `smoke-deb-upgrade.mjs`、`smoke:deb-command`、installed-browser smoke、`smoke:linux-package` 也通过。
 - AppImage update lane 因 `latest-linux.yml` 404（还没有 Linux release）按设计跳过，实际 notice：
   `No published Linux release feed at https://github.com/ShuJ0/plan-s/releases/latest/download/latest-linux.yml (needs #39).`
+- v0.1.196 发布后 `latest-linux.yml` 已可读（200）；下一次 package-linux run 会真正执行 AppImage 更新 smoke。
 - 平台事实（本次 run 验证）：Ubuntu/Debian 的 `rpm` 对直接安装只打印 "use Alien instead" 警告，事务仍执行；
   Debian 的 `rpmdb-in-home.patch` 把默认数据库放到 `~/.rpmdb`，所以脚本给所有 rpm 事务/查询传一个临时
   `--dbpath`；合成旧 RPM 的安装也同样 `--nodeps`（rpmbuild 自动加 `Requires: /bin/sh`）。
