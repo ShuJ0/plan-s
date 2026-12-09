@@ -16,7 +16,8 @@ const HARD_CAP = 2000;
 const LISTED_FROM = 1000;
 
 const LINES: Record<string, number> = {
-  "server/index.ts": 15152,
+  "server/index.ts": 12800,
+  "server/routes/internal.ts": 1991, // /api/internal/* moved out of server/index.ts (#75)
   "src/state/store.tsx": 3251,
   "electron/main.mjs": 3117,
   "server/store.ts": 2246,
