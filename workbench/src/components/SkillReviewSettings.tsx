@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   MAX_SKILL_REVIEW_STEPS,
@@ -9,53 +9,40 @@ import {
   skillReviewSteps,
   skillReviewUnavailableEngines,
 } from "@/lib/feature-flags";
-import { api, type ConfigStatus } from "@/state/store";
+import { useConfigWrite } from "@/state/config-write";
 import { t } from "@/lib/i18n";
 import { MoreText, SETTINGS_INLINE_INPUT, SettingRow, Switch } from "./SettingsPrimitives";
-import { sameFields, sameItems, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { sameFields, sameItems, useStoreSelector } from "@/state/store-select";
 
 export function SkillReviewSettings() {
-  const state = useStoreSelector((s) => ({ config: s.config }), sameFields), dispatch = useStoreDispatch();
+  const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
   const authoring = skillAuthoringEnabled(state.config);
   const enabled = skillReviewEnabled(state.config);
   const confirmedSteps = skillReviewSteps(state.config);
   const unavailable = useStoreSelector((s) => skillReviewUnavailableEngines(s.bots, s.instances), sameItems);
   const [value, setValue] = useState(String(confirmedSteps));
   const [dirty, setDirty] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const inFlight = useRef(false);
+  const [rangeError, setRangeError] = useState("");
+  const { save: saveConfig, saving, error, clearError } = useConfigWrite({
+    dedupe: true,
+    errorText: (cause) => cause instanceof Error ? cause.message : t("settings.experimental.error"),
+  });
+  const shownError = rangeError || error || "";
 
   useEffect(() => {
     if (!dirty) setValue(String(confirmedSteps));
   }, [confirmedSteps, dirty]);
 
   const save = async (features: { skillReview?: boolean; skillReviewSteps?: number }) => {
-    if (inFlight.current) return false;
-    inFlight.current = true;
-    setSaving(true);
-    setError("");
-    try {
-      const config: ConfigStatus = await api("/api/config", {
-        method: "PATCH",
-        body: JSON.stringify({ features }),
-      });
-      dispatch({ type: "configStatus", config });
-      return true;
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("settings.experimental.error"));
-      return false;
-    } finally {
-      inFlight.current = false;
-      setSaving(false);
-    }
+    setRangeError("");
+    return (await saveConfig({ method: "PATCH", patch: { features } })) !== null;
   };
 
   const saveSteps = async () => {
     if (!dirty) return;
     const steps = parseSkillReviewSteps(value);
     if (steps === null) {
-      setError(t("settings.experimental.skillReviewStepsRange", { min: MIN_SKILL_REVIEW_STEPS, max: MAX_SKILL_REVIEW_STEPS }));
+      setRangeError(t("settings.experimental.skillReviewStepsRange", { min: MIN_SKILL_REVIEW_STEPS, max: MAX_SKILL_REVIEW_STEPS }));
       return;
     }
     if (await save({ skillReviewSteps: steps })) setDirty(false);
@@ -67,13 +54,13 @@ export function SkillReviewSettings() {
     <div data-testid="skill-review-settings" className="contents">
       <SettingRow title={t("settings.experimental.skillReview")} tag={t("settings.early.tag")}
         subtitle={authoring ? <MoreText short={t("settings.experimental.skillReviewShort")} long={t("settings.experimental.skillReviewDetail")} /> : t("settings.experimental.skillReviewNeedsAuthoring")}
-        message={unavailable.length ? <SkillReviewEngineNote engines={unavailable} /> : !enabled && error ? <span role="alert" className="text-danger">{error}</span> : undefined}>
+        message={unavailable.length ? <SkillReviewEngineNote engines={unavailable} /> : !enabled && shownError ? <span role="alert" className="text-danger">{shownError}</span> : undefined}>
         <Switch checked={enabled} aria-label={t("settings.experimental.skillReviewAria")} disabled={saving || !authoring}
           onClick={() => void save({ skillReview: !enabled })} />
       </SettingRow>
       {enabled ? (
         <SettingRow title={t("settings.experimental.skillReviewStepsTitle")}
-          message={error ? <span role="alert" className="text-danger">{error}</span> : undefined}>
+          message={shownError ? <span role="alert" className="text-danger">{shownError}</span> : undefined}>
           <input
             id="skill-review-steps"
             type="number"
@@ -84,11 +71,12 @@ export function SkillReviewSettings() {
             inputMode="numeric"
             value={value}
             disabled={saving}
-            aria-invalid={Boolean(error)}
+            aria-invalid={Boolean(shownError)}
             onChange={(event) => {
               setValue(event.target.value);
               setDirty(true);
-              setError("");
+              setRangeError("");
+              clearError();
             }}
             onBlur={() => void saveSteps()}
             onKeyDown={(event) => {

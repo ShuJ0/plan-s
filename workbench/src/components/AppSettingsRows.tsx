@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { api, type ConfigStatus } from "@/state/store";
+import { useConfigWrite } from "@/state/config-write";
 import { builtInBrowserEnabled, showToolCallsEnabled, skillAuthoringEnabled } from "@/lib/feature-flags";
 import { localeChoices } from "@/locales";
 import { activeLocale, activePackComplete, t } from "@/lib/i18n";
@@ -95,28 +94,18 @@ export function AutoUpdatesRow() {
 }
 
 function useNewBotEffort() {
-  const state = useStoreSelector((s) => ({ config: s.config }), sameFields), dispatch = useStoreDispatch();
+  const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
   const current = state.config?.newBots?.effort ?? "";
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  const save = async (value: string) => {
-    if (saving) return;
-    setSaving(true);
-    setError("");
-    try {
-      const config: ConfigStatus = await api("/api/config", {
-        method: "PATCH",
-        body: JSON.stringify({ newBots: { effort: isEffortLevel(value) ? value : null } }),
-      });
-      dispatch({ type: "configStatus", config });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("settings.newBotEffort.error"));
-    } finally {
-      setSaving(false);
-    }
+  const { save, saving, error } = useConfigWrite({
+    dedupe: true,
+    errorText: (cause) => cause instanceof Error ? cause.message : t("settings.newBotEffort.error"),
+  });
+  return {
+    current,
+    saving,
+    error,
+    save: (value: string) => { void save({ method: "PATCH", patch: { newBots: { effort: isEffortLevel(value) ? value : null } } }); },
   };
-  return { current, saving, error, save };
 }
 
 function NewBotEffortSelect({ effort, className }: { effort: ReturnType<typeof useNewBotEffort>; className: string }) {
@@ -168,29 +157,22 @@ export function NewBotDefaultsRow({ onEdit }: { onEdit: () => void }) {
 
 function ReplayAppTourButton({ label = t("settings.welcome.appTour") }: { label?: string }) {
   const state = useStoreSelector((s) => ({ config: s.config }), sameFields), dispatch = useStoreDispatch();
-  const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const { save, saving, error } = useConfigWrite({ dedupe: true });
+  const failed = error !== null;
   return (
     <div>
       <button
         disabled={saving}
         onClick={() => {
-          setSaving(true);
-          setFailed(false);
-          void api("/api/config", {
-            method: "PUT",
-            body: JSON.stringify({ onboarding: {
+          void save({
+            signal: AbortSignal.timeout(10_000),
+            patch: { onboarding: {
               ...(!state.config?.onboarding?.completedAt ? completionPatch().onboarding : {}),
               hintsSeen: withTourReset(state.config?.onboarding),
-            } }),
-            signal: AbortSignal.timeout(10_000),
-          })
-            .then((config) => {
-              dispatch({ type: "configStatus", config });
-              dispatch({ type: "toggleTour", open: true });
-            })
-            .catch(() => setFailed(true))
-            .finally(() => setSaving(false));
+            } },
+          }).then((config) => {
+            if (config) dispatch({ type: "toggleTour", open: true });
+          });
         }}
         className="ui-button"
       >
@@ -341,26 +323,15 @@ export function UniversalPinsRow() {
 }
 
 export function ToolCallsRow() {
-  const state = useStoreSelector((s) => ({ config: s.config }), sameFields), dispatch = useStoreDispatch();
+  const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
   const enabled = showToolCallsEnabled(state.config);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const { save, saving, error } = useConfigWrite({
+    dedupe: true,
+    errorText: (cause) => cause instanceof Error ? cause.message : t("settings.toolCalls.error"),
+  });
 
-  const toggle = async () => {
-    if (saving) return;
-    setSaving(true);
-    setError("");
-    try {
-      const config: ConfigStatus = await api("/api/config", {
-        method: "PATCH",
-        body: JSON.stringify({ features: { showToolCalls: !enabled } }),
-      });
-      dispatch({ type: "configStatus", config });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("settings.toolCalls.error"));
-    } finally {
-      setSaving(false);
-    }
+  const toggle = () => {
+    void save({ method: "PATCH", patch: { features: { showToolCalls: !enabled } } });
   };
 
   return (
@@ -381,26 +352,15 @@ export function ToolCallsRow() {
 }
 
 export function ExperimentalFeaturesRow() {
-  const state = useStoreSelector((s) => ({ config: s.config }), sameFields), dispatch = useStoreDispatch();
+  const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
   const skillAuthoring = skillAuthoringEnabled(state.config);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const { save, saving, error } = useConfigWrite({
+    dedupe: true,
+    errorText: (cause) => cause instanceof Error ? cause.message : t("settings.experimental.error"),
+  });
 
-  const toggle = async (next: boolean) => {
-    if (saving) return;
-    setSaving(true);
-    setError("");
-    try {
-      const config: ConfigStatus = await api("/api/config", {
-        method: "PATCH",
-        body: JSON.stringify({ features: { skillAuthoring: next } }),
-      });
-      dispatch({ type: "configStatus", config });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("settings.experimental.error"));
-    } finally {
-      setSaving(false);
-    }
+  const toggle = (next: boolean) => {
+    void save({ method: "PATCH", patch: { features: { skillAuthoring: next } } });
   };
 
   return (

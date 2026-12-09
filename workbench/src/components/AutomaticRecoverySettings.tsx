@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
-import { api, type ConfigStatus } from "@/state/store";
+import { type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write";
 import { t } from "@/lib/i18n";
 import { LearnMore, SettingRow, SettingsRows, Switch } from "./SettingsPrimitives";
 import { Select } from "./Select";
@@ -33,9 +34,8 @@ export function AutomaticRecoverySettings() {
     setSaving(true);
     setError("");
     try {
-      const config = await api<ConfigStatus>("/api/config", {
-        method: "PUT",
-        body: JSON.stringify({ automaticRecovery: { enabled: next.enabled, ...(next.backup?.model ? { backup: next.backup } : {}) } }),
+      const config = await sendConfig({
+        patch: { automaticRecovery: { enabled: next.enabled, ...(next.backup?.model ? { backup: next.backup } : {}) } },
       });
       dispatch({ type: "configStatus", config });
       setDraft(null);
