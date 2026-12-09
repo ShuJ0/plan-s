@@ -10,7 +10,7 @@ import { closeMessageDb, insertNotificationLog, recentNotificationLog } from "..
 import type { RequestAuth } from "../request-auth.ts";
 import type { SessionRecord } from "../sessions.ts";
 import { createNotificationRoutes, notificationListedFor, readThreadNotifications } from "./notifications.ts";
-import { dispatchRoutes } from "./table.ts";
+import { dispatchRoutes, type RouteEntry } from "./table.ts";
 
 const session: SessionRecord = { id: "fixture", tokenHash: "0".repeat(64), label: "Fixture", scopes: ["client"],
   createdAt: 1, lastSeenAt: 1, expiresAt: Number.MAX_SAFE_INTEGER };
@@ -42,7 +42,7 @@ afterEach(async () => {
 });
 
 async function serve(auth: RequestAuth) {
-  const routes = [createNotificationRoutes()];
+  const routes: RouteEntry[] = createNotificationRoutes();
   server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     if (!await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth, json, readBody })) {

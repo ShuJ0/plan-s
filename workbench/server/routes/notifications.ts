@@ -2,7 +2,7 @@ import { userError } from "../user-errors.ts";
 import { clearNotificationLog, markNotificationLogRead, recentNotificationLog } from "../message-db.ts";
 import type { NotificationLogEntry } from "../../shared/notification.ts";
 import { ownerOrAdmin, type RequestAuth } from "../request-auth.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
 
 /** Whether an entry is in one request's list; `reader` is the person whose own read marks it reads and writes (a Team
  * Cloud: `read_by` on the feed's row, never sent; a mark made before stays read), absent where an entry has one mark. */
@@ -42,6 +42,11 @@ export function notificationListedFor(shown: (auth: RequestAuth) => (threadId: s
 
 export type NotificationListed = ReturnType<typeof notificationListedFor>;
 
+const FEED = "/api/notifications";
+const READ_ALL = "/api/notifications/read-all";
+const CLEAR = "/api/notifications/clear";
+const ONE_READ = /^\/api\/notifications\/([\w-]+)\/read$/;
+
 export function createNotificationRoutes(deps: {
   recent(reader?: string): NotificationLogEntry[];
   markRead(ids: readonly string[], reader?: string): void;
@@ -50,33 +55,50 @@ export function createNotificationRoutes(deps: {
   recent: (reader) => recentNotificationLog(undefined, reader),
   markRead: markNotificationLogRead,
   clear: clearNotificationLog,
-}, listed: NotificationListed = notificationListedFor()): RouteHandler {
+}, listed: NotificationListed = notificationListedFor()): RouteEntry[] {
   const visible = (listing: NotificationListing) => deps.recent(listing.reader).filter(listing);
   const markRead = (ids: string[], reader: string | undefined) => (reader === undefined ? deps.markRead(ids) : deps.markRead(ids, reader));
   const clear = (ids: string[], reader: string | undefined) => (reader === undefined ? deps.clear(ids) : deps.clear(ids, reader));
-  return async ({ res, url, path, method, auth, json }) => {
-    if (method === "GET" && path === "/api/notifications") {
-      return json(res, 200, { notifications: visible(listed(auth)) });
-    }
-    if (method !== "POST") return PASS;
-    const listing = listed(auth);
-    if (path === "/api/notifications/read-all") {
-      const unread = visible(listing).filter((entry) => !entry.read).map((entry) => entry.id);
-      if (unread.length) markRead(unread, listing.reader);
-      return json(res, 200, { ok: true });
-    }
-    if (path === "/api/notifications/clear") {
-      const raw = url.searchParams.get("before");
-      const before = raw === null ? Infinity : Number(raw);
-      if (raw !== null && !Number.isFinite(before)) return json(res, 400, { error: "before must be a time in milliseconds" });
-      const ids = visible(listing).filter((entry) => entry.at < before).map((entry) => entry.id);
-      if (ids.length) clear(ids, listing.reader);
-      return json(res, 200, { ok: true });
-    }
-    const m = path.match(/^\/api\/notifications\/([\w-]+)\/read$/);
-    if (!m) return PASS;
-    if (!visible(listing).some((entry) => entry.id === m[1])) return json(res, 404, userError("serverError.notification.missing"));
-    markRead([m[1]!], listing.reader);
-    return json(res, 200, { ok: true });
-  };
+  return [
+    {
+      method: "GET",
+      path: FEED,
+      handler: async ({ res, auth, json }) => {
+        return json(res, 200, { notifications: visible(listed(auth)) });
+      },
+    },
+    {
+      method: "POST",
+      path: READ_ALL,
+      handler: async ({ res, auth, json }) => {
+        const listing = listed(auth);
+        const unread = visible(listing).filter((entry) => !entry.read).map((entry) => entry.id);
+        if (unread.length) markRead(unread, listing.reader);
+        return json(res, 200, { ok: true });
+      },
+    },
+    {
+      method: "POST",
+      path: CLEAR,
+      handler: async ({ res, url, auth, json }) => {
+        const listing = listed(auth);
+        const raw = url.searchParams.get("before");
+        const before = raw === null ? Infinity : Number(raw);
+        if (raw !== null && !Number.isFinite(before)) return json(res, 400, { error: "before must be a time in milliseconds" });
+        const ids = visible(listing).filter((entry) => entry.at < before).map((entry) => entry.id);
+        if (ids.length) clear(ids, listing.reader);
+        return json(res, 200, { ok: true });
+      },
+    },
+    {
+      method: "POST",
+      path: ONE_READ,
+      handler: async ({ res, auth, json }, match) => {
+        const listing = listed(auth);
+        if (!visible(listing).some((entry) => entry.id === match![1])) return json(res, 404, userError("serverError.notification.missing"));
+        markRead([match![1]!], listing.reader);
+        return json(res, 200, { ok: true });
+      },
+    },
+  ];
 }
