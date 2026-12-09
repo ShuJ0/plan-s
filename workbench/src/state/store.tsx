@@ -68,6 +68,7 @@ import { t } from "@/lib/i18n";
 export { formatTime } from "@/lib/clock-time";
 import { createBotPatchQueue, flushWhenLeaving, keepaliveFits, type BotUpdatePatch } from "./bot-patch-queue"; import { createNewTaskOnce } from "./new-task-once"; import { createNewChat, reduceNewChat, type MakeNewChatAction, type NewChat } from "./new-chat";
 import { createRoutineHandlers } from "./handlers/routines";
+import { createSettingsHandlers } from "./handlers/settings";
 import { runActionHandler, type ActionHandlers, type HandlerContext } from "./handlers/types";
 import { liveCallFromFrame, nextLiveCallLookup } from "./live-call";
 import { isNoAiRefusal, useChatErrorClear } from "./chat-error";
@@ -3167,24 +3168,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const instanceProbes = useRef(new Map<string, Promise<void>>());
-  const refreshInstances = useCallback(async (options?: { reportErrors?: boolean; cached?: boolean }) => {
-    const path = options?.cached ? "/api/instances" : "/api/instances?fresh=1", probes = instanceProbes.current;
-    const probe = probes.get(path) ?? api(path, { timeoutMs: 120_000 }).then(({ instances, claudeSignIn }) => {
-      if (!Array.isArray(instances)) throw new Error(t("engineSetup.invalidStatus"));
-      rawDispatch({ type: "instances", instances, claudeSignIn: claudeSignInWay(claudeSignIn) });
-    });
-    probes.set(path, probe);
-    await probe.catch((error) => { if (options?.reportErrors) throw error; })
-      .finally(() => { if (probes.get(path) === probe) probes.delete(path); });
-  }, []);
-
-  const refreshModels = useCallback(async (instanceId: string) => {
-    const { instances } = await api(`/api/instances/${encodeURIComponent(instanceId)}/refresh-models`, {
-      method: "POST",
-    });
-    rawDispatch({ type: "instances", instances });
-  }, []);
+  const { refreshInstances, refreshModels } = useMemo(() => createSettingsHandlers({ rawDispatch }), [rawDispatch]);
 
   const lastFocusProbe = useRef(0);
   useEffect(() => {
