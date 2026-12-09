@@ -156,15 +156,13 @@ describe("CI concurrency", () => {
     expect(workflow.on).toHaveProperty("workflow_dispatch");
   });
 
-  it("refuses to start a release without every signing credential, before any build", () => {
+  it("builds macOS only with every signing credential, and releases Windows and Linux without them", () => {
     const release = parse(readFileSync(new URL("../../.github/workflows/release.yml", import.meta.url), "utf8"));
-    type Step = { name?: string; if?: string; env?: Record<string, string>; run?: string };
+    type Step = { name?: string; id?: string; if?: string; env?: Record<string, string>; run?: string };
     const steps = release.jobs.prepare.steps as Step[];
-    const preflight = steps.find((step) => step.name === "Refuse to start without signing credentials");
-    expect(preflight, "release.yml has no signing preflight in prepare").toBeDefined();
-    // A release that will not skip refuses before the 90-minute macOS job can start.
-    expect(preflight?.if).toBe("steps.pin.outputs.should_release == 'true'");
-    expect(release.jobs.mac.needs).toBe("prepare");
+    const signing = steps.find((step) => step.id === "signing");
+    expect(signing, "release.yml has no signing-credential detector in prepare").toBeDefined();
+    expect(release.jobs.prepare.outputs.macos).toBe("${{ steps.signing.outputs.macos }}");
     const secrets = [
       "MAC_CERT_P12_BASE64",
       "MAC_CERT_PASSWORD",
@@ -172,13 +170,25 @@ describe("CI concurrency", () => {
       "APPLE_API_KEY_ID",
       "APPLE_API_ISSUER_ID",
     ] as const;
-    expect(Object.keys(preflight?.env ?? {}).sort()).toEqual([...secrets].sort());
+    expect(Object.keys(signing?.env ?? {}).sort()).toEqual([...secrets].sort());
     for (const secret of secrets) {
-      expect(preflight?.env?.[secret]).toBe("${{ secrets." + secret + " }}");
-      expect(preflight?.run).toContain(secret);
+      expect(signing?.env?.[secret]).toBe("${{ secrets." + secret + " }}");
+      expect(signing?.run).toContain(secret);
     }
-    // One ::error:: line names every credential the run is missing.
-    expect(preflight?.run).toContain('echo "::error::release needs signing credentials; missing repository secrets: ${missing[*]}"');
+    // Missing credentials select the Windows/Linux release instead of failing the run.
+    expect(signing?.run).toContain('echo "macos=true" >> "$GITHUB_OUTPUT"');
+    expect(signing?.run).toContain('echo "macos=false" >> "$GITHUB_OUTPUT"');
+    expect(signing?.run).not.toContain("exit 1");
+    expect(release.jobs.mac.needs).toBe("prepare");
+    expect(release.jobs.mac.if).toBe("needs.prepare.outputs.should_release == 'true' && needs.prepare.outputs.macos == 'true'");
+    // A skipped mac job must not skip assembly, and its assets are optional.
+    expect(release.jobs.assemble.if).toContain("always()");
+    expect(release.jobs.assemble.if).toContain("needs.mac.result == 'skipped'");
+    const required = release.jobs.assemble.steps.find((step: Step) => step.name === "Refuse an incomplete installer or updater set");
+    expect(required?.env?.MACOS).toBe("${{ needs.prepare.outputs.macos }}");
+    expect(required?.run).toContain('if [ "$MACOS" = "true" ]; then');
+    expect(required?.run).toContain("latest-mac.yml");
+    expect(required?.run).toContain('test -s "workbench/assets/$file"');
   });
 
   it("checks out every module the release gate imports", () => {

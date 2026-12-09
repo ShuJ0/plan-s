@@ -19,6 +19,9 @@
 #                                 publish 404s the README's other buttons
 #   - module-scope gate        -> 0.1.108 would not start under a parent
 #                                 package.json saying "type": "commonjs" (#2770)
+#   - credential-conditional mac -> a fork without the paid Apple Developer
+#                                 ID credentials still publishes Windows and
+#                                 Linux; macOS stays a source build
 #
 name: Release
 
@@ -61,6 +64,7 @@ jobs:
       sha: ${{ steps.pin.outputs.sha }}
       version: ${{ steps.pin.outputs.version }}
       should_release: ${{ steps.pin.outputs.should_release }}
+      macos: ${{ steps.signing.outputs.macos }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,7 +91,8 @@ jobs:
             fi
           fi
           echo "should_release=$should_release" >> "$GITHUB_OUTPUT"
-      - name: Refuse to start without signing credentials
+      - name: Detect macOS signing credentials
+        id: signing
         if: steps.pin.outputs.should_release == 'true'
         env:
           MAC_CERT_P12_BASE64: ${{ secrets.MAC_CERT_P12_BASE64 }}
@@ -102,11 +107,13 @@ jobs:
           [ -n "$APPLE_API_KEY_P8_BASE64" ] || missing+=(APPLE_API_KEY_P8_BASE64)
           [ -n "$APPLE_API_KEY_ID" ] || missing+=(APPLE_API_KEY_ID)
           [ -n "$APPLE_API_ISSUER_ID" ] || missing+=(APPLE_API_ISSUER_ID)
-          if [ "${#missing[@]}" -ne 0 ]; then
-            echo "::error::release needs signing credentials; missing repository secrets: ${missing[*]}"
-            exit 1
+          if [ "${#missing[@]}" -eq 0 ]; then
+            echo "macos=true" >> "$GITHUB_OUTPUT"
+            echo "macOS signing credentials present: Developer ID certificate and App Store Connect API key"
+          else
+            echo "macos=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No macOS signing credentials (${missing[*]}); this release ships Windows and Linux only. Build macOS from source (docs/release.md)."
           fi
-          echo "signing credentials present: Developer ID certificate and App Store Connect API key"
       - name: Refuse to overwrite a published canonical release
         if: steps.pin.outputs.should_release == 'true'
         env:
@@ -174,7 +181,7 @@ jobs:
   mac:
     name: macOS arm64 + x64 (sign, notarize, staple)
     needs: prepare
-    if: needs.prepare.outputs.should_release == 'true'
+    if: needs.prepare.outputs.should_release == 'true' && needs.prepare.outputs.macos == 'true'
     runs-on: macos-15
     timeout-minutes: 90
     steps:
@@ -552,7 +559,14 @@ jobs:
   assemble:
     name: Assemble the draft and verify every feed
     needs: [prepare, ci, mac, windows, linux]
-    if: needs.prepare.outputs.should_release == 'true'
+    # A skipped mac job must not skip assembly: the Windows/Linux release is complete without it.
+    if: |
+      always() &&
+      needs.prepare.outputs.should_release == 'true' &&
+      needs.ci.result == 'success' &&
+      needs.windows.result == 'success' &&
+      needs.linux.result == 'success' &&
+      (needs.mac.result == 'success' || needs.mac.result == 'skipped')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     concurrency:
@@ -573,31 +587,40 @@ jobs:
       - name: Refuse an incomplete installer or updater set
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
+          MACOS: ${{ needs.prepare.outputs.macos }}
         run: |
           required=(
-            latest-linux.yml latest-mac.yml latest.yml
+            latest-linux.yml latest.yml
             "Workbench-$VERSION-amd64.deb"
-            "Workbench-$VERSION-arm64.dmg"
-            "Workbench-$VERSION-arm64.dmg.blockmap"
-            "Workbench-$VERSION-arm64.zip"
-            "Workbench-$VERSION-arm64.zip.blockmap"
             "Workbench-$VERSION-setup.exe"
             "Workbench-$VERSION-setup.exe.blockmap"
-            "Workbench-$VERSION-x64.dmg"
-            "Workbench-$VERSION-x64.dmg.blockmap"
-            "Workbench-$VERSION-x64.zip"
-            "Workbench-$VERSION-x64.zip.blockmap"
             "Workbench-$VERSION-x86_64.AppImage"
             "Workbench-$VERSION-x86_64.rpm"
-            Workbench-amd64.deb Workbench-intel.dmg Workbench-setup.exe Workbench-x86_64.rpm
-            Workbench.AppImage Workbench.dmg SHA256SUMS-ubuntu-x64.txt
+            Workbench-amd64.deb Workbench-setup.exe Workbench-x86_64.rpm
+            Workbench.AppImage SHA256SUMS-ubuntu-x64.txt
           )
+          if [ "$MACOS" = "true" ]; then
+            required+=(
+              latest-mac.yml
+              "Workbench-$VERSION-arm64.dmg"
+              "Workbench-$VERSION-arm64.dmg.blockmap"
+              "Workbench-$VERSION-arm64.zip"
+              "Workbench-$VERSION-arm64.zip.blockmap"
+              "Workbench-$VERSION-x64.dmg"
+              "Workbench-$VERSION-x64.dmg.blockmap"
+              "Workbench-$VERSION-x64.zip"
+              "Workbench-$VERSION-x64.zip.blockmap"
+              Workbench-intel.dmg Workbench.dmg
+            )
+          fi
           for file in "${required[@]}"; do
             test -s "workbench/assets/$file" || { echo "::error::missing or empty release asset: $file"; exit 1; }
           done
           test "$(find workbench/assets -maxdepth 1 -type f | wc -l | tr -d ' ')" = "${#required[@]}" || {
             echo "::error::unexpected release asset set"; find workbench/assets -maxdepth 1 -type f -print; exit 1; }
       - name: Verify every feed hash against the actual bytes
+        env:
+          MACOS: ${{ needs.prepare.outputs.macos }}
         run: |
           cd workbench/assets
           node --input-type=module - <<'EOF'
@@ -605,12 +628,6 @@ jobs:
           import { readFileSync, readdirSync, statSync } from "node:fs";
           const sha512 = (f) => createHash("sha512").update(readFileSync(f)).digest("base64");
           const expected = new Map([
-            ["latest-mac.yml", [
-              "Workbench-${{ needs.prepare.outputs.version }}-x64.zip",
-              "Workbench-${{ needs.prepare.outputs.version }}-arm64.zip",
-              "Workbench-${{ needs.prepare.outputs.version }}-x64.dmg",
-              "Workbench-${{ needs.prepare.outputs.version }}-arm64.dmg",
-            ]],
             ["latest.yml", ["Workbench-${{ needs.prepare.outputs.version }}-setup.exe"]],
             ["latest-linux.yml", [
               "Workbench-${{ needs.prepare.outputs.version }}-x86_64.AppImage",
@@ -618,6 +635,14 @@ jobs:
               "Workbench-${{ needs.prepare.outputs.version }}-x86_64.rpm",
             ]],
           ]);
+          if (process.env.MACOS === "true") {
+            expected.set("latest-mac.yml", [
+              "Workbench-${{ needs.prepare.outputs.version }}-x64.zip",
+              "Workbench-${{ needs.prepare.outputs.version }}-arm64.zip",
+              "Workbench-${{ needs.prepare.outputs.version }}-x64.dmg",
+              "Workbench-${{ needs.prepare.outputs.version }}-arm64.dmg",
+            ]);
+          }
           let bad = 0;
           for (const [feed, expectedUrls] of expected) {
             const text = readFileSync(feed, "utf8");
@@ -643,6 +668,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.prepare.outputs.version }}
           SHA: ${{ needs.prepare.outputs.sha }}
+          MACOS: ${{ needs.prepare.outputs.macos }}
         run: |
           tag="v$VERSION"
           ensure_draft() {
@@ -680,6 +706,10 @@ jobs:
           # A rerun preserves human edits made while reviewing the canonical
           # draft, and mirrors that exact body into the compatibility release.
           gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "$RUNNER_TEMP/release-notes.md"
+          if [ "$MACOS" != "true" ] && ! grep -q 'macOS: no signed build' "$RUNNER_TEMP/release-notes.md"; then
+            printf '\n---\n\nmacOS: no signed build in this release. Build from source: https://github.com/ShuJ0/plan-s/tree/main/workbench\n' >> "$RUNNER_TEMP/release-notes.md"
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi
           echo "canonical asset count: $(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets | length')"
 
       - name: Mirror the same draft for installed legacy clients
