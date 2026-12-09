@@ -12,7 +12,7 @@ import * as mdb from "../message-db.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { Store, type Message } from "../store.ts";
 import { dispatchRoutes } from "./table.ts";
-import { createThreadRoutes, type ThreadRouteDeps } from "./threads.ts";
+import { createThreadRoutes, createThreadService, type ThreadServiceDeps } from "./threads.ts";
 
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
 const servers: Server[] = [];
@@ -24,8 +24,8 @@ afterEach(async () => {
 
 async function serve(store: Store, visible = new VisibleSet(store.bots, store.groups, SEES_EVERYTHING)) {
   const deps = { store, defaultPage: 50, pageSize, ...messagePages(store), viewerFor: () => ({}), visibleTo: () => visible, workspaceAccess: () => null,
-    desktopMutationToken: () => undefined, companionMutationToken: () => undefined, cliOwnerToken: () => undefined } as unknown as ThreadRouteDeps;
-  const routes = [createThreadRoutes(deps)];
+    desktopMutationToken: () => undefined, companionMutationToken: () => undefined, cliOwnerToken: () => undefined } as unknown as ThreadServiceDeps;
+  const routes = [createThreadRoutes(createThreadService(deps))];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin"] } as RequestAuth;
