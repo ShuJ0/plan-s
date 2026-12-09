@@ -1,6 +1,4 @@
-import { useCallback, useRef, useState } from "react";
-import { api, type Action, type ConfigStatus } from "./store";
-import { useStoreDispatch } from "./store-select";
+import type { ConfigStatus } from "./config-status";
 
 export type ConfigWriteMethod = "PUT" | "PATCH";
 
@@ -8,6 +6,7 @@ export interface ConfigWriteRequest {
   patch: Record<string, unknown>;
   method?: ConfigWriteMethod;
   timeoutMs?: number;
+  signal?: AbortSignal;
 }
 
 export interface ConfigWriteOptions {
@@ -26,44 +25,38 @@ export interface ConfigWriter {
   clearError(): void;
 }
 
-type ConfigSend = (path: string, init: { method: ConfigWriteMethod; body: string; timeoutMs?: number }) => Promise<ConfigStatus>;
-type ConfigDispatch = (action: Extract<Action, { type: "configStatus" }>) => void;
+export interface ConfigRequest {
+  method: ConfigWriteMethod;
+  body: string;
+  timeoutMs?: number;
+  signal?: AbortSignal;
+}
 
-/** Sends one config write and dispatches the status the server confirmed. */
-export async function writeConfig(send: ConfigSend, dispatch: ConfigDispatch, request: ConfigWriteRequest): Promise<ConfigStatus> {
-  const config = await send("/api/config", {
+export type ConfigSend = (path: string, init?: ConfigRequest) => Promise<ConfigStatus>;
+export type ConfigDispatch = (action: { type: "configStatus"; config: ConfigStatus }) => void;
+
+/** Reads the config the server holds. A read dispatches nothing. */
+export function fetchConfig(send: ConfigSend): Promise<ConfigStatus> {
+  return send("/api/config");
+}
+
+function writeRequest(request: ConfigWriteRequest): ConfigRequest {
+  return {
     method: request.method ?? "PUT",
     body: JSON.stringify(request.patch),
     ...(request.timeoutMs === undefined ? {} : { timeoutMs: request.timeoutMs }),
-  });
-  dispatch({ type: "configStatus", config });
-  return config;
+    ...(request.signal === undefined ? {} : { signal: request.signal }),
+  };
 }
 
-/** The write lifecycle a settings row shares: saving, failure text and the authoritative configStatus. */
-export function useConfigWrite(options: ConfigWriteOptions = {}): ConfigWriter {
-  const dispatch = useStoreDispatch();
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const inFlight = useRef(false);
-  const { dedupe = false, clearErrorOnStart = true, errorText } = options;
-  const clearError = useCallback(() => setError(null), []);
-  const save = useCallback(async (request: ConfigWriteRequest) => {
-    if (dedupe && inFlight.current) return null;
-    inFlight.current = true;
-    setSaving(true);
-    if (clearErrorOnStart) setError(null);
-    try {
-      const config = await writeConfig((path, init) => api<ConfigStatus>(path, init), dispatch, request);
-      setError(null);
-      return config;
-    } catch (cause) {
-      setError(errorText ? errorText(cause) : cause instanceof Error ? cause.message : "Could not save the setting.");
-      return null;
-    } finally {
-      inFlight.current = false;
-      setSaving(false);
-    }
-  }, [dispatch, dedupe, clearErrorOnStart, errorText]);
-  return { save, saving, error, clearError };
+/** Sends one config write and returns what the server confirmed; a transport write dispatches nothing. */
+export function submitConfig(send: ConfigSend, request: ConfigWriteRequest): Promise<ConfigStatus> {
+  return send("/api/config", writeRequest(request));
+}
+
+/** Sends one config write and dispatches the status the server confirmed. */
+export async function writeConfig(send: ConfigSend, dispatch: ConfigDispatch, request: ConfigWriteRequest): Promise<ConfigStatus> {
+  const config = await submitConfig(send, request);
+  dispatch({ type: "configStatus", config });
+  return config;
 }

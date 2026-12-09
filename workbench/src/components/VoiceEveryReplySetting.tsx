@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { useConfigWrite } from "@/state/config-write";
+import { useConfigWrite } from "@/state/config-write-store";
 import { useStoreSelector } from "@/state/store-select";
 import { t } from "@/lib/i18n";
 import { SettingRow, SettingsLook, Switch } from "./SettingsPrimitives";

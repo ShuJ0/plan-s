@@ -7,7 +7,7 @@ import { chiefFor, createChiefPatch, meetsMausBot, myDefaultBot, stageIntro, use
 import { skipWhatsNew } from "@/lib/notices";
 import { firstRunPatch, markWelcomeFinished, showWelcome } from "@/lib/onboarding";
 import type { ConfigStatus } from "@/state/config-status";
-import { api } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { aiReadyForChat, FirstAiScreen } from "./FirstAiScreen";
 import { localDesktopPage } from "./welcome-viewer";
@@ -21,7 +21,7 @@ async function nameFromComputer(config: ConfigStatus | null, done: (config: Conf
   const name = await bridge?.desktopProfile?.systemName().catch(() => null);
   if (!name) return;
   try {
-    done(await api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify({ profile: { name } }), signal: AbortSignal.timeout(10_000) }));
+    done(await sendConfig({ patch: { profile: { name } }, signal: AbortSignal.timeout(10_000) }));
   } catch {
   }
 }
@@ -94,7 +94,7 @@ export function WelcomeFlow({ onDone, embedded = false, hosted = false }: {
     // Someone new (no welcome finished before, no reply yet) has no What's new to catch up on.
     const newcomer = !state.config?.onboarding?.completedAt && state.firstReply !== false;
     const patch = firstRunPatch(state.config?.onboarding, new Date(), newcomer ? skipWhatsNew() : []);
-    void api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify(patch), signal: AbortSignal.timeout(10_000) })
+    void sendConfig({ patch, signal: AbortSignal.timeout(10_000) })
       .then((config) => dispatch({ type: "configStatus", config }), () => {});
   }, [settled, screen, usageData, embedded, hosted, state.bots, state.config, state.firstReply, viewer, dispatch, onDone]);
 

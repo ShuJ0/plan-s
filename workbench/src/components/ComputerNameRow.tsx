@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { imeComposing } from "@/lib/send-key";
 import { cn } from "@/lib/cn";
-import { api, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 
 /** What a paired phone calls this computer; empty keeps the default. Saved when the field loses focus or on Enter. */
 export function ComputerNameRow({ saved, onSaved, className }: { saved: string; onSaved: (name: string) => void; className?: string }) {
@@ -18,7 +18,7 @@ export function ComputerNameRow({ saved, onSaved, className }: { saved: string; 
     setSaving(true);
     setError(null);
     try {
-      const config: ConfigStatus = await api("/api/config", { method: "PATCH", body: JSON.stringify({ computerName: next }) });
+      const config = await sendConfig({ method: "PATCH", patch: { computerName: next } });
       onSaved(config.computerName ?? next);
     } catch (e) {
       setError(t("remote.computerName.error", { error: e instanceof Error ? e.message : String(e) }));

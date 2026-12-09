@@ -1,11 +1,9 @@
-import { useState } from "react";
-
 import { shareLearnedSkillsMode, skillAuthoringEnabled, skillsLibraryEnabled } from "@/lib/feature-flags";
 import { t } from "@/lib/i18n";
-import { api, type ConfigStatus } from "@/state/store";
+import { useConfigWrite } from "@/state/config-write-store";
 import { SkillReviewSettings } from "./SkillReviewSettings";
 import { MoreText, Segmented, SettingRow } from "./SettingsPrimitives";
-import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { sameFields, useStoreSelector } from "@/state/store-select";
 
 const MODES = [
   { value: "off", label: "settings.experimental.shareSkillsOff" },
@@ -14,28 +12,18 @@ const MODES = [
 ] as const;
 
 export function ShareLearnedSkillsSettings() {
-  const state = useStoreSelector((s) => ({ config: s.config }), sameFields), dispatch = useStoreDispatch();
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
+  const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
+  const { save, saving, error } = useConfigWrite({
+    dedupe: true,
+    errorText: (cause) => cause instanceof Error ? cause.message : t("settings.experimental.error"),
+  });
   if (!skillsLibraryEnabled(state.config)) return null;
   const authoring = skillAuthoringEnabled(state.config);
   const mode = shareLearnedSkillsMode(state.config);
 
-  const choose = async (next: (typeof MODES)[number]["value"]) => {
-    if (saving || next === mode) return;
-    setSaving(true);
-    setError("");
-    try {
-      const config: ConfigStatus = await api("/api/config", {
-        method: "PATCH",
-        body: JSON.stringify({ features: { shareLearnedSkills: next } }),
-      });
-      dispatch({ type: "configStatus", config });
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("settings.experimental.error"));
-    } finally {
-      setSaving(false);
-    }
+  const choose = (next: (typeof MODES)[number]["value"]) => {
+    if (next === mode) return;
+    void save({ method: "PATCH", patch: { features: { shareLearnedSkills: next } } });
   };
 
   return (

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
-import { api, useStore, type ConfigStatus } from "@/state/store";
+import { useStore, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { liveDisclosure, liveKeyCopy } from "@/lib/call-mode";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -40,7 +41,7 @@ export function LiveKeySetup({ onSaved, onSaving, locked = false, compact = fals
     try {
       const status: ConfigStatus = window.ogb?.setCredential
         ? await window.ogb.setCredential(fish ? "fishAudioKey" : gemini ? "geminiTtsKey" : elevenlabs ? "ttsKey" : "openaiLiveKey", value)
-        : await api("/api/config", { method: "PUT", body: JSON.stringify(fish ? { tts: { fishKey: value } } : gemini ? { tts: { geminiKey: value } } : elevenlabs ? { tts: { key: value } } : { live: { key: value } }) });
+        : await sendConfig({ patch: fish ? { tts: { fishKey: value } } : gemini ? { tts: { geminiKey: value } } : elevenlabs ? { tts: { key: value } } : { live: { key: value } } });
       dispatch({ type: "configStatus", config: status });
       // The save may finish after the prompt was dismissed; never turn it into a call the user already cancelled.
       if (!mounted.current) return;

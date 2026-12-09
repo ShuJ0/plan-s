@@ -1,5 +1,6 @@
 // Security: secrets are write-only; GET /api/config returns configured flags and, for admins, the last four characters.
 import { api, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { t } from "@/lib/i18n";
 import { keyTestResult } from "@/lib/product-events";
 import type { KeyResult } from "@/lib/analytics-allowlist";
@@ -23,7 +24,7 @@ export function saveKey(target: KeyTarget, value: string, firstKey: boolean): Pr
   const store = desktopStore(target.slot);
   return store
     ? store(value, target.storeOptions?.(value, firstKey))
-    : api("/api/config", { method: "PUT", body: JSON.stringify(target.patch(value, firstKey)) });
+    : sendConfig({ patch: target.patch(value, firstKey) });
 }
 
 export function saveCredential(id: KeyId, value: string, firstKey: boolean): Promise<ConfigStatus> {

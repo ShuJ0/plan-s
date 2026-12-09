@@ -1,6 +1,7 @@
 // Security: the key is write-only; the server reports configured-or-not, never the value.
 import { useEffect, useState } from "react";
 import { api, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
@@ -196,7 +197,7 @@ export function DecisionModelSettings() {
     setSwitching(true);
     setError(null);
     try {
-      applied(await api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify({ decider: decision }) }));
+      applied(await sendConfig({ patch: { decider: decision } }));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
     } finally {
@@ -228,7 +229,7 @@ export function DecisionModelSettings() {
     try {
       const status = window.ogb?.setCredential
         ? await window.ogb.setCredential(KEY_SLOT[provider].credential, draft)
-        : await api<ConfigStatus>("/api/config", { method: "PUT", body: JSON.stringify({ decider: { [KEY_SLOT[provider].field]: draft } }) });
+        : await sendConfig({ patch: { decider: { [KEY_SLOT[provider].field]: draft } } });
       applied(status);
       setValue("");
     } catch (cause) {

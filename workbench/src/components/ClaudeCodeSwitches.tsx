@@ -1,33 +1,18 @@
-import { useState } from "react";
 import { claudeUserMcpEnabled, claudeUserSkillsEnabled } from "@/lib/feature-flags";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
-import { api, type ConfigStatus } from "@/state/store";
-import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { useConfigWrite } from "@/state/config-write-store";
+import { useStoreSelector } from "@/state/store-select";
 import { Switch } from "./SettingsPrimitives";
 
 type Feature = "claudeUserMcp" | "claudeUserSkills";
 
 function ClaudeConfigSwitch({ feature, enabled, prefix }: { feature: Feature; enabled: boolean; prefix: "mcp.claude" | "mcp.claudeSkills" }) {
-  const dispatch = useStoreDispatch();
-  const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const { save, saving, error } = useConfigWrite({ dedupe: true });
+  const failed = error !== null;
 
-  const toggle = async () => {
-    if (saving) return;
-    setSaving(true);
-    setFailed(false);
-    try {
-      const config: ConfigStatus = await api("/api/config", {
-        method: "PATCH",
-        body: JSON.stringify({ features: { [feature]: !enabled } }),
-      });
-      dispatch({ type: "configStatus", config });
-    } catch {
-      setFailed(true);
-    } finally {
-      setSaving(false);
-    }
+  const toggle = () => {
+    void save({ method: "PATCH", patch: { features: { [feature]: !enabled } } });
   };
 
   return (

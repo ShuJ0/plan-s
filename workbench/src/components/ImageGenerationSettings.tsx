@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { api, type ConfigStatus } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
@@ -77,11 +78,11 @@ export function ImageGenerationSettings() {
     return () => { cancelled = true; };
   }, [unread]);
 
-  const save = async (patch: object) => {
+  const save = async (patch: Record<string, unknown>) => {
     setSaving(true);
     setError(null);
     try {
-      const next: ConfigStatus = await api("/api/config", { method: "PUT", body: JSON.stringify(patch) });
+      const next: ConfigStatus = await sendConfig({ patch });
       dispatch({ type: "configStatus", config: next });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : String(cause));
@@ -298,7 +299,7 @@ function ConnectionCard({ provider, status }: { provider: ConnectionProvider; st
     remove: async () => {
       const next: ConfigStatus = await (window.ogb?.setCredential
         ? window.ogb.setCredential(separate.credential, "")
-        : api("/api/config", { method: "PUT", body: JSON.stringify(separate.patch) }));
+        : sendConfig({ patch: separate.patch }));
       dispatch({ type: "configStatus", config: next });
     },
   };
@@ -340,10 +341,10 @@ function CustomEndpointCard({ status }: { status: ImageGenStatus | undefined }) 
   };
   const saveKey = (key: string) => run(async () => window.ogb?.setCredential
     ? window.ogb.setCredential("customImageApiKey", key)
-    : api("/api/config", { method: "PUT", body: JSON.stringify({ imageGen: { customApiKey: key } }) }));
+    : sendConfig({ patch: { imageGen: { customApiKey: key } } }));
   const saveUrl = () => run(async () => {
     const normalized = customUrl.trim() ? normalizeImageGenerationUrl(customUrl.trim()) : "";
-    return api("/api/config", { method: "PUT", body: JSON.stringify({ imageGen: { customUrl: normalized } }) });
+    return sendConfig({ patch: { imageGen: { customUrl: normalized } } });
   });
 
   const test = async () => {

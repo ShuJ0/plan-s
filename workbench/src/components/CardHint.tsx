@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { hintSeen, hintSeenPatch } from "@/lib/onboarding";
-import { api } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 import { useOptionalStoreRef } from "@/state/store-ref";
 
 const COPY = { "spot.approval": "onboarding.hint.approval", "spot.connector": "onboarding.hint.connector" } as const;
@@ -21,7 +21,7 @@ export function CardHint({ id }: { id: keyof typeof COPY }) {
     shownHere.add(id);
     const patch = hintSeenPatch(record, id);
     if (!patch) return;
-    void api("/api/config", { method: "PUT", body: JSON.stringify(patch) })
+    void sendConfig({ patch })
       .then((config) => dispatch?.({ type: "configStatus", config }))
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
