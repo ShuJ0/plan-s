@@ -1,11 +1,11 @@
-import { api, ApiError, retryRequest, snapshotArrays } from "./api"; import { fetchConfig } from "./config-write"; import { serverFetch } from "@/lib/relay-server";
-import { cancelGroupQueued, steerGroupQueued } from "./group-queue-actions"; import { claudeSignInWay, type ClaudeSignInWay } from "@/lib/claude-sign-in";
-import { capHeldInBackground, loadOlderPage, MESSAGE_PAGE_SIZE, olderThanHeld, reduceOlderMessages, reduceTrimHeldMessages } from "./message-history"; import { EMPTY_DEPARTMENT_META, type DepartmentMetaSnapshot } from "../../shared/departments";
+import { api, ApiError, snapshotArrays } from "./api"; import { fetchConfig } from "./config-write"; import { serverFetch } from "@/lib/relay-server";
+import { claudeSignInWay, type ClaudeSignInWay } from "@/lib/claude-sign-in";
+import { capHeldInBackground, MESSAGE_PAGE_SIZE, olderThanHeld, reduceOlderMessages, reduceTrimHeldMessages } from "./message-history"; import { EMPTY_DEPARTMENT_META, type DepartmentMetaSnapshot } from "../../shared/departments";
 import { readChatSnapshot } from "./chat-snapshot";
 import { appendPeripheralUpdate, peripheralUpdate } from "./peripheral-snapshot";
 import { followHeldTails, noteAppPagePatch } from "./held-tails";
 export { MESSAGE_PAGE_SIZE } from "./message-history";
-import { addForkOptimistic, reduceForkPanel, removeForkOptimistic, runForkEffect, type ForkPanelAction, type ForkPanelState } from "./fork-panel";
+import { addForkOptimistic, reduceForkPanel, removeForkOptimistic, type ForkPanelAction, type ForkPanelState } from "./fork-panel";
 import { use, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createAppStore } from "./app-store"; import { readOneBot } from "./bot-read"; import { sameJson } from "./same-json"; import { forgetSharedSession } from "@/lib/session-reuse"; import { StoreContext, StoreSourceContext } from "./store-context";
 import { flushSync } from "react-dom";
@@ -13,16 +13,15 @@ import type { BotMovedTo, BotVisibility, CardAnswerer, CloudBackend, ConnectorTo
 import { movesThreadToTop } from "../../shared/wire"; import type { DefaultBotFields } from "../../shared/default-bot";
 import { reorderIfMoved, reorderNamesIfMoved } from "../../shared/bot-order";
 import { withOneChief } from "../../shared/bot-owner";
-import { DATA_ROUTES, type DataSheet, type DataTable } from "../../shared/data-surface";
+import type { DataSheet, DataTable } from "../../shared/data-surface";
 import type { NotificationLogEntry } from "../../shared/notification";
 import { isNotificationFeedAction, reduceNotificationFeed, type NotificationFeedAction } from "./notification-feed";
 import { bumpThreadUpdatedAt, mergeTaskStamps, rewindThreadUpdatedAt } from "./thread-stamps";
 import { botOpensTo, closeTrayUnlessShown, closeUnpinnedTray, openBot, openThread, visibleNotificationThread, withRememberedTrayPin } from "./thread-navigation";
 import { patchGroupTask } from "./thread-edits"; import { unreadBeyondFrame, wholeBotFrame } from "./bot-thread-frame";
 import type { EngineInstall } from "./engine-install"; import { holdRestoredUnread, launchNavigation } from "./read-visible";
-import { leafAfterOptimisticRollback, optimisticMessageId, optimisticUserMessage, sendArrived, sendReconciled } from "./optimistic-send";
-import { patchedGroups, roomAnswers, snapshotPatch } from "./room-frames";
-import { savedStateAction, type SavedOwner, type SavedSnapshot } from "./saved-state";
+import { leafAfterOptimisticRollback, optimisticMessageId, optimisticUserMessage } from "./optimistic-send";
+import { patchedGroups, snapshotPatch } from "./room-frames";
 import { hydratedSelectedId, keepBotNavigation, keepGroupNavigation, navigatedSince, switchBotBranch, visibleMessages } from "./snapshot-navigation";
 export { visibleMessages } from "./snapshot-navigation";
 export { awayFromMainThread, botOpensTo, markedThread, openBot, openBotRow, openBotThread, openRoomThread, openThread, visibleNotificationThread, type ThreadTarget } from "./thread-navigation";
@@ -32,7 +31,7 @@ import type { ModelVariantOption, RuntimeEvent } from "../../shared/runtime-even
 import type { MausColor, MausMotion } from "@/lib/mascot";
 import type { BotAvatarCrop } from "../../shared/bot-avatar";
 import { approvalModeFor, type ApprovalMode } from "../../shared/approval-mode";
-import { desktop, askResetBridge, desktopCapabilitiesNow } from "@/lib/desktop"; import { isBotLimitRefusal, showCreatedPaused, stoppedAtBotLimit } from "@/lib/bot-limit";
+import { desktop, desktopCapabilitiesNow } from "@/lib/desktop"; import { isBotLimitRefusal } from "@/lib/bot-limit";
 import { followBotModel, sameModelSelection } from "../../shared/thread-model";
 import type { BotBodyId } from "../../shared/bot-body";
 import { StoreRefContext } from "./store-ref-context";
@@ -43,21 +42,14 @@ import type { RoutineRequestCardData } from "../../shared/routine-request";
 import type { RoutineRunCardData } from "../../shared/routine-run";
 import type { GroupGoalRunCardData } from "../../shared/group-goal-run"; import type { BurstCardData } from "../../shared/burst";
 import type { PlaceRow } from "../../shared/place-view";
-import {
-  reviewedSkillSha256,
-  skillRequestBehavior,
-  type SkillRequestCardData,
-} from "../../shared/skill-request";
+import type { SkillRequestCardData } from "../../shared/skill-request";
 import type { Routine, RoutineInput, RoutineRun, RoutineRunLimits, RoutineRunStatusFilter } from "@/lib/routines";
 import type { WebhookAttempt, WebhookIngressStatus, WebhookTrigger } from "@/lib/webhooks";
-import { duplicateBotProfile, restrictedCopyRequest } from "@/lib/bot-duplicate";
 import { holdMarkedUnread, launchTagged, markVisibleBotThreadsRead, markVisibleGroupThreadsRead, type ReadReason } from "./read-visible"; import { feedThreadAction, roomFeedShows } from "@/lib/room-feed";
 import { applyWindowPref } from "@/lib/window-prefs"; import { applyThemeFrame } from "@/lib/theme/runtime"; import { appCatalogAnnounced } from "@/lib/app-catalog-signal";
 import { placeUnreadDivider, threadOpensUnread, threadReadCursor, unreadDividerFor, type UnreadDivider } from "@/lib/unread-divider";
 import type { ComputerStart } from "@/lib/computer-start";
-import { parseComputerHelp } from "@/lib/computer-control";
-import { answerResponse, dismissResponse } from "@/lib/card-answer";
-import { forgetLiveTurns, noteRuntimeTurn, sendStop } from "@/lib/stop-turn";
+import { forgetLiveTurns, noteRuntimeTurn } from "@/lib/stop-turn";
 import { readLastConversation, rememberConversation } from "@/lib/last-conversation";
 import { readLastBotSection, rememberBotSection } from "@/lib/last-bot-section";
 import { showNotification } from "@/lib/notify";
@@ -66,7 +58,13 @@ import { useShowThreads } from "@/lib/thread-preferences";
 import { speechOwner, spokenReplyStream } from "@/lib/spoken-reply-stream";
 import { t } from "@/lib/i18n";
 export { formatTime } from "@/lib/clock-time";
-import { createBotPatchQueue, flushWhenLeaving, keepaliveFits, type BotUpdatePatch } from "./bot-patch-queue"; import { createNewTaskOnce } from "./new-task-once"; import { createNewChat, reduceNewChat, type MakeNewChatAction, type NewChat } from "./new-chat";
+import { createBotPatchQueue, flushWhenLeaving, keepaliveFits, type BotUpdatePatch } from "./bot-patch-queue"; import { reduceNewChat, type MakeNewChatAction, type NewChat } from "./new-chat";
+import { createBotHandlers } from "./handlers/bots";
+import { createChatHandlers } from "./handlers/chat";
+import { createDesktopFrameHandlers } from "./handlers/desktop";
+import { createRoutineHandlers } from "./handlers/routines";
+import { createSettingsHandlers } from "./handlers/settings";
+import { runActionHandler, type ActionHandlers, type HandlerContext } from "./handlers/types";
 import { liveCallFromFrame, nextLiveCallLookup } from "./live-call";
 import { isNoAiRefusal, useChatErrorClear } from "./chat-error";
 import { openLiveEvents, placeFrames, publishLiveFrame, publishMissedFrames, withoutScreenPixels } from "@/lib/live-events"; import { keptPlaceBots } from "@/lib/place-chat";
@@ -2091,35 +2089,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [botPatchQueue]);
 
   const dispatch = useMemo(() => {
-    const navigation = new Map<string, number>();
-    const roomAnswer = roomAnswers(() => stateRef.current, rawDispatch);
-    const olderPagesInFlight = new Set<string>();
-    const newTaskOnce = createNewTaskOnce(), runNewChat = createNewChat({ state: () => store.getState(), rawDispatch, dispatch: (action) => wrapped(action), showError: (error) => showError(error),
-      settled: (botId, threadId) => waitForExecutionSettings(stateRef.current.bots.filter((bot) => bot.id === botId), threadId), navigated: (botId) => navigation.set(botId, (navigation.get(botId) ?? 0) + 1), create: (botId, projectId) => botPatchQueue.flush(botId).then(() => api<{ bot: Bot }>(`/api/bots/${botId}/tasks`, { method: "POST", body: JSON.stringify({ projectId }) })) });
-    let creatingBot = false;
-    let noticeTimer: ReturnType<typeof setTimeout> | undefined;
     const showError = (e: unknown) => { if (isBotLimitRefusal(e)) return; if (isNoAiRefusal(e)) wrapped({ type: "notice", notice: { kind: "note", botName: null, text: e.message } }); else rawDispatch({ type: "error", message: e instanceof Error ? e.message : String(e) }); };
-    const showSavedState = (owner: SavedOwner) => (error: unknown) => {
-      showError(error);
-      void api<SavedSnapshot>("/api/bots?messages=0").then((snapshot) => {
-        const saved = savedStateAction(owner, snapshot);
-        if (saved?.type === "botPatched") rawDispatch({ ...saved, bot: withTaskWrites({ ...saved.bot, ...botPatchQueue.overlayFor(saved.bot.id) }) });
-        else if (saved) rawDispatch(saved);
-      }).catch(() => {});
-    };
-    const cardTarget = (action: { botId: string; messageId: string; threadId?: string; groupId?: string }) => {
-      const host = action.groupId
-        ? stateRef.current.groups.find((g) => g.id === action.groupId)
-        : stateRef.current.bots.find((b) => b.id === action.botId);
-      return { host, card: cardMessages(stateRef.current, action.botId, action.groupId, action.threadId)?.find((m) => m.id === action.messageId)?.card, inRoom: !!action.groupId };
-    };
-    const persistCard = (botId: string, messageId: string, patch: Partial<OptionCardData>, threadId?: string) => {
-      serverFetch(`/api/bots/${botId}/cards/${messageId}`, {
-        method: "PATCH",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...patch, threadId }),
-      }).catch(() => {});
-    };
 
     const waitForExecutionSettings = async (expectedBots: Bot[], threadId?: string) => {
       // Capture this send's task save before waiting on slower profile saves.
@@ -2143,40 +2113,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (threadId) await taskWrites.get(threadId)?.execution;
     };
 
-    const persistTaskPatch = (botId: string, threadId: string, patch: TaskUpdatePatch) => {
-      const previous = taskWrites.get(threadId);
-      const defaults = patch.updateBotDefault || patch.approvalMode !== undefined
-        ? [...taskWrites.values()].filter((write) => write.botId === botId) : [];
-      const promise = Promise.all([previous?.promise, ...defaults.map((write) => write.promise)].map((save) => save?.catch(() => {})))
-        .then(async () => {
-          const askBridge = patch.resetApprovalToAsk ? askResetBridge() : undefined;
-          if (askBridge) return askBridge.setMode(botId, "ask", {
-            threadId, modelSelection: patch.modelSelection, updateBotDefault: Boolean(patch.updateBotDefault),
-          });
-          return persistTaskApproval(botId, threadId, patch, desktopApprovalBridge());
-        });
-      const execution = Promise.all([previous?.execution, promise]);
-      void execution.catch(() => {});
-      const pending = { botId, updatesDefault: Boolean(patch.updateBotDefault || previous?.updatesDefault), patch: { ...previous?.patch, ...patch }, promise, execution };
-      taskWrites.set(threadId, pending);
-      void pending.promise.then((bot) => {
-        if (taskWrites.get(threadId) !== pending) return;
-        taskWrites.delete(threadId);
-        if (bot) rawDispatch({ type: "botPatched", bot: withTaskWrites(bot) });
-      }).catch((error) => {
-        showError(error);
-        // Keep blocking sends while reconciliation fails (it is asked again) or a newer write owns this lane.
-        if (taskWrites.get(threadId) === pending) {
-          pending.patch = {};
-          retryRequest(() => taskWrites.get(threadId) === pending, () => readOneBot(botId, MESSAGE_PAGE_SIZE).then((read) => {
-            const bot = taskWrites.get(threadId) === pending ? read : null;
-            if (bot) {
-              rawDispatch({ type: "botPatched", bot: withTaskWrites(bot) });
-              taskWrites.delete(threadId);
-            }
-          }));
-        }
-      });
+    const chat = createChatHandlers({
+      rawDispatch, dispatch: (action) => wrapped(action), state: () => stateRef.current, getState: () => store.getState(),
+      showError, waitForExecutionSettings, withTaskWrites, botPatchQueue, selectionRevision,
+      cardMessages, dataSheetFromResponse, dataTablesFromResponse, currentTaskBot, switchMessageCount: SWITCH_MESSAGE_COUNT,
+    });
+    const handlers: ActionHandlers = {
+      ...chat.handlers,
+      ...createBotHandlers({
+        rawDispatch, dispatch: (action) => wrapped(action), state: () => stateRef.current, showError, showThreads: () => showThreadsRef.current,
+        withTaskWrites, botPatchQueue, taskWrites, persistTaskApproval, desktopApprovalBridge, requestConfirmedBotDeletion, currentTaskBot,
+      }),
+      ...createRoutineHandlers({ rawDispatch, showError, waitForExecutionSettings }),
     };
 
     /** Capture before the optimistic reducer runs, so approval/model writes cannot race a resuming response. */
@@ -2200,7 +2148,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       store.flushFrames(); if (["select", "newTask", "switchTask", "newGroupTask", "switchGroupTask", "showChat", "showRoutines", "showTeamMap", "showFiles", "showWebPanel", "showPublishedApps", "showSkillBurgers", "showTeamFiles", "showAnnouncements"].includes(action.type)) selectionRevision.current++;
       // Pin before any await or optimistic state change.
       action = pinBotThreadAction(action, stateRef.current.bots); action = launchTagged(action); holdMarkedUnread(action, stateRef.current); const fed = feedThreadAction(action, stateRef.current); if (!fed) return; action = fed;
-      if (runNewChat(action)) return;
+      if (chat.runNewChat(action)) return;
       if (action.type === "taskSwitched") action = { ...action, bot: withTaskWrites(action.bot) as Bot };
       if (action.type === "botPatched") action = { ...action, bot: withTaskWrites(action.bot) };
       if (action.type === "openForkPanel" && !action.loadId) action = { ...action, loadId: randomUuid() };
@@ -2244,6 +2192,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (action.type !== "send") return undefined;
         return botBeforeSend ? openOnboardingCard(botBeforeSend) : undefined;
       })();
+      const context: HandlerContext = { botBeforeUpdate, botBeforeSend, leafBeforeEdit, executionBotsBeforeAction, quizBeforeSend };
       const threadOf = (s: AppState) => { const bot = s.bots.find((b) => b.id === s.selectedId); return s.groups.find((g) => g.id === s.selectedId)?.threadId ?? bot?.switchingTo ?? bot?.threadId; }, previousOpened = threadOf(store.getState());
       if (action.type === "notice" && action.notice?.threadId !== undefined && action.notice.threadId !== previousOpened) return;
       if (
@@ -2253,573 +2202,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ) rawDispatch(action);
       const cur = store.getState(), opened = threadOf(cur);
       if (previousOpened !== opened && cur.notice?.threadId && opened && cur.notice.threadId !== opened) rawDispatch({ type: "notice", notice: null });
-      switch (action.type) {
-        case "loadOlderMessages": {
-          loadOlderPage(action, store.getState(), olderPagesInFlight, rawDispatch, showError);
-          break;
-        }
-        case "notice":
-          if (noticeTimer !== undefined) clearTimeout(noticeTimer);
-          noticeTimer = action.notice ? setTimeout((shown) => { if (store.getState().notice === shown) rawDispatch({ type: "notice", notice: null }); }, action.notice.kind === "note" ? 20_000 : 6000, action.notice) : undefined;
-          break;
-        case "createRoutine":
-          api("/api/routines", { method: "POST", body: JSON.stringify(action.input) }).catch(showError);
-          break;
-        case "updateRoutine":
-          api(`/api/routines/${action.routineId}`, { method: "PATCH", body: JSON.stringify(action.patch) })
-            .then(({ routine }) => rawDispatch({ type: "routinePatched", routine }), showError);
-          break;
-        case "deleteRoutine":
-          api(`/api/routines/${action.routineId}`, { method: "DELETE" }).catch(showError);
-          break;
-        case "runRoutine":
-          void waitForExecutionSettings(executionBotsBeforeAction)
-            .then(() => api(`/api/routines/${action.routineId}/run`, { method: "POST" }))
-            .then(({ run }) => action.onStarted?.(run))
-            .catch((error) => {
-              if (action.onError) action.onError(error);
-              else showError(error);
-            })
-            .finally(() => action.onSettled?.());
-          break;
-        case "cancelRoutineRun":
-          api(`/api/routine-runs/${action.runId}/cancel`, { method: "POST" }).catch(showError);
-          break;
-        case "loadDataSheet":
-          api(DATA_ROUTES.sheet(action.botId))
-            .then((body) => rawDispatch({ type: "dataSheet", sheet: dataSheetFromResponse(body, action.botId), tables: dataTablesFromResponse(body) }))
-            .catch((error) => (action.onError ?? showError)(error instanceof Error ? error.message : String(error)));
-          break;
-        case "markRoutineRunSeen":
-          api(`/api/routine-runs/${action.runId}/seen`, { method: "POST" }).catch(showError);
-          break;
-        case "markAllRoutineRunsSeen":
-          api("/api/routine-runs/seen-all", { method: "POST" }).catch(showError);
-          break;
-        case "cancelQueued":
-          void api(`/api/bots/${action.botId}/queue/${action.queueId}`, { method: "DELETE", body: JSON.stringify({ threadId: action.threadId }) })
-            .then(() => {
-              rawDispatch(action);
-              action.onCancelled?.();
-            })
-            .catch(showError);
-          break;
-        case "steerQueued":
-          void api(`/api/bots/${action.botId}/queue/${action.queueId}/steer`, { method: "POST", body: JSON.stringify({ threadId: action.threadId }) })
-            .then((body) => {
-              if (body?.steered === true && Array.isArray(body.messages) && typeof body.threadId === "string") {
-                for (const message of body.messages) {
-                  rawDispatch({ type: "messageAdded", threadId: body.threadId, message });
-                }
-                for (const queueId of body.queueIds ?? []) {
-                  rawDispatch({ type: "consumePendingQueued", threadId: body.threadId, queueId });
-                }
-              } else if (body?.queued === true && body.blockedBy === "images") {
-                wrapped({ type: "notice", notice: { kind: "steer-images", botName: null, threadId: body.threadId } });
-              }
-              action.onSettled?.();
-            })
-            .catch((error) => {
-              showError(error);
-              action.onError?.();
-            });
-          break;
-        case "cancelGroupQueued":
-          cancelGroupQueued(action, { dispatch: rawDispatch, notice: wrapped, showError });
-          break;
-        case "steerGroupQueued":
-          steerGroupQueued(action, { dispatch: rawDispatch, notice: wrapped, showError });
-          break;
-        case "send": {
-          if (quizBeforeSend) persistCard(action.botId, quizBeforeSend.id, { dismissed: true });
-          const threadId =
-            action.threadId ?? stateRef.current.bots.find((bot) => bot.id === action.botId)?.threadId;
-          const sendId = action.sendId ?? randomUuid();
-          const arrived = () => {
-            const panel = stateRef.current.forkPanel;
-            return sendArrived(panel?.kind === "bot" && panel.ownerId === action.botId && panel.threadId === threadId
-              ? panel.messages : stateRef.current.bots.find((bot) => bot.id === action.botId && bot.threadId === threadId)?.messages, sendId);
-          };
-          void waitForExecutionSettings(botBeforeSend ? [botBeforeSend] : [], threadId)
-            .then(() => sendReconciled(() => api(`/api/bots/${action.botId}/messages`, {
-                method: "POST",
-                body: JSON.stringify({ text: action.text, replyToId: action.replyToId, threadId, sendId, ...(action.dataContext ? { dataContext: action.dataContext } : {}), ...(action.pointed?.length ? { pointed: action.pointed } : {}), ...(action.openPage ? { openPage: action.openPage } : {}), ...(action.mode === "goal" ? { mode: "goal" } : {}), ...(action.followUp ? { followUp: action.followUp } : {}), ...(action.mentions?.length ? { mentions: action.mentions } : {}) }),
-              }), arrived))
-            .then((sent) => {
-              if (!("body" in sent)) return;
-              const body = sent.body;
-              if (body?.message && typeof body.threadId === "string") {
-                rawDispatch({ type: "messageAdded", threadId: body.threadId, message: body.message });
-                rawDispatch({ type: "forkPanelMessage", threadId: body.threadId, message: body.message });
-              }
-              if (body?.queued && typeof body.threadId === "string" && typeof body.queueId === "string") {
-                rawDispatch({ type: "optimisticMessageRemoved", threadId: body.threadId, sendId });
-                rawDispatch({
-                  type: "pendingQueued",
-                  threadId: body.threadId,
-                  queueId: body.queueId,
-                  text: action.text,
-                  reason: body.reason === "capacity" || body.reason === "group-turn" ? body.reason : undefined,
-                });
-                if (body.blockedBy === "images") wrapped({ type: "notice", notice: { kind: "steer-images", botName: null, threadId: body.threadId } });
-              }
-            })
-            .catch((error) => {
-              if (threadId) {
-                rawDispatch({ type: "optimisticMessageRemoved", threadId, sendId });
-              }
-              showError(error);
-              action.onError?.();
-            });
-          break;
-        }
-        case "editMessage": {
-          const threadId =
-            action.threadId ?? stateRef.current.bots.find((bot) => bot.id === action.botId)?.threadId;
-          const sendId = action.sendId ?? randomUuid();
-          void waitForExecutionSettings(executionBotsBeforeAction, threadId)
-            .then(() => api(`/api/bots/${action.botId}/messages/${action.messageId}/edit`, {
-              method: "POST",
-              body: JSON.stringify({ text: action.text.trim(), threadId, sendId }),
-            }))
-            .then((body) => {
-              if (body?.message && threadId) {
-                rawDispatch({ type: "messageAdded", threadId, message: body.message });
-              }
-            })
-            .catch((error) => {
-              if (threadId) {
-                rawDispatch({ type: "optimisticMessageRemoved", threadId, sendId, restoreLeafId: leafBeforeEdit });
-              }
-              showError(error);
-            });
-          break;
-        }
-        case "switchBranch":
-          api(`/api/bots/${action.botId}/active-branch`, {
-            method: "POST",
-            body: JSON.stringify({ messageId: action.messageId, threadId: action.threadId }),
-          }).catch(showError);
-          break;
-        case "decideRequest": {
-          const respond = () =>
-            api(`/api/threads/${action.threadId}/respond`, {
-              method: "POST",
-              body: JSON.stringify({
-                requestId: action.requestId,
-                behavior: action.behavior,
-                message: action.message,
-                reviewedSha256: action.reviewedSha256,
-                always: action.always,
-                rememberCommand: action.rememberCommand,
-              }),
-            });
-          void waitForExecutionSettings(executionBotsBeforeAction, action.threadId)
-            .then(async () => {
-              if (action.alwaysAllow) {
-                const bot = stateRef.current.bots.find((candidate) => candidate.id === action.alwaysAllow?.botId);
-                const owner = bot?.tasks?.some((task) => task.threadId === action.threadId);
-                const next = [...new Set([...(bot ? currentTaskBot(bot, action.threadId).alwaysAllow ?? [] : []), action.alwaysAllow.key])];
-                // Save the grant BEFORE releasing the bot: it may ask again within milliseconds. A grant that was not
-                // saved leaves the request waiting (the catch below), never allowed as if it had been remembered.
-                await api(owner ? `/api/bots/${action.alwaysAllow.botId}/always-allow` : `/api/bots/${action.alwaysAllow.botId}`, {
-                  method: owner ? "POST" : "PATCH",
-                  body: JSON.stringify(owner ? { threadId: action.threadId, allowKey: action.alwaysAllow.key } : { alwaysAllow: next }),
-                });
-              }
-              const response = await respond();
-              if (response?.settlementPending && typeof response.message === "string") {
-                showError(new Error(response.message));
-              }
-            })
-            .catch((error) => {
-              // A failed settings flush or grant save stops the response so work never resumes under a stale approval level.
-              showError(error);
-              action.onError?.(error instanceof Error ? error.message : String(error));
-            });
-          break;
-        }
-        case "answerCard": {
-          const { host, card, inRoom } = cardTarget(action);
-          void waitForExecutionSettings(executionBotsBeforeAction, action.threadId)
-            .then(() => {
-              if (card?.requestId && host) {
-                const response = card.skillRequest
-                  ? { behavior: skillRequestBehavior(action.answer) }
-                  : answerResponse(card, action.answer);
-                return api(`/api/threads/${action.threadId ?? host.threadId}/respond`, {
-                  method: "POST",
-                  body: JSON.stringify({
-                    requestId: card.requestId,
-                    ...response,
-                    reviewedSha256: response.behavior === "allow" && card.skillRequest
-                      ? reviewedSkillSha256(card.skillRequest)
-                      : undefined,
-                  }),
-                });
-              }
-              if (inRoom) return;
-              persistCard(action.botId, action.messageId, { answered: action.answer, dismissed: true }, action.threadId);
-              return api(`/api/bots/${action.botId}/messages`, {
-                method: "POST",
-                body: JSON.stringify({ text: action.answer, threadId: action.threadId }),
-              });
-            })
-            .catch((error) => {
-              if (card?.requestId && host) {
-                rawDispatch({ type: "answerCardFailed", botId: action.botId, messageId: action.messageId, answer: action.answer, threadId: action.threadId, groupId: action.groupId });
-              }
-              showError(error);
-            });
-          break;
-        }
-        case "dismissCard": {
-          const { host, card, inRoom } = cardTarget(action);
-          if (card?.requestId && host) {
-            api(`/api/threads/${action.threadId ?? host.threadId}/respond`, {
-              method: "POST",
-              body: JSON.stringify({ requestId: card.requestId, ...dismissResponse(card) }),
-            }).catch(() => {});
-          } else if (!inRoom) {
-            persistCard(action.botId, action.messageId, { dismissed: true }, action.threadId);
-          }
-          break;
-        }
-        case "newBot": { if (stoppedAtBotLimit(stateRef.current)) break;
-          // A double click lands before React paints the pending state.
-          if (creatingBot || stateRef.current.botCreationPending) break;
-          creatingBot = true;
-          rawDispatch({ type: "botCreationPending", on: true });
-          void import("@/lib/new-bot")
-            .then(({ makeNewBot }) => makeNewBot(action, stateRef.current.bots, wrapped, showThreadsRef.current))
-            .catch(showError)
-            .finally(() => {
-              creatingBot = false;
-              rawDispatch({ type: "botCreationPending", on: false });
-            });
-          break;
-        }
-        case "duplicateBot": { if (stoppedAtBotLimit(stateRef.current)) break;
-          const source = stateRef.current.bots.find((b) => b.id === action.botId);
-          if (!source) break;
-          const duplicateProfile = duplicateBotProfile(source);
-          // A copy of a restricted bot is restricted from its first moment.
-          api("/api/bots", {
-            method: "POST",
-            body: JSON.stringify(restrictedCopyRequest(source)),
-          })
-            .then(({ bot, paused }) =>
-              api(`/api/bots/${bot.id}`, {
-                method: "PATCH",
-                body: JSON.stringify(duplicateProfile),
-              }).then(({ bot: patched }) => {
-                rawDispatch({ type: "botAdded", bot: { ...bot, ...patched, messages: bot.messages } });
-                if (paused) showCreatedPaused(bot.id);
-              }),
-            )
-            .catch(showError);
-          break;
-        }
-        case "deleteBot":
-          rawDispatch({ type: "botDeletionPending", botId: action.botId, on: true });
-          void requestConfirmedBotDeletion(
-            action.botId,
-            async (botId) => {
-              // Flush first so an older debounced PATCH cannot land after a successful DELETE.
-              await botPatchQueue.flush(botId);
-              return api<{ notice?: string } | undefined>(`/api/bots/${botId}`, { method: "DELETE" });
-            },
-            (botId, answer) => {
-              botPatchQueue.cancel(botId);
-              rawDispatch({ type: "deleteBot", botId });
-              if (answer?.notice) wrapped({ type: "notice", notice: { kind: "note", botName: null, text: answer.notice } });
-            },
-          )
-            .catch(showError)
-            .finally(() => rawDispatch({ type: "botDeletionPending", botId: action.botId, on: false }));
-          break;
-        case "markUnread":
-          api(`/api/bots/${action.botId}`, { method: "PATCH", body: JSON.stringify({ unread: true }) }).catch(() => {});
-          break;
-        case "openDataResult":
-        case "select": {
-          const id = action.type === "select" ? action.id : action.botId;
-          const bot = stateRef.current.bots.find((b) => b.id === id);
-          const group = stateRef.current.groups.find((g) => g.id === id);
-          if (bot?.unread) {
-            api(`/api/bots/${id}/read`, { method: "POST", body: JSON.stringify({ threadId: bot.threadId }) }).catch(() => {});
-          } else if (!roomFeedShows(stateRef.current.config, group) && (group?.tasks?.find((task) => task.threadId === group.threadId)?.unread ?? group?.unread)) {
-            api(`/api/groups/${id}/read`, { method: "POST" }).catch(() => {});
-          }
-          break;
-        }
-        case "createGroup":
-          api(`/api/groups`, {
-            method: "POST",
-            body: JSON.stringify({
-              memberIds: action.memberIds,
-              name: action.name,
-              section: action.section,
-              setup: action.setup,
-            }),
-          })
-            .then(({ group }) => {
-              rawDispatch({ type: "groupPatched", group });
-              rawDispatch({ type: "select", id: group.id });
-            })
-            .catch(showError);
-          break;
-        case "sendGroup": {
-          const threadId =
-            action.threadId ?? stateRef.current.groups.find((group) => group.id === action.groupId)?.threadId;
-          const sendId = action.sendId ?? randomUuid();
-          const arrived = () => {
-            const panel = stateRef.current.forkPanel;
-            return sendArrived(panel?.kind === "group" && panel.ownerId === action.groupId && panel.threadId === threadId
-              ? panel.messages : stateRef.current.groups.find((group) => group.id === action.groupId && group.threadId === threadId)?.messages, sendId);
-          };
-          void waitForExecutionSettings(executionBotsBeforeAction)
-            .then(() => sendReconciled(() => api(`/api/groups/${action.groupId}/messages`, {
-              method: "POST",
-              body: JSON.stringify({
-                text: action.text,
-                replyToId: action.replyToId,
-                threadId,
-                sendId,
-                mode: action.mode ?? "chat", ...(action.mentions?.length ? { mentions: action.mentions } : {}), ...(action.pointed?.length ? { pointed: action.pointed } : {}),
-              }),
-            }), arrived))
-            .then((sent) => {
-              if (!("body" in sent)) return;
-              const body = sent.body;
-              if (body?.message && typeof body.threadId === "string") {
-                rawDispatch({ type: "messageAdded", threadId: body.threadId, message: body.message });
-                rawDispatch({ type: "forkPanelMessage", threadId: body.threadId, message: body.message });
-              }
-              if (
-                body?.queued &&
-                typeof body.threadId === "string" &&
-                typeof body.queueId === "string"
-              ) {
-                rawDispatch({
-                  type: "optimisticMessageRemoved",
-                  threadId: body.threadId,
-                  sendId,
-                });
-                rawDispatch({
-                  type: "pendingQueued",
-                  threadId: body.threadId,
-                  queueId: body.queueId,
-                  text: action.text,
-                });
-                // "Sending while a bot works" applies in rooms too: a fresh queue head is handed to the running
-                // turn, quietly. One that cannot steer (a message ahead of it, the turn just ended) stays queued.
-                const ahead = (stateRef.current.pendingQueued[body.threadId] ?? []).some((entry) => entry.queueId !== body.queueId);
-                if (action.followUp === "steer" && !ahead) {
-                  wrapped({ type: "steerGroupQueued", groupId: action.groupId, threadId: body.threadId, queueId: body.queueId, quiet: true });
-                }
-              }
-            })
-            .catch((error) => {
-              if (threadId) {
-                rawDispatch({ type: "optimisticMessageRemoved", threadId, sendId });
-              }
-              showError(error);
-              action.onError?.();
-            });
-          break;
-        }
-        case "patchGroup":
-          api(`/api/groups/${action.groupId}`, {
-            method: "PATCH",
-            body: JSON.stringify(action.patch),
-          }).catch(showSavedState({ groupId: action.groupId }));
-          break;
-        case "deleteGroup":
-          api(`/api/groups/${action.groupId}`, { method: "DELETE" }).catch(showError);
-          break;
-        case "setModel":
-          if (action.threadId) {
-            persistTaskPatch(action.botId, action.threadId, {
-              modelSelection: action.selection,
-              ...(action.updateBotDefault ? { updateBotDefault: true } : {}),
-              ...(action.resetApprovalToAsk ? { resetApprovalToAsk: true } : {}),
-            });
-            break;
-          }
-          if (botBeforeUpdate) {
-            botPatchQueue.enqueue(
-              action.botId,
-              { modelSelection: action.selection, threadId: botBeforeUpdate.switchingTo ?? botBeforeUpdate.threadId },
-              botBeforeUpdate,
-            );
-          }
-          break;
-        case "updateTask":
-          persistTaskPatch(action.botId, action.threadId, action.patch);
-          break;
-        case "refreshTaskPermissions": {
-          const bot = stateRef.current.bots.find((candidate) => candidate.id === action.botId);
-          const task = bot?.tasks?.find((candidate) => candidate.threadId === action.threadId);
-          if (!bot || !task) {
-            showError(new Error(t("task.threadGone")));
-            break;
-          }
-          const mode = approvalModeFor(bot);
-          const current = approvalModeFor(currentTaskBot(bot, action.threadId));
-          const acknowledgeLocalAuto = action.acknowledgeLocalAuto === true;
-          const bridge = desktopApprovalBridge();
-          const viaBridge = mode === "custom" || current === "custom" || (mode === "full" && bridge !== undefined);
-          const refreshed = viaBridge
-            ? bridge
-              ? bridge.setMode(action.botId, mode, {
-                threadId: action.threadId, threadOnly: true, refreshPermissions: true, acknowledgeLocalAuto,
-              })
-              : Promise.reject(new Error(t("approvalMode.needsDesktopApp")))
-            : api<{ bot: BotAnnouncement }>(`/api/bots/${action.botId}/tasks/${action.threadId}`, {
-              method: "PATCH",
-              body: JSON.stringify({ refreshPermissions: true, ...(acknowledgeLocalAuto ? { acknowledgeLocalAuto: true } : {}) }),
-            }).then((result) => result.bot);
-          void refreshed.then((updated) => {
-            if (updated) rawDispatch({ type: "botPatched", bot: withTaskWrites(updated) });
-          }).catch(showError);
-          break;
-        }
-        case "followBotModel":
-          void api<{ bot: BotAnnouncement; busy?: number }>(`/api/bots/${action.botId}/threads/follow-model`, { method: "POST", body: "{}" })
-            .then(({ bot, busy }) => { rawDispatch({ type: "botPatched", bot: withTaskWrites(bot) }); action.onSettled?.({ busy: busy ?? 0 }); })
-            .catch(showError);
-          break;
-        case "createProject":
-          api(`/api/bots/${action.botId}/projects`, { method: "POST", body: JSON.stringify({ name: action.name, emoji: action.emoji }) })
-            .then(({ bot, project }) => {
-              dispatch({ type: "botPatched", bot });
-              action.onCreated?.(project);
-            }).catch((error) => { showError(error); action.onError?.(error instanceof Error ? error.message : String(error)); });
-          break;
-        case "updateProject":
-          api(`/api/bots/${action.botId}/projects/${action.projectId}`, { method: "PATCH", body: JSON.stringify(action.patch) })
-            .then(({ bot }) => { dispatch({ type: "botPatched", bot }); action.onSaved?.(); })
-            .catch((error) => { showError(error); action.onError?.(error instanceof Error ? error.message : String(error)); });
-          break;
-        case "deleteProject":
-          api(`/api/bots/${action.botId}/projects/${action.projectId}`, { method: "DELETE" })
-            .then(({ bot }) => { dispatch({ type: "botPatched", bot }); action.onDeleted?.(); })
-            .catch((error) => { showError(error); action.onError?.(error instanceof Error ? error.message : String(error)); });
-          break;
-        case "reorderProjects":
-          api(`/api/bots/${action.botId}/projects/order`, { method: "PATCH", body: JSON.stringify({ projectIds: action.projectIds }) })
-            .then(({ bot }) => { dispatch({ type: "botPatched", bot }); action.onSaved?.(); })
-            .catch((error) => { showError(error); action.onError?.(error instanceof Error ? error.message : String(error)); });
-          break;
-        case "interrupt":
-          sendStop(api, action, showError);
-          break;
-        case "newTask":
-        case "switchTask": {
-          const settle: ((failure: string | null) => void) | null = action.type === "newTask" ? newTaskOnce(action, () => dispatch(action)) : () => {};
-          if (!settle) break;
-          const revision = (navigation.get(action.botId) ?? 0) + 1;
-          navigation.set(action.botId, revision);
-          const selectedAtStart = selectionRevision.current;
-          const ready = action.type === "newTask"
-            ? botPatchQueue.flush(action.botId)
-            : Promise.resolve();
-          void ready.then(() => api<{ bot: Bot }>(action.type === "newTask"
-            ? `/api/bots/${action.botId}/tasks`
-            : `/api/bots/${action.botId}/tasks/${action.threadId}${action.whole ? (action.auto ? "?seen=0" : "") : `?messages=${SWITCH_MESSAGE_COUNT}${action.auto ? "&seen=0" : ""}`}`, { method: "POST", body: JSON.stringify(action.type === "newTask" ? { projectId: action.projectId, cwd: action.cwd } : {}) }))
-            .then((r) => {
-              if (action.type === "newTask") { settle(null); action.onCreated?.(); }
-              if (navigation.get(action.botId) !== revision) return;
-              if (!r?.bot) { if (action.type === "switchTask") rawDispatch({ type: "switchTaskFailed", botId: action.botId, threadId: action.threadId }); return; }
-              const selectsAfterCreation = action.type === "newTask" && action.cwd !== undefined;
-              if (selectsAfterCreation && selectionRevision.current !== selectedAtStart) return;
-              dispatch({ type: "taskSwitched", bot: r.bot });
-              if (selectsAfterCreation) rawDispatch({ type: "select", id: action.botId });
-            })
-            .catch((error) => {
-              if (action.type === "switchTask" && navigation.get(action.botId) === revision) {
-                rawDispatch({ type: "switchTaskFailed", botId: action.botId, threadId: action.threadId });
-              }
-              const message = error instanceof Error ? error.message : String(error);
-              settle(message);
-              if (action.type === "newTask" && action.onError) action.onError(message);
-              else if (action.type === "switchTask" && error instanceof ApiError && error.status === 404) rawDispatch({ type: "notice", notice: { kind: "thread-gone", botName: null } }); else showError(error);
-            });
-          break;
-        }
-        case "forkMessage": case "openForkPanel": {
-          runForkEffect(action, dispatch, rawDispatch, showError);
-          break;
-        }
-        case "renameTask":
-          api(`/api/bots/${action.botId}/tasks/${action.threadId}`, {
-            method: "PATCH",
-            body: JSON.stringify({ title: action.title }),
-          }).catch(showSavedState({ botId: action.botId }));
-          break;
-        case "regenerateTaskTitle":
-          api(`/api/bots/${action.botId}/tasks/${action.threadId}/title`, { method: "POST" })
-            .then(() => action.onSettled?.(true))
-            .catch((error) => { showError(error); action.onSettled?.(false); });
-          break;
-        case "deleteTask":
-          api<{ bot?: BotAnnouncement }>(`/api/bots/${action.botId}/tasks/${action.threadId}`, { method: "DELETE" })
-            .then((r) => r?.bot && dispatch({ type: "botPatched", bot: r.bot }))
-            .catch(showError);
-          break;
-        case "newGroupTask":
-          api<{ group?: Partial<Group> & { id: string } }>(`/api/groups/${action.groupId}/tasks`, { method: "POST", body: "{}" })
-            .then(roomAnswer(action.groupId, true))
-            .catch(showError);
-          break;
-        case "switchGroupTask":
-          api<{ group?: Partial<Group> & { id: string } }>(`/api/groups/${action.groupId}/tasks/${action.threadId}?messages=${SWITCH_MESSAGE_COUNT}`, { method: "POST" })
-            .then(roomAnswer(action.groupId, true))
-            .catch((error) => (error instanceof ApiError && error.status === 404 ? rawDispatch({ type: "notice", notice: { kind: "thread-gone", botName: null } }) : showError(error)));
-          break;
-        case "renameGroupTask":
-        case "pinGroupTask":
-        case "archiveGroupTask":
-        case "setConversationTurnLimit": {
-          const body = action.type === "renameGroupTask" ? { title: action.title }
-            : action.type === "pinGroupTask" ? { pinned: action.pinned }
-            : action.type === "archiveGroupTask" ? { archivedAt: action.archivedAt } : { turnTimeoutMinutes: action.minutes };
-          const path = action.type === "setConversationTurnLimit" && action.dm ? `/api/groups/${action.groupId}` : `/api/groups/${action.groupId}/tasks/${action.threadId}`;
-          api(path, { method: "PATCH", body: JSON.stringify(body) }).catch(showSavedState({ groupId: action.groupId }));
-          break;
-        }
-        case "deleteGroupTask":
-          api<{ group?: Partial<Group> & { id: string } }>(`/api/groups/${action.groupId}/tasks/${action.threadId}`, { method: "DELETE" })
-            .then(roomAnswer(action.groupId, false))
-            .catch(showError);
-          break;
-        case "setGroupHold":
-          api<{ group?: Partial<Group> & { id: string } }>(`/api/groups/${action.groupId}/holds`, {
-            method: "POST",
-            body: JSON.stringify({ botId: action.botId, held: action.held }),
-          })
-            .then(roomAnswer(action.groupId, false))
-            .catch(showError);
-          break;
-        case "interruptGroup":
-          api(`/api/groups/${action.groupId}/interrupt`, {
-            method: "POST",
-            body: action.threadId ? JSON.stringify({ threadId: action.threadId }) : undefined,
-          }).catch((error) => {
-            showError(error);
-            action.onError?.();
-          });
-          break;
-        case "updateBot": {
-          if (botBeforeUpdate) {
-            botPatchQueue.enqueue(action.botId, action.patch, botBeforeUpdate);
-          }
-          break;
-        }
-        default:
-          break;
-      }
+      runActionHandler(handlers, action, context);
     };
     return wrapped;
   }, [botPatchQueue]);
@@ -3022,6 +2405,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (open?.again && alive) sendRead(botId, threadId, key, open.covers, open.reason);
       });
     };
+    const desktopFrames = createDesktopFrameHandlers({ rawDispatch, state: () => stateRef.current });
     const stopFrames = store.handleFrames((frame) => { handleFrame(frame); stateRef.current = store.getState(); });
     handleFrame = (frame) => {
       if (frame.kind === "config") {
@@ -3036,6 +2420,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         rawDispatch(update.action);
         return;
       }
+      if (desktopFrames.handle(frame)) return;
       switch (frame.kind) {
         case "sections": rawDispatch({ type: "sections", sections: frame.sections }); break;
         case "departmentMeta": rawDispatch({ type: "departmentMeta", departmentMeta: frame.departmentMeta }); break;
@@ -3107,24 +2492,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (action) rawDispatch(action);
           break;
         }
-        case "screen":
-          if (stateRef.current.computerStarts[frame.botId]) {
-            rawDispatch({ type: "computerStart", botId: frame.botId, start: null });
-          }
-          break;
-        case "computer":
-          rawDispatch({ type: "computerStart", botId: frame.botId,
-            start: { state: frame.state, ...(frame.place ? { place: frame.place } : {}) } });
-          break;
-        case "computer-control":
-          rawDispatch({
-            type: "computerControl",
-            botId: frame.botId,
-            held: frame.held === true,
-            helpReason: typeof frame.helpReason === "string" ? frame.helpReason : null,
-            help: parseComputerHelp(frame.help),
-          });
-          break;
         case "data":
           rawDispatch({ type: "dataSheet", sheet: frame.sheet });
           break;
@@ -3188,24 +2555,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const instanceProbes = useRef(new Map<string, Promise<void>>());
-  const refreshInstances = useCallback(async (options?: { reportErrors?: boolean; cached?: boolean }) => {
-    const path = options?.cached ? "/api/instances" : "/api/instances?fresh=1", probes = instanceProbes.current;
-    const probe = probes.get(path) ?? api(path, { timeoutMs: 120_000 }).then(({ instances, claudeSignIn }) => {
-      if (!Array.isArray(instances)) throw new Error(t("engineSetup.invalidStatus"));
-      rawDispatch({ type: "instances", instances, claudeSignIn: claudeSignInWay(claudeSignIn) });
-    });
-    probes.set(path, probe);
-    await probe.catch((error) => { if (options?.reportErrors) throw error; })
-      .finally(() => { if (probes.get(path) === probe) probes.delete(path); });
-  }, []);
-
-  const refreshModels = useCallback(async (instanceId: string) => {
-    const { instances } = await api(`/api/instances/${encodeURIComponent(instanceId)}/refresh-models`, {
-      method: "POST",
-    });
-    rawDispatch({ type: "instances", instances });
-  }, []);
+  const { refreshInstances, refreshModels } = useMemo(() => createSettingsHandlers({ rawDispatch }), [rawDispatch]);
 
   const lastFocusProbe = useRef(0);
   useEffect(() => {
