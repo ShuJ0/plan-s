@@ -9,7 +9,7 @@
     "repository": {
       "url": "https://github.com/ShuJ0/plan-s.git",
       "provider": "github",
-      "revision": "bada2e02c14fbf8ef2956a22a35b60c55b3a2720"
+      "revision": "d7356d0ee80688ac25c081a22ef2201ae58b8b1c"
     }
   },
   "layout": {
@@ -603,25 +603,24 @@
     },
     {
       "dot": "amber",
-      "title": "交付 / 自托管真实状态（#45/#46 后）",
+      "title": "交付 / 自托管真实状态（release-ops 后）",
       "items": [
-        "16 个 workflow 位于仓库根 .github/workflows，合并后 gh workflow list 全部 active；删除 connector/relay/docs/enterprise 的 5 个死 workflow —— ci.yml:9 · server-installer.yml:3",
-        "workflow 统一以 workbench/ 为工作目录；ci-scope.mjs 在根运行并剥离 workbench/ 前缀；PR #48 首跑通过 preflight/build/macOS/Windows/packaged-server/evals/browser/npm",
-        "自托管：install.sh 从 main/workbench 取 deploy/box 的 prepare-host、compose 与两个沙箱 profile；prepare-host 默认 $here/profiles —— install.sh:26-31,895-902 · prepare-host.sh:17-18",
-        "Ubuntu 22.04/24.04 真机 install + profile + prepare-host + sandbox + HTTPS + uninstall 已通过；仍红：GHCR 包未发布，Server installer 的 compose pull 被拒（#40），Windows 冷启动缺 dist-native/browser/win32-x64（#42）",
-        "仓库已转公开，Actions 计费阻塞消失；package-linux 的 6GB heap 与 renderer 选择器已在真实 CI 通过；#52 继续跟踪 #43 的 DEB/RPM 安装验收与 #39 的 release gate"
+        "16 个 workflow 全在仓库根 .github/workflows；ci.yml 的 package-linux 现跑真实 DEB/RPM 安装/同名升级/卸载，run 48102447426 绿（docs/ci-acceptance.md 有验收矩阵）",
+        "Docker：cloud-home 镜像已退役，只发布 ghcr.io/shuj0/workbench；main 的 Docker image run 绿，server-installer 用 runner 本地 registry 完成 install/update/重跑/uninstall（#40 关闭）",
+        "Windows 浏览器引擎改为自有公开资产（tag browser-engine-v0.36.0-omb.1）；Linux DEB/RPM 验收接入 CI（#42/#43 关闭）；Settings 退役页清理（#50/#52 关闭）",
+        "首个应用 Release 仍未发布：release.yml 在缺 Apple 签名/公证时 prepare 直接 fail-fast，docs/release.md 是 runbook；raw install.sh 已 200，channels/stable.json 仍 404（#39/#41）",
+        "仓库公开后 Actions 计费阻塞消失；#45/#49/#52 均关闭，发布链路只剩 #39/#41 两个阻塞"
       ]
     },
     {
       "dot": "emerald",
-      "title": "本轮验证（bada2e0）",
+      "title": "本轮验证（d7356d0）",
       "items": [
-        "PR #61 合并到 main（bada2e0）；#56/#57/#58/#59/#60 关闭；#45/#49 此前已关闭",
-        "ci.yml：PR run 48073501410 32/32 全绿；main push run 48077927982 27/27 全绿（4 个 scope 跳过）",
-        "覆盖 8 个 vitest shard（Linux+Windows）、renderer smoke、package-linux 的 DEB 构建/同包名升级/卸载、macOS smokes、Windows CUA、packaged server",
-        "本地：41 个改动测试文件 401 pass；electron node tests 1311 pass / 0 fail / 11 skip；typecheck / oxlint 干净",
-        "顺带修复：打包 app 启动即崩（main.mjs 悬空引用）、electron-builder 26 配置、connect 对话框 i18n、canvas runner 误收集、lending 停顿阈值",
-        "仍红：Docker image 的 cloud-home target 引用已删除模块、Server installer 的 GHCR 拉取被拒（#40）；#52/#43 仍待"
+        "main = d7356d0（#68 release-ops 合并）；#40/#42/#43/#50/#52 关闭；#39/#41 仍开",
+        "夜间全量 CI（schedule run 48237847072）39/39 绿；push run 48123925025 有 2 处 flake + macOS 取消：PlacesRail 的 Vite SSR 循环导入与 lending-memory 268ms>200ms",
+        "依赖：#54 katex 0.18.2、#55 undici 6.29.2 已合并；#53 tar 8 因 Parser/brotli API 不兼容关闭",
+        "打包链路：electron-builder 26 配置、打包 app 启动悬空引用已修；DEB/RPM 真实安装/升级在 package-linux.yml 通过",
+        "仍待：PlacesRail 循环导入清理、lending 阈值抖动；首个 release 卡 Apple 签名凭据"
       ]
     }
   ]
