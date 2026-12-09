@@ -6,12 +6,15 @@ import { requiredScope, serviceAllowed } from "../request-auth.ts";
 import { EngineOwners } from "../engine-owners.ts";
 import { footprintOwners } from "../host/bot-footprint-owners.ts";
 import { BOT_FOOTPRINT_PATH, createPerfDiagnosticsRoutes } from "../routes/perf-diagnostics.ts";
-import { PASS, type RouteContext } from "../routes/table.ts";
+import { dispatchRoutes, PASS, type RouteContext, type RouteEntry } from "../routes/table.ts";
 import { attributeRows, botFootprintLines, createBotFootprints, type FootprintOwner } from "./bot-footprint.ts";
 import { parsePsLine, type ProcessRow } from "./process-buckets.ts";
 import { linuxProcessList } from "./process-sampler.ts";
 import { perfHealth, PERF_HEALTH_MAX_BYTES } from "./perf-report.ts";
 import { createTurnTimings } from "./turn-timings.ts";
+
+/** What the table answers for this context; PASS when it declines, as the handler did before the table. */
+const handle = async (routes: RouteEntry[], ctx: RouteContext) => (await dispatchRoutes(routes, ctx)) ? undefined : PASS;
 
 const MB = 1_048_576;
 const PAGE = 4096;
@@ -243,14 +246,14 @@ describe("where the footprint shows", () => {
   it("answers GET /api/diagnostics/bots with every bot, and passes other requests on", async () => {
     const footprints = createBotFootprints({ owners: () => OWNERS });
     footprints.sample(server());
-    const route = createPerfDiagnosticsRoutes({ text: () => "", bots: () => footprints.report() });
+    const routes = createPerfDiagnosticsRoutes({ text: () => "", bots: () => footprints.report() });
     const sent: unknown[] = [];
     const context = (path: string, method = "GET") => ({ path, method, res: { setHeader: () => undefined }, json: (_res: unknown, status: number, body: unknown) => { sent.push({ status, body }); } }) as unknown as RouteContext;
     // Admin only: never a client session, never a bot's shell on service-trust loopback.
     expect(requiredScope("GET", BOT_FOOTPRINT_PATH)).toBe("admin");
     expect(serviceAllowed("GET", BOT_FOOTPRINT_PATH)).toBe(false);
-    expect(await route(context(BOT_FOOTPRINT_PATH, "POST"))).toBe(PASS);
-    await route(context(BOT_FOOTPRINT_PATH));
+    expect(await handle(routes, context(BOT_FOOTPRINT_PATH, "POST"))).toBe(PASS);
+    await handle(routes, context(BOT_FOOTPRINT_PATH));
     expect(sent).toEqual([{ status: 200, body: { bots: footprints.report() } }]);
   });
 });
