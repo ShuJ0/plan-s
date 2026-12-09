@@ -42,7 +42,7 @@ async function fixture(starters?: StarterSource) {
   closers.push(chatApps, localApps);
   const everything = { everything: true, thread: () => true };
   const routes = [
-    createLocalAppsRoutes({ apps: localApps, store, visibleFor: () => everything }),
+    ...createLocalAppsRoutes({ apps: localApps, store, visibleFor: () => everything }),
     createChatAppRoutes({ store, apps: chatApps, data: engine, dataOff: () => false, threadVisible: () => true }),
   ];
   const server = createServer(async (req, res) => {
