@@ -8,6 +8,7 @@ export interface ConfigWriteRequest {
   patch: Record<string, unknown>;
   method?: ConfigWriteMethod;
   timeoutMs?: number;
+  signal?: AbortSignal;
 }
 
 export interface ConfigWriteOptions {
@@ -26,16 +27,50 @@ export interface ConfigWriter {
   clearError(): void;
 }
 
-type ConfigSend = (path: string, init: { method: ConfigWriteMethod; body: string; timeoutMs?: number }) => Promise<ConfigStatus>;
+interface ConfigRequest {
+  method: ConfigWriteMethod;
+  body: string;
+  timeoutMs?: number;
+  signal?: AbortSignal;
+}
+
+type ConfigSend = (path: string, init?: ConfigRequest) => Promise<ConfigStatus>;
 type ConfigDispatch = (action: Extract<Action, { type: "configStatus" }>) => void;
 
-/** Sends one config write and dispatches the status the server confirmed. */
-export async function writeConfig(send: ConfigSend, dispatch: ConfigDispatch, request: ConfigWriteRequest): Promise<ConfigStatus> {
-  const config = await send("/api/config", {
+const storeSend: ConfigSend = (path, init) => init === undefined ? api<ConfigStatus>(path) : api<ConfigStatus>(path, init);
+
+/** Reads the config the server holds. A read dispatches nothing. */
+export function fetchConfig(send: ConfigSend): Promise<ConfigStatus> {
+  return send("/api/config");
+}
+
+/** Reads the config the server holds through the store's api. */
+export function readConfig(): Promise<ConfigStatus> {
+  return fetchConfig(storeSend);
+}
+
+function writeRequest(request: ConfigWriteRequest): ConfigRequest {
+  return {
     method: request.method ?? "PUT",
     body: JSON.stringify(request.patch),
     ...(request.timeoutMs === undefined ? {} : { timeoutMs: request.timeoutMs }),
-  });
+    ...(request.signal === undefined ? {} : { signal: request.signal }),
+  };
+}
+
+/** Sends one config write and returns what the server confirmed; a transport write dispatches nothing. */
+export function submitConfig(send: ConfigSend, request: ConfigWriteRequest): Promise<ConfigStatus> {
+  return send("/api/config", writeRequest(request));
+}
+
+/** Saves one config write through the store's api; the caller decides what to dispatch. */
+export function sendConfig(request: ConfigWriteRequest): Promise<ConfigStatus> {
+  return submitConfig(storeSend, request);
+}
+
+/** Sends one config write and dispatches the status the server confirmed. */
+export async function writeConfig(send: ConfigSend, dispatch: ConfigDispatch, request: ConfigWriteRequest): Promise<ConfigStatus> {
+  const config = await submitConfig(send, request);
   dispatch({ type: "configStatus", config });
   return config;
 }
