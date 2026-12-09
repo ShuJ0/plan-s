@@ -6,7 +6,7 @@ import { glassPopupFrameStyle, glassPopupTopInset, GLASS_POPUP_GUTTER } from "@/
 import { scrollWithin } from "@/lib/scroll-within";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { setAdvancedMode } from "@/lib/interface-mode";
-import { api, type ConfigStatus } from "@/state/store";
+import { readConfig } from "@/state/config-write";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { useIsTopLayer } from "../Layer";
 import { LicenseExpiryBanner } from "../LicenseExpiryBanner";
@@ -204,7 +204,7 @@ export function SettingsWindow() {
                         <LicenseExpiryBanner config={config} />
                         <SeatLimitBanner enabled={place.kind === "server" && ctx.admin && !ctx.client} />
                         {page.owner === "place" && config === null
-                          ? unreachable ? <SettingsUnreachable place={place.name} onRetry={() => void api<ConfigStatus>("/api/config").then((config) => dispatch({ type: "configStatus", config })).catch(() => {})} />
+                          ? unreachable ? <SettingsUnreachable place={place.name} onRetry={() => void readConfig().then((config) => dispatch({ type: "configStatus", config })).catch(() => {})} />
                             : <><SettingsSkeletonCard place={place.name} /><SettingsSkeletonCard place={place.name} /></>
                           : <SettingsPageBody page={target.page} />}
                       </div>

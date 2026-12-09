@@ -1,6 +1,7 @@
 // Security: the invite link is convenience, not a second door; the one-time code still goes to the address itself.
 import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, ExternalLink, Link2, Loader2, Plus, RefreshCw, Users, X } from "lucide-react";
+import { readConfig, sendConfig } from "@/state/config-write";
 import { api } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -215,7 +216,7 @@ export function PeopleSection({ simple = false, startOpen = false }: { simple?: 
     setError(null);
     try {
       const [config, sessions, usage, domain, environment] = await Promise.all([
-        api("/api/config"),
+        readConfig(),
         api("/api/auth/sessions").catch(() => ({ sessions: [] })),
         api("/api/usage?groupBy=user").catch(() => ({ groups: [] })),
         api("/api/settings/custom-domain").catch(() => null),
@@ -252,7 +253,7 @@ export function PeopleSection({ simple = false, startOpen = false }: { simple?: 
     setBusy(true);
     setError(null);
     try {
-      await api("/api/config", { method: "PUT", body: JSON.stringify({ signIn: next }) });
+      await sendConfig({ patch: { signIn: next } });
       window.dispatchEvent(new Event(LICENCE_CHANGED));
       await load();
       return true;
