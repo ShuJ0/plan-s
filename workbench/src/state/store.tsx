@@ -55,7 +55,6 @@ import { holdMarkedUnread, launchTagged, markVisibleBotThreadsRead, markVisibleG
 import { applyWindowPref } from "@/lib/window-prefs"; import { applyThemeFrame } from "@/lib/theme/runtime"; import { appCatalogAnnounced } from "@/lib/app-catalog-signal";
 import { placeUnreadDivider, threadOpensUnread, threadReadCursor, unreadDividerFor, type UnreadDivider } from "@/lib/unread-divider";
 import type { ComputerStart } from "@/lib/computer-start";
-import { parseComputerHelp } from "@/lib/computer-control";
 import { answerResponse, dismissResponse } from "@/lib/card-answer";
 import { forgetLiveTurns, noteRuntimeTurn, sendStop } from "@/lib/stop-turn";
 import { readLastConversation, rememberConversation } from "@/lib/last-conversation";
@@ -67,6 +66,7 @@ import { speechOwner, spokenReplyStream } from "@/lib/spoken-reply-stream";
 import { t } from "@/lib/i18n";
 export { formatTime } from "@/lib/clock-time";
 import { createBotPatchQueue, flushWhenLeaving, keepaliveFits, type BotUpdatePatch } from "./bot-patch-queue"; import { createNewTaskOnce } from "./new-task-once"; import { createNewChat, reduceNewChat, type MakeNewChatAction, type NewChat } from "./new-chat";
+import { createDesktopFrameHandlers } from "./handlers/desktop";
 import { createRoutineHandlers } from "./handlers/routines";
 import { createSettingsHandlers } from "./handlers/settings";
 import { runActionHandler, type ActionHandlers, type HandlerContext } from "./handlers/types";
@@ -3002,6 +3002,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (open?.again && alive) sendRead(botId, threadId, key, open.covers, open.reason);
       });
     };
+    const desktopFrames = createDesktopFrameHandlers({ rawDispatch, state: () => stateRef.current });
     const stopFrames = store.handleFrames((frame) => { handleFrame(frame); stateRef.current = store.getState(); });
     handleFrame = (frame) => {
       if (frame.kind === "config") {
@@ -3016,6 +3017,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         rawDispatch(update.action);
         return;
       }
+      if (desktopFrames.handle(frame)) return;
       switch (frame.kind) {
         case "sections": rawDispatch({ type: "sections", sections: frame.sections }); break;
         case "departmentMeta": rawDispatch({ type: "departmentMeta", departmentMeta: frame.departmentMeta }); break;
@@ -3087,24 +3089,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (action) rawDispatch(action);
           break;
         }
-        case "screen":
-          if (stateRef.current.computerStarts[frame.botId]) {
-            rawDispatch({ type: "computerStart", botId: frame.botId, start: null });
-          }
-          break;
-        case "computer":
-          rawDispatch({ type: "computerStart", botId: frame.botId,
-            start: { state: frame.state, ...(frame.place ? { place: frame.place } : {}) } });
-          break;
-        case "computer-control":
-          rawDispatch({
-            type: "computerControl",
-            botId: frame.botId,
-            held: frame.held === true,
-            helpReason: typeof frame.helpReason === "string" ? frame.helpReason : null,
-            help: parseComputerHelp(frame.help),
-          });
-          break;
         case "data":
           rawDispatch({ type: "dataSheet", sheet: frame.sheet });
           break;
