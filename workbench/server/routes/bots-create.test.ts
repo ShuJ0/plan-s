@@ -12,7 +12,7 @@ import { BOTS_FILE } from "../registry-store.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { Store, type BotRecord } from "../store.ts";
 import { createBotCreateRoutes, createBotCreateService, type BotCreateServiceDeps } from "./bots-create.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, PASS, type RouteContext } from "./table.ts";
 
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
 
@@ -47,7 +47,7 @@ function fixture(options: { newBotComputer?: BotCreateServiceDeps["newBotCompute
   const handler = createBotCreateRoutes(createBotCreateService(deps));
   const post = async (body: Record<string, unknown>) => {
     const sent: Array<{ status: number; body: any }> = [];
-    const out = await handler({
+    const out = await dispatchRoutes(handler, {
       req: { headers: {} } as unknown as IncomingMessage,
       res: {} as ServerResponse,
       url: new URL("http://localhost/api/bots"),

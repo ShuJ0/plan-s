@@ -13,7 +13,7 @@ afterEach(async () => {
 });
 
 async function ask(body: unknown): Promise<{ status: number; body: any }> {
-  const routes = [createStopLineRoutes()];
+  const routes = createStopLineRoutes();
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const handled = await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET",

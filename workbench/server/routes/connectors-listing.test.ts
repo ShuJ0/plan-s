@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { describe, expect, it, vi } from "vitest";
 
 import { createConnectorListingRoutes, type ConnectorListingDeps } from "./connectors-listing.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, PASS, type RouteContext } from "./table.ts";
 
 function setup(overrides: Partial<ConnectorListingDeps["composio"]> = {}) {
   const composio = {
@@ -17,8 +17,8 @@ function setup(overrides: Partial<ConnectorListingDeps["composio"]> = {}) {
   const route = createConnectorListingRoutes({ cfg: () => ({}), composio, managedHost: true });
   const call = async (method: string, path: string, headers: Record<string, string> = {}) => {
     const json = vi.fn();
-    const out = await route({ req: { headers } as IncomingMessage, res: {} as ServerResponse, path, method, json } as unknown as RouteContext);
-    return { out, answer: json.mock.calls[0] as [unknown, number, Record<string, unknown>] | undefined };
+    const answered = await dispatchRoutes(route, { req: { headers } as IncomingMessage, res: {} as ServerResponse, url: new URL(path, "http://localhost"), path, method, json } as unknown as RouteContext);
+    return { out: answered ? undefined : PASS, answer: json.mock.calls[0] as [unknown, number, Record<string, unknown>] | undefined };
   };
   return { composio, call };
 }

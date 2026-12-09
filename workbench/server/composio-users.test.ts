@@ -15,6 +15,7 @@ import { DISCOVERY_PAGES, decideUser, discoverUsers, personalKeyRefusal, switchU
 import { createComposioUserRoutes } from "./routes/composio-users.ts";
 import { createConfigRoutes } from "./routes/config.ts";
 import { createConfigService, type ConfigServiceDeps } from "./routes/config-service.ts";
+import { dispatchRoutes } from "./routes/table.ts";
 
 const KEY = "ak_existing";
 const SECRET = "tok_SECRET_never_leaves";
@@ -166,11 +167,11 @@ function routes(cfg: AppConfig, shared = false) {
   });
   const call = async (method: "GET" | "POST", body?: unknown) => {
     const replies: Array<{ status: number; body: unknown }> = [];
-    await handler({
+    await dispatchRoutes(handler, {
       req: {}, res: {}, url: new URL("http://host/api/connectors/composio-users"), path: "/api/connectors/composio-users", method, auth: {},
       json: (_res: unknown, status: number, value: unknown) => { replies.push({ status, body: value }); },
       readBody: async () => body,
-    } as unknown as Parameters<typeof handler>[0]);
+    } as never);
     return replies[0]!;
   };
   return { call, switched };
@@ -189,11 +190,11 @@ async function saveKeyThroughConfigRoute(key: string, current: AppConfig["compos
     localVmModeChangeBusy: { set: () => undefined },
     computerProviderConfigTransitions: { add: () => undefined, delete: () => undefined },
   } as unknown as ConfigServiceDeps;
-  await createConfigRoutes(createConfigService(deps))({
+  await dispatchRoutes(createConfigRoutes(createConfigService(deps)), {
     req: {}, res: {}, url: new URL("http://host/api/config"), path: "/api/config", method: "PUT", auth: {},
     json: (_res: unknown, status: number, body: unknown) => { replies.push({ status, body }); },
     readBody: async () => ({ composio: { apiKey: key } }),
-  } as unknown as Parameters<ReturnType<typeof createConfigRoutes>>[0]).catch(() => undefined);
+  } as never).catch(() => undefined);
   return replies;
 }
 

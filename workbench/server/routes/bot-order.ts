@@ -2,7 +2,7 @@ import type { VisibleSet } from "../bot-visibility.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { PersonBotOrder } from "../host/person-bot-order.ts";
 import type { Store } from "../store.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 export interface BotOrderRouteDeps {
   store: Pick<Store, "bot" | "bots" | "reorderBots">;
@@ -16,10 +16,12 @@ export interface BotOrderRouteDeps {
 /** The fleet's order is one list every client shows (the desktop sidebar, a phone's roster); on a Team Cloud it is the
  * team's, and a User's own list is theirs. A reorder names only the bots it moves (shared/bot-order.ts); the rest keep
  * their places. */
-export function createBotOrderRoutes(deps: BotOrderRouteDeps): RouteHandler {
+export function createBotOrderRoutes(deps: BotOrderRouteDeps): RouteEntry[] {
   const { store, visibleFor } = deps;
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    if (path !== "/api/bots/order" || method !== "PUT") return PASS;
+  return [{
+    method: "PUT",
+    path: "/api/bots/order",
+    handler: async ({ req, res, auth, json, readBody }) => {
     const body = await readBody(req);
     const botIds: unknown = body && typeof body === "object" && !Array.isArray(body) && Object.keys(body).every((key) => key === "botIds")
       ? (body as { botIds?: unknown }).botIds : undefined;
@@ -37,5 +39,6 @@ export function createBotOrderRoutes(deps: BotOrderRouteDeps): RouteHandler {
     const shown = bots.filter((bot) => visible.bot(bot.id)).map((bot) => bot.id);
     if (person) deps.own!.told(person, shown);
     return json(res, 200, { botIds: shown });
-  };
+    },
+  }];
 }

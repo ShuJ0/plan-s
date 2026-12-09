@@ -22,7 +22,7 @@ afterEach(async () => {
 async function serve(store: Store): Promise<string> {
   const deps = { store, viewerFor: () => ({}), visibleTo: () => ({ bot: () => true, group: () => true }), workspaceAccess: () => null,
     desktopMutationToken: () => undefined, companionMutationToken: () => undefined, cliOwnerToken: () => undefined } as unknown as ThreadServiceDeps;
-  const routes = [createThreadRoutes(createThreadService(deps))];
+  const routes = createThreadRoutes(createThreadService(deps));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin"] } as RequestAuth;

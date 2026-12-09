@@ -31,7 +31,7 @@ import type { queuedSteerSnapshot } from "../steer-queue.ts";
 import type { BotRecord, GroupRecord, Message, Store } from "../store.ts";
 import { heldTail } from "../host/snapshot-tail.ts";
 import { createJobRoutes } from "./jobs.ts";
-import { dispatchRoutes, PASS, type RouteContext } from "./table.ts";
+import type { RouteContext, RouteEntry } from "./table.ts";
 
 const UPLOADED_NAME = /^[A-Za-z0-9-]+\.[A-Za-z0-9]{1,10}$/;
 
@@ -83,17 +83,17 @@ export interface ThreadServiceDeps {
   ownerOutsideFileRefuse?: readonly string[];
 }
 
-type RouteOutcome = typeof PASS | void;
-
 /** The bot/thread/conversation routes' use cases; the route module only matches paths and methods. */
 export interface ThreadService {
-  jobs(ctx: RouteContext): Promise<RouteOutcome>;
+  jobs: readonly RouteEntry[];
+  /** Whether /api/attachment-storage answers here (a self-hosted owner's Settings clear). */
+  attachmentsAvailable: boolean;
   bots(ctx: RouteContext, m?: RegExpMatchArray | null): Promise<void>;
   goals(ctx: RouteContext, m: RegExpMatchArray): Promise<void>;
   messages(ctx: RouteContext, m: RegExpMatchArray): Promise<void>;
   messageBytes(ctx: RouteContext, m: RegExpMatchArray, kind: "image" | "tool" | "file", streamsImage?: boolean, mediaId?: string | null): Promise<void>;
   upload(ctx: RouteContext, kind: "image" | "file"): Promise<void>;
-  attachments(ctx: RouteContext, m?: RegExpMatchArray): Promise<RouteOutcome>;
+  attachments(ctx: RouteContext, m?: RegExpMatchArray): Promise<void>;
   search(ctx: RouteContext): Promise<void>;
   exportThread(ctx: RouteContext, m: RegExpMatchArray): Promise<void>;
 }
@@ -484,18 +484,14 @@ export function createThreadService(deps: ThreadServiceDeps): ThreadService {
       throw error;
     }
   };
-  const handleAttachments = async (ctx: RouteContext, m?: RegExpMatchArray): Promise<RouteOutcome> => {
+  const handleAttachments = async (ctx: RouteContext, m?: RegExpMatchArray): Promise<void> => {
     if (!m) {
       const { res, method, json } = ctx;
-      if (!deps.keptAttachments) return PASS;
     if (method === "GET") return json(res, 200, attachmentStorageUsage());
-    if (method === "POST") {
-      // Until routines load their files are unknown, and a clear could take them.
-      const kept = deps.keptAttachments();
-      if (!kept) return json(res, 503, { error: "Routines are still loading. Try again in a moment." });
-      return json(res, 200, { ...clearAttachments(kept), ...attachmentStorageUsage() });
-    }
-      return PASS;
+    // Until routines load their files are unknown, and a clear could take them.
+    const kept = deps.keptAttachments!();
+    if (!kept) return json(res, 503, { error: "Routines are still loading. Try again in a moment." });
+    return json(res, 200, { ...clearAttachments(kept), ...attachmentStorageUsage() });
     }
     const { req, res, method, auth, json } = ctx;
     if (method === "DELETE") {
@@ -633,7 +629,8 @@ export function createThreadService(deps: ThreadServiceDeps): ThreadService {
     return void res.end(lines.join("\n"));
   };
   return {
-    jobs: async (ctx) => (await dispatchRoutes(jobs, ctx) ? undefined : PASS),
+    jobs,
+    attachmentsAvailable: Boolean(deps.keptAttachments),
     bots: handleBots,
     goals: handleGoals,
     messages: handleMessages,

@@ -23,7 +23,7 @@ afterEach(async () => {
 
 async function serve(keptAttachments: () => ReadonlySet<string> | null): Promise<string> {
   const deps = { store: new Store(() => sonnet), viewerFor: () => ({}), visibleTo: () => ({ bot: () => true, group: () => true }), workspaceAccess: () => null, desktopMutationToken: () => undefined, companionMutationToken: () => undefined, cliOwnerToken: () => undefined, userName: () => "Milind", keptAttachments } as unknown as ThreadServiceDeps;
-  const routes = [createThreadRoutes(createThreadService(deps))];
+  const routes = createThreadRoutes(createThreadService(deps));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin"] } as RequestAuth;

@@ -33,7 +33,7 @@ async function serve(store: Store): Promise<string> {
     companionMutationToken: () => undefined,
     cliOwnerToken: () => undefined,
   } as unknown as ThreadServiceDeps;
-  const routes = [createThreadRoutes(createThreadService(deps))];
+  const routes = createThreadRoutes(createThreadService(deps));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {

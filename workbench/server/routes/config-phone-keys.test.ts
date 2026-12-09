@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { RequestAuth } from "../request-auth.ts";
 import { createConfigRoutes } from "./config.ts";
+import { dispatchRoutes } from "./table.ts";
 import { createConfigService, type ConfigServiceDeps } from "./config-service.ts";
 
 const desktop: RequestAuth = { kind: "loopback", scopes: ["admin", "client"] };
@@ -13,11 +14,11 @@ async function put(from: { auth: RequestAuth; headers: Record<string, string> },
   const replies: Array<{ status: number; body: unknown }> = [];
   // A busy provider config answers 409 only after the phone guard, so a 409 means the guard let it through.
   const route = createConfigRoutes(createConfigService({ hostedModels: false, providerConfigBusy: { get: () => true } } as unknown as ConfigServiceDeps));
-  await route({
+  await dispatchRoutes(route, {
     req: { headers: from.headers }, res: {}, url: new URL("http://host/api/config"), path: "/api/config", method, auth: from.auth,
     json: (_res: unknown, status: number, reply: unknown) => { replies.push({ status, body: reply }); },
     readBody: async () => body,
-  } as unknown as Parameters<typeof route>[0]);
+  } as never);
   return replies[0];
 }
 

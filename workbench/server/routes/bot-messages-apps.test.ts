@@ -108,7 +108,7 @@ async function fixture() {
     fromPhone: () => false,
     notePhoneSend: () => {},
   } as unknown as BotMessageServiceDeps;
-  const routes = [createBotMessageRoutes(createBotMessageService(deps))];
+  const routes = createBotMessageRoutes(createBotMessageService(deps));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {

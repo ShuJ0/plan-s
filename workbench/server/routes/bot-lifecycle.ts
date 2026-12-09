@@ -2,7 +2,7 @@ import type { ProviderRegistry } from "../harness/registry.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { RoutineManager } from "../routines.ts";
 import type { BotRecord, GroupRecord, Store } from "../store.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 export interface BotLifecycleRouteDeps {
   store: Pick<Store, "bots">;
@@ -20,15 +20,17 @@ export interface BotLifecycleRouteDeps {
   deleteRefusal(auth: RequestAuth, botId: string): string | null;
 }
 
-export function createBotLifecycleRoutes(deps: BotLifecycleRouteDeps): RouteHandler {
+export function createBotLifecycleRoutes(deps: BotLifecycleRouteDeps): RouteEntry[] {
   const {
     store, interruptAllDirectThreads, cancelDirectTurnDispatch, revokeInternalCapabilitiesForThread, groupTurnsForBot,
     cancelGroupTurnOperations, runningTurnInstance, closeOpenApprovals, deleteBotWithLifecycle,
   } = deps;
-  return async ({ req, res, path, method, auth, json }) => {
-    let m: RegExpMatchArray | null = null;
+  return [
+    {
+      method: "POST",
+      path: "/api/local-computer/interrupt",
+      handler: async ({ req, res, json }) => {
     const routines = deps.routines();
-    if (method === "POST" && path === "/api/local-computer/interrupt") {
       if (!String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
         return json(res, 415, { error: "content-type must be application/json" });
       }
@@ -56,14 +58,17 @@ export function createBotLifecycleRoutes(deps: BotLifecycleRouteDeps): RouteHand
           }),
       );
       return json(res, 200, { ok: true });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)$/);
-    if (m && method === "DELETE") {
-      const refused = deps.deleteRefusal(auth, m[1]!);
+    },
+    },
+    {
+      method: "DELETE",
+      path: /^\/api\/bots\/([\w-]+)$/,
+      handler: async ({ res, auth, json }, m) => {
+      const refused = deps.deleteRefusal(auth, m![1]!);
       if (refused) return json(res, 403, { error: refused });
-      const result = await deleteBotWithLifecycle(m[1]);
+      const result = await deleteBotWithLifecycle(m![1]);
       return json(res, result.status, result.body);
-    }
-    return PASS;
-  };
+    },
+    },
+  ];
 }

@@ -25,7 +25,7 @@ async function serve() {
     if ("path" in slot) writeFileSync(slot.path, picture!);
     return evidence.commit({ v: 1, step, at: 1, threadId, generation: GEN, image: null, action: "Clicked", ...("skipped" in slot ? { imageSkipped: slot.skipped } : {}) }, "path" in slot ? slot.path : null);
   };
-  const routes = [createBrowserEvidenceRoutes({ evidence, threadExists: (id) => id.startsWith("thread-") })];
+  const routes = createBrowserEvidenceRoutes({ evidence, threadExists: (id) => id.startsWith("thread-") });
   const server: Server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin"] } as unknown as RequestAuth;
