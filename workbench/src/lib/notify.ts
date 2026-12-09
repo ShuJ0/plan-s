@@ -1,6 +1,7 @@
 import type { Notification } from "../../shared/notification";
 import { plainPreviewText } from "../../shared/plain-preview";
 import { finishedNotificationsEnabled, notificationSoundsEnabled, reportNotificationsEnabled } from "./notification-preferences";
+import { desktop as desktopBridge } from "@/lib/desktop";
 
 export type NotifyFrame = Notification;
 
@@ -58,7 +59,7 @@ export function showNotification(
       onOpen({ botId: frame.botId, threadId: frame.threadId });
     };
   };
-  const desktop = window.ogb?.desktopNotifications;
+  const desktop = desktopBridge()?.desktopNotifications;
   if (!desktop) return shownByPage();
   void desktop.show({
     title, body, tag: options.tag, silent: options.silent === true, picture: options.icon, botId: frame.botId, threadId: frame.threadId,

@@ -3,10 +3,11 @@ import { House, Loader2 } from "lucide-react";
 import { makeHome } from "@/lib/places";
 import { t } from "@/lib/i18n";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { desktop } from "@/lib/desktop";
 
 /** The servers main offers Make … my home for now, by id; read again when the places change. */
 export function useHomeOffers(): readonly string[] {
-  const workspaces = window.ogb?.workspaces;
+  const workspaces = desktop()?.workspaces;
   const [offers, setOffers] = useState<string[]>([]);
   useEffect(() => {
     if (!workspaces?.homeOffers) return;

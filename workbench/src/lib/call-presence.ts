@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useOnCall } from "./call";
 import { isLiveCallRunning, useLiveMedia, type LiveMediaPhase } from "./live-call-media";
+import { desktop } from "@/lib/desktop";
 
 export function callInProgress(onCall: string | null, phase: LiveMediaPhase): boolean {
   return onCall !== null || isLiveCallRunning(phase);
@@ -11,6 +12,6 @@ export function useReportCallPresence(): void {
   const { phase } = useLiveMedia();
   const active = callInProgress(onCall, phase);
   useEffect(() => {
-    void window.ogb?.callActive?.(active);
+    void desktop()?.callActive?.(active);
   }, [active]);
 }

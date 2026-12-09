@@ -1,5 +1,6 @@
 // What the server says about installing an engine on the machine it runs on, and what the last install changed.
 import { useSyncExternalStore } from "react";
+import { desktop } from "@/lib/desktop";
 
 export interface EngineInstall {
   platform?: "darwin" | "win32" | "linux";
@@ -17,7 +18,7 @@ export interface EngineInstall {
 type Platform = NonNullable<EngineInstall["platform"]>;
 
 function hostPlatform(): Platform {
-  const platform = window.ogb?.platform;
+  const platform = desktop()?.platform;
   if (platform === "darwin" || platform === "win32" || platform === "linux") return platform;
   const userAgent = navigator.userAgent;
   if (userAgent.includes("Mac")) return "darwin";

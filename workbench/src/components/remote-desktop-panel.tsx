@@ -16,6 +16,7 @@ import { RoutineEditor } from "./RoutinesPage";
 import { BrowserPanel, type BrowserSignIn } from "./BrowserPanel";
 import { openProviderDesktop } from "./computer-takeover";
 import { LocalizedPanelError, panelErrorText } from "@/lib/computer-messages";
+import { desktop } from "@/lib/desktop";
 
 function viewerAddress(raw: unknown): string {
   if (typeof raw !== "string" || !raw) throw new Error(t("remoteDesktop.noLink"));
@@ -108,7 +109,7 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
   }, [bot.id, localVm]);
 
   useEffect(() => {
-    const viewer = window.ogb?.desktopViewer;
+    const viewer = desktop()?.desktopViewer;
     if (!viewer) return;
     let alive = true;
     void viewer.currentState().then((state) => {
@@ -187,7 +188,7 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
     // Set when another view holds the Local VM: this attempt opened nothing, so it must not close that view's viewer.
     let heldElsewhere = false;
     try {
-      if (!window.ogb?.desktopViewer) throw new Error(t("remoteDesktop.viewerUnavailable"));
+      if (!desktop()?.desktopViewer) throw new Error(t("remoteDesktop.viewerUnavailable"));
       // A take with no target holds the desktop the host runs this bot on, its Local VM included, as a phone's does.
       const target = !localVm && bot.cloudBackend === "vps" ? `vps/${bot.id}` : undefined;
       await openProviderDesktop({

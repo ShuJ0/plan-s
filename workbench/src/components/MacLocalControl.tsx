@@ -6,6 +6,7 @@ import { MacCuaRecoveryActions } from "./MacCuaRecoveryActions";
 import { NotNowButton } from "./NoticeCard";
 import { SettingsLook } from "./SettingsPrimitives";
 import { t } from "@/lib/i18n";
+import { desktop } from "@/lib/desktop";
 
 let hiddenUntilRelaunch = false;
 const hiddenListeners = new Set<() => void>();
@@ -18,7 +19,7 @@ export function hideMacLocalControlUntilRelaunch() {
 }
 
 export async function openMacControlSettings(
-  open: (pane: "accessibility" | "screen") => Promise<void> | undefined = (pane) => window.ogb?.permOpenSettings?.(pane),
+  open: (pane: "accessibility" | "screen") => Promise<void> | undefined = (pane) => desktop()?.permOpenSettings?.(pane),
 ) {
   await open("accessibility");
   if (hiddenUntilRelaunch) return;
@@ -39,7 +40,7 @@ export function MacLocalControl() {
     setPending(true);
     setError(null);
     try {
-      await window.ogb?.localControl?.retry();
+      await desktop()?.localControl?.retry();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
     } finally {

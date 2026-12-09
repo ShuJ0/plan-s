@@ -11,13 +11,14 @@ import type { AppUpdateAnswer } from "@/types/ogb";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { SettingRow } from "./SettingsPrimitives";
 import { sameFields, useStoreSelector } from "@/state/store-select";
+import { desktop } from "@/lib/desktop";
 
 const STATUS = "/api/updates/server";
 const POLL_MS = 4_000;
 
 /** This desktop app's version when the window shows a server from the Server menu that may ask for the app's update. */
 function askableAppVersion(): string | null {
-  const ogb = typeof window === "undefined" ? undefined : window.ogb;
+  const ogb = typeof window === "undefined" ? undefined : desktop();
   return ogb?.app?.ownPage === false && ogb.appUpdate && ogb.app.version ? ogb.app.version : null;
 }
 
@@ -109,7 +110,7 @@ export function useServerUpdate() {
 
   const updateApp = useCallback(async () => {
     try {
-      setAppAnswer(await window.ogb!.appUpdate!.request());
+      setAppAnswer(await desktop()!.appUpdate!.request());
     } catch {
       setAppAnswer("failed");
     }

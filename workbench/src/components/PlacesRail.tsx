@@ -29,6 +29,7 @@ import { MENU_ROW, MENU_SHEET } from "./menu-recipe";
 import { PlaceAddSheet } from "./PlaceAddSheet";
 import { RailFoot } from "./lazy-views";
 import { SwatchRadios } from "./SwatchRadios";
+import { desktop } from "@/lib/desktop";
 
 /** Tiles before ⋯ opens the searchable list of every place. */
 export const RAIL_SHOWN = 8;
@@ -325,7 +326,7 @@ function RemoveLocalRow({ place, onRemoved }: { place: RailPlace; onRemoved: () 
       setAsking(false); setFailed(true);
     });
   };
-  const ask = t(window.ogb?.platform === "win32" ? "rail.localRemoveAskWin" : "rail.localRemoveAsk", { name: computerName(place) });
+  const ask = t(desktop()?.platform === "win32" ? "rail.localRemoveAskWin" : "rail.localRemoveAsk", { name: computerName(place) });
   return <div data-rail-remove className="flex flex-col gap-1.5 border-t border-hairline/50 px-0.5 pt-1.5">
     {asking
       ? <div role="alertdialog" aria-label={t("rail.localRemove")} className="flex flex-col gap-2 px-1.5 pb-1">
@@ -442,9 +443,9 @@ export function PlacesRail({ chrome = false }: { chrome?: boolean }) {
   const going = clicked && clicked.id !== clicked.from ? state.places.find((place: RailPlace) => place.id === clicked.id) ?? null : null;
   const veil = chrome && going?.settling === undefined ? going : null;
   const covering = more || adding || connecting !== null || menu !== null || accounts !== null || veil !== null || footMenu || homeAsk !== null;
-  useEffect(() => { if (chrome) void window.ogb?.rail?.expand?.(covering)?.catch(() => {}); }, [chrome, covering]);
+  useEffect(() => { if (chrome) void desktop()?.rail?.expand?.(covering)?.catch(() => {}); }, [chrome, covering]);
   if (!state.places.length) return null;
-  const bridge = window.ogb?.workspaces;
+  const bridge = desktop()?.workspaces;
   const open = (place: RailPlace) => {
     if (!place.opens) { if (place.pairs) setConnecting(place.name); return; }
     const onScreen = state.places.find((entry: RailPlace) => entry.active)?.id ?? null;

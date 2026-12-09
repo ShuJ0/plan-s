@@ -6,6 +6,7 @@ import { useAdvancedMode } from "@/lib/interface-mode";
 import { useLiveTurn } from "@/lib/stop-turn";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import type { FirstReplyRescue } from "../../shared/first-reply-rescue";
+import { desktop } from "@/lib/desktop";
 
 const pill = "rounded-full border border-hairline/40 px-2.5 py-1 text-[13px] text-ink hover:bg-raised";
 
@@ -31,7 +32,7 @@ export function FirstReplyRescueRow({ rescue, text, at }: { rescue: FirstReplyRe
   const ai = aiName || rescue.ai;
   // Where this bot's AI is chosen: the bot panel in Simple mode, the chat header in Advanced. A room's header and a
   // remote client's Advanced header have no model chip.
-  const remote = window.ogb?.remoteClient?.active === true;
+  const remote = desktop()?.remoteClient?.active === true;
   const canSwitch = live && !rescue.groupId && !(advanced && remote);
   const switchAi = () => {
     requestAiSwitch({ botId: rescue.botId, threadId: rescue.threadId, turnId: rescue.turnId, requestMessageId: rescue.requestMessageId, place: advanced ? "header" : "panel" });

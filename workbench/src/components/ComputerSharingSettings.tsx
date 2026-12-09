@@ -5,13 +5,14 @@ import { useStoreSelector } from "@/state/store-select";
 import { sharedComputersEnabled } from "@/lib/feature-flags";
 import { LendingActivityList } from "./LendingActivity";
 import { t } from "@/lib/i18n";
+import { desktop } from "@/lib/desktop";
 
 /** Security: grants are edited locally and confirmed by a native dialog, never by the hosted page. */
 /** `own`: a server of the person's own (this desktop is its admin), lent without the maintainer flag once they allowed it. */
 export function ComputerSharingSettings({ workspace, own = false, onClose }: { workspace: { id: string; name: string; origin: string }; own?: boolean; onClose: () => void }) {
   const sharedEnabled = useStoreSelector((s) => sharedComputersEnabled(s.config));
   const offered = own || sharedEnabled;
-  const bridge = offered ? window.ogb?.computerSharing : undefined;
+  const bridge = offered ? desktop()?.computerSharing : undefined;
   const [state, setState] = useState<DesktopComputerSharing | null>(null);
   const [folders, setFolders] = useState<DesktopSharedFolder[]>([]);
   const [terminal, setTerminal] = useState(false);

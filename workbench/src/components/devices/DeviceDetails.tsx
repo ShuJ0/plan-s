@@ -13,6 +13,7 @@ import { updateCommand } from "../ServerList";
 import { needOf, useBotsOn } from "./device-parts";
 import { CommandRow } from "./PairCodePanel";
 import { kindLabel, routeList } from "./device-words";
+import { desktop } from "@/lib/desktop";
 
 export function actionLabel(action: DeviceAction, device?: Device): string {
   switch (action.type) {
@@ -43,7 +44,7 @@ export const vpsOf = (device: Device): string | null => {
 };
 
 /** A server saved by hand on This computer's own page: the saved id its lend switch is about. */
-const lendsHere = (device: Device) => (window.ogb?.lendComputer?.wish && device.address && device.kind !== "cloud" ? device.sources.find((source) => source.type === "place")?.id ?? null : null);
+const lendsHere = (device: Device) => (desktop()?.lendComputer?.wish && device.address && device.kind !== "cloud" ? device.sources.find((source) => source.type === "place")?.id ?? null : null);
 
 export function Detail({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -129,7 +130,7 @@ export function DeviceDetails({ device, onAction, onRemoved, now, pairing, onPai
   const act = (chosen: Device, action: DeviceAction) => (action.type === "pair-again" ? onPairing(true) : onAction(chosen, action));
   const vps = vpsOf(device);
   const lend = lendsHere(device);
-  const [version] = useState(() => window.ogb?.app?.version ?? "");
+  const [version] = useState(() => desktop()?.app?.version ?? "");
   const pairForm = useRef<HTMLDivElement>(null);
   // Pair again keeps the device it is for in view: the row's own name sits right above its form.
   useEffect(() => { if (pairing) pairForm.current?.closest("[data-device-row]")?.scrollIntoView?.({ block: "start" }); }, [pairing]);

@@ -15,6 +15,7 @@ import { track } from "@/lib/analytics";
 import { t } from "@/lib/i18n";
 import { reportModelgoOffer, type ModelgoOfferAction } from "@/lib/modelgo-offer";
 import { WHATS_NEW_NOTICE } from "@/lib/notices";
+import { desktop } from "@/lib/desktop";
 /** What the Team slide may start (src/lib/teams-whats-new.ts), kept for the popup's shapes. */
 type TeamsAction = { kind: "invite"; url: string } | { kind: "got-it" } | { kind: "start"; inApp: boolean; url?: string };
 
@@ -100,7 +101,7 @@ export function togetherSlideDue({ here, due, drawn, kept }: { here: boolean; du
 }
 
 /** Add your own server sets a server up over SSH from the desktop app's own page only, where its bridge is. */
-export const serverSetupHere = (local: boolean) => local && Boolean((window.ogb as { serverInstall?: unknown } | undefined)?.serverInstall);
+export const serverSetupHere = (local: boolean) => local && Boolean((desktop() as { serverInstall?: unknown } | undefined)?.serverInstall);
 
 /**
  * What's new, for everyone once, in this order:

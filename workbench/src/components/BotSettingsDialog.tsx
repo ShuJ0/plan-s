@@ -32,6 +32,7 @@ import { HistoryRollbackDialog, useBotHistory, useBotOverview } from "./bot-sett
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { ShareBotButton, useTeamName } from "./bot-access/ShareBotButton";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { desktop } from "@/lib/desktop";
 
 /** The avatar moves with every turn of the bot, so only this section follows its motion. */
 function MovingIdentitySection(props: Omit<ComponentProps<typeof IdentitySection>, "mascotMotion">) {
@@ -60,7 +61,7 @@ export function BotSettingsDialog({ bot, overlay = false }: {
   const teamName = useTeamName();
   const sections = BOT_SECTIONS
     .filter((entry) => entry.id !== "slack" || slackUrl !== null)
-    .filter((entry) => entry.id !== "visibility" || (!window.ogb && ownerOrAdmin === true && !teamName));
+    .filter((entry) => entry.id !== "visibility" || (!desktop() && ownerOrAdmin === true && !teamName));
   // Connected apps load only once the person searches; their names find the Access section.
   const searchApps = useBotApps(bot, q !== "");
   const appNames = searchApps.apps.flatMap((app) => [app.label, app.slug]);

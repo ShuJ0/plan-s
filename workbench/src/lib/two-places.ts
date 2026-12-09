@@ -1,10 +1,11 @@
 // Bots in two places (electron/two-places.mjs), as this computer's page sees it: the one place main suggests bringing them
 // together on, or none; undefined until main first answers, and always none in a browser or on another place's page.
 import { useEffect, useState } from "react";
+import { desktop } from "@/lib/desktop";
 
 export interface TwoPlacesSuggestion { key: string; name: string; kind: "cloud" | "server" }
 
-const bridge = () => (typeof window === "undefined" || window.ogb?.remoteClient?.active ? undefined : window.ogb?.twoPlaces);
+const bridge = () => (typeof window === "undefined" || desktop()?.remoteClient?.active ? undefined : desktop()?.twoPlaces);
 
 export function useTwoPlaces(): { suggest: TwoPlacesSuggestion | null | undefined; accept(key: string): Promise<void>; dismiss(key: string): void } {
   const [suggest, setSuggest] = useState<TwoPlacesSuggestion | null | undefined>(bridge() ? undefined : null);

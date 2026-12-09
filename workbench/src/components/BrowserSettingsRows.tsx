@@ -8,6 +8,7 @@ import { useConfigWrite } from "@/state/config-write-store";
 import { Select } from "./Select";
 import { MoreText, SettingRow, Switch } from "./SettingsPrimitives";
 import { sameFields, useStoreSelector } from "@/state/store-select";
+import { desktop } from "@/lib/desktop";
 
 /** Saves one config change through PATCH /api/config, one at a time, and shows the server's answer or its error. */
 export function useConfigSave() {
@@ -23,7 +24,7 @@ export function BuiltInBrowserRow() {
   const browser = builtInBrowserEnabled(state.config);
   const desktopBrowser = browserAvailable(state.config);
   const browserInstallable = state.config?.browserEngine?.installable === true;
-  const browserBlockedOnWindows = window.ogb?.platform === "win32" && !desktopBrowser && !browserInstallable;
+  const browserBlockedOnWindows = desktop()?.platform === "win32" && !desktopBrowser && !browserInstallable;
   const withoutChrome = desktopBrowser && browser && state.config?.browserEngine?.noChrome === true;
   const myChrome = state.config?.browserEngine?.myChrome === true;
   const { saving, error, save } = useConfigSave();

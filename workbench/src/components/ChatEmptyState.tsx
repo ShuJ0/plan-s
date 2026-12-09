@@ -4,6 +4,7 @@ import { useAdvancedMode } from "@/lib/interface-mode";
 import { t } from "@/lib/i18n";
 import { BotAvatar } from "./Avatar";
 import { RenameTitle } from "./RenameTitle";
+import { desktop } from "@/lib/desktop";
 
 /** A chat with no messages yet: the bot, its name (renamable in Advanced) and what it is for. */
 export function EmptyChat({ bot }: { bot: Bot }) {
@@ -15,7 +16,7 @@ export function EmptyChat({ bot }: { bot: Bot }) {
       {!advanced ? <div className="text-[17px] font-semibold text-ink">{bot.name}</div> : <RenameTitle
         value={bot.name}
         onCommit={(name) => {
-          if (window.ogb?.remoteClient?.active) {
+          if (desktop()?.remoteClient?.active) {
             void api(`/api/bots/${bot.id}/profile`, { method: "PATCH", body: JSON.stringify({ name }) })
               .then(({ bot: updated }) => dispatch({ type: "botPatched", bot: updated }))
               .catch((cause) => dispatch({ type: "error", message: cause instanceof Error ? cause.message : String(cause) }));

@@ -18,6 +18,7 @@ import { BotAvatar } from "./Avatar";
 import { useAvatarImage } from "./avatar-editing";
 import { MausBotCustomize } from "./MausBotCustomize";
 import { usePrefersReducedMotion } from "./mascot-clock";
+import { desktop } from "@/lib/desktop";
 
 const LOOK = ["name", "color", "mascotBody", "avatarUrl", "avatarCrop", "avatarZoom", "avatarFocusX", "avatarFocusY"] as const;
 export type WelcomeDraft = Pick<Bot, (typeof LOOK)[number]>;
@@ -75,7 +76,7 @@ export function useMausBotWelcomeDue(viewer: WelcomeViewer | null): { bot: Bot |
   // The app tour runs only when Settings starts it; one never taken does not hold this back.
   const touring = tourOpen;
   const onboardingDue = !viewer || welcomeDue(config, {
-    remoteClient: window.ogb?.remoteClient?.active === true, legacyDone: emailGateDone(),
+    remoteClient: desktop()?.remoteClient?.active === true, legacyDone: emailGateDone(),
     hosted: viewer.hosted, canSave: viewer.canSave, cloudHome: viewer.cloudHome,
   });
   const due = Boolean(config) && mausBotWelcomeDue({ bot, onboardingDue, welcomeOpen, tourOpen: touring })

@@ -7,6 +7,7 @@ type CloudPlanSnapshot = any;
 import { t } from "@/lib/i18n";
 import { railShown, usePlaces, windowPlaceName } from "@/lib/places";
 import { SIMPLE_RAIL_BUTTON } from "./SidebarSimpleTop";
+import { desktop } from "@/lib/desktop";
 
 export function openServerMenu(bridge: { menu: (options?: { from?: "howto" }) => Promise<void> }, { howTo = false, onClosed }: { howTo?: boolean; onClosed?: () => void } = {}): Promise<void> {
   return bridge.menu(howTo ? { from: "howto" } : undefined).finally(() => { if (howTo) onClosed?.(); });
@@ -41,7 +42,7 @@ export type WorkspacePlace = ReturnType<typeof useWorkspacePlace>;
  * here.
  */
 export function useWorkspacePlace({ cloudHome = false, howTo = false, onMenuClosed }: { cloudHome?: boolean; howTo?: boolean; onMenuClosed?: () => void }) {
-  const bridge = window.ogb?.workspaces;
+  const bridge = desktop()?.workspaces;
   const [current, setCurrent] = useState<{ local: boolean; name: string; localPath?: string; origin?: string; color?: string; home?: boolean; profileName?: string } | null>(null);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");

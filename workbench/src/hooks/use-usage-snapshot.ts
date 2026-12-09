@@ -6,11 +6,12 @@ import { sendDailySnapshot, SNAPSHOT_CHECK_MS, snapshotReady, type UsageSources 
 import { api } from "@/state/store";
 import { useStoreRef } from "@/state/store-ref";
 import { useStoreSelector } from "@/state/store-select";
+import { desktop } from "@/lib/desktop";
 
 type CompanionDevices = { state(): Promise<{ devices?: unknown }> };
 
 function browserSources(): UsageSources {
-  const ogb = window.ogb;
+  const ogb = desktop();
   const remoteClient = ogb?.remoteClient?.active === true;
   const local = !remoteClient && localDesktopPage();
   const companion = (globalThis as { ogb?: { companion?: CompanionDevices } }).ogb?.companion ?? null;
@@ -33,7 +34,7 @@ export function useUsageSnapshot(): void {
   const latest = useRef(store);
   latest.current = store;
   const ready = useStoreSelector(
-    (state) => owner === true && snapshotReady(state, window.ogb?.remoteClient?.active !== true),
+    (state) => owner === true && snapshotReady(state, desktop()?.remoteClient?.active !== true),
   );
   useEffect(() => {
     if (!ready) return;

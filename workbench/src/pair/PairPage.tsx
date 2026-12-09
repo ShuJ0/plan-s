@@ -19,6 +19,7 @@ import { t } from "../lib/i18n";
 import { formatPairingCode, PAIRING_INPUT_PROBLEM_KEY, readPairingInput } from "../../shared/pairing-code";
 import { isPrivateHost } from "../../shared/private-host";
 import { serverFetch } from "../lib/relay-server";
+import { desktop as desktopBridge } from "@/lib/desktop";
 
 /** Where a signed-in page goes next: a path of this same server named by `next`, a linked thread, else home. */
 function pairedDestination(search: string): string {
@@ -38,7 +39,7 @@ const button = "mt-5 w-full rounded-md bg-accent px-4 py-2 text-[14px] font-medi
 const fieldLabel = "mt-4 block text-[12px] font-medium text-ink-secondary";
 
 /** Only the desktop app pairs from a link at once; a browser asks, so a sent link cannot sign it in unseen. */
-export function pairsAutomatically(initialCode: string | null, desktop = typeof window !== "undefined" && Boolean(window.ogb?.workspaces)): boolean {
+export function pairsAutomatically(initialCode: string | null, desktop = typeof window !== "undefined" && Boolean(desktopBridge()?.workspaces)): boolean {
   return Boolean(initialCode) && desktop;
 }
 
@@ -69,7 +70,7 @@ export function openInAppLink(origin: string, code: string): string {
 /** What to do without a code: the command on a server the CLI runs; on one the desktop app runs, which refuses that command
  * (cli-pairing.ts desktopOwnedRefusal), a code from the app's Settings, or in the app's own window, whose Settings is the
  * page that won't open, quitting and reopening the app. Nothing on a Cloud, whose intro says where its codes come from. */
-export function noCodeHint(environment: EnvironmentDescriptor | null, ownPage = typeof window !== "undefined" && window.ogb?.app?.ownPage === true): "command" | "app" | "reopen" | null {
+export function noCodeHint(environment: EnvironmentDescriptor | null, ownPage = typeof window !== "undefined" && desktopBridge()?.app?.ownPage === true): "command" | "app" | "reopen" | null {
   if (environment?.capabilities.cloudHome === true || environment?.capabilities.cloudTeam === true) return null;
   if (environment?.capabilities.selfUpdate !== "desktop-managed") return "command";
   return ownPage ? "reopen" : "app";
@@ -104,7 +105,7 @@ export function pairTitle(environment: EnvironmentDescriptor | null, mode: "emai
 }
 
 /** In the app, on a saved server's page (never this computer's own): the way back to This computer, else null. */
-export function backToComputer(ogb: Window["ogb"] = typeof window === "undefined" ? undefined : window.ogb): (() => Promise<unknown>) | null {
+export function backToComputer(ogb: Window["ogb"] = typeof window === "undefined" ? undefined : desktopBridge()): (() => Promise<unknown>) | null {
   const back = ogb?.workspaces?.thisComputer;
   return ogb?.app?.ownPage === false && typeof back === "function" ? back : null;
 }
@@ -229,7 +230,7 @@ export function PairPage({ initialCode, initialEmail = null, reason, reasonKey }
         {joined !== null ? (
           <div role="status" data-pair-joined="">
             <p className="text-[20px] font-semibold">{t("pair.joined", { name: joined.name })}</p>
-            <p className="mt-1.5 text-[14px] leading-relaxed text-ink-secondary">{window.ogb?.workspaces ? t("pair.joinedDesktop", { name: joined.name }) : t("pair.joinedBrowser")}</p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-ink-secondary">{desktopBridge()?.workspaces ? t("pair.joinedDesktop", { name: joined.name }) : t("pair.joinedBrowser")}</p>
             <a href={joined.to} className="mt-4 inline-block text-[14px] text-accent underline">{t("pair.openNow")}</a>
           </div>
         ) : opening ? (

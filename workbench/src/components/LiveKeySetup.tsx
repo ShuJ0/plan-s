@@ -5,6 +5,7 @@ import { sendConfig } from "@/state/config-write-store";
 import { liveDisclosure, liveKeyCopy } from "@/lib/call-mode";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { desktop } from "@/lib/desktop";
 
 /**
  * The server binds a key to the provider set when the key arrives, so the provider select is held while a save is
@@ -39,8 +40,9 @@ export function LiveKeySetup({ onSaved, onSaving, locked = false, compact = fals
     onSaving?.(true);
     setError(null);
     try {
-      const status: ConfigStatus = window.ogb?.setCredential
-        ? await window.ogb.setCredential(fish ? "fishAudioKey" : gemini ? "geminiTtsKey" : elevenlabs ? "ttsKey" : "openaiLiveKey", value)
+      const bridge = desktop();
+      const status: ConfigStatus = bridge?.setCredential
+        ? await bridge.setCredential(fish ? "fishAudioKey" : gemini ? "geminiTtsKey" : elevenlabs ? "ttsKey" : "openaiLiveKey", value)
         : await sendConfig({ patch: fish ? { tts: { fishKey: value } } : gemini ? { tts: { geminiKey: value } } : elevenlabs ? { tts: { key: value } } : { live: { key: value } } });
       dispatch({ type: "configStatus", config: status });
       // The save may finish after the prompt was dismissed; never turn it into a call the user already cancelled.

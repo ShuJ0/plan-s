@@ -7,6 +7,7 @@ import { FolderOpen } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { MENU_ITEM, MENU_SHEET } from "./menu-recipe";
+import { desktop } from "@/lib/desktop";
 
 const REVEALABLE_PATH = /^(?:\/(?!\/)|[a-zA-Z]:[\\/])/;
 const ITEM_CLASS = `${MENU_ITEM} text-ink hover:bg-menu-hover [&>svg]:text-ink-secondary`;
@@ -14,7 +15,7 @@ const ITEM_CLASS = `${MENU_ITEM} text-ink hover:bg-menu-hover [&>svg]:text-ink-s
 type Reveal = NonNullable<NonNullable<Window["ogb"]>["revealInFolder"]>;
 
 function revealBridge(): Reveal | undefined {
-  const ogb = typeof window === "undefined" ? undefined : window.ogb;
+  const ogb = typeof window === "undefined" ? undefined : desktop();
   return ogb?.remoteClient?.active ? undefined : ogb?.revealInFolder;
 }
 
@@ -31,7 +32,7 @@ export async function openLinkedFolder(folderPath: string, open: OpenFolder | un
 }
 
 function openFolderBridge(): OpenFolder | undefined {
-  const ogb = typeof window === "undefined" ? undefined : window.ogb;
+  const ogb = typeof window === "undefined" ? undefined : desktop();
   return ogb?.remoteClient?.active ? undefined : ogb?.openFolder;
 }
 
@@ -73,7 +74,7 @@ export function useRevealOriginalMenu() {
     return () => { window.removeEventListener("mousedown", close); window.removeEventListener("scroll", close, true); };
   }, [at]);
   const reveal = revealBridge();
-  const label = revealOriginalLabel(typeof window === "undefined" ? undefined : window.ogb?.platform);
+  const label = revealOriginalLabel(typeof window === "undefined" ? undefined : desktop()?.platform);
   const show = async (source: string) => {
     const problem = reveal ? await revealOriginal(source, reveal) : t("attach.revealFailed");
     if (!problem && menuRef.current?.contains(document.activeElement)) return closeAndRestoreFocus();

@@ -14,6 +14,7 @@ import { useUpdaterState } from "@/lib/updater";
 import { isMacPlatform } from "@/lib/keyboard-shortcuts";
 import { keySection, type KeyEntry } from "../keys/key-catalog";
 import { HELP_CENTER_URL, desktopAppVersion } from "@/lib/app-links";
+import { desktop as desktopBridge } from "@/lib/desktop";
 
 export const NAV_ITEM = "relative flex h-8 w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg px-[9px] py-[7px] text-left text-[13px] leading-5 text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
@@ -211,7 +212,7 @@ export function SettingsNav({ ctx, place, pages, current, query, hits, keyHits, 
 /** Which place Settings shows: main's menu of the person's places, where there is more than one, and Settings opens on
  * the same page at the place chosen. The page learns only how many places there are. */
 export function PlaceSwitch({ page }: { page: SettingsPageId | null }) {
-  const workspaces = window.ogb?.remoteClient?.active ? undefined : window.ogb?.workspaces;
+  const workspaces = desktopBridge()?.remoteClient?.active ? undefined : desktopBridge()?.workspaces;
   const [count, setCount] = useState(0);
   useEffect(() => {
     if (!workspaces?.settingsPlaces) return;

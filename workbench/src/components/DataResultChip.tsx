@@ -4,13 +4,14 @@ import type { Message } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { t } from "@/lib/i18n";
 import { InlineDataChart } from "./data/InlineDataChart";
+import { desktop } from "@/lib/desktop";
 
 export function DataResultChip({ message }: { message: Message }) {
   const dispatch = useStoreDispatch();
   const [expanded, setExpanded] = useState(false);
   const queryId = useId();
   const result = message.dataResult;
-  const companion = window.ogb?.remoteClient?.active === true;
+  const companion = desktop()?.remoteClient?.active === true;
   const available = useStoreSelector((state) => !companion && Boolean(result) && state.bots.some((bot) => bot.id === result!.botId));
   if (!result) return null;
   const chart = result.kind === "chart";

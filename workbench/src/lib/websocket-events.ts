@@ -1,10 +1,11 @@
 import { relayLink, type LiveEventSourceLike } from "./relay-server";
+import { desktop } from "@/lib/desktop";
 
 /** The server takes the event socket only from a cookie-signed-in browser; a page on this computer's own address is not one, so it keeps the event stream. */
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 export function isDirectWebBrowser(): boolean {
-  return typeof window !== "undefined" && typeof WebSocket === "function" && !window.ogb?.platform && !relayLink()
+  return typeof window !== "undefined" && typeof WebSocket === "function" && !desktop()?.platform && !relayLink()
     && !LOOPBACK_HOSTS.has(window.location?.hostname ?? "");
 }
 

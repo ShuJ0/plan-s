@@ -27,6 +27,7 @@ import { openBotSettings } from "./bot-panel/panel-link";
 import { ShortcutHint } from "./ShortcutHint";
 import { isArchived } from "./SidebarThreadRow";
 import { usePublishChoices } from "./publish-template";
+import { desktop } from "@/lib/desktop";
 
 const EMPTY_DEPARTMENTS: string[] = [];
 const sameStrings = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -100,7 +101,7 @@ export function BotContextMenu({
   const clearThreads = useDeleteAllThreads(simpleMenu);
   const moveToCloud = useMoveToMyCloud();
   const publishChoices = usePublishChoices();
-  const remoteClient = window.ogb?.remoteClient?.active === true;
+  const remoteClient = desktop()?.remoteClient?.active === true;
   const team = null;
   const menuRef = useRef<HTMLDivElement>(null);
   const latestMenu = useRef(menu);

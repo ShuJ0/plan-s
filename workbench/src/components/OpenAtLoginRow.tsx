@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import { SettingRow, Switch } from "./SettingsPrimitives";
+import { desktop } from "@/lib/desktop";
 
 type OpenAtLogin = { available: boolean; on: boolean };
 
 export function OpenAtLoginRow({ simple = false }: { simple?: boolean }) {
-  const bridge = window.ogb?.openAtLogin;
+  const bridge = desktop()?.openAtLogin;
   const [state, setState] = useState<OpenAtLogin | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);

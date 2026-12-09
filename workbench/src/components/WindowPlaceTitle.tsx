@@ -3,6 +3,7 @@ import { usePlaceLook } from "@/lib/place-look";
 import { type WorkspaceState, windowPlaceName } from "@/lib/places";
 import { useStoreSelector } from "@/state/store-select";
 import { PlaceMark } from "./PlacesRail";
+import { desktop } from "@/lib/desktop";
 
 export { windowPlaceName };
 
@@ -10,7 +11,7 @@ export { windowPlaceName };
 export function useWindowPlace(): WorkspaceState | null {
   const [place, setPlace] = useState<WorkspaceState | null>(null);
   useEffect(() => {
-    const workspaces = window.ogb?.remoteClient?.active ? undefined : window.ogb?.workspaces;
+    const workspaces = desktop()?.remoteClient?.active ? undefined : desktop()?.workspaces;
     if (!workspaces) return;
     let alive = true;
     const read = () => void workspaces.state().then((next) => { if (alive) setPlace(next); }).catch(() => {});

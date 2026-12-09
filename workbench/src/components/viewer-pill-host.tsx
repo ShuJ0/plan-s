@@ -7,6 +7,7 @@ import { answerSignIn } from "@/lib/sign-in";
 import type { Bot } from "@/state/store";
 import { useStoreSelector } from "@/state/store-select";
 import { ViewerPill } from "./ViewerPill";
+import { desktop } from "@/lib/desktop";
 
 /** The request a bot's place waits on, when it is this one: the card whose Take over opened the viewer while it still
  * waits, else the newest request for the browser, or for its computer. */
@@ -42,12 +43,12 @@ export function usePaneHold(botId: string, threadId: string | null, enabled: boo
   const mine = useRef(false);
   const wasOpen = useRef(requestOpen);
   const set = useCallback((want: boolean) => {
-    const bridge = window.ogb?.browserPane;
+    const bridge = desktop()?.browserPane;
     if (!enabled || !bridge?.hold) return;
     void bridge.hold({ botId, threadId, held: want }).then((answer) => { mine.current = answer.held; setHeld(answer.held); }, () => { mine.current = false; setHeld(false); });
   }, [botId, threadId, enabled]);
   useEffect(() => () => {
-    if (mine.current) void window.ogb?.browserPane?.hold?.({ botId, threadId, held: false }).catch(() => undefined);
+    if (mine.current) void desktop()?.browserPane?.hold?.({ botId, threadId, held: false }).catch(() => undefined);
     mine.current = false;
   }, [botId, threadId]);
   // However the request ended (on the card, Skip, expiry, an answer in the chat, Connect), the bot gets its tab back.

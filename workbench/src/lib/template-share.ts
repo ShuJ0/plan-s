@@ -4,6 +4,7 @@ import { activeLocale, t } from "./i18n";
 import { api, type Action, type Bot, type Group } from "@/state/store";
 import type { Routine } from "@/lib/routines";
 import { serverFetch } from "./relay-server";
+import { desktop } from "@/lib/desktop";
 
 /** The most a chosen folder may hold, as the server's own folder cap. */
 export const TEMPLATE_FOLDER_MAX_BYTES = 4 * 1024 * 1024;
@@ -104,7 +105,7 @@ export function creditShown(name: string | undefined): string | null {
 /** Puts the template's folder on this device: a folder the person picks on the desktop app, a .zip download elsewhere.
  * The folder's path when it was written, null when cancelled or downloaded. */
 export async function saveTemplateFolder(card: Pick<TemplateCard, "id" | "name">): Promise<string | null> {
-  const pick = window.ogb?.remoteClient?.active ? undefined : window.ogb?.pickFolder;
+  const pick = desktop()?.remoteClient?.active ? undefined : desktop()?.pickFolder;
   if (pick) {
     const chosen = await pick();
     if (!chosen) return null;

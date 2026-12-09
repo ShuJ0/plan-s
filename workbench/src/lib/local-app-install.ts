@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { LocalApp } from "../../shared/local-apps";
 import { appIconPng } from "@/lib/app-icon";
+import { desktop as desktopBridge } from "@/lib/desktop";
 
 /** `desktop`: the apps whose icon is on the Desktop too; `canDesktop`: this desktop build can put one there. */
 export type AppInstallState = { available: boolean; ids: ReadonlySet<string>; desktop?: ReadonlySet<string>; canDesktop?: boolean } | null;
@@ -10,7 +11,7 @@ export type AppInstallState = { available: boolean; ids: ReadonlySet<string>; de
 let state: AppInstallState = null;
 const listeners = new Set<() => void>();
 
-const bridge = () => (typeof window === "undefined" ? undefined : window.ogb?.appInstall);
+const bridge = () => (typeof window === "undefined" ? undefined : desktopBridge()?.appInstall);
 const canDesktop = () => typeof bridge()?.addToDesktop === "function" && typeof bridge()?.removeFromDesktop === "function";
 const without = (set: ReadonlySet<string> | undefined, id: string) => new Set([...(set ?? [])].filter((one) => one !== id));
 
