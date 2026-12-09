@@ -10,7 +10,6 @@ import { storeReadsIn } from "../tighten-ratchets.mjs";
 const ROOT = new URL("../../", import.meta.url);
 
 const READS: Record<string, number> = {
-  "src/App.tsx": 1,
   "src/components/ArchivedBotsPanel.tsx": 1,
   "src/components/AwakeBotsPicker.tsx": 2,
   "src/components/BrowserProfilesManager.tsx": 1,
@@ -31,7 +30,6 @@ const READS: Record<string, number> = {
   "src/components/ManageMembersPanel.tsx": 1,
   "src/components/MausBotWelcome.tsx": 3,
   "src/components/MemberApps.tsx": 1,
-  "src/components/NewBotDialog.tsx": 2,
   "src/components/NotificationsPanel.tsx": 3,
   "src/components/OllamaServer.tsx": 1,
   "src/components/RoutineCalendarPage.tsx": 3,
