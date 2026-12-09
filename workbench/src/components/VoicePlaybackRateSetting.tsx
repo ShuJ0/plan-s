@@ -1,28 +1,18 @@
-import { useContext, useState } from "react";
-import { api, type ConfigStatus } from "@/state/store";
-import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { useContext } from "react";
+import { useConfigWrite } from "@/state/config-write";
+import { useStoreSelector } from "@/state/store-select";
 import { t } from "@/lib/i18n";
 import { VOICE_PLAYBACK_RATES } from "../../shared/voice-playback";
 import { Select } from "./Select";
 import { SettingRow, SettingsLook } from "./SettingsPrimitives";
 
 export function VoicePlaybackRateSetting() {
-  const dispatch = useStoreDispatch();
   const playbackRate = useStoreSelector((state) => state.config?.tts?.playbackRate ?? 1);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { save, saving, error } = useConfigWrite();
   const settings = useContext(SettingsLook);
-  const save = (value: number) => {
-    setSaving(true);
-    setError(null);
-    api("/api/config", { method: "PUT", body: JSON.stringify({ tts: { playbackRate: value } }) })
-      .then((status: ConfigStatus) => dispatch({ type: "configStatus", config: status }))
-      .catch((failure: Error) => setError(failure.message))
-      .finally(() => setSaving(false));
-  };
   const picker = (
     <Select size="sm" aria-label={t("voice.playbackRate")} value={String(playbackRate)} disabled={saving}
-      onChange={(event) => save(Number(event.target.value))}>
+      onChange={(event) => { void save({ patch: { tts: { playbackRate: Number(event.target.value) } } }); }}>
       {VOICE_PLAYBACK_RATES.map((rate) => <option key={rate} value={rate}>{rate}×</option>)}
     </Select>
   );
