@@ -10,7 +10,7 @@ import { test } from "node:test";
 import { CREDENTIAL_PATCH } from "./credential-patch.mjs";
 import { WORKSPACE_CREDENTIALS } from "./workspace-credentials.mjs";
 
-const configRoutes = readFileSync(new URL("../server/routes/config.ts", import.meta.url), "utf8");
+const configRoutes = readFileSync(new URL("../server/routes/config-service.ts", import.meta.url), "utf8");
 
 test("credential:set can save and clear every migrated workspace secret", () => {
   for (const { name, section, field } of WORKSPACE_CREDENTIALS) {
