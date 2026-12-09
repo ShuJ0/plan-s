@@ -18,7 +18,7 @@ import { removeTempDir } from "../testing/cleanup.ts";
 import { nativeFixture, loginAt } from "../testing/antigravity-native-fixture.ts";
 import { recordEvents } from "../testing/events.ts";
 import { makeFakeDriver } from "../testing/fake-driver.ts";
-import { createInstanceRoutes, type InstanceRouteDeps } from "./instances.ts";
+import { createInstanceRoutes, createInstanceService, type InstanceServiceDeps } from "./instances.ts";
 import { dispatchRoutes } from "./table.ts";
 
 const WINDOWS = process.platform === "win32";
@@ -39,7 +39,7 @@ function folder(): string {
   return directory;
 }
 
-async function serve(registry: ProviderRegistry, cfg: AppConfig, extra: Partial<InstanceRouteDeps> = {}) {
+async function serve(registry: ProviderRegistry, cfg: AppConfig, extra: Partial<InstanceServiceDeps> = {}) {
   registries.push(registry);
   let busy = false;
   const persisted: InstanceConfigMap[] = [];
@@ -62,8 +62,8 @@ async function serve(registry: ProviderRegistry, cfg: AppConfig, extra: Partial<
     botForThread: () => null,
     activeGroupTurnForBot: () => null,
     ...extra,
-  } as unknown as InstanceRouteDeps;
-  const routes = [createInstanceRoutes(deps)];
+  } as unknown as InstanceServiceDeps;
+  const routes = [createInstanceRoutes(createInstanceService(deps))];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const handled = await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: { kind: "loopback", scopes: ["admin"] }, json, readBody });
