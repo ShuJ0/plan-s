@@ -13,6 +13,7 @@ import type { RequestAuth } from "../request-auth.ts";
 import { createVaultReaders } from "../host/vault-readers.ts";
 import { TEAM_READER, VaultStore } from "../vault-store.ts";
 import { createLoginRoutes } from "./logins.ts";
+import { createLoginService } from "./logins-service.ts";
 import { dispatchRoutes } from "./table.ts";
 import { createVaultRoutes, VAULT_ERRORS } from "./vault.ts";
 
@@ -45,7 +46,7 @@ async function serve(onePasswordToken: string | null = null, team = false) {
   const botLogins = new BotLogins(store, onePassword);
   const logins = botLogins.routes((id) => ["pepper", "quill"].includes(id));
   const readers = createVaultReaders({ team, audienceOf: () => "team", personOf: (auth) => auth.session.id });
-  const routes = [createLoginRoutes(logins), createVaultRoutes({ logins, secrets: store, linked: () => botLogins.linkedSecrets(), keys: { usedBy: (item) => store.serversUsingKey(item) }, reader: readers.viewer })];
+  const routes = [createLoginRoutes(createLoginService(logins)), createVaultRoutes({ logins, secrets: store, linked: () => botLogins.linkedSecrets(), keys: { usedBy: (item) => store.serversUsingKey(item) }, reader: readers.viewer })];
   const answers: string[] = [];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");

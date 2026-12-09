@@ -15,7 +15,7 @@ import { CLIENT_ALLOW } from "../request-auth.ts";
 import { Store, type BotRecord } from "../store.ts";
 import { ThreadCache } from "../thread-cache.ts";
 import { dispatchRoutes } from "./table.ts";
-import { createThreadRoutes, type ThreadRouteDeps } from "./threads.ts";
+import { createThreadRoutes, createThreadService, type ThreadServiceDeps } from "./threads.ts";
 
 type Body = { bot: { messages: Array<{ text: string }>; tasks: unknown[] }; bots: Array<{ id: string }>; error?: string };
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
@@ -41,8 +41,8 @@ async function serve(store: Store, hidden: string): Promise<string> {
     publicBotQueuedMessages: () => ({}),
     publicGroupState: () => ({}),
     botComputerControlSnapshot: () => ({ held: false, helpReason: null }),
-  } as unknown as ThreadRouteDeps;
-  const routes = [createThreadRoutes(deps)];
+  } as unknown as ThreadServiceDeps;
+  const routes = [createThreadRoutes(createThreadService(deps))];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin"] } as RequestAuth;
