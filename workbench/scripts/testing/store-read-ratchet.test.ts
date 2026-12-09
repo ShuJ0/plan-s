@@ -24,7 +24,6 @@ const READS: Record<string, number> = {
   "src/components/ComputerPanel.tsx": 1,
   "src/components/ComputerSharingSettings.tsx": 1,
   "src/components/ConversationTurnLimit.tsx": 1,
-  "src/components/EngineSetup.tsx": 5,
   "src/components/FilePreviewPanel.tsx": 1,
   "src/components/FilesView.tsx": 2,
   "src/components/HelperIntro.tsx": 1,
