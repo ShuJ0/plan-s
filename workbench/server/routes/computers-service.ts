@@ -120,7 +120,7 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
   // A map owner is a bot id or a team computer's key; a bot's hold may sit on the shared desktop's key.
   const frameDeps = { ...deps, computerControl: { snapshot: botComputerControlSnapshot } };
   const mapFrames = createMapFrames(frameDeps);
-  const frames = createComputerFramesRoutes(frameDeps, mapFrames);
+  const frames = asHandler(createComputerFramesRoutes(frameDeps, mapFrames));
   const botComputers = asHandler(createBotComputersRoute({ ...deps, frames: mapFrames }));
   const browsing = asHandler(createComputerBrowsingRoutes(deps));
   const handleTeamComputers = async (ctx: RouteContext, m?: RegExpMatchArray | null): Promise<void> => {

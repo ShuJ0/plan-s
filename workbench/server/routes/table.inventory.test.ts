@@ -5,16 +5,23 @@ import { describe, expect, it } from "vitest";
 import { createAntigravityAccountRoutes } from "./antigravity-accounts.ts";
 import { createAntigravityLeftoverRoutes } from "./antigravity-leftovers.ts";
 import { createWindowPrefs } from "./app-settings.ts";
+import { createBotAccessRoutes } from "./bot-access.ts";
 import { createBotComputersRoute } from "./bot-computers.ts";
 import { createBotHoldRoutes } from "./bot-holds.ts";
+import { createBotLifecycleRoutes } from "./bot-lifecycle.ts";
 import { createBotLibraryRoutes } from "./bot-library.ts";
 import { createBotOrderRoutes } from "./bot-order.ts";
 import { createBotMessageRoutes } from "./bot-messages.ts";
 import { createBotPatchRoutes } from "./bot-patch.ts";
 import { createBotPresetRoutes } from "./bot-presets.ts";
 import { createBotSettingsRoutes } from "./bot-settings.ts";
+import { createBrowserEvidenceRoutes } from "./browser-evidence.ts";
 import { createBrowserSiteRoutes } from "./browser-sites.ts";
 import { createCachesRoutes } from "./caches.ts";
+import { createCalendarCallRoutes } from "./calendar-calls.ts";
+import { createComposioUserRoutes } from "./composio-users.ts";
+import { createComputerFramesRoutes } from "./computer-frames.ts";
+import { createCustomDomainRoutes } from "./custom-domain.ts";
 import { createComputerBrowsingRoutes } from "./computer-browsing.ts";
 import { createComputerUsageRoutes } from "./computer-usage.ts";
 import { createConnectorListingRoutes } from "./connectors-listing.ts";
@@ -36,18 +43,25 @@ const SHARE_TEMPLATE = /^\/api\/share\/([a-f0-9]{16})(\/publish|\/publish-repo|\
 export const MIGRATED: Record<string, RouteEntry[]> = {
   antigravityAccounts: createAntigravityAccountRoutes({} as never),
   antigravityLeftovers: createAntigravityLeftoverRoutes({} as never),
+  botAccess: createBotAccessRoutes({} as never),
   botComputers: createBotComputersRoute({} as never),
   botHolds: createBotHoldRoutes({} as never),
+  botLifecycle: createBotLifecycleRoutes({} as never),
   botLibrary: createBotLibraryRoutes({} as never),
   botMessages: createBotMessageRoutes({} as never),
   botOrder: createBotOrderRoutes({ store: stub, visibleFor: () => ({}) } as never),
   botPatch: createBotPatchRoutes({ workspace: {}, access: {}, engines: {}, browser: {}, runtime: {}, computers: {}, wire: {}, rooms: {} } as never),
   botPresets: createBotPresetRoutes({} as never),
   botSettings: createBotSettingsRoutes({} as never),
+  browserEvidence: createBrowserEvidenceRoutes({} as never),
   browserSites: createBrowserSiteRoutes({} as never),
   caches: createCachesRoutes({ available: () => false, report: async () => ({}), clearCaches: async () => ({}) } as never),
+  calendarCalls: createCalendarCallRoutes({} as never),
+  composioUsers: createComposioUserRoutes({} as never),
   computerBrowsing: createComputerBrowsingRoutes({} as never),
+  computerFrames: createComputerFramesRoutes({} as never),
   computerUsage: createComputerUsageRoutes({} as never),
+  customDomain: createCustomDomainRoutes({} as never),
   connectorsListing: createConnectorListingRoutes({} as never),
   notifications: createNotificationRoutes(),
   localApps: createLocalAppsRoutes({ apps: stub, store: stub, visibleFor: () => ({ everything: true, thread: () => true }) }),
@@ -74,8 +88,10 @@ describe("migrated route tables", () => {
         ["GET", /^\/api\/instances\/([\w.-]+)\/leftover-files$/u.source],
         ["POST", /^\/api\/instances\/([\w.-]+)\/leftover-files\/remove$/u.source],
       ],
+      botAccess: [["PUT", /^\/api\/bots\/([\w-]{1,128})\/access$/.source]],
       botComputers: [["GET", "/api/computers/bots"]],
       botHolds: [["POST", "/api/turns/stop"], ["GET", "/api/paused"], ["POST", "/api/paused"]],
+      botLifecycle: [["POST", "/api/local-computer/interrupt"], ["DELETE", /^\/api\/bots\/([\w-]+)$/.source]],
       botLibrary: [["GET", /^\/api\/bots\/([\w-]+)\/library$/.source]],
       botMessages: [
         ["POST", /^\/api\/bots\/([\w-]+)\/messages(?:\/(guarded))?$/.source],
@@ -104,6 +120,11 @@ describe("migrated route tables", () => {
         ["DELETE", /^\/api\/bots\/([\w-]+)\/command-allowlist(?:\/([\w-]+))?$/.source],
         ["POST", /^\/api\/bots\/([\w-]+)\/always-allow$/.source],
       ],
+      browserEvidence: [
+        ["GET", /^\/api\/threads\/([\w-]+)\/evidence$/u.source],
+        ["GET", /^\/api\/threads\/([\w-]+)\/evidence\.tar$/u.source],
+        ["GET", /^\/api\/threads\/([\w-]+)\/evidence\/([A-Za-z0-9-]{8,64})\/(step-\d{6,12}\.jpg)$/u.source],
+      ],
       browserSites: [["GET", "/api/browser-sites"], ["POST", "/api/browser-sites/sign-out"]],
       caches: [["GET", "/api/caches"], ["POST", "/api/caches/clear"]],
       notifications: [
@@ -119,8 +140,18 @@ describe("migrated route tables", () => {
         ["PATCH", LOCAL_APP_ONE.source],
         ["DELETE", LOCAL_APP_ONE.source],
       ],
+      calendarCalls: [
+        ["GET", "/api/calendar-calls"],
+        ["POST", "/api/calendar-calls"],
+        ["POST", /^\/api\/calendar-calls\/([\w-]+)\/room$/.source],
+        ["PATCH", /^\/api\/calendar-calls\/([\w-]+)$/.source],
+        ["DELETE", /^\/api\/calendar-calls\/([\w-]+)$/.source],
+      ],
+      composioUsers: [["GET", "/api/connectors/composio-users"], ["POST", "/api/connectors/composio-users"]],
       computerBrowsing: [["GET", "/api/computers/browsing"]],
+      computerFrames: [["GET", "/api/computers/frames"]],
       computerUsage: [["GET", "/api/computers/usage"]],
+      customDomain: [["GET", "/api/settings/custom-domain"], ["DELETE", "/api/settings/custom-domain"], ["POST", "/api/settings/custom-domain"]],
       connectorsListing: [["GET", "/api/connectors/catalog"], ["GET", "/api/connectors/connected"]],
       jobs: [["POST", JOB_STOP.source], ["GET", JOB.source]],
       windowPrefs: [["PUT", "/api/window-prefs"]],

@@ -15,6 +15,7 @@ import { DISCOVERY_PAGES, decideUser, discoverUsers, personalKeyRefusal, switchU
 import { createComposioUserRoutes } from "./routes/composio-users.ts";
 import { createConfigRoutes } from "./routes/config.ts";
 import { createConfigService, type ConfigServiceDeps } from "./routes/config-service.ts";
+import { dispatchRoutes } from "./routes/table.ts";
 
 const KEY = "ak_existing";
 const SECRET = "tok_SECRET_never_leaves";
@@ -166,11 +167,11 @@ function routes(cfg: AppConfig, shared = false) {
   });
   const call = async (method: "GET" | "POST", body?: unknown) => {
     const replies: Array<{ status: number; body: unknown }> = [];
-    await handler({
+    await dispatchRoutes(handler, {
       req: {}, res: {}, url: new URL("http://host/api/connectors/composio-users"), path: "/api/connectors/composio-users", method, auth: {},
       json: (_res: unknown, status: number, value: unknown) => { replies.push({ status, body: value }); },
       readBody: async () => body,
-    } as unknown as Parameters<typeof handler>[0]);
+    } as never);
     return replies[0]!;
   };
   return { call, switched };

@@ -7,7 +7,7 @@ import { latestTurnFrame } from "../screen-frame-source.ts";
 import { sectionKey, type BotRecord, type Store } from "../store.ts";
 import { teamComputerOwner, type TeamComputerRecord, type TeamComputers } from "../team-computers.ts";
 import type { RemoteComputerProvider } from "./config.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 /** Small enough for a wall of live screens; the bot's own turn frames stay full size. */
 export const MAP_FRAME_WIDTH = 480;
@@ -109,11 +109,13 @@ export function createMapFrames(deps: ComputerFramesRouteDeps): ComputerFrames {
 }
 
 /** GET /api/computers/frames?have=ID:VERSION,… → `{ configured, available, now, computers }`. Admin-only like every computer route. */
-export function createComputerFramesRoutes(deps: ComputerFramesRouteDeps, cache: ComputerFrames = createMapFrames(deps)): RouteHandler {
+export function createComputerFramesRoutes(deps: ComputerFramesRouteDeps, cache: ComputerFrames = createMapFrames(deps)): RouteEntry[] {
   const { cfg, store, teamComputers } = deps;
   const working = workingFor(deps);
-  return async ({ res, url, path, method, json }) => {
-    if (method !== "GET" || path !== "/api/computers/frames") return PASS;
+  return [{
+    method: "GET",
+    path: "/api/computers/frames",
+    handler: async ({ res, url, json }) => {
     res.setHeader("cache-control", "private, no-store");
     const configured = cloudComputer.configured(cfg);
     if (configured) await cache.watch();
@@ -127,5 +129,6 @@ export function createComputerFramesRoutes(deps: ComputerFramesRouteDeps, cache:
     });
     const payload: MapComputersPayload = { configured, available: configured && cache.available(), now: Date.now(), computers };
     return json(res, 200, payload);
-  };
+    },
+  }];
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createComputerFrames } from "../computer-frames.ts";
 import { createComputerFramesRoutes, frameForCaller, mapComputers, parseHave } from "./computer-frames.ts";
-import { PASS } from "./table.ts";
+import { dispatchRoutes, PASS } from "./table.ts";
 
 const bots = [
   { id: "ada", name: "Ada", section: "Research", computer: "cloud" as const },
@@ -43,10 +43,10 @@ describe("GET /api/computers/frames", () => {
   const request = async (handler: ReturnType<typeof createComputerFramesRoutes>, path = "/api/computers/frames", have = "") => {
     let body: any;
     const res = { setHeader: () => {} } as any;
-    const out = await handler({
+    const out = (await dispatchRoutes(handler, {
       res, url: new URL(`http://127.0.0.1${path}?have=${encodeURIComponent(have)}`), path, method: "GET",
       json: ((_res: unknown, _status: number, value: unknown) => { body = value; }) as any,
-    } as any);
+    } as any)) ? undefined : PASS;
     return { out, body };
   };
 

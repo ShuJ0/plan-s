@@ -2,7 +2,7 @@
 // POST /api/connectors/composio-users { userId }  use that user's connected apps on this computer
 import type { AppConfig } from "../config.ts";
 import { COMPOSIO_USER_ID, type UsersState } from "../composio-users.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 export interface ComposioUserRouteDeps {
   cfg(): AppConfig;
@@ -35,23 +35,45 @@ function failure(error: unknown): { status: number; error: string } {
   return { status, error: error instanceof Error ? error.message : String(error) };
 }
 
-export function createComposioUserRoutes(deps: ComposioUserRouteDeps): RouteHandler {
-  return async ({ req, res, path, method, json, readBody }) => {
-    if (path !== "/api/connectors/composio-users" || (method !== "GET" && method !== "POST")) return PASS;
-    if (deps.shared()) return json(res, 403, { error: "On a computer several people share, each person's connected apps stay their own." });
+export function createComposioUserRoutes(deps: ComposioUserRouteDeps): RouteEntry[] {
+  /** The shared-computer and mode gates both entries answer before either reads anything. */
+  const ready = async ({ res, json }: Parameters<RouteEntry["handler"]>[0]): Promise<AppConfig | null> => {
+    if (deps.shared()) { json(res, 403, { error: "On a computer several people share, each person's connected apps stay their own." }); return null; }
     const cfg = deps.cfg();
-    if (deps.mode(cfg) !== "self-hosted") return json(res, 200, { available: false });
-    try {
-      if (method === "GET") return json(res, 200, publicState(await deps.state(cfg)));
-      const body = await readBody(req) as { userId?: unknown } | null;
-      const userId = typeof body?.userId === "string" ? body.userId.trim() : "";
-      if (!COMPOSIO_USER_ID.test(userId)) return json(res, 400, { error: "Choose one of the listed Composio users" });
-      const state = await deps.switchUser(cfg, userId);
-      deps.switched();
-      return json(res, 200, publicState(state));
-    } catch (error) {
-      const { status, error: message } = failure(error);
-      return json(res, status, { error: message });
-    }
+    if (deps.mode(cfg) !== "self-hosted") { json(res, 200, { available: false }); return null; }
+    return cfg;
   };
+  return [
+    {
+      method: "GET",
+      path: "/api/connectors/composio-users",
+      handler: async (ctx) => {
+        const { res, json } = ctx;
+        const cfg = await ready(ctx);
+        if (!cfg) return;
+        try { return json(res, 200, publicState(await deps.state(cfg))); }
+        catch (error) { const { status, error: message } = failure(error); return json(res, status, { error: message }); }
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/connectors/composio-users",
+      handler: async (ctx) => {
+        const { req, res, json, readBody } = ctx;
+        const cfg = await ready(ctx);
+        if (!cfg) return;
+        try {
+          const body = await readBody(req) as { userId?: unknown } | null;
+          const userId = typeof body?.userId === "string" ? body.userId.trim() : "";
+          if (!COMPOSIO_USER_ID.test(userId)) return json(res, 400, { error: "Choose one of the listed Composio users" });
+          const state = await deps.switchUser(cfg, userId);
+          deps.switched();
+          return json(res, 200, publicState(state));
+        } catch (error) {
+          const { status, error: message } = failure(error);
+          return json(res, status, { error: message });
+        }
+      },
+    },
+  ];
 }
