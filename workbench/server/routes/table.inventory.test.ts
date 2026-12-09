@@ -8,6 +8,12 @@ import { createLocalAppsRoutes } from "./local-apps.ts";
 import { createNotificationRoutes } from "./notifications.ts";
 import { createShareRoutes } from "./share.ts";
 import type { RouteEntry } from "./table.ts";
+import { createThreadModelRoutes } from "./thread-models.ts";
+import { createTimeZoneRoutes } from "./time-zone.ts";
+import { createUndoRoutes } from "./undo.ts";
+import { createUsageCapRoutes } from "./usage-caps.ts";
+import { createVideoSettingsRoutes } from "./video-settings.ts";
+import { webPanelRoutes } from "./web-panels.ts";
 
 const stub = {} as never;
 const LOCAL_APP_ONE = /^\/api\/local-apps\/(la_[A-Za-z0-9_-]{16})(\/app)?$/;
@@ -16,6 +22,8 @@ const JOB_STOP = /^\/api\/threads\/([\w-]+)\/job\/([\w-]+)\/stop$/;
 const JOB = /^\/api\/threads\/([\w-]+)\/job$/;
 const SHARE_LIBRARY_ONE = /^\/api\/share\/library\/([a-z0-9][a-z0-9-]{0,47})$/;
 const SHARE_TEMPLATE = /^\/api\/share\/([a-f0-9]{16})(\/publish|\/publish-repo|\/library|\/save|\/download)?$/;
+const FOLLOW_MODEL = /^\/api\/bots\/([\w-]+)\/threads\/follow-model$/;
+const UNDO = /^\/api\/threads\/([\w-]+)\/undo$/;
 
 /** The migrated modules' tables, as the application router receives them. */
 export const MIGRATED: Record<string, RouteEntry[]> = {
@@ -30,6 +38,12 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
     host: stub, bots: () => [], routines: () => [], localFolders: false, importDeps: async () => stub,
     publicBot: stub, publicGroup: stub, broadcast: () => {},
   }),
+  threadModels: createThreadModelRoutes(stub),
+  timeZone: createTimeZoneRoutes({ adopts: false, dataDir: "", changed: () => {} }),
+  undo: createUndoRoutes(stub),
+  usageCaps: createUsageCapRoutes(stub),
+  videoSettings: createVideoSettingsRoutes({ config: () => ({}), providers: stub }),
+  webPanels: webPanelRoutes,
 };
 
 const row = (entry: RouteEntry): [string, string] => [entry.method, typeof entry.path === "string" ? entry.path : entry.path.source];
@@ -64,6 +78,12 @@ describe("migrated route tables", () => {
         ["DELETE", SHARE_TEMPLATE.source],
         ["POST", SHARE_TEMPLATE.source],
       ],
+      threadModels: [["POST", FOLLOW_MODEL.source]],
+      timeZone: [["GET", "/api/time-zone"], ["PUT", "/api/time-zone"]],
+      undo: [["POST", UNDO.source]],
+      usageCaps: [["GET", "/api/usage/caps"], ["PUT", "/api/usage/caps"]],
+      videoSettings: [["GET", "/api/videos/models"], ["POST", "/api/videos/test"]],
+      webPanels: [["GET", "/api/web-panels/framing"]],
     });
   });
 

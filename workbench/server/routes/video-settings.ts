@@ -7,7 +7,10 @@ import { connectionStatus } from "../media-connections.ts";
 import { modelgoOffers } from "../modelgo-media.ts";
 import { planVideo, videoChosenInSettings, videoGenerationReady, videoKey, videoModelFor, videoModelId, videoProvider, type VideoCredentials, type VideoProviders } from "../video-generation.ts";
 import { GEMINI_OPENAI_BASE } from "./image-settings.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
+
+const VIDEO_MODELS_PATH = "/api/videos/models";
+const VIDEO_TEST_PATH = "/api/videos/test";
 
 /** Gemini's key is checked on Google's OpenAI-compatible route, as for images. */
 const KEY_CHECKS: Record<VideoProvider, { provider: ProviderKeyKind; url?: string }> = {
@@ -62,16 +65,25 @@ export async function testVideoProvider(cfg: VideoCredentials, providers: VideoP
   return { ok: true, ...(verdict.freeTier !== undefined ? { freeTier: verdict.freeTier } : {}) };
 }
 
-export function createVideoSettingsRoutes(deps: { config: () => VideoCredentials; providers: VideoProviders; fetch?: typeof fetch }): RouteHandler {
-  return async ({ req, res, path, method, json, readBody }) => {
-    if (path === "/api/videos/models" && method === "GET") {
-      res.setHeader("cache-control", "no-store");
-      return json(res, 200, await videoModelList(deps.config(), deps.providers));
-    }
-    if (path !== "/api/videos/test" || method !== "POST") return PASS;
-    const asked = z.object({ provider: z.enum(VIDEO_PROVIDERS).optional() }).nullable().safeParse(await readBody(req, 8192));
-    if (!asked.success) return json(res, 400, { error: `provider must be one of ${VIDEO_PROVIDERS.join(", ")}` });
-    res.setHeader("cache-control", "no-store");
-    return json(res, 200, await testVideoProvider(deps.config(), deps.providers, deps.fetch, asked.data?.provider));
-  };
+export function createVideoSettingsRoutes(deps: { config: () => VideoCredentials; providers: VideoProviders; fetch?: typeof fetch }): RouteEntry[] {
+  return [
+    {
+      method: "GET",
+      path: VIDEO_MODELS_PATH,
+      handler: async ({ res, json }) => {
+        res.setHeader("cache-control", "no-store");
+        return json(res, 200, await videoModelList(deps.config(), deps.providers));
+      },
+    },
+    {
+      method: "POST",
+      path: VIDEO_TEST_PATH,
+      handler: async ({ req, res, json, readBody }) => {
+        const asked = z.object({ provider: z.enum(VIDEO_PROVIDERS).optional() }).nullable().safeParse(await readBody(req, 8192));
+        if (!asked.success) return json(res, 400, { error: `provider must be one of ${VIDEO_PROVIDERS.join(", ")}` });
+        res.setHeader("cache-control", "no-store");
+        return json(res, 200, await testVideoProvider(deps.config(), deps.providers, deps.fetch, asked.data?.provider));
+      },
+    },
+  ];
 }

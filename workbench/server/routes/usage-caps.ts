@@ -3,7 +3,12 @@
 import { CAP_FIELDS, usageCapsSchema, type CapLimits, type UsageCapsConfig } from "../usage-caps.ts";
 import type { UsageCapView } from "../host/usage-cap-gate.ts";
 import { schemaIssue } from "../schema.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
+
+const USAGE_CAPS_PATH = "/api/usage/caps";
+
+const refuse = (res: Parameters<RouteEntry["handler"]>[0]["res"], json: Parameters<RouteEntry["handler"]>[0]["json"]) =>
+  void json(res, 403, { error: OWNER_ONLY });
 
 export interface UsageCapRouteDeps {
   view(): UsageCapView;
@@ -23,18 +28,31 @@ function setLimits(limits: CapLimits | undefined): CapLimits {
   return kept;
 }
 
-export function createUsageCapRoutes(deps: UsageCapRouteDeps): RouteHandler {
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    if (path !== "/api/usage/caps" || (method !== "GET" && method !== "PUT")) return PASS;
-    if (!auth.scopes.includes("admin")) return void json(res, 403, { error: OWNER_ONLY });
-    res.setHeader("cache-control", "no-store");
-    if (method === "GET") return void json(res, 200, deps.view());
-    const parsed = usageCapsSchema.safeParse(await readBody(req, 65_536).catch(() => null));
-    if (!parsed.success) return void json(res, 400, { error: schemaIssue(parsed.error, "Send stops (unattended or everything), server and bots, each cap a number of dollars or tokens.") });
-    const unknown = Object.keys(parsed.data.bots ?? {}).find((botId) => !deps.botExists(botId));
-    if (unknown) return void json(res, 404, { error: `No such bot: ${unknown}` });
-    const bots = Object.fromEntries(Object.entries(parsed.data.bots ?? {}).map(([botId, limits]) => [botId, setLimits(limits)] as const).filter(([, limits]) => Object.keys(limits).length));
-    deps.save({ stops: parsed.data.stops ?? "unattended", server: setLimits(parsed.data.server), bots });
-    json(res, 200, deps.view());
-  };
+export function createUsageCapRoutes(deps: UsageCapRouteDeps): RouteEntry[] {
+  return [
+    {
+      method: "GET",
+      path: USAGE_CAPS_PATH,
+      handler: async ({ res, auth, json }) => {
+        if (!auth.scopes.includes("admin")) return refuse(res, json);
+        res.setHeader("cache-control", "no-store");
+        return void json(res, 200, deps.view());
+      },
+    },
+    {
+      method: "PUT",
+      path: USAGE_CAPS_PATH,
+      handler: async ({ req, res, auth, json, readBody }) => {
+        if (!auth.scopes.includes("admin")) return refuse(res, json);
+        res.setHeader("cache-control", "no-store");
+        const parsed = usageCapsSchema.safeParse(await readBody(req, 65_536).catch(() => null));
+        if (!parsed.success) return void json(res, 400, { error: schemaIssue(parsed.error, "Send stops (unattended or everything), server and bots, each cap a number of dollars or tokens.") });
+        const unknown = Object.keys(parsed.data.bots ?? {}).find((botId) => !deps.botExists(botId));
+        if (unknown) return void json(res, 404, { error: `No such bot: ${unknown}` });
+        const bots = Object.fromEntries(Object.entries(parsed.data.bots ?? {}).map(([botId, limits]) => [botId, setLimits(limits)] as const).filter(([, limits]) => Object.keys(limits).length));
+        deps.save({ stops: parsed.data.stops ?? "unattended", server: setLimits(parsed.data.server), bots });
+        json(res, 200, deps.view());
+      },
+    },
+  ];
 }
