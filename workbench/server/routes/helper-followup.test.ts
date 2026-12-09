@@ -13,7 +13,8 @@ import { isContextMessage } from "../delta-context.ts";
 import { json, readBody } from "../harness/http.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { Store } from "../store.ts";
-import { createBotMessageRoutes, type BotMessageRouteDeps } from "./bot-messages.ts";
+import { createBotMessageRoutes } from "./bot-messages.ts";
+import { createBotMessageService, type BotMessageServiceDeps } from "./bot-messages-service.ts";
 import { dispatchRoutes } from "./table.ts";
 
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
@@ -32,8 +33,8 @@ async function fixture(person?: string, teamAiOwnerName?: () => string) {
   const store = new Store(() => sonnet);
   const maus = createDefaultBot(store, person ? { person } : {});
   const routines = [{ botId: maus.id, enabled: true }, { botId: maus.id, enabled: false }, { botId: "elsewhere", enabled: true }];
-  const deps = { store, routines: () => ({ listRoutines: () => routines }), ...(teamAiOwnerName ? { teamAiOwnerName } : {}) } as unknown as BotMessageRouteDeps;
-  const routes = [createBotMessageRoutes(deps)];
+  const deps = { store, routines: () => ({ listRoutines: () => routines }), ...(teamAiOwnerName ? { teamAiOwnerName } : {}) } as unknown as BotMessageServiceDeps;
+  const routes = [createBotMessageRoutes(createBotMessageService(deps))];
   let auth = OWNER;
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");

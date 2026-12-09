@@ -9,7 +9,8 @@ import { json, readBody } from "../harness/http.ts";
 import { McpRequestService, type McpApplied } from "../host/mcp-requests.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { Store } from "../store.ts";
-import { createBotMessageRoutes, type BotMessageRouteDeps } from "./bot-messages.ts";
+import { createBotMessageRoutes } from "./bot-messages.ts";
+import { createBotMessageService, type BotMessageServiceDeps } from "./bot-messages-service.ts";
 import { dispatchRoutes } from "./table.ts";
 
 const sonnet: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
@@ -34,14 +35,14 @@ it("refuses an MCP card's Turn on from a local browser while a bot is busy, and 
     cardAnswerRefusal: () => null,
     answeringCardAs: async (_auth: RequestAuth, _threadId: string, _requestId: string, work: () => Promise<unknown>) => { await work(); },
     resolveAndSendTrust: () => false,
-    resolveAndSendMcp: async (res: Parameters<BotMessageRouteDeps["resolveAndSendMcp"]>[0], args: Parameters<BotMessageRouteDeps["resolveAndSendMcp"]>[1], ownerReview: boolean) => {
+    resolveAndSendMcp: async (res: Parameters<BotMessageServiceDeps["resolveAndSendMcp"]>[0], args: Parameters<BotMessageServiceDeps["resolveAndSendMcp"]>[1], ownerReview: boolean) => {
       const outcome = await cards.respond(args, ownerReview);
       if (!outcome) return false;
       json(res, outcome.status, outcome.body);
       return true;
     },
-  } as unknown as BotMessageRouteDeps;
-  const routes = [createBotMessageRoutes(deps)];
+  } as unknown as BotMessageServiceDeps;
+  const routes = [createBotMessageRoutes(createBotMessageService(deps))];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin", "client"] } as RequestAuth;

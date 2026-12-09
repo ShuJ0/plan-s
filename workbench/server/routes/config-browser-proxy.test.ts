@@ -5,14 +5,15 @@ import { describe, expect, it } from "vitest";
 
 import { launchVerificationServer } from "../../scripts/control-omb.ts";
 import type { RequestAuth } from "../request-auth.ts";
-import { createConfigRoutes, type ConfigRouteDeps } from "./config.ts";
+import { createConfigRoutes } from "./config.ts";
+import { createConfigService, type ConfigServiceDeps } from "./config-service.ts";
 
 const PROXY = "socks5://127.0.0.1:1080";
 
 describe("Team Cloud browser proxy configuration", () => {
   it("refuses an admin's proxy change before writing shared config", async () => {
     const replies: Array<{ status: number; body: unknown }> = [];
-    const route = createConfigRoutes({ cloudTeam: true } as unknown as ConfigRouteDeps);
+    const route = createConfigRoutes(createConfigService({ cloudTeam: true } as unknown as ConfigServiceDeps));
     const auth: RequestAuth = {
       kind: "session",
       session: { id: "admin", scopes: ["admin", "client"], teamRole: "admin" } as never,

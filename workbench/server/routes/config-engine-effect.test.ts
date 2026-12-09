@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { CONFIG_PATCH_FIELDS, DATA_DIR } from "../config.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { patchMayChangeEngineStatus } from "./config-engine-effect.ts";
-import { createConfigRoutes, type ConfigRouteDeps } from "./config.ts";
+import { createConfigRoutes } from "./config.ts";
+import { createConfigService, type ConfigServiceDeps } from "./config-service.ts";
 
 describe("which config patches can change an engine's status", () => {
   it("is none of what the app shows, or the names and text that go into prompts", () => {
@@ -106,8 +107,8 @@ describe("saving config and the engines' status", () => {
       reloadProviders: async () => {},
       broadcast: () => { broadcasts += 1; },
       drainQueuedSends: () => {},
-    } as unknown as ConfigRouteDeps;
-    const route = createConfigRoutes(deps);
+    } as unknown as ConfigServiceDeps;
+    const route = createConfigRoutes(createConfigService(deps));
     const save = async (body: Record<string, unknown>) => {
       const replies: number[] = [];
       await route({
