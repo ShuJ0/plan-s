@@ -10322,7 +10322,7 @@ const handleRequest = createRequestPipeline({
         return json(res, 403, { error: "Sign in through the workspace portal." });
       }
       if (workspaceAccess) {
-        if (await workspaceAccess.handlePublic(req, res, url)) return;
+        if (await workspaceAccess.handlePublic(req, res, url)) return true;
       } else if (path.startsWith("/api/auth/hosted/") || path === "/pair" || (path === "/" && (!isLoopbackHost(req.headers.host) || isProxied(req)))) {
         return json(res, 503, { error: "Workspace sign-in is unavailable." });
       }
@@ -10338,7 +10338,7 @@ const handleRequest = createRequestPipeline({
       return;
     }
     // Two public routes come first; everything else needs the loopback owner or a paired session with the right scope.
-    if (method === "GET" && !path.startsWith("/api/") && !path.startsWith("/.well-known/") && (moveFreeze.screen(path) ? (res.writeHead(302, { location: moveFreeze.screen(path)!, "cache-control": "no-store" }).end(), true) : serveStatic(res, path, STATIC_DIR, req))) return;
+    if (method === "GET" && !path.startsWith("/api/") && !path.startsWith("/.well-known/") && (moveFreeze.screen(path) ? (res.writeHead(302, { location: moveFreeze.screen(path)!, "cache-control": "no-store" }).end(), true) : serveStatic(res, path, STATIC_DIR, req))) return true;
     if (method === "GET" && path === "/.well-known/openmausbot/environment") {
       return json(res, 200, environmentDescriptor({ environmentId: ENVIRONMENT_ID, ...TEAM_LABEL, desktopManaged: DESKTOP_MANAGED, emailSignIn: false, sharedComputers: lendingEnabled(), cloudHome: Boolean(CLOUD_HOME), cloudTeam: CLOUD_TEAM !== null, ownHome: ownHome.takesMove(), botLink: botLink.accepts() }));
     }
@@ -10348,7 +10348,7 @@ const handleRequest = createRequestPipeline({
       const challenge = customDomainVerifier.challenge(domainCheck[1]);
       return json(res, challenge ? 200 : 404, challenge ?? { error: "No active domain check." });
     }
-    if ((await networkConnectorRoutes.before({ req, res, path, method })) || chatApps.serveFile(req, res, path, method) || localApps.serveFile(req, res, path, method) || publishedPages.serveFile(req, res, path, method) || await cliLogin.open(req, res, path, method)) return;
+    if ((await networkConnectorRoutes.before({ req, res, path, method })) || chatApps.serveFile(req, res, path, method) || localApps.serveFile(req, res, path, method) || publishedPages.serveFile(req, res, path, method) || await cliLogin.open(req, res, path, method)) return true;
     if (method === "POST" && path === "/api/auth/pair") {
       // JSON only: a cross-site HTML form cannot send this content type without a preflight, so no unused code is planted as a session.
       if (!/^application\/json\b/i.test(String(req.headers["content-type"] ?? ""))) {

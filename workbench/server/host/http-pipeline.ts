@@ -33,7 +33,8 @@ export interface HttpPipelineDeps {
   holdBodyDeadline?(req: IncomingMessage, res: ServerResponse): void;
   onRequestArrived?(path: string, headers: IncomingHttpHeaders): void;
   onRequestAuthed?(path: string, headers: IncomingHttpHeaders, res: ServerResponse): void;
-  beforeAuth?(ctx: HttpRequestContext): Promise<void>;
+  /** Returning true means the hook answered, even if the answer's headers go out after the hook returns. */
+  beforeAuth?(ctx: HttpRequestContext): Promise<boolean | void>;
   afterAuth?(ctx: AuthedHttpRequestContext): Promise<void>;
   workspaceRequest?(path: string, method: string): (() => void) | undefined;
   standInRefusal?(method: string, url: URL): unknown;
@@ -68,7 +69,7 @@ export function createRequestPipeline(deps: HttpPipelineDeps) {
     deps.onRequestArrived?.(path, req.headers); // a Cloud home's first request after a wake: what woke it
     let releaseWorkspaceRequest: (() => void) | undefined;
     try {
-      await deps.beforeAuth?.({ req, res, url, path, method });
+      if (await deps.beforeAuth?.({ req, res, url, path, method }) === true) return;
       if (answered(res)) return;
       const gate = deps.resolveAuth(req, url);
       // The session term slides on use, so re-issue the cookie on every cookie request; handlers that clear it later overwrite this header.
