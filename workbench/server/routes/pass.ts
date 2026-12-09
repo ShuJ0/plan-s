@@ -51,8 +51,11 @@ export async function dispatchRoutes(routes: readonly Route[], ctx: RouteContext
     }
     if (route.method !== ctx.method) continue;
     let match: RouteMatch;
-    if (route.path instanceof RegExp) match = route.path.exec(ctx.path);
-    else if (route.path === ctx.path) match = null;
+    if (route.path instanceof RegExp) {
+      const found = route.path.exec(ctx.path);
+      if (!found) continue;
+      match = found;
+    } else if (route.path === ctx.path) match = null;
     else continue;
     const out = await route.handler(ctx, match);
     if (out !== PASS || wrote(ctx.res)) return true;

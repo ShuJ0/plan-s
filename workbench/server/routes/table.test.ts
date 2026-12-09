@@ -108,6 +108,16 @@ describe("route table dispatch", () => {
     expect(await (await fetch(`${base}/api/items/abc-1`)).json()).toEqual({ id: "abc-1" });
   });
 
+  it("skips a pattern entry whose path does not match", async () => {
+    const seen: string[] = [];
+    const { base } = await serve([
+      { method: "GET", path: /^\/api\/items\/([\w-]+)$/, handler: async ({ res, json: reply }) => { seen.push("pattern"); reply(res, 200, { from: "pattern" }); } },
+      async ({ res, json: reply }) => { seen.push("old"); reply(res, 200, { from: "old" }); },
+    ]);
+    expect(await (await fetch(`${base}/api/other`)).json()).toEqual({ from: "old" });
+    expect(seen).toEqual(["old"]);
+  });
+
   it("keeps table order, so a literal listed before a pattern is answered first", async () => {
     const seen: string[] = [];
     const { base } = await serve([
