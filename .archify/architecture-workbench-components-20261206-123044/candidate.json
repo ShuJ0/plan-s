@@ -9,7 +9,7 @@
     "repository": {
       "url": "https://github.com/ShuJ0/plan-s.git",
       "provider": "github",
-      "revision": "d7356d0ee80688ac25c081a22ef2201ae58b8b1c"
+      "revision": "55a22bd062f67bca99bab8812ce3017dc9ca1a6a"
     }
   },
   "layout": {
@@ -603,24 +603,23 @@
     },
     {
       "dot": "amber",
-      "title": "交付 / 自托管真实状态（release-ops 后）",
+      "title": "发布与自托管真实状态（#39 决策：不付 Apple 费用）",
       "items": [
-        "16 个 workflow 全在仓库根 .github/workflows；ci.yml 的 package-linux 现跑真实 DEB/RPM 安装/同名升级/卸载，run 48102447426 绿（docs/ci-acceptance.md 有验收矩阵）",
-        "Docker：cloud-home 镜像已退役，只发布 ghcr.io/shuj0/workbench；main 的 Docker image run 绿，server-installer 用 runner 本地 registry 完成 install/update/重跑/uninstall（#40 关闭）",
-        "Windows 浏览器引擎改为自有公开资产（tag browser-engine-v0.36.0-omb.1）；Linux DEB/RPM 验收接入 CI（#42/#43 关闭）；Settings 退役页清理（#50/#52 关闭）",
-        "首个应用 Release 仍未发布：release.yml 在缺 Apple 签名/公证时 prepare 直接 fail-fast，docs/release.md 是 runbook；raw install.sh 已 200，channels/stable.json 仍 404（#39/#41）",
-        "仓库公开后 Actions 计费阻塞消失；#45/#49/#52 均关闭，发布链路只剩 #39/#41 两个阻塞"
+        "不付 Apple 费用：发行版只做 Windows + Linux；macOS 用源码 pnpm package:mac 本地出未签名 .app，仅供自用，不分发",
+        "release.yml 按 5 个 Apple secrets 是否存在决定是否构建 macOS；缺失时 mac job 跳过，assemble 只校验 latest.yml / latest-linux.yml",
+        "有凭据后无需改代码：补齐 MAC_CERT_* 与 APPLE_API_* 后 mac job 与 latest-mac.yml 自动回到发布集",
+        "Docker 仍只发布 ghcr.io/shuj0/workbench；cloud-home 镜像退役；Windows 浏览器引擎用自有 browser-engine-v0.36.0-omb.1",
+        "首个 release 的稳定链接与 channels/stable.json 由 release.yml + promote-stable.yml 产生（#39/#41 收口）"
       ]
     },
     {
       "dot": "emerald",
-      "title": "本轮验证（d7356d0）",
+      "title": "本轮验证（2026-12-09）",
       "items": [
-        "main = d7356d0（#68 release-ops 合并）；#40/#42/#43/#50/#52 关闭；#39/#41 仍开",
-        "夜间全量 CI（schedule run 48237847072）39/39 绿；push run 48123925025 有 2 处 flake + macOS 取消：PlacesRail 的 Vite SSR 循环导入与 lending-memory 268ms>200ms",
+        "main = 55a22bd；#40/#42/#43/#50/#52 关闭，#39/#41 收口到“无 Apple 付费”发布路径",
+        "夜间全量 CI（schedule 48237847072）39/39 绿；push run 48123925025 有 PlacesRail 循环导入与 lending-memory 阈值两处 flake",
         "依赖：#54 katex 0.18.2、#55 undici 6.29.2 已合并；#53 tar 8 因 Parser/brotli API 不兼容关闭",
-        "打包链路：electron-builder 26 配置、打包 app 启动悬空引用已修；DEB/RPM 真实安装/升级在 package-linux.yml 通过",
-        "仍待：PlacesRail 循环导入清理、lending 阈值抖动；首个 release 卡 Apple 签名凭据"
+        "DEB/RPM 真实安装/升级在 package-linux.yml 通过；Windows 引擎冷启动修复与自有 release 资产已合入"
       ]
     }
   ]
