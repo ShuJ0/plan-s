@@ -46,7 +46,7 @@ import { BOT_PROFILE_LIMITS } from "../shared/bot-profile.ts";
 import { CLOUD_COMPUTER_BUSY_ERROR } from "../shared/computer-contention.ts";
 import { failedTurnTool } from "../shared/failed-turn.ts";
 import { assistantTranscript, errorTranscript } from "../shared/client-cancel.ts"; import { PersonStops, stoppedTurnRow } from "./person-stops.ts"; import { LiveTurns } from "./live-turns.ts";
-import { TAGGED_ANSWER_PROMPT, taggedAnswerRow } from "./tagged-answer.ts"; import { phonePairingLink } from "../shared/pairing-link.ts"; import { personTagNames, withoutPersonTags } from "../shared/person-mention.ts";
+import { TAGGED_ANSWER_PROMPT, taggedAnswerRow } from "./tagged-answer.ts";  import { personTagNames, withoutPersonTags } from "../shared/person-mention.ts";
 import { canWorkOnCloud, type CloudEngine } from "./cloud-computer.ts";
 import { approvalModeFor, modelSwitchNeedsAsk, isEmergencyApprovalDowngrade, isApprovalMode, setDefaultApprovalMode, type ApprovalMode } from "../shared/approval-mode.ts";
 import { createApprovalModeSupport } from "./harness-capabilities.ts";
@@ -120,7 +120,7 @@ import { createDataRoutes } from "./data/routes.ts";
 import { DataSheetRegistry } from "./data/sheet.ts";
 
 import { TeamComputers, teamComputerOwner, type TeamComputerRecord } from "./team-computers.ts";
-import { isEffortLevel, offeredEffortLevels, type CardAnswerer, type LoopbackSessionResponse, type SignedInSessionResponse, type PairResponse, type ResolvedSender, type ServerFrame, type SignInRequestCardData, type WireBot, type WireGroup, type WireTask } from "../shared/wire.ts";
+import { isEffortLevel, offeredEffortLevels, type CardAnswerer, type PairResponse, type ResolvedSender, type ServerFrame, type SignInRequestCardData, type WireBot, type WireGroup, type WireTask } from "../shared/wire.ts";
 import { newRoomName, newRoomResponder } from "../shared/new-room.ts";
 import { isPersistentQuestionCard } from "../shared/ask-question.ts";
 import { parseToolScope } from "../shared/tool-scope.ts";
@@ -496,7 +496,7 @@ import { PendingTurnCancellations, ProviderTurnGenerationRegistry, RetiredTurnRe
 import { createGracefulShutdown } from "./graceful-shutdown.ts";
 import { acquireDataDirLeaseForProcess, releaseOnceAtExit } from "./data-dir-lease.ts"; import { markEngineRunClean, startEngineRecords } from "./engine-records.ts";
 import { createWorkspaceAccess, describeEdition, editionForSettings, editionStatus, entitled, hostedWorkspaceConfiguration, hostedWorkspaceConfigured, licenseWarning, sharedWorkspaceFullAccessConfigured, licenseRefreshWanted, loadEnterpriseLayer, refreshLicense, workspaceMembership, type WorkspaceAccess } from "./enterprise.ts"; import { licensePlace, startLicenseRefresh } from "./license-source.ts";
-import { environmentDescriptor, loadEnvironmentId, OWNER_LENDING, serverVersion } from "./environment.ts"; import { forgetBotMemoryJournal, journalFile } from "./memory-journal.ts"; import { dataFormatAtStart } from "./data-format.ts"; import { doctorAtStart } from "./doctor/start.ts";
+import { environmentDescriptor, loadEnvironmentId, serverVersion } from "./environment.ts"; import { forgetBotMemoryJournal, journalFile } from "./memory-journal.ts"; import { dataFormatAtStart } from "./data-format.ts"; import { doctorAtStart } from "./doctor/start.ts";
 import { WorkspaceBackupMaintenance } from "./workspace-backup-maintenance.ts";
 import { createWorkspaceBackupRoutes, isWorkspaceBackupSessionControl, releaseDataForBackup } from "./workspace-backup-http.ts";
 import { applyPendingWorkspaceRestore, readLastWorkspaceRestore, type WorkspaceRestoreResult } from "./workspace-backup.ts";
@@ -515,22 +515,10 @@ function allowedScopes(rawEmail: string, list: SignInAllowList): Scope[] | null 
   if (list.members.some(matches)) return ["client"];
   return null;
 }
-import { pairingLinkBase } from "./pairing-base.ts"; import { lanUrl, listenHost, reachableAddresses } from "./lan-address.ts"; import { createLanShare } from "./lan-share.ts"; import { createShareComputerRoutes } from "./routes/share-computer.ts"; import { createTailnetShare } from "./tailnet-listener.ts";
+ import { lanUrl, listenHost, reachableAddresses } from "./lan-address.ts"; import { createLanShare } from "./lan-share.ts"; import { createShareComputerRoutes } from "./routes/share-computer.ts"; import { createTailnetShare } from "./tailnet-listener.ts";
 import { ProviderAuthSessions } from "./provider-auth-sessions.ts"; import { createSignInTrace } from "./sign-in-trace.ts";
-import {
-  clearSessionCookie,
-  isLoopbackHost,
-  isProxied,
-  pairingWireFromRequest,
-  requestOrigin,
-  requestSource,
-  resolveLoopbackTrust,
-  resolveRequestAuth,
-  parseCookies,
-  serializeSessionCookie,
-  sessionCookieName, ownerOrAdmin, acceptLegacyOrigins,
-} from "./request-auth.ts";
-import { cookieMaxAgeSeconds, formatPairingCode, pairingRequest, SessionRegistry, type Scope, type SessionRecord } from "./sessions.ts"; import type { PairingErrorCode } from "../shared/pairing-code.ts";
+import { isLoopbackHost, isProxied, pairingWireFromRequest, requestOrigin, requestSource, resolveLoopbackTrust, resolveRequestAuth, parseCookies, serializeSessionCookie, sessionCookieName, ownerOrAdmin, acceptLegacyOrigins } from "./request-auth.ts";
+import { cookieMaxAgeSeconds, SessionRegistry, type Scope, type SessionRecord } from "./sessions.ts"; import type { PairingErrorCode } from "../shared/pairing-code.ts";
 import { ThreadStarters } from "./thread-starters.ts"; import { createConversationShares } from "./host/conversation-shares.ts";
 import {
   appendAdminAction,
@@ -568,7 +556,8 @@ import { gzipTunnelReplies, json, onJsonBody, parsedBodyOf, readBody } from "./h
 import { holdBodyDeadline } from "./body-deadline.ts";
 import { isLinkedId } from "./bot-link/protocol.ts"; import { ROUTES } from "./routes/table.ts";
 import { createRequestPipeline } from "./host/http-pipeline.ts";
-import { createInternalRoutes } from "./routes/internal.ts"; import { createBotLinkHost } from "./host/bot-link-host.ts"; import { createLinkLimits, LINK_ACTION_DENIED, LINK_COMMANDS_OFF, LINK_ENGINE_REFUSAL } from "./bot-link/far-side.ts"; import { followRoomMentions } from "./host/bot-link-rooms.ts"; import { standInAmong, standInWriteRefusal } from "./host/stand-in-guard.ts"; import { isBotLinkHeldPath, linkSessionRefusal } from "./routes/bot-link.ts"; import { createSecretCards } from "./host/secret-cards.ts"; import { createSecretCardRoutes } from "./routes/secret-cards.ts"; import { applyIncludedPagesMessage, pagesAccess, pagesNotOffered } from "./pages/access.ts"; import { createPublishedPages } from "./pages/service.ts"; import { createInternalToolRoutes } from "./routes/internal-tools.ts"; import { createHelperSuggestionRoutes } from "./routes/helper-suggestion.ts"; import { createXConnectorRoutes } from "./routes/x-connector.ts"; import { createMoveFreeze, switchAutomationsOff } from "./move-freeze.ts"; import { createMoveFreezeRoutes } from "./routes/move-freeze.ts"; import { createMoveWaits } from "./move-waits.ts"; import { assertBotHere, botMoveRefusal, createBotMoves } from "./bot-moves.ts"; import { arrivalsFile, desktopMainMover, mcpServersHere, staysOnCloud, thisComputerOwner } from "./move-back.ts"; import { createBotMoveRoutes } from "./routes/bot-moves.ts"; import { createConfigReloadRoutes } from "./routes/config-reload.ts";
+import { createInternalRoutes } from "./routes/internal.ts";
+import { createAuthRoutes } from "./routes/auth.ts"; import { createBotLinkHost } from "./host/bot-link-host.ts"; import { createLinkLimits, LINK_ACTION_DENIED, LINK_COMMANDS_OFF, LINK_ENGINE_REFUSAL } from "./bot-link/far-side.ts"; import { followRoomMentions } from "./host/bot-link-rooms.ts"; import { standInAmong, standInWriteRefusal } from "./host/stand-in-guard.ts"; import { isBotLinkHeldPath, linkSessionRefusal } from "./routes/bot-link.ts"; import { createSecretCards } from "./host/secret-cards.ts"; import { createSecretCardRoutes } from "./routes/secret-cards.ts"; import { applyIncludedPagesMessage, pagesAccess, pagesNotOffered } from "./pages/access.ts"; import { createPublishedPages } from "./pages/service.ts"; import { createInternalToolRoutes } from "./routes/internal-tools.ts"; import { createHelperSuggestionRoutes } from "./routes/helper-suggestion.ts"; import { createXConnectorRoutes } from "./routes/x-connector.ts"; import { createMoveFreeze, switchAutomationsOff } from "./move-freeze.ts"; import { createMoveFreezeRoutes } from "./routes/move-freeze.ts"; import { createMoveWaits } from "./move-waits.ts"; import { assertBotHere, botMoveRefusal, createBotMoves } from "./bot-moves.ts"; import { arrivalsFile, desktopMainMover, mcpServersHere, staysOnCloud, thisComputerOwner } from "./move-back.ts"; import { createBotMoveRoutes } from "./routes/bot-moves.ts"; import { createConfigReloadRoutes } from "./routes/config-reload.ts";
 import { createHostedSlackRoutes } from "./routes/hosted-slack.ts";
 import { createBotPresetRoutes } from "./routes/bot-presets.ts"; import { createWorkspaceBannerRoutes, workspaceBannerStore, workspaceBannerSummary } from "./routes/workspace-banner.ts";
 import { createBotMemoryRoutes } from "./routes/bot-memory.ts"; import { createBotLibraryRoutes } from "./routes/bot-library.ts";
@@ -12140,6 +12129,43 @@ ROUTES.push(createLiveRoutes({
 }));
 
 const toolResults = new ToolResults();
+const authRoutes = createAuthRoutes({
+  ENVIRONMENT_ID,
+  HOSTED_WORKSPACE,
+  CLOUD_HOME,
+  ownHome,
+  ownerLends,
+  teamHost,
+  threadStarters,
+  actorKey,
+  conversationShares,
+  CLOUD_PERSONAL,
+  cloudOwnerSession,
+  reactorFor,
+  sessions,
+  SESSION_COOKIE,
+  publicUrl,
+  cfg,
+  TEAM_LABEL,
+  DESKTOP_MANAGED,
+  sharedComputerControl,
+  managedPolicy,
+  sessionPersonName,
+  orgLibrary,
+  MAX_COMMS_DEPTH,
+  store,
+  activeInternalGenerationByThread,
+  coordinator,
+  ENDED,
+  standInRoots,
+  beginInternalCapabilityGeneration,
+  connectorThread,
+  handoffOpener,
+  delegatedLevel,
+  approvalModeForTurn,
+  mintInternalCapability,
+});
+ROUTES.push(authRoutes);
 const internalRoutes = createInternalRoutes({
   authorizedInternalCapability,
   lateToolResults,
@@ -12498,163 +12524,6 @@ const handleRequest = createRequestPipeline({
   routes: ROUTES,
   appRoutes: async ({ req, res, url, path, method, auth, viewer, visible }) => {
     let m: RegExpMatchArray | null = null;
-    if (method === "GET" && path === "/api/auth/session") {
-      return json(
-        res,
-        200,
-        auth.kind === "loopback"
-          ? { kind: "loopback", scopes: auth.scopes, environmentId: ENVIRONMENT_ID, ...(auth.trust ? { trust: auth.trust } : {}) } satisfies LoopbackSessionResponse
-          : {
-              kind: "session",
-              id: auth.session.id,
-              label: auth.session.label,
-              scopes: auth.scopes,
-              expiresAt: auth.session.expiresAt,
-              via: auth.via,
-              environmentId: ENVIRONMENT_ID,
-              ...(auth.session.email ? { email: auth.session.email } : {}),
-              ...(auth.session.owner ? { owner: auth.session.owner } : {}),
-              ...(HOSTED_WORKSPACE ? { hosted: true } : {}),
-              ...(CLOUD_HOME ? { cloudHome: true } : {}), ...(ownHome.owner(auth) ? { own: true, ...(ownerLends() ? { lending: OWNER_LENDING } : { lendingOff: true }) } : {}), ...(teamHost.sessionInfo(auth.session) ? { team: teamHost.sessionInfo(auth.session), openedThreads: threadStarters.threadsOf(actorKey(auth), 2_000).filter((threadId) => !conversationShares.get(threadId)) } : {}),
-              ...(CLOUD_PERSONAL && !cloudOwnerSession(auth) ? { cloudGuest: true, openedThreads: threadStarters.threadsOf(actorKey(auth), 2_000) } : {}),
-              ...(reactorFor(auth).by !== "user" ? { reactor: reactorFor(auth).by } : {}),
-            } satisfies SignedInSessionResponse,
-      );
-    }
-    if (method === "POST" && path === "/api/auth/stream-ticket") {
-      if (auth.kind === "loopback") return json(res, 200, { ticket: null, reason: "loopback needs no ticket" });
-      return json(res, 200, sessions.issueStreamTicket(auth.session.id));
-    }
-    if (method === "POST" && path === "/api/auth/logout") {
-      if (auth.kind === "session") sessions.revoke(auth.session.id);
-      res.setHeader("set-cookie", clearSessionCookie(SESSION_COOKIE));
-      return json(res, 200, { ok: true });
-    }
-    if (method === "POST" && path === "/api/auth/pairing") {
-      const body = await readBody(req);
-      // A session revoked while a slow client sends the body must not mint a replacement session.
-      if (auth.kind === "session" && !sessions.isLive(auth.session.id)) {
-        return json(res, 401, { error: "Your session ended. Sign in again before creating a pairing code." });
-      }
-      const requested = pairingRequest(body);
-      if ("error" in requested) return json(res, 400, requested);
-      let opened: ReturnType<typeof sessions.openPairing>;
-      try {
-        opened = sessions.openPairing(requested);
-      } catch (error) {
-        if ((error as { code?: unknown }).code === "cloud_personal") return json(res, 403, { error: (error as Error).message, code: "cloud_personal", ...userErrorFields(error) });
-        throw error;
-      }
-      const base = pairingLinkBase(publicUrl(), auth.kind === "session" ? requestOrigin(req) : null);
-      const code = formatPairingCode(opened.code);
-      // `inviteUrl` is the custom scheme the native companion scanners accept; they cannot take a typed code.
-      const serverName = cfg.computerName || environmentDescriptor({ environmentId: ENVIRONMENT_ID, ...TEAM_LABEL, desktopManaged: DESKTOP_MANAGED }).label;
-      const invite = base ? phonePairingLink({ address: base, token: opened.credential, name: serverName }) : null;
-      return json(res, 200, {
-        id: opened.id,
-        code,
-        credential: opened.credential,
-        expiresAt: opened.expiresAt,
-        url: base ? `${base}/pair#code=${code}` : null,
-        inviteUrl: invite,
-        serverName,
-        hint: base
-          ? null
-          : "this server has no public address to put in a link: set OMB_PUBLIC_URL, or open /pair on the address you use and type the code",
-      });
-    }
-    if (method === "GET" && path === "/api/auth/pairing") return json(res, 200, { pairings: sessions.openPairings(), publicUrl: publicUrl() });
-    m = path.match(/^\/api\/auth\/pairing\/([\w-]+)$/);
-    if (m && method === "DELETE") {
-      const cancelled = sessions.cancelPairing(m[1]);
-      return json(res, cancelled ? 200 : 404, cancelled ? { ok: true } : { error: "no such pairing code" });
-    }
-    // Grants nothing by itself: it only keeps local bot turns and a remote screen action from using the screen at once.
-    if (method === "POST" && path === "/api/desktop/shared-computer-control" && (sharedComputersEnabled(cfg) || DESKTOP_MANAGED)) {
-      if (auth.kind !== "loopback") return json(res, 403, { error: "Local desktop only" });
-      const body = await readBody(req, 1024);
-      if (!sharedComputersEnabled(cfg) && !DESKTOP_MANAGED) return json(res, 404, { error: `no route: ${method} ${path}` });
-      if (!z.string().uuid().safeParse(body?.id).success || !["acquire", "release", "renew"].includes(body?.action)) return json(res, 400, { error: "Invalid computer lease" });
-      if (body.action === "release") sharedComputerControl.release(body.id);
-      else if (body.action === "renew") sharedComputerControl.renew(body.id);
-      else {
-        const refusal = managedPolicy.computerRefusal("thisComputer");
-        if (refusal) return json(res, 403, { error: refusal, code: "managed_policy" });
-        const busy = sharedComputerControl.acquire(body.id); if (busy) return json(res, 409, { error: busy, code: "bot" });
-      }
-      return json(res, 200, { ok: true });
-    }
-    if (method === "GET" && path === "/api/auth/sessions") {
-      return json(res, 200, { sessions: sessions.list(sessionPersonName), current: auth.kind === "session" ? auth.session.id : null });
-    }
-    m = path.match(/^\/api\/auth\/sessions\/([\w-]+)$/);
-    if (m && method === "DELETE") {
-      const revoked = sessions.revoke(m[1]);
-      if (auth.kind === "session" && auth.session.id === m[1]) res.setHeader("set-cookie", clearSessionCookie(SESSION_COOKIE));
-      return json(res, revoked ? 200 : 404, revoked ? { ok: true } : { error: "no such session" });
-    }
-    // Test-only routes exist only when the launcher sets a high-entropy test key, which production builds never set.
-    if (method === "POST" && path === "/api/testing/org-library") {
-      const expected = Buffer.from(process.env.OMB_TEST_ORG_LIBRARY_KEY ?? "");
-      const header = req.headers["x-openmausbot-test-org-library"];
-      const actual = Buffer.from(Array.isArray(header) ? "" : String(header ?? ""));
-      if (expected.length < 32 || actual.length !== expected.length || !timingSafeEqual(actual, expected) || !orgLibrary) {
-        return json(res, 404, { error: "not found" });
-      }
-      const body = await readBody(req);
-      const applied = orgLibrary.applyRelay(body?.library ?? null);
-      await orgLibrary.settled();
-      return json(res, applied.ok ? 200 : 400, { ...applied, report: orgLibrary.lastReport() });
-    }
-    if (method === "POST" && path === "/api/testing/internal-capability") {
-      const expected = process.env.OMB_TEST_INTERNAL_CAPABILITY_KEY ?? "";
-      const actual = Array.isArray(req.headers["x-openmausbot-test-capability"])
-        ? ""
-        : String(req.headers["x-openmausbot-test-capability"] ?? "");
-      const expectedBytes = Buffer.from(expected);
-      const actualBytes = Buffer.from(actual);
-      if (
-        !expected ||
-        actualBytes.length !== expectedBytes.length ||
-        !timingSafeEqual(actualBytes, expectedBytes)
-      ) return json(res, 404, { error: "not found" });
-      const parsed = z.object({
-        botId: z.string().regex(/^[\w-]{1,128}$/),
-        threadId: z.string().regex(/^[\w-]{1,128}$/),
-        kind: z.enum(["agents", "connectors", "computer", "data", "email", "device"]).default("agents"),
-        depth: z.number().int().min(0).max(MAX_COMMS_DEPTH).default(0),
-        skillAuthoring: z.boolean().default(false),
-        deliversSavedFiles: z.boolean().default(false),
-      }).strict().safeParse(await readBody(req));
-      if (!parsed.success || !store.bot(parsed.data.botId)) {
-        return json(res, 400, { error: "invalid test capability" });
-      }
-      const live = activeInternalGenerationByThread.get(parsed.data.threadId);
-      const liveRoot = live ? coordinator.node(live) : undefined;
-      const generation = liveRoot && !ENDED.has(liveRoot.status) && !standInRoots.has(live!) ? live! : beginInternalCapabilityGeneration(parsed.data.threadId);
-      if (generation !== live) {
-        standInRoots.add(generation);
-        const minted = store.bot(parsed.data.botId)!;
-        const threadId = parsed.data.threadId;
-        const owner = connectorThread(minted.id, threadId);
-        const latestUser = [...store.activePath(threadId)].reverse().find((message) => message.role === "user" && message.kind === "text" && message.text);
-        const opener = handoffOpener({ botId: minted.id, threadId }, threadId);
-        coordinator.beginTurn({
-          id: generation, address: { botId: minted.id, threadId, ...(owner?.group ? { groupId: owner.group.id } : {}) }, brief: latestUser?.text ?? "",
-          level: owner?.group ? delegatedLevel.roomTurn(minted, threadId, undefined) : approvalModeForTurn(store.projectBotForTask(minted.id, threadId) ?? minted, false, threadId),
-          ...(opener ? { opener } : {}), origin: requestWorkOrigin({ line: latestUser }),
-        });
-      }
-      const { deliversSavedFiles, ...grants } = parsed.data;
-      const token = mintInternalCapability({
-        ...grants,
-        ...(deliversSavedFiles ? { deliversSavedFiles } : {}),
-        generation,
-        createdBots: 0,
-        openedThreads: 0,
-      });
-      return json(res, 201, { token });
-    }
 
     // Prompts and replies never leave their transcripts: this projection carries only ids, relationships, labels and timestamps.
     if (method === "GET" && path === "/api/team-map") {
