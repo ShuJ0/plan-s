@@ -1754,7 +1754,7 @@ export function createInternalRoutes(deps: InternalRouteDeps): RouteHandler {
         return json(res, 200, { ok: true, memberIds: updated.memberIds, memberCount: updated.memberIds.length, message: `Updated room “${updated.name}”.` });
       }
       if (await dispatchRoutes([createInternalMcpRoutes(createInternalMcpService(mcpServerDeps(internalSender, internalCapability.threadId, internalCapability.generation)), readInternalBody), createInternalAppSettingsRoutes({ readBody: readInternalBody, handle: (body) => appSettings.handle(body, internalCapability) })], { req, res, url, path, method, auth, json, readBody })) return;
-      if (await dispatchRoutes([createInternalCredentialRequestRoutes({ readBody: readInternalBody, request: (body) => secretCards.requestCredential(internalSender, internalCapability.threadId, body) })], { req, res, url, path, method, auth, json, readBody })) return;
+      if (await dispatchRoutes(createInternalCredentialRequestRoutes({ readBody: readInternalBody, request: (body) => secretCards.requestCredential(internalSender, internalCapability.threadId, body) }), { req, res, url, path, method, auth, json, readBody })) return;
       if (await dispatchRoutes(createInternalSignInRoutes({
         readBody: readInternalBody,
         request: (body) => handoffRequests.request(internalSender, internalCapability.threadId, body),

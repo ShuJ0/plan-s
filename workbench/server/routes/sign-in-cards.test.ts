@@ -17,7 +17,7 @@ async function serve() {
   const saved: Array<{ botId: string; threadId: string; messageId: string; body: Record<string, unknown> }> = [];
   const targets: Array<{ botId: string; threadId: string; messageId: string }> = [];
   const used: unknown[] = [];
-  const routes = [createSignInCardRoutes({
+  const routes = createSignInCardRoutes({
     vault: {
       list: () => ({ status: 200, body: { choices: [{ id: "l1", name: "alice" }] } }),
       use: (...args) => { used.push(args); return { status: 200, body: { done: true, resumed: true, saved: true, site: "example.com" } }; },
@@ -35,7 +35,7 @@ async function serve() {
       return { status: 200, body: { site: "example.com", signInHost: "login.microsoftonline.com" } };
     },
     threadVisible: (_auth, threadId) => threadId !== "hidden",
-  })];
+  });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = { kind: "loopback", scopes: ["admin"] } as unknown as RequestAuth;
