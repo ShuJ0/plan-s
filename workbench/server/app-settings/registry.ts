@@ -13,7 +13,7 @@ import type { ProviderRegistry } from "../harness/registry.ts";
 import { endpointDisplayUrl, isAddedEndpoint, localServerAlreadyAdded } from "../openai-compat-endpoints.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { callRoute, type RouteReply } from "../routes/call-route.ts";
-import type { RouteHandler } from "../routes/table.ts";
+import type { Route } from "../routes/table.ts";
 import type { BotRecord, Store } from "../store.ts";
 import type { SettingsPlaceId } from "../../shared/settings-places.ts";
 import { placePath } from "./places.ts";
@@ -362,7 +362,7 @@ export function findSettings(entries: readonly SettingEntry[], query: string, li
 export function routeBackedRegistry(deps: {
   cfg(): AppConfig;
   store: Pick<Store, "bots" | "sections">;
-  routes: { config: RouteHandler; botOrder: RouteHandler; botPatch: RouteHandler; sections: RouteHandler; instances: RouteHandler } & Record<AppRoute, RouteHandler>;
+  routes: { config: Route | readonly Route[]; botOrder: Route | readonly Route[]; botPatch: Route | readonly Route[]; sections: Route | readonly Route[]; instances: Route | readonly Route[] } & Record<AppRoute, Route | readonly Route[]>;
   providers: Pick<ProviderRegistry, "instances" | "lastSnapshot">;
   credentials(): CredentialConfig;
   window: RegistryDeps["window"];

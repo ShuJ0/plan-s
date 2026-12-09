@@ -36,11 +36,11 @@ import { vpsSshAliasForBot } from "../vps-hosts.ts";
 import { refusalBody, userError } from "../user-errors.ts";
 import { pinnedClientThreadGuard } from "./pinned-client-thread.ts";
 import type { BotPatchService } from "./bot-patch-service.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 export { createBotPatchService } from "./bot-patch-service.ts";
 
-export function createBotPatchRoutes(service: BotPatchService): RouteHandler {
+export function createBotPatchRoutes(service: BotPatchService): RouteEntry[] {
   const {
     store,
     workspace: {
@@ -65,12 +65,13 @@ export function createBotPatchRoutes(service: BotPatchService): RouteHandler {
     z.strictObject({ provider: z.literal("openai") }),
     z.strictObject({ provider: z.literal("fish"), fishAgentId: z.string().trim().regex(FISH_AGENT_ID).optional() }),
   ]).nullable();
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    let m: RegExpMatchArray | null = null;
+  return [{
+    method: "PATCH",
+    path: /^\/api\/bots\/([\w-]+)$/,
+    handler: async ({ req, res, auth, json, readBody }, match) => {
+    const m = match!;
     const routines = readRoutines();
     const requirePinnedClientThread = pinnedClientThread(auth, req);
-    m = path.match(/^\/api\/bots\/([\w-]+)$/);
-    if (m && method === "PATCH") {
       const body = await readBody(req);
       if (!body || typeof body !== "object" || Array.isArray(body)) {
         return json(res, 400, { error: "body must be a JSON object" });
@@ -791,7 +792,6 @@ export function createBotPatchRoutes(service: BotPatchService): RouteHandler {
       }
       return json(res, 200, { bot: wireBot(store.bot(bot.id)!),
         ...(vpsLeftOn ? { notice: vpsLeftBehindNotice("Moved", vpsLeftOn, vps.vpsContainerName(bot.id)) } : {}) } satisfies BotUpdateResponse);
-    }
-    return PASS;
-  };
+    },
+  }];
 }
