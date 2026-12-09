@@ -1,0 +1,18 @@
+{
+  "channel": "stable",
+  "version": "0.1.196",
+  "image": "ghcr.io/shuj0/workbench@sha256:2147628d1fcd6a46a98d4b5c227e48b16ae019b36e968733757d16f1a6a6a38b",
+  "platforms": [
+    "linux/amd64",
+    "linux/arm64"
+  ],
+  "releaseUrl": "https://github.com/ShuJ0/plan-s/releases/tag/v0.1.196",
+  "releasedAt": "2026-12-09T14:34:02Z",
+  "promotedAt": "2026-12-09T14:44:35.442Z",
+  "history": [
+    {
+      "version": "0.1.196",
+      "promotedAt": "2026-12-09T14:44:35.442Z"
+    }
+  ]
+}
