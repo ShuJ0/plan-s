@@ -29,9 +29,9 @@ Apple Developer Program（99 美元/年）获得。本机只有 Apple Developmen
 
 本机（`workbench/` 内）：
 
-``sh
+```sh
 pnpm exec vitest run scripts/ci-workflow.test.ts
-``
+```
 
 测试钉住：prepare 输出 `macos`、mac job 的条件、assemble 在 mac 跳过时仍运行、macOS 资产只在
 `macos=true` 时进入必需清单。

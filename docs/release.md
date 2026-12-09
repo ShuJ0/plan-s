@@ -3,9 +3,9 @@
 本文件是 Workbench 的发布操作手册：从版本 PR 到 `release.yml` 组装/发布、`latest*.yml` 与
 `channels/stable.json` 的验证，以及回滚。读者是仓库 owner 或 release 值班人。
 
-状态（2026-12-09 核对）：`ShuJ0/plan-s` 已公开（`visibility: public`），但**还没有任何 release**。
-发布 lane 默认**不要求 Apple 凭据**：没有 5 个 macOS 签名/公证 secrets 时，`release.yml` 只构建
-Windows 与 Linux，macOS 从源码构建（[ADR-0005](adr/0005-no-paid-apple-release.md)）。补齐 secrets 后
+状态（2026-12-09 核对）：首个 release [v0.1.196](https://github.com/ShuJ0/plan-s/releases/tag/v0.1.196) 已发布
+（Windows + Linux；macOS 按 [ADR-0005](adr/0005-no-paid-apple-release.md) 从源码构建），首次
+`promote-stable.yml` 已写 `channels/stable.json`。发布 lane 默认不要求 Apple 凭据；补齐 5 个 secrets 后
 同一个 workflow 自动把 macOS 加回发布集，不需要改代码。
 
 ## 相关文件
@@ -37,23 +37,23 @@ Windows 与 Linux，macOS 从源码构建（[ADR-0005](adr/0005-no-paid-apple-re
 
 写入（文件名是示例，换成自己的路径；Linux 上把 `base64 -i` 换成 `base64 -w0`）：
 
-``sh
+```sh
 base64 -i DeveloperIDApplication.p12 | gh secret set MAC_CERT_P12_BASE64 --repo ShuJ0/plan-s
 base64 -i AuthKey_<KEY_ID>.p8 | gh secret set APPLE_API_KEY_P8_BASE64 --repo ShuJ0/plan-s
 gh secret set MAC_CERT_PASSWORD --repo ShuJ0/plan-s
 gh secret set APPLE_API_KEY_ID --repo ShuJ0/plan-s
 gh secret set APPLE_API_ISSUER_ID --repo ShuJ0/plan-s
 gh secret list --repo ShuJ0/plan-s
-``
+```
 
 可选：legacy updater 镜像。只有配置仓库变量 `LEGACY_RELEASES_REPO`（`<owner>/<repo>`）并提供对该仓库有
 `contents: write` 的 `RELEASES_PAT` 时，`release.yml`/`sync-published-release.yml` 才会镜像同一份字节。
-首个 release 不需要：
+legacy 镜像不是发布的前置条件：
 
-``sh
+```sh
 gh variable set LEGACY_RELEASES_REPO --repo ShuJ0/plan-s --body "<owner>/<repo>"
 printf '%s' "<PAT>" | gh secret set RELEASES_PAT --repo ShuJ0/plan-s
-``
+```
 
 仓库设置检查（不满足会让 prepare 或发布步骤失败）：
 
@@ -61,22 +61,17 @@ printf '%s' "<PAT>" | gh secret set RELEASES_PAT --repo ShuJ0/plan-s
 - 不要给 `v*` tag 或 `channels` 分支加阻止 `github-actions[bot]` 的 ruleset；
 - 各 job 已声明需要的 `contents: write` / `actions: write` / `packages: write`，默认 token 权限保持 read 即可。
 
-## 0. 首个 release（没有版本 bump PR 时）
+## 0. 首个 release（已完成）
 
-仓库还没有 release，可以直接从 `main` 发布当前 `package.json` 版本，不需要先跑 `prepare-release.yml`：
-
-``sh
-gh workflow run release.yml --repo ShuJ0/plan-s --ref main -f publish=true
-``
-
+v0.1.196 直接从 `main` 用 `gh workflow run release.yml --ref main -f publish=true` 发布（run 48306630564）。
 之后所有版本都走第 1 步的 bump PR。
 
 ## 1. 开版本 bump PR
 
-``sh
+```sh
 gh workflow run prepare-release.yml --repo ShuJ0/plan-s --ref main -f bump=patch
 # minor 用 -f bump=minor；自定义用 -f bump=custom -f version=0.1.197
-``
+```
 
 workflow 会从 `workbench/package.json` 的当前版本算出下一个版本，拒绝已存在的 release 或
 `release/vX.Y.Z` 分支，在 `release/vX.Y.Z` 上提交 bump（同步 data-format、locale 与 ratchet 文件），
@@ -89,11 +84,11 @@ workflow 会从 `workbench/package.json` 的当前版本算出下一个版本，
 macOS（仅签名模式）、Windows、Ubuntu，签名/公证/装订 macOS 产物、校验每个 feed 的 sha512，然后创建或更新
 **draft** release `vX.Y.Z`，不会自动发布。
 
-``sh
+```sh
 gh run list --repo ShuJ0/plan-s --workflow release.yml --limit 3
 gh run watch <run-id> --repo ShuJ0/plan-s
 gh release view vX.Y.Z --repo ShuJ0/plan-s --json isDraft,assets,url
-``
+```
 
 draft 资产必须与 `macos` 模式一致（`assemble` job 会拒绝缺项）：
 
@@ -110,10 +105,10 @@ draft 资产必须与 `macos` 模式一致（`assemble` job 会拒绝缺项）�
 `ref` 用 draft 的 `targetCommitish`（即 bump PR 的合并 commit），这样即使 `main` 已经前进也不会把 draft
 指到别的 commit：
 
-``sh
+```sh
 target=$(gh release view vX.Y.Z --repo ShuJ0/plan-s --json targetCommitish --jq .targetCommitish)
 gh workflow run release.yml --repo ShuJ0/plan-s --ref main -f ref="$target" -f publish=true
-``
+```
 
 这次运行按同一套 feed 校验重新上传资产（`--clobber`），然后 `gh release edit --draft=false --latest` 发布
 `vX.Y.Z`，并在 tag 上 dispatch `npm-package.yml` 与 `docker.yml`。配置了 legacy 镜像时还会同步发布。
@@ -121,7 +116,7 @@ gh workflow run release.yml --repo ShuJ0/plan-s --ref main -f ref="$target" -f p
 
 ## 4. 验证发布
 
-``sh
+```sh
 gh release view vX.Y.Z --repo ShuJ0/plan-s --json tagName,isDraft,isPrerelease,url \
   --jq '{tag:.tagName,draft:.isDraft,prerelease:.isPrerelease,url:.url}'
 gh api repos/ShuJ0/plan-s/releases/latest --jq '.tag_name, (.assets[].name)'
@@ -135,7 +130,7 @@ curl -fsSL "https://github.com/ShuJ0/plan-s/releases/latest/download/latest-mac.
 curl -fsSIL -o /dev/null -w '%{http_code} %{url_effective}' \
   https://github.com/ShuJ0/plan-s/releases/latest/download/Workbench.AppImage
 echo
-``
+```
 
 验收：`isDraft=false`、`isPrerelease=false`；`/releases/latest` 的 `tag_name` 是 `vX.Y.Z`；`latest*.yml`
 的 `version`/`path`/`sha512` 与实际资产一致（assemble job 已按字节比对）；产物内 `app-update.yml` 是
@@ -148,7 +143,7 @@ echo
 移到该 release 已发布的 digest，并把记录写到
 `channels` 分支的 `stable.json`；它不重新构建镜像。Cloud home 镜像已退役（ADR-0004），只提升服务端镜像。
 
-``sh
+```sh
 # 发布后我们自己的 Cloud 跑满 48 小时
 gh workflow run promote-stable.yml --repo ShuJ0/plan-s --ref main \
   -f version=X.Y.Z -f soaked=true
@@ -156,16 +151,16 @@ gh workflow run promote-stable.yml --repo ShuJ0/plan-s --ref main \
 # 首个 release 或紧急修复可跳过 soak
 gh workflow run promote-stable.yml --repo ShuJ0/plan-s --ref main \
   -f version=X.Y.Z -f urgent=true
-``
+```
 
 要求：`vX.Y.Z` 是已发布且非 prerelease 的 release；`ghcr.io/shuj0/workbench:vX.Y.Z` 带
 linux/amd64 + linux/arm64（由 tag 上的 `docker.yml` 发布）。第一次运行会创建 `channels` 分支。
 
-``sh
+```sh
 curl -fsSL https://raw.githubusercontent.com/ShuJ0/plan-s/channels/stable.json \
   | jq '{version,image,releaseUrl,promotedAt,history}'
 docker buildx imagetools inspect ghcr.io/shuj0/workbench:stable
-``
+```
 
 `stable.json` 的 `image` 必须是 digest 固定的引用；`version` 是刚提升的版本。仓库已公开，
 `raw.githubusercontent.com` 的读取不需要认证。
@@ -174,12 +169,12 @@ docker buildx imagetools inspect ghcr.io/shuj0/workbench:stable
 
 没有 Developer ID 时，macOS 只在本机从源码构建，不进 release：
 
-``sh
+```sh
 cd workbench
 pnpm install --frozen-lockfile
 pnpm package:mac
 # release/mac-arm64/Workbench.app（未签名）
-``
+```
 
 未签名 `.app` 在本机可以直接运行；Gatekeeper 只拦从网络下载的副本。不要把这个包分发给别人，
 也不要期待 macOS 自动更新：没有签名就没有可用的 `latest-mac.yml`。
@@ -194,10 +189,10 @@ pnpm package:mac
   的 sha512 指向对象，替换字节会让所有更新失败。
 - **stable 通道回滚**：用 record 里的上一个版本再跑一次 `promote-stable.yml` 并带 `allow_older=true`：
 
-  ``sh
+  ```sh
   gh workflow run promote-stable.yml --repo ShuJ0/plan-s --ref main \
     -f version=<previous> -f soaked=true -f allow_older=true
-  ``
+  ```
 
   写 `stable.json` 失败时，workflow 会把服务器镜像的 `stable` tag 放回 record 仍指向的 digest；`stable.json` 的
   `history` 保留 90 天内提升过的版本。
@@ -210,4 +205,4 @@ pnpm package:mac
 3. 无凭据时 `release.yml` 的 `prepare` 打印 `No macOS signing credentials` 是预期，不阻塞发布；
 4. draft 资产与 `macos` 模式一致，两个（或三个）feed 校验通过；
 5. 发布后 `/releases/latest`、`latest.yml`、`latest-linux.yml`、稳定名链接都可读；有 macOS 时另验 `latest-mac.yml`；
-6. 首次 `promote-stable.yml` 后 `channels/stable.json` 存在，digest 与 `stable` tag 一致。
+6. `promote-stable.yml` 后 `channels/stable.json` 的 `version`/`image` 与 `stable` tag 一致。
