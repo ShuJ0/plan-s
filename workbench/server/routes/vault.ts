@@ -5,11 +5,11 @@ import type { RequestAuth } from "../request-auth.ts";
 import type { McpKeys } from "../vault/mcp-keys.ts";
 import { VAULT_VALUE_BODY_MAX_BYTES, VAULT_VALUE_MAX_BYTES } from "../vault/value-limits.ts";
 import { TEAM_READER, type VaultReader, type VaultStore } from "../vault-store.ts";
-import { isJson, parseBots, type LoginRouteDeps } from "./logins.ts";
+import { isJson, parseBots, type LoginServiceDeps } from "./logins.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
 export interface VaultRouteDeps {
-  logins: Pick<LoginRouteDeps, "list" | "botExists" | "onePassword" | "bitwarden" | "bitwardenSecrets">;
+  logins: Pick<LoginServiceDeps, "list" | "botExists" | "onePassword" | "bitwarden" | "bitwardenSecrets">;
   secrets: Pick<VaultStore, "listSecrets" | "saveSecret" | "receiveSecret" | "updateSecret" | "removeSecret">;
   /** A linked password manager's secrets, listed beside the saved ones and changed only in the manager. */
   linked?: () => LinkedSecret[];
