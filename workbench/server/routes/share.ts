@@ -18,7 +18,7 @@ import type { TeamTemplates } from "../team-templates.ts";
 import { zipFolder } from "../share-zip.ts";
 import type { BotRecord, GroupRecord } from "../store.ts";
 import { parseTeamManifest } from "../team-manifest.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { PASS, type RouteEntry } from "./table.ts";
 
 export interface ShareRouteDeps {
   host: ShareHost;
@@ -171,7 +171,7 @@ async function publishRepo(host: ShareHost, id: string, connection: Extract<Gith
 const connectionRefusal = (connection: Extract<GithubConnection, { ok: false }>) =>
   ({ status: connection.reason === "not_connected" ? 409 : connection.reason === "refused" ? 403 : 503, body: { error: connection.message, code: `github_${connection.reason}` } });
 
-export function createShareRoutes(deps: ShareRouteDeps): RouteHandler {
+export function createShareRoutes(deps: ShareRouteDeps): RouteEntry[] {
   const { host } = deps;
   const answer = (res: ServerResponse, json: typeof sendJson, error: unknown) => {
     const known = refusal(error);
@@ -186,101 +186,150 @@ export function createShareRoutes(deps: ShareRouteDeps): RouteHandler {
     localFolders: deps.localFolders, fetchTemplate: deps.fetchTemplate, library: deps.library?.templates ?? null,
     ...(deps.github ? { github: () => deps.github!(deps.personOf?.(auth) ?? null) } : {}),
   });
-  return async ({ req, res, url, path, method, auth, json, readBody }) => {
-    if (method === "GET" && path === "/api/share/library") {
-      if (!deps.library) return json(res, 404, { error: NO_LIBRARY });
-      return json(res, 200, { team: deps.library.team, templates: deps.library.templates.list() });
-    }
-    const removing = method === "DELETE" ? path.match(LIBRARY_PATH) : null;
-    if (removing) {
-      if (!deps.library) return json(res, 404, { error: NO_LIBRARY });
-      if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the team's admins remove templates from its library." });
-      try {
-        deps.library.templates.remove(removing[1]!);
-        return json(res, 200, { ok: true });
-      } catch (error) {
-        return answer(res, json, error);
-      }
-    }
-    if (method === "GET" && path === "/api/share/github") {
-      const connection = deps.github ? await deps.github(deps.personOf?.(auth) ?? null) : null;
-      return json(res, 200, connection?.ok ? { connected: true } : { connected: false, reason: connection?.reason ?? "not_connected", error: connection?.message ?? "Connect GitHub in Apps first." });
-    }
-    if (method === "POST" && path === "/api/share/export") {
-      const body = await readBody(req) as Record<string, unknown>;
-      const bots = deps.bots(auth);
-      try {
-        if (typeof body?.botId === "string") {
-          const bot = bots.find((each) => each.id === body.botId && !each.hidden);
-          if (!bot) return json(res, 404, { error: "That bot no longer exists." });
-          return json(res, 201, host.export({ scope: "bot", bot }, deps.routines(auth)).card);
-        }
-        if (typeof body?.department !== "string" || !body.department.trim()) return json(res, 400, { error: "Choose a department to share." });
-        const section = body.department.trim();
-        return json(res, 201, host.export({ scope: "department", section, bots }, deps.routines(auth)).card);
-      } catch (error) {
-        return answer(res, json, error);
-      }
-    }
-    if (method === "POST" && path === "/api/share/import") {
-      const source = importSource(await readBody(req, SHARE_FOLDER_MAX_BYTES * 2));
-      if (typeof source === "string") return json(res, 400, { error: source });
-      try {
-        const folder = await readImport(source, readers(auth));
-        if (url.searchParams.get("preview") === "1") return json(res, 200, { details: host.preview(folder) });
-        return json(res, 201, addTemplate(folder, await deps.importDeps(auth), deps));
-      } catch (error) {
-        return answer(res, json, error);
-      }
-    }
-    const m = path.match(TEMPLATE_PATH);
-    if (!m) return PASS;
-    const id = m[1]!;
-    if (!mayOpen(auth, id)) return json(res, 404, { error: "This template was deleted." });
-    try {
-      if (method === "GET" && !m[2]) return json(res, 200, host.get(id));
-      if (method === "DELETE" && !m[2]) {
-        host.delete(id);
-        return json(res, 200, { ok: true });
-      }
-      if (method === "POST" && m[2] === "/publish") {
-        const author = creditName(((await readBody(req)) as { author?: unknown } | null)?.author);
-        if (author === null) return json(res, 400, { error: "Put a name in Published by, not an email address." });
-        return json(res, 200, await host.publish(id, { ...(author === undefined ? {} : { author }), names: [deps.who?.(auth)] }));
-      }
-      if (method === "POST" && m[2] === "/library") {
+  return [
+    {
+      method: "GET",
+      path: "/api/share/library",
+      handler: async ({ res, json }) => {
         if (!deps.library) return json(res, 404, { error: NO_LIBRARY });
-        if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the team's admins add templates to its library." });
-        return json(res, 201, addToLibrary(host, deps.library.templates, id, deps.who?.(auth)));
-      }
-      if (method === "POST" && m[2] === "/publish-repo") {
-        const target = repoTarget(await readBody(req));
-        if (typeof target === "string") return json(res, 400, { error: target });
-        const connection = deps.github ? await deps.github(deps.personOf?.(auth) ?? null) : { ok: false as const, reason: "not_connected" as const, message: "Connect GitHub in Apps first." };
-        if (!connection.ok) {
-          const refused = connectionRefusal(connection);
-          return json(res, refused.status, refused.body);
+        return json(res, 200, { team: deps.library.team, templates: deps.library.templates.list() });
+      },
+    },
+    {
+      method: "DELETE",
+      path: LIBRARY_PATH,
+      handler: async ({ res, auth, json }, match) => {
+        if (!deps.library) return json(res, 404, { error: NO_LIBRARY });
+        if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the team's admins remove templates from its library." });
+        try {
+          deps.library.templates.remove(match![1]!);
+          return json(res, 200, { ok: true });
+        } catch (error) {
+          return answer(res, json, error);
         }
-        return json(res, 200, await publishRepo(host, id, connection, target));
-      }
-      if (method === "POST" && m[2] === "/save") {
-        if (!deps.localFolders) return json(res, 403, { error: "Saving to a folder works in the desktop app. Download the template instead." });
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/share/github",
+      handler: async ({ res, auth, json }) => {
+        const connection = deps.github ? await deps.github(deps.personOf?.(auth) ?? null) : null;
+        return json(res, 200, connection?.ok ? { connected: true } : { connected: false, reason: connection?.reason ?? "not_connected", error: connection?.message ?? "Connect GitHub in Apps first." });
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/share/export",
+      handler: async ({ req, res, auth, json, readBody }) => {
         const body = await readBody(req) as Record<string, unknown>;
-        if (typeof body?.path !== "string") return json(res, 400, { error: "Choose a folder to save the template in." });
-        return json(res, 200, { path: host.saveTo(id, body.path) });
-      }
-      if (method === "GET" && m[2] === "/download") {
-        const { slug, files } = host.files(id);
-        const zip = zipFolder(slug, files);
-        res.writeHead(200, { "content-type": "application/zip", "content-length": zip.length, "content-disposition": `attachment; filename="${slug}.zip"`, "cache-control": "no-store" });
-        res.end(zip);
-        return;
-      }
-    } catch (error) {
-      return answer(res, json, error);
-    }
-    return PASS;
-  };
+        const bots = deps.bots(auth);
+        try {
+          if (typeof body?.botId === "string") {
+            const bot = bots.find((each) => each.id === body.botId && !each.hidden);
+            if (!bot) return json(res, 404, { error: "That bot no longer exists." });
+            return json(res, 201, host.export({ scope: "bot", bot }, deps.routines(auth)).card);
+          }
+          if (typeof body?.department !== "string" || !body.department.trim()) return json(res, 400, { error: "Choose a department to share." });
+          const section = body.department.trim();
+          return json(res, 201, host.export({ scope: "department", section, bots }, deps.routines(auth)).card);
+        } catch (error) {
+          return answer(res, json, error);
+        }
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/share/import",
+      handler: async ({ req, res, url, auth, json, readBody }) => {
+        const source = importSource(await readBody(req, SHARE_FOLDER_MAX_BYTES * 2));
+        if (typeof source === "string") return json(res, 400, { error: source });
+        try {
+          const folder = await readImport(source, readers(auth));
+          if (url.searchParams.get("preview") === "1") return json(res, 200, { details: host.preview(folder) });
+          return json(res, 201, addTemplate(folder, await deps.importDeps(auth), deps));
+        } catch (error) {
+          return answer(res, json, error);
+        }
+      },
+    },
+    {
+      method: "GET",
+      path: TEMPLATE_PATH,
+      handler: async ({ res, auth, json }, match) => {
+        const id = match![1]!;
+        if (!mayOpen(auth, id)) return json(res, 404, { error: "This template was deleted." });
+        try {
+          if (!match![2]) return json(res, 200, host.get(id));
+          if (match![2] === "/download") {
+            const { slug, files } = host.files(id);
+            const zip = zipFolder(slug, files);
+            res.writeHead(200, { "content-type": "application/zip", "content-length": zip.length, "content-disposition": `attachment; filename="${slug}.zip"`, "cache-control": "no-store" });
+            res.end(zip);
+            return;
+          }
+        } catch (error) {
+          return answer(res, json, error);
+        }
+        return PASS;
+      },
+    },
+    {
+      method: "DELETE",
+      path: TEMPLATE_PATH,
+      handler: async ({ res, auth, json }, match) => {
+        const id = match![1]!;
+        if (!mayOpen(auth, id)) return json(res, 404, { error: "This template was deleted." });
+        try {
+          if (!match![2]) {
+            host.delete(id);
+            return json(res, 200, { ok: true });
+          }
+        } catch (error) {
+          return answer(res, json, error);
+        }
+        return PASS;
+      },
+    },
+    {
+      method: "POST",
+      path: TEMPLATE_PATH,
+      handler: async ({ req, res, auth, json, readBody }, match) => {
+        const id = match![1]!;
+        if (!mayOpen(auth, id)) return json(res, 404, { error: "This template was deleted." });
+        try {
+          if (match![2] === "/publish") {
+            const author = creditName(((await readBody(req)) as { author?: unknown } | null)?.author);
+            if (author === null) return json(res, 400, { error: "Put a name in Published by, not an email address." });
+            return json(res, 200, await host.publish(id, { ...(author === undefined ? {} : { author }), names: [deps.who?.(auth)] }));
+          }
+          if (match![2] === "/library") {
+            if (!deps.library) return json(res, 404, { error: NO_LIBRARY });
+            if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the team's admins add templates to its library." });
+            return json(res, 201, addToLibrary(host, deps.library.templates, id, deps.who?.(auth)));
+          }
+          if (match![2] === "/publish-repo") {
+            const target = repoTarget(await readBody(req));
+            if (typeof target === "string") return json(res, 400, { error: target });
+            const connection = deps.github ? await deps.github(deps.personOf?.(auth) ?? null) : { ok: false as const, reason: "not_connected" as const, message: "Connect GitHub in Apps first." };
+            if (!connection.ok) {
+              const refused = connectionRefusal(connection);
+              return json(res, refused.status, refused.body);
+            }
+            return json(res, 200, await publishRepo(host, id, connection, target));
+          }
+          if (match![2] === "/save") {
+            if (!deps.localFolders) return json(res, 403, { error: "Saving to a folder works in the desktop app. Download the template instead." });
+            const body = await readBody(req) as Record<string, unknown>;
+            if (typeof body?.path !== "string") return json(res, 400, { error: "Choose a folder to save the template in." });
+            return json(res, 200, { path: host.saveTo(id, body.path) });
+          }
+        } catch (error) {
+          return answer(res, json, error);
+        }
+        return PASS;
+      },
+    },
+  ];
 }
 
 export interface ShareToolContext {

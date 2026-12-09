@@ -10,7 +10,7 @@ import { CACHE_TAG, CACHE_TAG_FILE, TOOL_CACHES, toolCacheRoot } from "../bot-bo
 import type { StorageReport } from "../perf/disk-usage.ts";
 import { requiredScope } from "../request-auth.ts";
 import { CACHES_CLEAR_PATH, CACHES_PATH, createCachesRoutes } from "../routes/caches.ts";
-import { PASS } from "../routes/table.ts";
+import { dispatchRoutes } from "../routes/table.ts";
 import { withCacheCounters } from "./host.ts";
 import { rootsInUse } from "./in-use.ts";
 import { GIB, capBytes, cacheSweepOn, parseSize } from "./limits.ts";
@@ -207,12 +207,12 @@ describe("which roots a live process uses (/proc)", () => {
 describe("the admin API", () => {
   const call = async (made: Parameters<typeof createCachesRoutes>[0], method: string, path: string, body?: unknown) => {
     const sent: Array<{ status: number; body: unknown }> = [];
-    const answer = await createCachesRoutes(made)({
+    const handled = await dispatchRoutes(createCachesRoutes(made), {
       req: {} as never, res: { setHeader() {} } as never, url: new URL(`http://127.0.0.1${path}`), path, method, auth: {} as never,
       json: ((_res: unknown, status: number, payload: unknown) => { sent.push({ status, body: payload }); }) as never,
       readBody: (async () => { if (body instanceof Error) throw body; return body; }) as never,
     });
-    return answer === PASS ? "pass" : sent[0];
+    return handled ? sent[0] : "pass";
   };
 
   it("is not there with the switch off, or off a Cloud home: the routes pass, as if absent", async () => {

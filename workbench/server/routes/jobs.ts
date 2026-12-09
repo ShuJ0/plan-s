@@ -8,7 +8,7 @@ import { jobView, type ConversationState, type JobScope, type JobView } from "..
 import { hasQueuedSteeredMessages } from "../steer-queue.ts";
 import type { Store } from "../store.ts";
 import { userError, userErrorFields } from "../user-errors.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
 
 /** Clients ask again with the version they got. */
 export const JOB_WAIT_MAX_MS = 25_000;
@@ -102,7 +102,7 @@ export function holdJob(store: Pick<Store, "onChange">, read: () => JobView | nu
   });
 }
 
-export function createJobRoutes(deps: JobRouteDeps): RouteHandler {
+export function createJobRoutes(deps: JobRouteDeps): RouteEntry[] {
   const { store, coordinator } = deps;
   const now = deps.now ?? Date.now;
   const read = createJobReader(deps);
@@ -119,64 +119,67 @@ export function createJobRoutes(deps: JobRouteDeps): RouteHandler {
     return undefined;
   };
 
-  const stop: RouteHandler = async ({ path, method, auth, res, json }) => {
-    const m = /^\/api\/threads\/([\w-]+)\/job\/([\w-]+)\/stop$/.exec(path);
-    if (!m || method !== "POST") return PASS;
-    const [, threadId, id] = m as unknown as [string, string, string];
-    const visible = deps.visibleTo(deps.viewerFor(auth));
-    const node = visible.thread(threadId) ? handedOutFrom(threadId, id) : undefined;
-    if (!node || !visible.thread(node.threadId)) return json(res, 404, { error: "no such hand-off in this conversation" });
-    const notYours = deps.stopRefusal?.(auth, threadId);
-    if (notYours) return json(res, 403, { error: notYours, code: "stop_not_yours" });
-    const outcome = coordinator.stopHandoff(id);
-    if (!outcome) return json(res, 404, { error: "no such hand-off in this conversation" });
-    return json(res, 200, { ok: true, outcome: outcome === "ended" ? "already-ended" : "stopped" });
-  };
+  return [
+    {
+      method: "POST",
+      path: /^\/api\/threads\/([\w-]+)\/job\/([\w-]+)\/stop$/,
+      handler: async ({ auth, res, json }, match) => {
+        const [, threadId, id] = match as unknown as [string, string, string];
+        const visible = deps.visibleTo(deps.viewerFor(auth));
+        const node = visible.thread(threadId) ? handedOutFrom(threadId, id) : undefined;
+        if (!node || !visible.thread(node.threadId)) return json(res, 404, { error: "no such hand-off in this conversation" });
+        const notYours = deps.stopRefusal?.(auth, threadId);
+        if (notYours) return json(res, 403, { error: notYours, code: "stop_not_yours" });
+        const outcome = coordinator.stopHandoff(id);
+        if (!outcome) return json(res, 404, { error: "no such hand-off in this conversation" });
+        return json(res, 200, { ok: true, outcome: outcome === "ended" ? "already-ended" : "stopped" });
+      },
+    },
+    {
+      method: "GET",
+      path: /^\/api\/threads\/([\w-]+)\/job$/,
+      handler: async ({ res, url, auth, json }, match) => {
+        const threadId = match![1]!;
+        const params = url.searchParams;
+        const scope = params.get("scope") ?? "job";
+        if (scope !== "job" && scope !== "turn") return json(res, 400, { error: "scope must be job or turn" });
+        const number = (name: string, max: number) => {
+          const raw = params.get(name);
+          if (raw === null || raw === "") return 0;
+          const value = Number(raw);
+          return Number.isSafeInteger(value) && value >= 0 && value <= max ? value : null;
+        };
+        const sinceParam = number("since", Number.MAX_SAFE_INTEGER);
+        const wait = number("wait", JOB_WAIT_MAX_MS);
+        if (sinceParam === null) return json(res, 400, { error: "since must be a server time in milliseconds" });
+        if (wait === null) return json(res, 400, { error: `wait must be 0 to ${JOB_WAIT_MAX_MS} milliseconds` });
+        // No `since`: the work open now. A waiter passes back the since it got, so its job does not move under it.
+        const since = params.has("since") ? sinceParam : now();
+        const full = params.get("full") === "1";
+        const known = params.get("version") ?? "";
+        const visible = deps.visibleTo(deps.viewerFor(auth));
+        if (!visible.thread(threadId)) return json(res, 404, { error: "no such conversation" });
+        const view = read(threadId, scope, since, full, visible);
+        if (!view) return json(res, 404, { error: "no such conversation" });
+        if (!wait || view.version !== known) return json(res, 200, view);
 
-  return async (ctx) => {
-    const { res, url, path, method, auth, json } = ctx;
-    if (path.endsWith("/stop")) return stop(ctx);
-    const m = /^\/api\/threads\/([\w-]+)\/job$/.exec(path);
-    if (!m || method !== "GET") return PASS;
-    const threadId = m[1]!;
-    const params = url.searchParams;
-    const scope = params.get("scope") ?? "job";
-    if (scope !== "job" && scope !== "turn") return json(res, 400, { error: "scope must be job or turn" });
-    const number = (name: string, max: number) => {
-      const raw = params.get(name);
-      if (raw === null || raw === "") return 0;
-      const value = Number(raw);
-      return Number.isSafeInteger(value) && value >= 0 && value <= max ? value : null;
-    };
-    const sinceParam = number("since", Number.MAX_SAFE_INTEGER);
-    const wait = number("wait", JOB_WAIT_MAX_MS);
-    if (sinceParam === null) return json(res, 400, { error: "since must be a server time in milliseconds" });
-    if (wait === null) return json(res, 400, { error: `wait must be 0 to ${JOB_WAIT_MAX_MS} milliseconds` });
-    // No `since`: the work open now. A waiter passes back the since it got, so its job does not move under it.
-    const since = params.has("since") ? sinceParam : now();
-    const full = params.get("full") === "1";
-    const known = params.get("version") ?? "";
-    const visible = deps.visibleTo(deps.viewerFor(auth));
-    if (!visible.thread(threadId)) return json(res, 404, { error: "no such conversation" });
-    const view = read(threadId, scope, since, full, visible);
-    if (!view) return json(res, 404, { error: "no such conversation" });
-    if (!wait || view.version !== known) return json(res, 200, view);
-
-    const held = await holdJob(store, () => read(threadId, scope, since, full, visible), known, wait, {
-      recheckMs: deps.recheckMs,
-      abandoned: (stop) => { res.on("close", stop); return () => res.off("close", stop); },
-    });
-    if (res.writableEnded || res.destroyed) return;
-    if ("error" in held) throw held.error;
-    if (!held.view) return json(res, 404, { error: "no such conversation" });
-    // The hold may have outlived a sign-out or an audience change: authorize again.
-    if (auth.kind === "session" && !deps.sessions.isLive(auth.session.id)) {
-      const refusal = userError("serverError.auth.sessionRevoked");
-      return json(res, 401, { error: refusal.error, ...userErrorFields(refusal) });
-    }
-    const visibleNow = deps.visibleTo(deps.viewerFor(auth));
-    const fresh = visibleNow.thread(threadId) ? read(threadId, scope, since, full, visibleNow) : null;
-    if (!fresh) return json(res, 404, { error: "no such conversation" });
-    return json(res, 200, fresh);
-  };
+        const held = await holdJob(store, () => read(threadId, scope, since, full, visible), known, wait, {
+          recheckMs: deps.recheckMs,
+          abandoned: (stop) => { res.on("close", stop); return () => res.off("close", stop); },
+        });
+        if (res.writableEnded || res.destroyed) return;
+        if ("error" in held) throw held.error;
+        if (!held.view) return json(res, 404, { error: "no such conversation" });
+        // The hold may have outlived a sign-out or an audience change: authorize again.
+        if (auth.kind === "session" && !deps.sessions.isLive(auth.session.id)) {
+          const refusal = userError("serverError.auth.sessionRevoked");
+          return json(res, 401, { error: refusal.error, ...userErrorFields(refusal) });
+        }
+        const visibleNow = deps.visibleTo(deps.viewerFor(auth));
+        const fresh = visibleNow.thread(threadId) ? read(threadId, scope, since, full, visibleNow) : null;
+        if (!fresh) return json(res, 404, { error: "no such conversation" });
+        return json(res, 200, fresh);
+      },
+    },
+  ];
 }

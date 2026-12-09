@@ -31,7 +31,7 @@ import type { queuedSteerSnapshot } from "../steer-queue.ts";
 import type { BotRecord, GroupRecord, Message, Store } from "../store.ts";
 import { heldTail } from "../host/snapshot-tail.ts";
 import { createJobRoutes } from "./jobs.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, PASS, type RouteContext } from "./table.ts";
 
 const UPLOADED_NAME = /^[A-Za-z0-9-]+\.[A-Za-z0-9]{1,10}$/;
 
@@ -633,7 +633,7 @@ export function createThreadService(deps: ThreadServiceDeps): ThreadService {
     return void res.end(lines.join("\n"));
   };
   return {
-    jobs: (ctx) => jobs(ctx),
+    jobs: async (ctx) => (await dispatchRoutes(jobs, ctx) ? undefined : PASS),
     bots: handleBots,
     goals: handleGoals,
     messages: handleMessages,
