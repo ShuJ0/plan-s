@@ -40,9 +40,9 @@ import { SharedComputerControl } from "./shared-computer-control.ts";
 import { STATUS_REPLY_TIMEOUT_MS } from "./runtime/status-reply.ts"; import { createCoordinator, type ComposedTurn, type Coordinator, type HandoffOpener, type HandoffView, type HostTurnResult } from "./coordinator.ts"; import { handoffReply } from "./runtime-coordinator.ts";
 import { queuedBehindPersonText, turnWaitedOnPerson, UnansweredApprovals } from "./waiting-on-person.ts";
 import { createPersonWaits } from "./host/person-waits.ts"; import { askToolName, createAskCards, settleRequestCard } from "./host/ask-cards.ts"; import { createQuestionRouting } from "./host/question-routing.ts";  import { createHandedClose, SYSTEM_STOP } from "./host/finished-work.ts"; import { unreadThreadPosts } from "./host/thread-posts.ts"; import { anyCardLive, closedByStop, resumableCards as cardsWaitedOn } from "./host/resumable-cards.ts"; import { createMcpChat } from "./host/mcp-chat.ts"; import { isCardOwnerLive, isMcpSignInCard } from "./host/mcp-sign-in-cards.ts"; import { createConnectCardSettle } from "./host/connect-card-settle.ts";
-import { assertRequestTarget, guardedRequestPath, requestConflict, requestNeedsInput } from "./guarded-requests.ts";
+import { guardedRequestPath, requestConflict, requestNeedsInput } from "./guarded-requests.ts";
 import { botAvatarUrlFromStoredPath } from "../shared/bot-avatar.ts";
-import { BOT_PROFILE_LIMITS } from "../shared/bot-profile.ts";
+
 import { CLOUD_COMPUTER_BUSY_ERROR } from "../shared/computer-contention.ts";
 import { failedTurnTool } from "../shared/failed-turn.ts";
 import { assistantTranscript, errorTranscript } from "../shared/client-cancel.ts"; import { PersonStops, stoppedTurnRow } from "./person-stops.ts"; import { LiveTurns } from "./live-turns.ts";
@@ -82,13 +82,13 @@ import { avatarImageStatus } from "./avatar-image.ts";
 import { imageGenerationReady } from "./image-generation.ts"; import { configureHiggsfield, createHiggsfieldBackend } from "./higgsfield-mcp.ts";
 import { createImageToolRoutes } from "./routes/image-tools.ts"; import { createEngineImages, EngineImageRefused } from "./engine-images.ts"; import { createMeetingsHost } from "./host/meetings-host.ts"; import { meetingsUnavailablePrompt } from "./meetings/prompt.ts";
 import { createImageSettingsRoutes } from "./routes/image-settings.ts"; import { createVideoToolRoutes } from "./routes/video-tools.ts"; import { createMediaRouter } from "./media-router.ts"; import { createMediaModelRoutes } from "./routes/media-models.ts"; import { createSpeechToolRoutes } from "./routes/speech-tools.ts"; import { createVideoSettingsRoutes, videoGenStatus } from "./routes/video-settings.ts"; import { createVideoProviders } from "./video-generation.ts";
-import { fitsOnOneLine, parseBotProfilePatch } from "./bot-profile.ts"; 
+import { fitsOnOneLine } from "./bot-profile.ts"; 
 import { checkedDirectRoute } from "./turn-route.ts"; import { QuickModelFallback } from "./quick-model-fallback.ts"; import { createSavedSteps, personRequest, savedStepsEnabled } from "./saved-steps/saved-steps.ts";
 import { groupTurnCwd } from "./room-cwd.ts";
 import { RoomTurnDeadline, RoomTurnStallRegistry, effectiveRoomTurnTimeoutMinutes, parseConversationTurnTimeout, roomTurnTimeoutMessage } from "./room-turn-timeout.ts";
 import { roomTurnEnd, type RoomClaimEnd } from "./room-turn-end.ts";
 import { applyHoldDirective, classifyHoldDirective, heldMemberLine, rememberHeldMessage, stopWordPlacement } from "./room-holds.ts";
-import { refusalBody, refusalText, USER_ERROR, userError, userErrorFields, userErrorThrown } from "./user-errors.ts";
+import { refusalBody, USER_ERROR, userError, userErrorFields, userErrorThrown } from "./user-errors.ts";
 import { chatNotice, failedNoticeTool, noticeTool, runtimeNoticeTool } from "./chat-notices.ts";
 import type { ServerErrorBody } from "../shared/server-text.ts";
 import { createPersonStop } from "./host/person-stop.ts";
@@ -120,13 +120,13 @@ import { createDataRoutes } from "./data/routes.ts";
 import { DataSheetRegistry } from "./data/sheet.ts";
 
 import { TeamComputers, teamComputerOwner, type TeamComputerRecord } from "./team-computers.ts";
-import { isEffortLevel, offeredEffortLevels, type CardAnswerer, type PairResponse, type ResolvedSender, type ServerFrame, type SignInRequestCardData, type WireBot, type WireGroup, type WireTask } from "../shared/wire.ts";
+import { isEffortLevel, offeredEffortLevels, type CardAnswerer, type PairResponse, type ResolvedSender, type SignInRequestCardData, type WireBot, type WireGroup, type WireTask } from "../shared/wire.ts";
 import { newRoomName, newRoomResponder } from "../shared/new-room.ts";
 import { isPersistentQuestionCard } from "../shared/ask-question.ts";
 import { parseToolScope } from "../shared/tool-scope.ts";
 
 import { liveDecisionRefusal } from "../shared/live-approval.ts"; import type { PersonWaitKind } from "../shared/person-wait.ts";
-import * as composio from "./composio.ts"; import { createConnectorListingRoutes } from "./routes/connectors-listing.ts"; import { createComposioUserRoutes } from "./routes/composio-users.ts"; import { switchUser as switchComposioUser, usersState as composioUsersState } from "./composio-users.ts"; import { createGhTools } from "./github/gh-cli.ts"; import { createGithubSignIn } from "./github/sign-in.ts"; import { provideGithubSignIn } from "./github/token.ts"; import { createGitCredentialRoutes } from "./github/git-credential.ts";  import { createGithubSignInRoutes, githubAudience } from "./routes/github-sign-in.ts"; import { createGithubSignInCards } from "./host/github-sign-in-cards.ts"; import { provideGithubSignInCards } from "./github/sign-in-card.ts";
+import * as composio from "./composio.ts"; import { createConnectorListingRoutes } from "./routes/connectors-listing.ts"; import { createComposioUserRoutes } from "./routes/composio-users.ts"; import { switchUser as switchComposioUser, usersState as composioUsersState } from "./composio-users.ts"; import { createGhTools } from "./github/gh-cli.ts"; import { createGithubSignIn } from "./github/sign-in.ts"; import { provideGithubSignIn } from "./github/token.ts"; import { createGitCredentialRoutes } from "./github/git-credential.ts";  import { createGithubSignInRoutes } from "./routes/github-sign-in.ts"; import { createGithubSignInCards } from "./host/github-sign-in-cards.ts"; import { provideGithubSignInCards } from "./github/sign-in-card.ts";
 
 import { signInCardText } from "./connector-card-text.ts";
 import { BOT_HELD_CODE, BOT_PAUSED_CODE } from "../shared/bot-limit.ts"; import { createBotHolds } from "./host/bot-holds.ts"; import { createBotHoldRoutes } from "./routes/bot-holds.ts"; import { createCliLogin } from "./routes/cli-login.ts"; import { createStarterAwake } from "./host/starter-awake.ts"; import { createStarterCaps } from "./host/starter-caps.ts"; import { createStarterRoutineWake, workInFlight, type StarterRoutineWake } from "./host/starter-routine-wake.ts"; import { createStarterAwakeRoutes } from "./routes/starter-awake.ts"; import { chiefOfStaffPrompt, chiefOfStaffSystemPrompt } from "./chief-of-staff.ts";  import { chiefAbsentFrom, createChiefRooms } from "./host/chief-rooms.ts"; import { chiefLevel, readTeamRolesWith } from "./chief-level.ts"; import { defaultBotRefusal, ensureDefaultBot } from "./default-bot.ts";
@@ -233,7 +233,7 @@ import { createOneOnOneGoals } from "./host/one-on-one-goals.ts";
 
 import { BUILT_IN_DRIVERS } from "./drivers/builtIn.ts";
 import { openCodeProviderKeysAllowed, setOpenCodeProviderKeyPolicy } from "./drivers/acp/opencode-go.ts";
-import { forgetNotificationReader, liveAppRows, openCardRows, closeMessageSearch, closeMessageDb, chatFollowups, cancelledChatFollowup, settleChatFollowups, threadsReferencing, logNotification, lastRowAt, threadsWithCardsSince } from "./message-db.ts";
+import { forgetNotificationReader, liveAppRows, openCardRows, closeMessageSearch, closeMessageDb, chatFollowups, cancelledChatFollowup, settleChatFollowups, threadsReferencing, logNotification, threadsWithCardsSince } from "./message-db.ts";
 import { briefCrossingLabel, claimRecallCrossings } from "./recall-disclosure.ts";
 import { recentWork, recentWorkPrompt, turnOutcomeLine } from "./recent-work.ts";
 import { createChiefNotices, failedRequester } from "./host/chief-notices.ts"; import { sessionHolds } from "./routine-recovery.ts"; import { dismissLeftoverPeerCards } from "./host/leftover-peer-cards.ts";
@@ -305,7 +305,7 @@ import { createDelegatedLevel } from "./host/delegated-level.ts";
 import { createLiveApprovalMode } from "./host/live-approval.ts";
 import { CONSENT_RULE, continuedOrigin, escapeNotes, labelledLine, OUTSIDE, peerLineText, peerProvenanceNote, quoteInNote, reportNote, requestWorkOrigin, type WorkOrigin } from "./peer-provenance.ts"; import { lineNote, PROVENANCE_PROMPT } from "./provenance-label.ts";  import { createLineLabels } from "./host/line-labels.ts";
 import { type RoomPostBudget } from "./room-post-budget.ts";
-import { messagePages, pageMessage, pageSize, slimMessage } from "./host/message-pages.ts"; import { SUGGESTION_MAX_AGE_MS, suggestedSelection } from "./host/suggested-selection.ts"; import { otherProviderSelection } from "./checker-model.ts"; import { checkWorkFile, createCheckWork } from "./host/check-work.ts";
+import { messagePages, pageMessage, pageSize, slimMessage } from "./host/message-pages.ts"; import { SUGGESTION_MAX_AGE_MS } from "./host/suggested-selection.ts"; import { otherProviderSelection } from "./checker-model.ts"; import { checkWorkFile, createCheckWork } from "./host/check-work.ts";
 import { createAsksActingPerson, createTeammatePrompts } from "./host/teammate-prompts.ts"; import { createPersonalReach } from "./host/personal-reach.ts"; import { createMausBotOwnChat } from "./host/mausbot-own-chat.ts"; import { moveMemoryLayer } from "./memory-move.ts";
 import { createQueuedReason } from "./host/queued-reason.ts"; import { roomReasonFor } from "./host/room-queued-reason.ts";
 import { ReplayBuffer, type ReplayFrame } from "./host/sse-replay.ts";
@@ -358,35 +358,19 @@ import { NETWORK_CONNECTORS_FILE, NetworkConnectorStore, NetworkLinks, networkSi
   readSectionContext, writeSectionContext,
   readDepartmentDefaults,
 } from "./section-context.ts";
-import {
-  applyStagedSkillWrite,
-  applySkillWriteWithReceipt,
-  getStagedSkillWrite,
-  installOrgSkill,
-  installSkill,
-  parseSkillMd,
-  scanSkillText,
-  listSkills,
-  listStagedSkillWrites,
-  readSkillFile, removeSkill,
-  rejectStagedSkillWrite,
-  setSkillEnabled,
-  skillPackageStamps,
-  stageSkillWrite,
-  undoSkillWrite,
-} from "./skills.ts";
-import { fetchSkillFromSource, skillImportToken } from "./skill-fetch.ts";
+import { applyStagedSkillWrite, applySkillWriteWithReceipt, getStagedSkillWrite, installOrgSkill, installSkill, listSkills, listStagedSkillWrites, readSkillFile, removeSkill, rejectStagedSkillWrite, setSkillEnabled, skillPackageStamps, stageSkillWrite, undoSkillWrite } from "./skills.ts";
+
 import { ensureTaskWorkspaceWithSkills, harnessSkillLinks } from "./skill-task-links.ts"; import { changedWords, createLendingLifts, handedInSince } from "./host/lending-lifts.ts"; import { deviceWord } from "./lent-computers.ts"; import { noteTurnTypingSession, sendingSession, turnTypingSession } from "./sending-sessions.ts";
 import { previousSkillVersion, skillCardCopy, skillRequestReferences } from "./skill-request-card.ts";  import { personRuleSkillTexts } from "./skills-index.ts";
 import { skillReferencesSha256 } from "./skill-storage.ts";
 import { createSkillsLibraryHost } from "./host/skills-library.ts";
 import { skillExport } from "./skill-export.ts";
-import { pickBotName } from "./names.ts";
-import { botSkillTemplateSchema, newBotDefaultsSchema } from "./new-bot-defaults.ts";
+
+import { newBotDefaultsSchema } from "./new-bot-defaults.ts";
 import { expandLearnTurnText, learnSource } from "./skill-learn.ts";
 import { connectedAppsForSetup, expandSetupTurnText, setupModeActive, setupSystemPrompt, type SetupConnectedApps } from "./setup-mode.ts"; import { setupPresser, setupTurnText, takeSetupRequest } from "./setup-request.ts"; import { setupSuggestionsFor } from "./setup-suggestions.ts"; import { createSetupRequestRoutes } from "./routes/setup-request.ts";
 import { isSkillSwitchAction, type SkillRequestCardData } from "../shared/skill-request.ts"; import { createSkillSwitchHost } from "./host/skill-switch-host.ts"; import { createTeammateSkillsHost } from "./host/teammate-skills-host.ts"; import { liveTeammateSkillsMode } from "./config-switches-live.ts";
-import { checkSoulDrift, readSoulDrift, soulFile, writeSoulMirror } from "./bot-folder.ts";
+import { checkSoulDrift } from "./bot-folder.ts";
 import {
   botPersona,
   buildSystemPrompt,
@@ -427,7 +411,7 @@ import { addHeldSecretScrubber, redactSecretsInText, scrubHeldSecrets } from "./
 import * as vps from "./vps-computer.ts";
 import { vpsLeftBehindNotice, vpsNotChosenReason } from "./cloud-backend.ts";
 import { vpsConfigForBot, vpsSshAliasForBot } from "./vps-hosts.ts";  import { createVpsIdleHost } from "./host/vps-idle.ts";
-import { ROUTINE_RESTARTED, RoutineManager, type Routine, type RoutineRun, type RoutineRunOn, type RoutineRunTrigger } from "./routines.ts"; import { routineModelRefusal, routineThreadModel, type RoutineModelChecks } from "./routine-input.ts"; import { routineHistoryFor, routineRunsFor } from "./routine-run-window.ts"; import { routineRunLimits } from "./routine-run-limits.ts"; import { runTurnLive } from "./routine-turn-live.ts"; import { batchSaves, flushLaterSaves } from "./save-batch.ts"; import { restartCutStop } from "./memory-freeze-restart.ts";
+import { ROUTINE_RESTARTED, RoutineManager, type Routine, type RoutineRun, type RoutineRunOn, type RoutineRunTrigger } from "./routines.ts"; import { routineThreadModel, type RoutineModelChecks } from "./routine-input.ts";   import { runTurnLive } from "./routine-turn-live.ts"; import { batchSaves, flushLaterSaves } from "./save-batch.ts"; import { restartCutStop } from "./memory-freeze-restart.ts";
 import { CalendarCallManager, type CalendarCall } from "./calendar-calls.ts";
 import { browserRuntimeEnv } from "./browser-runtime.ts";
 
@@ -458,8 +442,8 @@ import { buildBotOverview, type BotOverview, connectedAppsFacts } from "./bot-ov
 import { ProfileRequestService } from "./profile-requests.ts"; 
 import { ModelRequestService } from "./model-requests.ts"; import { createLocalAppsRoutes } from "./routes/local-apps.ts"; import { createLocalApps } from "./local-apps/service.ts"; import { withLocalAppDocs } from "./local-apps/store.ts"; import { bundledStarterApps } from "./local-apps/starters.ts";
 import { startsWithoutCloudComputer } from "./team-setup.ts";
-import { profileRevision, profileSnapshot } from "./profile-revision.ts";
-import { flushAllProfileHistory, flushProfileHistory, readHistory, recordProfileChange, soulChanges } from "./profile-versions.ts";
+
+import { flushAllProfileHistory, flushProfileHistory, readHistory } from "./profile-versions.ts";
 
 import { OutboundRequestService } from "./outbound-requests.ts";
 import { createOutboundHold, OUTBOUND_HOLD_MS } from "./outbound-hold.ts";
@@ -534,21 +518,9 @@ import {
   type AdminActionRow,
   type AdminActor,
 } from "./admin-activity.ts";
-import {
-  frameForMember,
-  memberBody, memberBot, memberFramePayload,
-  noteSeen,
-  notFoundFor,
-  pathSubject,
-  routineForViewer, routineRunVisible, routineVisible,
-  sameAudience,
-  VisibleSet,
-  type FrameContext,
-  type StreamSeen,
-  type Viewer,
-} from "./bot-visibility.ts";
+import { frameForMember, memberBody, memberBot, memberFramePayload, noteSeen, notFoundFor, pathSubject, routineVisible, sameAudience, VisibleSet, type FrameContext, type Viewer } from "./bot-visibility.ts";
 import { describeBrand, loadBrand } from "./brand.ts";
-import { createEventFeed, type EventWriter } from "./routes/event-feed.ts"; import { deliverLiveCodexProgress } from "./sse-fanout.ts";
+import { createEventFeed } from "./routes/event-feed.ts"; import type { SseClient, StreamView } from "./host/event-stream-types.ts"; import { deliverLiveCodexProgress } from "./sse-fanout.ts";
 import { createBotFrames, takesFrame, type BotFrameForm } from "./host/bot-frames.ts";
 import { PhoneSecretSubmissionRegistry } from "./secret-submissions.ts";
 // Keep these two last, so loading the route table leaves module start-up order as is.
@@ -558,7 +530,8 @@ import { isLinkedId } from "./bot-link/protocol.ts"; import { ROUTES } from "./r
 import { createRequestPipeline } from "./host/http-pipeline.ts";
 import { createInternalRoutes } from "./routes/internal.ts";
 import { createAuthRoutes } from "./routes/auth.ts";
-import { createConnectorRoutes } from "./routes/connectors.ts"; import { createBotLinkHost } from "./host/bot-link-host.ts"; import { createLinkLimits, LINK_ACTION_DENIED, LINK_COMMANDS_OFF, LINK_ENGINE_REFUSAL } from "./bot-link/far-side.ts"; import { followRoomMentions } from "./host/bot-link-rooms.ts"; import { standInAmong, standInWriteRefusal } from "./host/stand-in-guard.ts"; import { isBotLinkHeldPath, linkSessionRefusal } from "./routes/bot-link.ts"; import { createSecretCards } from "./host/secret-cards.ts"; import { createSecretCardRoutes } from "./routes/secret-cards.ts"; import { applyIncludedPagesMessage, pagesAccess, pagesNotOffered } from "./pages/access.ts"; import { createPublishedPages } from "./pages/service.ts"; import { createInternalToolRoutes } from "./routes/internal-tools.ts"; import { createHelperSuggestionRoutes } from "./routes/helper-suggestion.ts"; import { createXConnectorRoutes } from "./routes/x-connector.ts"; import { createMoveFreeze, switchAutomationsOff } from "./move-freeze.ts"; import { createMoveFreezeRoutes } from "./routes/move-freeze.ts"; import { createMoveWaits } from "./move-waits.ts"; import { assertBotHere, botMoveRefusal, createBotMoves } from "./bot-moves.ts"; import { arrivalsFile, desktopMainMover, mcpServersHere, staysOnCloud, thisComputerOwner } from "./move-back.ts"; import { createBotMoveRoutes } from "./routes/bot-moves.ts"; import { createConfigReloadRoutes } from "./routes/config-reload.ts";
+import { createConnectorRoutes } from "./routes/connectors.ts";
+import { createBotPageRoutes } from "./routes/bot-page.ts"; import { createBotLinkHost } from "./host/bot-link-host.ts"; import { createLinkLimits, LINK_ACTION_DENIED, LINK_COMMANDS_OFF, LINK_ENGINE_REFUSAL } from "./bot-link/far-side.ts"; import { followRoomMentions } from "./host/bot-link-rooms.ts"; import { standInWriteRefusal } from "./host/stand-in-guard.ts"; import { isBotLinkHeldPath, linkSessionRefusal } from "./routes/bot-link.ts"; import { createSecretCards } from "./host/secret-cards.ts"; import { createSecretCardRoutes } from "./routes/secret-cards.ts"; import { applyIncludedPagesMessage, pagesAccess, pagesNotOffered } from "./pages/access.ts"; import { createPublishedPages } from "./pages/service.ts"; import { createInternalToolRoutes } from "./routes/internal-tools.ts"; import { createHelperSuggestionRoutes } from "./routes/helper-suggestion.ts"; import { createXConnectorRoutes } from "./routes/x-connector.ts"; import { createMoveFreeze, switchAutomationsOff } from "./move-freeze.ts"; import { createMoveFreezeRoutes } from "./routes/move-freeze.ts"; import { createMoveWaits } from "./move-waits.ts"; import { assertBotHere, botMoveRefusal, createBotMoves } from "./bot-moves.ts"; import { arrivalsFile, desktopMainMover, mcpServersHere, staysOnCloud, thisComputerOwner } from "./move-back.ts"; import { createBotMoveRoutes } from "./routes/bot-moves.ts"; import { createConfigReloadRoutes } from "./routes/config-reload.ts";
 import { createHostedSlackRoutes } from "./routes/hosted-slack.ts";
 import { createBotPresetRoutes } from "./routes/bot-presets.ts"; import { createWorkspaceBannerRoutes, workspaceBannerStore, workspaceBannerSummary } from "./routes/workspace-banner.ts";
 import { createBotMemoryRoutes } from "./routes/bot-memory.ts"; import { createBotLibraryRoutes } from "./routes/bot-library.ts";
@@ -620,9 +593,9 @@ import { clearInternalTurn, isInternalTurn, markInternalTurn } from "./internal-
 import { createReactionRoutes } from "./routes/reactions.ts";
 import { createReactions, createRoomReactionNotes, withReactionNotes, type Reactor } from "./reactions.ts";
 import { createPersonReplies } from "./person-replies.ts";
-import { handedOwnServerLender, lendingPerson, lendingPersonKey, ownWindowLender, personKey, relayedPersonKey } from "./person-key.ts"; import { ownWindowLine } from "./own-window-sends.ts";  import { routineLendRefusal, routineLentPersonFrom } from "./routine-lending.ts";
+import { handedOwnServerLender, lendingPerson, lendingPersonKey, ownWindowLender, personKey, relayedPersonKey } from "./person-key.ts"; import { ownWindowLine } from "./own-window-sends.ts";  import { routineLentPersonFrom } from "./routine-lending.ts";
 import { createOutsideLineage, outsideEvent, OUTSIDE_STAYS_HERE } from "./host/outside-lineage.ts";  import { createOutsideWrites } from "./host/outside-writes.ts";
-import { createTeamOwners, type AskViewer } from "./host/team-owners.ts"; import { createTeamMessages } from "./host/team-messages.ts"; import { isPeopleOnlyBotMention, isPeopleOnlyGroupSend, resolveTeamThreadOwner, tagsTeammate } from "./team-mentions.ts"; import { onBotThreadClose } from "./room-thread-close.ts"; import { botsElsewhere } from "./host/message-person-bots.ts";import { createPlaceInbox, guestNameIn, placeInboxViewer } from "./host/place-inbox.ts"; import { relayedTurn } from "./host/relayed-turn.ts";
+import { createTeamOwners } from "./host/team-owners.ts"; import { createTeamMessages } from "./host/team-messages.ts"; import { isPeopleOnlyBotMention, isPeopleOnlyGroupSend, resolveTeamThreadOwner, tagsTeammate } from "./team-mentions.ts"; import { onBotThreadClose } from "./room-thread-close.ts"; import { botsElsewhere } from "./host/message-person-bots.ts";import { createPlaceInbox, guestNameIn, placeInboxViewer } from "./host/place-inbox.ts"; import { relayedTurn } from "./host/relayed-turn.ts";
 import { createSettingNudges } from "./host/setting-nudges.ts"; import { cloudStorage, createPerfHost } from "./perf/perf-host.ts"; import { afterLaunchSettles, launchListening, launchServerPart } from "./perf/launch-probe.ts"; import { footprintOwners } from "./host/bot-footprint-owners.ts"; import { engineOwners } from "./engine-owners.ts"; import { startBotMemoryCapHost } from "./host/bot-memory-cap-host.ts"; import { botMemoryCapReport } from "./bot-memory-cap.ts"; import { createPerfDiagnosticsRoutes } from "./routes/perf-diagnostics.ts"; import { createCachesRoutes } from "./routes/caches.ts"; import { botEnginesLive, createCacheSweepHost, withCacheCounters } from "./cache-sweep/host.ts"; import { createShareAnswer } from "./host/share-answer.ts";
 import { createCardRequester, linePersonKey } from "./host/thread-person.ts";  import { lookedAfterBy } from "./host/looked-after.ts"; import { createActingPeople, HANDED_PEOPLE_FILE, HandedPeople, type HandedRun, keptPrivate, privateHandBack, withPerson } from "./host/acting-person.ts"; import { createTurnCallSignals } from "./host/turn-call-signals.ts";
 import { createThreadRoutes } from "./routes/threads.ts";
@@ -4475,19 +4448,7 @@ function settleTrackedRequest(threadId: string, incoming: ReadonlySet<string> = 
   store.patchMessage(threadId, source.id, { requestPending: false }); savedSteps.requestSettled({ botId: bot.id, threadId, request: source, reply: terminal, after: messages, generations: owner.generations, automated: !personRequest(owner) });
 }
 
-interface SseClient extends EventWriter {
-  admin: boolean;
-  /** On a Team Cloud, who the stream is for: its config frames carry that person's own profile. */
-  person?: SessionRecord;
-  screens: boolean; /** Takes bot frames that carry only the changed thread (`?frames=thread`). */ threadFrames: boolean;
-  appWindow: boolean;
-  /** Revoking or expiring this session must end the stream, not just future requests. */
-  sessionId?: string;
-  viewer: Viewer;
-  seen: StreamSeen;
-  ask: AskViewer;
-}
-const { streams: sseClients, ...teamPresence } = createTeamPresenceHost<SseClient>({ people: teamOwners.people, broadcast, audienceOf: (threadId) => teamHost.audienceOf(threadId), sharedWithOne: (threadId) => conversationShares.readers(threadId) !== null, store: () => store, visibleTo }); type StreamView = Pick<SseClient, "admin" | "person" | "viewer" | "seen" | "ask">;
+const { streams: sseClients, ...teamPresence } = createTeamPresenceHost<SseClient>({ people: teamOwners.people, broadcast, audienceOf: (threadId) => teamHost.audienceOf(threadId), sharedWithOne: (threadId) => conversationShares.readers(threadId) !== null, store: () => store, visibleTo })
 
 let audienceChangedAt = 0;
 function audienceChanged(): void {
@@ -12373,6 +12334,66 @@ const internalRoutes = createInternalRoutes({
 });
 ROUTES.push(internalRoutes);
 
+const botPageRoutes = createBotPageRoutes({
+  store,
+  coordinator,
+  routines: () => routines,
+  hiddenRoutineTarget,
+  ownHome,
+  routineLending,
+  routineModelChecks,
+  actorKey,
+  CLOUD_NOBODY_KEY,
+  withRoutineWriter,
+  cloudRoutineAuthors,
+  cloudOwnerSession,
+  moveFreeze,
+  CLOUD_HOME,
+  ownerStartedRoutineRuns,
+  CLOUD_OWNER_KEY,
+  CLOUD_OUTSIDE_KEY,
+  CLOUD_TEAM,
+  cloudOwnerPerson,
+  openEventFeed,
+  streamView,
+  cursorSeq,
+  lastSeq: () => lastSeq,
+  replayBuffer,
+  botFrames,
+  threadFramesFor,
+  audienceChangedAt: () => audienceChangedAt,
+  STREAM_ID,
+  streamJson,
+  sseClients,
+  cfg,
+  registry,
+  broadcast,
+  configStatus,
+  defaultSelection,
+  hostedModels,
+  selectableInstances,
+  selectionContext,
+  wireBot,
+  previewSystemPrompt,
+  botOverview,
+  requestedTaskBot,
+  cloudCardRefusal,
+  cardAnswererFor,
+  guardedRequestSnapshot,
+  directRequestOwners,
+  runOwners,
+  runActor,
+  handoffs,
+  personStops,
+  liveTurns,
+  directTurnDispatchClaims,
+  messageSender,
+  idleThreads,
+  interruptDirectThread,
+  viewerFor,
+  visibleTo,
+});
+ROUTES.push(botPageRoutes);
 const connectorRoutes = createConnectorRoutes({
   cfg,
   emailHost,
@@ -12539,334 +12560,9 @@ const handleRequest = createRequestPipeline({
   workspaceRequest: (path, method) => path.startsWith("/api/") && path !== "/api/events" && path !== "/api/health" && path !== "/api/sync/changes" && !isBotLinkHeldPath(path) && !isWorkspaceBackupSessionControl(method, path) ? workspaceMaintenance.request() : undefined,
   standInRefusal: (method, url) => standInWriteRefusal(store.standIns, method, url),
   routes: ROUTES,
-  appRoutes: async ({ req, res, url, path, method, auth, viewer, visible }) => {
+  appRoutes: async ({ req, res, url, path, method, auth }) => {
     let m: RegExpMatchArray | null = null;
 
-    // Prompts and replies never leave their transcripts: this projection carries only ids, relationships, labels and timestamps.
-    if (method === "GET" && path === "/api/team-map") {
-      const mapped = new Set(store.bots.filter((bot) => !bot.hidden && visible.bot(bot.id)).map((bot) => bot.id));
-      const collaborations = store.groups
-        .filter(
-          (group) =>
-            group.dm === true &&
-            group.memberIds.length === 2 &&
-            group.memberIds.every((botId) => mapped.has(botId)),
-        )
-        .map((group) => ({
-          groupId: group.id,
-          botIds: [group.memberIds[0], group.memberIds[1]] as [string, string],
-          lastAt: lastRowAt(group.threadId) ?? group.createdAt,
-        }))
-        .sort((a, b) => b.lastAt - a.lastAt);
-      const handoffs = coordinator.liveEdges()
-        .filter((edge) =>
-          mapped.has(edge.sourceBotId)
-          && mapped.has(edge.targetBotId)
-          && (!edge.groupId || visible.group(edge.groupId)));
-      const links = (state: "queued" | "running") =>
-        handoffs.flatMap(({ state: edgeState, ...link }) => edgeState === state ? [link] : []);
-      return json(res, 200, {
-        collaborations,
-        queued: links("queued"),
-        running: links("running"),
-      });
-    }
-
-    if (path === "/api/routines" && method === "GET") {
-      return json(res, 200, {
-        routines: routines!.listRoutines().filter((routine) => routineVisible(routine, visible)).map((routine) => routineForViewer(routine, visible)),
-        runs: routineRunsFor((from, to) => routines!.listRuns(from, to), url.searchParams).filter((run) => routineRunVisible(run, visible)), ...routineHistoryFor(routines!, url.searchParams, (routine) => routineVisible(routine, visible)), runLimits: routineRunLimits(),
-      });
-    }
-    const routineBodyRefusal = (body: unknown, existing?: Routine): { status: number; error: string } | null => {
-      const hidden = hiddenRoutineTarget(body, visible), notYours = null, elsewhere = standInAmong(store.standIns, [(body as { botId?: unknown } | null)?.botId]); if (elsewhere) return { status: 409, error: elsewhere.error };
-      return hidden ? { status: 404, error: hidden } : notYours ?? routineLendRefusal(body, existing, ownHome.owner(auth), routineLending()) ?? routineModelRefusal(body, routineModelChecks, existing);
-    };
-    if (path === "/api/routines" && method === "POST") {
-      const body = await readBody(req);
-      const refused = routineBodyRefusal(body); if (refused) return json(res, refused.status, { error: refused.error });
-      const writer = auth.kind === "session" ? actorKey(auth) : CLOUD_NOBODY_KEY;
-      const routine = withRoutineWriter(writer, () => routines!.create(body));
-      if (cloudRoutineAuthors && cloudOwnerSession(auth)) cloudRoutineAuthors.record(routine.id, routine);
-      cloudRoutineAuthors?.wrote(routine.id, writer);
-      return json(res, 201, { routine });
-    }
-    if (path === "/api/routines/wake" && method === "GET") {
-      return json(res, 200, moveFreeze.frozen() ? { hold: false } : routines!.wakeHold());
-    }
-    let routineMatch = path.match(/^\/api\/routines\/([\w-]+)\/run$/);
-    if (routineMatch && method === "POST") {
-      const run = routines!.runNow(routineMatch[1]);
-      if (run && (CLOUD_HOME ? cloudOwnerSession(auth) : ownerOrAdmin(auth))) { if (ownerStartedRoutineRuns.size >= 2_000) ownerStartedRoutineRuns.delete(ownerStartedRoutineRuns.values().next().value!); ownerStartedRoutineRuns.add(run.id); }
-      return run ? json(res, 201, { run }) : json(res, 404, { error: "no such routine" });
-    }
-    routineMatch = path.match(/^\/api\/routines\/([\w-]+)$/);
-    if (routineMatch && method === "PATCH") {
-      const body = await readBody(req);
-      const refused = routineBodyRefusal(body, routines!.listRoutines().find((candidate) => candidate.id === routineMatch![1])); if (refused) return json(res, refused.status, { error: refused.error });
-      const authors = cloudRoutineAuthors ?? localRoutineAuthors;
-      const before = authors ? routines!.listRoutines().find((candidate) => candidate.id === routineMatch![1]) : undefined;
-      const wasOwners = Boolean(before && authors?.authored(before.id, before));
-      const previous = cloudRoutineAuthors?.writer(routineMatch[1]);
-      // A fingerprint that no longer matches means someone else changed what the routine runs; only the owner rewriting its instructions renews it.
-      const ownerWriterOnly = CLOUD_OWNER_KEY !== null && previous === CLOUD_OWNER_KEY && !cloudRoutineAuthors?.recorded(routineMatch[1]);
-      const ownerAuthors = cloudOwnerSession(auth) && (wasOwners || ownerWriterOnly ||
-        (body && typeof body === "object" && "prompt" in body));
-      const writer = ownerAuthors && CLOUD_OWNER_KEY ? CLOUD_OWNER_KEY
-        : previous === CLOUD_OUTSIDE_KEY && !(body && typeof body === "object" && "prompt" in body) ? previous
-        : auth.kind === "session" && (!cloudOwnerSession(auth) || (CLOUD_TEAM && previous === CLOUD_OUTSIDE_KEY)) ? actorKey(auth)
-          : previous && !cloudOwnerPerson(previous) ? previous : CLOUD_NOBODY_KEY;
-      const routine = withRoutineWriter(writer, () => routines!.update(routineMatch![1], body));
-      if (routine && cloudRoutineAuthors) {
-        if (!cloudOwnerSession(auth)) cloudRoutineAuthors.forget(routine.id);
-        else if (ownerAuthors) cloudRoutineAuthors.record(routine.id, routine);
-        cloudRoutineAuthors.wrote(routine.id, writer);
-      }
-      return routine ? json(res, 200, { routine }) : json(res, 404, { error: "no such routine" });
-    }
-    if (routineMatch && method === "DELETE") {
-      const removed = routines!.remove(routineMatch[1]);
-      if (removed) (cloudRoutineAuthors ?? localRoutineAuthors)?.remove(routineMatch[1]);
-      return removed ? json(res, 200, { ok: true }) : json(res, 404, { error: "no such routine" });
-    }
-    if (path === "/api/routine-runs/seen-all" && method === "POST") {
-      return json(res, 200, { runs: routines!.markAllSeen((run) => routineVisible(run, visible)) });
-    }
-    const runMatch = path.match(/^\/api\/routine-runs\/([\w-]+)\/(cancel|seen)$/);
-    if (runMatch && method === "POST") {
-      const run = runMatch[2] === "cancel"
-        ? await routines!.cancelRun(runMatch[1])
-        : routines!.markSeen(runMatch[1]);
-      return run ? json(res, 200, { run }) : json(res, 404, { error: "no such active run" });
-    }
-
-    if (method === "GET" && path === "/api/events") {
-      let active: SseClient | undefined;
-      return openEventFeed(req, res, auth, writer => {
-        const client: SseClient = {
-          ...writer, ...streamView(auth, viewer),
-          sessionId: auth.kind === "session" ? auth.session.id : undefined,
-          screens: url.searchParams.get("screens") !== "off", threadFrames: url.searchParams.get("frames") === "thread", appWindow: url.searchParams.get("window") === "1",
-        };
-        active = client;
-        const since = cursorSeq(req.headers["last-event-id"]) ?? cursorSeq(url.searchParams.get("since") ?? undefined);
-        const resumed = since !== null && since <= lastSeq && replayBuffer.covers(since, lastSeq)
-          && botFrames.resumable(since, threadFramesFor(client))
-          && !(viewer.kind === "member" && audienceChangedAt > 0 && since <= audienceChangedAt);
-        if (!client.send("hello", JSON.stringify({ kind: "hello", cursor: `${STREAM_ID}:${lastSeq}`, resumed } satisfies ServerFrame))) return;
-        if (resumed) {
-          for (const buffered of replayBuffer) {
-            if (buffered.seq <= since) continue;
-            const json = streamJson(client, buffered);
-            if (json !== null && !client.send(buffered.kind, json, `${STREAM_ID}:${buffered.seq}`)) return;
-          }
-        }
-        sseClients.add(client);
-      }, () => { if (active) sseClients.delete(active); });
-    }
-
-    if (method === "GET" && path === "/api/bot-defaults") {
-      const defaults = structuredClone(cfg.newBotDefaults ?? newBotDefaultsSchema.parse({})), reused = (ms: number) => registry.describe({ reuse: { ms, maxAgeMs: SUGGESTION_MAX_AGE_MS, changed: () => broadcast({ kind: "config", ...configStatus() }) } }), modelSelection = await suggestedSelection({ reused: (age) => reused(age.ms), fresh: () => registry.describe(), select: (instances) => defaultSelection(undefined, instances) });
-      const checker = url.searchParams.get("checker") === "1" && !hostedModels ? otherProviderSelection(selectableInstances<SelectableInstance>(await reused(ENGINE_LIST_REUSE_MS)), defaults.profile.modelSelection?.instanceId ? defaults.profile.modelSelection : modelSelection, selectionContext) : undefined;
-      return json(res, 200, { defaults, modelSelection, suggestedName: pickBotName(store.bots.map(bot => bot.name)), ...(checker === undefined ? {} : { checkerModelSelection: checker }) });
-    }
-    if (method === "POST" && path === "/api/bot-defaults/skills/preview") {
-      const checked = z.object({ source: z.string().min(1).max(2000) }).strict().safeParse(await readBody(req));
-      if (!checked.success) return json(res, 400, { error: checked.error.message });
-      const input = checked.data;
-      const fetched = await fetchSkillFromSource(input.source, fetch, undefined, () => skillImportToken(githubAudience(auth, Boolean(CLOUD_TEAM))));
-      if ("error" in fetched) return json(res, 422, { error: fetched.error });
-      const skills = [];
-      for (const skill of fetched.skills) {
-        const text = skill.files.find(file => file.path === "SKILL.md")?.content.toString("utf8");
-        if (text === undefined) continue;
-        const parsed = parseSkillMd(text);
-        if ("error" in parsed) return json(res, 422, { error: parsed.error });
-        const extra = skill.files.length - 1, skippedWarnings = extra > 0 ? [`${extra} supporting file${extra === 1 ? "" : "s"} left out — a skill added while making a bot keeps only SKILL.md; import it from the bot's Skills afterwards for the whole folder`] : [];
-        const template = botSkillTemplateSchema.safeParse({ name: parsed.name, description: parsed.description, source: skill.source, text,
-          enabled: false, warnings: [...scanSkillText(text), ...skippedWarnings] });
-        if (!template.success) return json(res, 422, { error: template.error.message });
-        skills.push(template.data);
-      }
-      return json(res, 200, { skills });
-    }
-
-    m = path.match(/^\/api\/bots\/([\w-]+)\/soul$/);
-    if (m && method === "GET") {
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      const soul = bot.soul ?? "";
-      const drift = readSoulDrift(bot.id, soul, bot.soulHash ?? "");
-      return json(res, 200, {
-        soul,
-        revision: profileRevision(bot),
-        bytes: Buffer.byteLength(soul, "utf8"),
-        limit: BOT_PROFILE_LIMITS.soul,
-        file: soulFile(bot.id),
-        drift: drift.drift,
-        ...(drift.drift ? { fileText: drift.fileText } : {}),
-      });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/soul\/apply-file$/);
-    if (m && method === "POST") {
-      const body = await readBody(req);
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      if (body?.expectedRevision !== profileRevision(bot)) {
-        return json(res, 409, { error: "This bot's profile changed; reload and look again" });
-      }
-      const drift = readSoulDrift(bot.id, bot.soul ?? "", bot.soulHash ?? "");
-      if (!drift.drift) return json(res, 409, { error: "SOUL.md matches the record; nothing to apply" });
-      if (typeof body?.fileText !== "string" || body.fileText !== drift.fileText) {
-        return json(res, 409, { error: "SOUL.md changed since you read it; reload and look again" });
-      }
-      const parsed = parseBotProfilePatch({ soul: drift.fileText });
-      if (!parsed.ok) return json(res, 400, { error: parsed.error });
-      // store.bot() returns the live record and setSoul mutates it in place: snapshot before the call.
-      const beforeProfile = profileSnapshot(bot);
-      const updated = store.setSoul(bot.id, parsed.patch.soul ?? "");
-      if (!updated) return json(res, 404, { error: "no such bot" });
-      recordProfileChange(bot.id, "file", "ui", beforeProfile, profileSnapshot(updated));
-      const visible = wireBot(updated);
-      broadcast({ kind: "bot", bot: visible });
-      return json(res, 200, { bot: visible });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/soul\/discard-file$/);
-    if (m && method === "POST") {
-      const body = await readBody(req);
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      if (body?.expectedRevision !== profileRevision(bot)) {
-        return json(res, 409, { error: "This bot's profile changed; reload and look again" });
-      }
-      const drift = readSoulDrift(bot.id, bot.soul ?? "", bot.soulHash ?? "");
-      if (!drift.drift || typeof body?.fileText !== "string" || body.fileText !== drift.fileText) {
-        return json(res, 409, { error: "SOUL.md changed since you read it; reload and look again" });
-      }
-      writeSoulMirror(bot.id, bot.soul ?? "");
-      const updated = store.patchBot(bot.id, { soulDrift: false }) ?? bot;
-      const visible = wireBot(updated);
-      broadcast({ kind: "bot", bot: visible });
-      return json(res, 200, { bot: visible });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/system-prompt$/);
-    if (m && method === "GET") {
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      return json(res, 200, previewSystemPrompt(bot));
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/overview$/);
-    if (m && method === "GET") {
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      return json(res, 200, await botOverview(bot, { routine: (routine) => routineVisible(routine, visible), run: (run) => routineRunVisible(run, visible) }));
-    }
-
-    m = path.match(/^\/api\/bots\/([\w-]+)\/history$/);
-    if (m && method === "GET") {
-      if (!store.bot(m[1])) return json(res, 404, { error: "no such bot" });
-      // Profile rows land asynchronously; flush so a client sees its own change.
-      await flushProfileHistory(m[1]);
-      const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit")) || 100));
-      const full = url.searchParams.get("full") === "1";
-      const rows = url.searchParams.get("view") === "changes" ? soulChanges(m[1], readHistory(m[1], limit)) : readHistory(m[1], limit).map((row) => {
-        if (full || row.field !== "soul") return row;
-        const rest: typeof row = { ...row };
-        delete rest.before;
-        delete rest.after;
-        return rest;
-      });
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      return json(res, 200, { rows, revision: profileRevision(bot) });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/history\/rollback$/);
-    if (m && method === "POST") {
-      const body = await readBody(req);
-      await flushProfileHistory(m[1]);
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      if (body?.expectedRevision !== profileRevision(bot)) {
-        return json(res, 409, { error: "This bot's profile changed; reload history before undoing" });
-      }
-      const row = typeof body?.id === "string"
-        ? readHistory(bot.id, Number.MAX_SAFE_INTEGER).find((r) => r.id === body.id && r.field === "soul")
-        : undefined;
-      if (!row || row.field !== "soul" || typeof row.before !== "string") {
-        return json(res, 400, { error: "rollback is available for SOUL.md entries only" });
-      }
-      if (!row.canRestore) {
-        return json(res, 400, { error: row.restoreUnavailableReason });
-      }
-      const parsed = parseBotProfilePatch({ soul: row.before });
-      if (!parsed.ok) return json(res, 400, { error: parsed.error });
-      const before = profileSnapshot(bot);
-      const updated = store.setSoul(bot.id, parsed.patch.soul ?? "");
-      if (!updated) return json(res, 404, { error: "no such bot" });
-      recordProfileChange(bot.id, "user", "rollback", before, profileSnapshot(updated));
-      const visible = wireBot(updated);
-      broadcast({ kind: "bot", bot: visible });
-      return json(res, 200, { bot: visible });
-    }
-
-    m = path.match(/^\/api\/bots\/([\w-]+)\/cards\/([\w-]+)$/);
-    if (m && method === "PATCH") {
-      const body = await readBody(req);
-      if (!body || typeof body !== "object" || Array.isArray(body)) {
-        return json(res, 400, { error: "body must be a JSON object" });
-      }
-      const bot = requestedTaskBot(m[1], body.threadId);
-      const existing = store.messagesFor(bot.threadId).find((msg) => msg.id === m![2]);
-      if (!existing?.card) return json(res, 404, { error: "no such card" });
-      if (existing.card.requestId) {
-        return json(res, 409, { error: "request cards must be answered through the approval endpoint" });
-      }
-      const cloudRefusal = CLOUD_HOME && body.answered !== undefined && auth.kind === "session" ? cloudCardRefusal(auth) : null;
-      if (cloudRefusal) return json(res, 403, refusalText(cloudRefusal));
-      if (Object.keys(body).some((key) => key !== "answered" && key !== "dismissed" && key !== "threadId")) {
-        return json(res, 400, { error: "only answered and dismissed may be changed" });
-      }
-      if (body.answered !== undefined && typeof body.answered !== "string") {
-        return json(res, 400, { error: "answered must be a string" });
-      }
-      if (body.dismissed !== undefined && typeof body.dismissed !== "boolean") {
-        return json(res, 400, { error: "dismissed must be true or false" });
-      }
-      const patched = store.patchMessage(bot.threadId, m[2], {
-        card: {
-          ...existing.card,
-          ...(body.answered !== undefined ? { answered: body.answered } : {}),
-          ...(body.dismissed !== undefined ? { dismissed: body.dismissed } : {}),
-          ...(body.answered !== undefined ? { answeredBy: cardAnswererFor(auth) } : {}),
-        },
-      });
-      return json(res, 200, { message: patched });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/requests\/([A-Za-z0-9_-]{16,80})(\/interrupt)?$/);
-    if (m && ((method === "GET" && !m[3]) || (method === "POST" && m[3]))) {
-      const body = method === "GET" ? { threadId: url.searchParams.get("threadId") } : await readBody(req);
-      const id = z.string().regex(/^[\w-]+$/);
-      const parsed = (method === "GET" ? z.object({ threadId: id }).strict() : z.object({
-        threadId: id, messageId: id, expectedActiveLeafId: id.nullable(),
-        expectedTurnId: z.string().min(1).max(200).nullable(), expectedExecutionId: id.nullable(),
-      }).strict()).safeParse(body);
-      if (!parsed.success) return json(res, 400, { error: "A pinned thread and exact request snapshot are required" });
-      const threadId = parsed.data.threadId;
-      const snapshot = guardedRequestSnapshot(m[1], threadId, m[2]);
-      res.setHeader("cache-control", "private, no-store");
-      if (method === "GET") return json(res, 200, snapshot);
-      assertRequestTarget(snapshot, body);
-      const owner = directRequestOwners.get(threadId);
-      if (snapshot.phase === "untracked" || !owner || owner.messageId !== snapshot.messageId) {
-        return json(res, 409, { error: "This continuation cannot be safely stopped from this interface", code: "guarded_request_untracked" });
-      }
-      if (snapshot.phase === "settled") throw requestConflict("This request has already settled"); const notYours = runOwners.stopRefusal(threadId, runActor(auth)); if (notYours) return json(res, 403, { error: notYours, code: "stop_not_yours" });
-      // No await between comparing the exact lease and revoking it.
-      owner.stopped = true;
-      handoffs.stoppedByPerson(threadId); personStops.stop(threadId, liveTurns.running(threadId), directTurnDispatchClaims.has(threadId), messageSender(auth));
-      const free = idleThreads.stopping(m[1], threadId); await interruptDirectThread(m[1], threadId); free();
-      return json(res, 200, { ok: true, outcome: "stopped" });
-    }
 
 
     m = path.match(/^\/api\/bots\/([\w-]+)\/computer$/);
