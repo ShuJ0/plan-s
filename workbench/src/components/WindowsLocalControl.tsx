@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AlertTriangle, Loader2, MonitorX } from "lucide-react";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
 import { t } from "@/lib/i18n";
+import { desktop } from "@/lib/desktop";
 
 /** On a PC whose screen control isn't running: that bots, and the person's Cloud's bots, can't use its apps and screen,
  * why, and the one fix. */
@@ -16,7 +17,7 @@ export function WindowsLocalControl() {
     setPending(true);
     setError(null);
     try {
-      await window.ogb?.localControl?.retry();
+      await desktop()?.localControl?.retry();
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
     } finally {

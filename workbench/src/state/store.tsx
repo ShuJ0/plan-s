@@ -32,7 +32,7 @@ import type { ModelVariantOption, RuntimeEvent } from "../../shared/runtime-even
 import type { MausColor, MausMotion } from "@/lib/mascot";
 import type { BotAvatarCrop } from "../../shared/bot-avatar";
 import { approvalModeFor, type ApprovalMode } from "../../shared/approval-mode";
-import { askResetBridge, desktopCapabilitiesNow } from "@/lib/desktop"; import { isBotLimitRefusal, showCreatedPaused, stoppedAtBotLimit } from "@/lib/bot-limit";
+import { desktop, askResetBridge, desktopCapabilitiesNow } from "@/lib/desktop"; import { isBotLimitRefusal, showCreatedPaused, stoppedAtBotLimit } from "@/lib/bot-limit";
 import { followBotModel, sameModelSelection } from "../../shared/thread-model";
 import type { BotBodyId } from "../../shared/bot-body";
 import { StoreRefContext } from "./store-ref-context";
@@ -1885,8 +1885,8 @@ type TrustedApprovalBridge = {
 };
 
 export function desktopApprovalBridge(): TrustedApprovalBridge | undefined {
-  if (typeof window === "undefined" || !window.ogb?.approvals) return undefined;
-  return desktopCapabilitiesNow().host.packaged ? window.ogb.approvals : undefined;
+  if (typeof window === "undefined" || !desktop()?.approvals) return undefined;
+  return desktopCapabilitiesNow().host.packaged ? desktop()!.approvals : undefined;
 }
 
 export async function persistTaskApproval(
@@ -2890,7 +2890,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           return updates => applyPeripheralSnapshot({ type: "notificationsHydrated", notifications: Array.isArray(notifications) ? notifications : [] }, updates);
         },
       },
-      ...(window.ogb?.remoteClient?.active ? [] : [{
+      ...(desktop()?.remoteClient?.active ? [] : [{
         key: "webhooks",
         request: async () => {
           const { webhooks, attempts, ingress } = snapshotArrays(await api("/api/webhooks"), "webhooks");

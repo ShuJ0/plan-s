@@ -43,6 +43,7 @@ import { ServiceIcon, type ToolkitCard } from "./ServiceIcon"; import { AppsSect
 import { AppTile, tileStanding, useTileActions, type ConnectWhom } from "./AppTile";
 import { useAppTileWindow } from "./app-tile-window";
 import { appCatalogMemory, loadAppCatalog, onAppCatalog, type AppCatalog, type CatalogPagination, type ConnectorSetup } from "@/lib/app-catalog-cache";
+import { desktop } from "@/lib/desktop";
 export { ServiceIcon, type ToolkitCard } from "./ServiceIcon";
 
 export { preloadConnectedApps, type ConnectorInventory } from "@/lib/connected-apps";
@@ -111,7 +112,7 @@ export function PluginsPanel() {
   const policy = useStoreSelector((state) => state.config?.managedPolicy, sameJson);
   const teamName = useStoreSelector((state) => state.config?.team?.name ?? null);
   const dispatch = useStoreDispatch();
-  const remoteClient = window.ogb?.remoteClient?.active === true;
+  const remoteClient = desktop()?.remoteClient?.active === true;
   const dialogRef = useRef<HTMLDivElement>(null);
   const [cards, setCards] = useState<ToolkitCard[] | null>(() => appCatalogMemory()?.cards ?? null);
   const [source, setSource] = useState<"api" | "curated">(() => appCatalogMemory()?.source ?? "curated");

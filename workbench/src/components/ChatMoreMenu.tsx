@@ -27,6 +27,7 @@ import { UsageBars } from "./EngineUsage";
 import { openConversationDialog, shareChoices } from "./conversation-share/conversation-share";
 import { PUBLISH_ITEM, usePublishItem } from "./publish-template";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { desktop } from "@/lib/desktop";
 
 /** One item list for the chat's ⋯ menu wherever it sits; it lists the threads whenever the sidebar hides them. The
  * Simple bot panel draws the same items as rows, and its Share button holds Publish and the two that export. */
@@ -38,7 +39,7 @@ export function useChatMoreItems(profile: Bot, phoneHeader = false): { items: Si
   const showThreads = useShowThreads();
   const findOpen = useChatFindOpen(bot.threadId);
   const [copyStatus, setCopyStatus] = useState<"copied" | "failed" | null>(null);
-  const remoteClient = window.ogb?.remoteClient?.active === true;
+  const remoteClient = desktop()?.remoteClient?.active === true;
   const usage = usageSummary(bot, state.instances);
   const hasMessages = messages.length > 0;
   const contextAction = useContextAction();

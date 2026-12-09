@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { productName } from "@/lib/brand";
+import { desktop } from "@/lib/desktop";
 import { FEEDBACK_URL, HELP_CENTER_URL, desktopAppVersion, openExternalLink } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
 import { useStoreDispatch } from "@/state/store-select";
@@ -46,7 +47,7 @@ export function AppPage() {
     {ctx.desktop && (
       <SettingsGroup label={t("settings.updates.title")} block="updates">
         <SettingsRows>
-          {window.ogb?.updater ? <><UpdatesRow title={appVersionLine} /><AutoUpdatesRow /></>
+          {desktop()?.updater ? <><UpdatesRow title={appVersionLine} /><AutoUpdatesRow /></>
             // On the app's own page with no updater (a package or store build), the version is live and says why
             // there is no button; only another place's page names This computer.
             : ctx.home || ctx.client ? <SettingRow title={appVersionLine} subtitle={t("settings.updates.fromPackage")}>{null}</SettingRow>
@@ -65,7 +66,7 @@ export function AppPage() {
       </SettingsGroup>
     )}
     {/* Your computers, in Simple too: where a server is added, and where "Let its bots use this computer" is switched. */}
-    {ctx.desktop && (window.ogb?.environments
+    {ctx.desktop && (desktop()?.environments
       ? <ConnectedWorkspacesSettings label={t("settings.app.computers")} description={t("settings.app.computersLine")} />
       : !ctx.client && <PlacesFromHere />)}
     {ctx.desktop && ctx.advanced && <RemoteComputerSection hideWhenUnavailable legacyOnly />}
@@ -76,7 +77,7 @@ export function AppPage() {
         {ctx.advanced && <SettingsLinkRow title={t("sidebar.menu.feedback")} external onClick={() => void openExternalLink(FEEDBACK_URL)} />}
         {ctx.advanced && <SettingsLinkRow title={t("sidebar.menu.shortcuts")} onClick={() => { dispatch({ type: "toggleAppSettings", open: false }); dispatch({ type: "toggleShortcuts", open: true }); }} />}
         {ctx.advanced && !ctx.client && <ReplayTourRow />}
-        {desk && (window.ogb?.exportDiagnostics ? <DiagnosticsRow simple /> : ctx.advanced && <InertRow title={t("settings.app.diagnostics")}
+        {desk && (desktop()?.exportDiagnostics ? <DiagnosticsRow simple /> : ctx.advanced && <InertRow title={t("settings.app.diagnostics")}
           control={<button type="button" className="ui-button" tabIndex={-1}>{t("settings.diagnostics.export")}</button>} />)}
         <div data-settings-block="about" className="contents">
           <SettingsLinkRow title={t("settings.app.about", { app: productName() })} onClick={() => setAbout(true)} />
@@ -93,8 +94,8 @@ function PlacesFromHere() {
   const { place, ctx } = useSettingsShell();
   const others = useOtherPlaces("app");
   const computer = useSwitchToComputer();
-  const workspaces = window.ogb?.workspaces;
-  const lend = window.ogb?.lendComputer;
+  const workspaces = desktop()?.workspaces;
+  const lend = desktop()?.lendComputer;
   const choose = lend?.choose;
   if (!workspaces) return null;
   return <>
@@ -132,7 +133,7 @@ export function GeneralPage() {
         <LanguageRow simple />
         <SendKeyRow simple />
         <FollowUpRow simple />
-        {window.ogb?.talkShortcut ? <TalkShortcutRow /> : elsewhere(window.ogb?.talkShortcut, ctx) && ctx.cloud ? <InertRow title={t("settings.search.talk")} control={<span className="text-[13px] leading-5 text-ink-secondary">{t("settings.general.talkOff")}</span>} /> : null}
+        {desktop()?.talkShortcut ? <TalkShortcutRow /> : elsewhere(desktop()?.talkShortcut, ctx) && ctx.cloud ? <InertRow title={t("settings.search.talk")} control={<span className="text-[13px] leading-5 text-ink-secondary">{t("settings.general.talkOff")}</span>} /> : null}
       </SettingsRows>
     </SettingsGroup></AdvancedPagePart>
     <AdvancedPagePart anchor="notifications"><SettingsGroup label={t("notifications.title")} block="notifications"
@@ -141,7 +142,7 @@ export function GeneralPage() {
     </SettingsGroup></AdvancedPagePart>
     {ctx.desktop && !ctx.client && (
       <AdvancedPagePart anchor="startup"><SettingsGroup label={t("settings.general.startup")} block="startup">
-        <SettingsRows>{window.ogb?.openAtLogin ? <OpenAtLoginRow simple /> : <InertRow title={t("settings.openAtLogin.title")} control={<Switch checked={false} tabIndex={-1} aria-label={t("settings.openAtLogin.title")} />} />}</SettingsRows>
+        <SettingsRows>{desktop()?.openAtLogin ? <OpenAtLoginRow simple /> : <InertRow title={t("settings.openAtLogin.title")} control={<Switch checked={false} tabIndex={-1} aria-label={t("settings.openAtLogin.title")} />} />}</SettingsRows>
       </SettingsGroup></AdvancedPagePart>
     )}
   </>;

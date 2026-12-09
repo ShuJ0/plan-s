@@ -32,6 +32,7 @@ import { Layer, useIsTopLayer } from "./Layer";
 import { LocalComputerAutoWarning } from "./LocalComputerAutoWarning";
 import { SettingRow, SettingsLinkRow } from "./SettingsPrimitives";
 import { Select } from "./Select";
+import { desktop } from "@/lib/desktop";
 
 /** This build has no teams: no team lists people to report to. */
 type TeamPeople = { admin?: boolean; people: Array<{ email: string; name: string; you?: boolean }> };
@@ -80,7 +81,7 @@ function NewBotEditor({ defaultsMode = false, onClose, onCreated, readyBotId }: 
   const showThreads = useShowThreads();
   const sections = useAdvancedMode() ? SECTIONS : SECTIONS.filter((section) => section !== "Model");
   const [everyone, setEveryone] = useState(false);
-  const choosesVisibility = !team && !defaultsMode && typeof window !== "undefined" && !window.ogb && ownerOrAdmin === true;
+  const choosesVisibility = !team && !defaultsMode && typeof window !== "undefined" && !desktop() && ownerOrAdmin === true;
   const dialog = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;

@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { LOCAL_VIEWER, welcomeViewer, type WelcomeViewer } from "@/lib/onboarding";
 import { api } from "@/state/store";
+import { desktop } from "@/lib/desktop";
 
 /**
- * Security: a remote page the desktop app loads gets a reduced but truthy window.ogb without remoteClient, and is no
+ * Security: a remote page the desktop app loads gets a reduced but truthy desktop bridge without remoteClient, and is no
  * more the owner than a browser.
  */
 export function localDesktopPage(): boolean {
-  return window.ogb?.remoteClient !== undefined;
+  return desktop()?.remoteClient !== undefined;
 }
 
 export function useWelcomeViewer(): WelcomeViewer | null {

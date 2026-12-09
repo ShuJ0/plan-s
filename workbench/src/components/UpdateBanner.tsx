@@ -4,6 +4,7 @@ import { updaterMessage, useUpdaterState } from "@/lib/updater";
 import { productName } from "../lib/brand";
 import { t } from "@/lib/i18n";
 import { NoticeToast } from "./NoticeCard";
+import { desktop } from "@/lib/desktop";
 
 const primaryAction =
   "flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-accent py-1.5 text-[13px] font-medium text-white transition-colors disabled:cursor-default disabled:bg-control disabled:text-ink-secondary";
@@ -49,13 +50,13 @@ export function UpdateBanner({ sidebarIndicator = false }: UpdateBannerProps) {
   useEffect(() => setPending(null), [status]);
 
   if (s?.updated && ["idle", "checking", "downloading", "preparing"].includes(s.status)) {
-    return <UpdatedLine version={s.updated} onSeen={() => void window.ogb?.updater?.seen?.().catch(() => {})} />;
+    return <UpdatedLine version={s.updated} onSeen={() => void desktop()?.updater?.seen?.().catch(() => {})} />;
   }
   if (!s || s.status === "idle" || s.status === "checking" || s.status === "downloading" || s.status === "preparing") return null;
   if (sidebarIndicator && (s.status === "downloaded" || s.status === "installing")) return null;
   const key = `${s.status}:${s.version ?? ""}`;
   if (dismissed === key) return null;
-  const updater = window.ogb!.updater!;
+  const updater = desktop()!.updater!;
 
   const installing = s.status === "installing";
   // Ubuntu system packages can't be swapped under a running app: the command is copied and a terminal opens.

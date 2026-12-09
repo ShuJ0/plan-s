@@ -5,7 +5,8 @@ import { FISH_TTS_MODELS, type FishTtsModel } from "../../shared/fish-voice";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check, Loader2, Volume2 } from "lucide-react";
 
-import { api, useStore, type Bot, type ConfigStatus } from "@/state/store";
+import { api, type Bot, type ConfigStatus } from "@/state/store";
+import { useSettingsStore } from "@/state/store-domains";
 import { sendConfig } from "@/state/config-write-store";
 import { useDesktopCapabilities } from "@/components/DesktopCapabilities";
 import { speaker } from "@/lib/tts";
@@ -29,6 +30,7 @@ import { Switch } from "./SettingsPrimitives";
 import { KeysLink } from "./keys/KeysLink";
 import { VOICE_PLAYBACK_RATES } from "../../shared/voice-playback";
 import { imeComposing } from "@/lib/send-key";
+import { desktop } from "@/lib/desktop";
 
 export function VoiceSettings({
   bot,
@@ -39,8 +41,8 @@ export function VoiceSettings({
   onPatch: (patch: Partial<Pick<Bot, "voice" | "speakReplies" | "voiceNotes" | "voiceNoteEveryReply">> & { voicePlaybackRate?: number | null }) => void;
   workspaceConfigurationLocked?: boolean;
 }) {
-  const { state, dispatch } = useStore();
-  const tts = state.config?.tts;
+  const { config, dispatch } = useSettingsStore();
+  const tts = config?.tts;
   const advanced = useAdvancedMode();
 
   const [keyDraft, setKeyDraft] = useState<VoiceKeyDraft>({ provider: null, value: "" });
@@ -242,8 +244,9 @@ export function VoiceSettings({
     if (!nextKey || !cloudProvider || keyDraft.provider !== cloudProvider.id) return Promise.resolve();
     setSaving(true);
     setError(null);
-    const request = window.ogb?.setCredential
-      ? window.ogb.setCredential(cloudProvider.credential, nextKey)
+    const bridge = desktop();
+    const request = bridge?.setCredential
+      ? bridge.setCredential(cloudProvider.credential, nextKey)
       : sendConfig({ patch: { tts: { [cloudProvider.configField]: nextKey } } });
     return request
       .then((status: ConfigStatus) => {

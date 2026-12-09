@@ -1,4 +1,5 @@
 import { openExternalLink } from "./app-links";
+import { desktop } from "@/lib/desktop";
 
 export interface PendingAuthorization {
   url: string;
@@ -14,7 +15,7 @@ export function reusableConnectionUrl(page: PendingAuthorization | null | undefi
 
 /** Reserve the tab during the click, before an authorization request consumes the browser's user activation. */
 export function reserveConnectionPage() {
-  const appOpensLinks = Boolean(window.ogb);
+  const appOpensLinks = Boolean(desktop());
   let page: Window | null = null;
   let navigated = false;
   let cancelled = false;

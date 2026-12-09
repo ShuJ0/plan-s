@@ -11,6 +11,7 @@ import { engineReady } from "./EngineLibrary";
 import { ConnectAiDialog } from "./onboarding/ConnectAi";
 import { ConnectAiPlaceContext } from "@/lib/connect-ai-events";
 import { useWelcomeAi } from "./onboarding/welcome-ai";
+import { desktop } from "@/lib/desktop";
 
 const STEPS: Record<SetupStep, { label: LocaleKey; icon: LucideIcon }> = {
   ai: { label: "helperIntro.step.ai", icon: Sparkles },
@@ -45,7 +46,7 @@ export function HelperSetup() {
     ownBots,
     onCloud,
     team,
-    remote: typeof window !== "undefined" && window.ogb?.remoteClient?.active === true,
+    remote: typeof window !== "undefined" && desktop()?.remoteClient?.active === true,
   });
   if (!steps.length) return null;
   return (

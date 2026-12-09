@@ -12,6 +12,7 @@ import {
 } from "@/lib/place-reach";
 import type { Device } from "@/lib/devices";
 import { placeDiagnosis } from "@/lib/place-reach";
+import { desktop } from "@/lib/desktop";
 const ICON = { ok: Check, failed: X, unchecked: Circle } as const;
 
 /** The steps, what to try, and Copy diagnostics: shown under a failure message and in Settings, never on its own. */
@@ -65,7 +66,7 @@ const hostOf = (address: string) => { try { return new URL(address).hostname.rep
 function usePeerOnline(address: string | undefined, ask: boolean): boolean | undefined {
   const [online, setOnline] = useState<boolean | undefined>(undefined);
   useEffect(() => {
-    const peers = window.ogb?.workspaces?.tailscalePeers;
+    const peers = desktop()?.workspaces?.tailscalePeers;
     if (!ask || !address || typeof peers !== "function") return;
     let current = true;
     const host = hostOf(address);

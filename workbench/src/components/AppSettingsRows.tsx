@@ -22,10 +22,11 @@ import { alternateSendLabel, parseFollowUpDefault, setFollowUpDefault, useFollow
 import { effectiveLanguage, setLanguageChoice, useLanguageChoice } from "@/lib/language-preference";
 import { Select } from "./Select";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { desktop } from "@/lib/desktop";
 
 export function UpdatesRow({ title = t("settings.updates.title") }: { title?: string }) {
   const s = useUpdaterState();
-  const updater = window.ogb?.updater;
+  const updater = desktop()?.updater;
   if (!s || !updater) return null;
   const label =
     s.status === "checking"
@@ -83,7 +84,7 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
 
 export function AutoUpdatesRow() {
   const s = useUpdaterState();
-  const setAutomatic = window.ogb?.updater?.setAutomatic;
+  const setAutomatic = desktop()?.updater?.setAutomatic;
   if (!s || !setAutomatic) return null;
   const on = s.automatic !== false;
   return (

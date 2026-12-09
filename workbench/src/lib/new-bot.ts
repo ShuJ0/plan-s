@@ -8,6 +8,7 @@ import { isBotLimitRefusal, showCreatedPaused } from "./bot-limit";
 import { createConfiguredBot } from "./create-configured-bot";
 import { t } from "./i18n";
 import { botCreated } from "./product-events";
+import { desktop } from "@/lib/desktop";
 
 export interface BotDefaultsAnswer { defaults: NewBotDefaults; modelSelection: ModelSelection; suggestedName: string }
 
@@ -64,7 +65,7 @@ export function audiencePlacement(audience: NewBotAudience, department: string |
   return { ...(department ? { section: department } : {}), ...(audience === "everyone" ? { visibility: "everyone" as const } : {}) };
 }
 
-const remoteClient = () => typeof window !== "undefined" && window.ogb?.remoteClient?.active === true;
+const remoteClient = () => typeof window !== "undefined" && desktop()?.remoteClient?.active === true;
 
 /** A team's User makes a bot of their own, which takes the server's own defaults: its department, whom it answers to
  * and what it may do are an admin's. A Lead's choice of department or Everyone is applied by the routes they may use,

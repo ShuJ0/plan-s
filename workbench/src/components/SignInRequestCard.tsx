@@ -14,6 +14,7 @@ import { ASK_CHIP, ASK_CHIP_IDLE, askPrimary, ASK_QUIET_BUTTON, AskCard, AskSett
 import { HandoffCard } from "./HandoffCard";
 import { LoginForm } from "./LoginForm";
 import { VaultChoices } from "./VaultChoices";
+import { desktop } from "@/lib/desktop";
 
 // Security: a saved login is encrypted on the server and filled by fill_login; neither the bot nor any screen ever gets
 // it back.
@@ -130,7 +131,7 @@ export function SiteSignInCard({ botId, botName, color, threadId, message, stays
     else dispatch({ type: "openSignIn", botId, messageId: message.id, url: card.url, site: card.site, place: card.place });
   };
   // fill_login reaches only the built-in browser (and My Chrome); a desktop paired to another host relays no passwords.
-  const canSave = card.place === "browser" && window.ogb?.remoteClient?.active !== true;
+  const canSave = card.place === "browser" && desktop()?.remoteClient?.active !== true;
   let pageHost = card.site;
   try { pageHost = new URL(card.url).hostname; } catch {}
   return (

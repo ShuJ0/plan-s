@@ -89,3 +89,34 @@ describe("initial desktop capabilities", () => {
     expect(desktop.initialDesktopCapabilities().dictation).toMatchObject({ available: false, reasonCode: "desktop-app-required" });
   });
 });
+
+describe("the desktop port", () => {
+  it("hands the page the bridge the preload exposed", async () => {
+    const ogb = { platform: "darwin" };
+    vi.stubGlobal("window", { ogb });
+    const desktop = await import("./desktop");
+    expect(desktop.desktop()).toBe(ogb);
+  });
+
+  it("installs a fake bridge, including no bridge, and resets to the real one", async () => {
+    vi.stubGlobal("window", { ogb: { platform: "linux" } });
+    const desktop = await import("./desktop");
+    desktop.installFakeDesktop({ platform: "win32" });
+    expect(desktop.desktop()?.platform).toBe("win32");
+    desktop.resetFakeDesktop();
+    expect(desktop.desktop()?.platform).toBe("linux");
+    desktop.installFakeDesktop(null);
+    expect(desktop.desktop()).toBeUndefined();
+    desktop.resetFakeDesktop();
+    expect(desktop.desktop()?.platform).toBe("linux");
+  });
+
+  it("builds capabilities from the installed fake", async () => {
+    vi.stubGlobal("window", {});
+    const desktop = await import("./desktop");
+    desktop.installFakeDesktop({ platform: "darwin" });
+    expect(desktop.initialDesktopCapabilities().dictation).toEqual({ available: true, engine: "apple-speech", onDevice: true });
+    desktop.resetFakeDesktop();
+    expect(desktop.initialDesktopCapabilities().dictation).toEqual({ available: false, engine: "none", onDevice: false, reasonCode: "desktop-app-required" });
+  });
+});

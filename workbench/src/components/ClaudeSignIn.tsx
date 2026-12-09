@@ -13,6 +13,7 @@ import {
 } from "@/lib/claude-sign-in";
 import { openKeySettings } from "./keys/key-focus";
 import { signInInterrupted, type DeviceSignInStatus } from "./DeviceSignIn";
+import { desktop } from "@/lib/desktop";
 
 const SIGN_IN_HOSTS = ["claude.com", "claude.ai", "console.anthropic.com", "platform.claude.com"];
 const STATUS_POLL_MS = 4_000;
@@ -55,7 +56,7 @@ const errorText = (cause: unknown, fallback: string) => cause instanceof Error &
 
 function ApiKeyLink() {
   const dispatch = useStoreDispatch();
-  if (typeof window !== "undefined" && window.ogb?.remoteClient?.active === true) return null;
+  if (typeof window !== "undefined" && desktop()?.remoteClient?.active === true) return null;
   return (
     <button type="button" data-claude-api-key="" onClick={() => dispatch(openKeySettings("anthropic"))}
       className="cursor-pointer text-[12px] font-medium text-accent-text hover:underline">
@@ -273,7 +274,7 @@ function InAppSignIn({ instance, own, onDone, onStart }: {
   if (flowId && link) {
     step1 = (
       <a href={link} target="_blank" rel="noopener noreferrer" data-claude-open="" className="ui-button" onClick={(event) => {
-        if (window.ogb?.openExternal) { event.preventDefault(); void openExternalLink(link); }
+        if (desktop()?.openExternal) { event.preventDefault(); void openExternalLink(link); }
       }}>{openLabel}</a>
     );
   }

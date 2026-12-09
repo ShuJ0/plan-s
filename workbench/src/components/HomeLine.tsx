@@ -11,6 +11,7 @@ import { computerName } from "@/lib/places";
 import { setNotificationPlace } from "@/lib/notify";
 import { sendConfig } from "@/state/config-write-store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { desktop } from "@/lib/desktop";
 
 type Line = { kind: "left"; name: string } | { kind: "clean"; saved?: boolean } | { kind: "profile"; name?: string };
 
@@ -38,7 +39,7 @@ function ConnectAiLink() {
  * it is separate from My Cloud: words only, so its ✕ closes them for good in that workspace, and they go by themselves after
  * a few days (homeLineStage); connecting an AI stays offered while none is ready. */
 export function HomeLine() {
-  const bridge = !window.ogb?.remoteClient?.active ? window.ogb?.workspaces : undefined;
+  const bridge = !desktop()?.remoteClient?.active ? desktop()?.workspaces : undefined;
   const record = useStoreSelector((state) => state.config?.onboarding);
   const instances = useStoreSelector((state) => state.instances);
   const dispatch = useStoreDispatch();

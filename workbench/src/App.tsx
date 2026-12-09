@@ -77,6 +77,7 @@ import { refreshPublishedApps } from "@/lib/own-published-apps";
 import { serverFetch } from "@/lib/relay-server";
 import { replaceUrl } from "@/lib/replace-url";
 import { api } from "@/state/api";
+import { desktop } from "@/lib/desktop";
 
 /** A version for the inbox loader key: changes whenever something newly waits on the person. */
 function needsYouVersion(bots: readonly { id: string; activity?: string; tasks?: readonly { activity?: string; unread?: boolean }[] }[], groups: ReadonlyArray<{ unread?: boolean }>, notifications: ReadonlyArray<{ read: boolean }>): string {
@@ -100,7 +101,7 @@ function Shell({ viewer: _viewer }: { viewer: WelcomeViewer | null }) {
   const unreadCount =
     state.bots.filter((bot) => !bot.hidden && !isPlaceId(bot.id)).reduce((sum, bot) => sum + botUnreadCount(bot), 0) +
     state.groups.filter((group) => group.unread).length;
-  const remoteClient = window.ogb?.remoteClient?.active === true;
+  const remoteClient = desktop()?.remoteClient?.active === true;
   const twoSidePanelsFit = useMediaQuery(TWO_SIDE_PANELS_FIT, true);
   const sidebarAndPanelFit = useMediaQuery(SIDEBAR_AND_PANEL_FIT, true);
   const sidebarAndNarrowPanelFit = useMediaQuery(SIDEBAR_AND_NARROW_PANEL_FIT, true);
@@ -111,7 +112,8 @@ function Shell({ viewer: _viewer }: { viewer: WelcomeViewer | null }) {
   }, [sidebarInline, state.forkPanel, dispatch]);
   useRememberedSidePanel(state, dispatch, { enabled: sidebarInline, inspector: !remoteClient });
   useEffect(() => {
-    if (!window.ogb?.environments) return;
+    const bridge = desktop();
+    if (!bridge?.environments) return;
     const open = (computerId?: string | null) => {
       if (computerId) {
         const target = new URL(window.location.href);
@@ -127,7 +129,7 @@ function Shell({ viewer: _viewer }: { viewer: WelcomeViewer | null }) {
       replaceUrl(`${url.pathname}${url.search}${url.hash}`);
       open();
     }
-    return window.ogb.environments.onOpenSettings?.(open);
+    return bridge.environments.onOpenSettings?.(open);
   }, [dispatch]);
   useExternalChatLinks(state, dispatch); useDesktopNotificationOpens(state, dispatch); useNewBotFromOtherPlace(state.hydrated === true, useCallback(() => dispatch({ type: "newBot" }), [dispatch]));
   usePresence(state, dispatch);
@@ -234,7 +236,8 @@ function Shell({ viewer: _viewer }: { viewer: WelcomeViewer | null }) {
   useThreadCycleKeys();
   useReadShownChatOnFocus();
   useEffect(() => {
-    if (window.ogb?.setUnreadCount) window.ogb.setUnreadCount(unreadCount);
+    const bridge = desktop();
+    if (bridge?.setUnreadCount) bridge.setUnreadCount(unreadCount);
     else showBrowserUnread(unreadCount);
   }, [unreadCount]);
 
@@ -295,11 +298,11 @@ function Shell({ viewer: _viewer }: { viewer: WelcomeViewer | null }) {
     state.pluginsOpen;
 
   useEffect(() => {
-    return window.ogb?.onOpenAppSettings?.(section => dispatch({ type: "toggleAppSettings", open: true, ...(isSettingsPage(section) ? { section } : {}) }));
+    return desktop()?.onOpenAppSettings?.(section => dispatch({ type: "toggleAppSettings", open: true, ...(isSettingsPage(section) ? { section } : {}) }));
   }, [dispatch]);
 
   useEffect(() => {
-    return window.ogb?.desktopViewer?.onState((viewer) => {
+    return desktop()?.desktopViewer?.onState((viewer) => {
       if (viewer.open || !viewer.contextId) return;
       const botId = viewer.contextId, release = viewerClosedRelease(botId);
       if (release) void serverFetch(`/api/bots/${botId}/computer/control`, {
@@ -460,7 +463,7 @@ function Shell({ viewer: _viewer }: { viewer: WelcomeViewer | null }) {
       </div>
       {/* Last child on purpose: Blink resolves -webkit-app-region in DOM order, so no-drag buttons must follow every drag region. */}
       <WindowCaptionButtons
-        visible={capabilities.windowChrome === "win-caption" && Boolean(window.ogb?.windowControls)}
+        visible={capabilities.windowChrome === "win-caption" && Boolean(desktop()?.windowControls)}
       />
     </div>
   );

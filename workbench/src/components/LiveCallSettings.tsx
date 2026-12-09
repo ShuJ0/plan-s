@@ -15,6 +15,7 @@ import { LiveProviderSettings } from "./LiveProviderSettings";
 import { BotLiveVoiceSelect } from "./BotLiveVoiceSelect";
 import { KeysLink } from "./keys/KeysLink";
 import { Select } from "./Select";
+import { desktop } from "@/lib/desktop";
 
 const IDLE_CHOICES = [1, 2, 3, 5, 10, 15, 30, 60];
 const HISTORY_MESSAGE_CHOICES = [0, 4, 8, 16, 32, 64, 100, 128, 200];
@@ -74,8 +75,9 @@ export function LiveCallSettings({ bot, onClose }: { bot?: Pick<Bot, "id" | "nam
     setSaving(true);
     setError(null);
     try {
-      const status: ConfigStatus = window.ogb?.setCredential
-        ? await window.ogb.setCredential("openaiLiveKey", "")
+      const bridge = desktop();
+      const status: ConfigStatus = bridge?.setCredential
+        ? await bridge.setCredential("openaiLiveKey", "")
         : await sendConfig({ patch: { live: { key: "" } } });
       dispatch({ type: "configStatus", config: status });
     } catch (removeError) {

@@ -10,6 +10,7 @@ import { Select } from "./Select";
 import { WorkersAiKeyCard } from "./WorkersAiKeyCard";
 import { openKeySettings } from "./keys/key-focus";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { desktop } from "@/lib/desktop";
 
 type CustomApi = "systemone" | "decisions" | "chat";
 const customApiOf = (api: string | undefined): CustomApi => (api === "decisions" || api === "chat" ? api : "systemone");
@@ -227,8 +228,9 @@ export function DecisionModelSettings() {
     setError(null);
     setVerdict(null);
     try {
-      const status = window.ogb?.setCredential
-        ? await window.ogb.setCredential(KEY_SLOT[provider].credential, draft)
+      const bridge = desktop();
+      const status = bridge?.setCredential
+        ? await bridge.setCredential(KEY_SLOT[provider].credential, draft)
         : await sendConfig({ patch: { decider: { [KEY_SLOT[provider].field]: draft } } });
       applied(status);
       setValue("");

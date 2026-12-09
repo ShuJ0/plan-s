@@ -3,6 +3,7 @@ import { t } from "./i18n";
 import { serverErrorText } from "./server-error";
 import { forgetSharedSession } from "./session-reuse";
 import { serverFetch } from "./relay-server";
+import { desktop } from "@/lib/desktop";
 
 export interface EnvironmentDescriptor {
   environmentId: string;
@@ -148,7 +149,7 @@ function deviceFromUserAgent(userAgent: string): { browser: DeviceBrowser; os?: 
 }
 
 /** The desktop app's window is Chromium too, so its user agent alone would name it Chrome. */
-export function defaultDeviceLabel(userAgent: string = navigator.userAgent, desktopApp = typeof window !== "undefined" && Boolean(window.ogb?.workspaces)): string {
+export function defaultDeviceLabel(userAgent: string = navigator.userAgent, desktopApp = typeof window !== "undefined" && Boolean(desktop()?.workspaces)): string {
   const { browser, os } = deviceFromUserAgent(userAgent);
   const browserName = desktopApp ? productName() : t(`pair.deviceBrowser.${browser}`);
   if (!os) return browserName;

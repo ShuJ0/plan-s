@@ -10,6 +10,7 @@ import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { tableDelimiter } from "@/lib/table-helpers";
 import { PREVIEW_MAX_BYTES } from "../../shared/upload-limits";
+import { desktop } from "@/lib/desktop";
 
 /** Security: the frame may draw what the file carries inline, and fetch nothing at all. */
 export const HTML_PREVIEW_CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; media-src data:";
@@ -60,7 +61,7 @@ export function htmlPreviewDocument(source: string): string {
 /** The desktop app opens a copy of the page in this computer's default browser. Security: never on the web or in the
  * Cloud app, where a page would have to run on the app's own origin, nor while the window shows another computer. */
 export function htmlBrowserBridge(): ((source: string, name: string) => Promise<unknown>) | undefined {
-  const ogb = typeof window === "undefined" ? undefined : window.ogb;
+  const ogb = typeof window === "undefined" ? undefined : desktop();
   return ogb?.remoteClient?.active ? undefined : ogb?.openHtmlInBrowser;
 }
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { tapHaptic } from "./haptics";
+import { desktop } from "@/lib/desktop";
 
 export type CopyResult = "copied" | "empty" | "failed";
 export type CopyFeedback = "idle" | "copied" | "failed";
@@ -83,7 +84,7 @@ export async function copyText(content: string | Promise<string>): Promise<CopyR
   }
   if (!text.trim()) return "empty";
   try {
-    if (typeof window !== "undefined" && (await window.ogb?.copyText?.(text)) === true) return "copied";
+    if (typeof window !== "undefined" && (await desktop()?.copyText?.(text)) === true) return "copied";
   } catch {
   }
   return writeLegacy(text) ? "copied" : "failed";

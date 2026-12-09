@@ -28,6 +28,7 @@ import { RoomFeedRow, type FeedRowActions, type FeedRowData } from "./RoomFeedRo
 import { useRoomThreads, type FeedThread } from "./use-room-threads";
 import { useRoomWorkStatuses } from "./use-room-work";
 import type { WorkStatus } from "@/lib/room-work";
+import { desktop } from "@/lib/desktop";
 
 /** How near the foot the feed counts as being read there, so a new thread keeps it at the foot. */
 const FOOT_PX = 48;
@@ -76,7 +77,7 @@ export function RoomFeedView({ group }: { group: Group }) {
   const notice = useStoreSelector((state) => state.notice);
   const openThread = useStoreSelector((state) => (state.forkPanel?.kind === "group" && state.forkPanel.ownerId === group.id ? state.forkPanel.threadId : null));
   const advanced = useAdvancedMode();
-  const remoteClient = window.ogb?.remoteClient?.active === true;
+  const remoteClient = desktop()?.remoteClient?.active === true;
   const simpleHeader = simpleRoomHeader({ advanced, remoteClient, group });
   const members = useMemo(() => group.memberIds.map((id) => bots.find((bot) => bot.id === id)).filter((bot): bot is Bot => Boolean(bot)), [group.memberIds, bots]);
   const [membersOpen, setMembersOpen] = useState(false);

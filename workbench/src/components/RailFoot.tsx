@@ -9,6 +9,7 @@ import { useStoreDispatch } from "@/state/store-select";
 
 import { AboutDialog } from "./lazy-views";
 import { usePlanEntry, useSessionState, type PlanEntry } from "./SidebarProfileMenu";
+import { desktop } from "@/lib/desktop";
 
 const RAIL_BUTTON = "relative flex size-7 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-ink/[0.06] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 const buttonClass = (open = false) => cn(RAIL_BUTTON, open && "bg-ink/[0.06] text-ink");
@@ -51,7 +52,7 @@ function FootButtons({ view }: { view: FootView }) {
 
 /** What the foot asks the page beside it to open; main accepts only these (RAIL_ACTIONS, electron/chrome-rail.mjs). */
 type RailAction = "plan" | "shortcuts" | "about";
-const railAct = (action: RailAction) => void window.ogb?.rail?.act?.(action)?.catch(() => {});
+const railAct = (action: RailAction) => void desktop()?.rail?.act?.(action)?.catch(() => {});
 
 /** The window rail's foot, on the rail's own page: what it opens, it asks the page beside it to open (RailFootRelay), and
  * that page says when it has news. The rail's page has no store of its own; the plan comes from this desktop's account. */
@@ -70,7 +71,7 @@ function RailFootButtons({ onMenu }: { onMenu: (open: boolean) => void }) {
 export function RailFootRelay() {
   const dispatch = useStoreDispatch();
   const [about, setAbout] = useState(false);
-  useEffect(() => window.ogb?.rail?.onAct?.((action) => {
+  useEffect(() => desktop()?.rail?.onAct?.((action) => {
     if (action === "plan") dispatch({ type: "toggleAppSettings", open: true, section: "plan" });
     else if (action === "shortcuts") dispatch({ type: "toggleShortcuts", open: true });
     else setAbout(true);

@@ -21,6 +21,7 @@ import { loadFullThread } from "@/state/message-history";
 import { visibleMessages } from "@/state/snapshot-navigation";
 import type { Bot, Message } from "@/state/store";
 import { useStoreSelector } from "@/state/store-select";
+import { desktop } from "@/lib/desktop";
 
 type Named = ConversationSpeaker & { botId: string };
 
@@ -72,7 +73,7 @@ export function HandoffExchangeView({ exchange: { asker, helper, threadId, id, e
   };
   const bots = useStoreSelector((state) => state.bots);
   const { dragProps, noDragStyle } = useCaptionChrome();
-  const remoteClient = window.ogb?.remoteClient?.active === true;
+  const remoteClient = desktop()?.remoteClient?.active === true;
 
   useEffect(() => {
     let current = true;

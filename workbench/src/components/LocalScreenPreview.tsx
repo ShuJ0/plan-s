@@ -5,6 +5,7 @@ import { requestScreenPreview, stopScreenPreview } from "@/lib/screen-preview";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
+import { desktop } from "@/lib/desktop";
 
 type PreviewPhase =
   | "idle"
@@ -58,7 +59,7 @@ export function LocalScreenPreview() {
   const start = async () => {
     if (
       !preview.available ||
-      !window.ogb?.beginScreenPreviewIntent ||
+      !desktop()?.beginScreenPreviewIntent ||
       !navigator.mediaDevices?.getDisplayMedia
     ) {
       setPhase("unavailable");
@@ -69,7 +70,7 @@ export function LocalScreenPreview() {
     releaseStream("requesting", "computer.screen.waiting");
     const currentRequest = requestId.current;
     const result = await requestScreenPreview({
-      beginIntent: () => window.ogb!.beginScreenPreviewIntent(),
+      beginIntent: () => desktop()!.beginScreenPreviewIntent(),
       getDisplayMedia: (constraints) => navigator.mediaDevices.getDisplayMedia(constraints),
     });
 

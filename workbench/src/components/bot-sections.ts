@@ -2,6 +2,7 @@ import type { Dispatch } from "react";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { reorderNamesIfMoved } from "../../shared/bot-order";
 import { api, ApiError, type Action, type AppState, type Bot } from "@/state/store";
+import { desktop } from "@/lib/desktop";
 
 const failure = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
 
@@ -24,7 +25,7 @@ export function departmentNames(state: Pick<AppState, "sections" | "bots" | "gro
  * workspace, so it asks for the move in one request. */
 export function moveBotsToSection(dispatch: Dispatch<Action>, botIds: string[], section: string): void {
   if (!botIds.length) return;
-  if (typeof window === "undefined" || window.ogb?.remoteClient?.active !== true) {
+  if (typeof window === "undefined" || desktop()?.remoteClient?.active !== true) {
     for (const botId of botIds) dispatch({ type: "updateBot", botId, patch: { section } });
     return;
   }
