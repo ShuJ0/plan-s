@@ -10,7 +10,8 @@ import { isRemoteScreenshotContention, localVmScreenshotSource, remoteScreenshot
 import type { Routine } from "@/lib/routines";
 import { dayName, scheduleLabel } from "@/lib/schedule-label";
 import { intlLocale, t } from "@/lib/i18n";
-import { api, ApiError, useStore, type Bot } from "@/state/store";
+import { api, ApiError, type Bot } from "@/state/store";
+import { useDesktopStore, useRoutinesStore, useSettingsStore } from "@/state/store-domains";
 import { releaseComputerPanelFocus, takeComputerPanelBrowserView, useComputerPanelEntry } from "@/lib/computer-panel-focus";
 import { RoutineEditor } from "./RoutinesPage";
 import { BrowserPanel, type BrowserSignIn } from "./BrowserPanel";
@@ -65,7 +66,9 @@ function nextRunLabel(at: number | null) {
 }
 
 export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
-  const { state, dispatch } = useStore();
+  const { computerControl, signInFocus, dispatch } = useDesktopStore();
+  const { routines, routineRuns } = useRoutinesStore();
+  const { config, instances } = useSettingsStore();
   const { dragProps } = useCaptionChrome();
   const panelRef = useComputerPanelEntry(bot.id);
   const [pending, setPending] = useState(false);
@@ -83,23 +86,23 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
   const localVm = bot.computer === "vm";
   const [view, setView] = useState<"desktop" | "browser">(() => takeComputerPanelBrowserView(bot.id) ? "browser" : "desktop");
   const [signIn, setSignIn] = useState<BrowserSignIn>();
-  const help = state.computerControl[bot.id]?.help ?? null;
-  const requestedSignIn = state.signInFocus?.botId === bot.id ? state.signInFocus : undefined;
+  const help = computerControl[bot.id]?.help ?? null;
+  const requestedSignIn = signInFocus?.botId === bot.id ? signInFocus : undefined;
   useEffect(() => {
     if (!requestedSignIn || requestedSignIn.consumed) return;
     setView(requestedSignIn.place === "browser" ? "browser" : "desktop");
     if (requestedSignIn.place === "browser") setSignIn({ url: requestedSignIn.url, site: requestedSignIn.site, nonce: requestedSignIn.requestId, ...(requestedSignIn.expand ? { expand: true } : {}) });
     dispatch({ type: "signInFocusConsumed", requestId: requestedSignIn.requestId });
   }, [dispatch, requestedSignIn]);
-  const botRoutines = state.routines
+  const botRoutines = routines
     .filter((routine) => routine.botId === bot.id)
     .sort((a, b) => Number(b.enabled) - Number(a.enabled) || (a.nextRunAt ?? Infinity) - (b.nextRunAt ?? Infinity));
-  const activeRoutineRun = state.routineRuns.find(
+  const activeRoutineRun = routineRuns.find(
     (run) => run.botId === bot.id && ["queued", "running", "waiting"].includes(run.status),
   );
   const cloudRoutineReady = Boolean(
-    state.config?.box.configured &&
-      boatCapableEngine(state.instances, bot.modelSelection.instanceId)?.snapshot.state === "available",
+    config?.box.configured &&
+      boatCapableEngine(instances, bot.modelSelection.instanceId)?.snapshot.state === "available",
   );
 
   useEffect(() => {
