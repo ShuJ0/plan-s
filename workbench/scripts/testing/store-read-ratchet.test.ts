@@ -30,7 +30,6 @@ const READS: Record<string, number> = {
   "src/components/EngineSetup.tsx": 5,
   "src/components/FilePreviewPanel.tsx": 1,
   "src/components/FilesView.tsx": 2,
-  "src/components/ForkPanel.tsx": 1,
   "src/components/HelperIntro.tsx": 1,
   "src/components/HelperSetup.tsx": 3,
   "src/components/LiveCallSettings.tsx": 1,

@@ -7,7 +7,7 @@ import { initialState, type AppState } from "./store";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 import { StoreSourceContext, type StoreSource } from "./store-context";
-import { useBotsStore, useRoutinesStore, useSettingsStore } from "./store-domains";
+import { useBotsStore, useChatStore, useRoutinesStore, useSettingsStore } from "./store-domains";
 
 function testStore(initial: AppState = initialState) {
   let state = initial;
@@ -118,5 +118,41 @@ describe("store domains", () => {
     store.set({ bots });
     expect(draws).toBe(2);
     expect(seen!.bots).toBe(bots);
+  });
+
+  it("chat: draws again when the open thread or the bots and rooms it reads change", () => {
+    const store = testStore();
+    let draws = 0;
+    let seen: ReturnType<typeof useChatStore> | null = null;
+    function Probe() { draws += 1; seen = useChatStore(); return null; }
+
+    mount(store.source, createElement(Probe));
+    expect(draws).toBe(1);
+    expect(seen!.forkPanel).toBeNull();
+    expect(seen!.activeView).toBe("chat");
+    expect(seen!.dispatch).toBe(store.dispatch);
+
+    store.set({ selectedId: "someone" });
+    expect(draws).toBe(2);
+    expect(seen!.selectedId).toBe("someone");
+
+    store.set({ connected: !store.source.getState().connected });
+    expect(draws).toBe(2);
+
+    const forkPanel = { kind: "bot", ownerId: "b", threadId: "t", messages: [] } as unknown as AppState["forkPanel"];
+    store.set({ forkPanel });
+    expect(draws).toBe(3);
+    expect(seen!.forkPanel).toBe(forkPanel);
+
+    const bots = [...store.source.getState().bots];
+    store.set({ bots });
+    expect(draws).toBe(4);
+    expect(seen!.bots).toBe(bots);
+
+    const groups = [...store.source.getState().groups];
+    store.set({ groups, activeView: "routines" });
+    expect(draws).toBe(5);
+    expect(seen!.groups).toBe(groups);
+    expect(seen!.activeView).toBe("routines");
   });
 });

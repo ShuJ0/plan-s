@@ -40,3 +40,21 @@ export function useBotsStore(): BotsStore {
   const dispatch = useStoreDispatch();
   return { bots, dispatch };
 }
+/** The chat domain: the open thread, and the bots and rooms it draws. */
+export interface ChatStore {
+  forkPanel: AppState["forkPanel"];
+  bots: AppState["bots"];
+  groups: AppState["groups"];
+  activeView: AppState["activeView"];
+  selectedId: string;
+  dispatch: Dispatch<Action>;
+}
+
+export function useChatStore(): ChatStore {
+  const state = useStoreSelector(
+    (s) => ({ forkPanel: s.forkPanel, bots: s.bots, groups: s.groups, activeView: s.activeView, selectedId: s.selectedId }),
+    sameFields,
+  );
+  const dispatch = useStoreDispatch();
+  return { ...state, dispatch };
+}

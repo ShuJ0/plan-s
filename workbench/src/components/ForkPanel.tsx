@@ -6,7 +6,8 @@ import { rememberRoomThread } from "@/lib/last-room-thread";
 import { roomFeedShows } from "@/lib/room-feed";
 import { cn } from "@/lib/cn";
 import { useInboxPanel } from "@/state/inbox";
-import { currentTaskBot, useStore } from "@/state/store";
+import { currentTaskBot } from "@/state/store";
+import { useChatStore, useSettingsStore } from "@/state/store-domains";
 import { t } from "@/lib/i18n";
 import { ChatView } from "./ChatView";
 import { GroupView } from "./GroupView";
@@ -25,8 +26,9 @@ const BESIDE_INBOX_DEFAULT_MAX = 400;
  * opened. `full`: that room thread takes the feed's place, because the two don't fit side by side; its back button
  * returns to the feed. */
 export function ForkPanel({ full = false }: { full?: boolean }) {
-  const { state, dispatch } = useStore();
-  const panel = state.forkPanel;
+  const { forkPanel, bots, groups, activeView, selectedId, dispatch } = useChatStore();
+  const { config } = useSettingsStore();
+  const panel = forkPanel;
   const asideRef = useRef<HTMLElement>(null);
   const focusedLoad = useRef<string | undefined>(undefined);
   const beside = useRoomFeedHere();
@@ -46,18 +48,18 @@ export function ForkPanel({ full = false }: { full?: boolean }) {
     focusedLoad.current = panel.loadId;
     (aside.querySelector<HTMLTextAreaElement>('[data-tour="composer"] textarea:not([disabled])') ?? aside).focus();
   }, [panel?.focusComposer, panel?.loadId, panel?.loading]);
-  const panelGroup = panel?.kind === "group" ? state.groups.find((candidate) => candidate.id === panel.ownerId) : undefined;
+  const panelGroup = panel?.kind === "group" ? groups.find((candidate) => candidate.id === panel.ownerId) : undefined;
   const viewer = useViewerEmail();
-  const feedRoomId = panelGroup && roomFeedShows(state.config, panelGroup) ? panelGroup.id : undefined;
+  const feedRoomId = panelGroup && roomFeedShows(config, panelGroup) ? panelGroup.id : undefined;
   const threadId = panel?.threadId;
   useEffect(() => {
     if (feedRoomId && threadId) rememberRoomThread(viewer, feedRoomId, threadId);
   }, [viewer, feedRoomId, threadId]);
   const turnStartedAt = useThreadTurnStart(panelGroup, panelGroup?.tasks?.find((candidate) => candidate.threadId === panel?.threadId));
-  const work = useRoomWorkStatuses(panelGroup?.dm ? null : panelGroup?.id, state.bots).get(panel?.threadId ?? "") ?? null;
+  const work = useRoomWorkStatuses(panelGroup?.dm ? null : panelGroup?.id, bots).get(panel?.threadId ?? "") ?? null;
   if (!panel) return null;
-  const bot = panel.kind === "bot" ? state.bots.find((candidate) => candidate.id === panel.ownerId) : undefined;
-  const group = panel.kind === "group" ? state.groups.find((candidate) => candidate.id === panel.ownerId) : undefined;
+  const bot = panel.kind === "bot" ? bots.find((candidate) => candidate.id === panel.ownerId) : undefined;
+  const group = panel.kind === "group" ? groups.find((candidate) => candidate.id === panel.ownerId) : undefined;
   const botTask = bot?.tasks?.find((candidate) => candidate.threadId === panel.threadId);
   const groupTask = group?.tasks?.find((candidate) => candidate.threadId === panel.threadId);
   const task = botTask ?? groupTask;
@@ -102,7 +104,7 @@ export function ForkPanel({ full = false }: { full?: boolean }) {
           {inPlace && group && <button type="button" aria-label={t("room.thread.backToFeed", { name: groupDisplayName(group) })} title={t("room.thread.backToFeed", { name: groupDisplayName(group) })}
             data-thread-back="" className="ui-icon-button shrink-0" onClick={close}><ArrowLeft size={16} aria-hidden="true" /></button>}
           {!fork && group && groupTask ? <ThreadPanelHeading group={group} task={groupTask} messages={panel.messages} working={Boolean(openedGroup?.working || openedGroup?.busyBotId)} work={work} onClose={close}
-            roomShown={!inPlace && state.activeView === "chat" && state.selectedId === group.id} /> : <div className="min-w-0 flex-1">
+            roomShown={!inPlace && activeView === "chat" && selectedId === group.id} /> : <div className="min-w-0 flex-1">
             <h2 dir="auto" title={task?.title} className="truncate text-[15px] font-semibold leading-5 text-ink">{fork ? task?.title ?? label : label}</h2>
             <p dir="auto" className="truncate text-[12px] leading-4 text-ink-secondary">{group ? groupDisplayName(group) : bot?.name}</p>
           </div>}
