@@ -80,7 +80,6 @@ const READS: Record<string, number> = {
   "src/components/onboarding/WelcomeGate.tsx": 1,
   "src/components/published-apps/AppPreviewPanel.tsx": 1,
   "src/components/published-apps/PublishedAppsPage.tsx": 1,
-  "src/components/remote-desktop-panel.tsx": 1,
   "src/components/team-files/TeamFilesPage.tsx": 1,
   "src/components/usage/TraceWaterfall.tsx": 2,
   "src/components/usage/UsageInsights.tsx": 1,

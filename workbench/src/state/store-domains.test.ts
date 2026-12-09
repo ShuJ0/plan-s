@@ -7,7 +7,7 @@ import { initialState, type AppState } from "./store";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 import { StoreSourceContext, type StoreSource } from "./store-context";
-import { useBotsStore, useChatStore, useRoutinesStore, useSettingsStore } from "./store-domains";
+import { useBotsStore, useChatStore, useDesktopStore, useRoutinesStore, useSettingsStore } from "./store-domains";
 
 function testStore(initial: AppState = initialState) {
   let state = initial;
@@ -49,7 +49,7 @@ afterEach(() => {
 });
 
 describe("store domains", () => {
-  it("settings: reads config and dispatch, and draws again only when config changes", () => {
+  it("settings: reads config, instances and dispatch, and draws again only when its domain changes", () => {
     const store = testStore();
     let draws = 0;
     let seen: ReturnType<typeof useSettingsStore> | null = null;
@@ -67,6 +67,11 @@ describe("store domains", () => {
     store.set({ config });
     expect(draws).toBe(2);
     expect(seen!.config).toBe(config);
+
+    const instances = [...store.source.getState().instances];
+    store.set({ instances });
+    expect(draws).toBe(3);
+    expect(seen!.instances).toBe(instances);
   });
 
   it("routines: draws again when routines, runs, or the cloud home change", () => {
@@ -154,5 +159,31 @@ describe("store domains", () => {
     expect(draws).toBe(5);
     expect(seen!.groups).toBe(groups);
     expect(seen!.activeView).toBe("routines");
+  });
+
+  it("desktop: draws again when the computer panel or a sign-in focus changes", () => {
+    const store = testStore();
+    let draws = 0;
+    let seen: ReturnType<typeof useDesktopStore> | null = null;
+    function Probe() { draws += 1; seen = useDesktopStore(); return null; }
+
+    mount(store.source, createElement(Probe));
+    expect(draws).toBe(1);
+    expect(seen!.computerControl).toEqual({});
+    expect(seen!.signInFocus).toBeNull();
+    expect(seen!.dispatch).toBe(store.dispatch);
+
+    store.set({ selectedId: "someone" });
+    expect(draws).toBe(1);
+
+    const computerControl = { b: { held: true, helpReason: null } } as AppState["computerControl"];
+    store.set({ computerControl });
+    expect(draws).toBe(2);
+    expect(seen!.computerControl).toBe(computerControl);
+
+    const signInFocus = { botId: "b", messageId: "m", url: "https://example.test", site: "example", place: "desktop", requestId: 1, consumed: false } as unknown as AppState["signInFocus"];
+    store.set({ signInFocus });
+    expect(draws).toBe(3);
+    expect(seen!.signInFocus).toBe(signInFocus);
   });
 });
