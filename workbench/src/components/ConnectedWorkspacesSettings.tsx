@@ -5,7 +5,7 @@ import { SETTINGS_INPUT, SettingRow, SettingsField, SettingsFoldRow, SettingsGro
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { ComputerSharingSettings } from "./ComputerSharingSettings";
 import { ServerList, type OwnServerSharing } from "./ServerList";
-import { useStore } from "@/state/store";
+import { useSettingsStore } from "@/state/store-domains";
 import { sharedComputersEnabled } from "@/lib/feature-flags";
 import { replaceUrl } from "@/lib/replace-url";
 import { desktop } from "@/lib/desktop";
@@ -19,8 +19,8 @@ export function ConnectedWorkspacesSettings({ label, description }: { label?: st
   const [newOpen, setNewOpen] = useState(false);
   const bridge = desktop()?.environments;
   // Security: the desktop bridge alone is not enough; never offer access the server refuses.
-  const { state } = useStore();
-  const sharingOffered = sharedComputersEnabled(state.config) && Boolean(desktop()?.computerSharing);
+  const { config } = useSettingsStore();
+  const sharingOffered = sharedComputersEnabled(config) && Boolean(desktop()?.computerSharing);
   // A server of the person's own takes this computer without that flag, once they allow it in main's popup.
   const sharing = desktop()?.computerSharing;
   const [ownServers, setOwnServers] = useState<OwnServerSharing[]>([]);
