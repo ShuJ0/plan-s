@@ -1,6 +1,5 @@
-// The HTTP entry's fixed skeleton: URL setup, the auth gate, the process route
-// table, then the 404 and the error answer. What a route does stays in
-// server/index.ts's hooks until it moves to server/routes.
+// The HTTP entry's fixed skeleton: URL setup, the auth gate, the application
+// router, then the 404 and the error answer.
 import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from "node:http";
 
 import { BOT_HELD_CODE, BOT_PAUSED_CODE } from "../../shared/bot-limit.ts";
@@ -8,7 +7,7 @@ import { cloudLimitFields } from "../cloud-computer-provider.ts";
 import { json, readBody } from "../harness/http.ts";
 import { markRequestArrival } from "../perf/loop-stalls.ts";
 import { parseCookies, requestOrigin, serializeSessionCookie, type RequestAuth, type RequestAuthResult } from "../request-auth.ts";
-import { dispatchRoutes, type RouteHandler } from "../routes/table.ts";
+import type { ApplicationRouter } from "../routes/application.ts";
 import { cookieMaxAgeSeconds } from "../sessions.ts";
 import { userErrorFields } from "../user-errors.ts";
 
@@ -24,21 +23,20 @@ export interface AuthedHttpRequestContext extends HttpRequestContext {
   auth: RequestAuth;
 }
 
-export interface HttpPipelineDeps<Extras extends object = Record<string, never>> {
+export interface HttpPipelineDeps {
   baseOrigin: string;
   sessionCookieName: string;
   hostedWorkspace: boolean;
   loadBrand(): unknown;
   resolveAuth(req: IncomingMessage, url: URL): RequestAuthResult;
-  routes: readonly RouteHandler[];
+  router: ApplicationRouter;
   holdBodyDeadline?(req: IncomingMessage, res: ServerResponse): void;
   onRequestArrived?(path: string, headers: IncomingHttpHeaders): void;
   onRequestAuthed?(path: string, headers: IncomingHttpHeaders, res: ServerResponse): void;
   beforeAuth?(ctx: HttpRequestContext): Promise<void>;
-  afterAuth?(ctx: AuthedHttpRequestContext): Promise<Extras | void>;
+  afterAuth?(ctx: AuthedHttpRequestContext): Promise<void>;
   workspaceRequest?(path: string, method: string): (() => void) | undefined;
   standInRefusal?(method: string, url: URL): unknown;
-  appRoutes?(ctx: AuthedHttpRequestContext & Extras): Promise<unknown>;
 }
 
 const answered = (res: ServerResponse): boolean => res.headersSent || res.writableEnded;
@@ -55,7 +53,7 @@ export function requestError(e: unknown): { status: number; body: Record<string,
   };
 }
 
-export function createRequestPipeline<Extras extends object = Record<string, never>>(deps: HttpPipelineDeps<Extras>) {
+export function createRequestPipeline(deps: HttpPipelineDeps) {
   return async function handleRequest(req: IncomingMessage, res: ServerResponse): Promise<void> {
     markRequestArrival();
     deps.holdBodyDeadline?.(req, res);
@@ -93,9 +91,8 @@ export function createRequestPipeline<Extras extends object = Record<string, nev
       if (gate.auth.kind === "session") deps.onRequestAuthed?.(path, req.headers, res); // someone using a Cloud home keeps it awake
       const auth = gate.auth;
       const ctx: AuthedHttpRequestContext = { req, res, url, path, method, auth };
-      const extras = await deps.afterAuth?.(ctx);
+      await deps.afterAuth?.(ctx);
       if (answered(res)) return;
-      const appCtx = (extras ? { ...ctx, ...extras } : ctx) as AuthedHttpRequestContext & Extras;
       // Count requests until their handler returns, not until the browser disconnects: a cancelled upload can still write.
       releaseWorkspaceRequest = deps.workspaceRequest?.(path, method);
       const standInRefused = deps.standInRefusal?.(method, url);
@@ -103,10 +100,8 @@ export function createRequestPipeline<Extras extends object = Record<string, nev
         req.resume();
         return json(res, 409, standInRefused);
       }
-      // Route modules are tried here, behind the gate; do not add route `if`s below.
-      if (await dispatchRoutes(deps.routes, { req, res, url, path, method, auth, json, readBody })) return;
-      await deps.appRoutes?.(appCtx);
-      if (answered(res)) return;
+      // The application router runs here, behind the gate; do not add route `if`s below.
+      if (await deps.router.handle({ req, res, url, path, method, auth, json, readBody })) return;
       return json(res, 404, { error: `no route: ${method} ${path}` });
     } catch (e) {
       const { status, body } = requestError(e);

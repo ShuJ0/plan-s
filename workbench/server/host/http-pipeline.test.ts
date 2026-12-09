@@ -2,7 +2,8 @@ import type { IncomingHttpHeaders, IncomingMessage, ServerResponse } from "node:
 import { describe, expect, it } from "vitest";
 
 import { json } from "../harness/http.ts";
-import { PASS } from "../routes/table.ts";
+import { createApplicationRouter } from "../routes/application.ts";
+import { PASS, type RouteHandler } from "../routes/table.ts";
 import { createRequestPipeline, type HttpPipelineDeps } from "./http-pipeline.ts";
 
 class FakeRequest {
@@ -39,8 +40,9 @@ class FakeResponse {
 }
 
 const loopback = { auth: { kind: "loopback" as const, scopes: ["admin", "client"] as const }, status: 401 as const, error: "" };
+const router = (...routes: RouteHandler[]) => createApplicationRouter(routes);
 
-function call(deps: Partial<HttpPipelineDeps> & Pick<HttpPipelineDeps, "resolveAuth" | "routes">, options: { url?: string; method?: string } = {}) {
+function call(deps: Partial<HttpPipelineDeps> & Pick<HttpPipelineDeps, "resolveAuth" | "router">, options: { url?: string; method?: string } = {}) {
   const res = new FakeResponse();
   const handle = createRequestPipeline({
     baseOrigin: "http://localhost",
@@ -60,8 +62,7 @@ describe("request pipeline", () => {
     const seen: string[] = [];
     const { res, done } = call({
       resolveAuth: () => ({ auth: null, status: 401, error: "unauthorized" }),
-      routes: [async () => { seen.push("table"); }],
-      appRoutes: async () => { seen.push("inline"); },
+      router: router(async () => { seen.push("table"); }),
     });
     await done;
     expect(answer(res)).toEqual({ status: 401, body: { error: "unauthorized" } });
@@ -71,23 +72,22 @@ describe("request pipeline", () => {
   it("lets a public probe through the gate without a session", async () => {
     const { res, done } = call({
       resolveAuth: () => ({ auth: null, status: 401, error: "unauthorized" }),
-      routes: [],
+      router: router(),
     }, { url: "/api/health" });
     await done;
     expect(answer(res)).toEqual({ status: 200, body: { app: "openmausbot" } });
   });
 
-  it("runs the gate, then the table in order, then the inline routes", async () => {
+  it("runs the gate, then the application router in table order", async () => {
     const order: string[] = [];
     const { res, done } = call({
       beforeAuth: async () => { order.push("before"); },
       resolveAuth: () => { order.push("gate"); return loopback; },
       afterAuth: async () => { order.push("after"); },
-      routes: [
+      router: router(
         async () => { order.push("first"); return PASS; },
-        async ({ res: response, json }) => { order.push("second"); json(response, 200, { from: "second" }); },
-      ],
-      appRoutes: async () => { order.push("inline"); },
+        async ({ res: response, json: reply }) => { order.push("second"); reply(response, 200, { from: "second" }); },
+      ),
     });
     await done;
     expect(answer(res)).toEqual({ status: 200, body: { from: "second" } });
@@ -99,41 +99,39 @@ describe("request pipeline", () => {
     const { res, done } = call({
       beforeAuth: async ({ res: response }) => { order.push("before"); json(response, 400, { error: "bad url shape" }); },
       resolveAuth: () => { order.push("gate"); return loopback; },
-      routes: [],
+      router: router(),
     });
     await done;
     expect(answer(res)).toEqual({ status: 400, body: { error: "bad url shape" } });
     expect(order).toEqual(["before"]);
   });
 
-  it("falls through the table to the inline routes, then answers 404", async () => {
+  it("answers 404 when every table handler passes", async () => {
     const order: string[] = [];
     const { res, done } = call({
       resolveAuth: () => loopback,
-      routes: [async () => { order.push("table"); return PASS; }],
-      appRoutes: async () => { order.push("inline"); },
+      router: router(async () => { order.push("table"); return PASS; }),
     });
     await done;
     expect(answer(res)).toEqual({ status: 404, body: { error: "no route: GET /api/example" } });
-    expect(order).toEqual(["table", "inline"]);
+    expect(order).toEqual(["table"]);
   });
 
   it("answers a thrown route error with its status and code", async () => {
     const { res, done } = call({
       resolveAuth: () => loopback,
-      routes: [async () => { throw Object.assign(new Error("busy"), { status: 409, code: "guarded_busy" }); }],
+      router: router(async () => { throw Object.assign(new Error("busy"), { status: 409, code: "guarded_busy" }); }),
     });
     await done;
     expect(answer(res)).toEqual({ status: 409, body: { error: "busy", code: "guarded_busy" } });
   });
 
-  it("answers an inline route error as 500, after releasing the workspace request", async () => {
+  it("answers a route error as 500, after releasing the workspace request", async () => {
     const releases: string[] = [];
     const { res, done } = call({
       resolveAuth: () => loopback,
-      routes: [],
+      router: router(async () => { throw new Error("boom"); }),
       workspaceRequest: () => () => { releases.push("released"); },
-      appRoutes: async () => { throw new Error("boom"); },
     });
     await done;
     expect(answer(res)).toEqual({ status: 500, body: { error: "boom" } });

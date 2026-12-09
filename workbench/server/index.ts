@@ -528,6 +528,7 @@ import { gzipTunnelReplies, json, onJsonBody, parsedBodyOf, readBody } from "./h
 import { holdBodyDeadline } from "./body-deadline.ts";
 import { isLinkedId } from "./bot-link/protocol.ts"; import { ROUTES } from "./routes/table.ts";
 import { createRequestPipeline } from "./host/http-pipeline.ts";
+import { createApplicationRouter } from "./routes/application.ts";
 import { createInternalRoutes } from "./routes/internal.ts";
 import { createAuthRoutes } from "./routes/auth.ts";
 import { createConnectorRoutes } from "./routes/connectors.ts";
@@ -12438,6 +12439,8 @@ const botComputerConsoleRoutes = createBotComputerConsoleRoutes({
   botHasActiveTurn,
 });
 ROUTES.push(botComputerConsoleRoutes);
+
+const applicationRouter = createApplicationRouter(ROUTES);
 const handleRequest = createRequestPipeline({
   baseOrigin: `http://localhost:${PORT}`,
   holdBodyDeadline: (req, res) => { if (CLOUD_TEAM) holdBodyDeadline(req, res); },
@@ -12583,11 +12586,10 @@ const handleRequest = createRequestPipeline({
       return json(res, 409, { error: "Unassign team computers before restoring a workspace; restored team names must not gain access to existing desktops" });
     }
     if (await workspaceBackupRoutes(req, res, path, auth)) return;
-    return { viewer, visible };
   },
   workspaceRequest: (path, method) => path.startsWith("/api/") && path !== "/api/events" && path !== "/api/health" && path !== "/api/sync/changes" && !isBotLinkHeldPath(path) && !isWorkspaceBackupSessionControl(method, path) ? workspaceMaintenance.request() : undefined,
   standInRefusal: (method, url) => standInWriteRefusal(store.standIns, method, url),
-  routes: ROUTES,
+  router: applicationRouter,
 });
 
 const server = createServer(IDLE_HTTP_SERVER, handleRequest);
