@@ -3,10 +3,17 @@
 import { describe, expect, it } from "vitest";
 
 import { createAntigravityAccountRoutes } from "./antigravity-accounts.ts";
+import { createAntigravityLeftoverRoutes } from "./antigravity-leftovers.ts";
+import { createWindowPrefs } from "./app-settings.ts";
 import { createBotComputersRoute } from "./bot-computers.ts";
+import { createBotHoldRoutes } from "./bot-holds.ts";
 import { createBotLibraryRoutes } from "./bot-library.ts";
 import { createBotOrderRoutes } from "./bot-order.ts";
+import { createBotMessageRoutes } from "./bot-messages.ts";
 import { createBotPatchRoutes } from "./bot-patch.ts";
+import { createBotPresetRoutes } from "./bot-presets.ts";
+import { createBotSettingsRoutes } from "./bot-settings.ts";
+import { createBrowserSiteRoutes } from "./browser-sites.ts";
 import { createCachesRoutes } from "./caches.ts";
 import { createComputerBrowsingRoutes } from "./computer-browsing.ts";
 import { createComputerUsageRoutes } from "./computer-usage.ts";
@@ -28,10 +35,16 @@ const SHARE_TEMPLATE = /^\/api\/share\/([a-f0-9]{16})(\/publish|\/publish-repo|\
 /** The migrated modules' tables, as the application router receives them. */
 export const MIGRATED: Record<string, RouteEntry[]> = {
   antigravityAccounts: createAntigravityAccountRoutes({} as never),
+  antigravityLeftovers: createAntigravityLeftoverRoutes({} as never),
   botComputers: createBotComputersRoute({} as never),
+  botHolds: createBotHoldRoutes({} as never),
   botLibrary: createBotLibraryRoutes({} as never),
+  botMessages: createBotMessageRoutes({} as never),
   botOrder: createBotOrderRoutes({ store: stub, visibleFor: () => ({}) } as never),
   botPatch: createBotPatchRoutes({ workspace: {}, access: {}, engines: {}, browser: {}, runtime: {}, computers: {}, wire: {}, rooms: {} } as never),
+  botPresets: createBotPresetRoutes({} as never),
+  botSettings: createBotSettingsRoutes({} as never),
+  browserSites: createBrowserSiteRoutes({} as never),
   caches: createCachesRoutes({ available: () => false, report: async () => ({}), clearCaches: async () => ({}) } as never),
   computerBrowsing: createComputerBrowsingRoutes({} as never),
   computerUsage: createComputerUsageRoutes({} as never),
@@ -42,6 +55,7 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
     store: stub, coordinator: stub, groupThreadIsWorking: () => false, viewerFor: () => stub,
     visibleTo: () => ({ thread: () => true }) as never, sessions: { isLive: () => true },
   }),
+  windowPrefs: createWindowPrefs({ broadcast: () => {}, ownerOrAdmin: () => true, windowOpen: () => true }).routes,
   share: createShareRoutes({
     host: stub, bots: () => [], routines: () => [], localFolders: false, importDeps: async () => stub,
     publicBot: stub, publicGroup: stub, broadcast: () => {},
@@ -56,10 +70,41 @@ describe("migrated route tables", () => {
   it("lists the same method and path rows, in the same order", () => {
     expect(INVENTORY).toEqual({
       antigravityAccounts: [["POST", "/api/instances/antigravity-accounts"]],
+      antigravityLeftovers: [
+        ["GET", /^\/api\/instances\/([\w.-]+)\/leftover-files$/u.source],
+        ["POST", /^\/api\/instances\/([\w.-]+)\/leftover-files\/remove$/u.source],
+      ],
       botComputers: [["GET", "/api/computers/bots"]],
+      botHolds: [["POST", "/api/turns/stop"], ["GET", "/api/paused"], ["POST", "/api/paused"]],
       botLibrary: [["GET", /^\/api\/bots\/([\w-]+)\/library$/.source]],
+      botMessages: [
+        ["POST", /^\/api\/bots\/([\w-]+)\/messages(?:\/(guarded))?$/.source],
+        ["DELETE", /^\/api\/bots\/([\w-]+)\/queue\/([\w-]+)$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/queue\/([\w-]+)\/steer$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/helper-followup$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/compact$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/start-fresh$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/context$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/messages\/([\w-]+)\/edit$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/active-branch$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/respond$/.source],
+        ["POST", /^\/api\/threads\/([\w-]+)\/respond$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/interrupt$/.source],
+      ],
       botOrder: [["PUT", "/api/bots/order"]],
       botPatch: [["PATCH", /^\/api\/bots\/([\w-]+)$/.source]],
+      botPresets: [["GET", "/api/bot-presets"], ["DELETE", /^\/api\/bot-presets\/([\w-]+)$/.source]],
+      botSettings: [
+        ["POST", /^\/api\/bots\/([\w-]+)\/avatar\/generate$/.source],
+        ["PATCH", /^\/api\/bots\/([\w-]+)\/profile$/.source],
+        ["PATCH", /^\/api\/bots\/([\w-]+)\/model$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/read$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/command-allowlist(?:\/([\w-]+))?$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/command-allowlist(?:\/([\w-]+))?$/.source],
+        ["DELETE", /^\/api\/bots\/([\w-]+)\/command-allowlist(?:\/([\w-]+))?$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/always-allow$/.source],
+      ],
+      browserSites: [["GET", "/api/browser-sites"], ["POST", "/api/browser-sites/sign-out"]],
       caches: [["GET", "/api/caches"], ["POST", "/api/caches/clear"]],
       notifications: [
         ["GET", "/api/notifications"],
@@ -78,6 +123,7 @@ describe("migrated route tables", () => {
       computerUsage: [["GET", "/api/computers/usage"]],
       connectorsListing: [["GET", "/api/connectors/catalog"], ["GET", "/api/connectors/connected"]],
       jobs: [["POST", JOB_STOP.source], ["GET", JOB.source]],
+      windowPrefs: [["PUT", "/api/window-prefs"]],
       share: [
         ["GET", "/api/share/library"],
         ["DELETE", SHARE_LIBRARY_ONE.source],

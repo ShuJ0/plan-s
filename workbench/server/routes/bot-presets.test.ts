@@ -24,7 +24,7 @@ async function serve(statuses = new Map<string, OrgInstallStatus>()) {
   const folder = mkdtempSync(join(tmpdir(), "omb-preset-routes-"));
   folders.push(folder);
   const presets = createPresetStore(join(folder, "presets.json"));
-  const routes = [createBotPresetRoutes({ presets, orgStatuses: () => statuses })];
+  const routes = createBotPresetRoutes({ presets, orgStatuses: () => statuses });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const handled = await dispatchRoutes(routes, {

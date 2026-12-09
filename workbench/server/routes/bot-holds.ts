@@ -6,7 +6,7 @@ import { z } from "zod";
 
 import type { BotHolds, PauseKind } from "../host/bot-holds.ts";
 import type { RequestAuth } from "../request-auth.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 export interface BotHoldRouteDeps {
   holds: BotHolds;
@@ -31,19 +31,31 @@ const stopBody = z.union([
 /** What the admin activity log names an all-bots pause by. */
 const ALL = { id: "all", name: "Every bot" };
 
-export function createBotHoldRoutes(deps: BotHoldRouteDeps): RouteHandler {
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    if (path === "/api/turns/stop" && method === "POST") {
+export function createBotHoldRoutes(deps: BotHoldRouteDeps): RouteEntry[] {
+  return [
+    {
+      method: "POST",
+      path: "/api/turns/stop",
+      handler: async ({ req, res, json, readBody }) => {
       const parsed = stopBody.safeParse(await readBody(req, 64_000).catch(() => null));
       if (!parsed.success) return void json(res, 400, { error: "Send all: true, or botIds: the bots whose work to stop." });
       const botIds = "all" in parsed.data ? deps.bots() : [...new Set(parsed.data.botIds)];
       const missing = botIds.filter((id) => deps.named("bot", id) === null);
       if (missing.length) return void json(res, 404, { error: `No such bot: ${missing.join(", ")}.`, missing });
       return void json(res, 200, { botIds, stopped: await deps.stop(botIds) });
-    }
-    if (path !== "/api/paused") return PASS;
-    if (method === "GET") return void json(res, 200, { ...deps.holds.state(), heldBots: deps.holds.heldBots() });
-    if (method !== "POST") return PASS;
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/paused",
+      handler: async ({ res, json }) => {
+        return void json(res, 200, { ...deps.holds.state(), heldBots: deps.holds.heldBots() });
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/paused",
+      handler: async ({ req, res, auth, json, readBody }) => {
     const parsed = body.safeParse(await readBody(req, 4_096).catch(() => null));
     if (!parsed.success) return void json(res, 400, { error: "Send kind (bot or department) with id, or kind all, and paused (true or false)." });
     const { kind, paused } = parsed.data;
@@ -54,5 +66,7 @@ export function createBotHoldRoutes(deps: BotHoldRouteDeps): RouteHandler {
     const stopped = paused && newlyHeld.length ? await deps.stop(newlyHeld) : 0;
     deps.audit({ kind, id, name, paused }, auth, req);
     json(res, 200, { ...state, heldBots: deps.holds.heldBots(), stopped });
-  };
+      },
+    },
+  ];
 }

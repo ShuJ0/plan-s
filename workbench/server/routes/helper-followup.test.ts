@@ -34,7 +34,7 @@ async function fixture(person?: string, teamAiOwnerName?: () => string) {
   const maus = createDefaultBot(store, person ? { person } : {});
   const routines = [{ botId: maus.id, enabled: true }, { botId: maus.id, enabled: false }, { botId: "elsewhere", enabled: true }];
   const deps = { store, routines: () => ({ listRoutines: () => routines }), ...(teamAiOwnerName ? { teamAiOwnerName } : {}) } as unknown as BotMessageServiceDeps;
-  const routes = [createBotMessageRoutes(createBotMessageService(deps))];
+  const routes = createBotMessageRoutes(createBotMessageService(deps));
   let auth = OWNER;
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
