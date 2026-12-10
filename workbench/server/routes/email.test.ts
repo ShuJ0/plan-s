@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { EmailService } from "../email/service.ts";
+import { dispatchRoutes } from "./table.ts";
 import { createEmailRoutes } from "./email.ts";
 
 describe("mailbox route refusals", () => {
   async function call(admin: boolean, input: unknown, path = "/api/email/accounts", service: Partial<EmailService> = {}, type = "application/json") {
     const answers: unknown[] = [];
-    await createEmailRoutes({ service: service as EmailService })({
-      req: { headers: { "content-type": type } }, res: { setHeader() {} },
-      path, method: "POST", auth: { scopes: admin ? ["admin"] : [] },
+    await dispatchRoutes(createEmailRoutes({ service: service as EmailService }), {
+      req: { headers: { "content-type": type } }, res: { setHeader() {}, headersSent: false, writableEnded: false },
+      url: new URL(path, "http://127.0.0.1"), path, method: "POST", auth: { scopes: admin ? ["admin"] : [] },
       json: (_res: unknown, status: number, body: unknown) => answers.push([status, body]), readBody: async () => input,
     } as never);
     return answers;
