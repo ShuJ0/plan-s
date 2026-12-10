@@ -20,7 +20,7 @@ import { insightReadRange, summarizeInsights, validTimeZone } from "../usage-ins
 import { DETAIL_MAX, ERROR_MAX } from "../usage-trace/detail.ts";
 import type { ToolReceipt, TraceRecorder } from "../usage-trace/recorder.ts";
 import { createTraceService, PAGE_MAX, type TraceServiceDeps } from "../usage-trace/service.ts";
-import { PASS, type RouteContext, type RouteEntry, type RouteHandler } from "./table.ts";
+import type { RouteContext, RouteEntry } from "./table.ts";
 
 export interface UsageRouteDeps {
   dataDir: string;
@@ -159,9 +159,11 @@ const MAX_TOOL_MS = 24 * 60 * 60_000;
 const MAX_SKEW_MS = 24 * 60 * 60_000;
 
 /** A receipt from the agents tools for one call this turn's capability made: OMB's own timing of the tools it serves. */
-export function createToolTimingRoute(recorder: Pick<TraceRecorder, "receipt">, threadId: string): RouteHandler {
-  return async ({ req, res, path, method, json, readBody }) => {
-    if (!(method === "POST" && path === "/api/internal/tool-timing")) return PASS;
+export function createToolTimingRoute(recorder: Pick<TraceRecorder, "receipt">, threadId: string): RouteEntry {
+  return {
+    method: "POST",
+    path: "/api/internal/tool-timing",
+    handler: async ({ req, res, json, readBody }) => {
     let body: unknown;
     try { body = await readBody(req, 8_192); } catch { return json(res, 400, { error: "expected a small JSON body" }); }
     const value = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
@@ -179,5 +181,6 @@ export function createToolTimingRoute(recorder: Pick<TraceRecorder, "receipt">, 
     if (error) receipt.error = error;
     recorder.receipt(threadId, receipt);
     return json(res, 200, { ok: true });
+    },
   };
 }
