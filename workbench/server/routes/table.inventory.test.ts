@@ -54,6 +54,7 @@ import { createNotificationRoutes } from "./notifications.ts";
 import { createShareRoutes } from "./share.ts";
 import type { RouteEntry } from "./table.ts";
 import { createThreadModelRoutes } from "./thread-models.ts";
+import { createTodayRoutes } from "./today.ts";
 import { createTimeZoneRoutes } from "./time-zone.ts";
 import { createUndoRoutes } from "./undo.ts";
 import { createUsageCapRoutes } from "./usage-caps.ts";
@@ -149,6 +150,7 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   }),
   usage: createUsageRoutes(stub),
   threadModels: createThreadModelRoutes(stub),
+  today: createTodayRoutes({} as never),
   timeZone: createTimeZoneRoutes({ adopts: false, dataDir: "", changed: () => {} }),
   undo: createUndoRoutes(stub),
   usageCaps: createUsageCapRoutes(stub),
@@ -364,6 +366,7 @@ describe("migrated route tables", () => {
         ["GET", "/api/usage.csv"],
       ],
       threadModels: [["POST", FOLLOW_MODEL.source]],
+      today: [["GET", "/api/needs-you"], ["GET", "/api/today"], ["*", "/api/needs-you"], ["*", "/api/today"]],
       timeZone: [["GET", "/api/time-zone"], ["PUT", "/api/time-zone"]],
       undo: [["POST", UNDO.source]],
       usageCaps: [["GET", "/api/usage/caps"], ["PUT", "/api/usage/caps"]],
