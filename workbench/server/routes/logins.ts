@@ -1,4 +1,4 @@
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry, RouteEntryHandler } from "./table.ts";
 import { isJson, LOGIN_ERRORS, LOGIN_ID, type BitwardenOp, type LoginService } from "./logins-service.ts";
 
 export {
@@ -6,6 +6,8 @@ export {
   type LoginService, type LoginServiceDeps,
 } from "./logins-service.ts";
 
+const LOGINS_PATH = "/api/logins";
+const LOGINS_PREFIX = /^\/api\/logins\//;
 const ONE_PASSWORD = "/api/logins/1password";
 const BITWARDEN = "/api/logins/bitwarden";
 const BITWARDEN_SECRETS = "/api/logins/bitwarden-secrets";
@@ -20,10 +22,9 @@ function providerOp(path: string, base: string, method: string): BitwardenOp {
   return "other";
 }
 
-export function createLoginRoutes(service: LoginService): RouteHandler {
-  return async (ctx) => {
+export function createLoginRoutes(service: LoginService): RouteEntry[] {
+  const handle: RouteEntryHandler = async (ctx) => {
     const { req, res, path, method, json } = ctx;
-    if (path !== "/api/logins" && !path.startsWith("/api/logins/")) return PASS;
     res.setHeader("cache-control", "no-store");
     if (path === "/api/logins" && method === "GET") return service.list(ctx);
     // JSON only, so a form posted from another local page cannot add or change one.
@@ -51,4 +52,8 @@ export function createLoginRoutes(service: LoginService): RouteHandler {
     if (method !== "PATCH") return json(res, 405, { error: "method not allowed" });
     return service.update(ctx, id);
   };
+  return [
+    { method: "*", path: LOGINS_PATH, handler: handle },
+    { method: "*", path: LOGINS_PREFIX, handler: handle },
+  ];
 }

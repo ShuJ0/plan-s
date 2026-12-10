@@ -7,7 +7,7 @@ import { closeMessageDb } from "../message-db.ts";
 import { requiredScope, type RequestAuth } from "../request-auth.ts";
 import { Store } from "../store.ts";
 import { createTodayRoutes } from "./today.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, PASS, type RouteContext } from "./table.ts";
 
 beforeEach(() => {
   closeMessageDb();
@@ -21,7 +21,7 @@ function setup() {
   const bot = store.createBot({ name: "Atlas" });
   store.appendMessage(bot.threadId, { role: "bot", kind: "options", at: NOW - 60_000, card: { title: "Which list?", subtitle: "", options: ["A", "B"], requestType: "question", requestId: "q1" } });
   store.appendMessage(bot.threadId, { role: "bot", kind: "activity", at: NOW - 30_000, tool: { name: "error: Invalid API key · Please run /login", ok: false, setup: true } });
-  const route = createTodayRoutes({
+  const routes = createTodayRoutes({
     visibleFor: () => new VisibleSet(store.bots, store.groups, SEES_EVERYTHING),
     sources: () => ({ bots: store.bots, groups: store.groups, routines: null, engines: [], parked: [] }),
     now: () => NOW,
@@ -29,12 +29,12 @@ function setup() {
   const call = async (method: string, target: string, scopes: RequestAuth["scopes"] = ["admin", "client"]) => {
     const sent: { status?: number; body?: any } = {};
     const url = new URL(target, "http://127.0.0.1");
-    const out = await route({
+    const handled = await dispatchRoutes(routes, {
       req: {} as IncomingMessage, res: {} as ServerResponse, url, path: url.pathname, method,
       auth: { kind: "loopback", scopes }, readBody: (async () => ({})) as RouteContext["readBody"],
       json: ((_res: ServerResponse, status: number, body: unknown) => { sent.status = status; sent.body = body; }) as RouteContext["json"],
     });
-    return { out, ...sent };
+    return { out: handled ? undefined : PASS, ...sent };
   };
   return { call };
 }

@@ -56,7 +56,7 @@ async function serve(extra: Partial<InstanceServiceDeps> = {}, authFor: RequestA
     activeGroupTurnForBot: () => null,
     ...extra,
   } as unknown as InstanceServiceDeps;
-  const routes = [createInstanceRoutes(createInstanceService(deps))];
+  const routes = createInstanceRoutes(createInstanceService(deps));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const auth = typeof authFor === "function" ? authFor(req, url) : authFor;
@@ -250,7 +250,7 @@ describe("installing an engine's own build from Settings", () => {
       botForThread: () => null,
       activeGroupTurnForBot: () => null,
     } as unknown as InstanceServiceDeps;
-    const routes = [createInstanceRoutes(createInstanceService(deps))];
+    const routes = createInstanceRoutes(createInstanceService(deps));
     const server = createServer(async (req, res) => {
       const url = new URL(req.url ?? "/", "http://localhost");
       await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: { kind: "loopback", scopes: ["admin"] }, json, readBody });

@@ -12,6 +12,7 @@ import { resolveRequestAuth, type RequestAuth } from "../request-auth.ts";
 import { json, readBody } from "../harness/http.ts";
 import { SHARED_LOCAL_VM_TARGET, perBotLocalVmTarget, poolLocalVmTarget, type ContainerComputerStatus } from "../container-computer.ts";
 import { createDesktopViewer, desktopViewerUrl, type DesktopTarget } from "./desktop-viewer.ts";
+import { dispatchRoutes } from "./table.ts";
 import { viewerTargetId } from "../../shared/desktop-viewer.ts";
 import { localDesktopTarget, localVmViewerStatus } from "../desktop-viewer-targets.ts";
 
@@ -127,7 +128,7 @@ beforeEach(async () => {
     const url = new URL(req.url!, "http://localhost");
     const gate = resolveRequestAuth(req, { sessions, cookieName: "test_session", url, streamPath: "/api/events", loopbackTrust: "service" });
     if (!gate.auth) return json(res, gate.status, { error: gate.error });
-    await viewer.route({ req, res, url, path: url.pathname, method: req.method!, auth: gate.auth, json, readBody });
+    await dispatchRoutes(viewer.routes, { req, res, url, path: url.pathname, method: req.method!, auth: gate.auth, json, readBody });
     handled();
   };
   app = createServer((req, res) => void handle(req, res));
