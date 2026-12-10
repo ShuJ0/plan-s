@@ -4,7 +4,7 @@ import { request, type IncomingMessage } from "node:http";
 import type { Socket } from "node:net";
 import type { Duplex } from "node:stream";
 import { isSameOrigin, type RequestAuth } from "../request-auth.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry, RouteEntryHandler } from "./table.ts";
 import { createUpgrades, type Upgrades } from "./upgrades.ts";
 
 const ROUTE = /^\/api\/desktop-viewer\/(local\/(?:shared|bot-[a-f0-9]{64}|pool-\d+)|vps\/[\w-]+)(\/websockify)?$/;
@@ -50,9 +50,7 @@ export function createDesktopViewer(deps: {
   const viewers = new Map<IncomingMessage, Viewer>();
   let stopped = false;
 
-  const route: RouteHandler = async ({ req, res, url, path, method, auth, json }) => {
-    const match = ROUTE.exec(path);
-    if (!match) return PASS;
+  const route: RouteEntryHandler = async ({ req, res, url, method, auth, json }, match) => {
     res.setHeader("cache-control", "private, no-store");
     if (method !== "GET") return json(res, 405, { error: "method not allowed" });
     // Also enforced at this boundary: admin and same-origin only.
@@ -172,7 +170,7 @@ export function createDesktopViewer(deps: {
   };
 
   return {
-    route,
+    routes: [{ method: "*", path: ROUTE, handler: route }] satisfies RouteEntry[],
     attach: upgrades.attach,
     closeForOwner: (owner: string, botId?: string) => {
       let closed = 0;

@@ -21,6 +21,7 @@ import { createBrowserEvidenceRoutes } from "./browser-evidence.ts";
 import { createBrowserSiteRoutes } from "./browser-sites.ts";
 import { createCachesRoutes } from "./caches.ts";
 import { createDeciderRoutes } from "./decider.ts";
+import { createDesktopViewer } from "./desktop-viewer.ts";
 import { createEmailRoutes } from "./email.ts";
 import { createGroupOrderRoutes } from "./group-order.ts";
 import { createGroupRoutes } from "./groups.ts";
@@ -114,6 +115,7 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   browserSites: createBrowserSiteRoutes({} as never),
   caches: createCachesRoutes({ available: () => false, report: async () => ({}), clearCaches: async () => ({}) } as never),
   decider: createDeciderRoutes({ decider: stub, config: () => ({}) } as never),
+  desktopViewer: createDesktopViewer({ target: () => undefined, live: () => false }).routes,
   email: createEmailRoutes({} as never),
   groupOrder: createGroupOrderRoutes({} as never),
   groups: createGroupRoutes({} as never),
@@ -225,6 +227,7 @@ describe("migrated route tables", () => {
       browserSites: [["GET", "/api/browser-sites"], ["POST", "/api/browser-sites/sign-out"]],
       caches: [["GET", "/api/caches"], ["POST", "/api/caches/clear"]],
       decider: [["GET", "/api/decider/models"], ["POST", "/api/decider/test"]],
+      desktopViewer: [["*", /^\/api\/desktop-viewer\/(local\/(?:shared|bot-[a-f0-9]{64}|pool-\d+)|vps\/[\w-]+)(\/websockify)?$/.source]],
       email: [["*", "/api/email"], ["*", /^\/api\/email\//.source]],
       groupOrder: [["PUT", "/api/groups/order"]],
       groups: [
