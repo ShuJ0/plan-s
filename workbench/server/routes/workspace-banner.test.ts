@@ -48,6 +48,10 @@ describe("a workspace's banner over HTTP", () => {
     expect(requiredScope("POST", BANNER_PATH)).toBe("admin");
   });
 
+  it("keeps the old 405 for any other method, in the same words", async () => {
+    expect(await call(world().routes, "POST", BANNER_PATH)).toMatchObject({ status: 405, answer: { error: "Use GET, PUT or DELETE." } });
+  });
+
   it("a picture is checked and cleaned before it is kept, the old one goes, and the page learns a version, never a file name", async () => {
     const w = world();
     expect((await call(w.routes, "GET", BANNER_PATH)).status).toBe(404);
