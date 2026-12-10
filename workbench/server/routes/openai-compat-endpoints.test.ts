@@ -50,7 +50,7 @@ async function serve(options: {
     botForThread: () => null,
     activeGroupTurnForBot: () => null,
   } as unknown as InstanceServiceDeps;
-  const routes = [createInstanceRoutes(createInstanceService(deps))];
+  const routes = createInstanceRoutes(createInstanceService(deps));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const handled = await dispatchRoutes(routes, {

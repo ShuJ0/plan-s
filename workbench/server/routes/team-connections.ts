@@ -20,7 +20,7 @@ import { provesSameOrigin, requestOrigin, type RequestAuth } from "../request-au
 import { APP_SLUG, appLabel, MCP_NAME, personKeyHeader } from "../team-connections.ts";
 import type { TeamMember } from "../cloud-team.ts";
 import type { SessionRecord } from "../sessions.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry, RouteEntryHandler } from "./table.ts";
 import type * as Composio from "../composio.ts";
 
 export const CONNECTION_SCOPES_PATH = "/api/team/connection-scopes";
@@ -72,19 +72,16 @@ export async function connectOwnApp(deps: OwnAppDeps, who: { person: string; ema
   }
 }
 
-export function createTeamConnectionRoutes(deps: TeamConnectionRouteDeps): RouteHandler {
+export function createTeamConnectionRoutes(deps: TeamConnectionRouteDeps): RouteEntry[] {
   const team = deps.host.team;
   const server = (name: string) => {
     const raw = deps.cfg().mcpServers?.[name];
     const parsed = raw === undefined ? null : parseStoredMcpServer(name, raw);
     return parsed?.ok ? parsed.server : null;
   };
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    if (path !== CONNECTION_SCOPES_PATH && path !== MY_CONNECTIONS_PATH && !path.startsWith(`${MY_CONNECTIONS_PATH}/`)) return PASS;
+  const connectionScopes: RouteEntryHandler = async ({ req, res, method, auth, json, readBody }) => {
     if (!team) return json(res, 404, { error: "Only a team's Cloud has connections for each person." });
-
-    if (path === CONNECTION_SCOPES_PATH) {
-      if (method !== "PUT") return json(res, 405, { error: "method not allowed" });
+    if (method !== "PUT") return json(res, 405, { error: "method not allowed" });
       const body = await readBody(req);
       const kind = body?.kind, raw = typeof body?.id === "string" ? body.id.trim().toLowerCase() : "", scope = body?.scope;
       const id = kind === "app" && raw ? canonicalToolkitSlug(raw) : raw;
@@ -102,10 +99,12 @@ export function createTeamConnectionRoutes(deps: TeamConnectionRouteDeps): Route
         deps.record?.(auth, { category: kind === "mcp" ? "mcp" : "config", action: `${kind}.update`, target: { kind, id },
           changed: [scope === "person" ? "each person connects their own" : "connected for the whole team"] });
       }
-      return json(res, 200, { scopes: { apps: deps.host.scopes.person("app"), mcp: deps.host.scopes.person("mcp") } });
-    }
+    return json(res, 200, { scopes: { apps: deps.host.scopes.person("app"), mcp: deps.host.scopes.person("mcp") } });
+  };
 
-    // Everything below is the person's own: a session the Admin opened for a member, never the loopback or a device.
+  // Everything below is the person's own: a session the Admin opened for a member, never the loopback or a device.
+  const myConnections: RouteEntryHandler = async ({ req, res, path, method, auth, json, readBody }) => {
+    if (!team) return json(res, 404, { error: "Only a team's Cloud has connections for each person." });
     const member = auth.kind === "session" ? sessionMember(auth.session) : null;
     if (!member || auth.kind !== "session") return json(res, 403, { error: `Sign in to ${team.name} to connect your own apps.` });
     const person = personKey({ id: "", email: member.member.email });
@@ -200,4 +199,8 @@ export function createTeamConnectionRoutes(deps: TeamConnectionRouteDeps): Route
     }
     return json(res, 404, { error: "not found" });
   };
+  return [
+    { method: "*", path: CONNECTION_SCOPES_PATH, handler: connectionScopes },
+    { method: "*", path: /^\/api\/team\/my-connections(?:\/.*)?$/, handler: myConnections },
+  ];
 }

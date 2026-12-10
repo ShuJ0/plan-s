@@ -39,7 +39,7 @@ const session = (scopes: ("admin" | "client")[]): RequestAuth =>
 
 describe("GET /api/license", () => {
   it("is listed with the other routes, needs the admin scope, and is never open to a bot shell", () => {
-    expect(ROUTES).toContain(licenseRoutes);
+    expect(ROUTES).toEqual(expect.arrayContaining(licenseRoutes));
     expect(requiredScope("GET", LICENSE_PATH)).toBe("admin");
     expect(serviceAllowed("GET", LICENSE_PATH)).toBe(false);
   });

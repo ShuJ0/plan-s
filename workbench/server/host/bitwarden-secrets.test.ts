@@ -338,7 +338,7 @@ describe("Settings → Vault → Bitwarden Secrets Manager", () => {
       list: () => [], status: () => ({ connected: false }) } as unknown as OnePasswordLogins;
     const logins = new BotLogins(store, onePassword, () => [], () => {}, null, secrets);
     const deps = logins.routes((id) => id === "pepper");
-    const routes = [createLoginRoutes(createLoginService(deps)), createVaultRoutes({ logins: deps, secrets: store, linked: () => logins.linkedSecrets(), reader: () => (team ? TEAM_READER : { person: "m1", team: false }) })];
+    const routes = [...createLoginRoutes(createLoginService(deps)), ...createVaultRoutes({ logins: deps, secrets: store, linked: () => logins.linkedSecrets(), reader: () => (team ? TEAM_READER : { person: "m1", team: false }) })];
     const server = createServer(async (req, res) => {
       const url = new URL(req.url ?? "/", "http://localhost");
       const auth = { kind: "loopback", scopes: ["admin"] } as unknown as RequestAuth;

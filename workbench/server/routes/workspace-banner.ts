@@ -10,7 +10,7 @@ import { basename, join } from "node:path";
 import { ATTACHMENTS_DIR, deleteAttachment, readAttachment, saveImage } from "../attachments.ts";
 import { DATA_DIR } from "../config.ts";
 import { BANNER_MAX_BYTES, BANNER_NAME, BANNER_REFUSALS, bannerRecord, checkBanner, type BannerRefusal, type StoredBanner } from "../workspace-banner.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
 
 export const BANNER_PATH = "/api/workspace/banner";
 
@@ -64,41 +64,56 @@ function bodyBytes(req: IncomingMessage, limit: number): Promise<Buffer | null> 
 }
 
 /** `changed()`: tell every open page (a config frame), after the banner changed. */
-export function createWorkspaceBannerRoutes({ changed, store = workspaceBannerStore }: { changed(): void; store?: BannerStore }): RouteHandler {
+export function createWorkspaceBannerRoutes({ changed, store = workspaceBannerStore }: { changed(): void; store?: BannerStore }): RouteEntry[] {
   const deps = { ...store, set: (next: StoredBanner | null) => { store.set(next); changed(); } };
-  return async ({ req, res, method, path, json }) => {
-    if (path !== BANNER_PATH) return PASS;
-    if (method === "GET") {
-      const banner = deps.current(), stored = banner ? deps.read(banner.name) : null;
-      if (!banner || !stored) return json(res, 404, { error: "This workspace has no banner picture." });
-      const etag = `"${bannerVersion(banner.name)}"`;
-      // Checked again on every use, so a session that ended never sees it from cache.
-      const headers = { "content-type": stored.mime, "cache-control": "private, no-cache", etag, "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" };
-      if (req.headers["if-none-match"] === etag) { res.writeHead(304, headers); res.end(); return; }
-      res.writeHead(200, { ...headers, "content-length": String(stored.bytes.length) });
-      res.end(stored.bytes);
-      return;
-    }
-    if (method === "PUT") {
-      const declared = Number(req.headers["content-length"] ?? NaN);
-      if (Number.isFinite(declared) && declared > BANNER_MAX_BYTES) { req.resume(); return json(res, 413, { error: BANNER_REFUSALS.size, refusal: "size" }); }
-      const bytes = await bodyBytes(req, BANNER_MAX_BYTES);
-      if (!bytes) return json(res, 413, { error: BANNER_REFUSALS.size, refusal: "size" });
-      const checked = checkBanner(bytes);
-      if (!checked.ok) return json(res, STATUS[checked.refusal], { error: BANNER_REFUSALS[checked.refusal], refusal: checked.refusal });
-      const before = deps.current();
-      const saved = deps.save(checked.bytes, checked.mime);
-      const next = { name: saved.name, width: checked.width, height: checked.height };
-      deps.set(next);
-      if (before && before.name !== next.name) deps.remove(before.name);
-      return json(res, 200, { banner: bannerSummary(next) });
-    }
-    if (method === "DELETE") {
-      const before = deps.current();
-      deps.set(null);
-      if (before) deps.remove(before.name);
-      return json(res, 200, { banner: null });
-    }
-    return json(res, 405, { error: "Use GET, PUT or DELETE." });
-  };
+  return [
+    {
+      method: "GET",
+      path: BANNER_PATH,
+      handler: async ({ req, res, json }) => {
+        const banner = deps.current(), stored = banner ? deps.read(banner.name) : null;
+        if (!banner || !stored) return json(res, 404, { error: "This workspace has no banner picture." });
+        const etag = `"${bannerVersion(banner.name)}"`;
+        // Checked again on every use, so a session that ended never sees it from cache.
+        const headers = { "content-type": stored.mime, "cache-control": "private, no-cache", etag, "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'" };
+        if (req.headers["if-none-match"] === etag) { res.writeHead(304, headers); res.end(); return; }
+        res.writeHead(200, { ...headers, "content-length": String(stored.bytes.length) });
+        res.end(stored.bytes);
+        return;
+      },
+    },
+    {
+      method: "PUT",
+      path: BANNER_PATH,
+      handler: async ({ req, res, json }) => {
+        const declared = Number(req.headers["content-length"] ?? NaN);
+        if (Number.isFinite(declared) && declared > BANNER_MAX_BYTES) { req.resume(); return json(res, 413, { error: BANNER_REFUSALS.size, refusal: "size" }); }
+        const bytes = await bodyBytes(req, BANNER_MAX_BYTES);
+        if (!bytes) return json(res, 413, { error: BANNER_REFUSALS.size, refusal: "size" });
+        const checked = checkBanner(bytes);
+        if (!checked.ok) return json(res, STATUS[checked.refusal], { error: BANNER_REFUSALS[checked.refusal], refusal: checked.refusal });
+        const before = deps.current();
+        const saved = deps.save(checked.bytes, checked.mime);
+        const next = { name: saved.name, width: checked.width, height: checked.height };
+        deps.set(next);
+        if (before && before.name !== next.name) deps.remove(before.name);
+        return json(res, 200, { banner: bannerSummary(next) });
+      },
+    },
+    {
+      method: "DELETE",
+      path: BANNER_PATH,
+      handler: async ({ res, json }) => {
+        const before = deps.current();
+        deps.set(null);
+        if (before) deps.remove(before.name);
+        return json(res, 200, { banner: null });
+      },
+    },
+    {
+      method: "*",
+      path: BANNER_PATH,
+      handler: async ({ res, json }) => json(res, 405, { error: "Use GET, PUT or DELETE." }),
+    },
+  ];
 }

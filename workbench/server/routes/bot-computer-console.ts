@@ -36,7 +36,7 @@ export interface BotComputerConsoleDeps {
   controlLeaseIdSchema: z.ZodString;
   computerControl: ComputerControl;
   cloudLifecycleBusyBots: Set<string>;
-  desktopViewer: { route: import("./pass.ts").RouteHandler; attach: (server: import("node:http").Server, handle: (req: IncomingMessage, res: ServerResponse) => Promise<unknown>) => void; closeForOwner: (owner: string, botId?: string) => number; viewing: (botId: string) => number; closeAll: () => void; };
+  desktopViewer: { routes: readonly import("./pass.ts").RouteEntry[]; attach: (server: import("node:http").Server, handle: (req: IncomingMessage, res: ServerResponse) => Promise<unknown>) => void; closeForOwner: (owner: string, botId?: string) => number; viewing: (botId: string) => number; closeAll: () => void; };
   vpsJoinRequests: Map<string, Promise<void>>;
   computerProviderConfigTransitions: Set<"box" | "vps">;
   providerTransitionMessage: (provider: "box" | "vps") => string;

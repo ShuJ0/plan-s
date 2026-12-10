@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import type { XIncludedUsage } from "../../shared/x-connector.ts";
 import type { ServiceCredential } from "../included-services.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, PASS, type RouteContext } from "./table.ts";
 import { createXConnectorRoutes, type XConnectorDeps } from "./x-connector.ts";
 
 const PLAN: ServiceCredential = { token: "omb_xd_plan_token", api: "https://cloud.example.test/api/cloud/services/x", included: true };
 const OWN: ServiceCredential = { token: "treg_own_key", api: "https://treg.to", included: false };
 const USAGE: XIncludedUsage = { calls: 312, max: 5_000, resetsAt: "2026-11-01T00:00:00.000Z" };
 
-async function get(handler: ReturnType<typeof createXConnectorRoutes>, path = "/api/x/status", method = "GET") {
+async function get(routes: ReturnType<typeof createXConnectorRoutes>, path = "/api/x/status", method = "GET") {
   const sent: { status?: number; body?: any } = {};
   const url = new URL(`http://127.0.0.1${path}`);
   const ctx = {
@@ -16,8 +16,8 @@ async function get(handler: ReturnType<typeof createXConnectorRoutes>, path = "/
     res: { setHeader: vi.fn() },
     json: (_res: unknown, status: number, body: unknown) => { sent.status = status; sent.body = body; },
   } as unknown as RouteContext;
-  const out = await handler(ctx);
-  return { out, ...sent };
+  const handled = await dispatchRoutes(routes, ctx);
+  return { out: handled ? undefined : PASS, ...sent };
 }
 
 function routes(own: ServiceCredential | null, plan: ServiceCredential | null, extra: Partial<XConnectorDeps> = {}) {
