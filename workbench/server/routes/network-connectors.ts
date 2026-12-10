@@ -5,7 +5,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { CONNECTOR_SECRET_HEADER, readSites, type NetworkConnectorStore, type NetworkLinks } from "../network-connectors.ts";
 import { ownerOrAdmin } from "../request-auth.ts";
-import { PASS, type RouteContext, type RouteHandler } from "./pass.ts";
+import { PASS, type RouteContext, type RouteEntry, type RouteEntryHandler } from "./pass.ts";
 import type { Upgrades } from "./upgrades.ts";
 
 const LINK = /^\/api\/network-connectors\/(nc_[\w-]{12})\/link$/;
@@ -90,7 +90,7 @@ export function createNetworkConnectorRoutes(deps: NetworkConnectorRouteDeps) {
   }
 
   /** An admin's list, a new connector with its one-time code, a new code for a connector, and removing one. */
-  const routes: RouteHandler = async (ctx) => {
+  const admin: RouteEntryHandler = async (ctx) => {
     const { req, res, path, method, auth, json, readBody } = ctx;
     if (path !== "/api/network-connectors" && !ONE.test(path)) return PASS;
     if (!deps.on()) return PASS;
@@ -119,5 +119,11 @@ export function createNetworkConnectorRoutes(deps: NetworkConnectorRouteDeps) {
     return PASS;
   };
 
-  return { before, routes };
+  return {
+    before,
+    routes: [
+      { method: "*", path: "/api/network-connectors", handler: admin },
+      { method: "*", path: ONE, handler: admin },
+    ] satisfies RouteEntry[],
+  };
 }
