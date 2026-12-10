@@ -8,8 +8,8 @@ import { GITHUB_SIGN_IN_PATH } from "../github/sign-in-types.ts";
 import { GithubSignInError, type GithubSignIn } from "../github/sign-in.ts";
 import { personKey } from "../person-key.ts";
 import { fromBrowser, isSameOrigin, ownerOrAdmin, type RequestAuth } from "../request-auth.ts";
+import type { RouteContext, RouteEntry } from "./table.ts";
 import { sessionMember } from "./team-connections.ts";
-import { PASS, type RouteHandler } from "./table.ts";
 
 export interface GithubSignInRouteDeps {
   signIn: Pick<GithubSignIn, "status" | "start" | "cancel" | "saveToken" | "signOut">;
@@ -19,6 +19,7 @@ export interface GithubSignInRouteDeps {
 
 const ACTIONS = new Set(["start", "cancel", "token", "sign-out"]);
 const TOKEN_BODY_MAX = 4 * 1024;
+const ACTION_PATH = new RegExp(`^${GITHUB_SIGN_IN_PATH}/(.*)$`);
 
 /** Whose sign-in this request may reach, or null. */
 export function githubAudience(auth: RequestAuth, team: boolean): string | null {
@@ -27,12 +28,8 @@ export function githubAudience(auth: RequestAuth, team: boolean): string | null 
   return member ? personKey({ id: "", email: member.member.email }) : null;
 }
 
-export function createGithubSignInRoutes(deps: GithubSignInRouteDeps): RouteHandler {
-  return async ({ req, res, url, path, method, auth, json, readBody }) => {
-    if (path !== GITHUB_SIGN_IN_PATH && !path.startsWith(`${GITHUB_SIGN_IN_PATH}/`)) return PASS;
-    const action = path === GITHUB_SIGN_IN_PATH ? null : path.slice(GITHUB_SIGN_IN_PATH.length + 1);
-    if (action !== null && !ACTIONS.has(action)) return json(res, 404, { error: "not found" });
-    if (method !== (action === null ? "GET" : "POST")) return json(res, 405, { error: "method not allowed" });
+export function createGithubSignInRoutes(deps: GithubSignInRouteDeps): RouteEntry[] {
+  const answer = async ({ req, res, url, auth, json, readBody }: RouteContext, action: string | null) => {
     res.setHeader("cache-control", "no-store");
     const audience = githubAudience(auth, deps.team);
     if (!audience) {
@@ -57,4 +54,21 @@ export function createGithubSignInRoutes(deps: GithubSignInRouteDeps): RouteHand
       return json(res, 500, { error: "GitHub sign-in did not work this time. Try again." });
     }
   };
+  const notFound = async ({ res, json }: RouteContext) => json(res, 404, { error: "not found" });
+  const methodNotAllowed = async ({ res, json }: RouteContext) => json(res, 405, { error: "method not allowed" });
+
+  return [
+    { method: "GET", path: GITHUB_SIGN_IN_PATH, handler: async (ctx) => answer(ctx, null) },
+    { method: "*", path: GITHUB_SIGN_IN_PATH, handler: methodNotAllowed },
+    {
+      method: "POST",
+      path: ACTION_PATH,
+      handler: async (ctx, match) => ACTIONS.has(match![1]!) ? answer(ctx, match![1]!) : notFound(ctx),
+    },
+    {
+      method: "*",
+      path: ACTION_PATH,
+      handler: async (ctx, match) => ACTIONS.has(match![1]!) ? methodNotAllowed(ctx) : notFound(ctx),
+    },
+  ];
 }
