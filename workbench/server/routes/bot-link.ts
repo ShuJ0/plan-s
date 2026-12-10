@@ -24,7 +24,7 @@ import type { BotLink } from "../bot-link/link.ts";
 import { BOTS_PATH, FILE_PATH, LEVEL_HEADER, PAIR_PATH, PROTOCOL_LEVEL, SEEN_MS, STATE_PATH, SYNC_PATH, cloudOriginAllowed, fileWay, levelOf, linkOriginAllowed, peerKey, placeSchema, syncRequest } from "../bot-link/protocol.ts";
 import { FILE_MAX_BYTES } from "../../shared/upload-limits.ts";
 import type { RequestAuth } from "../request-auth.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteContext, type RouteEntry } from "./table.ts";
 
 const name = z.string().trim().min(1).max(120);
 const origin = z.string().max(300).regex(/^https?:\/\/[^/\s]+$/u);
@@ -84,7 +84,7 @@ export interface BotLinkRouteDeps {
   level?: number;
 }
 
-export function createBotLinkRoutes(deps: BotLinkRouteDeps): RouteHandler {
+export function createBotLinkRoutes(deps: BotLinkRouteDeps): RouteEntry[] {
   const { link, dialer } = deps;
   const asks = deps.dialers ?? createDialers(link, dialer);
   /** Security: checked before anything of a link is read or run. False: every place that asks this one is unlinked and
@@ -136,98 +136,169 @@ export function createBotLinkRoutes(deps: BotLinkRouteDeps): RouteHandler {
     for (const origin of new Set(ended)) await dialer.tellEnded(origin);
   };
   const dialed = () => link.dials().map((one) => one.peer);
-
-  return async ({ req, res, url, path, method, auth, json, readBody }) => {
-    if (path !== STATE_PATH && path !== PAIR_PATH && path !== SYNC_PATH && path !== FILE_PATH && path !== BOTS_PATH) return PASS;
-    res.setHeader("cache-control", "no-store");
-
-    if (path === BOTS_PATH) {
-      req.resume();
-      if (!deps.local(auth)) return json(res, 403, { error: "Only the app on this computer lists its other places' bots." });
-      if (method !== "GET") return json(res, 405, { error: "method not allowed" });
-      // Names and looks only, as each place told this one: no message, address or sign-in.
-      return json(res, 200, { bots: link.linked().map(({ id, peer, place, kind, online, bot }) => ({ id, home: { id: place.id, key: peer, kind, name: place.name, online }, botId: bot.id, name: bot.name,
-        ...(bot.title ? { title: bot.title } : {}), ...(bot.color ? { color: bot.color } : {}), ...(bot.mascotBody ? { mascotBody: bot.mascotBody } : {}),
-        ...(bot.mascotFaceColor ? { mascotFaceColor: bot.mascotFaceColor } : {}), ...(bot.mascotBodyColor ? { mascotBodyColor: bot.mascotBodyColor } : {}), ...(bot.mascotMaterial ? { mascotMaterial: bot.mascotMaterial } : {}),
-        ...(bot.chief ? { chiefOfStaff: true } : {}), ...(bot.threadId ? { threadId: bot.threadId } : {}) })) });
-    }
-
-    if (path === STATE_PATH) {
-      if (!deps.local(auth)) { req.resume(); return json(res, 403, { error: "Only the app on this computer can turn the link to the Cloud on or off." }); }
-      if (method === "GET") return json(res, 200, state());
-      if (method !== "PUT") { req.resume(); return json(res, 405, { error: "method not allowed" }); }
-      const body = switchBody.safeParse(await readBody(req, 16 * 1024));
-      if (!body.success) return json(res, 400, { error: "send { on: true, origin, token, name, cloud: { id, name } }, { on: true, kind, origin, token, name, peer: { id, name }, environmentId }, { on: false, peer? } or { cloud: \"asleep\" | \"awake\", origin }" });
-      if (!("on" in body.data)) {
-        // The word is one Cloud's: a link to another place is not told it.
-        // A word that does not say when the app heard it is too old to act on: nothing is sent or parked for it.
-        const { cloud: word, origin: where, heardAt } = body.data;
-        if (word === "awake" && heardAt !== undefined) await dialer.tellEnded(where);
-        for (const { peer, cloud } of link.dials()) {
-          if (!cloud || link.targetOf(peer)?.origin !== where) continue;
-          if (word === "asleep") asks.of(peer)?.sleep(heardAt); else if (heardAt !== undefined) asks.of(peer)?.start({ heardAt });
+  /** The app on this computer is the only caller of the switch and the list; every link path is served with no cache. */
+  const local = (ctx: Pick<RouteContext, "res" | "req" | "auth" | "json">, error: string): boolean => {
+    ctx.res.setHeader("cache-control", "no-store");
+    if (deps.local(ctx.auth)) return true;
+    ctx.req.resume();
+    ctx.json(ctx.res, 403, { error });
+    return false;
+  };
+  /** This place is one person's own Cloud or server, and the caller is that person. */
+  const owner = (ctx: Pick<RouteContext, "res" | "req" | "auth" | "json">): boolean => {
+    ctx.res.setHeader("cache-control", "no-store");
+    if (deps.owner(ctx.auth)) return true;
+    ctx.req.resume();
+    ctx.json(ctx.res, 403, { error: "Only this place's owner can link their computer to it." });
+    return false;
+  };
+  /** A standing exchange's or file's prelude: a link's own sign-in, and this place still one person's own. */
+  const linked = (ctx: Pick<RouteContext, "res" | "req" | "auth" | "json">): string | null => {
+    ctx.res.setHeader("cache-control", "no-store");
+    const peer = ctx.auth.kind === "session" ? link.peerOfSession(ctx.auth.session.id) : null;
+    if (!peer) { ctx.req.resume(); ctx.json(ctx.res, 403, { error: "This link is off. Turn it on again in the app." }); return null; }
+    if (!stillOwn()) { ctx.req.resume(); ctx.json(ctx.res, 403, { error: NOT_OWN }); return null; }
+    return peer;
+  };
+  const notAllowed = (ctx: Pick<RouteContext, "res" | "req" | "json">) => {
+    ctx.req.resume();
+    ctx.json(ctx.res, 405, { error: "method not allowed" });
+  };
+  return [
+    {
+      method: "GET",
+      path: BOTS_PATH,
+      handler: async ({ req, res, auth, json }) => {
+        if (!local({ req, res, auth, json }, "Only the app on this computer lists its other places' bots.")) return;
+        req.resume();
+        // Names and looks only, as each place told this one: no message, address or sign-in.
+        return json(res, 200, { bots: link.linked().map(({ id, peer, place, kind, online, bot }) => ({ id, home: { id: place.id, key: peer, kind, name: place.name, online }, botId: bot.id, name: bot.name,
+          ...(bot.title ? { title: bot.title } : {}), ...(bot.color ? { color: bot.color } : {}), ...(bot.mascotBody ? { mascotBody: bot.mascotBody } : {}),
+          ...(bot.mascotFaceColor ? { mascotFaceColor: bot.mascotFaceColor } : {}), ...(bot.mascotBodyColor ? { mascotBodyColor: bot.mascotBodyColor } : {}), ...(bot.mascotMaterial ? { mascotMaterial: bot.mascotMaterial } : {}),
+          ...(bot.chief ? { chiefOfStaff: true } : {}), ...(bot.threadId ? { threadId: bot.threadId } : {}) })) });
+      },
+    },
+    {
+      method: "*",
+      path: BOTS_PATH,
+      handler: async (ctx) => {
+        if (!local(ctx, "Only the app on this computer lists its other places' bots.")) return;
+        notAllowed(ctx);
+      },
+    },
+    {
+      method: "GET",
+      path: STATE_PATH,
+      handler: async (ctx) => {
+        if (!local(ctx, "Only the app on this computer can turn the link to the Cloud on or off.")) return;
+        return ctx.json(ctx.res, 200, state());
+      },
+    },
+    {
+      method: "PUT",
+      path: STATE_PATH,
+      handler: async (ctx) => {
+        const { req, res, json, readBody } = ctx;
+        if (!local(ctx, "Only the app on this computer can turn the link to the Cloud on or off.")) return;
+        const body = switchBody.safeParse(await readBody(req, 16 * 1024));
+        if (!body.success) return json(res, 400, { error: "send { on: true, origin, token, name, cloud: { id, name } }, { on: true, kind, origin, token, name, peer: { id, name }, environmentId }, { on: false, peer? } or { cloud: \"asleep\" | \"awake\", origin }" });
+        if (!("on" in body.data)) {
+          // The word is one Cloud's: a link to another place is not told it.
+          // A word that does not say when the app heard it is too old to act on: nothing is sent or parked for it.
+          const { cloud: word, origin: where, heardAt } = body.data;
+          if (word === "awake" && heardAt !== undefined) await dialer.tellEnded(where);
+          for (const { peer, cloud } of link.dials()) {
+            if (!cloud || link.targetOf(peer)?.origin !== where) continue;
+            if (word === "asleep") asks.of(peer)?.sleep(heardAt); else if (heardAt !== undefined) asks.of(peer)?.start({ heardAt });
+          }
+          return json(res, 200, state());
         }
+        if (!body.data.on) {
+          const named = body.data.peer;
+          if (named === undefined) { await endHere(dialed(), true); return json(res, 200, link.status()); }
+          const peer = named === "cloud" ? link.dials().find((one) => one.cloud)?.peer : named.replace(/^s/u, "");
+          if (peer && link.roleOf(peer) === "dialer") await endHere([peer]);
+          return json(res, 200, state());
+        }
+        const place = "cloud" in body.data ? body.data.cloud : body.data.peer, key = peerKey(place.id);
+        if (link.roleOf(key) === "acceptor") return json(res, 409, { error: "That place is linked to this one already, from its own side." });
+        if ("cloud" in body.data) {
+          if (!cloudOriginAllowed(body.data.origin)) return json(res, 400, { error: "The Cloud's address must be https." });
+          const before = link.cloudPeer();
+          if (before && link.dial()?.origin !== body.data.origin) await endHere([before]);
+        } else {
+          if (body.data.environmentId !== place.id) return json(res, 400, { error: "That place is not the one this link was made for." });
+          if (!linkOriginAllowed(body.data.origin)) return json(res, 400, { error: "That place's address must be https, this computer's own, or one inside your Tailscale network." });
+        }
+        const refused = link.turnOn({ self: { id: deps.environmentId, name: body.data.name }, origin: body.data.origin, token: body.data.token, peer: place,
+          ...("cloud" in body.data ? (body.data.account ? { account: body.data.account } : {}) : { kind: body.data.kind, ...(body.data.via ? { via: body.data.via } : {}) }) });
+        if (refused) return json(res, 409, { error: refused });
+        deps.turnedOn?.();
+        asks.of(key)?.start();
+        // That place is awake (it just paired): an earlier link to it that ended while it could not be told is ended there now.
+        void dialer.tellEnded(body.data.origin);
         return json(res, 200, state());
-      }
-      if (!body.data.on) {
-        const named = body.data.peer;
-        if (named === undefined) { await endHere(dialed(), true); return json(res, 200, link.status()); }
-        const peer = named === "cloud" ? link.dials().find((one) => one.cloud)?.peer : named.replace(/^s/u, "");
-        if (peer && link.roleOf(peer) === "dialer") await endHere([peer]);
-        return json(res, 200, state());
-      }
-      const place = "cloud" in body.data ? body.data.cloud : body.data.peer, key = peerKey(place.id);
-      if (link.roleOf(key) === "acceptor") return json(res, 409, { error: "That place is linked to this one already, from its own side." });
-      if ("cloud" in body.data) {
-        if (!cloudOriginAllowed(body.data.origin)) return json(res, 400, { error: "The Cloud's address must be https." });
-        const before = link.cloudPeer();
-        if (before && link.dial()?.origin !== body.data.origin) await endHere([before]);
-      } else {
-        if (body.data.environmentId !== place.id) return json(res, 400, { error: "That place is not the one this link was made for." });
-        if (!linkOriginAllowed(body.data.origin)) return json(res, 400, { error: "That place's address must be https, this computer's own, or one inside your Tailscale network." });
-      }
-      const refused = link.turnOn({ self: { id: deps.environmentId, name: body.data.name }, origin: body.data.origin, token: body.data.token, peer: place,
-        ...("cloud" in body.data ? (body.data.account ? { account: body.data.account } : {}) : { kind: body.data.kind, ...(body.data.via ? { via: body.data.via } : {}) }) });
-      if (refused) return json(res, 409, { error: refused });
-      deps.turnedOn?.();
-      asks.of(key)?.start();
-      // That place is awake (it just paired): an earlier link to it that ended while it could not be told is ended there now.
-      void dialer.tellEnded(body.data.origin);
-      return json(res, 200, state());
-    }
-
-    if (path === PAIR_PATH) {
-      if (!deps.owner(auth)) { req.resume(); return json(res, 403, { error: "Only this place's owner can link their computer to it." }); }
-      if (method === "DELETE") {
+      },
+    },
+    {
+      method: "*",
+      path: STATE_PATH,
+      handler: async (ctx) => {
+        if (!local(ctx, "Only the app on this computer can turn the link to the Cloud on or off.")) return;
+        notAllowed(ctx);
+      },
+    },
+    {
+      method: "DELETE",
+      path: PAIR_PATH,
+      handler: async (ctx) => {
+        const { req, res, url, json } = ctx;
+        if (!owner(ctx)) return;
         req.resume();
         const computer = url.searchParams.get("computer") ?? undefined;
         link.unpair(computer && computer.length <= 200 ? computer : undefined);
         return json(res, 200, { ok: true });
-      }
-      if (method !== "POST") { req.resume(); return json(res, 405, { error: "method not allowed" }); }
-      if (!stillOwn()) { req.resume(); return json(res, 403, { error: NOT_OWN }); }
-      const body = pairBody.safeParse(await readBody(req, 16 * 1024));
-      if (!body.success) return json(res, 400, { error: "send { computer: { id, name }, name }" });
-      if (link.roleOf(peerKey(body.data.computer.id)) === "dialer") return json(res, 409, { error: "This place is linked to that place already, from its own side." });
-      const issued = deps.issue(auth, `Bot link · ${body.data.computer.name}`, body.data.computer.id);
-      const self = { id: deps.environmentId, name: body.data.name };
-      const paired = link.pair({ self, sessionId: issued.sessionId, computer: body.data.computer, ...(body.data.kind ? { kind: body.data.kind } : {}) });
-      if (!paired) { deps.revoke(issued.sessionId); return json(res, 409, { error: "This Cloud already links as many computers as it can. Turn the link off on one of them first." }); }
-      held.get(paired.peer)?.();
-      if (paired.replaced) deps.revoke(paired.replaced);
-      deps.turnedOn?.();
-      return json(res, 200, { token: issued.token, place: self });
-    }
-
-    const peer = auth.kind === "session" ? link.peerOfSession(auth.session.id) : null;
-    if (!peer) { req.resume(); return json(res, 403, { error: "This link is off. Turn it on again in the app." }); }
-    if (!stillOwn()) { req.resume(); return json(res, 403, { error: NOT_OWN }); }
-    if (path === FILE_PATH) {
-      const id = url.searchParams.get("id") ?? "", way = fileWay.safeParse(url.searchParams.get("way")), index = Number(url.searchParams.get("index")), fileName = url.searchParams.get("name") ?? "";
-      if (!id || id.length > 200 || !way.success || !Number.isInteger(index) || !fileName || fileName.length > 255) { req.resume(); return json(res, 400, { error: "send id, way, index and name" }); }
-      seen(peer);
-      if (method === "GET" && url.searchParams.has("probe")) return json(res, 200, { have: link.holds(peer, id, way.data, index, fileName, Number(url.searchParams.get("bytes"))) });
-      if (method === "GET") {
+      },
+    },
+    {
+      method: "POST",
+      path: PAIR_PATH,
+      handler: async (ctx) => {
+        const { req, res, auth, json, readBody } = ctx;
+        if (!owner(ctx)) return;
+        if (!stillOwn()) { req.resume(); return json(res, 403, { error: NOT_OWN }); }
+        const body = pairBody.safeParse(await readBody(req, 16 * 1024));
+        if (!body.success) return json(res, 400, { error: "send { computer: { id, name }, name }" });
+        if (link.roleOf(peerKey(body.data.computer.id)) === "dialer") return json(res, 409, { error: "This place is linked to that place already, from its own side." });
+        const issued = deps.issue(auth, `Bot link · ${body.data.computer.name}`, body.data.computer.id);
+        const self = { id: deps.environmentId, name: body.data.name };
+        const paired = link.pair({ self, sessionId: issued.sessionId, computer: body.data.computer, ...(body.data.kind ? { kind: body.data.kind } : {}) });
+        if (!paired) { deps.revoke(issued.sessionId); return json(res, 409, { error: "This Cloud already links as many computers as it can. Turn the link off on one of them first." }); }
+        held.get(paired.peer)?.();
+        if (paired.replaced) deps.revoke(paired.replaced);
+        deps.turnedOn?.();
+        return json(res, 200, { token: issued.token, place: self });
+      },
+    },
+    {
+      method: "*",
+      path: PAIR_PATH,
+      handler: async (ctx) => {
+        if (!owner(ctx)) return;
+        notAllowed(ctx);
+      },
+    },
+    {
+      method: "GET",
+      path: FILE_PATH,
+      handler: async (ctx) => {
+        const { req, res, url, json } = ctx;
+        const peer = linked(ctx);
+        if (!peer) return;
+        const id = url.searchParams.get("id") ?? "", way = fileWay.safeParse(url.searchParams.get("way")), index = Number(url.searchParams.get("index")), fileName = url.searchParams.get("name") ?? "";
+        if (!id || id.length > 200 || !way.success || !Number.isInteger(index) || !fileName || fileName.length > 255) { req.resume(); return json(res, 400, { error: "send id, way, index and name" }); }
+        seen(peer);
+        if (url.searchParams.has("probe")) return json(res, 200, { have: link.holds(peer, id, way.data, index, fileName, Number(url.searchParams.get("bytes"))) });
         const file = link.outgoingFile(peer, id, way.data, index);
         let bytes = -1;
         try { if (file) bytes = statSync(file.path).size; } catch { /* no longer kept */ }
@@ -235,37 +306,72 @@ export function createBotLinkRoutes(deps: BotLinkRouteDeps): RouteHandler {
         res.writeHead(200, { "content-type": "application/octet-stream", "content-length": String(bytes) });
         await pipeline(createReadStream(file.path), res).catch(() => {});
         return;
-      }
-      if (method !== "PUT") { req.resume(); return json(res, 405, { error: "method not allowed" }); }
-      const to = link.incoming(peer, id, way.data, index, fileName);
-      if (!to) { req.resume(); return json(res, 409, { error: "that file is not wanted here any more" }); }
-      let taken = 0;
-      const capped = new Transform({ transform(chunk: Buffer, _encoding, done) { taken += chunk.length; done(taken > FILE_MAX_BYTES ? new Error("too large") : null, chunk); } });
-      try {
-        await pipeline(req, capped, createWriteStream(to, { mode: 0o600 }));
-      } catch {
-        rmSync(to, { force: true });
-        if (res.destroyed) return;
-        return json(res, taken > FILE_MAX_BYTES ? 413 : 400, { error: taken > FILE_MAX_BYTES ? `a file may be at most ${Math.round(FILE_MAX_BYTES / (1024 * 1024))} MB` : "the file did not arrive whole" });
-      }
-      return json(res, 200, { ok: true });
-    }
-    if (method !== "POST") { req.resume(); return json(res, 405, { error: "method not allowed" }); }
-    const body = syncRequest.safeParse(await readBody(req, 4 * 1024 * 1024));
-    if (!body.success) return json(res, 400, { error: "send { ack, frames, wait }" });
-    seen(peer);
-    // Each side says what its version reads; a computer on the first version says nothing and is sent only what that reads.
-    link.setLevel(peer, levelOf(req.headers[LEVEL_HEADER]));
-    if ((deps.level ?? PROTOCOL_LEVEL) > 1) res.setHeader(LEVEL_HEADER, String(deps.level ?? PROTOCOL_LEVEL));
-    if (body.data.fresh) link.sessionStarted(peer);
-    link.receive(peer, body.data.frames);
-    const linked = () => auth.kind === "session" && link.peerOfSession(auth.session.id) === peer;
-    if (!linked()) { clearTimeout(gone.get(peer)); gone.delete(peer); return json(res, 200, { session, frames: [] }); }
-    if (body.data.wait > 0 && !link.hasOutgoing(peer, body.data.ack)) await hold(res, peer, body.data.ack, body.data.wait, undefined);
-    if (res.writableEnded || res.destroyed) return;
-    if (!stillOwn()) return json(res, 403, { error: NOT_OWN });
-    if (!linked()) return json(res, 403, { error: "This link is off. Turn it on again in the app." });
-    seen(peer);
-    return json(res, 200, { session, frames: link.outgoing(peer, body.data.ack) });
-  };
+      },
+    },
+    {
+      method: "PUT",
+      path: FILE_PATH,
+      handler: async (ctx) => {
+        const { req, res, url, json } = ctx;
+        const peer = linked(ctx);
+        if (!peer) return;
+        const id = url.searchParams.get("id") ?? "", way = fileWay.safeParse(url.searchParams.get("way")), index = Number(url.searchParams.get("index")), fileName = url.searchParams.get("name") ?? "";
+        if (!id || id.length > 200 || !way.success || !Number.isInteger(index) || !fileName || fileName.length > 255) { req.resume(); return json(res, 400, { error: "send id, way, index and name" }); }
+        seen(peer);
+        const to = link.incoming(peer, id, way.data, index, fileName);
+        if (!to) { req.resume(); return json(res, 409, { error: "that file is not wanted here any more" }); }
+        let taken = 0;
+        const capped = new Transform({ transform(chunk: Buffer, _encoding, done) { taken += chunk.length; done(taken > FILE_MAX_BYTES ? new Error("too large") : null, chunk); } });
+        try {
+          await pipeline(req, capped, createWriteStream(to, { mode: 0o600 }));
+        } catch {
+          rmSync(to, { force: true });
+          if (res.destroyed) return;
+          return json(res, taken > FILE_MAX_BYTES ? 413 : 400, { error: taken > FILE_MAX_BYTES ? `a file may be at most ${Math.round(FILE_MAX_BYTES / (1024 * 1024))} MB` : "the file did not arrive whole" });
+        }
+        return json(res, 200, { ok: true });
+      },
+    },
+    {
+      method: "*",
+      path: FILE_PATH,
+      handler: async (ctx) => {
+        if (!linked(ctx)) return;
+        notAllowed(ctx);
+      },
+    },
+    {
+      method: "POST",
+      path: SYNC_PATH,
+      handler: async (ctx) => {
+        const { req, res, json, readBody } = ctx;
+        const peer = linked(ctx);
+        if (!peer) return;
+        const body = syncRequest.safeParse(await readBody(req, 4 * 1024 * 1024));
+        if (!body.success) return json(res, 400, { error: "send { ack, frames, wait }" });
+        seen(peer);
+        // Each side says what its version reads; a computer on the first version says nothing and is sent only what that reads.
+        link.setLevel(peer, levelOf(req.headers[LEVEL_HEADER]));
+        if ((deps.level ?? PROTOCOL_LEVEL) > 1) res.setHeader(LEVEL_HEADER, String(deps.level ?? PROTOCOL_LEVEL));
+        if (body.data.fresh) link.sessionStarted(peer);
+        link.receive(peer, body.data.frames);
+        const stillLinked = () => ctx.auth.kind === "session" && link.peerOfSession(ctx.auth.session.id) === peer;
+        if (!stillLinked()) { clearTimeout(gone.get(peer)); gone.delete(peer); return json(res, 200, { session, frames: [] }); }
+        if (body.data.wait > 0 && !link.hasOutgoing(peer, body.data.ack)) await hold(res, peer, body.data.ack, body.data.wait, undefined);
+        if (res.writableEnded || res.destroyed) return;
+        if (!stillOwn()) return json(res, 403, { error: NOT_OWN });
+        if (!stillLinked()) return json(res, 403, { error: "This link is off. Turn it on again in the app." });
+        seen(peer);
+        return json(res, 200, { session, frames: link.outgoing(peer, body.data.ack) });
+      },
+    },
+    {
+      method: "*",
+      path: SYNC_PATH,
+      handler: async (ctx) => {
+        if (!linked(ctx)) return;
+        notAllowed(ctx);
+      },
+    },
+  ];
 }

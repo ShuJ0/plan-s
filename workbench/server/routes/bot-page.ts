@@ -60,7 +60,7 @@ import type { Message } from "../store.ts";
 import type { RoutineRun, RoutineRunTrigger } from "../routines.ts";
 import type { ResolvedSender } from "../../shared/wire.ts";
 import type { CardAnswerer } from "../../shared/wire.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { PASS, type RouteEntry } from "./table.ts";
 
 export interface BotPageRouteDeps {
   store: Store;
@@ -122,7 +122,7 @@ export interface BotPageRouteDeps {
   visibleTo: (viewer: Viewer) => VisibleSet;
 }
 
-export function createBotPageRoutes(deps: BotPageRouteDeps): RouteHandler {
+export function createBotPageRoutes(deps: BotPageRouteDeps): RouteEntry[] {
   const { store, coordinator, hiddenRoutineTarget, ownHome, routineLending, routineModelChecks } = deps;
   const { actorKey, CLOUD_NOBODY_KEY, withRoutineWriter, cloudRoutineAuthors, cloudOwnerSession, moveFreeze } = deps;
   const { CLOUD_HOME, ownerStartedRoutineRuns, CLOUD_OWNER_KEY, CLOUD_OUTSIDE_KEY, CLOUD_TEAM, cloudOwnerPerson } = deps;
@@ -132,337 +132,410 @@ export function createBotPageRoutes(deps: BotPageRouteDeps): RouteHandler {
   const { previewSystemPrompt, botOverview, requestedTaskBot, cloudCardRefusal, cardAnswererFor, guardedRequestSnapshot } = deps;
   const { directRequestOwners, runOwners, runActor, handoffs, personStops, liveTurns } = deps;
   const { directTurnDispatchClaims, messageSender, idleThreads, interruptDirectThread, viewerFor, visibleTo } = deps;
-  return async ({ req, res, url, path, method, auth, json, readBody }) => {
-    let m: RegExpMatchArray | null = null;
-    const viewer = viewerFor(auth), visible = visibleTo(viewer);
-    const routines = deps.routines();
-    const lastSeq = deps.lastSeq();
-    const audienceChangedAt = deps.audienceChangedAt();
-    // Prompts and replies never leave their transcripts: this projection carries only ids, relationships, labels and timestamps.
-    if (method === "GET" && path === "/api/team-map") {
-      const mapped = new Set(store.bots.filter((bot) => !bot.hidden && visible.bot(bot.id)).map((bot) => bot.id));
-      const collaborations = store.groups
-        .filter(
-          (group) =>
-            group.dm === true &&
-            group.memberIds.length === 2 &&
-            group.memberIds.every((botId) => mapped.has(botId)),
-        )
-        .map((group) => ({
-          groupId: group.id,
-          botIds: [group.memberIds[0], group.memberIds[1]] as [string, string],
-          lastAt: lastRowAt(group.threadId) ?? group.createdAt,
-        }))
-        .sort((a, b) => b.lastAt - a.lastAt);
-      const handoffs = coordinator.liveEdges()
-        .filter((edge) =>
-          mapped.has(edge.sourceBotId)
-          && mapped.has(edge.targetBotId)
-          && (!edge.groupId || visible.group(edge.groupId)));
-      const links = (state: "queued" | "running") =>
-        handoffs.flatMap(({ state: edgeState, ...link }) => edgeState === state ? [link] : []);
-      return json(res, 200, {
-        collaborations,
-        queued: links("queued"),
-        running: links("running"),
-      });
-    }
 
-    if (path === "/api/routines" && method === "GET") {
-      return json(res, 200, {
-        routines: routines!.listRoutines().filter((routine) => routineVisible(routine, visible)).map((routine) => routineForViewer(routine, visible)),
-        runs: routineRunsFor((from, to) => routines!.listRuns(from, to), url.searchParams).filter((run) => routineRunVisible(run, visible)), ...routineHistoryFor(routines!, url.searchParams, (routine) => routineVisible(routine, visible)), runLimits: routineRunLimits(),
-      });
-    }
-    const routineBodyRefusal = (body: unknown, existing?: Routine): { status: number; error: string } | null => {
-      const hidden = hiddenRoutineTarget(body, visible), notYours = null, elsewhere = standInAmong(store.standIns, [(body as { botId?: unknown } | null)?.botId]); if (elsewhere) return { status: 409, error: elsewhere.error };
-      return hidden ? { status: 404, error: hidden } : notYours ?? routineLendRefusal(body, existing, ownHome.owner(auth), routineLending()) ?? routineModelRefusal(body, routineModelChecks, existing);
-    };
-    if (path === "/api/routines" && method === "POST") {
-      const body = await readBody(req);
-      const refused = routineBodyRefusal(body); if (refused) return json(res, refused.status, { error: refused.error });
-      const writer = auth.kind === "session" ? actorKey(auth) : CLOUD_NOBODY_KEY;
-      const routine = withRoutineWriter(writer, () => routines!.create(body));
-      if (cloudRoutineAuthors && cloudOwnerSession(auth)) cloudRoutineAuthors.record(routine.id, routine);
-      cloudRoutineAuthors?.wrote(routine.id, writer);
-      return json(res, 201, { routine });
-    }
-    if (path === "/api/routines/wake" && method === "GET") {
-      return json(res, 200, moveFreeze.frozen() ? { hold: false } : routines!.wakeHold());
-    }
-    let routineMatch = path.match(/^\/api\/routines\/([\w-]+)\/run$/);
-    if (routineMatch && method === "POST") {
-      const run = routines!.runNow(routineMatch[1]);
-      if (run && (CLOUD_HOME ? cloudOwnerSession(auth) : ownerOrAdmin(auth))) { if (ownerStartedRoutineRuns.size >= 2_000) ownerStartedRoutineRuns.delete(ownerStartedRoutineRuns.values().next().value!); ownerStartedRoutineRuns.add(run.id); }
-      return run ? json(res, 201, { run }) : json(res, 404, { error: "no such routine" });
-    }
-    routineMatch = path.match(/^\/api\/routines\/([\w-]+)$/);
-    if (routineMatch && method === "PATCH") {
-      const body = await readBody(req);
-      const refused = routineBodyRefusal(body, routines!.listRoutines().find((candidate) => candidate.id === routineMatch![1])); if (refused) return json(res, refused.status, { error: refused.error });
-      const authors = cloudRoutineAuthors ?? localRoutineAuthors;
-      const before = authors ? routines!.listRoutines().find((candidate) => candidate.id === routineMatch![1]) : undefined;
-      const wasOwners = Boolean(before && authors?.authored(before.id, before));
-      const previous = cloudRoutineAuthors?.writer(routineMatch[1]);
-      // A fingerprint that no longer matches means someone else changed what the routine runs; only the owner rewriting its instructions renews it.
-      const ownerWriterOnly = CLOUD_OWNER_KEY !== null && previous === CLOUD_OWNER_KEY && !cloudRoutineAuthors?.recorded(routineMatch[1]);
-      const ownerAuthors = cloudOwnerSession(auth) && (wasOwners || ownerWriterOnly ||
-        (body && typeof body === "object" && "prompt" in body));
-      const writer = ownerAuthors && CLOUD_OWNER_KEY ? CLOUD_OWNER_KEY
-        : previous === CLOUD_OUTSIDE_KEY && !(body && typeof body === "object" && "prompt" in body) ? previous
-        : auth.kind === "session" && (!cloudOwnerSession(auth) || (CLOUD_TEAM && previous === CLOUD_OUTSIDE_KEY)) ? actorKey(auth)
-          : previous && !cloudOwnerPerson(previous) ? previous : CLOUD_NOBODY_KEY;
-      const routine = withRoutineWriter(writer, () => routines!.update(routineMatch![1], body));
-      if (routine && cloudRoutineAuthors) {
-        if (!cloudOwnerSession(auth)) cloudRoutineAuthors.forget(routine.id);
-        else if (ownerAuthors) cloudRoutineAuthors.record(routine.id, routine);
-        cloudRoutineAuthors.wrote(routine.id, writer);
-      }
-      return routine ? json(res, 200, { routine }) : json(res, 404, { error: "no such routine" });
-    }
-    if (routineMatch && method === "DELETE") {
-      const removed = routines!.remove(routineMatch[1]);
-      if (removed) (cloudRoutineAuthors ?? localRoutineAuthors)?.remove(routineMatch[1]);
-      return removed ? json(res, 200, { ok: true }) : json(res, 404, { error: "no such routine" });
-    }
-    if (path === "/api/routine-runs/seen-all" && method === "POST") {
-      return json(res, 200, { runs: routines!.markAllSeen((run) => routineVisible(run, visible)) });
-    }
-    const runMatch = path.match(/^\/api\/routine-runs\/([\w-]+)\/(cancel|seen)$/);
-    if (runMatch && method === "POST") {
-      const run = runMatch[2] === "cancel"
-        ? await routines!.cancelRun(runMatch[1])
-        : routines!.markSeen(runMatch[1]);
-      return run ? json(res, 200, { run }) : json(res, 404, { error: "no such active run" });
-    }
-
-    if (method === "GET" && path === "/api/events") {
-      let active: SseClient | undefined;
-      return openEventFeed(req, res, auth, writer => {
-        const client: SseClient = {
-          ...writer, ...streamView(auth, viewer),
-          sessionId: auth.kind === "session" ? auth.session.id : undefined,
-          screens: url.searchParams.get("screens") !== "off", threadFrames: url.searchParams.get("frames") === "thread", appWindow: url.searchParams.get("window") === "1",
-        };
-        active = client;
-        const since = cursorSeq(req.headers["last-event-id"]) ?? cursorSeq(url.searchParams.get("since") ?? undefined);
-        const resumed = since !== null && since <= lastSeq && replayBuffer.covers(since, lastSeq)
-          && botFrames.resumable(since, threadFramesFor(client))
-          && !(viewer.kind === "member" && audienceChangedAt > 0 && since <= audienceChangedAt);
-        if (!client.send("hello", JSON.stringify({ kind: "hello", cursor: `${STREAM_ID}:${lastSeq}`, resumed } satisfies ServerFrame))) return;
-        if (resumed) {
-          for (const buffered of replayBuffer) {
-            if (buffered.seq <= since) continue;
-            const json = streamJson(client, buffered);
-            if (json !== null && !client.send(buffered.kind, json, `${STREAM_ID}:${buffered.seq}`)) return;
-          }
-        }
-        sseClients.add(client);
-      }, () => { if (active) sseClients.delete(active); });
-    }
-
-    if (method === "GET" && path === "/api/bot-defaults") {
-      const defaults = structuredClone(cfg.newBotDefaults ?? newBotDefaultsSchema.parse({})), reused = (ms: number) => registry.describe({ reuse: { ms, maxAgeMs: SUGGESTION_MAX_AGE_MS, changed: () => broadcast({ kind: "config", ...configStatus() }) } }), modelSelection = await suggestedSelection({ reused: (age) => reused(age.ms), fresh: () => registry.describe(), select: (instances) => defaultSelection(undefined, instances) });
-      const checker = url.searchParams.get("checker") === "1" && !hostedModels ? otherProviderSelection(selectableInstances<SelectableInstance>(await reused(ENGINE_LIST_REUSE_MS)), defaults.profile.modelSelection?.instanceId ? defaults.profile.modelSelection : modelSelection, selectionContext) : undefined;
-      return json(res, 200, { defaults, modelSelection, suggestedName: pickBotName(store.bots.map(bot => bot.name)), ...(checker === undefined ? {} : { checkerModelSelection: checker }) });
-    }
-    if (method === "POST" && path === "/api/bot-defaults/skills/preview") {
-      const checked = z.object({ source: z.string().min(1).max(2000) }).strict().safeParse(await readBody(req));
-      if (!checked.success) return json(res, 400, { error: checked.error.message });
-      const input = checked.data;
-      const fetched = await fetchSkillFromSource(input.source, fetch, undefined, () => skillImportToken(githubAudience(auth, Boolean(CLOUD_TEAM))));
-      if ("error" in fetched) return json(res, 422, { error: fetched.error });
-      const skills = [];
-      for (const skill of fetched.skills) {
-        const text = skill.files.find(file => file.path === "SKILL.md")?.content.toString("utf8");
-        if (text === undefined) continue;
-        const parsed = parseSkillMd(text);
-        if ("error" in parsed) return json(res, 422, { error: parsed.error });
-        const extra = skill.files.length - 1, skippedWarnings = extra > 0 ? [`${extra} supporting file${extra === 1 ? "" : "s"} left out — a skill added while making a bot keeps only SKILL.md; import it from the bot's Skills afterwards for the whole folder`] : [];
-        const template = botSkillTemplateSchema.safeParse({ name: parsed.name, description: parsed.description, source: skill.source, text,
-          enabled: false, warnings: [...scanSkillText(text), ...skippedWarnings] });
-        if (!template.success) return json(res, 422, { error: template.error.message });
-        skills.push(template.data);
-      }
-      return json(res, 200, { skills });
-    }
-
-    m = path.match(/^\/api\/bots\/([\w-]+)\/soul$/);
-    if (m && method === "GET") {
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      const soul = bot.soul ?? "";
-      const drift = readSoulDrift(bot.id, soul, bot.soulHash ?? "");
-      return json(res, 200, {
-        soul,
-        revision: profileRevision(bot),
-        bytes: Buffer.byteLength(soul, "utf8"),
-        limit: BOT_PROFILE_LIMITS.soul,
-        file: soulFile(bot.id),
-        drift: drift.drift,
-        ...(drift.drift ? { fileText: drift.fileText } : {}),
-      });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/soul\/apply-file$/);
-    if (m && method === "POST") {
-      const body = await readBody(req);
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      if (body?.expectedRevision !== profileRevision(bot)) {
-        return json(res, 409, { error: "This bot's profile changed; reload and look again" });
-      }
-      const drift = readSoulDrift(bot.id, bot.soul ?? "", bot.soulHash ?? "");
-      if (!drift.drift) return json(res, 409, { error: "SOUL.md matches the record; nothing to apply" });
-      if (typeof body?.fileText !== "string" || body.fileText !== drift.fileText) {
-        return json(res, 409, { error: "SOUL.md changed since you read it; reload and look again" });
-      }
-      const parsed = parseBotProfilePatch({ soul: drift.fileText });
-      if (!parsed.ok) return json(res, 400, { error: parsed.error });
-      // store.bot() returns the live record and setSoul mutates it in place: snapshot before the call.
-      const beforeProfile = profileSnapshot(bot);
-      const updated = store.setSoul(bot.id, parsed.patch.soul ?? "");
-      if (!updated) return json(res, 404, { error: "no such bot" });
-      recordProfileChange(bot.id, "file", "ui", beforeProfile, profileSnapshot(updated));
-      const visible = wireBot(updated);
-      broadcast({ kind: "bot", bot: visible });
-      return json(res, 200, { bot: visible });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/soul\/discard-file$/);
-    if (m && method === "POST") {
-      const body = await readBody(req);
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      if (body?.expectedRevision !== profileRevision(bot)) {
-        return json(res, 409, { error: "This bot's profile changed; reload and look again" });
-      }
-      const drift = readSoulDrift(bot.id, bot.soul ?? "", bot.soulHash ?? "");
-      if (!drift.drift || typeof body?.fileText !== "string" || body.fileText !== drift.fileText) {
-        return json(res, 409, { error: "SOUL.md changed since you read it; reload and look again" });
-      }
-      writeSoulMirror(bot.id, bot.soul ?? "");
-      const updated = store.patchBot(bot.id, { soulDrift: false }) ?? bot;
-      const visible = wireBot(updated);
-      broadcast({ kind: "bot", bot: visible });
-      return json(res, 200, { bot: visible });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/system-prompt$/);
-    if (m && method === "GET") {
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      return json(res, 200, previewSystemPrompt(bot));
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/overview$/);
-    if (m && method === "GET") {
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      return json(res, 200, await botOverview(bot, { routine: (routine) => routineVisible(routine, visible), run: (run) => routineRunVisible(run, visible) }));
-    }
-
-    m = path.match(/^\/api\/bots\/([\w-]+)\/history$/);
-    if (m && method === "GET") {
-      if (!store.bot(m[1])) return json(res, 404, { error: "no such bot" });
-      // Profile rows land asynchronously; flush so a client sees its own change.
-      await flushProfileHistory(m[1]);
-      const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit")) || 100));
-      const full = url.searchParams.get("full") === "1";
-      const rows = url.searchParams.get("view") === "changes" ? soulChanges(m[1], readHistory(m[1], limit)) : readHistory(m[1], limit).map((row) => {
-        if (full || row.field !== "soul") return row;
-        const rest: typeof row = { ...row };
-        delete rest.before;
-        delete rest.after;
-        return rest;
-      });
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      return json(res, 200, { rows, revision: profileRevision(bot) });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/history\/rollback$/);
-    if (m && method === "POST") {
-      const body = await readBody(req);
-      await flushProfileHistory(m[1]);
-      const bot = store.bot(m[1]);
-      if (!bot) return json(res, 404, { error: "no such bot" });
-      if (body?.expectedRevision !== profileRevision(bot)) {
-        return json(res, 409, { error: "This bot's profile changed; reload history before undoing" });
-      }
-      const row = typeof body?.id === "string"
-        ? readHistory(bot.id, Number.MAX_SAFE_INTEGER).find((r) => r.id === body.id && r.field === "soul")
-        : undefined;
-      if (!row || row.field !== "soul" || typeof row.before !== "string") {
-        return json(res, 400, { error: "rollback is available for SOUL.md entries only" });
-      }
-      if (!row.canRestore) {
-        return json(res, 400, { error: row.restoreUnavailableReason });
-      }
-      const parsed = parseBotProfilePatch({ soul: row.before });
-      if (!parsed.ok) return json(res, 400, { error: parsed.error });
-      const before = profileSnapshot(bot);
-      const updated = store.setSoul(bot.id, parsed.patch.soul ?? "");
-      if (!updated) return json(res, 404, { error: "no such bot" });
-      recordProfileChange(bot.id, "user", "rollback", before, profileSnapshot(updated));
-      const visible = wireBot(updated);
-      broadcast({ kind: "bot", bot: visible });
-      return json(res, 200, { bot: visible });
-    }
-
-    m = path.match(/^\/api\/bots\/([\w-]+)\/cards\/([\w-]+)$/);
-    if (m && method === "PATCH") {
-      const body = await readBody(req);
-      if (!body || typeof body !== "object" || Array.isArray(body)) {
-        return json(res, 400, { error: "body must be a JSON object" });
-      }
-      const bot = requestedTaskBot(m[1], body.threadId);
-      const existing = store.messagesFor(bot.threadId).find((msg) => msg.id === m![2]);
-      if (!existing?.card) return json(res, 404, { error: "no such card" });
-      if (existing.card.requestId) {
-        return json(res, 409, { error: "request cards must be answered through the approval endpoint" });
-      }
-      const cloudRefusal = CLOUD_HOME && body.answered !== undefined && auth.kind === "session" ? cloudCardRefusal(auth) : null;
-      if (cloudRefusal) return json(res, 403, refusalText(cloudRefusal));
-      if (Object.keys(body).some((key) => key !== "answered" && key !== "dismissed" && key !== "threadId")) {
-        return json(res, 400, { error: "only answered and dismissed may be changed" });
-      }
-      if (body.answered !== undefined && typeof body.answered !== "string") {
-        return json(res, 400, { error: "answered must be a string" });
-      }
-      if (body.dismissed !== undefined && typeof body.dismissed !== "boolean") {
-        return json(res, 400, { error: "dismissed must be true or false" });
-      }
-      const patched = store.patchMessage(bot.threadId, m[2], {
-        card: {
-          ...existing.card,
-          ...(body.answered !== undefined ? { answered: body.answered } : {}),
-          ...(body.dismissed !== undefined ? { dismissed: body.dismissed } : {}),
-          ...(body.answered !== undefined ? { answeredBy: cardAnswererFor(auth) } : {}),
-        },
-      });
-      return json(res, 200, { message: patched });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/requests\/([A-Za-z0-9_-]{16,80})(\/interrupt)?$/);
-    if (m && ((method === "GET" && !m[3]) || (method === "POST" && m[3]))) {
-      const body = method === "GET" ? { threadId: url.searchParams.get("threadId") } : await readBody(req);
-      const id = z.string().regex(/^[\w-]+$/);
-      const parsed = (method === "GET" ? z.object({ threadId: id }).strict() : z.object({
-        threadId: id, messageId: id, expectedActiveLeafId: id.nullable(),
-        expectedTurnId: z.string().min(1).max(200).nullable(), expectedExecutionId: id.nullable(),
-      }).strict()).safeParse(body);
-      if (!parsed.success) return json(res, 400, { error: "A pinned thread and exact request snapshot are required" });
-      const threadId = parsed.data.threadId;
-      const snapshot = guardedRequestSnapshot(m[1], threadId, m[2]);
-      res.setHeader("cache-control", "private, no-store");
-      if (method === "GET") return json(res, 200, snapshot);
-      assertRequestTarget(snapshot, body);
-      const owner = directRequestOwners.get(threadId);
-      if (snapshot.phase === "untracked" || !owner || owner.messageId !== snapshot.messageId) {
-        return json(res, 409, { error: "This continuation cannot be safely stopped from this interface", code: "guarded_request_untracked" });
-      }
-      if (snapshot.phase === "settled") throw requestConflict("This request has already settled"); const notYours = runOwners.stopRefusal(threadId, runActor(auth)); if (notYours) return json(res, 403, { error: notYours, code: "stop_not_yours" });
-      // No await between comparing the exact lease and revoking it.
-      owner.stopped = true;
-      handoffs.stoppedByPerson(threadId); personStops.stop(threadId, liveTurns.running(threadId), directTurnDispatchClaims.has(threadId), messageSender(auth));
-      const free = idleThreads.stopping(m[1], threadId); await interruptDirectThread(m[1], threadId); free();
-      return json(res, 200, { ok: true, outcome: "stopped" });
-    }
-    return PASS;
+  const routineBodyRefusal = (auth: RequestAuth, visible: ReturnType<BotPageRouteDeps["visibleTo"]>, body: unknown, existing?: Routine): { status: number; error: string } | null => {
+    const hidden = hiddenRoutineTarget(body, visible), notYours = null, elsewhere = standInAmong(store.standIns, [(body as { botId?: unknown } | null)?.botId]); if (elsewhere) return { status: 409, error: elsewhere.error };
+    return hidden ? { status: 404, error: hidden } : notYours ?? routineLendRefusal(body, existing, ownHome.owner(auth), routineLending()) ?? routineModelRefusal(body, routineModelChecks, existing);
   };
+  return [
+    {
+      method: "GET",
+      path: "/api/team-map",
+      handler: async ({ res, auth, json }) => {
+        const visible = visibleTo(viewerFor(auth));
+        const mapped = new Set(store.bots.filter((bot) => !bot.hidden && visible.bot(bot.id)).map((bot) => bot.id));
+        const collaborations = store.groups
+          .filter(
+            (group) =>
+              group.dm === true &&
+              group.memberIds.length === 2 &&
+              group.memberIds.every((botId) => mapped.has(botId)),
+          )
+          .map((group) => ({
+            groupId: group.id,
+            botIds: [group.memberIds[0], group.memberIds[1]] as [string, string],
+            lastAt: lastRowAt(group.threadId) ?? group.createdAt,
+          }))
+          .sort((a, b) => b.lastAt - a.lastAt);
+        const handoffs = coordinator.liveEdges()
+          .filter((edge) =>
+            mapped.has(edge.sourceBotId)
+            && mapped.has(edge.targetBotId)
+            && (!edge.groupId || visible.group(edge.groupId)));
+        const links = (state: "queued" | "running") =>
+          handoffs.flatMap(({ state: edgeState, ...link }) => edgeState === state ? [link] : []);
+        return json(res, 200, {
+          collaborations,
+          queued: links("queued"),
+          running: links("running"),
+        });
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/routines",
+      handler: async ({ res, url, auth, json }) => {
+        const visible = visibleTo(viewerFor(auth));
+        const routines = deps.routines()!;
+        return json(res, 200, {
+          routines: routines.listRoutines().filter((routine) => routineVisible(routine, visible)).map((routine) => routineForViewer(routine, visible)),
+          runs: routineRunsFor((from, to) => routines.listRuns(from, to), url.searchParams).filter((run) => routineRunVisible(run, visible)), ...routineHistoryFor(routines, url.searchParams, (routine) => routineVisible(routine, visible)), runLimits: routineRunLimits(),
+        });
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/routines",
+      handler: async ({ req, res, auth, json, readBody }) => {
+        const visible = visibleTo(viewerFor(auth));
+        const routines = deps.routines()!;
+        const body = await readBody(req);
+        const refused = routineBodyRefusal(auth, visible, body); if (refused) return json(res, refused.status, { error: refused.error });
+        const writer = auth.kind === "session" ? actorKey(auth) : CLOUD_NOBODY_KEY;
+        const routine = withRoutineWriter(writer, () => routines.create(body));
+        if (cloudRoutineAuthors && cloudOwnerSession(auth)) cloudRoutineAuthors.record(routine.id, routine);
+        cloudRoutineAuthors?.wrote(routine.id, writer);
+        return json(res, 201, { routine });
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/routines/wake",
+      handler: async ({ res, json }) => json(res, 200, moveFreeze.frozen() ? { hold: false } : deps.routines()!.wakeHold()),
+    },
+    {
+      method: "POST",
+      path: /^\/api\/routines\/([\w-]+)\/run$/,
+      handler: async ({ res, auth, json }, routineMatch) => {
+        const run = deps.routines()!.runNow(routineMatch![1]);
+        if (run && (CLOUD_HOME ? cloudOwnerSession(auth) : ownerOrAdmin(auth))) { if (ownerStartedRoutineRuns.size >= 2_000) ownerStartedRoutineRuns.delete(ownerStartedRoutineRuns.values().next().value!); ownerStartedRoutineRuns.add(run.id); }
+        return run ? json(res, 201, { run }) : json(res, 404, { error: "no such routine" });
+      },
+    },
+    {
+      method: "PATCH",
+      path: /^\/api\/routines\/([\w-]+)$/,
+      handler: async ({ req, res, auth, json, readBody }, routineMatch) => {
+        const visible = visibleTo(viewerFor(auth));
+        const routines = deps.routines()!;
+        const body = await readBody(req);
+        const refused = routineBodyRefusal(auth, visible, body, routines.listRoutines().find((candidate) => candidate.id === routineMatch![1])); if (refused) return json(res, refused.status, { error: refused.error });
+        const authors = cloudRoutineAuthors ?? localRoutineAuthors;
+        const before = authors ? routines.listRoutines().find((candidate) => candidate.id === routineMatch![1]) : undefined;
+        const wasOwners = Boolean(before && authors?.authored(before.id, before));
+        const previous = cloudRoutineAuthors?.writer(routineMatch![1]);
+        // A fingerprint that no longer matches means someone else changed what the routine runs; only the owner rewriting its instructions renews it.
+        const ownerWriterOnly = CLOUD_OWNER_KEY !== null && previous === CLOUD_OWNER_KEY && !cloudRoutineAuthors?.recorded(routineMatch![1]);
+        const ownerAuthors = cloudOwnerSession(auth) && (wasOwners || ownerWriterOnly ||
+          (body && typeof body === "object" && "prompt" in body));
+        const writer = ownerAuthors && CLOUD_OWNER_KEY ? CLOUD_OWNER_KEY
+          : previous === CLOUD_OUTSIDE_KEY && !(body && typeof body === "object" && "prompt" in body) ? previous
+          : auth.kind === "session" && (!cloudOwnerSession(auth) || (CLOUD_TEAM && previous === CLOUD_OUTSIDE_KEY)) ? actorKey(auth)
+            : previous && !cloudOwnerPerson(previous) ? previous : CLOUD_NOBODY_KEY;
+        const routine = withRoutineWriter(writer, () => routines.update(routineMatch![1], body));
+        if (routine && cloudRoutineAuthors) {
+          if (!cloudOwnerSession(auth)) cloudRoutineAuthors.forget(routine.id);
+          else if (ownerAuthors) cloudRoutineAuthors.record(routine.id, routine);
+          cloudRoutineAuthors.wrote(routine.id, writer);
+        }
+        return routine ? json(res, 200, { routine }) : json(res, 404, { error: "no such routine" });
+      },
+    },
+    {
+      method: "DELETE",
+      path: /^\/api\/routines\/([\w-]+)$/,
+      handler: async ({ res, json }, routineMatch) => {
+        const removed = deps.routines()!.remove(routineMatch![1]);
+        if (removed) (cloudRoutineAuthors ?? localRoutineAuthors)?.remove(routineMatch![1]);
+        return removed ? json(res, 200, { ok: true }) : json(res, 404, { error: "no such routine" });
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/routine-runs/seen-all",
+      handler: async ({ res, auth, json }) => {
+        const visible = visibleTo(viewerFor(auth));
+        return json(res, 200, { runs: deps.routines()!.markAllSeen((run) => routineVisible(run, visible)) });
+      },
+    },
+    {
+      method: "POST",
+      path: /^\/api\/routine-runs\/([\w-]+)\/(cancel|seen)$/,
+      handler: async ({ res, json }, runMatch) => {
+        const routines = deps.routines()!;
+        const run = runMatch![2] === "cancel"
+          ? await routines.cancelRun(runMatch![1])
+          : routines.markSeen(runMatch![1]);
+        return run ? json(res, 200, { run }) : json(res, 404, { error: "no such active run" });
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/events",
+      handler: async ({ req, res, url, auth }) => {
+        const viewer = viewerFor(auth);
+        const lastSeq = deps.lastSeq();
+        const audienceChangedAt = deps.audienceChangedAt();
+        let active: SseClient | undefined;
+        return openEventFeed(req, res, auth, writer => {
+          const client: SseClient = {
+            ...writer, ...streamView(auth, viewer),
+            sessionId: auth.kind === "session" ? auth.session.id : undefined,
+            screens: url.searchParams.get("screens") !== "off", threadFrames: url.searchParams.get("frames") === "thread", appWindow: url.searchParams.get("window") === "1",
+          };
+          active = client;
+          const since = cursorSeq(req.headers["last-event-id"]) ?? cursorSeq(url.searchParams.get("since") ?? undefined);
+          const resumed = since !== null && since <= lastSeq && replayBuffer.covers(since, lastSeq)
+            && botFrames.resumable(since, threadFramesFor(client))
+            && !(viewer.kind === "member" && audienceChangedAt > 0 && since <= audienceChangedAt);
+          if (!client.send("hello", JSON.stringify({ kind: "hello", cursor: `${STREAM_ID}:${lastSeq}`, resumed } satisfies ServerFrame))) return;
+          if (resumed) {
+            for (const buffered of replayBuffer) {
+              if (buffered.seq <= since) continue;
+              const json = streamJson(client, buffered);
+              if (json !== null && !client.send(buffered.kind, json, `${STREAM_ID}:${buffered.seq}`)) return;
+            }
+          }
+          sseClients.add(client);
+        }, () => { if (active) sseClients.delete(active); });
+      },
+    },
+    {
+      method: "GET",
+      path: "/api/bot-defaults",
+      handler: async ({ res, url, json }) => {
+        const defaults = structuredClone(cfg.newBotDefaults ?? newBotDefaultsSchema.parse({})), reused = (ms: number) => registry.describe({ reuse: { ms, maxAgeMs: SUGGESTION_MAX_AGE_MS, changed: () => broadcast({ kind: "config", ...configStatus() }) } }), modelSelection = await suggestedSelection({ reused: (age) => reused(age.ms), fresh: () => registry.describe(), select: (instances) => defaultSelection(undefined, instances) });
+        const checker = url.searchParams.get("checker") === "1" && !hostedModels ? otherProviderSelection(selectableInstances<SelectableInstance>(await reused(ENGINE_LIST_REUSE_MS)), defaults.profile.modelSelection?.instanceId ? defaults.profile.modelSelection : modelSelection, selectionContext) : undefined;
+        return json(res, 200, { defaults, modelSelection, suggestedName: pickBotName(store.bots.map(bot => bot.name)), ...(checker === undefined ? {} : { checkerModelSelection: checker }) });
+      },
+    },
+    {
+      method: "POST",
+      path: "/api/bot-defaults/skills/preview",
+      handler: async ({ req, res, auth, json, readBody }) => {
+        const checked = z.object({ source: z.string().min(1).max(2000) }).strict().safeParse(await readBody(req));
+        if (!checked.success) return json(res, 400, { error: checked.error.message });
+        const input = checked.data;
+        const fetched = await fetchSkillFromSource(input.source, fetch, undefined, () => skillImportToken(githubAudience(auth, Boolean(CLOUD_TEAM))));
+        if ("error" in fetched) return json(res, 422, { error: fetched.error });
+        const skills = [];
+        for (const skill of fetched.skills) {
+          const text = skill.files.find(file => file.path === "SKILL.md")?.content.toString("utf8");
+          if (text === undefined) continue;
+          const parsed = parseSkillMd(text);
+          if ("error" in parsed) return json(res, 422, { error: parsed.error });
+          const extra = skill.files.length - 1, skippedWarnings = extra > 0 ? [`${extra} supporting file${extra === 1 ? "" : "s"} left out — a skill added while making a bot keeps only SKILL.md; import it from the bot's Skills afterwards for the whole folder`] : [];
+          const template = botSkillTemplateSchema.safeParse({ name: parsed.name, description: parsed.description, source: skill.source, text,
+            enabled: false, warnings: [...scanSkillText(text), ...skippedWarnings] });
+          if (!template.success) return json(res, 422, { error: template.error.message });
+          skills.push(template.data);
+        }
+        return json(res, 200, { skills });
+      },
+    },
+    {
+      method: "GET",
+      path: /^\/api\/bots\/([\w-]+)\/soul$/,
+      handler: async ({ res, json }, m) => {
+        const bot = store.bot(m![1]);
+        if (!bot) return json(res, 404, { error: "no such bot" });
+        const soul = bot.soul ?? "";
+        const drift = readSoulDrift(bot.id, soul, bot.soulHash ?? "");
+        return json(res, 200, {
+          soul,
+          revision: profileRevision(bot),
+          bytes: Buffer.byteLength(soul, "utf8"),
+          limit: BOT_PROFILE_LIMITS.soul,
+          file: soulFile(bot.id),
+          drift: drift.drift,
+          ...(drift.drift ? { fileText: drift.fileText } : {}),
+        });
+      },
+    },
+    {
+      method: "POST",
+      path: /^\/api\/bots\/([\w-]+)\/soul\/apply-file$/,
+      handler: async ({ req, res, json, readBody }, m) => {
+        const body = await readBody(req);
+        const bot = store.bot(m![1]);
+        if (!bot) return json(res, 404, { error: "no such bot" });
+        if (body?.expectedRevision !== profileRevision(bot)) {
+          return json(res, 409, { error: "This bot's profile changed; reload and look again" });
+        }
+        const drift = readSoulDrift(bot.id, bot.soul ?? "", bot.soulHash ?? "");
+        if (!drift.drift) return json(res, 409, { error: "SOUL.md matches the record; nothing to apply" });
+        if (typeof body?.fileText !== "string" || body.fileText !== drift.fileText) {
+          return json(res, 409, { error: "SOUL.md changed since you read it; reload and look again" });
+        }
+        const parsed = parseBotProfilePatch({ soul: drift.fileText });
+        if (!parsed.ok) return json(res, 400, { error: parsed.error });
+        // store.bot() returns the live record and setSoul mutates it in place: snapshot before the call.
+        const beforeProfile = profileSnapshot(bot);
+        const updated = store.setSoul(bot.id, parsed.patch.soul ?? "");
+        if (!updated) return json(res, 404, { error: "no such bot" });
+        recordProfileChange(bot.id, "file", "ui", beforeProfile, profileSnapshot(updated));
+        const visible = wireBot(updated);
+        broadcast({ kind: "bot", bot: visible });
+        return json(res, 200, { bot: visible });
+      },
+    },
+    {
+      method: "POST",
+      path: /^\/api\/bots\/([\w-]+)\/soul\/discard-file$/,
+      handler: async ({ req, res, json, readBody }, m) => {
+        const body = await readBody(req);
+        const bot = store.bot(m![1]);
+        if (!bot) return json(res, 404, { error: "no such bot" });
+        if (body?.expectedRevision !== profileRevision(bot)) {
+          return json(res, 409, { error: "This bot's profile changed; reload and look again" });
+        }
+        const drift = readSoulDrift(bot.id, bot.soul ?? "", bot.soulHash ?? "");
+        if (!drift.drift || typeof body?.fileText !== "string" || body.fileText !== drift.fileText) {
+          return json(res, 409, { error: "SOUL.md changed since you read it; reload and look again" });
+        }
+        writeSoulMirror(bot.id, bot.soul ?? "");
+        const updated = store.patchBot(bot.id, { soulDrift: false }) ?? bot;
+        const visible = wireBot(updated);
+        broadcast({ kind: "bot", bot: visible });
+        return json(res, 200, { bot: visible });
+      },
+    },
+    {
+      method: "GET",
+      path: /^\/api\/bots\/([\w-]+)\/system-prompt$/,
+      handler: async ({ res, json }, m) => {
+        const bot = store.bot(m![1]);
+        if (!bot) return json(res, 404, { error: "no such bot" });
+        return json(res, 200, previewSystemPrompt(bot));
+      },
+    },
+    {
+      method: "GET",
+      path: /^\/api\/bots\/([\w-]+)\/overview$/,
+      handler: async ({ res, auth, json }, m) => {
+        const bot = store.bot(m![1]);
+        if (!bot) return json(res, 404, { error: "no such bot" });
+        const visible = visibleTo(viewerFor(auth));
+        return json(res, 200, await botOverview(bot, { routine: (routine) => routineVisible(routine, visible), run: (run) => routineRunVisible(run, visible) }));
+      },
+    },
+    {
+      method: "GET",
+      path: /^\/api\/bots\/([\w-]+)\/history$/,
+      handler: async ({ res, url, json }, m) => {
+        const botId = m![1];
+        if (!store.bot(botId)) return json(res, 404, { error: "no such bot" });
+        // Profile rows land asynchronously; flush so a client sees its own change.
+        await flushProfileHistory(botId);
+        const limit = Math.min(500, Math.max(1, Number(url.searchParams.get("limit")) || 100));
+        const full = url.searchParams.get("full") === "1";
+        const rows = url.searchParams.get("view") === "changes" ? soulChanges(botId, readHistory(botId, limit)) : readHistory(botId, limit).map((row) => {
+          if (full || row.field !== "soul") return row;
+          const rest: typeof row = { ...row };
+          delete rest.before;
+          delete rest.after;
+          return rest;
+        });
+        const bot = store.bot(botId);
+        if (!bot) return json(res, 404, { error: "no such bot" });
+        return json(res, 200, { rows, revision: profileRevision(bot) });
+      },
+    },
+    {
+      method: "POST",
+      path: /^\/api\/bots\/([\w-]+)\/history\/rollback$/,
+      handler: async ({ req, res, json, readBody }, m) => {
+        const body = await readBody(req);
+        await flushProfileHistory(m![1]);
+        const bot = store.bot(m![1]);
+        if (!bot) return json(res, 404, { error: "no such bot" });
+        if (body?.expectedRevision !== profileRevision(bot)) {
+          return json(res, 409, { error: "This bot's profile changed; reload history before undoing" });
+        }
+        const row = typeof body?.id === "string"
+          ? readHistory(bot.id, Number.MAX_SAFE_INTEGER).find((r) => r.id === body.id && r.field === "soul")
+          : undefined;
+        if (!row || row.field !== "soul" || typeof row.before !== "string") {
+          return json(res, 400, { error: "rollback is available for SOUL.md entries only" });
+        }
+        if (!row.canRestore) {
+          return json(res, 400, { error: row.restoreUnavailableReason });
+        }
+        const parsed = parseBotProfilePatch({ soul: row.before });
+        if (!parsed.ok) return json(res, 400, { error: parsed.error });
+        const before = profileSnapshot(bot);
+        const updated = store.setSoul(bot.id, parsed.patch.soul ?? "");
+        if (!updated) return json(res, 404, { error: "no such bot" });
+        recordProfileChange(bot.id, "user", "rollback", before, profileSnapshot(updated));
+        const visible = wireBot(updated);
+        broadcast({ kind: "bot", bot: visible });
+        return json(res, 200, { bot: visible });
+      },
+    },
+    {
+      method: "PATCH",
+      path: /^\/api\/bots\/([\w-]+)\/cards\/([\w-]+)$/,
+      handler: async ({ req, res, auth, json, readBody }, m) => {
+        const body = await readBody(req);
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
+          return json(res, 400, { error: "body must be a JSON object" });
+        }
+        const bot = requestedTaskBot(m![1], body.threadId);
+        const existing = store.messagesFor(bot.threadId).find((msg) => msg.id === m![2]);
+        if (!existing?.card) return json(res, 404, { error: "no such card" });
+        if (existing.card.requestId) {
+          return json(res, 409, { error: "request cards must be answered through the approval endpoint" });
+        }
+        const cloudRefusal = CLOUD_HOME && body.answered !== undefined && auth.kind === "session" ? cloudCardRefusal(auth) : null;
+        if (cloudRefusal) return json(res, 403, refusalText(cloudRefusal));
+        if (Object.keys(body).some((key) => key !== "answered" && key !== "dismissed" && key !== "threadId")) {
+          return json(res, 400, { error: "only answered and dismissed may be changed" });
+        }
+        if (body.answered !== undefined && typeof body.answered !== "string") {
+          return json(res, 400, { error: "answered must be a string" });
+        }
+        if (body.dismissed !== undefined && typeof body.dismissed !== "boolean") {
+          return json(res, 400, { error: "dismissed must be true or false" });
+        }
+        const patched = store.patchMessage(bot.threadId, m![2]!, {
+          card: {
+            ...existing.card,
+            ...(body.answered !== undefined ? { answered: body.answered } : {}),
+            ...(body.dismissed !== undefined ? { dismissed: body.dismissed } : {}),
+            ...(body.answered !== undefined ? { answeredBy: cardAnswererFor(auth) } : {}),
+          },
+        });
+        return json(res, 200, { message: patched });
+      },
+    },
+    ...(["GET", "POST"] as const).map((method): RouteEntry => ({
+      method,
+      path: /^\/api\/bots\/([\w-]+)\/requests\/([A-Za-z0-9_-]{16,80})(\/interrupt)?$/,
+      handler: async ({ req, res, url, auth, json, readBody }, m) => {
+        if (method === "GET" ? m![3] : !m![3]) return PASS;
+        const body = method === "GET" ? { threadId: url.searchParams.get("threadId") } : await readBody(req);
+        const id = z.string().regex(/^[\w-]+$/);
+        const parsed = (method === "GET" ? z.object({ threadId: id }).strict() : z.object({
+          threadId: id, messageId: id, expectedActiveLeafId: id.nullable(),
+          expectedTurnId: z.string().min(1).max(200).nullable(), expectedExecutionId: id.nullable(),
+        }).strict()).safeParse(body);
+        if (!parsed.success) return json(res, 400, { error: "A pinned thread and exact request snapshot are required" });
+        const threadId = parsed.data.threadId;
+        const snapshot = guardedRequestSnapshot(m![1], threadId, m![2]);
+        res.setHeader("cache-control", "private, no-store");
+        if (method === "GET") return json(res, 200, snapshot);
+        assertRequestTarget(snapshot, body);
+        const owner = directRequestOwners.get(threadId);
+        if (snapshot.phase === "untracked" || !owner || owner.messageId !== snapshot.messageId) {
+          return json(res, 409, { error: "This continuation cannot be safely stopped from this interface", code: "guarded_request_untracked" });
+        }
+        if (snapshot.phase === "settled") throw requestConflict("This request has already settled"); const notYours = runOwners.stopRefusal(threadId, runActor(auth)); if (notYours) return json(res, 403, { error: notYours, code: "stop_not_yours" });
+        // No await between comparing the exact lease and revoking it.
+        owner.stopped = true;
+        handoffs.stoppedByPerson(threadId); personStops.stop(threadId, liveTurns.running(threadId), directTurnDispatchClaims.has(threadId), messageSender(auth));
+        const free = idleThreads.stopping(m![1], threadId); await interruptDirectThread(m![1], threadId); free();
+        return json(res, 200, { ok: true, outcome: "stopped" });
+      },
+    })),
+  ];
 }

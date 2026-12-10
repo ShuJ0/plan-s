@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createCheckBacks } from "../host/check-backs.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { CHECK_BACK_MESSAGES, checkBackRefusal, createCheckBackRoutes, createCheckBackToolRoutes, type CheckBackTurnFacts } from "./check-backs.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, PASS, type RouteContext } from "./table.ts";
 
 const T0 = Date.UTC(2026, 10, 19, 14, 0);
 const auth = { kind: "loopback", scopes: ["admin", "client"] } as RequestAuth;
@@ -107,12 +107,12 @@ describe("the line's Cancel", () => {
     const blocked = createCheckBackRoutes({ checkBacks, sees: () => true, refusal: () => "Only the person who started this conversation or sent this request, or a workspace admin, can answer this card." });
     const allowed = createCheckBackRoutes({ checkBacks, sees: () => true, refusal: () => null });
     const path = `/api/check-backs/${record!.id}/cancel`;
-    const a = ctx(path, "POST"); await hidden(a.context); expect(a.sent.status).toBe(404);
-    const b = ctx(path, "POST"); await blocked(b.context); expect(b.sent.status).toBe(403);
+    const a = ctx(path, "POST"); await dispatchRoutes(hidden, a.context); expect(a.sent.status).toBe(404);
+    const b = ctx(path, "POST"); await dispatchRoutes(blocked, b.context); expect(b.sent.status).toBe(403);
     expect(checkBacks.list("scout", "t1")).toHaveLength(1);
-    const c = ctx(path, "POST"); await allowed(c.context); expect(c.sent.status).toBe(200);
+    const c = ctx(path, "POST"); await dispatchRoutes(allowed, c.context); expect(c.sent.status).toBe(200);
     expect(checkBacks.list("scout", "t1")).toEqual([]);
-    const d = ctx(path, "POST"); await allowed(d.context); expect(d.sent.status).toBe(404);
+    const d = ctx(path, "POST"); await dispatchRoutes(allowed, d.context); expect(d.sent.status).toBe(404);
   });
 });
 
