@@ -59,6 +59,7 @@ import { createThreadModelRoutes } from "./thread-models.ts";
 import { createTodayRoutes } from "./today.ts";
 import { createTimeZoneRoutes } from "./time-zone.ts";
 import { createUndoRoutes } from "./undo.ts";
+import { createWebhookRoutes } from "./webhooks.ts";
 import { createUsageCapRoutes } from "./usage-caps.ts";
 import { createVideoSettingsRoutes } from "./video-settings.ts";
 import { createVaultRoutes } from "./vault.ts";
@@ -162,6 +163,7 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   vault: createVaultRoutes({} as never),
   videoSettings: createVideoSettingsRoutes({ config: () => ({}), providers: stub }),
   webPanels: webPanelRoutes,
+  webhooks: createWebhookRoutes({} as never),
 };
 
 const methodOf = (entry: RouteEntry): string => typeof entry.method === "string" ? entry.method : entry.method.join(",");
@@ -381,6 +383,7 @@ describe("migrated route tables", () => {
       vault: [["*", "/api/vault"], ["*", /^\/api\/vault\//.source]],
       videoSettings: [["GET", "/api/videos/models"], ["POST", "/api/videos/test"]],
       webPanels: [["GET", "/api/web-panels/framing"]],
+      webhooks: [["*", "/api/webhooks"], ["*", /^\/api\/webhooks\/([\w-]+)(?:\/(rotate|test|address))?$/.source]],
     });
   });
 
