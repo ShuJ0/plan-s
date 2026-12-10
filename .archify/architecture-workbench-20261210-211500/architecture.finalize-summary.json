@@ -6,14 +6,14 @@
   "type": "architecture",
   "quality": "showcase",
   "specification": {
-    "path": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-deepening-20261210-200800/candidate.json",
-    "sha256": "856730e231e86769ab9766bcdf388363bb4541eebafee44ef77a75b78336939e",
-    "bytes": 7943
+    "path": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-workbench-20261210-211500/candidate.json",
+    "sha256": "210bee079e99e49a14f007d3acf44649be8b16712c3263433fa3e4496d95a8b9",
+    "bytes": 12773
   },
   "artifact": {
-    "path": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-deepening-20261210-200800/architecture.html",
-    "sha256": "48143f034dd8ef07543b57866eb9ff29a7aae25c033df5fa743f5cb2e2fdaa28",
-    "bytes": 963492
+    "path": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-workbench-20261210-211500/architecture.html",
+    "sha256": "e70f941851e9424b610d9dee80e0265b002d9677b9005a6a311387f3a9756613",
+    "bytes": 978653
   },
   "gates": {
     "validate": "pass",
@@ -28,14 +28,14 @@
     "truncated": false
   },
   "evidence": {
-    "receipt": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-deepening-20261210-200800/architecture.finalize.json",
-    "summaryReceipt": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-deepening-20261210-200800/architecture.finalize-summary.json",
-    "browserCheckReceipt": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-deepening-20261210-200800/architecture.browser-check.json"
+    "receipt": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-workbench-20261210-211500/architecture.finalize.json",
+    "summaryReceipt": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-workbench-20261210-211500/architecture.finalize-summary.json",
+    "browserCheckReceipt": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-workbench-20261210-211500/architecture.browser-check.json"
   },
   "repositoryReferences": {
     "status": "verified",
-    "revision": "a5df0d27c246a4d5ddaf35c146e52f0ff201a783",
-    "count": 19
+    "revision": "70c892992fe3eaa081a40ac9e5bb4a999a544576",
+    "count": 31
   },
   "codeAnalysisOffer": {
     "action": "offer-code-analysis",
@@ -51,7 +51,7 @@
         "start",
         "/Users/shu/Documents/bot-项目工厂/Plan-s",
         "--ir",
-        "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-deepening-20261210-200800/candidate.json",
+        "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-workbench-20261210-211500/candidate.json",
         "--quality",
         "showcase"
       ]
@@ -59,7 +59,7 @@
     "reference": "references/delivery-contract.md#architecture-diagnosis-offer"
   },
   "visualReview": "not-requested",
-  "durationMs": 1899,
+  "durationMs": 1762,
   "browserCheck": {
     "requested": true,
     "ran": true
