@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { requiredScope } from "../request-auth.ts";
 import { BANNER_MAX_BYTES, type StoredBanner } from "../workspace-banner.ts";
-import { PASS } from "./table.ts";
+import { dispatchRoutes, PASS } from "./table.ts";
 import { BANNER_PATH, bannerSummary, bannerVersion, createWorkspaceBannerRoutes } from "./workspace-banner.ts";
 
 /** Small pictures a real encoder made, each carrying a camera make and model, a colour profile and text (EXIF, ICC, and a
@@ -36,8 +36,8 @@ async function call(routes: ReturnType<typeof world>["routes"], method: string, 
     end(chunk?: Buffer) { if (chunk) this.body = chunk; this.writableEnded = true; return this; } };
   let answer: unknown;
   const json = (_res: unknown, status: number, value: unknown) => { res.status = status; answer = value; res.writableEnded = true; };
-  const out = await routes({ req, res: res as unknown as ServerResponse, url: new URL(`http://x${path}`), path, method, auth: {} as never, json: json as never, readBody: (async () => ({})) as never });
-  return { out, status: res.status, answer: answer as Record<string, unknown> | undefined, body: res.body, headers: res.headers };
+  const handled = await dispatchRoutes(routes, { req, res: res as unknown as ServerResponse, url: new URL(`http://x${path}`), path, method, auth: {} as never, json: json as never, readBody: (async () => ({})) as never });
+  return { out: handled ? undefined : PASS, status: res.status, answer: answer as Record<string, unknown> | undefined, body: res.body, headers: res.headers };
 }
 
 describe("a workspace's banner over HTTP", () => {

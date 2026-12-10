@@ -64,6 +64,8 @@ import { createUsageCapRoutes } from "./usage-caps.ts";
 import { createVideoSettingsRoutes } from "./video-settings.ts";
 import { createVaultRoutes } from "./vault.ts";
 import { webPanelRoutes } from "./web-panels.ts";
+import { createWorkspaceBannerRoutes } from "./workspace-banner.ts";
+import { createXConnectorRoutes } from "./x-connector.ts";
 
 const stub = {} as never;
 const LOCAL_APP_ONE = /^\/api\/local-apps\/(la_[A-Za-z0-9_-]{16})(\/app)?$/;
@@ -164,6 +166,8 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   videoSettings: createVideoSettingsRoutes({ config: () => ({}), providers: stub }),
   webPanels: webPanelRoutes,
   webhooks: createWebhookRoutes({} as never),
+  workspaceBanner: createWorkspaceBannerRoutes({ changed: () => {} }),
+  xConnector: createXConnectorRoutes({} as never),
 };
 
 const methodOf = (entry: RouteEntry): string => typeof entry.method === "string" ? entry.method : entry.method.join(",");
@@ -384,6 +388,8 @@ describe("migrated route tables", () => {
       videoSettings: [["GET", "/api/videos/models"], ["POST", "/api/videos/test"]],
       webPanels: [["GET", "/api/web-panels/framing"]],
       webhooks: [["*", "/api/webhooks"], ["*", /^\/api\/webhooks\/([\w-]+)(?:\/(rotate|test|address))?$/.source]],
+      workspaceBanner: [["GET", "/api/workspace/banner"], ["PUT", "/api/workspace/banner"], ["DELETE", "/api/workspace/banner"], ["*", "/api/workspace/banner"]],
+      xConnector: [["GET", "/api/x/status"], ["*", "/api/x/status"]],
     });
   });
 

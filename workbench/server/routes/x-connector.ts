@@ -4,7 +4,7 @@
 import type { XConnectorStatus, XIncludedUsage } from "../../shared/x-connector.ts";
 import type { ServiceCredential } from "../included-services.ts";
 import { readIncludedXUsage } from "../x-research.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry, RouteEntryHandler } from "./table.ts";
 
 export const X_STATUS_PATH = "/api/x/status";
 const USAGE_FRESH_MS = 30_000;
@@ -20,7 +20,7 @@ export interface XConnectorDeps {
   now?: () => number;
 }
 
-export function createXConnectorRoutes(deps: XConnectorDeps): RouteHandler {
+export function createXConnectorRoutes(deps: XConnectorDeps): RouteEntry[] {
   const readUsage = deps.usage ?? ((credential: ServiceCredential) => readIncludedXUsage(credential));
   const now = deps.now ?? Date.now;
   let cached: { token: string; at: number; usage: XIncludedUsage | null } | null = null;
@@ -32,9 +32,7 @@ export function createXConnectorRoutes(deps: XConnectorDeps): RouteHandler {
     return usage;
   };
 
-  return async (ctx) => {
-    if (ctx.path !== X_STATUS_PATH) return PASS;
-    if (ctx.method !== "GET") return void ctx.json(ctx.res, 405, { error: "Use GET." });
+  const status: RouteEntryHandler = async (ctx) => {
     const using = deps.credential(), included = deps.included();
     const usage = included ? await usageFor(included, ctx.url.searchParams.get("refresh") === "1") : null;
     const status: XConnectorStatus = {
@@ -47,4 +45,8 @@ export function createXConnectorRoutes(deps: XConnectorDeps): RouteHandler {
     ctx.res.setHeader("cache-control", "no-store");
     ctx.json(ctx.res, 200, status);
   };
+  return [
+    { method: "GET", path: X_STATUS_PATH, handler: status },
+    { method: "*", path: X_STATUS_PATH, handler: async ({ res, json }) => json(res, 405, { error: "Use GET." }) },
+  ];
 }
