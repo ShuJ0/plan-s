@@ -12,7 +12,7 @@ describe("attach_file's hint when no file is at the path", () => {
 
   it("the server builds it from the turn's own folders: the VM's workspace only for a turn on the Local VM", async () => {
     const { readFileSync } = await import("node:fs");
-    const source = readFileSync(new URL("./routes/internal.ts", import.meta.url), "utf8");
+    const source = readFileSync(new URL("./routes/internal/files.ts", import.meta.url), "utf8");
     expect(source).not.toContain("Save it under /home/cua/workspace");
     expect(source).toMatch(/attachNotFound\(requestedPath, localVmThreadTargets\.has\(threadId\) \? VM_WORKSPACE_GUEST : messageFileRootsForThread\(from\.id, threadId\)\.find\(\(root\) => root !== ATTACHMENTS_DIR\)\)/u);
   });
