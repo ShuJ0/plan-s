@@ -14,7 +14,7 @@ import { installLibrarySkill, librarySkillOptOuts, listLibrarySkills, readLibrar
 import type { BotRecord, Store } from "../store.ts";
 import { githubAudience } from "./github-sign-in.ts";
 import { withAllBotsOffer } from "./skills-for-all-bots.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteEntry } from "./table.ts";
 
 const base64Length = (bytes: number) => Math.ceil(bytes / 3) * 4;
 const LOCAL_FOLDER_BODY_MAX = base64Length(SKILL_FOLDER_LIMITS.bytes) + 512 * 1024;
@@ -35,13 +35,14 @@ export interface BotSkillsRouteDeps {
   team: boolean;
 }
 
-export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
+export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteEntry[] {
   const { store, cfg, listBotSkills, readBotSkillFile, stagedSkillListing, team } = deps;
-  return async ({ req, res, url, path, method, json, readBody, auth }) => {
-    let m: RegExpMatchArray | null = null;
-    // Imports land DISABLED: a person enables one after reading SKILL.md and its scan warnings.
-    m = path.match(/^\/api\/bots\/([\w-]+)\/skill-template$/);
-    if (m && method === "POST") {
+  return [
+    {
+      method: "POST",
+      path: /^\/api\/bots\/([\w-]+)\/skill-template$/,
+      handler: async ({ req, res, json, readBody }, match) => {
+      const m = match!;
       if (!store.bot(m[1])) return json(res, 404, { error: "no such bot" });
       const checked = botSkillTemplateSchema.safeParse(await readBody(req));
       if (!checked.success) return json(res, 400, { error: checked.error.message });
@@ -55,9 +56,13 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
         if ("error" in enabled) return json(res, 422, { error: enabled.error });
       }
       return json(res, 201, { installed });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/skills$/);
-    if (m && method === "GET") {
+      },
+    },
+    {
+      method: "GET",
+      path: /^\/api\/bots\/([\w-]+)\/skills$/,
+      handler: async ({ res, url, auth, json }, match) => {
+      const m = match!;
       const bot = store.bot(m[1]);
       if (!bot) return json(res, 404, { error: "no such bot" });
       // The thread names a folder on disk: only one of this bot's own threads may pick it.
@@ -77,8 +82,13 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
         skills: withAllBotsOffer(bot, auth, listBotSkills(bot, threadId)),
         staged: listStagedSkillWrites(m[1]).map(stagedSkillListing),
       });
-    }
-    if (m && method === "POST") {
+      },
+    },
+    {
+      method: "POST",
+      path: /^\/api\/bots\/([\w-]+)\/skills$/,
+      handler: async ({ req, res, url, auth, json, readBody }, match) => {
+      const m = match!;
       if (!store.bot(m[1])) return json(res, 404, { error: "no such bot" });
       if (url.searchParams.get("from") === "folder") {
         const body = localFolderUpload.safeParse(await readBody(req, LOCAL_FOLDER_BODY_MAX));
@@ -109,15 +119,24 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
       if (!done.length) return json(res, 422, { error: errors.join("; ") || "nothing importable found" });
       const imported = done.map(({ skill, installed }) => skillImportSummary(installed.name, skill.files, skill.skipped));
       return json(res, 201, { installed: done.map(({ installed }) => installed), imported, errors });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)$/);
-    if (m && method === "GET") {
+      },
+    },
+    {
+      method: "GET",
+      path: /^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)$/,
+      handler: async ({ res, json }, match) => {
+      const m = match!;
       const bot = store.bot(m[1]);
       const text = bot ? readBotSkillFile(bot, m[2]!) : null;
       if (text === null) return json(res, 404, { error: "no such skill" });
       return json(res, 200, { text });
-    }
-    if (m && method === "PATCH") {
+      },
+    },
+    {
+      method: "PATCH",
+      path: /^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)$/,
+      handler: async ({ req, res, json, readBody }, match) => {
+      const m = match!;
       const parsed = z.object({ enabled: z.boolean() }).safeParse(await readBody(req));
       if (!parsed.success) return json(res, 400, { error: "enabled must be true or false" });
       const bot = store.bot(m[1]);
@@ -138,8 +157,13 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
       const result = setSkillEnabled(m[1]!, m[2]!, parsed.data.enabled);
       if ("error" in result) return json(res, 404, { error: result.error });
       return json(res, 200, { skill: result });
-    }
-    if (m && method === "DELETE") {
+      },
+    },
+    {
+      method: "DELETE",
+      path: /^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)$/,
+      handler: async ({ res, url, json }, match) => {
+      const m = match!;
       const bot = store.bot(m[1]!);
       if (!bot) return json(res, 404, { error: "no such bot" });
       const name = m[2]!;
@@ -169,10 +193,12 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
       }
       if (origin === "native") return json(res, 404, { error: `"${name}" comes from this bot's engine and can't be removed here.` });
       return json(res, 404, { error: removed.error });
-    }
-
-    m = path.match(/^\/api\/skills-library$/);
-    if (m && method === "GET") {
+      },
+    },
+    {
+      method: "GET",
+      path: /^\/api\/skills-library$/,
+      handler: async ({ res, json }) => {
       if (!skillsLibraryEnabled(cfg)) return json(res, 404, { error: "skills library is not enabled" });
       const index = readSkillLibraryIndex();
       const skills: SkillsLibrarySkillWire[] = listLibrarySkills()
@@ -194,8 +220,12 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
         }))
         .sort((a, b) => a.name.localeCompare(b.name));
       return json(res, 200, { skills });
-    }
-    if (m && method === "POST") {
+      },
+    },
+    {
+      method: "POST",
+      path: /^\/api\/skills-library$/,
+      handler: async ({ req, res, json, readBody }) => {
       if (!skillsLibraryEnabled(cfg)) return json(res, 404, { error: "skills library is not enabled" });
       const parsed = z.object({ text: z.string().min(1) }).safeParse(await readBody(req));
       if (!parsed.success) return json(res, 400, { error: "text must be the SKILL.md contents to import" });
@@ -213,15 +243,24 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
       });
       if ("error" in installed) return json(res, 422, { error: installed.error });
       return json(res, 201, { skill: installed });
-    }
-    m = path.match(/^\/api\/skills-library\/([a-z0-9-]+)$/);
-    if (m && method === "GET") {
+      },
+    },
+    {
+      method: "GET",
+      path: /^\/api\/skills-library\/([a-z0-9-]+)$/,
+      handler: async ({ res, json }, match) => {
+      const m = match!;
       if (!skillsLibraryEnabled(cfg)) return json(res, 404, { error: "skills library is not enabled" });
       const text = readLibrarySkillFile(m[1]!);
       if (text === null) return json(res, 404, { error: "no such skill" });
       return json(res, 200, { text });
-    }
-    if (m && method === "PATCH") {
+      },
+    },
+    {
+      method: "PATCH",
+      path: /^\/api\/skills-library\/([a-z0-9-]+)$/,
+      handler: async ({ req, res, json, readBody }, match) => {
+      const m = match!;
       if (!skillsLibraryEnabled(cfg)) return json(res, 404, { error: "skills library is not enabled" });
       const parsed = z.object({
         enabled: z.boolean().optional(),
@@ -251,9 +290,13 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
         : setLibrarySkillEveryBot(m[1]!, body.everyBot!);
       if ("error" in result) return json(res, 404, { error: result.error });
       return json(res, 200, { skill: result });
-    }
-    m = path.match(/^\/api\/bots\/([\w-]+)\/skills-library$/);
-    if (m && method === "PUT") {
+      },
+    },
+    {
+      method: "PUT",
+      path: /^\/api\/bots\/([\w-]+)\/skills-library$/,
+      handler: async ({ req, res, json, readBody }, match) => {
+      const m = match!;
       if (!skillsLibraryEnabled(cfg)) return json(res, 404, { error: "skills library is not enabled" });
       if (!store.bot(m[1])) return json(res, 404, { error: "no such bot" });
       const parsed = z.object({ skills: z.array(z.string().min(1).max(64)).max(200) }).safeParse(await readBody(req));
@@ -265,7 +308,7 @@ export function createBotSkillsRoutes(deps: BotSkillsRouteDeps): RouteHandler {
       for (const name of names) setLibrarySkillOptOut(m[1]!, name, false);
       store.patchBot(m[1]!, { assignedSkills: names });
       return json(res, 200, { assignedSkills: names });
-    }
-    return PASS;
-  };
+      },
+    },
+  ];
 }

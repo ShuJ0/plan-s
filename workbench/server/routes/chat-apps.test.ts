@@ -33,7 +33,7 @@ async function fixture(extra: Partial<ChatAppRouteDeps> = {}) {
   const other = store.createBot({ name: "Other" });
   const chatApps = createChatApps({ store, dataDir: DATA_DIR, sweeps: false });
   apps.push(chatApps);
-  const routes = [createChatAppRoutes({ store, apps: chatApps, ...extra })];
+  const routes = createChatAppRoutes({ store, apps: chatApps, ...extra });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {

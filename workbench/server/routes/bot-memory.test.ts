@@ -19,12 +19,12 @@ afterEach(async () => {
 
 /** As index.ts runs the table: hooks may be installed before dispatchRoutes, and anything passed on falls to a stand-in. */
 async function serve(deps: Partial<BotMemoryRouteDeps> = {}, beforeDispatch?: (res: import("node:http").ServerResponse) => void): Promise<string> {
-  const routes = [createBotMemoryRoutes({
+  const routes = createBotMemoryRoutes({
     bot: (id) => BOTS[id], taskByThread: () => undefined,
     upkeep: { status: () => ({ modelSteps: false }), tidy: async () => { throw new Error("unexpected tidy"); } },
     aboutMe: () => "", saveAboutMe: () => { throw new Error("unexpected profile save"); },
     ...deps,
-  })];
+  });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     beforeDispatch?.(res);
