@@ -9,7 +9,8 @@ import { lookForGrokBot, removeOldCursorSignIn } from "../grok-local.ts";
 import { createGrokMove, GROK_CONNECTOR_KEY_FILE, type GrokMove, type GrokMoveHost } from "../grok-link.ts";
 import { applySetupImport, detectSetup, thisMachine, type SetupHost, type SetupMachine } from "../setup-import.ts";
 import type { BusyFlag } from "./config.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RequestAuth } from "../request-auth.ts";
+import type { RouteContext, RouteEntry } from "./table.ts";
 
 export interface SetupImportRouteDeps {
   /** True only on the desktop app's own server. Never on `openmausbot serve`, where any local process, a bot's shell
@@ -46,7 +47,7 @@ const historySchema = z.object({ botId: z.string().min(1).max(200), grokName: z.
  * …/grok/assets writes the pages and files that arrived for a moved Bot into its folder and lets go of them. On the
  * desktop app's own server a link left on comes back on as the server starts. Only the owner's own
  * loopback, never a paired device, a browser elsewhere, a bot's shell on a service server, a Cloud home or a hosted server. */
-export function createSetupImportRoutes(deps: SetupImportRouteDeps): RouteHandler {
+export function createSetupImportRoutes(deps: SetupImportRouteDeps): RouteEntry[] {
   removeOldCursorSignIn(deps.dataDir ?? DATA_DIR);
   const machine = deps.machine ?? thisMachine;
   const grokMove = deps.grokMove
@@ -58,56 +59,57 @@ export function createSetupImportRoutes(deps: SetupImportRouteDeps): RouteHandle
     mcpConfigBusy: deps.mcpConfigBusy,
     claudeUserMcp: () => claudeUserMcpEnabled(deps.cfg),
   };
-  return async ({ req, res, url, path, method, auth, json, readBody }) => {
-    if (path === GROK_LOOK_PATH) {
-      if (method !== "GET") return json(res, 405, { error: "method not allowed" });
-      if (!deps.local || auth.kind !== "loopback" || auth.trust === "service") return json(res, 403, { error: LOCAL_ONLY });
-      res.setHeader("Cache-Control", "no-store");
-      return json(res, 200, lookForGrokBot(machine()));
+  const local = (auth: RequestAuth) => !deps.local || auth.kind !== "loopback" || auth.trust === "service";
+  const notAllowed = async ({ res, json }: RouteContext) => json(res, 405, { error: "method not allowed" });
+
+  const look = async ({ res, auth, json }: RouteContext) => {
+    if (local(auth)) return json(res, 403, { error: LOCAL_ONLY });
+    res.setHeader("Cache-Control", "no-store");
+    return json(res, 200, lookForGrokBot(machine()));
+  };
+
+  const connector = async ({ req, res, url, method, auth, json, readBody }: RouteContext) => {
+    if (local(auth)) return json(res, 403, { error: LOCAL_ONLY });
+    res.setHeader("Cache-Control", "no-store");
+    // As for POST below: a page in a browser cannot send this type across origins.
+    if (method === "POST" && !String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
+      return json(res, 415, { error: "content-type must be application/json" });
     }
-    if (path === GROK_CONNECTOR_PATH) {
-      if (method !== "GET" && method !== "POST" && method !== "DELETE") return json(res, 405, { error: "method not allowed" });
-      if (!deps.local || auth.kind !== "loopback" || auth.trust === "service") return json(res, 403, { error: LOCAL_ONLY });
-      res.setHeader("Cache-Control", "no-store");
-      // As for POST below: a page in a browser cannot send this type across origins.
-      if (method === "POST" && !String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
-        return json(res, 415, { error: "content-type must be application/json" });
-      }
-      const after = Number(url.searchParams.get("after") ?? "0");
-      if (!Number.isSafeInteger(after) || after < 0) return json(res, 400, { error: "after must be a number" });
-      try {
-        if (method !== "POST") return json(res, 200, method === "DELETE" ? await grokMove.end() : grokMove.look(after));
-        const taken = (await readBody(req, 4_096) as { taken?: unknown } | null)?.taken;
-        if (taken === undefined) return json(res, 200, await grokMove.connect());
-        if (!Number.isSafeInteger(taken) || (taken as number) < 0) return json(res, 400, { error: "taken must be a number" });
-        return json(res, 200, grokMove.taken(taken as number));
-      } catch (error) {
-        return json(res, 502, { error: error instanceof Error ? error.message : String(error) });
-      }
+    const after = Number(url.searchParams.get("after") ?? "0");
+    if (!Number.isSafeInteger(after) || after < 0) return json(res, 400, { error: "after must be a number" });
+    try {
+      if (method !== "POST") return json(res, 200, method === "DELETE" ? await grokMove.end() : grokMove.look(after));
+      const taken = (await readBody(req, 4_096) as { taken?: unknown } | null)?.taken;
+      if (taken === undefined) return json(res, 200, await grokMove.connect());
+      if (!Number.isSafeInteger(taken) || (taken as number) < 0) return json(res, 400, { error: "taken must be a number" });
+      return json(res, 200, grokMove.taken(taken as number));
+    } catch (error) {
+      return json(res, 502, { error: error instanceof Error ? error.message : String(error) });
     }
-    if (path === GROK_HISTORY_PATH || path === GROK_ASSETS_PATH) {
-      if (method !== "POST") return json(res, 405, { error: "method not allowed" });
-      if (!deps.local || auth.kind !== "loopback" || auth.trust === "service") return json(res, 403, { error: LOCAL_ONLY });
-      res.setHeader("Cache-Control", "no-store");
-      if (!String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
-        return json(res, 415, { error: "content-type must be application/json" });
-      }
-      const parsed = historySchema.safeParse(await readBody(req, 4_096));
-      if (!parsed.success) return json(res, 400, { error: "Name the bot and its Grok Bot." });
-      const { botId, grokName } = parsed.data;
-      if (path === GROK_HISTORY_PATH) {
-        const answer = importGrokHistory(deps.store, machine(), botId, grokName);
-        return answer ? json(res, 200, answer) : json(res, 404, { error: "bot not found" });
-      }
-      const assets = grokMove.assetsFor(grokName);
-      const answer = await importGrokAssets({ ...deps.grokAssets, store: deps.store }, botId, assets);
-      if (!answer) return json(res, 404, { error: "bot not found" });
-      grokMove.dropAssets(assets.map((asset) => asset.seq));
-      return json(res, 200, answer);
+  };
+
+  const moved = async ({ req, res, path, auth, json, readBody }: RouteContext) => {
+    if (local(auth)) return json(res, 403, { error: LOCAL_ONLY });
+    res.setHeader("Cache-Control", "no-store");
+    if (!String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
+      return json(res, 415, { error: "content-type must be application/json" });
     }
-    if (path !== SETUP_IMPORT_PATH) return PASS;
-    if (method !== "GET" && method !== "POST") return json(res, 405, { error: "method not allowed" });
-    if (!deps.local || auth.kind !== "loopback" || auth.trust === "service") return json(res, 403, { error: LOCAL_ONLY });
+    const parsed = historySchema.safeParse(await readBody(req, 4_096));
+    if (!parsed.success) return json(res, 400, { error: "Name the bot and its Grok Bot." });
+    const { botId, grokName } = parsed.data;
+    if (path === GROK_HISTORY_PATH) {
+      const answer = importGrokHistory(deps.store, machine(), botId, grokName);
+      return answer ? json(res, 200, answer) : json(res, 404, { error: "bot not found" });
+    }
+    const assets = grokMove.assetsFor(grokName);
+    const answer = await importGrokAssets({ ...deps.grokAssets, store: deps.store }, botId, assets);
+    if (!answer) return json(res, 404, { error: "bot not found" });
+    grokMove.dropAssets(assets.map((asset) => asset.seq));
+    return json(res, 200, answer);
+  };
+
+  const setup = async ({ req, res, method, auth, json, readBody }: RouteContext) => {
+    if (local(auth)) return json(res, 403, { error: LOCAL_ONLY });
     res.setHeader("Cache-Control", "no-store");
     if (method === "GET") return json(res, 200, detectSetup(machine(), host));
     if (!String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {
@@ -119,4 +121,17 @@ export function createSetupImportRoutes(deps: SetupImportRouteDeps): RouteHandle
     }
     return json(res, 200, applySetupImport(machine(), host, parsed.data));
   };
+
+  return [
+    { method: "GET", path: GROK_LOOK_PATH, handler: look },
+    { method: "*", path: GROK_LOOK_PATH, handler: notAllowed },
+    { method: ["GET", "POST", "DELETE"], path: GROK_CONNECTOR_PATH, handler: connector },
+    { method: "*", path: GROK_CONNECTOR_PATH, handler: notAllowed },
+    { method: "POST", path: GROK_HISTORY_PATH, handler: moved },
+    { method: "*", path: GROK_HISTORY_PATH, handler: notAllowed },
+    { method: "POST", path: GROK_ASSETS_PATH, handler: moved },
+    { method: "*", path: GROK_ASSETS_PATH, handler: notAllowed },
+    { method: ["GET", "POST"], path: SETUP_IMPORT_PATH, handler: setup },
+    { method: "*", path: SETUP_IMPORT_PATH, handler: notAllowed },
+  ];
 }

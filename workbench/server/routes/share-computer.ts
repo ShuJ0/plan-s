@@ -6,7 +6,7 @@ import type { IncomingMessage } from "node:http";
 import { fromPairedDevice, isLoopbackHost, ownerOrAdmin, type RequestAuth } from "../request-auth.ts";
 import { formatPairingCode, type Scope, type SessionRegistry, type ShareAudience } from "../sessions.ts";
 import { lanOrigin, type LanShare } from "../lan-share.ts";
-import { PASS, type RouteContext, type RouteHandler } from "./pass.ts";
+import { PASS, type RouteContext, type RouteEntry } from "./table.ts";
 
 export const SHARE_ADDRESSES_PATH = "/api/share/addresses";
 export const SHARE_LINK_PATH = "/api/share/link";
@@ -113,12 +113,25 @@ async function link(deps: ShareComputerDeps, { req, res, auth, json, readBody }:
   });
 }
 
-export function createShareComputerRoutes(deps: ShareComputerDeps): RouteHandler {
-  return async (ctx) => {
-    if (ctx.path !== SHARE_ADDRESSES_PATH && ctx.path !== SHARE_LINK_PATH) return PASS;
-    if (!ownerOrAdmin(ctx.auth)) return ctx.json(ctx.res, 403, { error: "Only this computer's owner can share it." });
-    if (ctx.method === "GET" && ctx.path === SHARE_ADDRESSES_PATH) return ctx.json(ctx.res, 200, shareAddresses(deps, ctx.req, ctx.auth));
-    if (ctx.method === "POST" && ctx.path === SHARE_LINK_PATH) return link(deps, ctx);
-    return PASS;
-  };
+export function createShareComputerRoutes(deps: ShareComputerDeps): RouteEntry[] {
+  return [
+    {
+      method: "*",
+      path: SHARE_ADDRESSES_PATH,
+      handler: async (ctx) => {
+        if (!ownerOrAdmin(ctx.auth)) return ctx.json(ctx.res, 403, { error: "Only this computer's owner can share it." });
+        if (ctx.method !== "GET") return PASS;
+        return ctx.json(ctx.res, 200, shareAddresses(deps, ctx.req, ctx.auth));
+      },
+    },
+    {
+      method: "*",
+      path: SHARE_LINK_PATH,
+      handler: async (ctx) => {
+        if (!ownerOrAdmin(ctx.auth)) return ctx.json(ctx.res, 403, { error: "Only this computer's owner can share it." });
+        if (ctx.method !== "POST") return PASS;
+        return link(deps, ctx);
+      },
+    },
+  ];
 }

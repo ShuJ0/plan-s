@@ -77,7 +77,7 @@ async function serve({ local = true, home = fixtureHome(), dataDir, grokMove = f
   const apps = createChatApps({ store, dataDir: data, sweeps: false });
   shows.push(apps);
   const workspace = (botId: string) => join(data, "workspaces", botId);
-  const routes = [createSetupImportRoutes({
+  const routes = [...createSetupImportRoutes({
     local,
     cfg,
     mcpConfigBusy: { get: () => busy, set: (value) => { busy = value; } },

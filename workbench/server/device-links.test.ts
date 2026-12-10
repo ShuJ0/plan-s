@@ -11,6 +11,7 @@ import { LINK_ENDED, linkPath } from "../electron/device-link-protocol.mjs";
 import { DeviceLinks } from "./device-links.ts";
 import { json, readBody } from "./harness/http.ts";
 import { createSharedComputerRoutes } from "./routes/shared-computers.ts";
+import { dispatchRoutes } from "./routes/table.ts";
 import { createUpgrades } from "./routes/upgrades.ts";
 import { LentComputers, SharedComputers } from "./shared-computers.ts";
 import type { RequestAuth } from "./request-auth.ts";
@@ -28,7 +29,7 @@ async function cloud(options: { sleeping?: () => boolean; sleep?: AbortControlle
   const computers = new SharedComputers((id) => live.has(id), lent, links);
   const upgrades = createUpgrades();
   const sleep = options.sleep ?? new AbortController();
-  const route = createSharedComputerRoutes({
+  const routes = createSharedComputerRoutes({
     enabled: () => true, computers, sessionLive: (id) => live.has(id), environmentId: "11111111-1111-4111-8111-111111111111",
     cloudHomeLender: PERSON, principal: () => PERSON, personKey: () => PERSON,
     links, upgrades,
@@ -39,7 +40,7 @@ async function cloud(options: { sleeping?: () => boolean; sleep?: AbortControlle
     if (!bearer || !live.has(bearer)) return json(res, 401, { error: "unauthorized" });
     const auth = { kind: "session", session: { id: bearer }, scopes: ["admin", "client"], via: "bearer" } as unknown as RequestAuth;
     try {
-      await route({ req, res, url, path: url.pathname, method: req.method ?? "GET", auth, json, readBody });
+      await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth, json, readBody });
     } catch (error) {
       json(res, (error as { status?: number }).status ?? 500, { error: String(error) });
     }

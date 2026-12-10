@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createLanShare, type LanShare } from "./lan-share.ts";
 import { isProxied, resolveRequestAuth } from "./request-auth.ts";
 import { createShareComputerRoutes, linkOrigin, shareAddresses, type ShareAddress, type ShareComputerDeps } from "./routes/share-computer.ts";
+import { dispatchRoutes } from "./routes/table.ts";
 import { createOwnHome, ownServerOwner } from "./own-home.ts";
 import { PAIRING_CODE_TTL_MS, SessionRegistry } from "./sessions.ts";
 
@@ -195,8 +196,8 @@ describe("the home network listener", () => {
 describe("who a link is for", () => {
   const make = async (body: Record<string, unknown>) => {
     let answer: { status: number; body: any } | null = null;
-    const route = createShareComputerRoutes(deps());
-    await route({
+    const routes = createShareComputerRoutes(deps());
+    await dispatchRoutes(routes, {
       req: { headers: {} } as never, res: {} as never, url: new URL("http://127.0.0.1/api/share/link"), path: "/api/share/link", method: "POST",
       auth: { kind: "loopback", scopes: ["admin", "client"] }, readBody: (async () => body) as never,
       json: ((_res: unknown, status: number, sent: unknown) => { answer = { status, body: sent }; }) as never,

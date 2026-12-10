@@ -7,7 +7,7 @@ import type { RequestAuth } from "../request-auth.ts";
 import { createSideConversations, type SideConversation } from "../side-conversations.ts";
 import { createSideJobs, type SideJobBot, type SideJobInstance } from "../side-jobs.ts";
 import { createSideQuestionRoutes, type SideQuestionDeps } from "./side-question.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, type RouteContext } from "./table.ts";
 
 const auth = { kind: "loopback", scopes: ["admin", "client"] } as RequestAuth;
 const rows: SideContextRow[] = [
@@ -60,7 +60,7 @@ describe("POST /api/side-question", () => {
     const routes = deps("claude", sideJobs([claude.instance]));
     const route = createSideQuestionRoutes(routes);
     const { context, sent } = request(ask("What is staging?"));
-    await route(context);
+    await dispatchRoutes(route, context);
     expect(sent.status).toBe(200);
     expect(sent.body).toEqual({ sideId: expect.any(String), text: "Staging is the test copy of the database." });
     expect(claude.calls).toHaveLength(1);
@@ -76,10 +76,10 @@ describe("POST /api/side-question", () => {
     const routes = deps("claude", sideJobs([claude.instance]), { messages: () => path });
     const route = createSideQuestionRoutes(routes);
     const first = request(ask("What is staging?"));
-    await route(first.context);
+    await dispatchRoutes(route, first.context);
     path.push({ id: "b2", role: "bot", kind: "text", text: "LATER-MAIN-REPLY" });
     const followUp = request(ask("Is it safe?", (first.sent.body as { sideId: string }).sideId));
-    await route(followUp.context);
+    await dispatchRoutes(route, followUp.context);
     expect(followUp.sent.status).toBe(200);
     expect((followUp.sent.body as { sideId: string }).sideId).toBe((first.sent.body as { sideId: string }).sideId);
     expect(claude.calls[1]!.prompt).toContain("<side-conversation>\n<person>\nWhat is staging?");
@@ -90,7 +90,7 @@ describe("POST /api/side-question", () => {
     const codex = engine("codex", "codex", { background: true });
     const route = createSideQuestionRoutes(deps("codex", sideJobs([codex.instance])));
     const { context, sent } = request(ask("Quick one"));
-    await route(context);
+    await dispatchRoutes(route, context);
     expect(sent.status).toBe(200);
     expect(codex.calls.map((call) => call.via)).toEqual(["background"]);
   });
@@ -99,7 +99,7 @@ describe("POST /api/side-question", () => {
     const pi: SideJobInstance = { instanceId: "pi", driverKind: "piAgent", enabled: true, models: { default: "", options: [] }, adapter: { capabilities: { agentsMcp: true } } };
     const route = createSideQuestionRoutes(deps("pi", sideJobs([pi])));
     const { context, sent } = request(ask("Hello"));
-    await route(context);
+    await dispatchRoutes(route, context);
     expect(sent).toMatchObject({ status: 409, body: { errorKey: "serverError.sideQuestion.unavailable" } });
   });
 
@@ -108,11 +108,11 @@ describe("POST /api/side-question", () => {
     const jobs = sideJobs([claude.instance]);
     for (const over of [{ ownerName: () => null }, { sees: () => false }, { mayChat: () => false }] satisfies Array<Partial<SideQuestionDeps>>) {
       const { context, sent } = request(ask("Hello"));
-      await createSideQuestionRoutes(deps("claude", jobs, over))(context);
+      await dispatchRoutes(createSideQuestionRoutes(deps("claude", jobs, over)), context);
       expect(sent.status).toBe(404);
     }
     const { context, sent } = request(ask("Hello", "ended-side"));
-    await createSideQuestionRoutes(deps("claude", jobs))(context);
+    await dispatchRoutes(createSideQuestionRoutes(deps("claude", jobs)), context);
     expect(sent).toMatchObject({ status: 404, body: { errorKey: "serverError.sideQuestion.ended" } });
     expect(claude.calls).toHaveLength(0);
   });
@@ -121,9 +121,9 @@ describe("POST /api/side-question", () => {
     const claude = engine("claude", "claudeAgent");
     const routes = deps("claude", sideJobs([claude.instance]));
     const first = request(ask("Mine"));
-    await createSideQuestionRoutes(routes)(first.context);
+    await dispatchRoutes(createSideQuestionRoutes(routes), first.context);
     const { context, sent } = request(ask("Theirs", (first.sent.body as { sideId: string }).sideId));
-    await createSideQuestionRoutes({ ...routes, actor: () => "session:someone-else" })(context);
+    await dispatchRoutes(createSideQuestionRoutes({ ...routes, actor: () => "session:someone-else" }), context);
     expect(sent.status).toBe(404);
   });
 
@@ -132,11 +132,11 @@ describe("POST /api/side-question", () => {
     const route = createSideQuestionRoutes(deps("claude", sideJobs([claude.instance]), { messages: () => [] }));
     for (const body of [{}, { ...ask("   ") }, { ...ask("x".repeat(4_001)) }, { ...ask("ok"), extra: 1 }, { ...ask("ok"), sideId: "../x" }]) {
       const { context, sent } = request(body);
-      await route(context);
+      await dispatchRoutes(route, context);
       expect(sent.status).toBe(400);
     }
     const { context, sent } = request(ask("ok"));
-    await route(context);
+    await dispatchRoutes(route, context);
     expect(sent).toMatchObject({ status: 409, body: { errorKey: "serverError.sideQuestion.noText" } });
   });
 
@@ -144,7 +144,7 @@ describe("POST /api/side-question", () => {
     const failing: SideJobInstance = { ...engine("claude", "claudeAgent").instance, generateText: async () => { throw new Error("socket hang up"); } };
     const routes = deps("claude", sideJobs([failing]));
     const { context, sent } = request(ask("Hello"));
-    await createSideQuestionRoutes(routes)(context);
+    await dispatchRoutes(createSideQuestionRoutes(routes), context);
     expect(sent).toMatchObject({ status: 502, body: { errorKey: "serverError.sideQuestion.failed" } });
   });
 
@@ -153,13 +153,13 @@ describe("POST /api/side-question", () => {
     const routes = deps("claude", sideJobs([claude.instance]));
     const route = createSideQuestionRoutes(routes);
     const first = request(ask("Question 0"));
-    await route(first.context);
+    await dispatchRoutes(route, first.context);
     expect(claude.calls[0]!.options?.maxOutputTokens).toBe(SIDE_ANSWER_MAX_TOKENS);
     const sideId = (first.sent.body as { sideId: string }).sideId;
-    for (let index = 1; index < SIDE_QUESTION_MAX_EXCHANGES; index++) await route(request(ask(`Question ${index}`, sideId)).context);
+    for (let index = 1; index < SIDE_QUESTION_MAX_EXCHANGES; index++) await dispatchRoutes(route, request(ask(`Question ${index}`, sideId)).context);
     expect(claude.calls).toHaveLength(SIDE_QUESTION_MAX_EXCHANGES);
     const { context, sent } = request(ask("One more", sideId));
-    await route(context);
+    await dispatchRoutes(route, context);
     expect(sent).toMatchObject({ status: 409, body: { errorKey: "serverError.sideQuestion.full" } });
     expect(claude.calls).toHaveLength(SIDE_QUESTION_MAX_EXCHANGES);
   });
@@ -170,10 +170,10 @@ describe("POST /api/side-question", () => {
     const routes = deps("claude", sideJobs([claude.instance]), { messages: () => path });
     const route = createSideQuestionRoutes(routes);
     const first = request(ask("What is staging?"));
-    await route(first.context);
+    await dispatchRoutes(route, first.context);
     path = [{ id: "u9", role: "user", kind: "text", text: "An edited question" }];
     const { context, sent } = request(ask("And then?", (first.sent.body as { sideId: string }).sideId));
-    await route(context);
+    await dispatchRoutes(route, context);
     expect(sent).toMatchObject({ status: 404, body: { errorKey: "serverError.sideQuestion.ended" } });
     expect(claude.calls).toHaveLength(1);
   });
@@ -182,7 +182,7 @@ describe("POST /api/side-question", () => {
     const claude = engine("claude", "claudeAgent");
     const route = createSideQuestionRoutes(deps("claude", sideJobs([claude.instance]), { refusal: () => "Atlas is paused." }));
     const { context, sent } = request(ask("Quick one"));
-    await route(context);
+    await dispatchRoutes(route, context);
     expect(sent).toMatchObject({ status: 409, body: { error: "Atlas is paused." } });
     expect(claude.calls).toHaveLength(0);
   });
@@ -195,10 +195,10 @@ describe("POST /api/side-question", () => {
     const side = routes.conversations.add(undefined, owner, "b1", "q", "a") as SideConversation;
     const route = createSideQuestionRoutes(routes);
     const first = request(ask("First", side.id));
-    const answering = route(first.context);
+    const answering = dispatchRoutes(route, first.context);
     await new Promise((resolve) => setTimeout(resolve, 0));
     const second = request(ask("Second", side.id));
-    await route(second.context);
+    await dispatchRoutes(route, second.context);
     expect(second.sent).toMatchObject({ status: 409, body: { errorKey: "serverError.sideQuestion.busy" } });
     release("One");
     await answering;
@@ -212,7 +212,7 @@ describe("POST /api/side-question", () => {
       options?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
     }) };
     const { context, sent, res } = request(ask("Hello"));
-    const answered = createSideQuestionRoutes(deps("claude", sideJobs([slow])))(context);
+    const answered = dispatchRoutes(createSideQuestionRoutes(deps("claude", sideJobs([slow]))), context);
     await new Promise((resolve) => setTimeout(resolve, 0));
     res.destroyed = true;
     res.emit("close");
@@ -228,17 +228,17 @@ describe("DELETE /api/side-question/<id>", () => {
     const routes = deps("claude", sideJobs([claude.instance]));
     const route = createSideQuestionRoutes(routes);
     const first = request(ask("Hello"));
-    await route(first.context);
+    await dispatchRoutes(route, first.context);
     const sideId = (first.sent.body as { sideId: string }).sideId;
     const owner = { botId: "claude", threadId: "main", actor: "loopback" };
     const { context, sent } = request({ botId: "claude", threadId: "main" }, `/api/side-question/${sideId}`, "DELETE");
-    await route(context);
+    await dispatchRoutes(route, context);
     expect(sent.status).toBe(200);
     expect(routes.conversations.get(sideId, owner)).toBeNull();
   });
 
   it("passes other paths on", async () => {
     const route = createSideQuestionRoutes(deps("claude", sideJobs([])));
-    expect(await route(request({}, "/api/suggested-reply").context)).toBe(PASS);
+    expect(await dispatchRoutes(route, request({}, "/api/suggested-reply").context)).toBe(false);
   });
 });
