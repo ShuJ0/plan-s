@@ -206,6 +206,15 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteEntry[] {
       },
     },
     {
+      // Any other method on the same path still checks the caller's own layer first, then leaves the request to later routes.
+      method: "*",
+      path: /^\/api\/bots\/([\w-]+)\/memory\/mine\/file$/,
+      handler: async ({ res, auth, json }, match) => {
+        if (!(deps.bot(match![1]) && deps.ownLayer?.(auth, match![1]))) return json(res, 404, { error: "no such bot" });
+        return PASS;
+      },
+    },
+    {
       method: ["GET", "PUT", "DELETE"],
       path: /^\/api\/bots\/([\w-]+)\/memory\/thread\/([\w-]+)$/,
       handler: async (ctx, match) => {
