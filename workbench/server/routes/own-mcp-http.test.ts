@@ -10,7 +10,7 @@ import { openHarnessGate } from "../bot-box/harness-gate.ts";
 import { json, readBody } from "../harness/http.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { createOwnMcpHttpRoutes, ownMcpHttpRoutes } from "./own-mcp-http.ts";
-import type { RouteHandler } from "./table.ts";
+import { dispatchRoutes, type Route } from "./table.ts";
 import { AGENTS_ENV_HEADER, OWN_MCP_HTTP_PATH, TOOL_SHARE_HEADER } from "./own-mcp-http-path.ts";
 import { definitionBytes, definitionListBytes, toolListShareProfile, type ListedTool } from "../tool-list-budget.ts";
 import { TOOL_SCHEMA_PROFILE_ENV } from "../tool-schema-profile.ts";
@@ -21,13 +21,13 @@ const internalCalls: Array<{ path: string; authorization?: string; body?: unknow
 let server: Server;
 let base: string;
 /** The route under test; a test may swap in one with shorter timings or smaller limits. */
-let routes: RouteHandler = ownMcpHttpRoutes;
+let routes: readonly Route[] = ownMcpHttpRoutes;
 
 beforeAll(async () => {
   server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     if (url.pathname.startsWith(OWN_MCP_HTTP_PATH)) {
-      await routes({ req, res, url, path: url.pathname, method: req.method ?? "GET", auth: {} as RequestAuth, json, readBody });
+      await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: {} as RequestAuth, json, readBody });
       return;
     }
     const body = req.method === "POST" ? await readBody(req) : undefined;
@@ -144,7 +144,7 @@ describe("Workbench's own MCP servers over HTTP", () => {
 describe("a long tool call, and the stdio proxy's limits", () => {
   const capability = { "content-type": "application/json", authorization: "Bearer turn-capability" };
   const slow = { jsonrpc: "2.0", id: 7, method: "tools/call", params: { name: "slow", arguments: {} } };
-  const swap = async <T>(route: RouteHandler, run: () => Promise<T>): Promise<T> => {
+  const swap = async <T>(route: readonly Route[], run: () => Promise<T>): Promise<T> => {
     routes = route;
     try { return await run(); } finally { routes = ownMcpHttpRoutes; }
   };

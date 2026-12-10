@@ -11,7 +11,7 @@ import type { Json } from "../drivers/agents-client.ts";
 import { failure, harnessMcpRequest, MAX_INPUT_BYTES, MAX_OUTPUT_BYTES, parseHarnessMcpKind, type RpcId } from "../harness-mcp-request.ts";
 import { subscribeHeartbeat } from "../sse-fanout.ts";
 import { parseToolLimit, TOOL_LIMIT_HEADER } from "../tool-count-limit.ts";
-import { PASS, type RouteContext, type RouteHandler } from "./pass.ts";
+import type { RouteEntry, RouteEntryHandler } from "./pass.ts";
 
 import { AGENTS_ENV_HEADER, OWN_MCP_HTTP_PATH, TOOL_SHARE_HEADER } from "./own-mcp-http-path.ts";
 
@@ -41,15 +41,14 @@ function streams(headers: IncomingHttpHeaders, frames: Frame[]): boolean {
   return /\btext\/event-stream\b/.test(headers.accept ?? "") && frames.some((frame) => isRequest(frame) && frame!.method === "tools/call");
 }
 
-export function createOwnMcpHttpRoutes(options: { keepaliveMs?: number; maxPending?: number; maxOutputBytes?: number } = {}): RouteHandler {
+export function createOwnMcpHttpRoutes(options: { keepaliveMs?: number; maxPending?: number; maxOutputBytes?: number } = {}): RouteEntry[] {
   const keepaliveMs = options.keepaliveMs ?? KEEPALIVE_MS;
   const maxPending = options.maxPending ?? MAX_PENDING;
   const maxOutputBytes = options.maxOutputBytes ?? MAX_OUTPUT_BYTES;
   /** Requests in flight per server and capability: a bot's turn, as one stdio proxy serves. */
   const pending = new Map<string, number>();
 
-  return async function ownMcpHttpRoutes({ req, res, path, method, json, readBody }: RouteContext): ReturnType<RouteHandler> {
-    if (!path.startsWith(OWN_MCP_HTTP_PATH)) return PASS;
+  const handle: RouteEntryHandler = async ({ req, res, path, method, json, readBody }) => {
     const name = path.slice(OWN_MCP_HTTP_PATH.length);
     const kind = name === "agents" ? "agents" : parseHarnessMcpKind(name);
     if (!kind) return json(res, 404, { error: "no such MCP server" });
@@ -107,6 +106,7 @@ export function createOwnMcpHttpRoutes(options: { keepaliveMs?: number; maxPendi
     }
     json(res, 200, Array.isArray(body) ? replies : replies[0]);
   };
+  return [{ method: "*", path: /^\/api\/internal\/mcp-http\//, handler: handle }];
 }
 
 /** One server-sent event per reply as each finishes, with a comment line in between to keep the connection busy. */
