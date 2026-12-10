@@ -12,7 +12,7 @@ import { licenseEverOffered, licenseFilesUsed, licenseProofMatch, licenseState, 
 import { CONNECTOR_HEADER, LICENSE_PROOF_HEADER } from "../license-proof.ts";
 import { seatDomains, seatsInUse } from "../license-seats.ts";
 import { ownerOrAdmin } from "../request-auth.ts";
-import { PASS, type RouteContext } from "./pass.ts";
+import type { RouteEntry } from "./pass.ts";
 
 export const LICENSE_PATH = "/api/license";
 /** The connector reads every 30 seconds; a licence it read this recently came from Workbench and is renewed by it. */
@@ -43,21 +43,28 @@ const proofOf = (req: IncomingMessage): string | undefined => {
   return typeof value === "string" ? value.trim() : undefined;
 };
 
-// A function declaration, not a const: table.ts lists it, and a declaration is ready even when this module is the one
-// imported first.
-export async function licenseRoutes({ req, res, path, method, auth, json }: RouteContext): Promise<typeof PASS | void> {
-  if (path !== LICENSE_PATH) return PASS;
-  if (method !== "GET") return json(res, 405, { error: "GET only" });
-  const match = licenseProofMatch(proofOf(req));
-  if (match === "in-force") connectorReadAt = Date.now();
-  // Only a read this route answers marks the server as connected: the owner's loopback, or a proof it accepts.
-  const connector = req.headers[CONNECTOR_HEADER] === "customer-run";
-  if (connector && (ownerOrAdmin(auth) || match)) connectorSeenAt = Date.now();
-  res.setHeader("cache-control", "no-store");
-  if (ownerOrAdmin(auth)) return json(res, 200, licenseForSettings(licenseState()));
-  if (match && auth.kind === "loopback" && licenseFilesUsed()) return json(res, 200, licenseForConnector(licenseState()));
-  return json(res, 403, { error: "Only the owner or an admin sees this server's licence." });
-}
+export const licenseRoutes: RouteEntry[] = [
+  {
+    method: "GET",
+    path: LICENSE_PATH,
+    handler: async ({ req, res, auth, json }) => {
+      const match = licenseProofMatch(proofOf(req));
+      if (match === "in-force") connectorReadAt = Date.now();
+      // Only a read this route answers marks the server as connected: the owner's loopback, or a proof it accepts.
+      const connector = req.headers[CONNECTOR_HEADER] === "customer-run";
+      if (connector && (ownerOrAdmin(auth) || match)) connectorSeenAt = Date.now();
+      res.setHeader("cache-control", "no-store");
+      if (ownerOrAdmin(auth)) return json(res, 200, licenseForSettings(licenseState()));
+      if (match && auth.kind === "loopback" && licenseFilesUsed()) return json(res, 200, licenseForConnector(licenseState()));
+      return json(res, 403, { error: "Only the owner or an admin sees this server's licence." });
+    },
+  },
+  {
+    method: "*",
+    path: LICENSE_PATH,
+    handler: async ({ res, json }) => json(res, 405, { error: "GET only" }),
+  },
+];
 
 /** For tests: forget the connector's last read. */
 export function resetLicenseRouteForTests(): void {

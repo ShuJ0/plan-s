@@ -47,6 +47,7 @@ import { createComputerBrowsingRoutes } from "./computer-browsing.ts";
 import { createComputerUsageRoutes } from "./computer-usage.ts";
 import { createConnectorListingRoutes } from "./connectors-listing.ts";
 import { createJobRoutes } from "./jobs.ts";
+import { licenseRoutes } from "./license.ts";
 import { createLocalAppsRoutes } from "./local-apps.ts";
 import { createNotificationRoutes } from "./notifications.ts";
 import { createShareRoutes } from "./share.ts";
@@ -126,6 +127,7 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   customDomain: createCustomDomainRoutes({} as never),
   connectorsListing: createConnectorListingRoutes({} as never),
   notifications: createNotificationRoutes(),
+  license: licenseRoutes,
   localApps: createLocalAppsRoutes({ apps: stub, store: stub, visibleFor: () => ({ everything: true, thread: () => true }) }),
   jobs: createJobRoutes({
     store: stub, coordinator: stub, groupThreadIsWorking: () => false, viewerFor: () => stub,
@@ -254,6 +256,7 @@ describe("migrated route tables", () => {
         ["POST", "/api/notifications/clear"],
         ["POST", NOTIFICATION_READ.source],
       ],
+      license: [["GET", "/api/license"], ["*", "/api/license"]],
       localApps: [
         ["GET", "/api/local-apps"],
         ["POST", "/api/local-apps"],
