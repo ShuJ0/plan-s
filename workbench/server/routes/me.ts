@@ -71,7 +71,7 @@ export function createMeRoutes(deps: MeRouteDeps): RouteEntry[] {
     return json(res, 200, { team, ...saved });
   };
   return [
-    { method: "*", path: "/api/me", handler: (ctx) => (deps.team || !deps.names ? teamMember(ctx) : selfHosted(ctx)) },
+    { method: "*", path: "/api/me", handler: (ctx, match) => (deps.team || !deps.names ? teamMember(ctx, match) : selfHosted(ctx, match)) },
     { method: "*", path: "/api/me/welcome", handler: teamMember },
   ];
 }

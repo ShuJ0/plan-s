@@ -1,5 +1,6 @@
 // The endpoints the migrated modules put in the application's table, in order. New modules add a line when they move
 // onto the table; a path or method that changes here changes HTTP behaviour, which this refactor does not do.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { createAntigravityAccountRoutes } from "./antigravity-accounts.ts";
@@ -35,6 +36,7 @@ import { createInternalThreadRoutes } from "./internal-threads.ts";
 import { createLimitResetRoutes } from "./limit-resets.ts";
 import { createLoginRoutes } from "./logins.ts";
 import { createLiveRoutes } from "./live.ts";
+import { createMcpServerRoutes } from "./mcp-servers.ts";
 import { createMediaModelRoutes } from "./media-models.ts";
 import { createMeRoutes } from "./me.ts";
 import { createTaskRoutes } from "./tasks.ts";
@@ -57,6 +59,7 @@ import { createLocalAppsRoutes } from "./local-apps.ts";
 import { createNotificationRoutes } from "./notifications.ts";
 import { createShareRoutes } from "./share.ts";
 import type { RouteEntry } from "./table.ts";
+import { createTeamConnectionRoutes } from "./team-connections.ts";
 import { createThreadModelRoutes } from "./thread-models.ts";
 import { createTodayRoutes } from "./today.ts";
 import { createTimeZoneRoutes } from "./time-zone.ts";
@@ -131,6 +134,7 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   logins: createLoginRoutes({} as never),
   live: createLiveRoutes({} as never),
   mediaModels: createMediaModelRoutes({} as never),
+  mcpServers: createMcpServerRoutes({} as never),
   me: createMeRoutes({} as never),
   calendarCalls: createCalendarCallRoutes({} as never),
   channels: createChannelRoutes({} as never),
@@ -161,6 +165,7 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
     server: { status: async () => ({}), request: async () => ({ status: 202, body: {} }) } as never,
   }),
   usage: createUsageRoutes(stub),
+  teamConnections: createTeamConnectionRoutes({ host: { team: null } } as never),
   threadModels: createThreadModelRoutes(stub),
   today: createTodayRoutes({} as never),
   timeZone: createTimeZoneRoutes({ adopts: false, dataDir: "", changed: () => {} }),
@@ -179,7 +184,22 @@ const row = (entry: RouteEntry): [string, string] => [methodOf(entry), typeof en
 
 export const INVENTORY = Object.fromEntries(Object.entries(MIGRATED).map(([name, entries]) => [name, entries.map(row)]));
 
+/** The application modules this ticket moved off the whole-table handler: each answers only the paths in its own table. */
+const MOVED_APPLICATION_MODULES = [
+  "desktop-viewer.ts", "email.ts", "instances.ts", "license.ts", "logins.ts", "mcp-servers.ts", "me.ts",
+  "team-connections.ts", "today.ts", "vault.ts", "webhooks.ts", "workspace-banner.ts", "x-connector.ts",
+];
+
 describe("migrated route tables", () => {
+  it("leaves no moved application module returning a whole-table PASS", () => {
+    const strays = MOVED_APPLICATION_MODULES.filter((file) => /return PASS\b/.test(readFileSync(new URL(file, import.meta.url), "utf8")));
+    expect(strays).toEqual([]);
+    for (const [name, entries] of Object.entries(MIGRATED)) {
+      expect(Array.isArray(entries), `${name} must answer with a table`).toBe(true);
+      expect(entries.length, `${name} must list its paths`).toBeGreaterThan(0);
+    }
+  });
+
   it("lists the same method and path rows, in the same order", () => {
     expect(INVENTORY).toEqual({
       antigravityAccounts: [["POST", "/api/instances/antigravity-accounts"]],
@@ -282,6 +302,16 @@ describe("migrated route tables", () => {
         ["PATCH", "/api/live/settings"],
       ],
       mediaModels: [["GET", "/api/media/models"]],
+      mcpServers: [
+        ["GET", "/api/mcp/servers"],
+        ["GET", /^\/api\/bots\/([\w-]+)\/tool-budget$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/mcp-servers$/.source],
+        ["POST", /^\/api\/mcp\/servers\/([a-z][a-z0-9_-]{0,31})\/test$/.source],
+        ["*", /^\/api\/mcp\/servers\/([a-z][a-z0-9_-]{0,31})\/(sign-in|sign-out)(?:\/([0-9a-f-]{36}))?$/.source],
+        ["POST", "/api/mcp/servers"],
+        ["POST", "/api/mcp/servers/import"],
+        ["PUT,PATCH,DELETE", /^\/api\/mcp\/servers\/([a-z][a-z0-9_-]{0,31})$/.source],
+      ],
       me: [["*", "/api/me"], ["*", "/api/me/welcome"]],
       notifications: [
         ["GET", "/api/notifications"],
@@ -393,6 +423,7 @@ describe("migrated route tables", () => {
         ["GET", "/api/usage"],
         ["GET", "/api/usage.csv"],
       ],
+      teamConnections: [["*", "/api/team/connection-scopes"], ["*", /^\/api\/team\/my-connections(?:\/.*)?$/.source]],
       threadModels: [["POST", FOLLOW_MODEL.source]],
       today: [["GET", "/api/needs-you"], ["GET", "/api/today"], ["*", "/api/needs-you"], ["*", "/api/today"]],
       timeZone: [["GET", "/api/time-zone"], ["PUT", "/api/time-zone"]],
