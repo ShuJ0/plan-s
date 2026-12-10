@@ -8,7 +8,7 @@ import type { RequestAuth } from "../request-auth.ts";
 import { createSideJobs, type SideJobBot, type SideJobInstance, type SideJobsDeps } from "../side-jobs.ts";
 import { lightModelFor } from "../suggested-reply/light-model.ts";
 import { createSuggestedReplyRoutes, type SuggestedReplyDeps } from "./suggested-reply.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, type RouteContext } from "./table.ts";
 
 const auth = { kind: "loopback", scopes: ["admin", "client"] } as RequestAuth;
 const REPLY = "I drafted the launch email and saved it in your drafts folder for review.";
@@ -61,7 +61,7 @@ describe("POST /api/suggested-reply", () => {
     const claude = engine("claude", "claudeAgent", { default: "claude-opus-5-5", options: [{ id: "claude-opus-5-5", label: "Opus" }, { id: "claude-haiku-5-5", label: "Haiku" }] });
     const { jobs } = sideJobs([claude.instance]);
     const { context, sent } = request({ botId: "claude", threadId: "t", after: "b1" });
-    await createSuggestedReplyRoutes(deps(jobs))(context);
+    await dispatchRoutes(createSuggestedReplyRoutes(deps(jobs)), context);
     expect(sent).toEqual({ status: 200, body: { text: "Send it to Priya too" } });
     expect(claude.calls).toHaveLength(1);
     const [call] = claude.calls;
@@ -76,7 +76,7 @@ describe("POST /api/suggested-reply", () => {
     const codex = engine("codex", "codex", { default: "gpt-6", options: [{ id: "gpt-6", label: "GPT-6" }, { id: "gpt-6-luna", label: "Luna" }] });
     const { jobs } = sideJobs([codex.instance]);
     const { context, sent } = request({ botId: "codex", threadId: "t", after: "b1" });
-    await createSuggestedReplyRoutes(deps(jobs))(context);
+    await dispatchRoutes(createSuggestedReplyRoutes(deps(jobs)), context);
     expect(sent.body).toEqual({ text: "Send it to Priya too" });
     expect(codex.calls[0]).toMatchObject({ via: "background", options: { model: "gpt-6-luna", fallback: { model: "gpt-6-luna" } } });
   });
@@ -86,7 +86,7 @@ describe("POST /api/suggested-reply", () => {
     const helper = engine("helper", "claudeAgent", { default: "claude-haiku-5-5", options: [{ id: "claude-haiku-5-5", label: "Haiku" }] });
     const { jobs } = sideJobs([big.instance, helper.instance]);
     const { context, sent } = request({ botId: "claude", threadId: "t", after: "b1" });
-    await createSuggestedReplyRoutes(deps(jobs))(context);
+    await dispatchRoutes(createSuggestedReplyRoutes(deps(jobs)), context);
     expect(sent.body).toEqual({ text: null });
     expect(big.calls).toHaveLength(0);
     expect(helper.calls).toHaveLength(0);
@@ -97,7 +97,7 @@ describe("POST /api/suggested-reply", () => {
     const { jobs } = sideJobs([claude.instance]);
     for (const [over, after] of [[{ enabled: () => false }, "b1"], [{ busy: () => true }, "b1"], [{}, "b0"]] as const) {
       const { context, sent } = request({ botId: "claude", threadId: "t", after });
-      await createSuggestedReplyRoutes(deps(jobs, over))(context);
+      await dispatchRoutes(createSuggestedReplyRoutes(deps(jobs, over)), context);
       expect(sent.body).toEqual({ text: null });
     }
     expect(claude.calls).toHaveLength(0);
@@ -107,7 +107,7 @@ describe("POST /api/suggested-reply", () => {
     const { jobs } = sideJobs([]);
     for (const over of [{ sees: () => false }, { owns: () => false }, { mayChat: () => false }]) {
       const { context, sent } = request({ botId: "claude", threadId: "t", after: "b1" });
-      await createSuggestedReplyRoutes(deps(jobs, over))(context);
+      await dispatchRoutes(createSuggestedReplyRoutes(deps(jobs, over)), context);
       expect(sent.status).toBe(404);
     }
   });
@@ -118,13 +118,13 @@ describe("POST /api/suggested-reply", () => {
     claude.instance.generateText = async () => { messages = [...rows, { id: "u2", role: "user", kind: "text", text: "one more thing" }]; return "Send it"; };
     const { jobs } = sideJobs([claude.instance]);
     const first = request({ botId: "claude", threadId: "t", after: "b1" });
-    await createSuggestedReplyRoutes(deps(jobs, { messages: () => messages }))(first.context);
+    await dispatchRoutes(createSuggestedReplyRoutes(deps(jobs, { messages: () => messages })), first.context);
     expect(first.sent.body).toEqual({ text: null });
 
     claude.instance.generateText = async () => { throw new Error("rate limited"); };
     messages = rows;
     const second = request({ botId: "claude", threadId: "t", after: "b1" });
-    await createSuggestedReplyRoutes(deps(jobs, { messages: () => messages }))(second.context);
+    await dispatchRoutes(createSuggestedReplyRoutes(deps(jobs, { messages: () => messages })), second.context);
     expect(second.sent.body).toEqual({ text: null });
   });
 
@@ -138,10 +138,10 @@ describe("POST /api/suggested-reply", () => {
     const { jobs } = sideJobs([claude.instance]);
     const routes = createSuggestedReplyRoutes(deps(jobs));
     const first = request({ botId: "claude", threadId: "t", after: "b1" });
-    const firstDone = routes(first.context);
+    const firstDone = dispatchRoutes(routes, first.context);
     await waitUntil(() => signals.length === 1);
     const second = request({ botId: "claude", threadId: "t", after: "b1" });
-    const secondDone = routes(second.context);
+    const secondDone = dispatchRoutes(routes, second.context);
     await waitUntil(() => signals.length === 2);
     expect(signals[0]!.aborted).toBe(true);
     await firstDone;
@@ -155,7 +155,7 @@ describe("POST /api/suggested-reply", () => {
 
   it("passes other paths", async () => {
     const { jobs } = sideJobs([]);
-    expect(await createSuggestedReplyRoutes(deps(jobs))(request({}, "/api/bots", "GET").context)).toBe(PASS);
+    expect(await dispatchRoutes(createSuggestedReplyRoutes(deps(jobs)), request({}, "/api/bots", "GET").context)).toBe(false);
   });
 });
 

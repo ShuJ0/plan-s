@@ -3,13 +3,15 @@
 // session on their own server or Cloud; never a team's place or one others sign in to.
 import type { RequestAuth } from "../request-auth.ts";
 import { elsewhereSchema, type createPlacesElsewhere } from "../places-elsewhere.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
 
 const PATH = "/api/places/elsewhere";
 
-export function createPlacesElsewhereRoutes({ elsewhere, owner }: { elsewhere: ReturnType<typeof createPlacesElsewhere>; owner(auth: RequestAuth): boolean }): RouteHandler {
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    if (path !== PATH) return PASS;
+export function createPlacesElsewhereRoutes({ elsewhere, owner }: { elsewhere: ReturnType<typeof createPlacesElsewhere>; owner(auth: RequestAuth): boolean }): RouteEntry[] {
+  return [{
+    method: "*",
+    path: PATH,
+    handler: async ({ req, res, method, auth, json, readBody }) => {
     res.setHeader("cache-control", "no-store");
     if (!owner(auth)) { req.resume(); return json(res, 403, { error: "Only this place's owner can say where their other bots live." }); }
     if (method === "GET") return json(res, 200, elsewhere.read() ?? { v: 1, places: [] });
@@ -18,5 +20,6 @@ export function createPlacesElsewhereRoutes({ elsewhere, owner }: { elsewhere: R
     if (!body.success) return json(res, 400, { error: "send { v: 1, self: { name, kind }, places: [{ name, kind, bots }] }" });
     elsewhere.write(body.data);
     return json(res, 200, { ok: true });
-  };
+    },
+  }];
 }

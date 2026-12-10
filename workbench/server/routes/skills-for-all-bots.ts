@@ -8,7 +8,7 @@ import { listSkills } from "../skills.ts";
 import { allBotsScopeOfBot, allBotsScopeOfPerson, allBotsUnavailable, SHARED_WITHOUT_TEAM, skillsForAllBotsOnTeam } from "../skills-for-all-bots.ts";
 import { removeFromAllBots } from "../skills-for-all-bots-ops.ts";
 import type { BotRecord, Store } from "../store.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { PASS, type RouteEntry } from "./table.ts";
 
 export interface SkillsForAllBotsRouteDeps {
   store: Pick<Store, "bot">;
@@ -37,27 +37,32 @@ export function withAllBotsOffer<T extends { name: string; enabled: boolean; all
   return skills.map((skill) => (own.has(skill.name) && skill.enabled && !skill.allBots && (skill.origin === undefined || skill.origin === "private") ? { ...skill, canUseOnAllBots: true as const } : skill));
 }
 
-export function createSkillsForAllBotsRoutes(deps: SkillsForAllBotsRouteDeps): RouteHandler {
-  return async ({ path, method, auth, json, res }) => {
-    const m = path.match(/^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)(\/all-bots)?$/);
-    if (!m) return PASS;
-    const bot = deps.store.bot(m[1]!);
-    if (!bot) return PASS;
-    const name = m[2]!;
-    if (m[3] && method === "POST") {
+const ALL_BOTS = /^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)(\/all-bots)?$/;
+
+export function createSkillsForAllBotsRoutes(deps: SkillsForAllBotsRouteDeps): RouteEntry[] {
+  return [{
+    method: "*",
+    path: ALL_BOTS,
+    handler: async ({ method, auth, json, res }, match) => {
+      const m = match!;
+      const bot = deps.store.bot(m[1]!);
+      if (!bot) return PASS;
+      const name = m[2]!;
+      if (m[3] && method === "POST") {
+        const allowed = requesterScope(bot, auth);
+        if ("error" in allowed) return json(res, allowed.status, { error: allowed.error });
+        const done = deps.host.fromSkillsPage(bot, name, allowed.scope);
+        return json(res, done.status, done.body);
+      }
+      if (method !== "DELETE" || !listSkills(bot.id).some((skill) => skill.name === name && skill.allBots)) return m[3] ? json(res, 404, { error: `no skill named "${name}" is on all your bots` }) : PASS;
+      // Only Remove on the Skills page (…/all-bots) takes a shared skill off every bot of the person's. A plain delete of a
+      // bot's shared copy is what a send, a move or a team file does to replace one bot's skill, so it is refused.
+      if (!m[3]) return json(res, 409, { error: `"${name}" is on all your bots. Remove it from all of them on this bot's Skills page, or turn it off for this bot.` });
       const allowed = requesterScope(bot, auth);
       if ("error" in allowed) return json(res, allowed.status, { error: allowed.error });
-      const done = deps.host.fromSkillsPage(bot, name, allowed.scope);
-      return json(res, done.status, done.body);
-    }
-    if (method !== "DELETE" || !listSkills(bot.id).some((skill) => skill.name === name && skill.allBots)) return m[3] ? json(res, 404, { error: `no skill named "${name}" is on all your bots` }) : PASS;
-    // Only Remove on the Skills page (…/all-bots) takes a shared skill off every bot of the person's. A plain delete of a
-    // bot's shared copy is what a send, a move or a team file does to replace one bot's skill, so it is refused.
-    if (!m[3]) return json(res, 409, { error: `"${name}" is on all your bots. Remove it from all of them on this bot's Skills page, or turn it off for this bot.` });
-    const allowed = requesterScope(bot, auth);
-    if ("error" in allowed) return json(res, allowed.status, { error: allowed.error });
-    const removed = removeFromAllBots(allowed.scope, name);
-    if ("error" in removed) return json(res, 409, { error: removed.error });
-    return json(res, 200, { ok: true });
-  };
+      const removed = removeFromAllBots(allowed.scope, name);
+      if ("error" in removed) return json(res, 409, { error: removed.error });
+      return json(res, 200, { ok: true });
+    },
+  }];
 }

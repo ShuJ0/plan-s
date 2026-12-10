@@ -7,7 +7,7 @@ import {
 import type { RequestAuth } from "../request-auth.ts";
 import { sideConversationFull, type SideConversations } from "../side-conversations.ts";
 import { userError } from "../user-errors.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteContext, RouteEntry } from "./table.ts";
 
 export const SIDE_QUESTION_PATH = "/api/side-question";
 export const SIDE_QUESTION_TIMEOUT_MS = 120_000;
@@ -37,22 +37,20 @@ const ask = z.object({
 const dropPath = /^\/api\/side-question\/([\w-]{1,100})$/;
 const dropBody = z.object({ botId: z.string().min(1).max(200), threadId: z.string().min(1).max(200) }).strict();
 
-export function createSideQuestionRoutes(deps: SideQuestionDeps): RouteHandler {
+export function createSideQuestionRoutes(deps: SideQuestionDeps): RouteEntry[] {
   // A follow-up is answered from the turns before it, so a side conversation takes one at a time.
   const answering = new Set<string>();
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    const dropped = dropPath.exec(path);
-    if (dropped) {
-      if (method !== "DELETE") return json(res, 405, { error: "Use DELETE." });
-      let raw: unknown;
-      try { raw = await readBody(req, 1_024); } catch { return json(res, 400, { error: "Send botId and threadId." }); }
-      const owner = dropBody.safeParse(raw);
-      if (!owner.success) return json(res, 400, { error: "Send botId and threadId." });
-      deps.conversations.drop(dropped[1]!, { ...owner.data, actor: deps.actor(auth) });
-      return json(res, 200, {});
-    }
-    if (path !== SIDE_QUESTION_PATH) return PASS;
-    if (method !== "POST") return json(res, 405, { error: "Use POST." });
+
+  const drop = async ({ req, res, auth, json, readBody }: RouteContext, sideId: string) => {
+    let raw: unknown;
+    try { raw = await readBody(req, 1_024); } catch { return json(res, 400, { error: "Send botId and threadId." }); }
+    const owner = dropBody.safeParse(raw);
+    if (!owner.success) return json(res, 400, { error: "Send botId and threadId." });
+    deps.conversations.drop(sideId, { ...owner.data, actor: deps.actor(auth) });
+    return json(res, 200, {});
+  };
+
+  const answerQuestion = async ({ req, res, auth, json, readBody }: RouteContext) => {
     let raw: unknown;
     try { raw = await readBody(req, SIDE_QUESTION_MAX_CHARS * 4 + 1_024); } catch { return json(res, 400, { error: "Send botId, threadId and text." }); }
     const parsed = ask.safeParse(raw);
@@ -97,4 +95,27 @@ export function createSideQuestionRoutes(deps: SideQuestionDeps): RouteHandler {
     if (saved === "full") return json(res, 409, userError("serverError.sideQuestion.full"));
     return json(res, 200, { sideId: saved.id, text: answer } satisfies SideQuestionAnswer);
   };
+
+  return [
+    {
+      method: "DELETE",
+      path: dropPath,
+      handler: async (ctx, match) => drop(ctx, match![1]!),
+    },
+    {
+      method: "*",
+      path: dropPath,
+      handler: async ({ res, json }) => json(res, 405, { error: "Use DELETE." }),
+    },
+    {
+      method: "POST",
+      path: SIDE_QUESTION_PATH,
+      handler: async (ctx) => answerQuestion(ctx),
+    },
+    {
+      method: "*",
+      path: SIDE_QUESTION_PATH,
+      handler: async ({ res, json }) => json(res, 405, { error: "Use POST." }),
+    },
+  ];
 }

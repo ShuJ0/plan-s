@@ -5,7 +5,7 @@ import { z } from "zod";
 
 import { cleanSuggestion, lastExchange, SUGGESTION_MAX_WORDS, type LastExchange, type SuggestionRow } from "../../shared/suggested-reply.ts";
 import type { RequestAuth } from "../request-auth.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry } from "./table.ts";
 
 export const SUGGESTED_REPLY_PATH = "/api/suggested-reply";
 export const SUGGESTED_REPLY_TIMEOUT_MS = 20_000;
@@ -38,42 +38,51 @@ export function suggestionPrompt(exchange: Pick<LastExchange, "ask" | "reply">):
   ].join("\n");
 }
 
-export function createSuggestedReplyRoutes(deps: SuggestedReplyDeps): RouteHandler {
+export function createSuggestedReplyRoutes(deps: SuggestedReplyDeps): RouteEntry[] {
   const running = new Map<string, AbortController>();
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    if (path !== SUGGESTED_REPLY_PATH) return PASS;
-    if (method !== "POST") return json(res, 405, { error: "Use POST." });
-    let raw: unknown;
-    try { raw = await readBody(req, 4_096); } catch { return json(res, 400, { error: "Send botId, threadId and after." }); }
-    const parsed = body.safeParse(raw);
-    if (!parsed.success) return json(res, 400, { error: "Send botId, threadId and after." });
-    const { botId, threadId, after } = parsed.data;
-    if (!deps.owns(botId, threadId) || !deps.sees(auth, threadId) || !deps.mayChat(auth, botId)) return json(res, 404, { error: "No such conversation." });
-    const current = () => {
-      const exchange = lastExchange(deps.messages(threadId));
-      return exchange?.replyId === after && !deps.busy(botId, threadId) ? exchange : null;
-    };
-    const exchange = deps.enabled() ? current() : null;
-    const writer = exchange ? deps.writer(botId) : null;
-    if (!exchange || !writer) return json(res, 200, { text: null });
-    running.get(threadId)?.abort();
-    const stop = new AbortController();
-    running.set(threadId, stop);
-    const gone = () => { if (!res.writableFinished) stop.abort(); };
-    res.once("close", gone);
-    let text: string | null = null;
-    try {
-      text = cleanSuggestion(await writer.generateText(suggestionPrompt(exchange), {
-        signal: AbortSignal.any([stop.signal, AbortSignal.timeout(SUGGESTED_REPLY_TIMEOUT_MS)]),
-        timeoutMs: SUGGESTED_REPLY_TIMEOUT_MS,
-      }));
-    } catch {
-      text = null;
-    } finally {
-      res.off("close", gone);
-      if (running.get(threadId) === stop) running.delete(threadId);
-    }
-    if (res.writableEnded || res.destroyed) return;
-    return json(res, 200, { text: !stop.signal.aborted && text && current() ? text : null });
-  };
+  return [
+    {
+      method: "POST",
+      path: SUGGESTED_REPLY_PATH,
+      handler: async ({ req, res, auth, json, readBody }) => {
+        let raw: unknown;
+        try { raw = await readBody(req, 4_096); } catch { return json(res, 400, { error: "Send botId, threadId and after." }); }
+        const parsed = body.safeParse(raw);
+        if (!parsed.success) return json(res, 400, { error: "Send botId, threadId and after." });
+        const { botId, threadId, after } = parsed.data;
+        if (!deps.owns(botId, threadId) || !deps.sees(auth, threadId) || !deps.mayChat(auth, botId)) return json(res, 404, { error: "No such conversation." });
+        const current = () => {
+          const exchange = lastExchange(deps.messages(threadId));
+          return exchange?.replyId === after && !deps.busy(botId, threadId) ? exchange : null;
+        };
+        const exchange = deps.enabled() ? current() : null;
+        const writer = exchange ? deps.writer(botId) : null;
+        if (!exchange || !writer) return json(res, 200, { text: null });
+        running.get(threadId)?.abort();
+        const stop = new AbortController();
+        running.set(threadId, stop);
+        const gone = () => { if (!res.writableFinished) stop.abort(); };
+        res.once("close", gone);
+        let text: string | null = null;
+        try {
+          text = cleanSuggestion(await writer.generateText(suggestionPrompt(exchange), {
+            signal: AbortSignal.any([stop.signal, AbortSignal.timeout(SUGGESTED_REPLY_TIMEOUT_MS)]),
+            timeoutMs: SUGGESTED_REPLY_TIMEOUT_MS,
+          }));
+        } catch {
+          text = null;
+        } finally {
+          res.off("close", gone);
+          if (running.get(threadId) === stop) running.delete(threadId);
+        }
+        if (res.writableEnded || res.destroyed) return;
+        return json(res, 200, { text: !stop.signal.aborted && text && current() ? text : null });
+      },
+    },
+    {
+      method: "*",
+      path: SUGGESTED_REPLY_PATH,
+      handler: async ({ res, json }) => json(res, 405, { error: "Use POST." }),
+    },
+  ];
 }
