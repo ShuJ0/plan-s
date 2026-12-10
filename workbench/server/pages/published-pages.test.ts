@@ -10,7 +10,7 @@ import * as bundle from "./bundle.ts";
 import { PagesStore, PublishedPagesStore } from "./store.ts";
 import { createPublishedPages } from "./service.ts";
 import { createPagesInternalRoutes, createPublishedPageRoutes, type AppPages } from "../routes/published-pages.ts";
-import { PASS } from "../routes/table.ts";
+import { dispatchRoutes, PASS } from "../routes/table.ts";
 
 const SITE = { "index.html": "<!doctype html><h1>Bake sale</h1>", "style.css": "h1{color:red}" };
 let dir: string;
@@ -757,12 +757,12 @@ describe("sharing a chat page from its card", () => {
     });
     const call = async (method: string, path: string, body?: unknown) => {
       let answer: { status: number; body: any } | null = null;
-      const out = await handler({
+      const handled = await dispatchRoutes(handler, {
         req: {} as never, res: {} as never, url: new URL(`http://x${path}`), path, method, auth: {} as never,
         json: ((_res: unknown, status: number, value: unknown) => { answer = { status, body: value }; }) as never,
         readBody: (async () => body) as never,
       });
-      return out === PASS ? PASS : answer!;
+      return handled ? answer! : PASS;
     };
     return { call, shown };
   }

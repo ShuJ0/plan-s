@@ -15,7 +15,7 @@ import type { OwnerPageViewer } from "../pages/owner-links.ts";
 import type { PagePublisher } from "../pages/publisher.ts";
 import { ownerOrAdmin } from "../request-auth.ts";
 import { refusalBody, userError } from "../user-errors.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { PASS, type RouteEntry, type RouteEntryHandler } from "./table.ts";
 
 export interface PagesInternalContext {
   method: string;
@@ -104,14 +104,14 @@ export interface OwnerPages {
  * (a browser holding the page's cookie is answered ahead of the gate). POST /api/published-pages/<pageId>/open: a one-time
  * link that opens it in a browser. POST /api/published-pages/<pageId>/unpublish: the card's Unpublish. POST
  * .../messages/<id>/app/publish: a page card's Share. All admin-scope routes, so only the owner's own app. */
-export function createPublishedPageRoutes(publisher: PagePublisher, apps?: AppPages, ownerPages?: OwnerPages): RouteHandler {
-  return async ({ req, res, url, path, method, auth, json, readBody }) => {
-    const match = UNPUBLISH_ROUTE.exec(path);
-    if (match && method === "POST") {
-      const outcome = await publisher.unpublish({ pageId: match[1] });
-      return void json(res, outcome.status, outcome.status === 200 ? { ok: true, card: outcome.card } : { error: outcome.text });
-    }
-    const page = ownerPages ? OWNER_PAGE_ROUTE.exec(path) : null;
+export function createPublishedPageRoutes(publisher: PagePublisher, apps?: AppPages, ownerPages?: OwnerPages): RouteEntry[] {
+  const unpublish: RouteEntryHandler = async ({ path, res, json }) => {
+    const match = UNPUBLISH_ROUTE.exec(path)!;
+    const outcome = await publisher.unpublish({ pageId: match[1] });
+    return void json(res, outcome.status, outcome.status === 200 ? { ok: true, card: outcome.card } : { error: outcome.text });
+  };
+  const ownerPage: RouteEntryHandler = async ({ req, res, url, path, method, auth, json }) => {
+    const page = OWNER_PAGE_ROUTE.exec(path);
     const open = page && method === "POST" && page[2] === "/open";
     if (ownerPages && page && (open || method === "GET" || method === "HEAD") && ownerPages.ownerOnly(page[1]!)) {
       // Security: a member, a guest and a service-trust bot shell read this as a page that does not exist.
@@ -122,9 +122,12 @@ export function createPublishedPageRoutes(publisher: PagePublisher, apps?: AppPa
       if (open) return void json(res, 200, { url: ownerPages.openUrl(page[1]!, viewer) });
       return ownerPages.servePage(req, res, method, page[1]!, page[2], url.search, viewer);
     }
-    const appPage = apps ? APP_PUBLISH_ROUTE.exec(path) : null;
-    if (!apps || !appPage || method !== "POST") return PASS;
-    const [, threadId, messageId] = appPage as unknown as [string, string, string];
+    return PASS;
+  };
+  const appPage: RouteEntryHandler = async ({ req, res, path, json, readBody }) => {
+    if (!apps) return PASS;
+    const page = APP_PUBLISH_ROUTE.exec(path)!;
+    const [, threadId, messageId] = page as unknown as [string, string, string];
     const bot = apps.botOf(threadId);
     if (!bot) return void json(res, 404, userError("serverError.page.roomOrClosed"));
     const body = appPublishBody.safeParse(await readBody(req, 4_096) ?? {});
@@ -139,4 +142,9 @@ export function createPublishedPageRoutes(publisher: PagePublisher, apps?: AppPa
     });
     json(res, outcome.status, outcome.status === 200 ? { ok: true, card: outcome.card } : { error: outcome.text, ...(outcome.card ? { card: outcome.card } : {}) });
   };
+  return [
+    { method: "POST", path: UNPUBLISH_ROUTE, handler: unpublish },
+    { method: ["GET", "HEAD", "POST"], path: OWNER_PAGE_ROUTE, handler: ownerPage },
+    { method: "POST", path: APP_PUBLISH_ROUTE, handler: appPage },
+  ] satisfies RouteEntry[];
 }

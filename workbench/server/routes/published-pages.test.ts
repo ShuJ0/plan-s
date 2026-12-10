@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { PagePublisher } from "../pages/publisher.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { createPagesInternalRoutes, createPublishedPageRoutes, type OwnerPages, type PagesInternalContext } from "./published-pages.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, PASS, type RouteContext } from "./table.ts";
 
 function fakePublisher() {
   return {
@@ -77,10 +77,10 @@ describe("the page tools' internal routes", () => {
 });
 
 describe("the card's Unpublish", () => {
-  const call = async (handler: ReturnType<typeof createPublishedPageRoutes>, path: string, method = "POST") => {
+  const call = async (routes: ReturnType<typeof createPublishedPageRoutes>, path: string, method = "POST") => {
     const sent: { status?: number; body?: any } = {};
-    const out = await handler({ path, method, res: {}, json: (_res: unknown, status: number, body: unknown) => { sent.status = status; sent.body = body; } } as unknown as RouteContext);
-    return { out, ...sent };
+    const handled = await dispatchRoutes(routes, { path, method, res: {}, json: (_res: unknown, status: number, body: unknown) => { sent.status = status; sent.body = body; } } as unknown as RouteContext);
+    return { out: handled ? undefined : PASS, ...sent };
   };
 
   it("unpublishes the page the path names and answers with its card", async () => {
@@ -110,10 +110,10 @@ describe("an owner-only page's stable link", () => {
   function serve(ownerPages: OwnerPages | undefined, target = `/api/published-pages/${PAGE}/`, method = "GET", auth: RequestAuth = OWNER) {
     const sent: { status?: number; body?: any; out?: typeof PASS | void } = {};
     const url = new URL(target, "https://cloud.example.test");
-    return createPublishedPageRoutes(fakePublisher(), undefined, ownerPages)({ req: {} as never, res: {} as never,
+    return dispatchRoutes(createPublishedPageRoutes(fakePublisher(), undefined, ownerPages), { req: {} as never, res: {} as never,
       url, path: url.pathname, method, auth,
       json: ((_res: unknown, status: number, body: unknown) => { sent.status = status; sent.body = body; }) as never,
-      readBody: async () => ({}) } as RouteContext).then((out) => Object.assign(sent, { out }));
+      readBody: async () => ({}) } as RouteContext).then((handled) => Object.assign(sent, { out: handled ? undefined : PASS }));
   }
 
   it("serves the owner any file of the page at its link, keeping the query string, never through a redirect", async () => {
