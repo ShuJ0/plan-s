@@ -6,7 +6,7 @@ import { personKey } from "../person-key.ts";
 import { requiredScope, type RequestAuth } from "../request-auth.ts";
 import type { SessionRecord } from "../sessions.ts";
 import { createGithubSignInRoutes, githubAudience } from "./github-sign-in.ts";
-import { PASS } from "./table.ts";
+import { dispatchRoutes, PASS } from "./table.ts";
 
 const PASTED = ["github", "pat", "11FIXTURE0", "y".repeat(40)].join("_");
 const session = (fields: Partial<SessionRecord>, scopes: Array<"admin" | "client">): RequestAuth => ({
@@ -37,15 +37,15 @@ function fakeSignIn() {
 
 async function call(team: boolean, auth: RequestAuth, method: string, path: string, options: { body?: unknown; headers?: Record<string, string> } = {}) {
   const { signIn, seen } = fakeSignIn();
-  const route = createGithubSignInRoutes({ signIn, team });
+  const routes = createGithubSignInRoutes({ signIn, team });
   const answers: Array<{ status: number; body: unknown }> = [];
   const headers: Record<string, string> = { host: "127.0.0.1:8799", ...options.headers };
-  const out = await route({
+  const handled = await dispatchRoutes(routes, {
     req: { headers, socket: { remoteAddress: "127.0.0.1" } } as unknown as IncomingMessage, res: { setHeader: () => {} } as unknown as ServerResponse,
     url: new URL(`http://127.0.0.1:8799${path}`), path: path.split("?")[0]!, method, auth,
     json: (_res, status, body) => { answers.push({ status, body }); }, readBody: async () => options.body,
   });
-  return { out, answer: answers[0], seen };
+  return { out: handled ? undefined : PASS, answer: answers[0], seen };
 }
 
 describe("GitHub sign-in routes", () => {
@@ -106,7 +106,10 @@ describe("GitHub sign-in routes", () => {
   it("passes other paths on and refuses wrong methods", async () => {
     expect((await call(false, OWNER_WINDOW, "GET", "/api/github/other-thing")).out).toBe(PASS);
     expect((await call(false, OWNER_WINDOW, "POST", "/api/github/sign-in")).answer?.status).toBe(405);
+    expect((await call(false, OWNER_WINDOW, "DELETE", "/api/github/sign-in")).answer?.status).toBe(405);
     expect((await call(false, OWNER_WINDOW, "GET", "/api/github/sign-in/start")).answer?.status).toBe(405);
+    expect((await call(false, OWNER_WINDOW, "PUT", "/api/github/sign-in/start")).answer?.status).toBe(405);
     expect((await call(false, OWNER_WINDOW, "POST", "/api/github/sign-in/nope")).answer?.status).toBe(404);
+    expect((await call(false, OWNER_WINDOW, "GET", "/api/github/sign-in/nope")).answer?.status).toBe(404);
   });
 });
