@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { RequestAuth } from "../request-auth.ts";
 import { USER_ERROR, userError } from "../user-errors.ts";
 import { createBurstProposalRoutes, createBurstRoutes, type BurstProposalDeps, type BurstRoutesDeps } from "./burst.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, type RouteContext } from "./table.ts";
 
 const auth = { kind: "loopback", scopes: ["admin", "client"] } as RequestAuth;
 
@@ -23,31 +23,31 @@ function deps(over: Partial<BurstRoutesDeps> = {}): BurstRoutesDeps {
 describe("burst card routes", () => {
   it("passes other paths", async () => {
     const { context } = ctx("/api/bots", "GET");
-    expect(await createBurstRoutes(deps())(context)).toBe(PASS);
+    expect(await dispatchRoutes(createBurstRoutes(deps()), context)).toBe(false);
   });
 
   it("answers 404 to someone who can't see the chat", async () => {
     const { context, sent } = ctx("/api/bursts/b1/run", "POST");
-    await createBurstRoutes(deps({ sees: () => false, run: () => { throw new Error("must not run"); } }))(context);
+    await dispatchRoutes(createBurstRoutes(deps({ sees: () => false, run: () => { throw new Error("must not run"); } })), context);
     expect(sent.status).toBe(404);
   });
 
   it("refuses a press from someone who may not answer this chat's cards", async () => {
     const { context, sent } = ctx("/api/bursts/b1/run", "POST");
-    await createBurstRoutes(deps({ refusal: () => USER_ERROR["serverError.card.cloudOwnerOnly"], run: () => { throw new Error("must not run"); } }))(context);
+    await dispatchRoutes(createBurstRoutes(deps({ refusal: () => USER_ERROR["serverError.card.cloudOwnerOnly"], run: () => { throw new Error("must not run"); } })), context);
     expect(sent).toEqual({ status: 403, body: userError("serverError.card.cloudOwnerOnly") });
   });
 
   it("runs, cancels and retries on a press", async () => {
     const pressed: string[] = [];
     const routes = createBurstRoutes(deps({ run: () => { pressed.push("run"); return {} as never; }, cancel: () => { pressed.push("cancel"); return {} as never; }, retry: () => { pressed.push("retry"); return {} as never; } }));
-    for (const action of ["run", "cancel", "retry"]) await routes(ctx(`/api/bursts/b1/${action}`, "POST").context);
+    for (const action of ["run", "cancel", "retry"]) await dispatchRoutes(routes, ctx(`/api/bursts/b1/${action}`, "POST").context);
     expect(pressed).toEqual(["run", "cancel", "retry"]);
   });
 
   it("sends a refusal back as a conflict", async () => {
     const { context, sent } = ctx("/api/bursts/b1/run", "POST");
-    await createBurstRoutes(deps({ run: () => ({ refused: "This burst has already started." }) }))(context);
+    await dispatchRoutes(createBurstRoutes(deps({ run: () => ({ refused: "This burst has already started." }) })), context);
     expect(sent).toEqual({ status: 409, body: { error: "This burst has already started." } });
   });
 
@@ -55,16 +55,16 @@ describe("burst card routes", () => {
     const edits: unknown[] = [];
     const routes = createBurstRoutes(deps({ edit: (_id, plan) => { edits.push(plan); return {} as never; } }));
     const good = ctx("/api/bursts/b1/edit", "POST", { items: ["a", "b"], instructions: "x" });
-    await routes(good.context);
+    await dispatchRoutes(routes, good.context);
     expect(edits).toEqual([{ items: ["a", "b"], instructions: "x" }]);
     const bad = ctx("/api/bursts/b1/edit", "POST", { items: [""] });
-    await routes(bad.context);
+    await dispatchRoutes(routes, bad.context);
     expect(bad.sent.status).toBe(400);
   });
 
   it("reads the rows for the card", async () => {
     const { context, sent } = ctx("/api/bursts/b1", "GET");
-    await createBurstRoutes(deps())(context);
+    await dispatchRoutes(createBurstRoutes(deps()), context);
     expect(sent.body).toEqual({ burstId: "b1" });
   });
 });

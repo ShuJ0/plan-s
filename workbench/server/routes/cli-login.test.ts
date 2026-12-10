@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { json, readBody } from "../harness/http.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { createCliLogin, type CliLoginDeps } from "./cli-login.ts";
+import { dispatchRoutes } from "./table.ts";
 
 const OWNER: RequestAuth = { kind: "loopback", scopes: ["admin", "client"] };
 const GUEST: RequestAuth = { kind: "loopback", scopes: ["client"], trust: "service" };
@@ -31,7 +32,7 @@ async function listen(overrides: Partial<CliLoginDeps> = {}) {
   server = createServer(async (req, res) => {
     const path = new URL(req.url ?? "/", "http://x").pathname;
     if (await login.open(req, res, path, req.method ?? "GET")) return;
-    await login.routes({ req, res, url: new URL(req.url ?? "/", "http://x"), path, method: req.method ?? "GET", auth, json, readBody });
+    await dispatchRoutes(login.routes, { req, res, url: new URL(req.url ?? "/", "http://x"), path, method: req.method ?? "GET", auth, json, readBody });
     if (!res.writableEnded) json(res, 404, { error: "no route" });
   });
   await new Promise<void>((resolve) => server!.listen(0, "127.0.0.1", resolve));

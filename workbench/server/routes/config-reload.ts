@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 import type { RequestAuth } from "../request-auth.ts";
 import { reloadConfig, type ConfigReloadDeps } from "../config-reload.ts";
-import { PASS, type RouteHandler } from "./pass.ts";
+import { type RouteEntry } from "./table.ts";
 
 export const CONFIG_RELOAD_PATH = "/api/config/reload";
 
@@ -17,13 +17,22 @@ export interface ConfigReloadRouteDeps extends Omit<ConfigReloadDeps, "read"> {
   changed(): void;
 }
 
-export function createConfigReloadRoutes(deps: ConfigReloadRouteDeps): RouteHandler {
-  return async ({ res, path, method, auth, json }) => {
-    if (path !== CONFIG_RELOAD_PATH) return PASS;
-    if (method !== "POST") return json(res, 405, { error: "method not allowed" });
-    if (!deps.allowed(auth)) return json(res, 403, { error: "Only the desktop app on this computer can reload its settings file." });
-    const result = reloadConfig({ ...deps, read: () => readFileSync(deps.file, "utf8") });
-    if (result.ok && result.applied.length) deps.changed();
-    return json(res, result.ok ? 200 : 422, result);
-  };
+export function createConfigReloadRoutes(deps: ConfigReloadRouteDeps): RouteEntry[] {
+  return [
+    {
+      method: "POST",
+      path: CONFIG_RELOAD_PATH,
+      handler: async ({ res, auth, json }) => {
+        if (!deps.allowed(auth)) return json(res, 403, { error: "Only the desktop app on this computer can reload its settings file." });
+        const result = reloadConfig({ ...deps, read: () => readFileSync(deps.file, "utf8") });
+        if (result.ok && result.applied.length) deps.changed();
+        return json(res, result.ok ? 200 : 422, result);
+      },
+    },
+    {
+      method: "*",
+      path: CONFIG_RELOAD_PATH,
+      handler: async ({ res, json }) => json(res, 405, { error: "method not allowed" }),
+    },
+  ];
 }

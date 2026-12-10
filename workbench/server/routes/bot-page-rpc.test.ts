@@ -38,8 +38,8 @@ async function fixture(options: { dataOff?: boolean; paused?: () => boolean; thr
   const other = store.createBot({ name: "Other" });
   const chatApps = createChatApps({ store, dataDir: DATA_DIR, sweeps: false, ...(options.paused ? { paused: options.paused } : {}) });
   apps.push(chatApps);
-  const routes = [createChatAppRoutes({ store, apps: chatApps, data: engine, dataOff: () => options.dataOff === true,
-    ...(options.threadVisible ? { threadVisible: options.threadVisible } : {}) })];
+  const routes = createChatAppRoutes({ store, apps: chatApps, data: engine, dataOff: () => options.dataOff === true,
+    ...(options.threadVisible ? { threadVisible: options.threadVisible } : {}) });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     // A test names a paired person with x-session; otherwise the request is the owner's, on this computer.
