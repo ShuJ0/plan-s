@@ -152,7 +152,8 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   webPanels: webPanelRoutes,
 };
 
-const row = (entry: RouteEntry): [string, string] => [entry.method, typeof entry.path === "string" ? entry.path : entry.path.source];
+const methodOf = (entry: RouteEntry): string => typeof entry.method === "string" ? entry.method : entry.method.join(",");
+const row = (entry: RouteEntry): [string, string] => [methodOf(entry), typeof entry.path === "string" ? entry.path : entry.path.source];
 
 export const INVENTORY = Object.fromEntries(Object.entries(MIGRATED).map(([name, entries]) => [name, entries.map(row)]));
 

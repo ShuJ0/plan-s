@@ -29,9 +29,12 @@ export type RouteMatch = RegExpExecArray | null;
 /** An entry already matched, so it still declines with PASS but not with another path. */
 export type RouteEntryHandler = (ctx: RouteContext, match: RouteMatch) => Promise<typeof PASS | void>;
 
+/** A method an entry answers: one, several, or "*" when its handler routes by method (its 405/404 stays there). */
+export type RouteMethod = string | readonly string[] | "*";
+
 /** One row of the route table: the method and path it answers, and its handler. */
 export interface RouteEntry {
-  readonly method: string;
+  readonly method: RouteMethod;
   readonly path: RoutePath;
   readonly handler: RouteEntryHandler;
 }
@@ -41,6 +44,9 @@ export type Route = RouteHandler | RouteEntry;
 
 const wrote = (res: ServerResponse) => res.headersSent || res.writableEnded;
 
+const answersMethod = (method: RouteMethod, asked: string): boolean =>
+  typeof method === "string" ? method === "*" || method === asked : method.includes(asked);
+
 /** True means stop routing. A handler that wrote a response but returned PASS still counts as answered. */
 export async function dispatchRoutes(routes: readonly Route[], ctx: RouteContext): Promise<boolean> {
   for (const route of routes) {
@@ -49,7 +55,7 @@ export async function dispatchRoutes(routes: readonly Route[], ctx: RouteContext
       if (out !== PASS || wrote(ctx.res)) return true;
       continue;
     }
-    if (route.method !== ctx.method) continue;
+    if (!answersMethod(route.method, ctx.method)) continue;
     let match: RouteMatch;
     if (route.path instanceof RegExp) {
       const found = route.path.exec(ctx.path);
