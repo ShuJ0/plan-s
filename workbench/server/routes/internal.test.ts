@@ -118,6 +118,12 @@ describe("internal routes", () => {
     expect(answer).toEqual({ error: "this internal capability cannot access that service" });
   });
 
+  it("answers an unknown internal path with the same 404", async () => {
+    const { res, answer } = await serve(capability({ kind: "agents" }), "/api/internal/no-such-tool");
+    expect(res.statusCode).toBe(404);
+    expect(answer).toEqual({ error: "unknown internal endpoint" });
+  });
+
   it("serves a computer-control read inside the gate", async () => {
     const { res, answer } = await serve(capability(), "/api/internal/computer-control?botId=bot-1");
     expect(res.statusCode).toBe(200);
