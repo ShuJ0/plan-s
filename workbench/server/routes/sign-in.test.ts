@@ -85,45 +85,53 @@ describe("internal sign-in route", () => {
   });
 });
 
-function internalDispatch(factory: string): { call: ts.CallExpression; before: string; source: ts.SourceFile } {
-  const text = readFileSync(new URL("./internal.ts", import.meta.url), "utf8");
-  const source = ts.createSourceFile("internal.ts", text, ts.ScriptTarget.Latest, true);
+function stageFile(file: string): ts.SourceFile {
+  const text = readFileSync(new URL("./internal/" + file, import.meta.url), "utf8");
+  return ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+}
+
+function factoryCall(source: ts.SourceFile, factory: string): ts.CallExpression {
   const calls: ts.CallExpression[] = [];
   function visit(node: ts.Node) {
     if (ts.isCallExpression(node) && node.expression.getText(source) === factory) calls.push(node);
     ts.forEachChild(node, visit);
   }
   visit(source);
-  expect(calls).toHaveLength(1);
-  const call = calls[0]!;
-  const createInternalRoutes = source.statements.find(
-    (statement): statement is ts.FunctionDeclaration =>
-      ts.isFunctionDeclaration(statement) && statement.name?.text === "createInternalRoutes",
-  );
-  expect(createInternalRoutes, "createInternalRoutes must stay in internal.ts").toBeDefined();
-  const handler = createInternalRoutes!.body?.statements
-    .filter(ts.isReturnStatement)
-    .map((statement) => statement.expression)
-    .find((expression): expression is ts.ArrowFunction => expression !== undefined && ts.isArrowFunction(expression));
-  expect(handler, `${factory} must stay inside the handler createInternalRoutes returns`).toBeDefined();
-  let enclosing: ts.Node | undefined = call.parent;
-  while (enclosing && enclosing !== handler) enclosing = enclosing.parent;
-  expect(enclosing, `${factory} must not move into the global route table`).toBe(handler);
-  return { call, before: text.slice(handler!.getStart(source), call.getStart(source)), source };
+  expect(calls, factory + " must be called once").toHaveLength(1);
+  return calls[0]!;
 }
 
-it.each(["createInternalSignInRoutes", "createInternalThreadRoutes", "createInternalMcpRoutes"])("keeps %s inside the internal capability gate", (factory) => {
-  const { before } = internalDispatch(factory);
+/** The gate: createInternalRoutes' capability checks run before the stage table it dispatches. */
+function gateSource(): string {
+  const text = readFileSync(new URL("./internal.ts", import.meta.url), "utf8");
+  const dispatch = text.indexOf("dispatchInternalStages(INTERNAL_STAGES");
+  expect(dispatch, "createInternalRoutes must dispatch the stage table").toBeGreaterThan(0);
+  expect(text.slice(dispatch)).toContain("return json(res, 404, { error: \"unknown internal endpoint\" })");
+  return text.slice(0, dispatch);
+}
+
+const STAGE_OF: Record<string, string> = {
+  createInternalSignInRoutes: "hosting.ts",
+  createInternalThreadRoutes: "workspace.ts",
+  createInternalMcpRoutes: "hosting.ts",
+};
+
+it.each(Object.keys(STAGE_OF))("keeps %s inside the internal capability gate", (factory) => {
+  const gate = gateSource();
+  expect(factoryCall(stageFile(STAGE_OF[factory]!), factory).expression.getText()).toBe(factory);
   for (const guard of [
     "authorizedInternalCapability(req.headers.authorization)", "!internalCapability", "!internalSender",
     "externalRuntimeMayCall(method, path)", "internalCapability.kind !== requiredCapabilityKind",
     "claimed !== internalSender.id", "claimedThread !== internalCapability.threadId",
     "internalCapabilityIsActive(internalCapability)", "internalBodyRefusal(body, internalSender.id, internalCapability.threadId)",
-  ]) expect(before).toContain(guard);
+  ]) expect(gate).toContain(guard);
+  expect(readFileSync(new URL("./internal.ts", import.meta.url), "utf8"))
+    .toMatch(/INTERNAL_STAGES[\s\S]*\[\s*toolLeavesStage, toolsStage, workspaceStage, filesStage, requestsStage, checksStage, linksStage, roomsStage, hostingStage,?\s*\]/);
 });
 
 it("hands the internal sign-in route the guarded reader and the caller's own thread", () => {
-  const { call, source } = internalDispatch("createInternalSignInRoutes");
+  const source = stageFile("hosting.ts");
+  const call = factoryCall(source, "createInternalSignInRoutes");
   expect(call.arguments[0]!.getText(source)).toContain("readBody: readInternalBody");
   expect(call.arguments[0]!.getText(source)).toContain("handoffRequests.request(internalSender, internalCapability.threadId, body)");
 });

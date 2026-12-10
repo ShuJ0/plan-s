@@ -20,3 +20,17 @@ change there: the numbers are lowered at each release.
 - `RouteContext` carries `req`, `res`, `url`, `path`, `method`, `auth`, `json`, `readBody`; the rest is `deps`.
 - Type-only imports must be `import type` (or an inline `type`): the server runs on type stripping, so
   a bare type import passes `tsc` and crashes at boot.
+
+## The internal table
+
+`/api/internal/*` does not join the application table: its caller is a turn's capability, not a
+session, and its unknown-path 404 is its own. `server/routes/internal.ts` runs the capability gate
+(capability kind, sender and thread claims, fences, the guarded body reader) and then walks
+`INTERNAL_STAGES` in order. Each stage lives in `server/routes/internal/` and answers by writing the
+response through `request.json` — or by writing `res` directly; the walk stops at the first stage
+that answered. A stage that is not this request's falls through. The final
+`unknown internal endpoint` 404 stays in `internal.ts`, after every stage.
+
+A new internal route goes in the stage that owns its area, not in `internal.ts`, and takes what it
+needs from `request` and `request.deps` rather than importing a singleton. A leaf that declines a
+request still returns `PASS`; only a stage's answer is what stops the walk.
