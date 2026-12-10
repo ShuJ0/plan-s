@@ -28,6 +28,7 @@ import { createGroupRoutes } from "./groups.ts";
 import { createHelperSuggestionRoutes } from "./helper-suggestion.ts";
 import { createHostedSlackRoutes } from "./hosted-slack.ts";
 import { createImageSettingsRoutes } from "./image-settings.ts";
+import { createInstanceRoutes } from "./instances.ts";
 import { createInternalMcpRoutes } from "./internal-mcp.ts";
 import { createInternalModelRoutes } from "./internal-models.ts";
 import { createInternalThreadRoutes } from "./internal-threads.ts";
@@ -122,6 +123,7 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   helperSuggestion: createHelperSuggestionRoutes({} as never),
   hostedSlack: createHostedSlackRoutes({} as never),
   imageSettings: createImageSettingsRoutes({} as never),
+  instances: createInstanceRoutes({} as never),
   internalMcp: createInternalMcpRoutes({} as never, async () => ({})),
   internalModels: createInternalModelRoutes({} as never),
   internalThreads: createInternalThreadRoutes({} as never),
@@ -243,6 +245,15 @@ describe("migrated route tables", () => {
         ["GET", "/api/images/openrouter-models"],
         ["GET", "/api/images/modelgo-models"],
         ["POST", "/api/images/test"],
+      ],
+      instances: [
+        ["GET", "/api/instances/hidden"],
+        ["GET", "/api/instances"],
+        ["GET", "/api/instances/ollama"],
+        ["GET", "/api/health/engines"],
+        ["GET", "/api/cli-candidates"],
+        ["POST", "/api/cli-test"],
+        ["*", /^\/api\/instances\/[\s\S]*$/.source],
       ],
       internalMcp: [["GET", "/api/internal/mcp-servers"], ["POST", "/api/internal/mcp-servers"]],
       internalModels: [["GET", "/api/internal/models"]],
