@@ -157,7 +157,7 @@
       ],
       "pos": [
         330,
-        580
+        560
       ],
       "size": [
         160,
@@ -183,8 +183,8 @@
         }
       ],
       "pos": [
-        60,
-        580
+        40,
+        560
       ],
       "size": [
         191,
@@ -192,10 +192,10 @@
       ]
     },
     {
-      "id": "turn",
+      "id": "bot-runtime",
       "type": "backend",
-      "label": "Turn 引擎",
-      "sublabel": "准入 · runner · 房间",
+      "label": "Bot 运行时",
+      "sublabel": "turn · 工具 · 审批 · 卡片",
       "tag": "beginTurn",
       "sources": [
         {
@@ -204,22 +204,17 @@
           "end_line": 415
         },
         {
-          "path": "workbench/server/turn-admission.ts",
-          "line": 1,
-          "end_line": 15
-        },
-        {
-          "path": "workbench/server/host/room-turn-runner.ts",
-          "line": 154,
-          "end_line": 168
+          "path": "workbench/server/routes/bot-messages.ts",
+          "line": 6,
+          "end_line": 16
         }
       ],
       "pos": [
         330,
-        720
+        680
       ],
       "size": [
-        160,
+        180,
         72
       ]
     },
@@ -242,8 +237,8 @@
         }
       ],
       "pos": [
-        60,
-        720
+        40,
+        680
       ],
       "size": [
         152,
@@ -270,7 +265,7 @@
       ],
       "pos": [
         620,
-        720
+        680
       ],
       "size": [
         171,
@@ -292,7 +287,7 @@
       ],
       "pos": [
         620,
-        580
+        560
       ],
       "size": [
         208,
@@ -356,7 +351,7 @@
       ],
       "pos": [
         900,
-        220
+        200
       ],
       "size": [
         256,
@@ -383,25 +378,11 @@
       ],
       "pos": [
         900,
-        460
+        340
       ],
       "size": [
         240,
         72
-      ]
-    },
-    {
-      "id": "providers",
-      "type": "external",
-      "label": "模型提供方",
-      "sublabel": "Claude · OpenAI · Codex · 本地 CLI",
-      "pos": [
-        60,
-        860
-      ],
-      "size": [
-        223,
-        60
       ]
     },
     {
@@ -410,12 +391,120 @@
       "label": "MCP / Webhook / GitHub",
       "sublabel": "外部能力与事件",
       "pos": [
-        880,
-        560
+        1095,
+        800
       ],
       "size": [
         207,
         60
+      ]
+    },
+    {
+      "id": "bot-rooms",
+      "type": "backend",
+      "label": "Bot 互聊 / 房间",
+      "sublabel": "多 bot 接力 · 提及 · 主持",
+      "tag": "room turn",
+      "sources": [
+        {
+          "path": "workbench/server/host/room-turn-runner.ts",
+          "line": 154,
+          "end_line": 168
+        }
+      ],
+      "pos": [
+        330,
+        1000
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "bot-memory",
+      "type": "backend",
+      "label": "Bot 记忆 / 技能",
+      "sublabel": "记忆文件 · 画像 · 技能库",
+      "tag": "memory · skills",
+      "sources": [
+        {
+          "path": "workbench/server/routes/bot-memory.ts",
+          "line": 62,
+          "end_line": 72
+        },
+        {
+          "path": "workbench/server/routes/bot-skills.ts",
+          "line": 38,
+          "end_line": 48
+        },
+        {
+          "path": "workbench/server/bot-profile.ts",
+          "line": 121,
+          "end_line": 130
+        }
+      ],
+      "pos": [
+        620,
+        1000
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "bot-canvas",
+      "type": "backend",
+      "label": "Bot 画布 / 看板",
+      "sublabel": "卡片 · 节点 · 执行器",
+      "tag": "board",
+      "sources": [
+        {
+          "path": "workbench/server/board/host.ts",
+          "line": 57,
+          "end_line": 68
+        },
+        {
+          "path": "workbench/src/components/bot-panel/CanvasHost.tsx",
+          "line": 9,
+          "end_line": 20
+        }
+      ],
+      "pos": [
+        860,
+        1000
+      ],
+      "size": [
+        200,
+        72
+      ]
+    },
+    {
+      "id": "bot-automation",
+      "type": "backend",
+      "label": "Bot 自动化",
+      "sublabel": "例程 · 任务 · 触发器 · 等待",
+      "tag": "routines · tasks",
+      "sources": [
+        {
+          "path": "workbench/server/app-triggers.ts",
+          "line": 206,
+          "end_line": 220
+        },
+        {
+          "path": "workbench/server/routes/tasks.ts",
+          "line": 18,
+          "end_line": 30
+        }
+      ],
+      "pos": [
+        330,
+        1120
+      ],
+      "size": [
+        200,
+        72
       ]
     }
   ],
@@ -436,10 +525,14 @@
         "server",
         "routes",
         "internal",
-        "turn",
+        "bot-runtime",
         "drivers",
         "computer",
-        "store"
+        "store",
+        "bot-rooms",
+        "bot-memory",
+        "bot-canvas",
+        "bot-automation"
       ]
     }
   ],
@@ -492,10 +585,10 @@
       "label": "/api/internal/*"
     },
     {
-      "id": "routes-turn",
+      "id": "routes-bot-runtime",
       "from": "routes",
-      "to": "turn",
-      "label": "开始 turn"
+      "to": "bot-runtime",
+      "label": "开始 bot turn"
     },
     {
       "id": "routes-store",
@@ -504,22 +597,16 @@
       "label": "读写"
     },
     {
-      "id": "turn-drivers",
-      "from": "turn",
+      "id": "bot-drivers",
+      "from": "bot-runtime",
       "to": "drivers",
       "label": "运行引擎"
     },
     {
-      "id": "turn-computer",
-      "from": "turn",
+      "id": "bot-computer",
+      "from": "bot-runtime",
       "to": "computer",
       "label": "浏览器 / 电脑动作"
-    },
-    {
-      "id": "drivers-providers",
-      "from": "drivers",
-      "to": "providers",
-      "label": "模型调用"
     },
     {
       "id": "contracts-renderer",
@@ -553,7 +640,52 @@
       "id": "server-outside",
       "from": "server",
       "to": "outside",
-      "label": "MCP · Webhook · GitHub"
+      "label": "MCP · Webhook · GitHub",
+      "via": [
+        [
+          1085,
+          476
+        ],
+        [
+          1085,
+          830
+        ]
+      ]
+    },
+    {
+      "id": "bot-rooms-edge",
+      "from": "bot-runtime",
+      "to": "bot-rooms",
+      "label": "房间接力"
+    },
+    {
+      "id": "bot-memory-edge",
+      "from": "bot-runtime",
+      "to": "bot-memory",
+      "label": "读写记忆"
+    },
+    {
+      "id": "bot-canvas-edge",
+      "from": "bot-runtime",
+      "to": "bot-canvas",
+      "label": "卡片 / 看板"
+    },
+    {
+      "id": "bot-automation-edge",
+      "from": "bot-runtime",
+      "to": "bot-automation",
+      "label": "例程 / 任务",
+      "via": [
+        [
+          280,
+          752
+        ],
+        [
+          280,
+          1156
+        ]
+      ],
+      "toSide": "left"
     }
   ],
   "cards": [
@@ -572,6 +704,7 @@
       "title": "仓库范围",
       "items": [
         "workbench/server：路由、turn、驱动、浏览器/电脑、存储",
+        "Bot 域：运行时、互聊/房间、记忆/技能、画布/看板、自动化",
         "workbench/src：React UI 与状态层",
         "workbench/electron：桌面壳与 IPC",
         "workbench/shared：跨进程 wire / JSON-RPC 契约",
@@ -584,7 +717,8 @@
       "items": [
         "Internal 能力派发在 capability bearer 之后运行，未知路径 404 文案独立",
         "模型提供方、MCP、GitHub、Webhook 都是外部进程或服务",
-        "docs / prototype / reference / research 不是运行时组件"
+        "docs / prototype / reference / research 不是运行时组件",
+        "模型提供方不在进程内：由引擎驱动调用；外部服务由路由或驱动触达"
       ]
     }
   ]
