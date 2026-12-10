@@ -31,6 +31,7 @@ import { createInternalMcpRoutes } from "./internal-mcp.ts";
 import { createInternalModelRoutes } from "./internal-models.ts";
 import { createInternalThreadRoutes } from "./internal-threads.ts";
 import { createLimitResetRoutes } from "./limit-resets.ts";
+import { createLoginRoutes } from "./logins.ts";
 import { createLiveRoutes } from "./live.ts";
 import { createMediaModelRoutes } from "./media-models.ts";
 import { createMeRoutes } from "./me.ts";
@@ -60,6 +61,7 @@ import { createTimeZoneRoutes } from "./time-zone.ts";
 import { createUndoRoutes } from "./undo.ts";
 import { createUsageCapRoutes } from "./usage-caps.ts";
 import { createVideoSettingsRoutes } from "./video-settings.ts";
+import { createVaultRoutes } from "./vault.ts";
 import { webPanelRoutes } from "./web-panels.ts";
 
 const stub = {} as never;
@@ -119,6 +121,7 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   internalModels: createInternalModelRoutes({} as never),
   internalThreads: createInternalThreadRoutes({} as never),
   limitResets: createLimitResetRoutes({} as never),
+  logins: createLoginRoutes({} as never),
   live: createLiveRoutes({} as never),
   mediaModels: createMediaModelRoutes({} as never),
   me: createMeRoutes({} as never),
@@ -156,6 +159,7 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   timeZone: createTimeZoneRoutes({ adopts: false, dataDir: "", changed: () => {} }),
   undo: createUndoRoutes(stub),
   usageCaps: createUsageCapRoutes(stub),
+  vault: createVaultRoutes({} as never),
   videoSettings: createVideoSettingsRoutes({ config: () => ({}), providers: stub }),
   webPanels: webPanelRoutes,
 };
@@ -242,6 +246,7 @@ describe("migrated route tables", () => {
         ["POST", "/api/internal/folders/move"],
         ["POST", /^\/api\/internal\/threads\/([\w-]+)\/close$/.source],
       ],
+      logins: [["*", "/api/logins"], ["*", /^\/api\/logins\//.source]],
       limitResets: [
         ["GET", "/api/limit-resets"],
         ["POST", "/api/limit-resets/release"],
@@ -373,6 +378,7 @@ describe("migrated route tables", () => {
       timeZone: [["GET", "/api/time-zone"], ["PUT", "/api/time-zone"]],
       undo: [["POST", UNDO.source]],
       usageCaps: [["GET", "/api/usage/caps"], ["PUT", "/api/usage/caps"]],
+      vault: [["*", "/api/vault"], ["*", /^\/api\/vault\//.source]],
       videoSettings: [["GET", "/api/videos/models"], ["POST", "/api/videos/test"]],
       webPanels: [["GET", "/api/web-panels/framing"]],
     });

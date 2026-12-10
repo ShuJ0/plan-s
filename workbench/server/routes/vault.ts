@@ -6,7 +6,10 @@ import type { McpKeys } from "../vault/mcp-keys.ts";
 import { VAULT_VALUE_BODY_MAX_BYTES, VAULT_VALUE_MAX_BYTES } from "../vault/value-limits.ts";
 import { TEAM_READER, type VaultReader, type VaultStore } from "../vault-store.ts";
 import { isJson, parseBots, type LoginServiceDeps } from "./logins.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry, RouteEntryHandler } from "./table.ts";
+
+const VAULT_PATH = "/api/vault";
+const VAULT_PREFIX = /^\/api\/vault\//;
 
 export interface VaultRouteDeps {
   logins: Pick<LoginServiceDeps, "list" | "botExists" | "onePassword" | "bitwarden" | "bitwardenSecrets">;
@@ -42,9 +45,8 @@ function parseValue(raw: unknown): Parsed<string | undefined> {
   return value && Buffer.byteLength(value) <= VAULT_VALUE_MAX_BYTES ? { ok: true, value } : { ok: false, error: VAULT_ERRORS.value };
 }
 
-export function createVaultRoutes(deps: VaultRouteDeps): RouteHandler {
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    if (path !== "/api/vault" && !path.startsWith("/api/vault/")) return PASS;
+export function createVaultRoutes(deps: VaultRouteDeps): RouteEntry[] {
+  const handle: RouteEntryHandler = async ({ req, res, path, method, auth, json, readBody }) => {
     res.setHeader("cache-control", "no-store");
     const reader = deps.reader?.(auth) ?? TEAM_READER;
     const readable = (id: string) => deps.secrets.listSecrets(reader).some((secret) => secret.id === id);
@@ -103,4 +105,8 @@ export function createVaultRoutes(deps: VaultRouteDeps): RouteHandler {
     });
     return secret ? json(res, 200, { secret }) : json(res, 404, { error: "no such secret" });
   };
+  return [
+    { method: "*", path: VAULT_PATH, handler: handle },
+    { method: "*", path: VAULT_PREFIX, handler: handle },
+  ];
 }
