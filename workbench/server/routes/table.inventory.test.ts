@@ -33,6 +33,7 @@ import { createInternalThreadRoutes } from "./internal-threads.ts";
 import { createLimitResetRoutes } from "./limit-resets.ts";
 import { createLiveRoutes } from "./live.ts";
 import { createMediaModelRoutes } from "./media-models.ts";
+import { createMeRoutes } from "./me.ts";
 import { createTaskRoutes } from "./tasks.ts";
 import { createThreadRoutes, createThreadService } from "./threads.ts";
 import { createTtsRoutes } from "./tts.ts";
@@ -120,6 +121,7 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   limitResets: createLimitResetRoutes({} as never),
   live: createLiveRoutes({} as never),
   mediaModels: createMediaModelRoutes({} as never),
+  me: createMeRoutes({} as never),
   calendarCalls: createCalendarCallRoutes({} as never),
   channels: createChannelRoutes({} as never),
   composioUsers: createComposioUserRoutes({} as never),
@@ -255,6 +257,7 @@ describe("migrated route tables", () => {
         ["PATCH", "/api/live/settings"],
       ],
       mediaModels: [["GET", "/api/media/models"]],
+      me: [["*", "/api/me"], ["*", "/api/me/welcome"]],
       notifications: [
         ["GET", "/api/notifications"],
         ["POST", "/api/notifications/read-all"],

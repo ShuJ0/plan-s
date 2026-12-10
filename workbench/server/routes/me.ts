@@ -9,7 +9,7 @@ import { ABOUT_ME_MAX, PERSON_NAME_MAX, type SeedField } from "../people-about.t
 import { cleanDisplayName, DISPLAY_NAME_MAX, type PersonNames } from "../host/person-names.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { SessionRecord } from "../sessions.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry, RouteEntryHandler } from "./table.ts";
 
 export interface MeRouteDeps {
   team: CloudTeam | null;
@@ -25,23 +25,22 @@ export interface MeRouteDeps {
   names?: { store: PersonNames; shownAs(session: SessionRecord): string } | null;
 }
 
-export function createMeRoutes(deps: MeRouteDeps): RouteHandler {
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    if (path !== "/api/me" && path !== "/api/me/welcome") return PASS;
-    if (!deps.team && deps.names && path === "/api/me") {
-      const session = deps.session(auth);
-      if (!session) return json(res, 404, { error: "This computer goes by the name in Settings → You and your bots → About you." });
-      const { store, shownAs } = deps.names;
-      if (method === "PUT") {
-        const body = await readBody(req, 8 * 1024);
-        const given = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>).displayName : undefined;
-        if (typeof given !== "string") return json(res, 400, { error: "send { displayName }: the name you go by here, or \"\" to clear it" });
-        const name = given.trim() ? cleanDisplayName(given) : null;
-        if (given.trim() && !name) return json(res, 400, { error: `Your name is at most ${DISPLAY_NAME_MAX} characters, without control characters` });
-        store.save(session, name);
-      } else if (method !== "GET") return json(res, 405, { error: "method not allowed" });
-      return json(res, 200, { displayName: store.of(session) ?? "", shownAs: shownAs(session) });
-    }
+export function createMeRoutes(deps: MeRouteDeps): RouteEntry[] {
+  const selfHosted: RouteEntryHandler = async ({ req, res, method, auth, json, readBody }) => {
+    const session = deps.session(auth);
+    if (!session) return json(res, 404, { error: "This computer goes by the name in Settings → You and your bots → About you." });
+    const { store, shownAs } = deps.names!;
+    if (method === "PUT") {
+      const body = await readBody(req, 8 * 1024);
+      const given = body && typeof body === "object" && !Array.isArray(body) ? (body as Record<string, unknown>).displayName : undefined;
+      if (typeof given !== "string") return json(res, 400, { error: "send { displayName }: the name you go by here, or \"\" to clear it" });
+      const name = given.trim() ? cleanDisplayName(given) : null;
+      if (given.trim() && !name) return json(res, 400, { error: `Your name is at most ${DISPLAY_NAME_MAX} characters, without control characters` });
+      store.save(session, name);
+    } else if (method !== "GET") return json(res, 405, { error: "method not allowed" });
+    return json(res, 200, { displayName: store.of(session) ?? "", shownAs: shownAs(session) });
+  };
+  const teamMember: RouteEntryHandler = async ({ req, res, method, auth, json, readBody }) => {
     if (!deps.team) return json(res, 404, { error: "not found" });
     const session = deps.session(auth);
     if (!session) return json(res, 403, { error: "Sign in to this team to have a profile." });
@@ -71,4 +70,8 @@ export function createMeRoutes(deps: MeRouteDeps): RouteHandler {
     deps.changed();
     return json(res, 200, { team, ...saved });
   };
+  return [
+    { method: "*", path: "/api/me", handler: (ctx) => (deps.team || !deps.names ? teamMember(ctx) : selfHosted(ctx)) },
+    { method: "*", path: "/api/me/welcome", handler: teamMember },
+  ];
 }
