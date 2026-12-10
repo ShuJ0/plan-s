@@ -96,7 +96,7 @@ const route = createBrowserViewerRoutes({
 const loopback = { kind: "loopback", scopes: ["admin", "client"] } as never;
 const handle = async (req: IncomingMessage, res: ServerResponse) => {
   const url = new URL(req.url ?? "/", "http://localhost");
-  if (!await dispatchRoutes([route], { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: loopback, json, readBody })) json(res, 404, { error: "no route" });
+  if (!await dispatchRoutes(route, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: loopback, json, readBody })) json(res, 404, { error: "no route" });
 };
 const server = createServer((req, res) => void handle(req, res));
 upgrades.attach(server, handle);

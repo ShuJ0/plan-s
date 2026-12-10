@@ -7,7 +7,7 @@ import type { RequestAuth } from "../request-auth.ts";
 import type { BotRecord } from "../store.ts";
 import * as vps from "../vps-computer.ts";
 import { createComputerRoutes, createComputerService, type ComputerServiceDeps } from "./computers.ts";
-import { PASS, type RouteContext } from "./table.ts";
+import { dispatchRoutes, type RouteContext } from "./table.ts";
 
 vi.mock("../vps-computer.ts", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../vps-computer.ts")>();
@@ -36,7 +36,7 @@ function fixture(bots: BotRecord[], cfg: AppConfig) {
   const handler = createComputerRoutes(createComputerService(deps));
   const postRemove = async (body: Record<string, unknown>) => {
     const sent: Array<{ status: number; body: any }> = [];
-    const out = await handler({
+    const out = await dispatchRoutes(handler, {
       req: { headers: { "content-type": "application/json" } } as unknown as IncomingMessage,
       res: {} as ServerResponse,
       url: new URL(`http://localhost/api/computers/vps/${CONTAINER}/remove`),
@@ -48,7 +48,7 @@ function fixture(bots: BotRecord[], cfg: AppConfig) {
       }) as RouteContext["json"],
       readBody: (async () => body) as RouteContext["readBody"],
     });
-    expect(out).not.toBe(PASS);
+    expect(out).toBe(true);
     expect(sent).toHaveLength(1);
     return sent[0]!;
   };

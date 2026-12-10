@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { createPlacesElsewhere, onePlace, STALE_MS } from "./places-elsewhere.ts";
 import { createPlacesElsewhereRoutes } from "./routes/places-elsewhere.ts";
-import { PASS } from "./routes/table.ts";
+import { dispatchRoutes } from "./routes/table.ts";
 import { resolveTeammate } from "./peer-roster.ts";
 
 const dirs: string[] = [];
@@ -182,9 +182,9 @@ describe("when the app couldn't read a place lately", () => {
 describe("/api/places/elsewhere", () => {
   const ask = async (owner: boolean, method: string, body?: unknown) => {
     const elsewhere = createPlacesElsewhere({ dataDir: dataDir() });
-    const route = createPlacesElsewhereRoutes({ elsewhere, owner: () => owner });
+    const routes = createPlacesElsewhereRoutes({ elsewhere, owner: () => owner });
     let answered: { status: number; body: any } | undefined;
-    const out = await route({ path: "/api/places/elsewhere", method, url: new URL("http://127.0.0.1/api/places/elsewhere"), auth: { kind: "loopback", scopes: ["admin"] } as never,
+    const out = await dispatchRoutes(routes, { path: "/api/places/elsewhere", method, url: new URL("http://127.0.0.1/api/places/elsewhere"), auth: { kind: "loopback", scopes: ["admin"] } as never,
       req: { resume() {} } as never, res: { setHeader() {} } as never, json: ((_res: unknown, status: number, value: unknown) => { answered = { status, body: value }; }) as never,
       readBody: (async () => body) as never });
     return { out, answered, elsewhere };
@@ -203,7 +203,7 @@ describe("/api/places/elsewhere", () => {
     expect((await ask(true, "GET")).answered).toEqual({ status: 200, body: { v: 1, places: [] } });
     expect((await ask(true, "POST", valid)).answered?.status).toBe(405);
     const other = createPlacesElsewhereRoutes({ elsewhere: createPlacesElsewhere({ dataDir: dataDir() }), owner: () => true });
-    expect(await other({ path: "/api/places", method: "GET" } as never)).toBe(PASS);
+    expect(await dispatchRoutes(other, { path: "/api/places", method: "GET" } as never)).toBe(false);
   });
 });
 

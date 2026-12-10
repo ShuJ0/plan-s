@@ -153,8 +153,56 @@ describe("route table dispatch", () => {
     expect(outcomes).toEqual([true]);
   });
 
+  it("answers any method with a wildcard entry, so a path's own handler keeps its 405", async () => {
+    const seen: string[] = [];
+    const { base } = await serve([
+      { method: "*", path: "/api/example", handler: async ({ method, res, json: reply }) => {
+        seen.push(method);
+        reply(res, method === "GET" ? 200 : 405, { method });
+      } },
+    ]);
+    expect((await fetch(`${base}/api/example`)).status).toBe(200);
+    expect((await fetch(`${base}/api/example`, { method: "POST" })).status).toBe(405);
+    expect((await fetch(`${base}/api/example`, { method: "DELETE" })).status).toBe(405);
+    expect(seen).toEqual(["GET", "POST", "DELETE"]);
+  });
+
+  it("answers each method listed on one entry", async () => {
+    const seen: string[] = [];
+    const { base } = await serve([
+      { method: ["GET", "PUT"], path: "/api/example", handler: async ({ method, res, json: reply }) => { seen.push(method); reply(res, 200, { method }); } },
+      { method: "*", path: "/api/example", handler: async ({ res, json: reply }) => reply(res, 405, { error: "method not allowed" }) },
+    ]);
+    expect(await (await fetch(`${base}/api/example`)).json()).toEqual({ method: "GET" });
+    expect(await (await fetch(`${base}/api/example`, { method: "PUT" })).json()).toEqual({ method: "PUT" });
+    expect((await fetch(`${base}/api/example`, { method: "POST" })).status).toBe(405);
+    expect(seen).toEqual(["GET", "PUT"]);
+  });
+
+  it("keeps a literal path ahead of a wildcard pattern for the methods the literal answers", async () => {
+    const seen: string[] = [];
+    const { base } = await serve([
+      { method: "GET", path: "/api/items/latest", handler: async ({ res, json: reply }) => { seen.push("literal"); reply(res, 200, { from: "literal" }); } },
+      { method: "*", path: /^\/api\/items\/[\w-]+$/, handler: async ({ res, json: reply }) => { seen.push("pattern"); reply(res, 200, { from: "pattern" }); } },
+    ]);
+    expect(await (await fetch(`${base}/api/items/latest`)).json()).toEqual({ from: "literal" });
+    expect(await (await fetch(`${base}/api/items/latest`, { method: "POST" })).json()).toEqual({ from: "pattern" });
+    expect(seen).toEqual(["literal", "pattern"]);
+  });
+
+  it("lets an unknown path fall through even when a wildcard entry exists on another path", async () => {
+    const seen: string[] = [];
+    const { base, outcomes } = await serve([
+      { method: "*", path: "/api/known", handler: async ({ res, json: reply }) => { seen.push("known"); reply(res, 200, { from: "known" }); } },
+      async ({ res, json: reply }) => { seen.push("inline"); reply(res, 200, { from: "inline" }); },
+    ]);
+    expect(await (await fetch(`${base}/api/unknown`)).json()).toEqual({ from: "inline" });
+    expect(seen).toEqual(["inline"]);
+    expect(outcomes).toEqual([true]);
+  });
+
   it("types an entry's handler as one that may still pass", () => {
-    const entry: RouteEntry = { method: "GET", path: "/api/example", handler: async () => PASS };
-    expect(entry.method).toBe("GET");
+    const entry: RouteEntry = { method: "*", path: "/api/example", handler: async () => PASS };
+    expect(entry.method).toBe("*");
   });
 });

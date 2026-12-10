@@ -4,7 +4,7 @@ import { request, type IncomingMessage } from "node:http";
 import type { Socket } from "node:net";
 import type { Duplex } from "node:stream";
 import { isSameOrigin, type RequestAuth } from "../request-auth.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry, RouteEntryHandler } from "./table.ts";
 import { createUpgrades, type Upgrades } from "./upgrades.ts";
 
 const ROUTE = /^\/api\/desktop-viewer\/(local\/(?:shared|bot-[a-f0-9]{64}|pool-\d+)|vps\/[\w-]+)(\/websockify)?$/;
@@ -50,9 +50,8 @@ export function createDesktopViewer(deps: {
   const viewers = new Map<IncomingMessage, Viewer>();
   let stopped = false;
 
-  const route: RouteHandler = async ({ req, res, url, path, method, auth, json }) => {
-    const match = ROUTE.exec(path);
-    if (!match) return PASS;
+  const route: RouteEntryHandler = async ({ req, res, url, method, auth, json }, match) => {
+    const found = match!;
     res.setHeader("cache-control", "private, no-store");
     if (method !== "GET") return json(res, 405, { error: "method not allowed" });
     // Also enforced at this boundary: admin and same-origin only.
@@ -70,13 +69,13 @@ export function createDesktopViewer(deps: {
     }
     if (botId === null && threadId !== undefined) return json(res, 400, { error: "threadId needs botId and controlLeaseId" });
     // A saved or constructed socket URL must not bypass the join refusal: a bot's lease does not exclude other users of a shared desktop.
-    if (botId !== null && match[1].startsWith("local/pool-")) {
+    if (botId !== null && found[1].startsWith("local/pool-")) {
       return json(res, 409, { error: "Phone control is not available in pool mode. Select shared or per-bot mode in Settings → Desktops & browser." });
     }
-    const bound = botId === null ? undefined : deps.lease!(match[1], botId, controlLeaseId!, threadId);
+    const bound = botId === null ? undefined : deps.lease!(found[1], botId, controlLeaseId!, threadId);
     if (botId !== null && !bound) return json(res, 409, { error: "Take control of this computer first" });
     const holds = () => bound?.() ?? true;
-    const target = deps.target(match[1]);
+    const target = deps.target(found[1]);
     if (!target) return json(res, 404, { error: "Desktop not found" });
     const pending = upgrades.pending(req);
     if (pending && stopped) { pending.socket.destroy(); return; }
@@ -98,13 +97,13 @@ export function createDesktopViewer(deps: {
     }
     // Inspection may outlive a closed tab or the handshake deadline.
     if (res.destroyed || upgrade?.socket.destroyed) return;
-    const live = () => deps.live(auth) && deps.target(match[1])?.key === target.key && (connection.live?.() ?? true);
+    const live = () => deps.live(auth) && deps.target(found[1])?.key === target.key && (connection.live?.() ?? true);
     if (!live()) return json(res, 401, { error: "Viewer access expired" });
     if (!holds()) return json(res, 409, { error: "Take control of this computer first" });
     if (!Number.isInteger(connection.port) || connection.port < 1 || connection.port > 65535) {
       return json(res, 409, { error: "The desktop viewer is not available." });
     }
-    if (!match[2]) return json(res, 200, { password: connection.password });
+    if (!found[2]) return json(res, 200, { password: connection.password });
     if (!upgrade || !pending) return json(res, 426, { error: "WebSocket upgrade required" });
     const key = req.headers["sec-websocket-key"];
     if (req.headers.upgrade?.toLowerCase() !== "websocket" || req.headers["sec-websocket-version"] !== "13"
@@ -172,7 +171,7 @@ export function createDesktopViewer(deps: {
   };
 
   return {
-    route,
+    routes: [{ method: "*", path: ROUTE, handler: route }] satisfies RouteEntry[],
     attach: upgrades.attach,
     closeForOwner: (owner: string, botId?: string) => {
       let closed = 0;

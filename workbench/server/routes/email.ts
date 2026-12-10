@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import type { EmailService } from "../email/service.ts";
 import { userError } from "../user-errors.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import type { RouteEntry, RouteEntryHandler } from "./table.ts";
 
 const outgoing = z.object({
   smtpHost: z.string().trim().max(253).optional(),
@@ -23,11 +23,11 @@ const body = outgoing.extend({
 }).strict();
 
 const ACCOUNT = /^\/api\/email\/accounts\/([^/]{3,960})(?:\/(outgoing|test))?$/u;
+const EMAIL_PREFIX = /^\/api\/email\//;
 
-export function createEmailRoutes(deps: { service: EmailService }): RouteHandler {
+export function createEmailRoutes(deps: { service: EmailService }): RouteEntry[] {
   const { service } = deps;
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    if (path !== "/api/email" && !path.startsWith("/api/email/")) return PASS;
+  const handle: RouteEntryHandler = async ({ req, res, path, method, auth, json, readBody }) => {
     if (!auth.scopes.includes("admin")) return json(res, 403, userError("serverError.mailbox.adminOnly"));
     res.setHeader("Cache-Control", "no-store");
     if (path === "/api/email") return method === "GET" ? json(res, 200, service.status()) : json(res, 405, { error: "method not allowed" });
@@ -52,4 +52,8 @@ export function createEmailRoutes(deps: { service: EmailService }): RouteHandler
     if (!fields.success) return json(res, 400, userError("serverError.mailbox.outgoingFields"));
     return json(res, 200, await service.checkOutgoing(address, fields.data));
   };
+  return [
+    { method: "*", path: "/api/email", handler: handle },
+    { method: "*", path: EMAIL_PREFIX, handler: handle },
+  ];
 }

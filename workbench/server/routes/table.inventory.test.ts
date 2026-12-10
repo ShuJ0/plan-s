@@ -1,5 +1,6 @@
 // The endpoints the migrated modules put in the application's table, in order. New modules add a line when they move
 // onto the table; a path or method that changes here changes HTTP behaviour, which this refactor does not do.
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { createAntigravityAccountRoutes } from "./antigravity-accounts.ts";
@@ -21,17 +22,23 @@ import { createBrowserEvidenceRoutes } from "./browser-evidence.ts";
 import { createBrowserSiteRoutes } from "./browser-sites.ts";
 import { createCachesRoutes } from "./caches.ts";
 import { createDeciderRoutes } from "./decider.ts";
+import { createDesktopViewer } from "./desktop-viewer.ts";
+import { createEmailRoutes } from "./email.ts";
 import { createGroupOrderRoutes } from "./group-order.ts";
 import { createGroupRoutes } from "./groups.ts";
 import { createHelperSuggestionRoutes } from "./helper-suggestion.ts";
 import { createHostedSlackRoutes } from "./hosted-slack.ts";
 import { createImageSettingsRoutes } from "./image-settings.ts";
+import { createInstanceRoutes } from "./instances.ts";
 import { createInternalMcpRoutes } from "./internal-mcp.ts";
 import { createInternalModelRoutes } from "./internal-models.ts";
 import { createInternalThreadRoutes } from "./internal-threads.ts";
 import { createLimitResetRoutes } from "./limit-resets.ts";
+import { createLoginRoutes } from "./logins.ts";
 import { createLiveRoutes } from "./live.ts";
+import { createMcpServerRoutes } from "./mcp-servers.ts";
 import { createMediaModelRoutes } from "./media-models.ts";
+import { createMeRoutes } from "./me.ts";
 import { createTaskRoutes } from "./tasks.ts";
 import { createThreadRoutes, createThreadService } from "./threads.ts";
 import { createTtsRoutes } from "./tts.ts";
@@ -47,16 +54,55 @@ import { createComputerBrowsingRoutes } from "./computer-browsing.ts";
 import { createComputerUsageRoutes } from "./computer-usage.ts";
 import { createConnectorListingRoutes } from "./connectors-listing.ts";
 import { createJobRoutes } from "./jobs.ts";
+import { licenseRoutes } from "./license.ts";
 import { createLocalAppsRoutes } from "./local-apps.ts";
 import { createNotificationRoutes } from "./notifications.ts";
 import { createShareRoutes } from "./share.ts";
-import type { RouteEntry } from "./table.ts";
+import { ROUTES, type RouteEntry } from "./table.ts";
+import { createTeamConnectionRoutes } from "./team-connections.ts";
 import { createThreadModelRoutes } from "./thread-models.ts";
+import { createTodayRoutes } from "./today.ts";
 import { createTimeZoneRoutes } from "./time-zone.ts";
 import { createUndoRoutes } from "./undo.ts";
+import { createWebhookRoutes } from "./webhooks.ts";
 import { createUsageCapRoutes } from "./usage-caps.ts";
 import { createVideoSettingsRoutes } from "./video-settings.ts";
+import { createVaultRoutes } from "./vault.ts";
 import { webPanelRoutes } from "./web-panels.ts";
+import { createWorkspaceBannerRoutes } from "./workspace-banner.ts";
+import { createXConnectorRoutes } from "./x-connector.ts";
+import { createAuthRoutes } from "./auth.ts";
+import { createBoardRoutes } from "./board.ts";
+import { createBotComputerConsoleRoutes } from "./bot-computer-console.ts";
+import { createBotLinkRoutes } from "./bot-link.ts";
+import { createBotMemoryRoutes } from "./bot-memory.ts";
+import { createBotMoveRoutes } from "./bot-moves.ts";
+import { createBotPageRoutes } from "./bot-page.ts";
+import { createBotSkillsRoutes } from "./bot-skills.ts";
+import { createBrowserViewerRoutes } from "./browser-viewers.ts";
+import { createBurstRoutes } from "./burst.ts";
+import { createChatAppRoutes } from "./chat-apps.ts";
+import { createCheckBackRoutes } from "./check-backs.ts";
+import { createCliLogin } from "./cli-login.ts";
+import { createComputerRoutes } from "./computers.ts";
+import { createConfigReloadRoutes } from "./config-reload.ts";
+import { createConnectorRoutes } from "./connectors.ts";
+import { createGithubSignInRoutes } from "./github-sign-in.ts";
+import { createInboxRoutes } from "./inbox.ts";
+import { createNetworkConnectorRoutes } from "./network-connectors.ts";
+import { ownMcpHttpRoutes } from "./own-mcp-http.ts";
+import { createPlacesElsewhereRoutes } from "./places-elsewhere.ts";
+import { createPublishedPageRoutes } from "./published-pages.ts";
+import { createRemoteTeammateRoutes } from "./remote-teammates.ts";
+import { createSetupImportRoutes } from "./setup-import.ts";
+import { createShareComputerRoutes } from "./share-computer.ts";
+import { createSharedComputerRoutes } from "./shared-computers.ts";
+import { createSideQuestionRoutes } from "./side-question.ts";
+import { createSkillsForAllBotsRoutes } from "./skills-for-all-bots.ts";
+import { createStarterAwakeRoutes } from "./starter-awake.ts";
+import { createStatusRoutes } from "./status.ts";
+import { createSuggestedReplyRoutes } from "./suggested-reply.ts";
+import { placeProxyRoutes } from "../places/place-proxy.ts";
 
 const stub = {} as never;
 const LOCAL_APP_ONE = /^\/api\/local-apps\/(la_[A-Za-z0-9_-]{16})(\/app)?$/;
@@ -105,17 +151,23 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   browserSites: createBrowserSiteRoutes({} as never),
   caches: createCachesRoutes({ available: () => false, report: async () => ({}), clearCaches: async () => ({}) } as never),
   decider: createDeciderRoutes({ decider: stub, config: () => ({}) } as never),
+  desktopViewer: createDesktopViewer({ target: () => undefined, live: () => false }).routes,
+  email: createEmailRoutes({} as never),
   groupOrder: createGroupOrderRoutes({} as never),
   groups: createGroupRoutes({} as never),
   helperSuggestion: createHelperSuggestionRoutes({} as never),
   hostedSlack: createHostedSlackRoutes({} as never),
   imageSettings: createImageSettingsRoutes({} as never),
+  instances: createInstanceRoutes({} as never),
   internalMcp: createInternalMcpRoutes({} as never, async () => ({})),
   internalModels: createInternalModelRoutes({} as never),
   internalThreads: createInternalThreadRoutes({} as never),
   limitResets: createLimitResetRoutes({} as never),
+  logins: createLoginRoutes({} as never),
   live: createLiveRoutes({} as never),
   mediaModels: createMediaModelRoutes({} as never),
+  mcpServers: createMcpServerRoutes({} as never),
+  me: createMeRoutes({} as never),
   calendarCalls: createCalendarCallRoutes({} as never),
   channels: createChannelRoutes({} as never),
   composioUsers: createComposioUserRoutes({} as never),
@@ -126,6 +178,7 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
   customDomain: createCustomDomainRoutes({} as never),
   connectorsListing: createConnectorListingRoutes({} as never),
   notifications: createNotificationRoutes(),
+  license: licenseRoutes,
   localApps: createLocalAppsRoutes({ apps: stub, store: stub, visibleFor: () => ({ everything: true, thread: () => true }) }),
   jobs: createJobRoutes({
     store: stub, coordinator: stub, groupThreadIsWorking: () => false, viewerFor: () => stub,
@@ -144,19 +197,94 @@ export const MIGRATED: Record<string, RouteEntry[]> = {
     server: { status: async () => ({}), request: async () => ({ status: 202, body: {} }) } as never,
   }),
   usage: createUsageRoutes(stub),
+  teamConnections: createTeamConnectionRoutes({ host: { team: null } } as never),
   threadModels: createThreadModelRoutes(stub),
+  today: createTodayRoutes({} as never),
   timeZone: createTimeZoneRoutes({ adopts: false, dataDir: "", changed: () => {} }),
   undo: createUndoRoutes(stub),
   usageCaps: createUsageCapRoutes(stub),
+  vault: createVaultRoutes({} as never),
   videoSettings: createVideoSettingsRoutes({ config: () => ({}), providers: stub }),
   webPanels: webPanelRoutes,
+  webhooks: createWebhookRoutes({} as never),
+  workspaceBanner: createWorkspaceBannerRoutes({ changed: () => {} }),
+  xConnector: createXConnectorRoutes({} as never),
+  auth: createAuthRoutes({} as never),
+  board: createBoardRoutes({} as never),
+  botComputerConsole: createBotComputerConsoleRoutes({} as never),
+  botLink: createBotLinkRoutes({ dialers: { tidy: () => {}, of: () => undefined } } as never),
+  botMemory: createBotMemoryRoutes({} as never),
+  botMoves: createBotMoveRoutes({ moves: null, enabled: false }),
+  botPage: createBotPageRoutes({} as never),
+  botSkills: createBotSkillsRoutes({} as never),
+  browserViewers: createBrowserViewerRoutes({ upgrades: { route: () => {} } } as never),
+  burst: createBurstRoutes({} as never),
+  chatApps: createChatAppRoutes({} as never),
+  checkBacks: createCheckBackRoutes({} as never),
+  cliLogin: createCliLogin({} as never).routes,
+  // Its four composed lists are inventoried by their own modules; this is the computers module's own rows.
+  computers: createComputerRoutes({ usage: [], screens: [], computerBots: [], browsing: [] } as never),
+  configReload: createConfigReloadRoutes({} as never),
+  connectors: createConnectorRoutes({} as never),
+  githubSignIn: createGithubSignInRoutes({} as never),
+  inbox: createInboxRoutes({} as never),
+  networkConnectors: createNetworkConnectorRoutes({ on: () => false, upgrades: { route: () => {} } } as never).routes,
+  ownMcpHttp: ownMcpHttpRoutes,
+  placesElsewhere: createPlacesElsewhereRoutes({ elsewhere: {} as never, owner: () => false }),
+  publishedPages: createPublishedPageRoutes({} as never),
+  remoteTeammates: createRemoteTeammateRoutes({} as never),
+  setupImport: createSetupImportRoutes({ local: false, dataDir: "/tmp/omb-route-inventory", cfg: {} } as never),
+  shareComputer: createShareComputerRoutes({} as never),
+  sharedComputers: createSharedComputerRoutes({ upgrades: { route: () => {} } } as never),
+  sideQuestion: createSideQuestionRoutes({} as never),
+  skillsForAllBots: createSkillsForAllBotsRoutes({} as never),
+  starterAwake: createStarterAwakeRoutes({ awake: {} as never }),
+  status: createStatusRoutes({} as never),
+  suggestedReply: createSuggestedReplyRoutes({} as never),
 };
 
-const row = (entry: RouteEntry): [string, string] => [entry.method, typeof entry.path === "string" ? entry.path : entry.path.source];
+const methodOf = (entry: RouteEntry): string => typeof entry.method === "string" ? entry.method : entry.method.join(",");
+const row = (entry: RouteEntry): [string, string] => [methodOf(entry), typeof entry.path === "string" ? entry.path : entry.path.source];
 
 export const INVENTORY = Object.fromEntries(Object.entries(MIGRATED).map(([name, entries]) => [name, entries.map(row)]));
 
+/** Application modules whose whole file answers through the table. Burst and check-backs also export an internal-only
+ * tool leaf as a whole-table handler, so MIGRATED covers their entries without this source check. */
+const APPLICATION_MODULES = [
+  "auth.ts", "board.ts", "bot-computer-console.ts", "bot-link.ts", "bot-memory.ts", "bot-moves.ts", "bot-page.ts",
+  "bot-skills.ts", "browser-viewers.ts", "chat-apps.ts", "cli-login.ts", "computers.ts", "config-reload.ts",
+  "connectors.ts", "desktop-viewer.ts", "email.ts", "github-sign-in.ts", "inbox.ts", "instances.ts", "license.ts",
+  "logins.ts", "mcp-servers.ts", "me.ts", "network-connectors.ts", "own-mcp-http.ts", "places-elsewhere.ts",
+  "published-pages.ts", "remote-teammates.ts", "setup-import.ts", "share-computer.ts", "shared-computers.ts",
+  "side-question.ts", "skills-for-all-bots.ts", "starter-awake.ts", "status.ts", "suggested-reply.ts",
+  "team-connections.ts", "today.ts", "vault.ts", "webhooks.ts", "workspace-banner.ts", "x-connector.ts",
+];
+
+/** The place proxy answers outside the app's table; it is the only whole-table handler ROUTES may still hold. */
+const WHOLE_TABLE_ROUTES = [placeProxyRoutes];
+
+describe("the application's route table", () => {
+  it("holds only entries, apart from the whole-table handlers listed here", () => {
+    expect(ROUTES.filter((route) => typeof route === "function")).toEqual(WHOLE_TABLE_ROUTES);
+    for (const route of ROUTES) {
+      if (typeof route === "function") continue;
+      expect(["string", "object"]).toContain(typeof route.method);
+      expect(typeof route.path === "string" || route.path instanceof RegExp).toBe(true);
+      expect(typeof route.handler).toBe("function");
+    }
+  });
+});
+
 describe("migrated route tables", () => {
+  it("leaves no application module returning a whole-table handler", () => {
+    const strays = APPLICATION_MODULES.filter((file) => /:\s*RouteHandler\b/.test(readFileSync(new URL(file, import.meta.url), "utf8")));
+    expect(strays).toEqual([]);
+    for (const [name, entries] of Object.entries(MIGRATED)) {
+      expect(Array.isArray(entries), `${name} must answer with a table`).toBe(true);
+      expect(entries.length, `${name} must list its paths`).toBeGreaterThan(0);
+    }
+  });
+
   it("lists the same method and path rows, in the same order", () => {
     expect(INVENTORY).toEqual({
       antigravityAccounts: [["POST", "/api/instances/antigravity-accounts"]],
@@ -206,6 +334,8 @@ describe("migrated route tables", () => {
       browserSites: [["GET", "/api/browser-sites"], ["POST", "/api/browser-sites/sign-out"]],
       caches: [["GET", "/api/caches"], ["POST", "/api/caches/clear"]],
       decider: [["GET", "/api/decider/models"], ["POST", "/api/decider/test"]],
+      desktopViewer: [["*", /^\/api\/desktop-viewer\/(local\/(?:shared|bot-[a-f0-9]{64}|pool-\d+)|vps\/[\w-]+)(\/websockify)?$/.source]],
+      email: [["*", "/api/email"], ["*", /^\/api\/email\//.source]],
       groupOrder: [["PUT", "/api/groups/order"]],
       groups: [
         ["POST", "/api/groups"],
@@ -221,6 +351,15 @@ describe("migrated route tables", () => {
         ["GET", "/api/images/modelgo-models"],
         ["POST", "/api/images/test"],
       ],
+      instances: [
+        ["GET", "/api/instances/hidden"],
+        ["GET", "/api/instances"],
+        ["GET", "/api/instances/ollama"],
+        ["GET", "/api/health/engines"],
+        ["GET", "/api/cli-candidates"],
+        ["POST", "/api/cli-test"],
+        ["*", /^\/api\/instances\/[\s\S]*$/.source],
+      ],
       internalMcp: [["GET", "/api/internal/mcp-servers"], ["POST", "/api/internal/mcp-servers"]],
       internalModels: [["GET", "/api/internal/models"]],
       internalThreads: [
@@ -232,6 +371,7 @@ describe("migrated route tables", () => {
         ["POST", "/api/internal/folders/move"],
         ["POST", /^\/api\/internal\/threads\/([\w-]+)\/close$/.source],
       ],
+      logins: [["*", "/api/logins"], ["*", /^\/api\/logins\//.source]],
       limitResets: [
         ["GET", "/api/limit-resets"],
         ["POST", "/api/limit-resets/release"],
@@ -247,12 +387,24 @@ describe("migrated route tables", () => {
         ["PATCH", "/api/live/settings"],
       ],
       mediaModels: [["GET", "/api/media/models"]],
+      mcpServers: [
+        ["GET", "/api/mcp/servers"],
+        ["GET", /^\/api\/bots\/([\w-]+)\/tool-budget$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/mcp-servers$/.source],
+        ["POST", /^\/api\/mcp\/servers\/([a-z][a-z0-9_-]{0,31})\/test$/.source],
+        ["*", /^\/api\/mcp\/servers\/([a-z][a-z0-9_-]{0,31})\/(sign-in|sign-out)(?:\/([0-9a-f-]{36}))?$/.source],
+        ["POST", "/api/mcp/servers"],
+        ["POST", "/api/mcp/servers/import"],
+        ["PUT,PATCH,DELETE", /^\/api\/mcp\/servers\/([a-z][a-z0-9_-]{0,31})$/.source],
+      ],
+      me: [["*", "/api/me"], ["*", "/api/me/welcome"]],
       notifications: [
         ["GET", "/api/notifications"],
         ["POST", "/api/notifications/read-all"],
         ["POST", "/api/notifications/clear"],
         ["POST", NOTIFICATION_READ.source],
       ],
+      license: [["GET", "/api/license"], ["*", "/api/license"]],
       localApps: [
         ["GET", "/api/local-apps"],
         ["POST", "/api/local-apps"],
@@ -356,12 +508,254 @@ describe("migrated route tables", () => {
         ["GET", "/api/usage"],
         ["GET", "/api/usage.csv"],
       ],
+      teamConnections: [["*", "/api/team/connection-scopes"], ["*", /^\/api\/team\/my-connections(?:\/.*)?$/.source]],
       threadModels: [["POST", FOLLOW_MODEL.source]],
+      today: [["GET", "/api/needs-you"], ["GET", "/api/today"], ["*", "/api/needs-you"], ["*", "/api/today"]],
       timeZone: [["GET", "/api/time-zone"], ["PUT", "/api/time-zone"]],
       undo: [["POST", UNDO.source]],
       usageCaps: [["GET", "/api/usage/caps"], ["PUT", "/api/usage/caps"]],
+      vault: [["*", "/api/vault"], ["*", /^\/api\/vault\//.source]],
       videoSettings: [["GET", "/api/videos/models"], ["POST", "/api/videos/test"]],
       webPanels: [["GET", "/api/web-panels/framing"]],
+      webhooks: [["*", "/api/webhooks"], ["*", /^\/api\/webhooks\/([\w-]+)(?:\/(rotate|test|address))?$/.source]],
+      workspaceBanner: [["GET", "/api/workspace/banner"], ["PUT", "/api/workspace/banner"], ["DELETE", "/api/workspace/banner"], ["*", "/api/workspace/banner"]],
+      xConnector: [["GET", "/api/x/status"], ["*", "/api/x/status"]],
+      auth: [
+        ["GET", "/api/auth/session"],
+        ["POST", "/api/auth/stream-ticket"],
+        ["POST", "/api/auth/logout"],
+        ["POST", "/api/auth/pairing"],
+        ["GET", "/api/auth/pairing"],
+        ["DELETE", /^\/api\/auth\/pairing\/([\w-]+)$/.source],
+        ["POST", "/api/desktop/shared-computer-control"],
+        ["GET", "/api/auth/sessions"],
+        ["DELETE", /^\/api\/auth\/sessions\/([\w-]+)$/.source],
+        ["POST", "/api/testing/org-library"],
+        ["POST", "/api/testing/internal-capability"],
+      ],
+      board: [
+        ["GET", "/api/board"],
+        ["POST", "/api/board/items"],
+        ["PATCH", /^\/api\/board\/items\/([\w-]+)$/.source],
+        ["DELETE", /^\/api\/board\/items\/([\w-]+)$/.source],
+        ["*", /^\/api\/board(?:\/.*)?$/.source],
+      ],
+      botComputerConsole: [
+        ["GET", /^\/api\/bots\/([\w-]+)\/computer$/.source],
+        ["*", /^\/api\/bots\/([\w-]+)\/computer\/control$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/computer\/viewer-close$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/computer\/(provision|join|sleep|exec|screenshot|remove)$/.source],
+      ],
+      botLink: [
+        ["GET", "/api/bot-link/bots"],
+        ["*", "/api/bot-link/bots"],
+        ["GET", "/api/bot-link"],
+        ["PUT", "/api/bot-link"],
+        ["*", "/api/bot-link"],
+        ["DELETE", "/api/bot-link/pair"],
+        ["POST", "/api/bot-link/pair"],
+        ["*", "/api/bot-link/pair"],
+        ["GET", "/api/bot-link/file"],
+        ["PUT", "/api/bot-link/file"],
+        ["*", "/api/bot-link/file"],
+        ["POST", "/api/bot-link/sync"],
+        ["*", "/api/bot-link/sync"],
+      ],
+      botMemory: [
+        ["GET", /^\/api\/bots\/([\w-]+)\/memory$/.source],
+        ["PUT", /^\/api\/bots\/([\w-]+)\/memory$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/memory\/reviewed$/.source],
+        ["GET,PUT,DELETE", /^\/api\/bots\/([\w-]+)\/memory\/file$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/memory\/mine$/.source],
+        ["GET,PUT,DELETE", /^\/api\/bots\/([\w-]+)\/memory\/mine\/file$/.source],
+        ["*", /^\/api\/bots\/([\w-]+)\/memory\/mine\/file$/.source],
+        ["GET,PUT,DELETE", /^\/api\/bots\/([\w-]+)\/memory\/thread\/([\w-]+)$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/memory\/journal$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/memory\/journal\/([\w-]+)\/revert$/.source],
+        ["GET", "/api/profile/learned"],
+        ["POST", /^\/api\/profile\/learned\/([\w-]+)\/remove$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/memory\/upkeep$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/memory\/tidy$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/memory\/open$/.source],
+      ],
+      botMoves: [
+        ["GET", /^\/api\/bot-moves\/([\w-]{1,128})$/.source],
+        ["DELETE", /^\/api\/bot-moves\/([\w-]{1,128})$/.source],
+        ["POST", /^\/api\/bot-moves\/([\w-]{1,128})$/.source],
+        ["*", /^\/api\/bot-moves\/([\w-]{1,128})$/.source],
+      ],
+      botPage: [
+        ["GET", "/api/team-map"],
+        ["GET", "/api/routines"],
+        ["POST", "/api/routines"],
+        ["GET", "/api/routines/wake"],
+        ["POST", /^\/api\/routines\/([\w-]+)\/run$/.source],
+        ["PATCH", /^\/api\/routines\/([\w-]+)$/.source],
+        ["DELETE", /^\/api\/routines\/([\w-]+)$/.source],
+        ["POST", "/api/routine-runs/seen-all"],
+        ["POST", /^\/api\/routine-runs\/([\w-]+)\/(cancel|seen)$/.source],
+        ["GET", "/api/events"],
+        ["GET", "/api/bot-defaults"],
+        ["POST", "/api/bot-defaults/skills/preview"],
+        ["GET", /^\/api\/bots\/([\w-]+)\/soul$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/soul\/apply-file$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/soul\/discard-file$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/system-prompt$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/overview$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/history$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/history\/rollback$/.source],
+        ["PATCH", /^\/api\/bots\/([\w-]+)\/cards\/([\w-]+)$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/requests\/([A-Za-z0-9_-]{16,80})(\/interrupt)?$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/requests\/([A-Za-z0-9_-]{16,80})(\/interrupt)?$/.source],
+      ],
+      botSkills: [
+        ["POST", /^\/api\/bots\/([\w-]+)\/skill-template$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/skills$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/skills$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)$/.source],
+        ["PATCH", /^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)$/.source],
+        ["DELETE", /^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)$/.source],
+        ["GET", /^\/api\/skills-library$/.source],
+        ["POST", /^\/api\/skills-library$/.source],
+        ["GET", /^\/api\/skills-library\/([a-z0-9-]+)$/.source],
+        ["PATCH", /^\/api\/skills-library\/([a-z0-9-]+)$/.source],
+        ["PUT", /^\/api\/bots\/([\w-]+)\/skills-library$/.source],
+      ],
+      browserViewers: [
+        ["GET", /^\/api\/bots\/([\w-]+)\/browser\/(live|action)$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/browser\/(live|action)$/.source],
+        ["*", /^\/api\/bots\/([\w-]+)\/browser\/(live|action)$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/browser\/(stream|desktop)$/.source],
+        ["*", /^\/api\/bots\/([\w-]+)\/browser\/(stream|desktop)$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/browser\/upload$/.source],
+        ["*", /^\/api\/bots\/([\w-]+)\/browser\/upload$/.source],
+        ["GET", /^\/api\/bots\/([\w-]+)\/browser\/download\/([\w-]{1,64})$/.source],
+        ["*", /^\/api\/bots\/([\w-]+)\/browser\/download\/([\w-]{1,64})$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/browser\/hold$/.source],
+        ["*", /^\/api\/bots\/([\w-]+)\/browser\/hold$/.source],
+      ],
+      burst: [
+        ["GET", /^\/api\/bursts\/([\w-]+)(?:\/(run|cancel|retry|edit))?$/.source],
+        ["POST", /^\/api\/bursts\/([\w-]+)(?:\/(run|cancel|retry|edit))?$/.source],
+        ["*", /^\/api\/bursts\/([\w-]+)(?:\/(run|cancel|retry|edit))?$/.source],
+      ],
+      chatApps: [
+        ["GET", /^\/api\/threads\/([\w-]+)\/messages\/([\w-]+)\/app(\/download)?$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/apps\/([\w-]+)\/(rpc|context)$/.source],
+      ],
+      checkBacks: [
+        ["POST", /^\/api\/check-backs\/([\w-]+)\/cancel$/.source],
+        ["*", /^\/api\/check-backs\/([\w-]+)\/cancel$/.source],
+      ],
+      cliLogin: [
+        ["GET", "/api/auth/cli-login"],
+        ["POST", /^\/api\/auth\/cli-login\/([\w-]{16,64})\/(allow|deny)$/.source],
+        ["*", "/api/auth/cli-login"],
+        ["*", /^\/api\/auth\/cli-login\/([\w-]{16,64})\/(allow|deny)$/.source],
+      ],
+      computers: [
+        ["GET", "/api/team-computers"],
+        ["*", /^\/api\/team-computers(?:\/([\w-]+)(?:\/(provision|join|sleep|control))?)?$/.source],
+        ["GET", "/api/computers/boxes"],
+        ["POST", /^\/api\/computers\/boxes\/([\w-]+)\/(sleep|delete)$/.source],
+        ["GET", "/api/computers/vps"],
+        ["POST", /^\/api\/computers\/vps\/([\w-]+)\/remove$/.source],
+        ["GET", "/api/local-computer"],
+        ["GET", "/api/local-computer/instances"],
+        ["POST", /^\/api\/local-computer\/(pull|run|start|stop|remove)$/.source],
+        ["POST", "/api/local-computer/screenshot"],
+        ["GET", /^\/api\/bots\/([\w-]+)\/local-computer$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/local-computer\/(run|start|stop|remove)$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/local-computer\/screenshot$/.source],
+        ["POST", /^\/api\/bots\/([\w-]+)\/local-computer\/join$/.source],
+      ],
+      configReload: [["POST", "/api/config/reload"], ["*", "/api/config/reload"]],
+      connectors: [
+        ["GET", "/api/connectors/tools"],
+        ["GET", "/api/connectors"],
+        ["POST", /^\/api\/connectors\/([\w-]+)\/authorize$/.source],
+        ["DELETE", /^\/api\/connectors\/([\w-]+)\/accounts\/([A-Za-z0-9][A-Za-z0-9_-]{0,127})$/.source],
+        ["DELETE", /^\/api\/connectors\/([\w-]+)$/.source],
+        ["*", /^\/api\/bots\/([\w-]+)\/connector-cards\/([\w-]+)\/(authorize|status|resume|dismiss)$/.source],
+      ],
+      githubSignIn: [
+        ["GET", "/api/github/sign-in"],
+        ["*", "/api/github/sign-in"],
+        ["POST", /^\/api\/github\/sign-in\/(.*)$/.source],
+        ["*", /^\/api\/github\/sign-in\/(.*)$/.source],
+      ],
+      inbox: [
+        ["GET", "/api/inbox"],
+        ["*", "/api/inbox"],
+        ["GET", "/api/inbox/count"],
+        ["*", "/api/inbox/count"],
+        ["POST", "/api/inbox/read-all"],
+        ["*", "/api/inbox/read-all"],
+        ["POST", /^\/api\/inbox\/([\w-]+)\/(read|unread|done)$/.source],
+        ["*", /^\/api\/inbox\/([\w-]+)\/(read|unread|done)$/.source],
+      ],
+      networkConnectors: [
+        ["*", "/api/network-connectors"],
+        ["*", /^\/api\/network-connectors\/(nc_[\w-]{12})(?:\/(code))?$/.source],
+      ],
+      ownMcpHttp: [["*", /^\/api\/internal\/mcp-http\//.source]],
+      placesElsewhere: [["*", "/api/places/elsewhere"]],
+      publishedPages: [
+        ["POST", /^\/api\/published-pages\/([a-z0-9]{20,63})\/unpublish$/.source],
+        ["GET,HEAD,POST", /^\/api\/published-pages\/([a-z0-9]{20,63})(\/.*)?$/.source],
+        ["POST", /^\/api\/threads\/([\w-]+)\/messages\/([\w-]+)\/app\/publish$/.source],
+      ],
+      remoteTeammates: [
+        ["GET", "/api/remote-teammates"],
+        ["POST", "/api/remote-teammates"],
+        ["*", "/api/remote-teammates"],
+        ["*", /^\/api\/remote-teammates\/([0-9a-f-]{36})(\/check)?$/.source],
+      ],
+      setupImport: [
+        ["GET", "/api/setup-import/grok"],
+        ["*", "/api/setup-import/grok"],
+        ["GET,POST,DELETE", "/api/setup-import/grok/connector"],
+        ["*", "/api/setup-import/grok/connector"],
+        ["POST", "/api/setup-import/grok/history"],
+        ["*", "/api/setup-import/grok/history"],
+        ["POST", "/api/setup-import/grok/assets"],
+        ["*", "/api/setup-import/grok/assets"],
+        ["GET,POST", "/api/setup-import"],
+        ["*", "/api/setup-import"],
+      ],
+      shareComputer: [["*", "/api/share/addresses"], ["*", "/api/share/link"]],
+      sharedComputers: [
+        ["GET", "/api/shared-computers"],
+        ["GET", /^\/api\/shared-computers\/([\w-]+)\/link$/.source],
+        ["POST", "/api/shared-computers/connect"],
+        ["POST", "/api/shared-computers/asks"],
+        ["POST", /^\/api\/shared-computers\/([\w-]+)\/(poll|lease|result|disconnect)$/.source],
+        ["POST", /^\/api\/shared-computers(?:\/.*)?$/.source],
+      ],
+      sideQuestion: [
+        ["DELETE", /^\/api\/side-question\/([\w-]{1,100})$/.source],
+        ["*", /^\/api\/side-question\/([\w-]{1,100})$/.source],
+        ["POST", "/api/side-question"],
+        ["*", "/api/side-question"],
+      ],
+      skillsForAllBots: [["*", /^\/api\/bots\/([\w-]+)\/skills\/([a-z0-9-]+)(\/all-bots)?$/.source]],
+      starterAwake: [["POST", "/api/starter/awake"], ["*", "/api/starter/awake"]],
+      status: [
+        ["GET", "/api/health"],
+        ["POST", "/api/browser-engine/install"],
+        ["*", /^\/api\/fleet(?:\/(workspaces(?:\/([a-z0-9-]+)(?:\/(users|suspend|resume))?)?|upgrade))?$/.source],
+        ["GET", "/api/edition"],
+        ["GET", "/api/brand"],
+        ["GET", /^\/api\/threads\/([\w-]+)\/events$/.source],
+        ["GET", "/api/plan-usage"],
+        ["POST", "/api/keys/test"],
+        ["GET", "/api/decisions"],
+        ["GET", "/api/admin-activity"],
+        ["GET", "/api/admin-activity.csv"],
+        ["GET", "/api/decisions.csv"],
+        ["GET", /^\/api\/bots\/([\w-]+)\/activity$/.source],
+      ],
+      suggestedReply: [["POST", "/api/suggested-reply"], ["*", "/api/suggested-reply"]],
     });
   });
 

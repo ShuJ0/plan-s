@@ -19,7 +19,7 @@ import { browserInputLog, type BrowserInputLog, type PersonReason } from "../bro
 import { requestedSize } from "../browser/viewers/viewport.ts";
 import { messageFileDisposition } from "../message-file.ts";
 import { isSameOrigin, type RequestAuth } from "../request-auth.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { type RouteContext, type RouteEntry } from "./table.ts";
 import type { Upgrades } from "./upgrades.ts";
 
 const LIVE = /^\/api\/bots\/([\w-]+)\/browser\/(live|action)$/;
@@ -110,60 +110,76 @@ async function answerUpload(req: IncomingMessage, deps: BrowserViewerRouteDeps, 
   return { status: 409, error: PICKER_CLOSED };
 }
 
-export function createBrowserViewerRoutes(deps: BrowserViewerRouteDeps): RouteHandler {
+type Opened = {
+  botId: string;
+  threadId: string | null;
+  browser: { botId: string; session: string; spec: Spec };
+  owner: string;
+  person: string;
+  isCurrent: () => boolean;
+};
+
+export function createBrowserViewerRoutes(deps: BrowserViewerRouteDeps): RouteEntry[] {
   deps.upgrades.route((path) => STREAM.test(path));
   const uploading = new Set<string>();
-  return async ({ req, res, url, path, method, auth, json, readBody }) => {
-    const live = LIVE.exec(path);
-    const stream = live ? null : STREAM.exec(path);
-    const upload = live || stream ? null : UPLOAD.exec(path);
-    const download = live || stream || upload ? null : DOWNLOAD.exec(path);
-    const hold = live || stream || upload || download ? null : HOLD.exec(path);
-    const botId = (live ?? stream ?? upload ?? download ?? hold)?.[1];
-    if (!botId) return PASS;
-    res.setHeader("cache-control", "no-store");
-    const pending = stream ? deps.upgrades.pending(req) : undefined;
-    if (stream) {
-      if (method !== "GET") return json(res, 405, { error: "method not allowed" });
-      if (!pending) return json(res, 426, { error: "WebSocket upgrade required" });
-      if (!isSameOrigin(req)) return json(res, 403, { error: "forbidden: cross-origin request" });
-    }
+  /** Every path a view answers is served with no cache. */
+  const headed = (ctx: Pick<RouteContext, "res">) => ctx.res.setHeader("cache-control", "no-store");
+  /** The checks every view shares once its own path matched: the conversation, its browser, and a fresh sign-in. */
+  const open = async ({ req, res, url, auth, json }: Pick<RouteContext, "req" | "res" | "url" | "auth" | "json">, botId: string): Promise<Opened | null> => {
     const threadId = url.searchParams.get("threadId");
     const audience = deps.audience(auth, threadId);
-    if (!audience) return json(res, 404, { error: "no such conversation" });
+    if (!audience) { json(res, 404, { error: "no such conversation" }); return null; }
     const browser = await deps.browser(botId, audience);
-    if ("error" in browser) return json(res, browser.status, { error: browser.error });
+    if ("error" in browser) { json(res, browser.status, { error: browser.error }); return null; }
     // Discovery may have awaited while the portal closed this owner's streams: never open a late replacement on the earlier authorization.
     const failure = await deps.authorize(req, auth);
-    if (failure) return json(res, failure.status, { error: failure.error });
+    if (failure) { json(res, failure.status, { error: failure.error }); return null; }
     const owner = ownerOf(auth);
     const person = deps.person(auth);
     const isCurrent = () => deps.audience(auth, threadId) === audience && deps.current(browser.botId, browser.session, auth, audience);
-
-    if (live) {
-      if (method === "GET" && live[2] === "live") {
+    return { botId, threadId, browser, owner, person, isCurrent };
+  };
+  return [
+    {
+      method: "GET",
+      path: LIVE,
+      handler: async (ctx, m) => {
+        const { req, res, url, json } = ctx;
+        headed(ctx);
+        const opened = await open(ctx, m![1]);
+        if (!opened) return;
+        if (m![2] !== "live") return json(res, 405, { error: "method not allowed" });
         req.socket.setTimeout(0);
         const size = requestedSize(Number(url.searchParams.get("width")), Number(url.searchParams.get("height")));
-        return await deps.viewers.open({ botId: browser.botId, session: browser.session, spec: browser.spec, owner, person, isCurrent, res, resume: url.searchParams.get("resume"), size, drawsSelects: url.searchParams.get("selects") === "1" });
-      }
-      if (method === "POST" && live[2] === "action") {
+        return await deps.viewers.open({ botId: opened.browser.botId, session: opened.browser.session, spec: opened.browser.spec, owner: opened.owner, person: opened.person, isCurrent: opened.isCurrent, res, resume: url.searchParams.get("resume"), size, drawsSelects: url.searchParams.get("selects") === "1" });
+      },
+    },
+    {
+      method: "POST",
+      path: LIVE,
+      handler: async (ctx, m) => {
+        const { req, res, json, readBody } = ctx;
+        headed(ctx);
+        const opened = await open(ctx, m![1]);
+        if (!opened) return;
+        if (m![2] !== "action") return json(res, 405, { error: "method not allowed" });
         const body = await readBody(req, 32_768);
         const log = deps.inputLog ?? browserInputLog;
-        const seen = { engine: chromeTarget(browser.session, browser.spec) ? "chrome" : "agent-browser", transport: "v1", session: browser.session } as const;
+        const seen = { engine: chromeTarget(opened.browser.session, opened.browser.spec) ? "chrome" : "agent-browser", transport: "v1", session: opened.browser.session } as const;
         const dropped = (reason: PersonReason) => { if (body?.type !== "ack" && body?.type !== "resize") log.record({ who: "person", reason, what: String(body?.type), ...seen }); };
         if (body?.type === APP_DROPS) {
           log.fromApp(body.counts, seen);
           return json(res, 200, { ok: true });
         }
-        if (!isCurrent()) {
+        if (!opened.isCurrent()) {
           dropped("session_changed");
           return json(res, 409, { error: "This browser session changed. Reopen the browser panel." });
         }
         if (typeof body?.viewerId !== "string") return json(res, 400, { error: "A live browser connection is required." });
-        const refused = body.type === "restart" && deps.restartRefusal(browser.session);
+        const refused = body.type === "restart" && deps.restartRefusal(opened.browser.session);
         if (refused) return json(res, 409, { error: refused });
         let answer: unknown;
-        try { answer = await deps.viewers.action({ viewerId: body.viewerId, botId: browser.botId, owner, body }); }
+        try { answer = await deps.viewers.action({ viewerId: body.viewerId, botId: opened.browser.botId, owner: opened.owner, body }); }
         catch (error) {
           const known = error as { reason?: PersonReason; status?: number } | null;
           dropped(known?.reason ?? STATUS_REASONS[known?.status ?? 0] ?? "other");
@@ -173,82 +189,155 @@ export function createBrowserViewerRoutes(deps: BrowserViewerRouteDeps): RouteHa
         // Its v1 view shows no page question, so an answer to one is answered and not applied.
         else if (seen.engine === "chrome" && body.type === "dialog") dropped("not_handled");
         return json(res, 200, answer);
-      }
-      return json(res, 405, { error: "method not allowed" });
-    }
-
-    if (stream && pending) {
-      if (pending.socket.destroyed) return;
-      if (!isCurrent()) return json(res, 409, { error: "This browser session changed. Reopen the browser panel." });
-      pending.release();
-      if (stream[2] === "desktop") {
-        const opened = deps.viewers.desktop({
-          session: browser.session, spec: browser.spec, botId: browser.botId, owner, person,
+      },
+    },
+    {
+      method: "*",
+      path: LIVE,
+      handler: async (ctx, m) => {
+        headed(ctx);
+        if (!await open(ctx, m![1])) return;
+        return ctx.json(ctx.res, 405, { error: "method not allowed" });
+      },
+    },
+    {
+      method: "GET",
+      path: STREAM,
+      handler: async (ctx, m) => {
+        const { req, res, url, json } = ctx;
+        headed(ctx);
+        const pending = deps.upgrades.pending(req);
+        if (!pending) return json(res, 426, { error: "WebSocket upgrade required" });
+        if (!isSameOrigin(req)) return json(res, 403, { error: "forbidden: cross-origin request" });
+        const opened = await open(ctx, m![1]);
+        if (!opened) return;
+        if (pending.socket.destroyed) return;
+        if (!opened.isCurrent()) return json(res, 409, { error: "This browser session changed. Reopen the browser panel." });
+        pending.release();
+        if (m![2] === "desktop") {
+          const answered = deps.viewers.desktop({
+            session: opened.browser.session, spec: opened.browser.spec, botId: opened.browser.botId, owner: opened.owner, person: opened.person,
+            canOperate: url.searchParams.get("interactive") !== "false",
+            req, socket: pending.socket, head: pending.head, isCurrent: opened.isCurrent,
+          });
+          if (!answered) return json(res, 409, { error: "This browser has no desktop view." });
+          res.detachSocket(pending.socket);
+          return;
+        }
+        const answered = deps.viewers.stream({
+          session: opened.browser.session, spec: opened.browser.spec, botId: opened.browser.botId, owner: opened.owner, person: opened.person,
           canOperate: url.searchParams.get("interactive") !== "false",
-          req, socket: pending.socket, head: pending.head, isCurrent,
+          params: url.searchParams, req, socket: pending.socket, head: pending.head,
+          isCurrent: opened.isCurrent, restartRefusal: () => deps.restartRefusal(opened.browser.session),
         });
-        if (!opened) return json(res, 409, { error: "This browser has no desktop view." });
+        if (!answered) return json(res, 409, { error: "This browser shows in the live view only." });
         res.detachSocket(pending.socket);
         return;
-      }
-      const opened = deps.viewers.stream({
-        session: browser.session, spec: browser.spec, botId: browser.botId, owner, person,
-        canOperate: url.searchParams.get("interactive") !== "false",
-        params: url.searchParams, req, socket: pending.socket, head: pending.head,
-        isCurrent, restartRefusal: () => deps.restartRefusal(browser.session),
-      });
-      if (!opened) return json(res, 409, { error: "This browser shows in the live view only." });
-      res.detachSocket(pending.socket);
-      return;
-    }
-
-    if (hold) {
-      if (method !== "POST") return json(res, 405, { error: "method not allowed" });
-      const body = await readBody(req, 1_024);
-      if (typeof body?.held !== "boolean" || typeof body.tab !== "string" || !TAB_ID.test(body.tab)) return json(res, 400, { error: "Pass held and the tab, as t1." });
-      if (!isCurrent()) return json(res, 409, { error: "This browser session changed. Reopen the browser panel." });
-      const tab = deps.viewers.hold?.(browser, body.tab, body.held) ?? null;
-      if (!tab) return json(res, 409, { error: "Only a browser shown in the desktop app's panel can be held." });
-      return json(res, 200, { tab, held: body.held });
-    }
-
-    if (upload) {
-      if (method !== "POST") return json(res, 405, { error: "method not allowed" });
-      const chooser = url.searchParams.get("chooser") ?? "";
-      if (!CHOOSER.test(chooser)) return json(res, 400, { error: "Name the page's file picker." });
-      // Security: a body is read into memory only for the picker this person was offered, one upload of theirs at a time.
-      const refused = !deps.viewers.fileChooserOffered(browser, owner, chooser) ? { status: 409, error: PICKER_CLOSED }
-        : uploading.has(owner) ? { status: 429, error: "Your previous upload is still on its way. Wait for it, then try again." } : null;
-      if (refused) {
-        res.setHeader("connection", "close");
-        return json(res, refused.status, { error: refused.error });
-      }
-      uploading.add(owner);
-      const unanswered = await answerUpload(req, deps, browser, owner, chooser).finally(() => uploading.delete(owner));
-      if (!unanswered) {
-        res.writeHead(204).end();
-        return;
-      }
-      // The rest of a refused body is never read.
-      if (unanswered.unread) res.setHeader("connection", "close");
-      return json(res, unanswered.status, { error: unanswered.error });
-    }
-
-    if (method !== "GET") return json(res, 405, { error: "method not allowed" });
-    const file = deps.viewers.download(browser, download![2]!);
-    if (!file?.path) return json(res, 404, { error: "That download is not available." });
-    const saved = file.path;
-    res.writeHead(200, {
-      "content-type": "application/octet-stream",
-      "content-length": String(file.receivedBytes),
-      "content-disposition": messageFileDisposition(file.fileName),
-      "x-content-type-options": "nosniff",
-    });
-    await new Promise<void>((resolve) => {
-      const reading = createReadStream(saved);
-      reading.once("error", () => { res.destroy(); resolve(); });
-      res.once("close", () => { reading.destroy(); resolve(); });
-      reading.pipe(res);
-    });
-  };
+      },
+    },
+    {
+      method: "*",
+      path: STREAM,
+      handler: async (ctx) => {
+        headed(ctx);
+        return ctx.json(ctx.res, 405, { error: "method not allowed" });
+      },
+    },
+    {
+      method: "POST",
+      path: UPLOAD,
+      handler: async (ctx, m) => {
+        const { req, res, url, json } = ctx;
+        headed(ctx);
+        const opened = await open(ctx, m![1]);
+        if (!opened) return;
+        const chooser = url.searchParams.get("chooser") ?? "";
+        if (!CHOOSER.test(chooser)) return json(res, 400, { error: "Name the page's file picker." });
+        // Security: a body is read into memory only for the picker this person was offered, one upload of theirs at a time.
+        const refused = !deps.viewers.fileChooserOffered(opened.browser, opened.owner, chooser) ? { status: 409, error: PICKER_CLOSED }
+          : uploading.has(opened.owner) ? { status: 429, error: "Your previous upload is still on its way. Wait for it, then try again." } : null;
+        if (refused) {
+          res.setHeader("connection", "close");
+          return json(res, refused.status, { error: refused.error });
+        }
+        uploading.add(opened.owner);
+        const unanswered = await answerUpload(req, deps, opened.browser, opened.owner, chooser).finally(() => uploading.delete(opened.owner));
+        if (!unanswered) {
+          res.writeHead(204).end();
+          return;
+        }
+        // The rest of a refused body is never read.
+        if (unanswered.unread) res.setHeader("connection", "close");
+        return json(res, unanswered.status, { error: unanswered.error });
+      },
+    },
+    {
+      method: "*",
+      path: UPLOAD,
+      handler: async (ctx, m) => {
+        headed(ctx);
+        if (!await open(ctx, m![1])) return;
+        return ctx.json(ctx.res, 405, { error: "method not allowed" });
+      },
+    },
+    {
+      method: "GET",
+      path: DOWNLOAD,
+      handler: async (ctx, m) => {
+        const { res, json } = ctx;
+        headed(ctx);
+        const opened = await open(ctx, m![1]);
+        if (!opened) return;
+        const file = deps.viewers.download(opened.browser, m![2]!);
+        if (!file?.path) return json(res, 404, { error: "That download is not available." });
+        const saved = file.path;
+        res.writeHead(200, {
+          "content-type": "application/octet-stream",
+          "content-length": String(file.receivedBytes),
+          "content-disposition": messageFileDisposition(file.fileName),
+          "x-content-type-options": "nosniff",
+        });
+        await new Promise<void>((resolve) => {
+          const reading = createReadStream(saved);
+          reading.once("error", () => { res.destroy(); resolve(); });
+          res.once("close", () => { reading.destroy(); resolve(); });
+          reading.pipe(res);
+        });
+      },
+    },
+    {
+      method: "*",
+      path: DOWNLOAD,
+      handler: async (ctx, m) => {
+        headed(ctx);
+        if (!await open(ctx, m![1])) return;
+        return ctx.json(ctx.res, 405, { error: "method not allowed" });
+      },
+    },
+    {
+      method: "POST",
+      path: HOLD,
+      handler: async (ctx, m) => {
+        const { req, res, json, readBody } = ctx;
+        headed(ctx);
+        const opened = await open(ctx, m![1]);
+        if (!opened) return;
+        const body = await readBody(req, 1_024);
+        if (typeof body?.held !== "boolean" || typeof body.tab !== "string" || !TAB_ID.test(body.tab)) return json(res, 400, { error: "Pass held and the tab, as t1." });
+        if (!opened.isCurrent()) return json(res, 409, { error: "This browser session changed. Reopen the browser panel." });
+        const tab = deps.viewers.hold?.(opened.browser, body.tab, body.held) ?? null;
+        if (!tab) return json(res, 409, { error: "Only a browser shown in the desktop app's panel can be held." });
+        return json(res, 200, { tab, held: body.held });
+      },
+    },
+    {
+      method: "*",
+      path: HOLD,
+      handler: async (ctx, m) => {
+        headed(ctx);
+        if (!await open(ctx, m![1])) return;
+        return ctx.json(ctx.res, 405, { error: "method not allowed" });
+      },
+    },
+  ];
 }

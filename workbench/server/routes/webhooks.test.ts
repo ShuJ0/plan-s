@@ -28,7 +28,7 @@ const manager = (file: string) => new WebhookManager({ file, botState: (botId) =
 
 async function serve(seen: (botId: string) => boolean = () => true, file = join(folder(), "webhooks.json"), seesRoom: (groupId: string) => boolean = () => true) {
   const webhooks = manager(file);
-  const routes = [createWebhookRoutes({ webhooks, ingress: () => ({ available: true, baseUrl: "http://127.0.0.1:8800" }), visible: () => ({ everything: false, bot: seen, group: seesRoom }) })];
+  const routes = createWebhookRoutes({ webhooks, ingress: () => ({ available: true, baseUrl: "http://127.0.0.1:8800" }), visible: () => ({ everything: false, bot: seen, group: seesRoom }) });
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     // As the server answers a refusal the manager throws: its status and message.
@@ -47,6 +47,12 @@ async function serve(seen: (botId: string) => boolean = () => true, file = join(
 }
 
 describe("a webhook's address for the person", () => {
+  it("keeps the pipeline's own 404 words for a method it does not answer", async () => {
+    const { call } = await serve();
+    expect(await call("PUT", "/api/webhooks")).toEqual({ status: 404, body: { error: "no route: PUT /api/webhooks" } });
+    expect(await call("PUT", "/api/webhooks/hook-1")).toEqual({ status: 404, body: { error: "no route: PUT /api/webhooks/hook-1" } });
+  });
+
   it("is an admin route that reads the kept address without replacing it, so a setup the bot made keeps working", async () => {
     expect(requiredScope("GET", "/api/webhooks/hook-1/address")).toBe("admin");
     const { webhooks, call } = await serve();

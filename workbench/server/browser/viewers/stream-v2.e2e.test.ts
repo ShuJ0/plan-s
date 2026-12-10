@@ -81,7 +81,7 @@ suite("the v2 stream on real Chrome", () => {
     });
     const handle = async (req: IncomingMessage, res: ServerResponse) => {
       const url = new URL(req.url ?? "/", "http://localhost");
-      if (!await dispatchRoutes([route], { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: LOOPBACK, json, readBody })) json(res, 404, { error: "no route" });
+      if (!await dispatchRoutes(route, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: LOOPBACK, json, readBody })) json(res, 404, { error: "no route" });
     };
     server = createServer((req, res) => void handle(req, res));
     upgrades.attach(server, handle);

@@ -17,7 +17,7 @@ afterEach(async () => {
 });
 
 async function serve(awake: StarterAwake): Promise<string> {
-  const routes = [createStarterAwakeRoutes({ awake })];
+  const routes = [...createStarterAwakeRoutes({ awake })];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const handled = await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: { kind: "loopback", scopes: ["admin"] }, json, readBody });

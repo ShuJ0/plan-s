@@ -336,7 +336,7 @@ describe("/api/remote-teammates", () => {
   async function app() {
     const teammates = new RemoteTeammates({ file: tempFile() });
     const remote = await realBotApi();
-    const routes = [createRemoteTeammateRoutes({ teammates })];
+    const routes = [...createRemoteTeammateRoutes({ teammates })];
     const base = await listen(async (req, res) => {
       const url = new URL(req.url ?? "/", "http://localhost");
       const auth = { kind: "loopback", scopes: ["admin", "client"] } as RequestAuth;

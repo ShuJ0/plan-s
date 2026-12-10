@@ -7,7 +7,7 @@ import { DATA_DIR, engineLaunches, instanceConfigs, loadConfig, type AppConfig }
 import { desktopMainMover } from "../move-back.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { CONFIG_RELOAD_PATH, createConfigReloadRoutes } from "./config-reload.ts";
-import { PASS } from "./pass.ts";
+import { dispatchRoutes } from "./table.ts";
 
 const FILE = join(DATA_DIR, "config.json");
 const SECRET = "sk-route-test-hidden-41";
@@ -20,13 +20,13 @@ afterEach(() => rmSync(FILE, { force: true }));
 
 function route(cfg: AppConfig, place = { desktopManaged: true, managed: false }) {
   const changed = vi.fn();
-  const handler = createConfigReloadRoutes({
+  const routes = createConfigReloadRoutes({
     cfg, file: FILE, load: loadConfig, engines: (config) => engineLaunches(instanceConfigs(config)),
     allowed: (auth) => desktopMainMover(auth, place), changed,
   });
   const call = async (auth: RequestAuth, method = "POST", path = CONFIG_RELOAD_PATH) => {
     const json = vi.fn();
-    const out = await handler({ req: {} as IncomingMessage, res: {} as ServerResponse, url: new URL(`http://127.0.0.1${path}`), path, method, auth, json, readBody: vi.fn() });
+    const out = await dispatchRoutes(routes, { req: {} as IncomingMessage, res: {} as ServerResponse, url: new URL(`http://127.0.0.1${path}`), path, method, auth, json, readBody: vi.fn() });
     return { out, status: json.mock.calls[0]?.[1], body: json.mock.calls[0]?.[2] };
   };
   return { call, changed };
@@ -76,5 +76,5 @@ it("refuses a page, a phone, a shared or hosted server and a server the desktop 
 it("takes only POST on its own path", async () => {
   const { call } = route(loadConfig());
   expect((await call(desktopMain, "GET")).status).toBe(405);
-  expect((await call(desktopMain, "POST", "/api/config")).out).toBe(PASS);
+  expect((await call(desktopMain, "POST", "/api/config")).out).toBe(false);
 });

@@ -34,6 +34,7 @@ import { busySessionNotice, instructionsOverflowNotice, rebuiltSessionNotice } f
 import { startFakeHttpMcp, type FakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
 import { OWN_MCP_HTTP_ENV } from "./own-mcp-http.ts";
 import { ownMcpHttpRoutes } from "../routes/own-mcp-http.ts";
+import { dispatchRoutes } from "../routes/pass.ts";
 import { json as sendJson, readBody } from "../harness/http.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import * as procs from "../procs.ts";
@@ -2346,7 +2347,7 @@ process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');});`)
     const harness = createServer(async (req, res) => {
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
       seenAuth.push(req.headers.authorization);
-      await ownMcpHttpRoutes({ req, res, url, path: url.pathname, method: req.method ?? "GET", auth: {} as RequestAuth, json: sendJson, readBody });
+      await dispatchRoutes(ownMcpHttpRoutes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: {} as RequestAuth, json: sendJson, readBody });
       if (!res.headersSent) sendJson(res, 404, { error: "no such endpoint" });
     });
     await new Promise<void>((resolve) => harness.listen(0, "127.0.0.1", resolve));

@@ -5,7 +5,7 @@ import type { ModelSelection } from "../../shared/wire.ts";
 import { INSTRUCTIONS_MAX, ITEM_MAX, type BurstRefusal } from "../burst/manager.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { refusalText } from "../user-errors.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { PASS, type RouteEntry, type RouteHandler } from "./table.ts";
 
 const LIST_MAX = 1_000;
 const itemsSchema = z.array(z.string().min(1).max(ITEM_MAX)).max(LIST_MAX);
@@ -24,31 +24,56 @@ export interface BurstRoutesDeps {
   edit(id: string, plan: { instructions?: string; items?: readonly string[] }): BurstCardData | BurstRefusal;
 }
 
+const BURST = /^\/api\/bursts\/([\w-]+)(?:\/(run|cancel|retry|edit))?$/;
+
 /** A burst's card reads its rows here and acts here. Run is reachable only from a person's press: no bot tool can call it. */
-export function createBurstRoutes(deps: BurstRoutesDeps): RouteHandler {
-  return async ({ req, res, path, method, auth, json, readBody }) => {
-    const match = /^\/api\/bursts\/([\w-]+)(?:\/(run|cancel|retry|edit))?$/.exec(path);
-    if (!match) return PASS;
-    const [, id, action] = match;
-    const owner = deps.owner(id!);
-    if (!owner || !deps.sees(auth, owner.threadId)) return json(res, 404, { error: "That burst is gone." });
-    if (!action) {
-      if (method !== "GET") return json(res, 405, { error: "method not allowed" });
-      return json(res, 200, deps.view(id!));
-    }
-    if (method !== "POST") return json(res, 405, { error: "method not allowed" });
-    const refused = deps.refusal(auth, owner.threadId, id!);
-    if (refused) return json(res, 403, refusalText(refused));
-    let result: BurstCardData | BurstRefusal;
-    if (action === "edit") {
-      const parsed = editSchema.safeParse(await readBody(req));
-      if (!parsed.success) return json(res, 400, { error: "That edit doesn't fit." });
-      result = deps.edit(id!, parsed.data);
-    } else {
-      result = deps[action as "run" | "cancel" | "retry"](id!);
-    }
-    return "refused" in result ? json(res, 409, { error: result.refused }) : json(res, 200, result);
+export function createBurstRoutes(deps: BurstRoutesDeps): RouteEntry[] {
+  /** Path's prelude: the burst must exist and be one this person may see. */
+  const owned = (auth: RequestAuth, id: string): { botId: string; threadId: string } | null => {
+    const owner = deps.owner(id);
+    return owner && deps.sees(auth, owner.threadId) ? owner : null;
   };
+  return [
+    {
+      method: "GET",
+      path: BURST,
+      handler: async ({ res, auth, json }, match) => {
+        const [, id, action] = match!;
+        if (!owned(auth, id!)) return json(res, 404, { error: "That burst is gone." });
+        if (action) return json(res, 405, { error: "method not allowed" });
+        return json(res, 200, deps.view(id!));
+      },
+    },
+    {
+      method: "POST",
+      path: BURST,
+      handler: async ({ req, res, auth, json, readBody }, match) => {
+        const [, id, action] = match!;
+        const owner = owned(auth, id!);
+        if (!owner) return json(res, 404, { error: "That burst is gone." });
+        if (!action) return json(res, 405, { error: "method not allowed" });
+        const refused = deps.refusal(auth, owner.threadId, id!);
+        if (refused) return json(res, 403, refusalText(refused));
+        let result: BurstCardData | BurstRefusal;
+        if (action === "edit") {
+          const parsed = editSchema.safeParse(await readBody(req));
+          if (!parsed.success) return json(res, 400, { error: "That edit doesn't fit." });
+          result = deps.edit(id!, parsed.data);
+        } else {
+          result = deps[action as "run" | "cancel" | "retry"](id!);
+        }
+        return "refused" in result ? json(res, 409, { error: result.refused }) : json(res, 200, result);
+      },
+    },
+    {
+      method: "*",
+      path: BURST,
+      handler: async ({ res, auth, json }, match) => {
+        if (!owned(auth, match![1]!)) return json(res, 404, { error: "That burst is gone." });
+        return json(res, 405, { error: "method not allowed" });
+      },
+    },
+  ];
 }
 
 const proposalSchema = z.object({

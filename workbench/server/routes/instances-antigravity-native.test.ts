@@ -63,7 +63,7 @@ async function serve(registry: ProviderRegistry, cfg: AppConfig, extra: Partial<
     activeGroupTurnForBot: () => null,
     ...extra,
   } as unknown as InstanceServiceDeps;
-  const routes = [createInstanceRoutes(createInstanceService(deps))];
+  const routes = createInstanceRoutes(createInstanceService(deps));
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     const handled = await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: { kind: "loopback", scopes: ["admin"] }, json, readBody });

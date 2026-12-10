@@ -9,7 +9,7 @@ import { z } from "zod";
 import { json, readBody } from "../harness/http.ts";
 import { fromBrowser, isLoopbackHost, isProxied, ownerOrAdmin, requestSource } from "../request-auth.ts";
 import { PAIRING_CODE_ALPHABET, type PublicSession, type SessionRegistry } from "../sessions.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { PASS, type RouteContext, type RouteEntry } from "./table.ts";
 
 /** Where `openmausbot login` asks and polls; Allow and Deny are under it. */
 const CLI_LOGIN_PATH = "/api/auth/cli-login";
@@ -184,22 +184,51 @@ export function createCliLogin(deps: CliLoginDeps) {
     Object.assign(request, { state: "allowed", token: exchanged.token, session: exchanged.session, answeredAt: now() });
   }
 
-  const routes: RouteHandler = async ({ res, path, method, auth }) => {
-    const answer = ANSWER.exec(path);
-    if (path !== CLI_LOGIN_PATH && !answer) return PASS;
-    if (!ownerOrAdmin(auth)) return void json(res, 403, { error: "only the owner or an admin allows a terminal" });
-    if (!answer) {
-      if (method !== "GET") return PASS;
-      return void json(res, 200, { requests: waiting().map(wire) });
-    }
-    if (method !== "POST") return PASS;
-    const request = waiting().find((candidate) => candidate.id === answer[1]);
-    if (!request) return void json(res, 404, { error: "that sign-in request ended" });
-    if (answer[2] === "deny") Object.assign(request, { state: "denied", answeredAt: now() });
-    else allow(request);
-    deps.changed();
-    json(res, request.state === "failed" ? 403 : 200, request.state === "failed" ? { error: request.error } : { ok: true, state: request.state });
+  /** Only the owner or an admin allows; every other method on these paths changes nothing and passes on. */
+  const allowed = ({ res, auth, json }: Pick<RouteContext, "res" | "auth" | "json">): boolean => {
+    if (ownerOrAdmin(auth)) return true;
+    void json(res, 403, { error: "only the owner or an admin allows a terminal" });
+    return false;
   };
+  const routes: RouteEntry[] = [
+    {
+      method: "GET",
+      path: CLI_LOGIN_PATH,
+      handler: async ({ res, auth, json }) => {
+        if (!allowed({ res, auth, json })) return;
+        return void json(res, 200, { requests: waiting().map(wire) });
+      },
+    },
+    {
+      method: "POST",
+      path: ANSWER,
+      handler: async ({ res, auth, json }, match) => {
+        if (!allowed({ res, auth, json })) return;
+        const request = waiting().find((candidate) => candidate.id === match![1]);
+        if (!request) return void json(res, 404, { error: "that sign-in request ended" });
+        if (match![2] === "deny") Object.assign(request, { state: "denied", answeredAt: now() });
+        else allow(request);
+        deps.changed();
+        json(res, request.state === "failed" ? 403 : 200, request.state === "failed" ? { error: request.error } : { ok: true, state: request.state });
+      },
+    },
+    {
+      method: "*",
+      path: CLI_LOGIN_PATH,
+      handler: async ({ res, auth, json }) => {
+        if (!allowed({ res, auth, json })) return;
+        return PASS;
+      },
+    },
+    {
+      method: "*",
+      path: ANSWER,
+      handler: async ({ res, auth, json }) => {
+        if (!allowed({ res, auth, json })) return;
+        return PASS;
+      },
+    },
+  ];
 
   return { open, routes, waiting: () => waiting().map(wire) };
 }

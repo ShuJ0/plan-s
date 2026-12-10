@@ -30,7 +30,7 @@ import { createBotComputersRoute, type BotComputersHost } from "./bot-computers.
 import { createComputerBrowsingRoutes, type ComputerBrowsingRouteDeps } from "./computer-browsing.ts";
 import { createComputerFramesRoutes, createMapFrames } from "./computer-frames.ts";
 import { createComputerUsageRoutes } from "./computer-usage.ts";
-import { dispatchRoutes, PASS, type RouteContext, type RouteEntry, type RouteHandler } from "./table.ts";
+import type { RouteContext, RouteEntry } from "./table.ts";
 
 /** "Delete" and "Delete and recreate" keep the desktop's website sign-ins: its Firefox profile moves into the workspace first. */
 async function keepSignInsBeforeRemove(target: LocalVmTarget): Promise<void> {
@@ -87,15 +87,13 @@ export interface ComputerServiceDeps {
   browserPageUrl: ComputerBrowsingRouteDeps["browserPageUrl"];
 }
 
-type RouteOutcome = typeof PASS | void;
-
 /** The computer routes' use cases; the route module only matches paths and methods. */
 export interface ComputerService {
   /** The computer usage, screens, bot list and browsing routes that share this domain's host closures. */
-  usage(ctx: RouteContext): Promise<RouteOutcome>;
-  screens(ctx: RouteContext): Promise<RouteOutcome>;
-  computerBots(ctx: RouteContext): Promise<RouteOutcome>;
-  browsing(ctx: RouteContext): Promise<RouteOutcome>;
+  usage: RouteEntry[];
+  screens: RouteEntry[];
+  computerBots: RouteEntry[];
+  browsing: RouteEntry[];
   teamComputers(ctx: RouteContext, m?: RegExpMatchArray | null): Promise<void>;
   cloudBoxes(ctx: RouteContext, m?: RegExpMatchArray | null): Promise<void>;
   cloudVps(ctx: RouteContext, m?: RegExpMatchArray | null): Promise<void>;
@@ -114,15 +112,13 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
     claimTeamComputerLifecycle, claimBotComputerLifecycle, claimCloudInventoryRequest, claimManagedCloudComputerMutation,
     claimManagedVpsMutation, cloudComputerUsed,
   } = deps;
-  /** This service composes tables into one handler: an entry that answers ends the dispatch; none leaves the request. */
-  const asHandler = (routes: readonly RouteEntry[]): RouteHandler => async (ctx) => (await dispatchRoutes(routes, ctx)) ? undefined : PASS;
-  const usage = asHandler(createComputerUsageRoutes(deps));
+  const usage = createComputerUsageRoutes(deps);
   // A map owner is a bot id or a team computer's key; a bot's hold may sit on the shared desktop's key.
   const frameDeps = { ...deps, computerControl: { snapshot: botComputerControlSnapshot } };
   const mapFrames = createMapFrames(frameDeps);
-  const frames = asHandler(createComputerFramesRoutes(frameDeps, mapFrames));
-  const botComputers = asHandler(createBotComputersRoute({ ...deps, frames: mapFrames }));
-  const browsing = asHandler(createComputerBrowsingRoutes(deps));
+  const frames = createComputerFramesRoutes(frameDeps, mapFrames);
+  const botComputers = createBotComputersRoute({ ...deps, frames: mapFrames });
+  const browsing = createComputerBrowsingRoutes(deps);
   const handleTeamComputers = async (ctx: RouteContext, m?: RegExpMatchArray | null): Promise<void> => {
     const { req, res, method, auth, json, readBody } = ctx;
     if (!m) {
@@ -478,10 +474,10 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
     });
   };
   return {
-    usage: (ctx) => usage(ctx),
-    screens: (ctx) => frames(ctx),
-    computerBots: (ctx) => botComputers(ctx),
-    browsing: (ctx) => browsing(ctx),
+    usage,
+    screens: frames,
+    computerBots: botComputers,
+    browsing,
     teamComputers: handleTeamComputers,
     cloudBoxes: handleCloudBoxes,
     cloudVps: handleCloudVps,

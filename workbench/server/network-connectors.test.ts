@@ -5,7 +5,7 @@ import { afterEach, expect, it } from "vitest";
 
 import { NetworkConnectorStore, NetworkLinks, networkSitesPrompt, readSites } from "./network-connectors.ts";
 import { createNetworkConnectorRoutes } from "./routes/network-connectors.ts";
-import { PASS, type RouteContext } from "./routes/pass.ts";
+import { dispatchRoutes, type RouteContext } from "./routes/pass.ts";
 import { createUpgrades } from "./routes/upgrades.ts";
 
 const dirs: string[] = [];
@@ -89,8 +89,7 @@ it("lets only the team's owner or an admin list, add and remove connectors, and 
       json: ((_res: unknown, status: number, value: unknown) => { answer = { status, body: value }; }) as never,
       readBody: (async () => body) as never,
     } satisfies RouteContext;
-    const passed = await routes(ctx);
-    return passed === PASS ? "pass" : answer!;
+    return await dispatchRoutes(routes, ctx) ? answer! : "pass";
   };
   expect(await call("GET", "/api/network-connectors", null, false)).toMatchObject({ status: 403 });
   expect(await call("POST", "/api/network-connectors", { name: "Head office", sites: ["snipeit.corp"] }, true)).toMatchObject({ status: 400, body: { error: expect.stringContaining('"snipeit.corp" isn\'t a site') } });

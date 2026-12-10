@@ -5,7 +5,7 @@ import { parseWhen, validZone, wallClockLabel, WHEN_HELP } from "../host/check-b
 import { checkBackList, CONDITION_MAX, NOTE_MAX, type CheckBacks } from "../host/check-backs.ts";
 import type { WorkOrigin } from "../peer-provenance.ts";
 import { refusalText } from "../user-errors.ts";
-import { PASS, type RouteHandler } from "./table.ts";
+import { PASS, type RouteEntry, type RouteHandler } from "./table.ts";
 
 export const CHECK_BACK_MESSAGES = {
   notYours: "This conversation is not yours.",
@@ -102,17 +102,27 @@ export interface CheckBackRoutesDeps {
   refusal(auth: RequestAuth, threadId: string, messageId: string): string | null;
 }
 
+const CANCEL = /^\/api\/check-backs\/([\w-]+)\/cancel$/;
+
 /** The line's Cancel. Only a person's press reaches it: no bot tool calls this route. */
-export function createCheckBackRoutes(deps: CheckBackRoutesDeps): RouteHandler {
-  return async ({ res, path, method, auth, json }) => {
-    const match = /^\/api\/check-backs\/([\w-]+)\/cancel$/.exec(path);
-    if (!match) return PASS;
-    if (method !== "POST") return json(res, 405, { error: "method not allowed" });
-    const record = deps.checkBacks.get(match[1]!);
-    if (!record || !deps.sees(auth, record.threadId)) return json(res, 404, { error: "That check-back already ran or was cancelled." });
-    const refused = deps.refusal(auth, record.threadId, record.lineMessageId ?? record.id);
-    if (refused) return json(res, 403, refusalText(refused));
-    if (!deps.checkBacks.cancel(record.id)) return json(res, 409, { error: "That check-back already started." });
-    return json(res, 200, { ok: true });
-  };
+export function createCheckBackRoutes(deps: CheckBackRoutesDeps): RouteEntry[] {
+  return [
+    {
+      method: "POST",
+      path: CANCEL,
+      handler: async ({ res, auth, json }, match) => {
+        const record = deps.checkBacks.get(match![1]!);
+        if (!record || !deps.sees(auth, record.threadId)) return json(res, 404, { error: "That check-back already ran or was cancelled." });
+        const refused = deps.refusal(auth, record.threadId, record.lineMessageId ?? record.id);
+        if (refused) return json(res, 403, refusalText(refused));
+        if (!deps.checkBacks.cancel(record.id)) return json(res, 409, { error: "That check-back already started." });
+        return json(res, 200, { ok: true });
+      },
+    },
+    {
+      method: "*",
+      path: CANCEL,
+      handler: async ({ res, json }) => json(res, 405, { error: "method not allowed" }),
+    },
+  ];
 }

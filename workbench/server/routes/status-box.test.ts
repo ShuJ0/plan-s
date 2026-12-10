@@ -8,7 +8,7 @@ import { createStatusRoutes, type StatusRouteDeps } from "./status.ts";
 import { dispatchRoutes } from "./table.ts";
 
 async function health(boxOn?: () => boolean, eventLogDrops?: () => { events: number; bytes: number }): Promise<Record<string, unknown>> {
-  const routes = [createStatusRoutes({ staticDir: null, sharedWorkspaceFullAccessEnabled: () => false, ...(boxOn ? { boxOn } : {}), ...(eventLogDrops ? { eventLogDrops } : {}) } as unknown as StatusRouteDeps)];
+  const routes = [...createStatusRoutes({ staticDir: null, sharedWorkspaceFullAccessEnabled: () => false, ...(boxOn ? { boxOn } : {}), ...(eventLogDrops ? { eventLogDrops } : {}) } as unknown as StatusRouteDeps)];
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     await dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: { kind: "loopback", scopes: ["client"], trust: "service" }, json, readBody });

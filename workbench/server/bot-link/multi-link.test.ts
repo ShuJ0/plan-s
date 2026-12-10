@@ -11,6 +11,7 @@ import { z } from "zod";
 import { createCoordinator, type CoordinateBotsCall, type Coordinator, type CoordinatorHost } from "../coordinator.ts";
 import { environmentDescriptor } from "../environment.ts";
 import { readBody } from "../harness/http.ts";
+import { dispatchRoutes } from "../routes/table.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { createBotLinkRoutes } from "../routes/bot-link.ts";
 import type { SessionRecord } from "../sessions.ts";
@@ -99,7 +100,7 @@ function place(label: string, bots: Bot[], kind?: PlaceKind, version?: number) {
         if (url.pathname === SYNC_PATH) for (const raw of (body as { frames?: unknown[] } | null)?.frames ?? []) { const frame = frameSchema.safeParse(raw); if (frame.success) taken.push(frame.data); }
         return body;
       };
-      void routes({ req, res, url, path: url.pathname, method: req.method ?? "GET", auth: auth(req), json: json as never, readBody: read as never })
+      void dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: auth(req), json: json as never, readBody: read as never })
         .catch((error) => { if (!res.headersSent) json(res, 500, { error: String(error) }); });
     });
     http.on("connection", (socket) => { sockets.add(socket); socket.on("close", () => sockets.delete(socket)); });
