@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import { createLentMcp, isLoopbackUrl, LENT_MCP_PATH, lentLine, needsTheirComputer, type HereChecks, type LentMcpDeps } from "./lent-mcp.ts";
 import type { StoredMcpServer } from "./mcp-registry.ts";
-import { PASS } from "./routes/table.ts";
 import type { SharedComputers } from "./shared-computers.ts";
 
 const MAC = { environmentId: "11111111-1111-4111-8111-111111111111", label: "Ada's Mac" };
@@ -202,7 +201,7 @@ describe("the MCP endpoint a turn's engine reaches", () => {
     const called = await route(lent, `${LENT_MCP_PATH}local`, rpc("tools/call", { name: "search" }));
     expect(called.json.mock.calls[0]![2].result).toEqual({ content: [{ type: "text", text: "Ada's Mac is busy" }], isError: true });
     expect((await route(lent, `${LENT_MCP_PATH}local`, null, "GET")).res.writeHead).toHaveBeenCalledWith(405, { allow: "POST" });
-    expect((await route(lent, "/api/internal/shared-computers", {})).out).toBe(PASS);
+    expect((await route(lent, "/api/internal/shared-computers", {})).out).toBe(false);
     expect((await route(lent, `${LENT_MCP_PATH}local`, rpc("resources/list"))).json.mock.calls[0]![2].error.code).toBe(-32601);
   });
 });

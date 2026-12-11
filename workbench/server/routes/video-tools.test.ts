@@ -9,7 +9,6 @@ import { FAKE_CLIP, startFakeOpenRouterVideo, type FakeOpenRouterVideo } from ".
 import { createVideoDailyCap, VIDEO_DAY_FILE } from "../video-daily-cap.ts";
 import { createVideoProviders, VIDEO_DEADLINE_MS, type VideoCredentials } from "../video-generation.ts";
 import { createVideoToolRoutes, createVideoToolService, generateVideoForTurn, VIDEO_MESSAGES, type VideoToolDeps } from "./video-tools.ts";
-import { PASS } from "./table.ts";
 
 const KEY = "sk-or-v1-secret";
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64");
@@ -298,7 +297,7 @@ describe("the generate_video route", () => {
           method: req.method ?? "", path: req.url ?? "", res,
           json: (out, status, sent) => { out.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(sent)); },
           readBody: async () => JSON.parse(body) as unknown, folders: t.deps.folders, threadId: "thread", requireActive: () => {}, personTurn: true, show: t.deps.show,
-        }).then((out) => { if (out === PASS) { passed.push(req.url); res.writeHead(404).end(); } });
+        }).then((out) => { if (!out) { passed.push(req.url); res.writeHead(404).end(); } });
       });
     });
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));

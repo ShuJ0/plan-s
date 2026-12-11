@@ -39,6 +39,7 @@ const auth: RequestAuth = { kind: "loopback", scopes: ["admin", "client"] };
 /** Only the deps this route reads are real; the rest throw when a new route reaches them. */
 function deps(cap: InternalCapability | null): InternalRouteDeps {
   const pass = async () => PASS;
+  const decline = async () => false;
   const real: Record<string, unknown> = {
     authorizedInternalCapability: () => cap,
     lateToolResults: { endedTurnCapability: () => null },
@@ -62,18 +63,18 @@ function deps(cap: InternalCapability | null): InternalRouteDeps {
     directRequestOwners: { get: () => undefined },
     messageFileRootsForThread: () => [],
     teamConnections: { actsForAdmin: () => false, turnPerson: () => null },
-    lentMcp: { route: pass },
-    internalToolRoutes: pass,
-    waitRoutes: pass,
+    lentMcp: { route: decline },
+    internalToolRoutes: decline,
+    waitRoutes: decline,
     waitTurnChecks: () => ({}),
-    teamMessages: { internal: pass },
+    teamMessages: { internal: decline },
     computerAsks: null,
-    meetingsHost: { internal: pass },
-    imageTools: { internal: pass },
-    videoTools: { internal: pass },
-    speechTools: { internal: pass },
-    share: { tool: pass },
-    publishedPages: { internal: pass },
+    meetingsHost: { internal: decline },
+    imageTools: { internal: decline },
+    videoTools: { internal: decline },
+    speechTools: { internal: decline },
+    share: { tool: decline },
+    publishedPages: { internal: decline },
     turnCallSignals: { signal: () => new AbortController().signal },
     appTriggers: { internalRoutes: () => pass },
     skillBurgerRuns: { routesFor: () => pass },

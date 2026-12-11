@@ -51,8 +51,8 @@ const unpublishBody = z.object({ page_id: pageId, path: z.string().max(4096).opt
 const hostPath = (path: string, vmWorkspace: string | null) => vmWorkspace ? guestWorkspaceToHost(path, VM_WORKSPACE_GUEST, vmWorkspace) ?? path : path;
 
 export function createPagesInternalRoutes(publisher: PagePublisher) {
-  return async (ctx: PagesInternalContext): Promise<typeof PASS | void> => {
-    if (ctx.method !== "POST" || (ctx.path !== PUBLISH && ctx.path !== UNPUBLISH)) return PASS;
+  return async (ctx: PagesInternalContext): Promise<boolean> => {
+    if (ctx.method !== "POST" || (ctx.path !== PUBLISH && ctx.path !== UNPUBLISH)) return false;
     const raw = await ctx.readBody();
     const { roots, vmWorkspace } = await ctx.folders();
     const folders = vmWorkspace ? [vmWorkspace, ...roots] : roots;
@@ -61,18 +61,25 @@ export function createPagesInternalRoutes(publisher: PagePublisher) {
     let outcome;
     if (ctx.path === PUBLISH) {
       const body = publishBody.safeParse(raw ?? {});
-      if (!body.success) return void ctx.json(ctx.res, 400, { error: "publish_page takes path, title and optionally page_id (text), live (true or false) and visibility (public or owner)." });
+      if (!body.success) {
+        ctx.json(ctx.res, 400, { error: "publish_page takes path, title and optionally page_id (text), live (true or false) and visibility (public or owner)." });
+        return true;
+      }
       outcome = await publisher.publish({ botId: ctx.botId, threadId: ctx.threadId, path: hostPath(body.data.path, vmWorkspace), title: body.data.title,
         ...(body.data.page_id ? { pageId: body.data.page_id } : {}), ...(body.data.live !== undefined ? { live: body.data.live } : {}),
         ...(body.data.visibility ? { visibility: body.data.visibility } : {}),
         roots: folders, post: ctx.post, call });
     } else {
       const body = unpublishBody.safeParse(raw ?? {});
-      if (!body.success) return void ctx.json(ctx.res, 400, { error: "unpublish_page takes page_id, or the path the page was published from." });
+      if (!body.success) {
+        ctx.json(ctx.res, 400, { error: "unpublish_page takes page_id, or the path the page was published from." });
+        return true;
+      }
       outcome = await publisher.unpublish({ ...(body.data.page_id ? { pageId: body.data.page_id } : {}),
         ...(body.data.path ? { path: hostPath(body.data.path, vmWorkspace) } : {}), botId: ctx.botId, roots: folders, call });
     }
     ctx.json(ctx.res, outcome.status, outcome.status === 200 ? { ok: true, text: outcome.text } : { error: outcome.text });
+    return true;
   };
 }
 

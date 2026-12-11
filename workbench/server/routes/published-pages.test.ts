@@ -32,8 +32,8 @@ async function internal(handler: ReturnType<typeof createPagesInternalRoutes>, i
 describe("the page tools' internal routes", () => {
   it("passes requests that are not its own", async () => {
     const handler = createPagesInternalRoutes(fakePublisher());
-    expect((await internal(handler, { path: "/api/internal/attach-file" })).out).toBe(PASS);
-    expect((await internal(handler, { method: "GET" })).out).toBe(PASS);
+    expect((await internal(handler, { path: "/api/internal/attach-file" })).out).toBe(false);
+    expect((await internal(handler, { method: "GET" })).out).toBe(false);
   });
 
   it("publishes as the capability's own bot and conversation, from its own folders, whatever the body says", async () => {

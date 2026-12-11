@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { OutboundHoldBot } from "../outbound-hold.ts";
-import { PASS } from "../routes/table.ts";
 import type { MeetingRecord, Meetings } from "./manager.ts";
 import { createMeetingRoutes, type MeetingRouteDeps } from "./routes.ts";
 
@@ -45,7 +44,7 @@ function setup(current: MeetingRecord, over: Partial<MeetingRouteDeps> = {}) {
       method: "POST", path: `/api/internal/meetings/${action}`, res: {} as ServerResponse, readBody: async () => body, bot, threadId: "t1", active: () => true,
       json: ((_res: ServerResponse, status: number, value: unknown) => { out = { status, body: value }; }) as never,
     });
-    return handled === PASS ? "pass" : out!;
+    return handled ? out! : "pass";
   };
   return { call, meetings, hold, beforeDispatch, markOutside, postNotes };
 }

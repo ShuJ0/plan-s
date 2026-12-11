@@ -7,7 +7,6 @@ import type { Surface } from "../../shared/wire.ts";
 import type { json as sendJson } from "../harness/http.ts";
 import { expandHome } from "../wait-probes.ts";
 import { WAIT_WAKE_MS, waitList, type NewWaitCondition, type WaitManager, type WaitSetBy } from "../waits.ts";
-import { PASS } from "./table.ts";
 
 const WAITS = "/api/internal/waits";
 const CANCEL = "/api/internal/waits/cancel";
@@ -193,48 +192,49 @@ export interface WaitRouteContext {
  */
 export function createWaitRoutes(deps: { waits: Pick<WaitManager, "create" | "list" | "cancel">; home?: () => string; cloudHome?: boolean; sleeps?: boolean }) {
   const home = deps.home ?? homedir;
-  return async (ctx: WaitRouteContext): Promise<typeof PASS | void> => {
+  return async (ctx: WaitRouteContext): Promise<boolean> => {
     const { res, json } = ctx;
+    const answer = (status: number, body: unknown): true => { json(res, status, body); return true; };
     const here = () => deps.waits.list(ctx.botId).filter((wait) => wait.threadId === ctx.threadId);
     if (ctx.method === "GET" && ctx.path === WAITS) {
-      if (ctx.sourceRefusal("create", undefined) === WAIT_MESSAGES.notYours) return void json(res, 403, { error: WAIT_MESSAGES.notYours });
+      if (ctx.sourceRefusal("create", undefined) === WAIT_MESSAGES.notYours) return answer(403, { error: WAIT_MESSAGES.notYours });
       const mine = here();
-      return void json(res, 200, { text: mine.length ? waitList(mine) : WAIT_MESSAGES.none });
+      return answer(200, { text: mine.length ? waitList(mine) : WAIT_MESSAGES.none });
     }
-    if (ctx.method !== "POST" || (ctx.path !== WAITS && ctx.path !== CANCEL)) return PASS;
+    if (ctx.method !== "POST" || (ctx.path !== WAITS && ctx.path !== CANCEL)) return false;
 
     const assignmentId = ctx.assignmentId?.();
     const continuation = ctx.continuationAllowed?.() === true;
     const refusal = ctx.sourceRefusal(ctx.path === CANCEL ? "cancel" : "create", assignmentId);
-    if (refusal) return void json(res, 403, { error: refusal });
+    if (refusal) return answer(403, { error: refusal });
     const body = await ctx.readBody();
-    if (assignmentId !== undefined && ctx.assignmentId?.() !== assignmentId) return void json(res, 403, { error: WAIT_MESSAGES.notPerson });
+    if (assignmentId !== undefined && ctx.assignmentId?.() !== assignmentId) return answer(403, { error: WAIT_MESSAGES.notPerson });
 
     if (ctx.path === CANCEL) {
-      if (!here().length) return void json(res, 404, { error: WAIT_MESSAGES.noneToCancel });
+      if (!here().length) return answer(404, { error: WAIT_MESSAGES.noneToCancel });
       const id = isRecord(body) ? body.id : undefined;
-      if (typeof id !== "string" || !id) return void json(res, 400, { error: "id: the wait id from list_waits." });
+      if (typeof id !== "string" || !id) return answer(400, { error: "id: the wait id from list_waits." });
       const stopped = here().some((wait) => wait.id === id) ? deps.waits.cancel(id, ctx.botId) : null;
-      if (!stopped) return void json(res, 404, { error: WAIT_MESSAGES.noWait });
-      return void json(res, 200, { text: `Stopped waiting for ${stopped.label}.` });
+      if (!stopped) return answer(404, { error: WAIT_MESSAGES.noWait });
+      return answer(200, { text: `Stopped waiting for ${stopped.label}.` });
     }
 
     const parsed = parseWaitRequest(body, home());
-    if (!parsed.ok) return void json(res, 400, { error: parsed.error });
+    if (!parsed.ok) return answer(400, { error: parsed.error });
     const { request } = parsed;
-    if (request.followUp && ctx.guest()) return void json(res, 403, { error: WAIT_MESSAGES.guestFollowUp });
+    if (request.followUp && ctx.guest()) return answer(403, { error: WAIT_MESSAGES.guestFollowUp });
     if (request.kind.startsWith("file_") || request.kind.startsWith("process_")) {
       const away = ctx.hostRefusal();
-      if (away) return void json(res, 403, { error: away });
+      if (away) return answer(403, { error: away });
     }
 
     let condition: NewWaitCondition;
     if (request.kind === "bot_idle") {
       const peer = ctx.peer(request.bot!);
-      if (peer === "self") return void json(res, 400, { error: WAIT_MESSAGES.self });
+      if (peer === "self") return answer(400, { error: WAIT_MESSAGES.self });
       if (!peer) {
         const away = ctx.elsewhere?.(request.bot!) ?? null;
-        return void json(res, 400, { error: !away ? WAIT_MESSAGES.noPeer : "where" in away ? away.where : `${WAIT_MESSAGES.noPeer} ${away.hint}` });
+        return answer(400, { error: !away ? WAIT_MESSAGES.noPeer : "where" in away ? away.where : `${WAIT_MESSAGES.noPeer} ${away.hint}` });
       }
       condition = { kind: "bot_idle", botId: peer.id, botName: peer.name };
     } else if (request.kind === "url_contains" || request.kind === "url_missing") {
@@ -262,8 +262,8 @@ export function createWaitRoutes(deps: { waits: Pick<WaitManager, "create" | "li
         },
       } : {}),
     });
-    if (result.state === "refused") return void json(res, result.status, { error: result.error });
-    if (result.state === "already") return void json(res, 200, { text: request.followUp
+    if (result.state === "refused") return answer(result.status, { error: result.error });
+    if (result.state === "already") return answer(200, { text: request.followUp
       ? `${result.text}\nCarry out follow_up now in this turn: ${request.followUp}`
       : result.text });
     const { wait, note } = result;
@@ -271,6 +271,6 @@ export function createWaitRoutes(deps: { waits: Pick<WaitManager, "create" | "li
     const every = WAIT_WAKE_MS / 60_000;
     const sleeps = deps.sleeps ? ` While My Cloud sleeps it wakes to check every ${every} minutes, so the message can come up to ${every} minutes late: tell the person that too.` : "";
     const text = `Waiting for ${wait.label} (wait id ${wait.id}): plain checks, no AI, until ${iso(wait.expiresAt)}. When it happens a message lands in this chat${then}.${sleeps} Tell the person in one sentence; do not keep checking yourself.`;
-    return void json(res, 201, { text: note ? `${text}\n\n${note}` : text });
+    return answer(201, { text: note ? `${text}\n\n${note}` : text });
   };
 }

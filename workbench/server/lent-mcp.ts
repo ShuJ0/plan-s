@@ -16,7 +16,6 @@ import { augmentedPath } from "./env-path.ts";
 import { deviceWord, type LentPlatform } from "./lent-computers.ts";
 import type { McpProbeResult } from "./mcp-probe.ts";
 import { isRemoteMcpServer, mcpServerServes, parseStoredMcpServer, type McpRunsOn, type StoredMcpServer } from "./mcp-registry.ts";
-import { PASS } from "./routes/table.ts";
 import type { LentMcpServer, McpCaller, SharedComputers } from "./shared-computers.ts";
 import type { McpKeys } from "./vault/mcp-keys.ts";
 
@@ -279,13 +278,14 @@ export function createLentMcp(deps: LentMcpDeps) {
     },
 
     /** Runs only once the turn's bearer is checked. */
-    async route(ctx: { method: string; path: string; req: IncomingMessage; res: ServerResponse; turn: Turn; readBody(): Promise<unknown>; json(res: ServerResponse, status: number, body: unknown): void }): Promise<typeof PASS | void> {
-      if (!isLentMcpPath(ctx.path)) return PASS;
+    async route(ctx: { method: string; path: string; req: IncomingMessage; res: ServerResponse; turn: Turn; readBody(): Promise<unknown>; json(res: ServerResponse, status: number, body: unknown): void }): Promise<boolean> {
+      if (!isLentMcpPath(ctx.path)) return false;
       const name = ctx.path.slice(LENT_MCP_PATH.length);
-      if (ctx.method !== "POST") { ctx.res.writeHead(405, { allow: "POST" }).end(); return; }
+      if (ctx.method !== "POST") { ctx.res.writeHead(405, { allow: "POST" }).end(); return true; }
       const answer = await rpc(name, await ctx.readBody(), ctx.turn);
-      if (answer === undefined) { ctx.res.writeHead(202).end(); return; }
+      if (answer === undefined) { ctx.res.writeHead(202).end(); return true; }
       ctx.json(ctx.res, 200, answer);
+      return true;
     },
 
     async test(name: string, server: StoredMcpServer & { runsOn: McpRunsOn }, principal: string | null, signal: AbortSignal): Promise<{ status: 200; body: McpProbeResult } | { status: 409; error: string }> {
