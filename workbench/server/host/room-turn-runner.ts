@@ -21,7 +21,6 @@ import { botMoveRefusal } from "../bot-moves.ts";
 import { attachmentsForBox } from "../box-attachments.ts";
 import { canWorkOnCloud } from "../cloud-computer.ts";
 import { builtInBrowserEnabled, claudeUserMcpEnabled, DATA_DIR, localVmMode, roomTurnTimeoutMinutes, skillAuthoringEnabled } from "../config.ts";
-import type { LocalVmTarget } from "../container-computer.ts";
 import type { ModelSelection, RuntimeEvent } from "../contracts.ts";
 import type { HostTurnResult } from "../coordinator.ts";
 import type { GoalStepOutcome } from "../group-goal-run.ts";
@@ -74,7 +73,7 @@ import type { LiveGoalRun } from "./goal-cards.ts";
 import type { RemoteComputerProvider } from "./remote-computer.ts";
 import type { RoomRoundLine } from "./room-jobs.ts";
 import type { RoomSpeaker } from "./room-speaker.ts";
-import { mountTurnPlace, planTurnPlace, ROOM_MEMBER_TURN, type PlacedTurn } from "./turn-place.ts";
+import { mountTurnPlace, planTurnPlace, releaseTurnPlace, ROOM_MEMBER_TURN, type PlacedTurn } from "./turn-place.ts";
 import type { TurnRunnerDeps } from "./turn-runner.ts";
 
 export type GroupTurnOperation = {
@@ -122,7 +121,6 @@ export type RoomTurnRunnerDeps = TurnRunnerDeps & {
   roomTurnBlocked: (botId: string, threadId: string) => boolean;
   roomTurnStarted: (generation: string, operation: unknown) => void;
   cloudHomeLendingRefusal: (_turn: unknown) => null;
-  localVmTargetForBot: (botId: string) => LocalVmTarget;
   routineTriggerOf: (threadId: string) => RoutineRunTrigger | undefined;
   roomTranscript: { window: (threadId: string, userName: PersonName, textOverrides?: ReadonlyArray<{ messageId: string; text: string; }>, readerBotId?: string) => import("./room-transcript.ts").RoomWindow; };
   roomStallCompletions: RoomTurnStallRegistry;
@@ -275,9 +273,8 @@ async function runClaimedGroupMemberTurn(
   let unregisterSetupStall = () => {};
   let roomComputerKind: "local" | "vps" | "box" | null = null;
   const releaseRoomVmLease = () => {
-    roomPlace?.release();
+    releaseTurnPlace(roomPlace, () => releaseTurnResources(resourceOwner));
     roomPlace = undefined;
-    releaseTurnResources(resourceOwner);
   };
   let roomOutcome: GroupMemberTurnOutcome | undefined;
   let roomReply = "";

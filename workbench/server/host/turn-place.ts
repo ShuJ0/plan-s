@@ -269,8 +269,15 @@ export type PlacedTurn = {
   release(): void;
 };
 
-/** A lease releases nothing once a newer turn holds the Local VM target or the thread's turn resources: only what
- * this turn still holds is its own to release. */
+/** The one way a turn lets go of its computer: the mount's lease first, synchronously, then the resources the turn
+ * claimed with it. A retained end is a caller that never calls this. */
+export function releaseTurnPlace(placed: PlacedTurn | null | undefined, releaseTurn: () => void): void {
+  placed?.release();
+  releaseTurn();
+}
+
+/** A lease releases nothing once a newer turn holds the thread's turn resources, or the Local VM target it claimed:
+ * only what this turn still holds is its own to release. */
 export function leaseStillHeld(
   lease: TurnLease,
   facts: {
@@ -278,9 +285,10 @@ export function leaseStillHeld(
     readonly resourceOwners: ReadonlyMap<string, TurnOwner>;
   },
 ): boolean {
-  if (lease.localVm) return facts.threadTargets.get(lease.threadId) === lease.localVm;
   const owner = facts.resourceOwners.get(lease.threadId);
-  return !owner || owner.generation === lease.generation;
+  const stillThisTurn = !owner || owner.generation === lease.generation;
+  if (lease.localVm) return stillThisTurn && facts.threadTargets.get(lease.threadId) === lease.localVm;
+  return stillThisTurn;
 }
 
 const MOUNT_LABEL: Readonly<Record<TurnPlaceAttempt["mount"], string>> = {
