@@ -1,6 +1,6 @@
 import type { Bot } from "@/state/store";
 import { t } from "@/lib/i18n";
-import { EffortRow } from "./ModelPicker";
+import { EffortRow } from "./model-picker-parts";
 
 export function BusyModelMenu({ bot, threadId, variants }: { bot: Bot; threadId?: string; variants: boolean }) {
   return (

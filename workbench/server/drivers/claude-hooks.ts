@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
-import { homedir } from "node:os";
-import { isAbsolute, join, normalize } from "node:path";
+import { join } from "node:path";
+
+import { resolveClaudeConfigDir } from "../claude-config.ts";
 
 /** Hooks for the private --settings file. Claude Code runs each command with the event JSON on
  * stdin and applies any hookSpecificOutput it prints. */
@@ -20,16 +21,6 @@ export function claudeHookSettings(helperPath: string, platform: NodeJS.Platform
     PreCompact: [{ matcher: "", hooks: [hook] }],
     SessionStart: [{ matcher: "compact", hooks: [hook] }],
   };
-}
-
-export function resolveClaudeConfigDir(configDir?: string, env: NodeJS.ProcessEnv = process.env): string {
-  const home = env.HOME || env.USERPROFILE || homedir();
-  const configured = configDir?.trim() || env.CLAUDE_CONFIG_DIR?.trim() || join(home, ".claude");
-  const expanded = configured === "~" ? home : configured.startsWith("~/") ? join(home, configured.slice(2)) : configured;
-  if (!isAbsolute(expanded) || /[\p{Cc}\p{Cf}]/u.test(expanded)) {
-    throw new Error("claude: configDir must be an absolute path or start with ~/");
-  }
-  return normalize(expanded);
 }
 
 /** OMB_CLAUDE_USER_HOOKS=1: the user's own hooks from ~/.claude/settings.json join the turn, event by event,

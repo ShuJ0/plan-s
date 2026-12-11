@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode }
 
 import type { LayerKind } from "../../../shared/skill-burger/layers";
 import { cn } from "@/lib/cn";
-import { LayerIcon } from "./SkillBurger";
+import { LayerIcon } from "./icons";
 
 /** At most this many app marks: a long run never turns the pill into a bar. */
 export const PILL_ICONS = 4;

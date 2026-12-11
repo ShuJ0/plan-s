@@ -18,7 +18,7 @@ import {
   previewKeyAction,
   wrappedImageIndex,
   type PreviewImage,
-} from "./AttachmentPreview";
+} from "./attachment-preview-model";
 import { CopyImageButton } from "./CopyImageButton";
 import { usePreviewZoom } from "./preview-zoom";
 
