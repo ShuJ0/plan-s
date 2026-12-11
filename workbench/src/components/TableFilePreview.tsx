@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LoaderCircle, Table2 } from "lucide-react";
-import { requestMessageFile, type MessageAttachmentContext } from "./AttachmentPreview";
+import { requestMessageFile, type MessageAttachmentContext } from "./message-attachment-context";
 import { OutsideWorkspacePreview, canOpenOutsideWorkspace, refusedAsOutsideWorkspace } from "./OutsideWorkspacePreview";
 import { RichTable, TableDialog } from "./RichTable";
 import { useFileBesideChat } from "@/lib/file-preview";

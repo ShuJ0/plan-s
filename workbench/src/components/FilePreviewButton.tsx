@@ -1,4 +1,4 @@
-import type { MessageAttachmentContext } from "./AttachmentPreview";
+import type { MessageAttachmentContext } from "./message-attachment-context";
 import { HtmlFileButton, isHtmlFile } from "./HtmlFilePreview";
 import { TableFileButton } from "./TableFilePreview";
 
