@@ -21,7 +21,6 @@ import { botMoveRefusal } from "../bot-moves.ts";
 import { attachmentsForBox } from "../box-attachments.ts";
 import { canWorkOnCloud } from "../cloud-computer.ts";
 import { builtInBrowserEnabled, claudeUserMcpEnabled, DATA_DIR, localVmMode, roomTurnTimeoutMinutes, skillAuthoringEnabled } from "../config.ts";
-import type { LocalVmTarget } from "../container-computer.ts";
 import type { ModelSelection, RuntimeEvent } from "../contracts.ts";
 import type { HostTurnResult } from "../coordinator.ts";
 import type { GoalStepOutcome } from "../group-goal-run.ts";
@@ -29,7 +28,6 @@ import { markGroupThreadUnreadAfterTurn } from "../group-task-state.ts";
 import type { EventBus } from "../harness/bus.ts";
 import { installedPlaybookInstructions } from "../installed-playbooks.ts";
 import { localComputerAllowed } from "../local-routing.ts";
-import { containerComputerMcp } from "../local-vm-box.ts";
 import { attachCustomMcp } from "../mcp-result-budget.ts";
 import { assertModelVariantSupported, memberTurnSelection } from "../member-turn.ts";
 import { beginMemoryTurn } from "../memory-journal.ts";
@@ -75,6 +73,7 @@ import type { LiveGoalRun } from "./goal-cards.ts";
 import type { RemoteComputerProvider } from "./remote-computer.ts";
 import type { RoomRoundLine } from "./room-jobs.ts";
 import type { RoomSpeaker } from "./room-speaker.ts";
+import { mountTurnPlace, planTurnPlace, releaseTurnPlace, ROOM_MEMBER_TURN, type PlacedTurn } from "./turn-place.ts";
 import type { TurnRunnerDeps } from "./turn-runner.ts";
 
 export type GroupTurnOperation = {
@@ -122,7 +121,6 @@ export type RoomTurnRunnerDeps = TurnRunnerDeps & {
   roomTurnBlocked: (botId: string, threadId: string) => boolean;
   roomTurnStarted: (generation: string, operation: unknown) => void;
   cloudHomeLendingRefusal: (_turn: unknown) => null;
-  localVmTargetForBot: (botId: string) => LocalVmTarget;
   routineTriggerOf: (threadId: string) => RoutineRunTrigger | undefined;
   roomTranscript: { window: (threadId: string, userName: PersonName, textOverrides?: ReadonlyArray<{ messageId: string; text: string; }>, readerBotId?: string) => import("./room-transcript.ts").RoomWindow; };
   roomStallCompletions: RoomTurnStallRegistry;
@@ -152,7 +150,8 @@ export type RoomTurnRunnerDeps = TurnRunnerDeps & {
 };
 
 export function createRoomTurnRunner(deps: RoomTurnRunnerDeps) {
-  const { CLOUD_HOME, CLOUD_HOME_LENDER, CLOUD_PERSONAL, CLOUD_TEAM, HOSTED_WORKSPACE, activeInternalGenerationByThread, agentsIntegration, appLanguage, asPlaceFailure, autoRecallPrompt, availableSkills, beginInternalCapabilityGeneration, bindInternalCapabilityToProviderTurn, bindTurnComputer, botHolds, botLink, botLogins, browserIntegration, browserPromptFor, cfg, chatAppsMcp, clearCancelledProviderHandshake, cloudEngine, cloudGuestDriven, cloudGuestDrivenHandoff, cloudGuestOpened, cloudLendingTurn, cloudLifecycleBusyBots, cloudNotConfigured, computerPlaceRefusal, confinedWhy, controlIntegration, coordinator, dataIntegration, dataPrompt, directCoordinationSettlers, drainQueuedSends, emailHost, emailIntegration, engineImages, foreignTurns, gmailDrafts, guestDrivenTurns, guestEngineRefusal, handoffOpener, hooksEnabled, hooksIntegration, inheritedTeamComputer, isUnattended, lendingEnabled, lendingMemory, lentMcp, limitTakeover, linkLimits, localVmActiveThreads, localVmIdleFor, localVmImageBusy, localVmLeaseFor, localVmLifecycleBusy, localVmModeChangeBusy, localVmOwnerBusy, localVmSeatPool, localVmTargetForThread, localVmThreadTargets, managedPolicy, mcpServersHost, messageFileRootsForThread, mountBotCloudComputer, mountBotVps, mountHostComputer, mountTeamCloudComputer, moveFreeze, noteForeignTurn, pendingCancelledProviderHandshakes, placesElsewhere, policyModelRefusal, providerConfigs, providerInstancesChanging, providerTransitionForTurn, readyLocalVmForTurn, recentWorkFilter, recentWorkSources, recordTurnPlace, registry, releaseLocalVmThread, releaseTurnResources, retireProviderTurn, revokeEarlierTurnCapabilities, revokeInternalCapabilityGeneration, runningTurnEngines, settleDirectCoordination, sharedComputers, skillsHost, startScreenPoller, stopScreenPoller, store, teamComputerPrompt, teamConnections, teamHost, teamMessages, threadLanguage, toolScopeForTurn, turnPromptBytes, turnResourceOwners, usageCapGate, userNameFor, vaultReaders, vpsThreadEnded, vpsThreadStarted, waitForLocalVmUpdate, watchdog, workspaceMaintenance, activeGroupSpeaker, approvalAsk, broadcast, bus, clearHeldReplay, cloudHomeLendingRefusal, goalTurns, groupSpeakers, heldInterrupts, heldReplayFor, latestRoomTextId, localVmTargetForBot, markCancelledProviderHandshake, nativeCompactTokens, noteHeldSkip, publicGroupState, roomHeld, roomLimits, roomMemberContexts, roomMemberLock, roomPeople, roomReactionNotes, roomRun, roomSessions, roomStallCompletions, roomTranscript, roomTurnApprovalMode, roomTurnBlocked, roomTurnLevels, roomTurnStarted, routineTriggerOf, shouldIgnoreProviderEvent, stoppedTurnText, summaryReasks, turnProvider, unansweredApprovals, usageTrace, waitForChatRoomMember , ComputerWaitParked, DirectTurnSetupCancelled } = deps;
+  const { CLOUD_HOME, CLOUD_HOME_LENDER, CLOUD_PERSONAL, CLOUD_TEAM, HOSTED_WORKSPACE, activeInternalGenerationByThread, agentsIntegration, appLanguage, asPlaceFailure, autoRecallPrompt, availableSkills, beginInternalCapabilityGeneration, bindInternalCapabilityToProviderTurn, botHolds, botLink, botLogins, browserIntegration, browserPromptFor, cfg, chatAppsMcp, clearCancelledProviderHandshake, cloudEngine, cloudGuestDriven, cloudGuestDrivenHandoff, cloudGuestOpened, cloudLendingTurn, cloudLifecycleBusyBots, cloudNotConfigured, computerPlaceRefusal, confinedWhy, coordinator, dataIntegration, dataPrompt, directCoordinationSettlers, drainQueuedSends, emailHost, emailIntegration, engineImages, foreignTurns, gmailDrafts, guestDrivenTurns, guestEngineRefusal, handoffOpener, hooksEnabled, hooksIntegration, inheritedTeamComputer, isUnattended, lendingEnabled, lendingMemory, lentMcp, limitTakeover, linkLimits, managedPolicy, mcpServersHost, messageFileRootsForThread, moveFreeze, noteForeignTurn, pendingCancelledProviderHandshakes, placesElsewhere, policyModelRefusal, providerConfigs, providerInstancesChanging, providerTransitionForTurn, recentWorkFilter, recentWorkSources, recordTurnPlace, registry, releaseTurnResources, retireProviderTurn, revokeEarlierTurnCapabilities, revokeInternalCapabilityGeneration, runningTurnEngines, settleDirectCoordination, sharedComputers, skillsHost, startScreenPoller, store, teamComputerPrompt, teamConnections, teamHost, teamMessages, threadLanguage, toolScopeForTurn, turnPromptBytes, turnResourceOwners, usageCapGate, userNameFor, vaultReaders, watchdog, workspaceMaintenance, activeGroupSpeaker, approvalAsk, broadcast, bus, clearHeldReplay, cloudHomeLendingRefusal, goalTurns, groupSpeakers, heldInterrupts, heldReplayFor, latestRoomTextId, markCancelledProviderHandshake, nativeCompactTokens, noteHeldSkip, publicGroupState, roomHeld, roomLimits, roomMemberContexts, roomMemberLock, roomPeople, roomReactionNotes, roomRun, roomSessions, roomStallCompletions, roomTranscript, roomTurnApprovalMode, roomTurnBlocked, roomTurnLevels, roomTurnStarted, routineTriggerOf, shouldIgnoreProviderEvent, stoppedTurnText, summaryReasks, turnProvider, unansweredApprovals, usageTrace, waitForChatRoomMember , ComputerWaitParked, DirectTurnSetupCancelled } = deps;
+  const { mounts } = deps;
 
 function roomTurnBrief(threadId: string, bot: BotRecord, hop: number, latestUser: Message | undefined): string {
   const mention = hop > 0
@@ -266,27 +265,16 @@ async function runClaimedGroupMemberTurn(
   const resourceOwner: TurnOwner = { threadId, generation: internalGeneration };
   turnResourceOwners.set(threadId, resourceOwner);
   let roomClaimFailure: RoomClaimEnd | undefined;
-  let roomVmTarget: ReturnType<typeof localVmTargetForBot> | null = null;
   let retainRoomVmLease = false;
+  let roomPlace: PlacedTurn | undefined;
   let roomSpeaker: { botId: string; name: string; color: string; since?: number } | undefined;
   let providerDispatched = false;
   let setupStallReason: string | undefined;
   let unregisterSetupStall = () => {};
   let roomComputerKind: "local" | "vps" | "box" | null = null;
-  let roomVpsBotId: string | null = null;
-  let roomScreenBotId: string | null = null;
   const releaseRoomVmLease = () => {
-    if (roomVmTarget && localVmThreadTargets.get(threadId) === roomVmTarget) releaseLocalVmThread(threadId);
-    roomVmTarget = null;
-    // Only while this turn still owns the thread: a replacement speaker's poller and VPS record are its own to end.
-    const currentOwner = turnResourceOwners.get(threadId);
-    if (!currentOwner || currentOwner.generation === resourceOwner.generation) {
-      if (roomScreenBotId) stopScreenPoller(roomScreenBotId, threadId);
-      if (roomVpsBotId) vpsThreadEnded(roomVpsBotId, threadId);
-    }
-    roomScreenBotId = null;
-    roomVpsBotId = null;
-    releaseTurnResources(resourceOwner);
+    releaseTurnPlace(roomPlace, () => releaseTurnResources(resourceOwner));
+    roomPlace = undefined;
   };
   let roomOutcome: GroupMemberTurnOutcome | undefined;
   let roomReply = "";
@@ -500,9 +488,23 @@ async function runClaimedGroupMemberTurn(
       readyBot.browser !== false &&
       instance.adapter.capabilities.browserMcp === true,
   });
-  const roomKind = roomTeamComputer ? "box" : roomPlan.computer === "local" ? "thisComputer" : readyBot.computer === "vm" ? "localVm"
-    : roomPlan.computer === "cloud" ? (turnProvider(readyBot) === "vps" ? "vps" : "box") : undefined;
-  const roomPlaceRefusal = roomKind && computerPlaceRefusal(roomKind);
+  // A channel has no pin and no Auto fallback: only a destination the person chose reaches a desktop.
+  const roomPlacePlan = planTurnPlace(ROOM_MEMBER_TURN, {
+    surface: roomPlan,
+    bot: readyBot,
+    task: undefined,
+    teamComputer: roomTeamComputer,
+    skipped: undefined,
+    incident: false,
+    runOnCloud: false,
+    automation: undefined,
+    cloud: { configured: cloudComputer.configured(cfg), canWork: canWorkOnCloud(cloudEngine(instance)) },
+    vps: { autoAllowed: managedPolicy.computerAllowed("vps") },
+    provider: { computerMcp: instance.adapter.capabilities.computerMcp === true, localSupported: localComputerAllowed(instance.adapter.capabilities.localComputerMcp, preparedApprovalMode) },
+    host: { connected: false, eligible: false },
+    handoff: { ownCloud: false, ownCloudUnavailable: false },
+  });
+  const roomPlaceRefusal = roomPlacePlan.wantedKind && computerPlaceRefusal(roomPlacePlan.wantedKind);
   if (roomPlaceRefusal) throw Object.assign(new Error(roomPlaceRefusal.message), { code: roomPlaceRefusal.code });
   if (!roomTeamComputer && roomPlan.computer === "cloud") {
     const unsupported = cloudPlaceRefusal(cloudEngine(instance, turnSelection.model), "room", readyBot.name)
@@ -526,13 +528,11 @@ async function runClaimedGroupMemberTurn(
     return false;
   }
 
-  // A channel has no pin and no Auto fallback: only a destination the person chose reaches a desktop.
   const roomSetupIsCurrent = () => !isCancelled?.() &&
     groupSpeakers.get(threadId) === roomSpeaker &&
     activeInternalGenerationByThread.get(threadId) === internalGeneration;
   const showClaimedScreen = (capture: () => Promise<{ png: string; format: string }>) => {
     if (roomSetupIsCurrent()) {
-      roomScreenBotId = readyBot.id;
       startScreenPoller(readyBot.id, threadId, { computer: capture });
     }
   };
@@ -557,68 +557,36 @@ async function runClaimedGroupMemberTurn(
     void instance.adapter.interruptTurn(threadId).catch(() => {});
   };
   try {
-    if (roomTeamComputer) integrations.localComputer = mountTeamCloudComputer(roomTeamComputer, readyBot.id, resourceOwner, canWorkOnCloud(cloudEngine(instance)), { onClaimed: showClaimedScreen, onRejected: failRoomClaim });
-    if (!roomTeamComputer && roomPlan.computer === "local") {
-      integrations.localComputer = await mountHostComputer(
-        resourceOwner, readyBot.id, localComputerAllowed(instance.adapter.capabilities.localComputerMcp, preparedApprovalMode), failRoomClaim);
-      if (!roomSetupIsCurrent()) return false;
-      roomComputerKind = "local";
+    if (!roomTeamComputer && roomPlan.computer === "cloud" && turnProvider(readyBot) !== "vps" && !cloudComputer.configured(cfg)) {
+      throw cloudNotConfigured(readyBot, "room");
     }
-    if (!roomTeamComputer && roomPlan.computer === "cloud") {
-      if (turnProvider(readyBot) === "vps") {
-        vpsThreadStarted(readyBot.id, threadId);
-        roomVpsBotId = readyBot.id;
-        const mounted = await mountBotVps(readyBot, resourceOwner, { start: true, onClaimed: showClaimedScreen });
-        if (!roomSetupIsCurrent()) return false;
-        if (!("integration" in mounted)) throw new Error(mounted.problem ?? "the VPS computer could not be created or reached");
-        integrations.localComputer = mounted.integration;
-        roomComputerKind = "vps";
-      } else {
-        if (!cloudComputer.configured(cfg)) throw cloudNotConfigured(readyBot, "room");
-        integrations.localComputer = mountBotCloudComputer(readyBot, resourceOwner, { source: "room", onClaimed: showClaimedScreen, onRejected: failRoomClaim });
-        roomComputerKind = "box";
-      }
-    }
-
-    // The speaker's desktop, never the coordinator's; claim the lease before asynchronous VM setup.
-    if (readyBot.computer === "vm") {
-      if (instance.adapter.capabilities.computerMcp !== true) {
-        throw placeUnavailable("vm", { state: "vm-cannot", params: { bot: readyBot.name, model: cloudEngine(instance, turnSelection.model).name }, source: "room" }, Boolean(CLOUD_HOME));
-      }
-      const target = { ...localVmTargetForThread(readyBot.id, threadId) };
-      await waitForLocalVmUpdate(target, threadId, roomSetupIsCurrent, { botId: readyBot.id, name: readyBot.name, color: readyBot.color });
-      await bindTurnComputer(resourceOwner, `computer:vm:${target.key}`, true);
-      if (localVmImageBusy() || localVmModeChangeBusy() || localVmLifecycleBusy.has(target.key)) {
-        throw new Error("this Local VM is being started, stopped, or replaced");
-      }
-      if (!localVmLeaseFor(target).claim(threadId, readyBot.id, localVmOwnerBusy)) {
-        throw new Error("this Local VM is already being used by another turn");
-      }
-      if (localVmMode(cfg) === "pool") localVmSeatPool.touch(threadId);
-      roomVmTarget = target;
-      localVmThreadTargets.set(threadId, target);
-      localVmActiveThreads.set(target.key, threadId);
-      localVmIdleFor(target).touch();
-      const setupIsCurrent = () => !isCancelled?.() &&
-        groupSpeakers.get(threadId) === roomSpeaker &&
-        activeInternalGenerationByThread.get(threadId) === internalGeneration &&
+    roomPlace = await mountTurnPlace(roomPlacePlan, mounts, {
+      bot: readyBot,
+      owner: resourceOwner,
+      placeSource: roomPlacePlan.placeSource,
+      automation: undefined,
+      isCurrent: roomSetupIsCurrent,
+      isSetupCurrent: () => roomSetupIsCurrent() &&
         store.group(readyGroup.id)?.memberIds.includes(readyBot.id) === true &&
-        store.bot(readyBot.id)?.busy === true;
-      const vm = await readyLocalVmForTurn(readyBot.id, target, setupIsCurrent);
-      if (!setupIsCurrent()) {
-        return false;
-      }
-      if (!vm.ready || !vm.runtime) throw new Error(vm.problem ?? "the Local VM is not ready");
-      const owner = localVmLeaseFor(target).current(localVmOwnerBusy);
-      if (owner?.threadId !== threadId || owner.botId !== readyBot.id) {
-        throw new Error("the Local VM lease expired while preparing the turn");
-      }
-      integrations.localComputer = containerComputerMcp(
-        vm.runtime,
-        controlIntegration(readyBot.id, threadId, internalGeneration, { localVmTarget: target }),
-        target,
-      );
-    }
+        store.bot(readyBot.id)?.busy === true,
+      setupCancelled: (message) => new DirectTurnSetupCancelled(message),
+      claimed: showClaimedScreen,
+      rejected: (_label, failure, error) => failRoomClaim(failure, error),
+      skipped: async () => {},
+      pinAllowedNow: () => false,
+      claimPending: () => false,
+      pin: () => {},
+      approvalFullNow: () => true,
+      wantJournal: undefined,
+      teamCanMount: canWorkOnCloud(cloudEngine(instance)),
+      localComputerAllowed: localComputerAllowed(instance.adapter.capabilities.localComputerMcp, preparedApprovalMode),
+      mountsComputerMcp: instance.adapter.capabilities.computerMcp === true,
+      vmUnsupported: () => placeUnavailable("vm", { state: "vm-cannot", params: { bot: readyBot.name, model: cloudEngine(instance, turnSelection.model).name }, source: "room" }, Boolean(CLOUD_HOME)),
+      failureKind: (error) => error instanceof ComputerWaitParked ? "parked" : error instanceof DirectTurnSetupCancelled ? "cancelled" : "unavailable",
+    });
+    if (roomPlace.integration) integrations.localComputer = roomPlace.integration;
+    if ((roomPlace.kind === "host" || roomPlace.kind === "vps") && !roomSetupIsCurrent()) return false;
+    roomComputerKind = roomPlace.kind === "host" ? "local" : roomPlace.kind === "vps" ? "vps" : roomPlace.kind === "cloud" ? "box" : null;
   } catch (error) {
     const place = roomPlan.computer;
     if (place !== "cloud" && place !== "vm" && place !== "local") throw error;
@@ -691,9 +659,9 @@ async function runClaimedGroupMemberTurn(
   }
   const roomMemoryOpts = { managedWrites: Boolean(integrations.agents), fileTools: worksInWorkspace, enabled: bot.memoryEnabled !== false }, roomMemory = memoryNotesPrompt(teamHost.layer(bot.id, threadId), roomMemoryOpts) + teamHost.sharedNotesPrompt(bot.id, threadId);
   const recentLines = recentWork(recentWorkSources(bot), bot, { userName: typeof userName === "string" ? userName : "the team", currentThreadId: threadId, ...recentWorkFilter(threadId) });
-  recordTurnPlace(bot.id, threadId, (roomTeamComputer ? "cloud" : roomVmTarget ? "vm" : surfaceOfComputerKind(roomComputerKind)) ?? (integrations.browser ? "browser" : null));
+  recordTurnPlace(bot.id, threadId, (roomTeamComputer ? "cloud" : roomPlace?.vmTarget ? "vm" : surfaceOfComputerKind(roomComputerKind)) ?? (integrations.browser ? "browser" : null));
   const roomComputerPromptKind = resolveComputerPromptKind({
-    kind: roomTeamComputer || roomComputerKind === "box" ? "box" : roomVmTarget ? "vm" : roomComputerKind,
+    kind: roomTeamComputer || roomComputerKind === "box" ? "box" : roomPlace?.vmTarget ? "vm" : roomComputerKind,
     vmPrivate: localVmMode(cfg) === "per-bot",
   });
   {
@@ -717,7 +685,7 @@ async function runClaimedGroupMemberTurn(
     { id: "mcp", label: "MCP servers", text: customMcpPrompt(Object.keys(integrations.custom ?? {}), mcpServersHost.off(bot)) + teamConnections.prompt(threadId, internalGeneration, integrations) },
     { id: "computer", label: "Computer", text: computerPrompt(roomComputerPromptKind) },
     { id: "team-computer", label: "Team computer", text: teamComputerPrompt(roomTeamComputer) },
-    { id: "plan", label: "Surface", text: surfacePrompt({ computer: roomTeamComputer ? "cloud" : roomVmTarget ? "vm" : surfaceOfComputerKind(roomComputerKind), browser: Boolean(integrations.browser) }, { note: roomPlan.note, cloudHome: Boolean(CLOUD_HOME), ownComputer: CLOUD_HOME && integrations.agents && lendingEnabled() ? sharedComputers.known(CLOUD_HOME_LENDER) : undefined }) },
+    { id: "plan", label: "Surface", text: surfacePrompt({ computer: roomTeamComputer ? "cloud" : roomPlace?.vmTarget ? "vm" : surfaceOfComputerKind(roomComputerKind), browser: Boolean(integrations.browser) }, { note: roomPlan.note, cloudHome: Boolean(CLOUD_HOME), ownComputer: CLOUD_HOME && integrations.agents && lendingEnabled() ? sharedComputers.known(CLOUD_HOME_LENDER) : undefined }) },
     { id: "cloud-home", label: "My Cloud", text: CLOUD_HOME ? cloudHomePrompt(Boolean(integrations.agents) && lendingEnabled(), syncedFolders(DATA_DIR), sharedComputers.known(CLOUD_HOME_LENDER), CLOUD_PERSONAL) : "" }, cloudComputersNowPart(Boolean(integrations.agents) && lendingEnabled(), CLOUD_HOME ? sharedComputers.known(CLOUD_HOME_LENDER) : []), { id: "composio", label: "Connected apps", text: integrations.composio ? composioSystemPrompt(readyBot.connectorTools) + describeConnectorScopes(readyBot.connectorScopes) : "" },
     { id: "browser", label: "Browser", text: integrations.browser ? browserPromptFor(bot, Boolean(integrations.agents)) : "" },
     { id: "data", label: "Data", text: integrations.data ? dataPrompt(readyBot.id, threadId, `${roomContext}\n${latestUser?.text ?? ""}`) : "" },
@@ -729,7 +697,7 @@ async function runClaimedGroupMemberTurn(
     { id: "team-memory", label: "Team memory", text: "" },
     { id: "memory-rules", label: "How memory works", text: memoryRulesPrompt(teamHost.layer(bot.id, threadId), roomMemoryOpts) }, { id: "memory", label: "Memory", text: roomMemory ? `\n${roomMemory.trim()}` : "" },
     { id: "skills", label: "Skills index", text: workspace ? skillsHost.skillsIndex(bot, threadId, instance, cwd ?? null)
-      : skillsHost.vmProjectIndex(readyBot, threadId, instance, !CLOUD_HOME && !roomGuestConfined && !roomLinkLimited && integrations.agents?.env?.OMB_LOCAL_VM === "1" ? roomVmTarget?.workspaceDir : undefined, readyGroup.cwd ?? null) },
+      : skillsHost.vmProjectIndex(readyBot, threadId, instance, !CLOUD_HOME && !roomGuestConfined && !roomLinkLimited && integrations.agents?.env?.OMB_LOCAL_VM === "1" ? roomPlace?.vmTarget?.workspaceDir : undefined, readyGroup.cwd ?? null) },
     { id: "skill-instructions", label: "Skill instructions", text: renderSkillInstructions(selectedSkills, { includeRoot: Boolean(workspace) }) },
     { id: "playbooks", label: "Playbooks", text: installedPlaybookInstructions(text, bot.playbooks) },
   ], integrations.agents, { rules: cfg.everyBotRules, pagesOff: (store.bot(bot.id) ?? bot).toolsOff?.includes("pages") });
@@ -927,7 +895,7 @@ async function runClaimedGroupMemberTurn(
   revokeInternalCapabilityGeneration(threadId, internalGeneration);
   const replyText = roomTurnReply(turnTexts);
   const heldMidTurn = heldInterrupts.delete(`${threadId}:${bot.id}`);
-  retainRoomVmLease = outcome === "timed_out" || outcome === "stalled";
+  retainRoomVmLease = roomPlace?.keepsLease(outcome) ?? false;
   if (!retainRoomVmLease) releaseRoomVmLease();
   roomOutcome = outcome;
   roomReply = unansweredApprovals.annotate(threadId, providerTurnId,

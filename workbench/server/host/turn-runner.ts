@@ -39,11 +39,9 @@ import { canWorkOnCloud } from "../cloud-computer.ts";
 import type { CloudEngine } from "../cloud-computer.ts";
 import * as composio from "../composio.ts";
 import { removedComputerInstanceIds } from "../computer-engine-removal.ts";
-import type { ComputerIdleTimer } from "../computer-idle.ts";
 import { DATA_DIR, builtInBrowserEnabled, instanceConfigs, localVmMode, skillAuthoringEnabled } from "../config.ts";
 import type { AppConfig } from "../config.ts";
-import { autoLocalVmAttachable, containerComputerFrame, containerComputerStatus, poolLocalVmTarget } from "../container-computer.ts";
-import type { ContainerComputerStatus, LocalVmTarget, Runtime } from "../container-computer.ts";
+import type { LocalVmTarget } from "../container-computer.ts";
 import { TurnAuthenticationRefusedError, TurnNotStartedError, TurnUsageLimitRefusedError } from "../contracts.ts";
 import type { ModelSelection, ProviderInstance, RuntimeEvent, SendTurnInput } from "../contracts.ts";
 import type { Coordinator, HandoffOpener, HandoffView, HostTurnResult } from "../coordinator.ts";
@@ -77,11 +75,7 @@ import { nearLimitNote } from "../limit-resets.ts";
 import type { LimitResetClock } from "../limit-resets.ts";
 import { spokenLineFields } from "../live-call-record.ts";
 import type { LiveTurns } from "../live-turns.ts";
-import { gatedLocalComputer } from "../local-computer.ts";
 import { localComputerAllowed, shouldMountLocalComputer } from "../local-routing.ts";
-import { containerComputerMcp } from "../local-vm-box.ts";
-import type { LocalVmLease } from "../local-vm-lease.ts";
-import type { LocalVmSeatHolder, LocalVmSeatPool } from "../local-vm-seat-pool.ts";
 import type { ComputerKind, ManagedDesktopPolicy } from "../managed-policy.ts";
 import { attachCustomMcp } from "../mcp-result-budget.ts";
 import { meetingsUnavailablePrompt } from "../meetings/prompt.ts";
@@ -122,11 +116,12 @@ import { assertWithinBudget } from "../spend.ts";
 import { startFailureText } from "../start-failure-text.ts";
 import { hasQueuedSteeredMessages } from "../steer-queue.ts";
 import type { BotRecord, GroupRecord, Message, Store, TaskRecord } from "../store.ts";
-import { PlaceUnavailableError, browserIsThePlace, cloudPlaceRefusal, computerSelectionPrompt, computerSkippedNote, computerToolsRefusal, handoffUsesOwnCloud, isHandedWork, openBrowserBeside, ownCloudStateWithin, pinSource, surfaceOfComputerKind, surfacePrompt } from "../surface.ts";
+import { PlaceUnavailableError, browserIsThePlace, cloudPlaceRefusal, computerSelectionPrompt, computerSkippedNote, computerToolsRefusal, handoffUsesOwnCloud, isHandedWork, openBrowserBeside, ownCloudStateWithin, surfaceOfComputerKind, surfacePrompt } from "../surface.ts";
 import type { ComputerWant, PlaceSource, Surface } from "../surface.ts";
 import { AUTOMATION_REPLY_PROMPT, BOT_API_OWNER_PROMPT, BOT_API_PROMPT, CREDENTIAL_PROMPT, JUST_DO_IT_PROMPT, LEARN_PROMPT, LEARN_RULES_PROMPT, PROFILE_PROMPT, READ_ONLY_ROUTINE_EXECUTION_PROMPT, ROUTINE_EXECUTION_PROMPT, THREADS_PROMPT, TRIGGER_PROMPT, WEBHOOK_PROMPT, WIDGET_PROMPT, botPersona, buildSystemPrompt, cloudComputersNowPart, cloudHomePrompt, composioSystemPrompt, computerPrompt, customMcpPrompt, longCommandsPrompt, resolveComputerPromptKind, syncedFolders, teamAvailabilityPart, teamRosterPart, userProfileSystemPrompt } from "../system-prompt.ts";
 import { TAGGED_ANSWER_PROMPT } from "../tagged-answer.ts";
 import type { TeamComputerRecord } from "../team-computers.ts";
+import { autoPinAllowed, computerKindOf, DIRECT_TURN, mountTurnPlace, planTurnPlace, releaseTurnPlace, VPS_REJECTION_LABEL, type ComputerMounts, type PlacedTurn, type TurnPlacePlan } from "./turn-place.ts";
 import { threadNotesPrompt } from "../thread-notes.ts";
 import { personAsks as personAskAt } from "../thread-presence.ts";
 import { toolsOffPart } from "../tool-groups.ts";
@@ -137,7 +132,7 @@ import { guardTurnDispatch } from "../turn-dispatch-guard.ts";
 import type { PendingTurnCancellations, ProviderTurnGenerationRegistry } from "../turn-dispatch-guard.ts";
 import { extractReplayImages, extractTurnImages, nativeClips, videoFramesWithin } from "../turn-images.ts";
 import { spokenTurn, turnStartLogLine } from "../turn-log.ts";
-import type { TurnOwner, TurnResources } from "../turn-resources.ts";
+import type { TurnOwner } from "../turn-resources.ts";
 import { checkedDirectRoute } from "../turn-route.ts";
 import type { TurnWatchdog } from "../turn-watchdog.ts";
 import { personWaiting } from "../usage-caps.ts";
@@ -149,8 +144,6 @@ import { waitLineFields, waitTurnRunId } from "../wait-host.ts";
 import type { WebhookManager } from "../webhooks.ts";
 import type { WorkspaceBackupMaintenance } from "../workspace-backup-maintenance.ts";
 import { SESSION_SEARCH_SYSTEM_PROMPT, botSettingsFile, ensureWorkspace, memoryNotesPrompt, memoryRulesPrompt, supportsWorkspaceFiles, workspaceLocationsPrompt } from "../workspace.ts";
-import { askToUseYourComputer, claimWithYourComputerConsent } from "../your-computer-consent.ts";
-import type { YourComputerBus } from "../your-computer-consent.ts";
 import { randomUUID } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { z } from "zod";
@@ -204,7 +197,7 @@ export interface TurnRunnerDeps {
  activeGroupTurnForBot: (botId: string, threadId?: string) => { group: GroupRecord; threadId: string; } | null; activeInternalGenerationByThread: Map<string, string>;
  activeRoutineRunForThread: (threadId: string) => RoutineRun | null;
  agentsIntegration: (botId: string, threadId: string, depth: number, skillAuthoring: boolean, generation: string, roomHandoffId?: string, hostFiles?: boolean, automated?: boolean) => { command: string; args: string[]; env: Record<string, string>; };
- appLanguage: () => string | undefined; approvalBus: YourComputerBus; approvalModeForTurn: (bot: BotRecord, peerInitiated?: boolean, threadId?: string) => ApprovalMode;
+ appLanguage: () => string | undefined; approvalModeForTurn: (bot: BotRecord, peerInitiated?: boolean, threadId?: string) => ApprovalMode;
  appTriggers: { manager: import("../app-triggers.ts").AppTriggerManager; routes: import("../routes/pass.ts").RouteHandler; internalRoutes: (context: import("../app-trigger-host.ts").InternalTriggerContext) => import("../routes/pass.ts").RouteHandler; submit: (res: ServerResponse, json: import("../routes/pass.ts").RouteContext["json"], input: import("../app-trigger-host.ts").InternalTriggerContext & { operation: { action: string; trigger?: unknown; triggerId?: string; changes?: unknown; }; forBot?: { botId: string; name: string; }; sender?: { botId: string; name: string; color: string; }; }) => Promise<void>; undo: (args: { botId: string; threadId: string; requestId: string; }) => Promise<import("../app-trigger-requests.ts").UndoAppTriggerRequestResult>; isApp: (id: string) => boolean; runRefusal: (run: { webhookId?: string; eventSource?: string; }) => string | null; turnRefusal: (threadId: string, runId: string | undefined) => string | null; start: () => void; stop: () => Promise<void>; wake: () => void; };
  askCards: { park: (node: HandoffView, question: string, restored?: boolean) => void; remind: (node: HandoffView, closesAt: number) => void; decided: (node: HandoffView, answerer: string) => void; closed: (node: HandoffView) => void; askedAgain: (threadId: string, requestId: string, botId: string) => void; answerParked: (threadId: string, requestId: string, text: string) => boolean; answeredInWords: (threadId: string, text: string) => void; typed: (auth: RequestAuth, threadId: string, text: string, target: Message | undefined, line: { sendId?: string; sender?: Message["sender"]; }) => Promise<{ status: number; message?: Message; error?: string; } | null>; ownQuestion: (botId: string, threadId: string, turnId: string) => void; showWaitingOnPersonChip: (threadId: string, requestId: string, asker: BotRecord, kind: "approval" | "answer") => void; settleWaitingOnPersonChips: (threadId: string, resolved?: Extract<RuntimeEvent, { type: "request.resolved"; }>) => void; showWaitingOnCardChip: (threadId: string, wait: Pick<import("../../shared/person-wait.ts").PersonWait, "kind" | "messageId" | "label">, asker: BotRecord) => void; settleWaitingOnCardChip: (threadId: string, cardMessageId: string) => void; reopenWaitingOnCardChip: (threadId: string, cardMessageId: string) => void; };
  asPlaceFailure: (error: unknown, place: Surface, source: PlaceSource, bot: {
@@ -218,7 +211,7 @@ export interface TurnRunnerDeps {
     userName: PersonName;
 }) => string; autoVmClaims: AutoVmClaimTable;
  availableSkills: () => import("../skill-library.ts").BundledSkill[]; beginInternalCapabilityGeneration: (threadId: string, generation?: `${string}-${string}-${string}-${string}-${string}`) => string;
- bindInternalCapabilityToProviderTurn: (threadId: string, generation: string, turnId?: string) => void; bindTurnComputer: (owner: TurnOwner, resource: string, exclusive?: boolean) => Promise<void>;
+ bindInternalCapabilityToProviderTurn: (threadId: string, generation: string, turnId?: string) => void;
  botApiThread: (id: string) => boolean; botAtThreadCapacity: (botId: string, personThreadId?: string, startedByABot?: boolean) => boolean; botHolds: import("../host/bot-holds.ts").BotHolds;
  botLink: { link: { host: (inner: import("../coordinator.ts").CoordinatorHost) => import("../coordinator.ts").CoordinatorHost; coordinate: (call: import("../coordinator.ts").CoordinateBotsCall, context: import("../bot-link/link.ts").CoordinateContext, local: (call: import("../coordinator.ts").CoordinateBotsCall) => Promise<import("../peer-delivery.ts").CoordinateResult>) => Promise<import("../peer-delivery.ts").CoordinateResult>; resolve: (raw: string) => import("../bot-link/link-peers.ts").Remote | undefined; candidates: (raw: string) => import("../bot-link/link-peers.ts").Remote[]; on: () => boolean; selfName: () => string; placeName: (peer: string) => string; has: (peer: string) => boolean; online: (peer?: string) => boolean; role: () => "acceptor" | "dialer" | null; roleOf: (peer: string) => import("../bot-link/link-state.ts").Role | null; cloudPeer: () => string | null; dial: () => { origin: string; token: string; } | null; targetOf: (peer: string) => { origin: string; token: string; } | null; dials: () => { peer: string; cloud: boolean; }[]; peerOfSession: (sessionId: string) => string | null; status: () => { on: true; role: "acceptor" | "dialer"; online: boolean; self: { id: string; name: string; }; origin?: string | null | undefined; account?: string | null | undefined; peer?: { id: string; name: string; } | undefined; peers: { id: string; name: string; online: boolean; bots: number; }[]; links: { key: string; role: "acceptor" | "dialer"; kind: "cloud" | "computer" | "server"; environmentId: string; name: string; online: boolean; bots: number; seenAt: number; origin?: string | null | undefined; account?: string | undefined; via?: "tunnel" | undefined; }[]; bots: number; waiting: number; } | { on: false; ended?: string[] | undefined; }; linked: () => { id: string; peer: string; place: { id: string; name: string; }; kind: "cloud" | "computer" | "server"; online: boolean; bot: { id: string; name: string; title?: string | undefined; description?: string | undefined; model?: string | undefined; level?: "ask" | "auto" | "custom" | "edits" | "full" | undefined; color?: string | undefined; mascotBody?: string | undefined; mascotFaceColor?: string | undefined; mascotBodyColor?: string | undefined; mascotMaterial?: string | undefined; chief?: boolean | undefined; threadId?: string | undefined; paused?: boolean | undefined; }; }[]; reachableElsewhere: () => string; wakeLater(peer: string, ms: number): void; agents: () => { id: string; name: string; section: string; model: string; busy: boolean; status: string; statusText: string; title: string | undefined; description: string | undefined; }[]; turnOn(input: { self: import("../bot-link/protocol.ts").Place; origin: string; token: string; account?: string; peer: import("../bot-link/protocol.ts").Place; kind?: import("../bot-link/protocol.ts").PlaceKind; via?: "tunnel"; }): string | null; pair(input: { self: import("../bot-link/protocol.ts").Place; sessionId: string; computer: import("../bot-link/protocol.ts").Place; kind?: import("../bot-link/protocol.ts").PlaceKind; }): { peer: string; replaced?: string; } | null; unpair(computerId?: string): void; turnOff(told: boolean, peer?: string): void; ended: () => import("../bot-link/link-state.ts").EndedLink[]; forgetEnded(tokens: readonly string[]): void; sessionStarted(peer: string): void; tidy(): void; botsChanged(): void; setOnline: (peer: string, next: boolean) => void; setLevel(peer: string, level: number): void; setTransfer(next: import("../bot-link/link-files.ts").FileTransfer | null, peer?: string): void; holds(peer: string, id: string, way: import("../bot-link/protocol.ts").FileWay, index: number, name: string, bytes: number): boolean; incoming(peer: string, id: string, way: import("../bot-link/protocol.ts").FileWay, index: number, name: string): string | null; outgoingFile(peer: string, id: string, way: import("../bot-link/protocol.ts").FileWay, index: number): import("../host/handoff-files.ts").PassedFile | undefined; receive(peer: string, frames: readonly unknown[]): void; outgoing: (peer: string, ack: number) => import("../bot-link/protocol.ts").Numbered[]; hasOutgoing: (peer: string, ack?: number) => boolean; personWaiting: (peer: string) => boolean; onOutgoing(listener: (peer: string) => void): () => void; wanted(person?: boolean, peer?: string): void; onWanted(listener: (person: boolean, peer?: string) => void): () => void; setWaking(peer: string, on: boolean): void; sleeps: (peer?: string) => boolean; setSleeps(sleeps: boolean, peer?: string): void; close(): void; }; routes: import("../routes/pass.ts").RouteEntry[]; rooms: { forwards: (bot: Pick<BotRecord, "id" | "home"> | null | undefined) => boolean; memberTurn(group: GroupRecord, threadId: string, member: BotRecord, hop: number): boolean; brief(node: HandoffView): { from: { botId: string; name: string; }; text: string; person?: string; } | undefined; member: (groupId: string, linked: string) => boolean; problem(node: HandoffView): string | undefined; reply(child: HandoffView, parent: HandoffView | undefined, name: string): boolean; sync: () => void; any: () => boolean; absent(): import("../host/bot-link-rooms.ts").FarRecord[]; far(group: Pick<GroupRecord, "memberIds" | "dm">): Array<{ id: string; name: string; place: string; state: "ok" | import("../host/bot-link-rooms.ts").FarGone; }>; expired(peer: string, placeName: string): void; }; explain(name: string, places: Pick<{ read: () => import("../places-elsewhere.ts").Elsewhere | null; write(input: z.infer<typeof import("../places-elsewhere.ts").elsewhereSchema>): import("../places-elsewhere.ts").Elsewhere; explain(bot: string): import("../places-elsewhere.ts").Explained; alsoNamed(bot: string): string; roster(form: "tool" | "roster", skip?: (kind: "cloud" | "computer" | "server" | "team") => boolean): string; kindOf: (bot: string) => ("cloud" | "computer" | "server" | "team") | null; mentioned(text: string, bots: ReadonlyArray<{ name: string; }>, skip?: (kind: "cloud" | "computer" | "server" | "team") => boolean): string; missed(text: string, bots: ReadonlyArray<{ name: string; }>, skip?: (kind: "cloud" | "computer" | "server" | "team") => boolean): string[]; }, "explain" | "kindOf">): import("../places-elsewhere.ts").Explained; reaches: (kind: string) => boolean; start(): void; accepts: () => boolean; close(): void; };
  botLogins: BotLogins;
@@ -245,10 +238,6 @@ export interface TurnRunnerDeps {
  computerSelectionTurns: Map<string, ComputerSelection<{ commsDepth?: number; userMessage?: Message; editedMessageId?: string; sender?: ResolvedSender; trigger?: UsageTrigger; excludeMessageIds?: string[]; threadId?: string; runOn?: RoutineRunOn; /** Puts externally supplied payloads behind an explicit untrusted-data boundary in the system prompt. */ automationSource?: RoutineRunTrigger; automationRunId?: string; unattended?: boolean; peerAsk?: Message["peerAsk"]; /** The prompt is control-plane context, never a message authored by the user. */ cardContinuation?: boolean; /** Harness-only provenance: never a client option, never inferred from the latest user line. */ requestMessageId?: string; origin?: WorkOrigin; /** A check-back's wake (host/check-backs.ts), null when it has none: harness-only, like requestMessageId. */ checkBack?: CheckBackWake | null; computerSelectionContinuation?: boolean; replyTo?: ReplyTarget; sendId?: string; via?: "call"; callId?: string; relayed?: boolean; dataContext?: DataContext; mentions?: string[]; app?: { context?: string; fromApp?: Message["fromApp"]; pointed?: Message["pointed"]; }; onDispatchError?: (message: string) => void; compactOnly?: boolean; automaticRecoveryAttempted?: boolean; automaticRecoveryIndex?: number; peerLimitResent?: boolean; onTurnSettled?: () => void; /** The turn's outcome, for a caller that runs it outside any coordinated work. */ onSettled?: (outcome: HostTurnResult) => void; /** A one-on-one goal step (goalRunId) or a bot's own check-back (ownRoot): a card continuation that is still its own turn, as a room goal step is. */ goalRunId?: string; ownRoot?: boolean; coordination?: { id: string; resumed: boolean; settle: (outcome: HostTurnResult) => void; }; /** Carries on a run already started (a hand-off's result, an answered card, a restart): usage caps never refuse it (usage-caps.ts). */ continuesRun?: boolean; /** A person's own send: it may run beside a room turn on another thread. */ allowRoomTurnElsewhere?: boolean; } | undefined, HostTurnResult, Message, DataContext>>;
  ComputerWaitParked: new (message: string, resource: string, generation: string) => ComputerWaitParked; confinedWhy: (threadId: string) => string;
  continueAfterLimit: { turnStopped(botId: string, threadId: string, flags: import("../host/continue-after-limit.ts").LimitFlags | undefined): void; usageLimitStop(threadId: string, flags: import("../host/continue-after-limit.ts").LimitFlags | undefined, refusedOn?: string): { usageLimit?: import("../runtime/types.ts").UsageLimitStop; }; usageLimited(node: HandoffView, child: HandoffView, limit: import("../runtime/types.ts").UsageLimitStop): Promise<boolean>; };
- controlIntegration: (botId: string, threadId: string, generation: string, machine?: "this computer" | {
-    localVmTarget?: LocalVmTarget;
-    boxId?: string | null;
-}) => { url: string; token: string; };
  coordinationSystemInstructions: () => string; coordinator: Coordinator;
  dataIntegration: (botId: string, turn: {
     threadId: string;
@@ -286,39 +275,12 @@ export interface TurnRunnerDeps {
  lineLabels: (threadId: string) => import("../provenance-label.ts").LineLabels;
  linkedRoster: { personChief: () => import("../host/linked-roster.ts").LinkedRow | null; forPeer: (bot: { visibility?: unknown; }) => import("../peer-roster.ts").FarRoster | undefined; reaches: (reader: { visibility?: unknown; }, id: string) => boolean; forChief(bot: { id: string; chiefOfStaff?: boolean; visibility?: unknown; }, canDelegate: boolean): import("../host/linked-roster.ts").LinkedChiefView | undefined; liveLines: (reader: { visibility?: unknown; }) => string[]; };
  linkLimits: { limited: (nodeId: string | undefined) => boolean; commandsOff: () => boolean; farSide: (nodeId: string) => boolean; farRoot: () => ReturnType<typeof randomUUID>; acceptRefusal: (bot: { id: string; }) => string | null; input<T extends SendTurnInput>(limited: boolean, instance: { driverKind?: string; }, turn: T): T; begin(threadId: string, limited: boolean, driverKind: string | undefined): void; held(threadId: string): { level(own: ApprovalMode, tool?: string): ApprovalMode; } | null; receive(message: unknown): boolean; commandsLent: () => boolean; };
- liveApprovalMode: (running: BotRecord, threadId: string, peerInitiated: boolean) => ApprovalMode; liveTurns: LiveTurns; localVmActiveThreads: Map<string, string>;
- localVmIdleFor: (target: LocalVmTarget) => ComputerIdleTimer; localVmImageBusy: () => boolean; localVmLeaseFor: (target: LocalVmTarget) => LocalVmLease; localVmLifecycleBusy: Set<string>;
- localVmModeChangeBusy: () => boolean; localVmOwnerBusy: (botId: string) => boolean; localVmPoolSeatHolder: (seat: number) => LocalVmSeatHolder | null; localVmSeatPool: LocalVmSeatPool; localVmSeen: Set<string>;
- localVmTargetForStatus: (botId: string, threadId?: string) => LocalVmTarget; localVmTargetForThread: (botId: string, threadId: string) => LocalVmTarget; localVmThreadTargets: Map<string, LocalVmTarget>;
- localVmUpdates: { observe: (target: LocalVmTarget, status: ContainerComputerStatus | null | undefined) => boolean; pending: (target: LocalVmTarget) => boolean; kick(target: LocalVmTarget): string; describe(target: LocalVmTarget, status: ContainerComputerStatus): ContainerComputerStatus; waitFor(target: LocalVmTarget, hooks: import("../desktop-updates.ts").WaitHooks): Promise<void>; sweep(): Promise<void>; };
+ liveApprovalMode: (running: BotRecord, threadId: string, peerInitiated: boolean) => ApprovalMode; liveTurns: LiveTurns;
+ localVmTargetForStatus: (botId: string, threadId?: string) => LocalVmTarget;
  managedPolicy: ManagedDesktopPolicy; markDirectTurnDispatching: (botId: string, claimId: string, threadId: string) => boolean; markUnattended: (botId: string, threadId: string) => void;
  mcpServersHost: { health: { prepare(botId: string, names: readonly string[]): Promise<void>; usable<T extends import("../contracts.ts").McpServerSpec>(botId: string, mounted: Record<string, T>): Record<string, T>; off(botId: string, names: readonly string[]): Array<{ name: string; error: string; }>; offFor(name: string): string[]; checkAll(): void; changed(name: string): void; engineFailed(botId: string, names: readonly string[]): void; settled(): Promise<void>; }; probeAs: (server: { bot?: string; }) => {}; mounted: (bot: { id: string; name: string; mcpServers?: string[]; toolScope?: unknown; alwaysAllow?: string[]; }) => Record<string, import("../contracts.ts").McpServerSpec>; grantSpecs: (servers: Record<string, import("../contracts.ts").McpServerSpec>) => Record<string, import("../contracts.ts").McpServerSpec>; given: (bot: { id: string; name: string; mcpServers?: string[]; toolScope?: unknown; alwaysAllow?: string[]; }) => string[]; prepare: (bot: { id: string; name: string; mcpServers?: string[]; toolScope?: unknown; alwaysAllow?: string[]; }) => Promise<void>; off: (bot: { id: string; name: string; mcpServers?: string[]; toolScope?: unknown; alwaysAllow?: string[]; }) => import("../host/mcp-servers-host.ts").McpServerOff[]; listing: <T extends { name: string; }>(server: T) => T & { offFor?: string[]; keyOff?: true; }; keyChanged(item: string): void; botAdd: (current: Record<string, unknown>, body: unknown, botId: string) => import("../mcp-bot-servers.ts").BotMcpServerAdd; botKeep: (server: import("../mcp-registry.ts").StoredStdioMcpServer, botId: string) => import("../mcp-bot-servers.ts").BotKept; botDeleted(botId: string): void; boot(): void; };
  messageFileRootsForThread: (senderId: string, threadId: string) => string[];
- mountBotCloudComputer: (bot: BotRecord, owner: TurnOwner, opts: {
-    source?: PlaceSource;
-    onClaimed: (capture: () => Promise<{
-        png: string;
-        format: string;
-    }>) => void;
-    onRejected?: (failure: string, error?: unknown) => void;
-    /** Wake or attach the bot's own computer, never create one. */ existingOnly?: boolean;
-}) => NonNullable<SendTurnInput["integrations"]>["localComputer"];
- mountBotVps: (bot: BotRecord, owner: TurnOwner, opts: {
-    start: boolean;
-    onClaimed: (capture: () => Promise<{
-        png: string;
-        format: string;
-    }>) => void;
-    onRejected?: (failure: string) => void;
-}) => Promise<{ problem: string | null; reachable: boolean; outdated: boolean; integration?: undefined; } | { problem?: undefined; reachable?: undefined; outdated?: undefined; integration: { command: string; args: string[]; env: Record<string, string>; platform: "linux"; }; } | { problem?: undefined; reachable?: undefined; outdated?: undefined; integration: { command: string; args: string[]; env: { OMB_CONTROL_URL: string; OMB_CONTROL_TOKEN: string; }; }; }>;
- mountHostComputer: (owner: TurnOwner, botId: string, providerSupportsLocal: boolean, onRejected: (failure: string, error?: unknown) => void, askNow?: () => boolean, journal?: boolean | "desk") => Promise<import("../local-computer.ts").LocalComputerConnection>;
- mountTeamCloudComputer: (computer: TeamComputerRecord, botId: string, owner: TurnOwner, canMount: boolean, opts: {
-    onClaimed: (capture: () => Promise<{
-        png: string;
-        format: string;
-    }>) => void;
-    onRejected: (failure: string, error?: unknown) => void;
-}) => NonNullable<SendTurnInput["integrations"]>["localComputer"];
+ mounts: ComputerMounts;
  moveFreeze: { frozen: () => boolean; cloud: () => string | null; place: () => string | null; refusal: () => string | null; screen(path: string): string | null; hold(start: () => void, stop: () => void): void; assertTurns(): void; refuses(method: string, path: string): string | null; freeze(cloud: string | null, named?: string | null): void; forget(): boolean; lifts: () => boolean; unfreeze(): boolean; };
  networkConnectorStore: NetworkConnectorStore; noteForeignTurn: (botId: string, threadId: string, generation: string, running?: boolean) => void;
  noTerminal: { turn(threadId: string, bot: BotRecord, reach: import("../host/no-terminal.ts").TurnReach, prompt: { model: string; routine: boolean; }, now?: number): string; notes: { has: (_runId: string) => boolean; take(runId: string, language: string | undefined): string | null; }; modelSwitched(botId: string, threadId: string, before: { instanceId: string; model?: string; }, after: { instanceId: string; model?: string; }, routinesFollow: boolean): void; };
@@ -339,10 +301,9 @@ export interface TurnRunnerDeps {
  proactive: { checks: import("../routines.ts").RoutineChecks; fence: { confines: (threadId: string) => boolean; answers: (event: import("../contracts.ts").RuntimeEventBase & { type: "request.opened"; requestType: "permission" | "question"; tool: string; summary: string; summaryCode?: string; summaryParams?: import("../../shared/server-text.ts").ServerTextParams; command?: { command: string; cwd: string; }; commandLine?: string; reads?: string[]; choices?: string[]; questions?: import("../../shared/ask-question.ts").AskQuestion[]; declinable?: boolean; origin?: "tool" | "output"; approvalScope?: "local-computer"; requiresExplicitApproval?: boolean; nativeReview?: "active" | "inactive"; allowSession?: boolean; }, asker: { id: string; name: string; modelSelection: { instanceId: string; }; }, say: (message: { role: "bot"; kind: "activity"; tool: { name: string; ok: boolean; }; }) => unknown) => boolean; refusesRoute: (bot: Pick<{ id: string; name: string; modelSelection: { instanceId: string; }; }, "id" | "name">, threadId: string, method: string, path: string) => boolean; refusesConnectorCall: (bot: Pick<{ id: string; name: string; modelSelection: { instanceId: string; }; }, "id" | "name">, threadId: string, frame: unknown) => boolean; }; brief: { chief: () => BotRecord | null; report: (found: import("../host/routine-checks.ts").CheckReport) => Promise<void>; consume: (run: RoutineRun, turnId: string | undefined) => Promise<void>; active: (source: "desktop" | "phone", zone?: string, language?: string) => Promise<import("../host/brief.ts").PresenceAnswer>; serverPress: (bot: Pick<BotRecord, "id">, threadId: string, messageId: string, action: import("../../shared/widget.ts").WidgetAction, auth: RequestAuth) => "handled" | "refused" | null; pressRecords: (bot: Pick<BotRecord, "id">, action: import("../../shared/widget.ts").WidgetAction) => string | null; timeZone: () => string | undefined; refresh: () => Promise<unknown>; dismissedFrom: () => string[]; tick: () => void; nextWakeAt: () => number | null; language: () => string | undefined; card: () => import("../../shared/widget.ts").WidgetRoot | undefined; latestCard: () => { threadId: string; messageId: string; } | undefined; moveTo: (botId: string) => void; }; briefOn: () => boolean; dreamer: () => string | undefined; suggestionNotNow: (threadId: string, messageId: string, auth: RequestAuth) => "kept" | "refused" | "unknown"; ensureWatch: () => Routine | null; runSettled: (run: RoutineRun, turnId: string | undefined) => void; start(): void; stop(): void; };
  providerConfigs: () => import("../contracts.ts").InstanceConfigMap; providerInstancesChanging: Set<string>;
  providerTransitionForTurn: (bot: NonNullable<ReturnType<Store["bot"]>>, runOn?: RoutineRunOn, threadId?: string) => string | null; quickFallback: QuickModelFallback; quietTurnThreads: Set<string>;
- readyLocalVmForTurn: (botId: string, target: LocalVmTarget, isCurrent: () => boolean, waitForRunning?: boolean) => Promise<ContainerComputerStatus>;
  recentWorkFilter: (threadId: string) => { include?: (threadId: string) => boolean; privateThread?: (threadId: string) => boolean; };
  recentWorkSources: (bot: BotRecord) => { groups: GroupRecord[]; taskByThread: (botId: string, threadId: string) => TaskRecord | undefined; };
- recordTurnPlace: (botId: string, threadId: string, place: Surface | null) => void; registry: ProviderRegistry; releaseLocalVmThread: (threadId: string) => void; releaseTurnComputer: (owner: TurnOwner) => void;
+ recordTurnPlace: (botId: string, threadId: string, place: Surface | null) => void; registry: ProviderRegistry; releaseTurnComputer: (owner: TurnOwner) => void;
  releaseTurnResources: (owner: TurnOwner | undefined) => void;
  replayInputs: (bot: BotRecord, threadId: string, activeMessages: Message[], skip: ReadonlySet<string>, engine?: { instance: Parameters<typeof import("../context-budget.ts").lastContextReading>[0] & { driverKind: Parameters<typeof replaysNatively>[0]; models?: Parameters<typeof import("../context-budget.ts").contextWindowFor>[1]; }; model: string | undefined; task: Parameters<typeof import("../context-budget.ts").lastContextReading>[2]; }) => { context: ContextMessage[]; replayable: ContextMessage[]; record: (import("../context-rebuild.ts").CompactionRecord & { id: string; }) | undefined; selection: { transcript: import("../context-rebuild.ts").ReplayEntry[]; inline: import("../context-rebuild.ts").ReplayEntry[]; representedIds: string[]; dropped: number; compacted: number; shortened: string[]; }; };
  reportIncident: (input: { kind: import("../incidents.ts").IncidentKind; bot: BotRecord; threadId: string; detail: string; failure?: string; facts?: import("../routine-recovery.ts").RoutineFailureFacts; notified?: boolean; }) => void;
@@ -387,19 +348,18 @@ export interface TurnRunnerDeps {
     excludeMessageIds?: string[];
     peerAsk?: Message["peerAsk"];
 }) => { incident: boolean; quiet: boolean; };
- turnCheckpoints: Map<string, { botId: string; cwd: string; hash: string; pin: string; }>; turnComputerResources: Map<string, { owner: TurnOwner; resource: string; }>;
+ turnCheckpoints: Map<string, { botId: string; cwd: string; hash: string; pin: string; }>;
  turnContext: Map<string, { tokens?: number; window?: number; }>; turnOrigin: (capability: Pick<InternalCapability, "threadId" | "generation" | "roomHandoffId" | "externalRuntime">) => WorkOrigin;
- turnPromptBytes: Map<string, { stable: number; volatile: number; }>; turnResourceOwners: Map<string, TurnOwner>; turnResources: TurnResources;
+ turnPromptBytes: Map<string, { stable: number; volatile: number; }>; turnResourceOwners: Map<string, TurnOwner>;
  turnSurfacePlan: (bot: BotRecord, runOn?: RoutineRunOn, threadId?: string, chosen?: boolean, pinned?: RoutineComputer) => import("../surface.ts").SurfacePlan; turnTriggers: Map<string, UsageTrigger>;
  turnUsage: Map<string, { input: number; output: number; cachedInput?: number; }>; usageCapGate: import("../host/usage-cap-gate.ts").UsageCapGate; userNameFor: (threadId: string) => PersonName;
- vaultReaders: { turn(threadId: string): import("../vault-store.ts").VaultReader; viewer(auth: RequestAuth): import("../vault-store.ts").VaultReader; }; vpsThreadEnded: (botId: string, threadId: string) => void;
- vpsThreadStarted: (botId: string, threadId: string) => void; waitForLocalVmUpdate: (target: LocalVmTarget, threadId: string, isCurrent: () => boolean, from?: Message["from"]) => Promise<void>;
+ vaultReaders: { turn(threadId: string): import("../vault-store.ts").VaultReader; viewer(auth: RequestAuth): import("../vault-store.ts").VaultReader; };
  warmSummaries: { turnCompleted(target: import("../warm-summary.ts").WarmSummaryTarget, turn: { ok: boolean; contextTokens?: number; }): void; turnStarted(threadId: string): void; beforeTurn(threadId: string, stillWanted?: () => boolean): Promise<"none" | "abandoned" | "waited" | "gave-up">; seen(threadId: string): void; forget(threadId: string): void; forgetBot(botId: string): void; state(threadId: string): import("../warm-summary.ts").WarmSummaryState | undefined; dispose(): void; compactNow(target: import("../warm-summary.ts").WarmSummaryTarget, signal: AbortSignal, check: import("../host/warm-summary-host.ts").EngineCompactCheck): Promise<import("../host/warm-summary-host.ts").EngineCompactOutcome>; sawThread(threadId: string): void; };
  watchdog: TurnWatchdog; webhooks: WebhookManager; workspaceMaintenance: WorkspaceBackupMaintenance;
 }
 
 export function createTurnRunner(deps: TurnRunnerDeps) {
-  const { activeGroupTurnForBot, activeInternalGenerationByThread, activeRoutineRunForThread, agentsIntegration, appLanguage, approvalBus, approvalModeForTurn, appTriggers, askCards, asPlaceFailure, automaticTitles, automationReports, autoRecallPrompt, autoVmClaims, availableSkills, beginInternalCapabilityGeneration, bindInternalCapabilityToProviderTurn, bindTurnComputer, botApiThread, botAtThreadCapacity, botHolds, botLink, botLogins, browserIntegration, browserPromptFor, browserRuntime, browserSelectable, burgerDesk, cfg, chatAppsMcp, checkedTaskModelSwitch, checkWork, claimTurnResource, clearCancelledProviderHandshake, clearDirectTurnDispatch, clearFailedAutoPin, clearTurnDigestState, clearUnattended, CLOUD_HOME, CLOUD_HOME_LENDER, CLOUD_PERSONAL, CLOUD_TEAM, cloudEngine, cloudGuestDriven, cloudGuestDrivenHandoff, cloudGuestOpened, cloudHomeOwnTurnRefusal, cloudLendingTurn, cloudLifecycleBusyBots, cloudNotConfigured, cloudOwnerOnlyThread, cloudPlanTier, cloudRoutineReadiness, compactConversation, computerPlaceRefusal, computerSelectionTurns, ComputerWaitParked, confinedWhy, continueAfterLimit, controlIntegration, coordinationSystemInstructions, coordinator, dataIntegration, dataPrompt, decider, DESKTOP_MANAGED, directCoordinationSettlers, directFollowupSettlers, directFollowupTurns, directRequestOwners, directTurnBots, directTurnClaimExists, directTurnClaimIsCurrent, directTurnDispatchClaims, directTurnGenerationByThread, DirectTurnSetupCancelled, doneNotice, drainQueuedSends, emailHost, emailIntegration, engineImages, engineName, enginePrestart, foreignTurns, forgetTurnCheckpoint, gmailDrafts, guestDrivenTurns, guestEngineRefusal, handoffOpener, handoffs, healThreadModel, hooksEnabled, hooksIntegration, HOSTED_WORKSPACE, hostedModels, inheritedTeamComputer, interruptDirectThread, interruptParkedTurn, isExternalContextMarker, isUnattended, lendingEnabled, lendingMemory, lentMcp, lentToServer, limitClock, limitFailovers, limitTakeover, lineLabels, linkedRoster, linkLimits, liveApprovalMode, liveTurns, localVmActiveThreads, localVmIdleFor, localVmLeaseFor, localVmLifecycleBusy, localVmOwnerBusy, localVmPoolSeatHolder, localVmSeatPool, localVmSeen, localVmTargetForStatus, localVmTargetForThread, localVmThreadTargets, localVmUpdates, managedPolicy, markDirectTurnDispatching, markUnattended, mcpServersHost, messageFileRootsForThread, mountBotCloudComputer, mountBotVps, mountHostComputer, mountTeamCloudComputer, moveFreeze, networkConnectorStore, noteForeignTurn, noTerminal, notify, outsideLineage, peerLimitResend, pendingCancelledProviderHandshakes, perf, personalReach, placesElsewhere, policyModelRefusal, proactive, providerConfigs, providerInstancesChanging, providerTransitionForTurn, quickFallback, quietTurnThreads, readyLocalVmForTurn, recentWorkFilter, recentWorkSources, recordTurnPlace, registry, releaseLocalVmThread, releaseTurnComputer, releaseTurnResources, replayInputs, reportIncident, requestCheckBack, retireProviderTurn, retryComputerEngineMove, revokeEarlierTurnCapabilities, revokeInternalCapabilityGeneration, roomHandoffProblem, roomJobs, routineRunNote, runningTurnEngines, savedSteps, screenPollers, sessionConfigFor, settingNudges, settleDirectCoordination, settleDirectFollowup, settleTrackedRequest, settlingResourceOwners, setupConnectedApps, sharedComputers, signInResume, signInSettle, skillsHost, startedOutside, starterCaps, startScreenPoller, startTurn, stopScreenPoller, store, taggedTeammates, teamComputerPrompt, teamConnections, teamConversationPerson, teamHost, teammatePrompts, teamMessages, threadBusy, threadLanguage, threadOwner, threadScoped, threadStanding, threadTitleGate, titleRegenerations, toolScopeForTurn, turnAnswers, turnCheckpoints, turnComputerResources, turnContext, turnOrigin, turnPromptBytes, turnResourceOwners, turnResources, turnSurfacePlan, turnTriggers, turnUsage, usageCapGate, userNameFor, vaultReaders, vpsThreadEnded, vpsThreadStarted, waitForLocalVmUpdate, warmSummaries, watchdog, webhooks, workspaceMaintenance } = deps;
+  const { activeGroupTurnForBot, activeInternalGenerationByThread, activeRoutineRunForThread, agentsIntegration, appLanguage, approvalModeForTurn, appTriggers, askCards, asPlaceFailure, automaticTitles, automationReports, autoRecallPrompt, autoVmClaims, availableSkills, beginInternalCapabilityGeneration, bindInternalCapabilityToProviderTurn, botApiThread, botAtThreadCapacity, botHolds, botLink, botLogins, browserIntegration, browserPromptFor, browserRuntime, browserSelectable, burgerDesk, cfg, chatAppsMcp, checkedTaskModelSwitch, checkWork, claimTurnResource, clearCancelledProviderHandshake, clearDirectTurnDispatch, clearFailedAutoPin, clearTurnDigestState, clearUnattended, CLOUD_HOME, CLOUD_HOME_LENDER, CLOUD_PERSONAL, CLOUD_TEAM, cloudEngine, cloudGuestDriven, cloudGuestDrivenHandoff, cloudGuestOpened, cloudHomeOwnTurnRefusal, cloudLendingTurn, cloudLifecycleBusyBots, cloudOwnerOnlyThread, cloudPlanTier, cloudRoutineReadiness, compactConversation, computerPlaceRefusal, computerSelectionTurns, ComputerWaitParked, confinedWhy, continueAfterLimit, coordinationSystemInstructions, coordinator, dataIntegration, dataPrompt, decider, DESKTOP_MANAGED, directCoordinationSettlers, directFollowupSettlers, directFollowupTurns, directRequestOwners, directTurnBots, directTurnClaimExists, directTurnClaimIsCurrent, directTurnDispatchClaims, directTurnGenerationByThread, DirectTurnSetupCancelled, doneNotice, drainQueuedSends, emailHost, emailIntegration, engineImages, engineName, enginePrestart, foreignTurns, forgetTurnCheckpoint, gmailDrafts, guestDrivenTurns, guestEngineRefusal, handoffOpener, handoffs, healThreadModel, hooksEnabled, hooksIntegration, HOSTED_WORKSPACE, hostedModels, inheritedTeamComputer, interruptDirectThread, interruptParkedTurn, isExternalContextMarker, isUnattended, lendingEnabled, lendingMemory, lentMcp, lentToServer, limitClock, limitFailovers, limitTakeover, lineLabels, linkedRoster, linkLimits, liveApprovalMode, liveTurns, localVmTargetForStatus, managedPolicy, markDirectTurnDispatching, markUnattended, mcpServersHost, messageFileRootsForThread, moveFreeze, networkConnectorStore, noteForeignTurn, noTerminal, notify, outsideLineage, peerLimitResend, pendingCancelledProviderHandshakes, perf, personalReach, placesElsewhere, policyModelRefusal, proactive, providerConfigs, providerInstancesChanging, providerTransitionForTurn, quickFallback, quietTurnThreads, recentWorkFilter, recentWorkSources, recordTurnPlace, registry, releaseTurnComputer, releaseTurnResources, replayInputs, reportIncident, requestCheckBack, retireProviderTurn, retryComputerEngineMove, revokeEarlierTurnCapabilities, revokeInternalCapabilityGeneration, roomHandoffProblem, roomJobs, routineRunNote, runningTurnEngines, savedSteps, screenPollers, sessionConfigFor, settingNudges, settleDirectCoordination, settleDirectFollowup, settleTrackedRequest, settlingResourceOwners, setupConnectedApps, sharedComputers, signInResume, signInSettle, skillsHost, startedOutside, starterCaps, startScreenPoller, startTurn, stopScreenPoller, store, taggedTeammates, teamComputerPrompt, teamConnections, teamConversationPerson, teamHost, teammatePrompts, teamMessages, threadBusy, threadLanguage, threadOwner, threadScoped, threadStanding, threadTitleGate, titleRegenerations, toolScopeForTurn, turnAnswers, turnCheckpoints, turnContext, turnOrigin, turnPromptBytes, turnResourceOwners, turnSurfacePlan, turnTriggers, turnUsage, usageCapGate, userNameFor, vaultReaders, warmSummaries, watchdog, webhooks, workspaceMaintenance } = deps;
 async function beginTurn(
   botId: string,
   text: string,
@@ -610,6 +570,8 @@ async function beginTurn(
   turnUsage.delete(threadId);
   turnContext.delete(threadId);
 
+  let placed: PlacedTurn | null = null;
+  const releaseComputer = (releaseTurn: (owner: TurnOwner) => void): void => releaseTurnPlace(placed, () => releaseTurn(resourceOwner));
   void (async () => {
     try { const setup = perf.setupClock(); await foreignTurns.get(dispatchClaimId)?.noted;
       const engineRead = registry.engineRead(instance.instanceId);
@@ -768,101 +730,58 @@ async function beginTurn(
       const handoffMayUseCloud = !computerSkipped && plan.computer === undefined && isHandedWork(opts?.coordination ? coordinator.node(opts.coordination.id) : undefined) && !teamComputer && cloudBackend === "box" && cloudComputer.configured(cfg)
         && canWorkOnCloud(cloudEngine(instance)) && !computerPlaceRefusal("box") && !cloudPlaceRefusal(cloudEngine(instance, bot.modelSelection.model), "works-on", bot.name) && !computerToolsRefusal(toolScope, "works-on", bot.name); setup.lap("workspace");
       const ownCloud = handoffMayUseCloud ? await ownCloudStateWithin(cloudComputer.status(cfg, bot.id)) : undefined, handoffOwnCloud = handoffUsesOwnCloud({ plan, handoffWork: Boolean(ownCloud), ownCloudState: ownCloud?.state }); if (handoffMayUseCloud) setup.lap("ownCloud");
-      let wants: ComputerWant = computerSkipped ? "off" : handoffOwnCloud ? "cloud" : plan.computer;
+      const planned = planTurnPlace(DIRECT_TURN, {
+        surface: plan,
+        bot,
+        task: dispatchTask,
+        teamComputer,
+        skipped: computerSkipped,
+        incident: answer.incident,
+        runOnCloud: opts?.runOn === "cloud",
+        automation: opts?.automationSource,
+        cloud: { configured: cloudComputer.configured(cfg), canWork: canWorkOnCloud(cloudEngine(instance)) },
+        vps: { autoAllowed: managedPolicy.computerAllowed("vps") },
+        provider: { computerMcp: mountsComputerMcp && !computerPlaceRefusal("localVm"), localSupported: mountsLocalComputer },
+        host: {
+          connected: Boolean(desktopComputer.connection()),
+          eligible: shouldMountLocalComputer({ requested: undefined, hostPlatform: process.platform, providerSupportsLocal: mountsLocalComputer }) && !computerPlaceRefusal("thisComputer"),
+        },
+        handoff: { ownCloud: handoffOwnCloud, ownCloudUnavailable: ownCloud?.unavailable === true },
+      });
+      let wants: ComputerWant = planned.wants;
       const skipComputer = (error: unknown) => {
         if (!answer.incident || error instanceof DirectTurnSetupCancelled || error instanceof ComputerWaitParked) throw error;
         computerSkipped ??= error instanceof Error ? error.message : String(error);
         wants = "off";
         teamComputer = undefined;
         delete integrations.localComputer;
-        releaseTurnComputer(resourceOwner);
+        releaseComputer(releaseTurnComputer);
       };
-      const wantedKind = teamComputer ? "box" : wants === "local" ? "thisComputer" : wants === "vm" ? "localVm"
-        : wants === "cloud" ? (cloudBackend === "vps" ? "vps" : "box") : undefined;
+      const wantedKind = planned.wantedKind;
       const placeRefusal = wantedKind && computerPlaceRefusal(wantedKind);
       if (placeRefusal) skipComputer(Object.assign(new Error(placeRefusal.message), { status: 409, code: placeRefusal.code }));
-      const namedPlace = teamComputer || wants === undefined || wants === "off" ? undefined : wants;
-      const placeSource: PlaceSource | undefined = !namedPlace ? undefined
-        : opts?.runOn === "cloud" ? "routine"
-        : plan.pinned ? pinSource(plan.pinned, dispatchTask, bot.computer)
-        : "works-on";
-      if (wants === "cloud" && placeSource) {
+      const namedPlace: Surface | undefined = teamComputer || planned.wants === undefined || planned.wants === "off" ? undefined : planned.wants;
+      const placeSource = planned.placeSource;
+      if (!teamComputer && planned.wants === "cloud" && placeSource) {
         const unsupported = cloudPlaceRefusal(cloudEngine(instance, bot.modelSelection.model), placeSource, bot.name)
           ?? computerToolsRefusal(toolScope, placeSource, bot.name);
         if (unsupported) skipComputer(unsupported);
       }
+      if (!teamComputer && planned.wants === "cloud" && planned.cloudBackend === "box" && !cloudComputer.configured(cfg)) {
+        skipComputer(deps.cloudNotConfigured(bot, placeSource ?? "works-on"));
+      }
+      const placePlan: TurnPlacePlan = computerSkipped ? { ...planned, attempts: [], pin: false } : planned;
       let previewCapture: (() => Promise<{ png: string; format: string }>) | null = null;
       let browserCapture: (() => Promise<{ png: string; format: string }>) | null = null;
-      let computerKind: "box" | "vps" | "vm" | "local" | null = null;
-      let autoVpsProblem: string | null = null;
-      let autoVpsReachable: boolean | undefined, autoVpsOutdated = false, vmUpdateNote = "";
-      /** A capture in flight after another thread owns the shared desktop would picture its work under this bot's name. */
-      const localVmPreviewFor = (localVmTarget: LocalVmTarget, claimThreadId: string) => () => {
-        const owner = localVmLeaseFor(localVmTarget).current(localVmOwnerBusy);
-        if (owner && owner.threadId !== claimThreadId) {
-          throw new Error("the Local VM moved on to another turn");
-        }
-        return containerComputerFrame(undefined, undefined, localVmTarget);
-      };
-      const autoPinAllowed = () => {
-        const liveBot = store.bot(bot.id);
-        const liveTask = store.taskByThread(bot.id, threadId);
-        return liveBot?.computer === undefined && !teamComputer && opts?.runOn !== "cloud" && !plan.pinned && !computerSkipped && !ownCloud?.unavailable &&
-          Boolean(liveTask && liveTask.surfaceSource !== "user");
-      };
-      const pinAutoSurface = (surface: Surface) => {
-        if (autoPinAllowed()) {
-          store.patchTask(bot.id, threadId, { surface, surfaceSource: "auto" });
-        }
-      };
-      /** Idempotent per turn; a lazy attach leases the target it mounted against, not whatever resolves when the first screen call arrives. */
-      const claimAutoLocalVm = async (claimThreadId: string, pinnedTarget?: LocalVmTarget): Promise<{ target: LocalVmTarget; runtime: Runtime }> => {
-        const localVmTarget = pinnedTarget ?? localVmThreadTargets.get(claimThreadId) ?? { ...localVmTargetForThread(bot.id, claimThreadId) };
-        await waitForLocalVmUpdate(localVmTarget, claimThreadId, () => directTurnClaimIsCurrent(bot.id, dispatchClaimId, claimThreadId));
-        await bindTurnComputer(resourceOwner, `computer:vm:${localVmTarget.key}`, true);
-        if (deps.localVmImageBusy() || deps.localVmModeChangeBusy() || localVmLifecycleBusy.has(localVmTarget.key)) {
-          throw new Error("this Local VM is being started, stopped, or replaced — wait for setup to finish");
-        }
-        // Claim before the first await; the lifecycle route checks synchronously too.
-        if (!localVmLeaseFor(localVmTarget).claim(claimThreadId, bot.id, localVmOwnerBusy)) {
-          throw new Error("this Local VM is already being used by another turn — wait for that turn to finish");
-        }
-        if (localVmMode(cfg) === "pool") localVmSeatPool.touch(claimThreadId);
-        localVmThreadTargets.set(claimThreadId, localVmTarget);
-        localVmActiveThreads.set(localVmTarget.key, claimThreadId);
-        localVmIdleFor(localVmTarget).touch();
-        const dropLease = () => {
-          if (localVmThreadTargets.get(claimThreadId) !== localVmTarget) return;
-          localVmLeaseFor(localVmTarget).release(claimThreadId);
-          if (localVmActiveThreads.get(localVmTarget.key) === claimThreadId) localVmActiveThreads.delete(localVmTarget.key);
-          localVmThreadTargets.delete(claimThreadId);
-          const resource = `computer:vm:${localVmTarget.key}`;
-          turnResources.releaseOne(resource, resourceOwner);
-          if (turnComputerResources.get(resourceOwner.threadId)?.resource === resource) turnComputerResources.delete(resourceOwner.threadId);
-        };
-        let localVm: Awaited<ReturnType<typeof readyLocalVmForTurn>>;
-        try {
-          const isCurrent = () => activeInternalGenerationByThread.get(claimThreadId) === resourceOwner.generation && !deps.companyShutdown();
-          localVm = await readyLocalVmForTurn(bot.id, localVmTarget, isCurrent, opts?.automationSource === "schedule");
-          if (!isCurrent()) throw new DirectTurnSetupCancelled("turn stopped while its Local VM was being prepared");
-        } catch (error) {
-          dropLease();
-          throw error;
-        }
-        if (!localVm.ready || !localVm.runtime) {
-          dropLease();
-          throw new Error(`${localVm.problem ?? "the Local VM is not ready"} (Settings → Desktops & browser)`);
-        }
-        // Re-validate after the readiness walk, so a turn never attaches MCP to a desktop another turn now owns.
-        const owner = localVmLeaseFor(localVmTarget).current(localVmOwnerBusy);
-        if (owner?.threadId !== claimThreadId || owner.botId !== bot.id) {
-          dropLease();
-          throw new Error("the Local VM lease expired while preparing the turn");
-        }
-        previewCapture = localVmPreviewFor(localVmTarget, claimThreadId);
-        pinAutoSurface("vm");
-        return { target: localVmTarget, runtime: localVm.runtime };
-      };
+      const autoPinStillAllowed = () => autoPinAllowed({
+        botComputer: store.bot(bot.id)?.computer,
+        teamComputer: Boolean(teamComputer),
+        runOnCloud: opts?.runOn === "cloud",
+        pinned: Boolean(plan.pinned),
+        skipped: Boolean(computerSkipped),
+        ownCloudUnavailable: ownCloud?.unavailable === true,
+        task: store.taskByThread(bot.id, threadId),
+      });
 
       // Fenced to this dispatch generation, so a rejection landing after settle never touches a newer turn.
       const surfaceLazyClaimRejection = (label: string) => (failure: string, error?: unknown) => {
@@ -904,186 +823,51 @@ async function beginTurn(
         );
       };
 
-      // Local VM must never fall through to host CUA and click on the user's Mac.
-      const attachLocalVm = async (strict: boolean): Promise<boolean> => {
-        if (!mountsComputerMcp) {
-          if (!strict) return false;
-          throw new Error("this model can't use the private desktop — choose a model that can, such as Claude, or pick another place for it to work");
-        }
-        if (!strict && localVmMode(cfg) === "pool") {
-          const poolCandidate = poolLocalVmTarget(localVmSeatPool.candidate(threadId, localVmPoolSeatHolder));
-          if (!localVmSeen.has(poolCandidate.key) && !opts?.automationSource) return false;
-        }
-        const localVmTarget = { ...localVmTargetForThread(bot.id, threadId) };
-        let lazyReadyVm: { runtime: Runtime } | null = null;
-        if (strict) {
-          const seen = opts?.automationSource === "schedule" ? null : await containerComputerStatus(undefined, undefined, localVmTarget).catch(() => null);
-          if (seen?.ready && seen.runtime && !localVmUpdates.observe(localVmTarget, seen) && !deps.localVmImageBusy() && !deps.localVmModeChangeBusy() && !localVmLifecycleBusy.has(localVmTarget.key)) lazyReadyVm = { runtime: seen.runtime };
-        } else {
-          if (!localVmSeen.has(localVmTarget.key) && !opts?.automationSource) return false;
-          let seen = await containerComputerStatus(undefined, undefined, localVmTarget).catch(() => null);
-          // An old desktop is updated, never swapped for this computer: an unattended run waits for it, a chat is told.
-          if (localVmUpdates.observe(localVmTarget, seen)) {
-            if (!opts?.automationSource) { vmUpdateNote = localVmUpdates.kick(localVmTarget); return false; }
-            try { await waitForLocalVmUpdate(localVmTarget, threadId, () => directTurnClaimIsCurrent(bot.id, dispatchClaimId, threadId)); }
-            catch (error) { if (error instanceof DirectTurnSetupCancelled) throw error; skipComputer(error); return false; }
-            seen = await containerComputerStatus(undefined, undefined, localVmTarget).catch(() => null);
-          }
-          if (!seen || !autoLocalVmAttachable(seen)) return false;
-          if (deps.localVmImageBusy() || deps.localVmModeChangeBusy() || localVmLifecycleBusy.has(localVmTarget.key)) return false;
-          if (seen.ready && seen.runtime) lazyReadyVm = { runtime: seen.runtime };
-        }
-        try {
-          if (lazyReadyVm) {
-            integrations.localComputer = containerComputerMcp(
-              lazyReadyVm.runtime,
-              controlIntegration(bot.id, threadId, dispatchClaimId),
-              localVmTarget, burgerDesk.enabled(),
-            );
-            autoVmClaims.set(threadId, {
-              owner: resourceOwner,
-              lazy: true,
-              label: "the Local VM",
-              localVm: true,
-              onRejected: surfaceLazyClaimRejection("the Local VM"),
-              claim: async () => {
-                await claimAutoLocalVm(threadId, localVmTarget);
-                // A poller started after its own turn.completed would never be torn down: restart it only while the turn runs.
-                if (previewCapture && threadBusy(bot.id, threadId)) {
-                  const touched = screenPollers.get(threadId)?.touched ?? false;
-                  stopScreenPoller(bot.id, threadId);
-                  startScreenPoller(
-                    bot.id,
-                    threadId,
-                    { computer: previewCapture, ...(browserCapture ? { browser: browserCapture } : {}) },
-                    { screenIsTheWork: touched },
-                  );
-                }
-              },
-            });
-            return true;
-          }
-          const claimed = await claimAutoLocalVm(threadId);
-          integrations.localComputer = containerComputerMcp(
-            claimed.runtime,
-            controlIntegration(bot.id, threadId, dispatchClaimId),
-            claimed.target, burgerDesk.enabled(),
-          );
-          autoVmClaims.set(threadId, {
-            owner: resourceOwner,
-            label: "the Local VM",
-            claim: async () => { await claimAutoLocalVm(threadId); },
-          });
-          return true;
-        } catch (error) {
-          if (strict || error instanceof ComputerWaitParked) throw error;
-          if (directTurnGenerationByThread.get(threadId) === dispatchClaimId) releaseLocalVmThread(threadId);
-          return false;
-        }
-      };
       // An explicit place that cannot be attached fails the turn; it never quietly moves the work elsewhere.
       try {
-        if (wants === "vm") {
-          if (await attachLocalVm(true)) computerKind = "vm";
-        } else if (wants === "local") {
-          integrations.localComputer = await mountHostComputer(resourceOwner, bot.id, mountsLocalComputer, surfaceLazyClaimRejection("this computer"), () => placeSource === "auto-pin" && liveApprovalMode(bot, threadId, commsDepth > 0) !== "full", savedSteps.journalMode(directRequestOwners.get(threadId)));
-          computerKind = "local";
-        }
-
-          // Auto stays read-only on the VPS unless the person opted this bot into remote lifecycle actions.
-        if ((wants === "cloud" || (wants === undefined && managedPolicy.computerAllowed("vps"))) && cloudBackend === "vps" &&
-            canWorkOnCloud(cloudEngine(instance))) {
-          vpsThreadStarted(bot.id, threadId);
-          const mounted = await mountBotVps(bot, resourceOwner, {
-            start: vps.vpsStartsForTurn({ wants, autoStartVps: bot.autoStartVps, automationSource: opts?.automationSource }),
-            onClaimed: (vpsCapture) => {
-              pinAutoSurface("cloud");
-              adoptClaimedCapture(vpsCapture);
-            },
-            onRejected: surfaceLazyClaimRejection("the VPS computer"),
-          }).catch((error: unknown) => {
-            if (wants === "cloud") throw error;
-            return { problem: error instanceof Error ? error.message : String(error), reachable: undefined };
-          });
-          if ("integration" in mounted) {
-            integrations.localComputer = mounted.integration;
-            computerKind = "vps";
-          } else {
-            vpsThreadEnded(bot.id, threadId);
-            if (wants === "cloud") {
-              throw new Error(mounted.problem ?? "the VPS computer could not be created or reached");
-            }
-            autoVpsProblem = mounted.problem ?? "the VPS computer could not be reached";
-            autoVpsReachable = mounted.reachable; autoVpsOutdated = "outdated" in mounted && mounted.outdated === true;
-          }
-        }
-
-        if (teamComputer) {
-          integrations.localComputer = mountTeamCloudComputer(teamComputer, bot.id, resourceOwner, canWorkOnCloud(cloudEngine(instance)), { onClaimed: adoptClaimedCapture, onRejected: surfaceLazyClaimRejection("the team's cloud computer") });
-          computerKind = "box";
-        }
-        if (!teamComputer && cloudBackend === "box" && cloudComputer.configured(cfg) && wants === "cloud") {
-          integrations.localComputer = mountBotCloudComputer(bot, resourceOwner, {
-            source: placeSource,
-            onClaimed: adoptClaimedCapture,
-            onRejected: surfaceLazyClaimRejection("the cloud computer"),
-            existingOnly: handoffOwnCloud,
-          });
-          computerKind = "box";
-        }
-        if (wants === "cloud" && cloudBackend === "box" && !cloudComputer.configured(cfg)) {
-          throw cloudNotConfigured(bot, placeSource ?? "works-on");
-        }
-        if (wants === "cloud" && cloudBackend === "box" && computerKind !== "box") {
-          throw new Error("the cloud computer could not be created or reached");
-        }
+        placed = await mountTurnPlace(placePlan, deps.mounts, {
+          bot,
+          owner: resourceOwner,
+          placeSource,
+          automation: opts?.automationSource,
+          isCurrent: () => directTurnClaimIsCurrent(bot.id, dispatchClaimId, threadId),
+          isSetupCurrent: () => activeInternalGenerationByThread.get(threadId) === resourceOwner.generation && !deps.companyShutdown(),
+          setupCancelled: (message) => new DirectTurnSetupCancelled(message),
+          claimed: adoptClaimedCapture,
+          rejected: (label, failure, error) => surfaceLazyClaimRejection(label)(failure, error),
+          vpsRejected: surfaceLazyClaimRejection(VPS_REJECTION_LABEL),
+          skipped: async (error) => { skipComputer(!namedPlace || !placeSource ? error : await asPlaceFailure(error, namedPlace, placeSource, bot, cloudBackend)); },
+          pinAllowedNow: autoPinStillAllowed,
+          claimPending: () => autoVmClaims.get(threadId)?.owner.generation === resourceOwner.generation,
+          pin: (surface) => store.patchTask(bot.id, threadId, { surface, surfaceSource: "auto" }),
+          approvalFullNow: () => liveApprovalMode(bot, threadId, commsDepth > 0) === "full",
+          wantJournal: savedSteps.journalMode(directRequestOwners.get(threadId)),
+          teamCanMount: canWorkOnCloud(cloudEngine(instance)),
+          localComputerAllowed: mountsLocalComputer,
+          mountsComputerMcp,
+          vmUnsupported: () => new Error("this model can't use the private desktop — choose a model that can, such as Claude, or pick another place for it to work"),
+          failureKind: (error) => error instanceof ComputerWaitParked ? "parked" : error instanceof DirectTurnSetupCancelled ? "cancelled" : "unavailable",
+        });
       } catch (error) {
         skipComputer(!namedPlace || !placeSource ? error : await asPlaceFailure(error, namedPlace, placeSource, bot, cloudBackend));
       } setup.lap("computer");
-
-      // Electron owns cua-driver and its TCC attribution; the harness only reads its running connection descriptor.
-      if (wants === undefined && !integrations.localComputer && !computerPlaceRefusal("localVm") && await attachLocalVm(false)) computerKind = "vm"; setup.lap("localVm");
-      // An unattended run with a VPS configured never lands on the host's own desktop, nor does a bot whose own desktop awaits an update.
-      const hostBarred = (cloudBackend === "vps" && Boolean(opts?.automationSource)) || autoVpsOutdated || Boolean(vmUpdateNote);
-      if (
-        !integrations.localComputer &&
-        wants === undefined &&
-        !hostBarred &&
-        !computerPlaceRefusal("thisComputer") &&
-        shouldMountLocalComputer({
-          requested: undefined,
-          hostPlatform: process.platform,
-          providerSupportsLocal: mountsLocalComputer,
-        })
-      ) {
-        const cua = desktopComputer.connection();
-        if (cua) {
-          autoVmClaims.set(threadId, {
-            owner: resourceOwner,
-            lazy: true,
-            label: "this computer",
-            onRejected: surfaceLazyClaimRejection("this computer"),
-            claim: async (call) => {
-              await claimWithYourComputerConsent(() => liveApprovalMode(bot, threadId, commsDepth > 0) !== "full", () => askToUseYourComputer(approvalBus, bot, resourceOwner, call), () => bindTurnComputer(resourceOwner, "computer:host", true));
-              pinAutoSurface("local"); recordTurnPlace(bot.id, threadId, "local");
-            },
-          });
-          integrations.localComputer = gatedLocalComputer(cua, controlIntegration(bot.id, threadId, dispatchClaimId, "this computer"), savedSteps.journalMode(directRequestOwners.get(threadId)));
-          computerKind = "local";
-        }
-      }
+      if (placed?.integration) integrations.localComputer = placed.integration;
+      const computerKind = placed ? computerKindOf(placed.kind) : null;
+      if (placed?.capture) previewCapture = placed.capture;
       let vpsUnavailableNote = "";
+      const vpsNote = placed?.notes.vps;
       if (
         wants === undefined &&
         cloudBackend === "vps" &&
         !integrations.localComputer &&
-        autoVpsProblem &&
+        vpsNote &&
         !computerSelectionTurns.has(threadId)
       ) {
-        const hint = autoVpsOutdated ? VPS_OUTDATED_HINT : vps.vpsUnavailableHint({ automationSource: opts?.automationSource, autoStartVps: bot.autoStartVps, reachable: autoVpsReachable });
-        if (opts?.automationSource) skipComputer(new Error(`${autoVpsProblem}. ${hint}`));
-        else vpsUnavailableNote = ` This bot's VPS computer is unavailable this turn (${autoVpsProblem}), so no computer is mounted. Work that needs no screen can go ahead. If the request needs the VPS desktop, do not claim to have used it: say it is unavailable${hint ? ` and what the person can do: ${hint}` : "."}`;
+        const hint = vpsNote.outdated ? VPS_OUTDATED_HINT : vps.vpsUnavailableHint({ automationSource: opts?.automationSource, autoStartVps: bot.autoStartVps, reachable: vpsNote.reachable });
+        if (opts?.automationSource) skipComputer(new Error(`${vpsNote.problem}. ${hint}`));
+        else vpsUnavailableNote = ` This bot's VPS computer is unavailable this turn (${vpsNote.problem}), so no computer is mounted. Work that needs no screen can go ahead. If the request needs the VPS desktop, do not claim to have used it: say it is unavailable${hint ? ` and what the person can do: ${hint}` : "."}`;
       }
+      const vmUpdateNote = placed?.notes.vmUpdate ?? "";
       // One reachability rule: a bot is never told about a peer that coordinate_bots would refuse.
       const sectionPeers = personalReach.peers(store.bots, bot, threadId);
       if (agentsMounted) {
@@ -1150,12 +934,7 @@ async function beginTurn(
           };
         }
       }
-      if (autoPinAllowed()) {
-        const claimSlot = autoVmClaims.get(threadId);
-        const pinsAtClaim = claimSlot?.owner.generation === resourceOwner.generation;
-        const used = pinsAtClaim ? null : mountedComputer ?? (integrations.browser ? "browser" : null);
-        if (used) store.patchTask(bot.id, threadId, { surface: used, surfaceSource: "auto" });
-      }
+      placed?.pin(mountedComputer ?? (integrations.browser ? "browser" : null));
       const computerSelection = computerSelectionTurns.get(threadId);
       if (computerSelection) computerSelection.mounted = mountedComputer ?? (integrations.browser ? "browser" : undefined);
       recordTurnPlace(bot.id, threadId, plan.computer === undefined && mountedComputer === "local" && integrations.browser ? "browser" : mountedComputer ?? (integrations.browser ? "browser" : null));
@@ -1333,13 +1112,11 @@ async function beginTurn(
       clearDirectTurnDispatch(threadId, dispatchClaimId);
       revokeInternalCapabilityGeneration(threadId, dispatchClaimId);
       const ownsLatestGeneration = directTurnGenerationByThread.get(threadId) === dispatchClaimId;
-      releaseTurnResources(resourceOwner);
+      releaseComputer(releaseTurnResources);
       if (ownsLatestGeneration) {
         runningTurnEngines.delete(threadId);
         endMemoryTurn(threadId);
         clearTurnDigestState(threadId);
-        releaseLocalVmThread(threadId);
-        vpsThreadEnded(bot.id, threadId);
         watchdog.settle(threadId);
         turnUsage.delete(threadId);
         turnContext.delete(threadId);
