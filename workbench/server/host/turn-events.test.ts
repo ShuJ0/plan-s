@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { PERSON_STOPPED_TURN_NAME } from "../../shared/client-cancel.ts";
+import { runtimeNoticeTool } from "../chat-notices.ts";
 import type { RuntimeEvent } from "../contracts.ts";
 import type { BotRecord, Message, TaskRecord } from "../store.ts";
 import { createTurnEvents, type TurnEventsDeps } from "./turn-events.ts";
@@ -340,6 +341,34 @@ describe("the runtime event fold", () => {
     expect(w.handoffEvents.onEvent).not.toHaveBeenCalled();
     expect(w.roomSessionEvents.onEvent).not.toHaveBeenCalled();
     expect(w.store.appendMessage).not.toHaveBeenCalled();
+  });
+
+  it("keeps a generated image away from the routines and the bus while still handling the reply beside it", () => {
+    const w = world();
+    const fold = createTurnEvents(w.deps);
+
+    fold.onEvent(event({ type: "item.completed", itemType: "assistant_image", data: "not-an-image", turnId: TURN }));
+    expect(w.routinesHandle).not.toHaveBeenCalled();
+    expect(w.broadcast).not.toHaveBeenCalled();
+
+    fold.onEvent(event({ type: "item.completed", itemType: "assistant_text", text: "Done.", turnId: TURN }));
+    expect(w.routinesHandle).toHaveBeenCalledTimes(1);
+    expect(w.broadcast).toHaveBeenCalledTimes(1);
+    expect(w.broadcast.mock.calls[0]![0]).toMatchObject({ kind: "runtime", event: { type: "item.completed", itemType: "assistant_text" } });
+  });
+
+  it("writes a runtime notice as the status row the person always sees", () => {
+    const w = world();
+    const fold = createTurnEvents(w.deps);
+    const message = "Retired model ".repeat(30);
+
+    fold.onEvent(event({ type: "runtime.notice", message, turnId: TURN }));
+
+    expect(w.rows().at(-1)).toMatchObject({
+      role: "bot", kind: "activity",
+      tool: { ...runtimeNoticeTool({ message }), name: `notice: ${message.slice(0, 400)}` },
+    });
+    expect(runtimeNoticeTool({ message }).name).toBe(`notice: ${message.slice(0, 240)}`);
   });
 
   it("writes nothing for an ignored provider event and one stopped row for a person's stop", () => {

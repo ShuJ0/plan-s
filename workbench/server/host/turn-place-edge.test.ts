@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import type { BotRecord } from "../store.ts";
+import type { LocalVmTarget } from "../container-computer.ts";
+import type { TurnOwner } from "../turn-resources.ts";
 import {
-  computerKindOf, DIRECT_TURN, leaseStillHeld, mountTurnPlace, planTurnPlace, rejectionAction, releaseTurnPlace, ROOM_MEMBER_TURN,
+  computerKindOf, DIRECT_TURN, leaseStillHeld, mountTurnPlace, planTurnPlace, releaseTurnPlace, ROOM_MEMBER_TURN, thrownRejection, VPS_REJECTION_LABEL,
   type ComputerMounts, type FrameCapture, type MountOutcome, type PlacedTurn, type TurnLease, type TurnPlaceEdge, type TurnPlaceFacts,
   type TurnPlaceRequest,
 } from "./turn-place.ts";
@@ -37,6 +39,11 @@ const lease = (overrides: Partial<TurnLease> = {}): TurnLease => ({
 
 const mounted = (mount: TurnLease["mount"], extra: Partial<Extract<MountOutcome, { mounted: true }>> = {}): MountOutcome =>
   ({ mounted: true, kind: mount, integration: INTEGRATION, lease: lease({ mount }), ...extra });
+
+const leaseFacts = (targets: Map<string, LocalVmTarget> = new Map(), owners: Map<string, TurnOwner> = new Map()) => ({
+  threadTarget: (threadId: string) => targets.get(threadId),
+  resourceOwner: (threadId: string) => owners.get(threadId),
+});
 
 type EdgeLog = {
   readonly edge: TurnPlaceEdge;
@@ -234,11 +241,31 @@ describe("the mounted place's failure policy", () => {
 
   it("names the policy action a rejected or empty attempt follows", () => {
     const autoAttempt = auto().attempts[0];
-    expect(rejectionAction(autoAttempt, "unavailable")).toBe("fail");
-    expect(rejectionAction(autoAttempt, "parked")).toBe("fail");
+    expect(thrownRejection(autoAttempt, "unavailable")).toBe("fail");
+    expect(thrownRejection(autoAttempt, "parked")).toBe("fail");
     const incidentChosen = planTurnPlace(DIRECT_TURN, facts({ incident: true, surface: { ...BASE.surface, computer: "vm" } })).attempts[0];
-    expect(rejectionAction(incidentChosen, "unavailable")).toBe("skip");
-    expect(rejectionAction(incidentChosen, "cancelled")).toBe("fail");
+    expect(thrownRejection(incidentChosen, "unavailable")).toBe("skip");
+    expect(thrownRejection(incidentChosen, "cancelled")).toBe("fail");
+  });
+
+  it("hands the VPS its own rejection hook only when the caller has one", async () => {
+    const seen: Array<((failure: string, error?: unknown) => void) | undefined> = [];
+    const mounts: ComputerMounts = {
+      async mount(attempt, request) {
+        if (attempt.mount === "vps") seen.push(request.vpsRejected);
+        return attempt.mount === "vps" ? mounted("vps") : { mounted: false, problem: "nothing here" };
+      },
+      release() {},
+    };
+    const rejections: string[] = [];
+    const hook = (failure: string) => { rejections.push(failure); };
+    await mountTurnPlace(chosen("cloud"), mounts, edgeWith({ vpsRejected: hook }).edge);
+    expect(seen).toEqual([hook]);
+    await mountTurnPlace(chosen("cloud"), mounts, edgeWith().edge);
+    expect(seen).toEqual([hook, undefined]);
+    seen[0]?.("busy");
+    expect(rejections).toEqual(["busy"]);
+    expect(VPS_REJECTION_LABEL).toBe("the VPS computer");
   });
 });
 
@@ -347,25 +374,25 @@ describe("the mounted turn's lease", () => {
   it("releases a Local VM target only while the thread still holds it", () => {
     const target = { key: "pool:1", containerName: "vm", workspaceDir: "/w", viewerPort: null, label: "VM" };
     const held = lease({ mount: "vm", localVm: target });
-    expect(leaseStillHeld(held, { threadTargets: new Map([["thread-1", target]]), resourceOwners: new Map() })).toBe(true);
-    expect(leaseStillHeld(held, { threadTargets: new Map([["thread-1", { ...target }]]), resourceOwners: new Map() })).toBe(false);
-    expect(leaseStillHeld(held, { threadTargets: new Map(), resourceOwners: new Map() })).toBe(false);
+    expect(leaseStillHeld(held, leaseFacts(new Map([["thread-1", target]])))).toBe(true);
+    expect(leaseStillHeld(held, leaseFacts(new Map([["thread-1", { ...target }]])))).toBe(false);
+    expect(leaseStillHeld(held, leaseFacts())).toBe(false);
   });
 
   it("leaves a Local VM target alone once a newer turn owns the thread, even on the same target", () => {
     const target = { key: "pool:1", containerName: "vm", workspaceDir: "/w", viewerPort: null, label: "VM" };
     const held = lease({ mount: "vm", localVm: target });
     const newer = { threadId: "thread-1", generation: "gen-2" };
-    expect(leaseStillHeld(held, { threadTargets: new Map([["thread-1", target]]), resourceOwners: new Map([["thread-1", newer]]) })).toBe(false);
-    expect(leaseStillHeld(held, { threadTargets: new Map([["thread-1", target]]), resourceOwners: new Map([["thread-1", { threadId: "thread-1", generation: "gen-1" }]]) })).toBe(true);
+    expect(leaseStillHeld(held, leaseFacts(new Map([["thread-1", target]]), new Map([["thread-1", newer]])))).toBe(false);
+    expect(leaseStillHeld(held, leaseFacts(new Map([["thread-1", target]]), new Map([["thread-1", { threadId: "thread-1", generation: "gen-1" }]])))).toBe(true);
   });
 
   it("releases a screen or VPS record only while no newer turn owns the thread", () => {
     const held = lease({ mount: "vps" });
     const newer = { threadId: "thread-1", generation: "gen-2" };
-    expect(leaseStillHeld(held, { threadTargets: new Map(), resourceOwners: new Map() })).toBe(true);
-    expect(leaseStillHeld(held, { threadTargets: new Map(), resourceOwners: new Map([["thread-1", { threadId: "thread-1", generation: "gen-1" }]]) })).toBe(true);
-    expect(leaseStillHeld(held, { threadTargets: new Map(), resourceOwners: new Map([["thread-1", newer]]) })).toBe(false);
+    expect(leaseStillHeld(held, leaseFacts())).toBe(true);
+    expect(leaseStillHeld(held, leaseFacts(new Map(), new Map([["thread-1", { threadId: "thread-1", generation: "gen-1" }]])))).toBe(true);
+    expect(leaseStillHeld(held, leaseFacts(new Map(), new Map([["thread-1", newer]])))).toBe(false);
   });
 });
 

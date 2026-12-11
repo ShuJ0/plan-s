@@ -185,6 +185,9 @@ interface TurnEventSink {
 
 const NO_SETTLEMENT: TurnSettlement = { release: () => Promise.resolve() };
 
+/** A generated image is private to the conversation that asked for it: no routine run handles it and it is never broadcast. */
+const privateImageEvent = (event: RuntimeEvent): boolean => event.type === "item.completed" && event.itemType === "assistant_image";
+
 export function createTurnEvents(deps: TurnEventsDeps): TurnEvents {
   const {
     activeGroupSpeaker, activeInternalGenerationByThread, activeRoutineRunForThread, answerRequest, askCards, askMessageByRequest,
@@ -212,7 +215,7 @@ export function createTurnEvents(deps: TurnEventsDeps): TurnEvents {
       name: "routines",
       stage: "intake",
       note: (event, intake) => {
-        intake.routineRun = deps.routines()?.handleRuntimeEvent(withHeldReason(event)) ?? null;
+        intake.routineRun = privateImageEvent(event) ? null : deps.routines()?.handleRuntimeEvent(withHeldReason(event)) ?? null;
       },
     },
     {
@@ -784,8 +787,7 @@ export function createTurnEvents(deps: TurnEventsDeps): TurnEvents {
       };
       broadcast({ kind: "runtime", event: publicAssistantEvent });
     }
-    const privateImageEvent = event.type === "item.completed" && event.itemType === "assistant_image";
-    if (!privateImageEvent) {
+    if (!privateImageEvent(event)) {
       // Exact executable input is internal; the bus's persistence redactor does not scrub the live event.
       const publicEvent = event.type === "request.opened" ? { ...event, command: undefined, commandLine: undefined, reads: undefined } : publicReplyEvent(event, groupSpeakers.get(event.threadId)?.botId);
       broadcast({ kind: "runtime", event: publicEvent });

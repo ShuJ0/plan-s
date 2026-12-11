@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { TeamComputerRecord } from "../team-computers.ts";
-import { DIRECT_TURN, ROOM_MEMBER_TURN, planTurnPlace, rejectionAction, type TurnPlaceFacts } from "./turn-place.ts";
+import {
+  autoPinAllowed, DIRECT_TURN, ROOM_MEMBER_TURN, planTurnPlace, returnedRejection, thrownRejection, type TurnPlaceFacts,
+} from "./turn-place.ts";
 
 describe("turn place policies", () => {
   it("writes the direct turn's fallback, pin, lease, claim and settlement rules as data", () => {
@@ -183,7 +185,8 @@ describe("turn place failure handling", () => {
     const plan = planTurnPlace(DIRECT_TURN, facts());
     expect(plan.attempts.map((attempt) => attempt.onFailure)).toEqual(["next", "next", "next"]);
     // An Auto rejection ends the walk: its adapter returns "mounted nothing" to continue.
-    expect(rejectionAction(plan.attempts[0], "unavailable")).toBe("fail");
+    expect(thrownRejection(plan.attempts[0], "unavailable")).toBe("fail");
+    expect(returnedRejection(plan.attempts[0])).toBe("next");
   });
 
   it("skips a chosen place on an incident turn, and lets Auto's attempts go on trying", () => {
@@ -196,11 +199,18 @@ describe("turn place failure handling", () => {
 
   it("never turns a parked or cancelled attempt into a fallback", () => {
     const auto = planTurnPlace(DIRECT_TURN, facts()).attempts[0];
-    expect(rejectionAction(auto, "parked")).toBe("fail");
-    expect(rejectionAction(auto, "cancelled")).toBe("fail");
+    expect(thrownRejection(auto, "parked")).toBe("fail");
+    expect(thrownRejection(auto, "cancelled")).toBe("fail");
     const incident = planTurnPlace(DIRECT_TURN, facts({ incident: true })).attempts[0];
-    expect(rejectionAction(incident, "unavailable")).toBe("fail");
-    expect(rejectionAction(incident, "parked")).toBe("fail");
+    expect(thrownRejection(incident, "unavailable")).toBe("fail");
+    expect(thrownRejection(incident, "parked")).toBe("fail");
+  });
+
+  it("makes a chosen place that mounted nothing follow its own policy", () => {
+    const chosenVm = planTurnPlace(DIRECT_TURN, facts({ surface: { ...BASE.surface, computer: "vm" } })).attempts[0];
+    expect(returnedRejection(chosenVm)).toBe("fail");
+    const incidentVm = planTurnPlace(DIRECT_TURN, facts({ incident: true, surface: { ...BASE.surface, computer: "vm" } })).attempts[0];
+    expect(returnedRejection(incidentVm)).toBe("skip");
   });
 });
 
@@ -213,8 +223,8 @@ describe("turn place pinning", () => {
     expect(planTurnPlace(ROOM_MEMBER_TURN, facts()).pin).toBe(false);
   });
 
-  it("does not pin when the destination is chosen, pinned, routine, skipped or handed off", () => {
-    expect(planTurnPlace(DIRECT_TURN, facts({ surface: { ...BASE.surface, computer: "vm" } })).pin).toBe(false);
+  it("does not pin for a Works on setting, a pin, a routine, admission or an unavailable own cloud", () => {
+    expect(planTurnPlace(DIRECT_TURN, facts({ bot: { ...BASE.bot, computer: "local" }, surface: { ...BASE.surface, computer: "local" } })).pin).toBe(false);
     expect(planTurnPlace(DIRECT_TURN, facts({ surface: { ...BASE.surface, pinned: "local" } })).pin).toBe(false);
     expect(planTurnPlace(DIRECT_TURN, facts({ task: { surfaceSource: "user" } })).pin).toBe(false);
     expect(planTurnPlace(DIRECT_TURN, facts({ task: undefined })).pin).toBe(false);
@@ -222,5 +232,24 @@ describe("turn place pinning", () => {
     expect(planTurnPlace(DIRECT_TURN, facts({ teamComputer: TEAM })).pin).toBe(false);
     expect(planTurnPlace(DIRECT_TURN, facts({ skipped: "no computer" })).pin).toBe(false);
     expect(planTurnPlace(DIRECT_TURN, facts({ handoff: { ownCloud: false, ownCloudUnavailable: true } })).pin).toBe(false);
+  });
+
+  it("pins a handoff that mounted the bot's own cloud while that cloud is available", () => {
+    const plan = planTurnPlace(DIRECT_TURN, facts({
+      handoff: { ownCloud: true, ownCloudUnavailable: false },
+      bot: { ...BASE.bot, cloudBackend: "box" },
+    }));
+    expect(plan.wants).toBe("cloud");
+    expect(plan.attempts[0]).toMatchObject({ mount: "cloud", existingOnly: true });
+    expect(plan.pin).toBe(true);
+  });
+
+  it("reads the same pin rule the runner re-reads live", () => {
+    const pinFacts = {
+      botComputer: undefined, teamComputer: false, runOnCloud: false, pinned: false, skipped: false,
+      ownCloudUnavailable: false, task: { surfaceSource: "auto" as const },
+    };
+    expect(autoPinAllowed(pinFacts)).toBe(true);
+    expect(autoPinAllowed({ ...pinFacts, ownCloudUnavailable: true })).toBe(false);
   });
 });

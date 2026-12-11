@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { AppConfig } from "../config.ts";
+import type { AutoVmClaimSlot } from "../auto-vm-claims.ts";
 import { poolLocalVmTarget, type ContainerComputerStatus, type LocalVmTarget } from "../container-computer.ts";
 import type { LocalComputerConnection } from "../local-computer.ts";
 import { LocalVmLease } from "../local-vm-lease.ts";
@@ -11,7 +12,7 @@ import type { TeamComputerRecord } from "../team-computers.ts";
 import {
   DIRECT_TURN, mountTurnPlace, planTurnPlace, ROOM_MEMBER_TURN, type FrameCapture, type TurnPlaceEdge, type TurnPlaceFacts, type TurnPlaceRequest,
 } from "./turn-place.ts";
-import { createComputerMounts, type ComputerMountDeps } from "./turn-place-mounts.ts";
+import { createComputerMounts, type ComputerMountDeps, type MountState } from "./turn-place-mounts.ts";
 
 const INTEGRATION = { command: "node", args: ["computer"], env: {} };
 const HOST_CONNECTION: LocalComputerConnection = { command: "cua", args: [], env: {}, platform: "darwin", scope: "local-computer" };
@@ -27,7 +28,7 @@ const TEAM: TeamComputerRecord = { id: "00000000-0000-4000-8000-000000000000", n
 const OWNER: TurnOwner = { threadId: "thread-1", generation: "gen-1" };
 
 type Captured = {
-  vps: Array<{ start: boolean; onClaimed: (capture: FrameCapture) => void }>;
+  vps: Array<{ start: boolean; onClaimed: (capture: FrameCapture) => void; onRejected?: (failure: string) => void }>;
   host: Array<{ providerSupportsLocal: boolean; onRejected: (failure: string, error?: unknown) => void; askNow: () => boolean; journal: boolean | "desk" | undefined }>;
   team: Array<{ canMount: boolean; onClaimed: (capture: FrameCapture) => void; onRejected: (failure: string, error?: unknown) => void }>;
   cloud: Array<{ source: string | undefined; existingOnly: boolean }>;
@@ -43,7 +44,21 @@ type Captured = {
   rejected: Array<[string, unknown?]>;
 };
 
-function depsWith(overrides: Partial<ComputerMountDeps> = {}, captured: Partial<Captured> = {}): { deps: ComputerMountDeps; log: Captured } {
+/** The mount's deps, the calls it made, and the tables a test inspects behind the state functions. */
+type MountRig = {
+  deps: ComputerMountDeps;
+  log: Captured;
+  claims: Map<string, AutoVmClaimSlot>;
+  threadTargets: Map<string, LocalVmTarget>;
+  activeThreads: Map<string, string>;
+  seen: Set<string>;
+  lifecycleBusy: Set<string>;
+  computerResources: Map<string, { owner: TurnOwner; resource: string }>;
+  resourceOwners: Map<string, TurnOwner>;
+  generations: Map<string, string>;
+};
+
+function depsWith(overrides: Partial<ComputerMountDeps> = {}, captured: Partial<Captured> = {}): MountRig {
   const log: Captured = {
     vps: [], host: [], team: [], cloud: [], started: 0, ended: 0, stopped: 0, releasedThreads: 0, control: [], releaseOne: [], recordPlace: [], pins: [], claimed: [], rejected: [],
     ...captured,
@@ -54,9 +69,31 @@ function depsWith(overrides: Partial<ComputerMountDeps> = {}, captured: Partial<
     if (!lease) { lease = new LocalVmLease(60_000); leases.set(target.key, lease); }
     return lease;
   };
+  const claims = new Map<string, AutoVmClaimSlot>();
+  const threadTargets = new Map<string, LocalVmTarget>();
+  const activeThreads = new Map<string, string>();
+  const seen = new Set([TARGET.key]);
+  const lifecycleBusy = new Set<string>();
+  const computerResources = new Map<string, { owner: TurnOwner; resource: string }>();
+  const resourceOwners = new Map<string, TurnOwner>([["thread-1", OWNER]]);
+  const generations = new Map<string, string>([["thread-1", "gen-1"]]);
+  const state: MountState = {
+    threadTarget: (threadId) => threadTargets.get(threadId),
+    setThreadTarget: (threadId, target) => { threadTargets.set(threadId, target); },
+    clearThreadTarget: (threadId) => { threadTargets.delete(threadId); },
+    activeThread: (targetKey) => activeThreads.get(targetKey),
+    setActiveThread: (targetKey, threadId) => { activeThreads.set(targetKey, threadId); },
+    clearActiveThread: (targetKey) => { activeThreads.delete(targetKey); },
+    seenTarget: (targetKey) => seen.has(targetKey),
+    lifecycleBusy: (targetKey) => lifecycleBusy.has(targetKey),
+    resourceOwner: (threadId) => resourceOwners.get(threadId),
+    computerResource: (threadId) => computerResources.get(threadId),
+    clearComputerResource: (threadId) => { computerResources.delete(threadId); },
+    generation: (threadId) => generations.get(threadId),
+    setClaim: (threadId, slot) => { claims.set(threadId, slot); },
+  };
   const deps: ComputerMountDeps = {
     approvalBus: { store: {} as never },
-    autoVmClaims: new Map(),
     bindTurnComputer: async () => {},
     burgerDesk: { enabled: () => false } as unknown as ComputerMountDeps["burgerDesk"],
     cfg: {} as AppConfig,
@@ -65,20 +102,15 @@ function depsWith(overrides: Partial<ComputerMountDeps> = {}, captured: Partial<
       log.control.push(machine);
       return { url: "http://127.0.0.1:1", token: "token" };
     },
-    directTurnGenerationByThread: new Map([["thread-1", "gen-1"]]),
     hostConnection: () => HOST_CONNECTION,
-    localVmActiveThreads: new Map(),
     localVmIdleFor: () => ({ touch: () => {} }) as unknown as ReturnType<ComputerMountDeps["localVmIdleFor"]>,
     localVmImageBusy: () => false,
     localVmLeaseFor: leaseOf,
-    localVmLifecycleBusy: new Set(),
     localVmModeChangeBusy: () => false,
     localVmOwnerBusy: () => true,
     localVmPoolSeatHolder: () => null,
     localVmSeatPool: new LocalVmSeatPool(() => 1),
-    localVmSeen: new Set([TARGET.key]),
     localVmTargetForThread: () => TARGET,
-    localVmThreadTargets: new Map(),
     localVmUpdates: { observe: () => false, kick: () => "", pending: () => false, describe: (_target, status) => status, waitFor: async () => {}, sweep: async () => {} },
     mountBotCloudComputer: () => INTEGRATION,
     mountBotVps: async (_bot, _owner, opts) => {
@@ -96,16 +128,15 @@ function depsWith(overrides: Partial<ComputerMountDeps> = {}, captured: Partial<
     readyLocalVmForTurn: async () => STATUS,
     recordTurnPlace: (botId, threadId, place) => { log.recordPlace.push([botId, threadId, place]); },
     releaseLocalVmThread: () => { log.releasedThreads += 1; },
+    state,
     stopScreenPoller: () => { log.stopped += 1; },
-    turnComputerResources: new Map(),
-    turnResourceOwners: new Map([["thread-1", OWNER]]),
     turnResources: { releaseOne: (_resource: string) => { log.releaseOne.push(_resource); } } as unknown as ComputerMountDeps["turnResources"],
     vpsThreadEnded: () => { log.ended += 1; },
     vpsThreadStarted: () => { log.started += 1; },
     waitForLocalVmUpdate: async () => {},
     ...overrides,
   };
-  return { deps, log };
+  return { deps, log, claims, threadTargets, activeThreads, seen, lifecycleBusy, computerResources, resourceOwners, generations };
 }
 
 const BOT = { id: "bot-1", name: "Ada", color: "#123456", computer: undefined, cloudBackend: "vps", autoStartVps: false } as unknown as BotRecord;
@@ -176,37 +207,36 @@ describe("Auto's walk through the real mounts", () => {
   });
 
   it("registers a lazy Local VM claim that leases on the first screen call", async () => {
-    const { deps, log } = depsWith({});
+    const { deps, log, claims, threadTargets } = depsWith({});
     const mounts = createComputerMounts(deps);
     const placed = await mountTurnPlace(autoNoVps(), mounts, edgeWith(log));
     expect(placed.kind).toBe("vm");
     expect(placed.vmTarget).toMatchObject({ key: TARGET.key });
-    const slot = deps.autoVmClaims.get("thread-1");
+    const slot = claims.get("thread-1");
     expect(slot).toMatchObject({ lazy: true, label: "the Local VM", localVm: true });
     expect(deps.localVmLeaseFor(TARGET).current(() => true)).toBeNull();
     await slot!.claim();
     expect(deps.localVmLeaseFor(TARGET).current(() => true)?.threadId).toBe("thread-1");
-    expect(deps.localVmThreadTargets.get("thread-1")).toMatchObject({ key: TARGET.key });
+    expect(threadTargets.get("thread-1")).toMatchObject({ key: TARGET.key });
     expect(log.pins).toEqual(["vm"]);
     expect(log.claimed).toHaveLength(1);
   });
 
   it("uses this computer when the Local VM was never set up", async () => {
-    const { deps, log } = depsWith({ localVmSeen: new Set() });
+    const { deps, log, claims, seen } = depsWith({});
+    seen.clear();
     const placed = await mountTurnPlace(autoNoVps(), createComputerMounts(deps), edgeWith(log, { approvalFullNow: () => true }));
     expect(placed.kind).toBe("host");
-    expect(deps.autoVmClaims.get("thread-1")).toMatchObject({ lazy: true, label: "this computer" });
-    await deps.autoVmClaims.get("thread-1")!.claim({});
+    expect(claims.get("thread-1")).toMatchObject({ lazy: true, label: "this computer" });
+    await claims.get("thread-1")!.claim({});
     expect(log.pins).toEqual(["local"]);
     expect(log.recordPlace).toEqual([["bot-1", "thread-1", "local"]]);
   });
 
   it("mounts nothing for an unseen pool seat and lets this computer take the turn", async () => {
     const seat = poolLocalVmTarget(0);
-    const { deps, log } = depsWith({
-      cfg: { localVm: { mode: "pool" } } as AppConfig,
-      localVmSeen: new Set(),
-    });
+    const { deps, log, seen } = depsWith({ cfg: { localVm: { mode: "pool" } } as AppConfig });
+    seen.clear();
     const mounts = createComputerMounts(deps);
     const calls: string[] = [];
     const wrapping = {
@@ -249,22 +279,23 @@ describe("a chosen place", () => {
     const roomPlaced = await mountTurnPlace(planTurnPlace(ROOM_MEMBER_TURN, facts({ surface: chosenVm })), createComputerMounts(room.deps), edgeWith(room.log));
     expect(roomPlaced.kind).toBe("vm");
     expect(room.deps.localVmLeaseFor(TARGET).current(() => true)?.threadId).toBe("thread-1");
-    expect(room.deps.autoVmClaims.has("thread-1")).toBe(false);
+    expect(room.claims.has("thread-1")).toBe(false);
     expect(room.log.control).toEqual([{ localVmTarget: expect.objectContaining({ key: TARGET.key }) }]);
 
     const direct = depsWith();
     const directPlaced = await mountTurnPlace(plan({ surface: chosenVm }), createComputerMounts(direct.deps), edgeWith(direct.log));
     expect(directPlaced.kind).toBe("vm");
     expect(direct.deps.localVmLeaseFor(TARGET).current(() => true)).toBeNull();
-    expect(direct.deps.autoVmClaims.get("thread-1")).toMatchObject({ lazy: true, localVm: true });
+    expect(direct.claims.get("thread-1")).toMatchObject({ lazy: true, localVm: true });
     expect(direct.log.control).toEqual([undefined]);
   });
 
   it("attaches a Local VM nobody has seen yet, because the person named it", async () => {
-    const { deps, log } = depsWith({ localVmSeen: new Set() });
+    const { deps, log, claims, seen } = depsWith({});
+    seen.clear();
     const placed = await mountTurnPlace(plan({ surface: { computer: "vm", browser: false, pinned: null, note: "" } }), createComputerMounts(deps), edgeWith(log));
     expect(placed.kind).toBe("vm");
-    expect(deps.autoVmClaims.get("thread-1")).toMatchObject({ lazy: true, label: "the Local VM" });
+    expect(claims.get("thread-1")).toMatchObject({ lazy: true, label: "the Local VM" });
   });
 
   it("fails without falling back when the chosen Local VM cannot be prepared", async () => {
@@ -359,6 +390,27 @@ describe("the VPS's notes", () => {
   });
 });
 
+describe("the VPS's claim rejection", () => {
+  it("reports it through the direct turn's own hook and passes none for a room turn", async () => {
+    const hooks: Array<((failure: string) => void) | undefined> = [];
+    const mountBotVps: ComputerMountDeps["mountBotVps"] = async (_bot, _owner, opts) => {
+      hooks.push(opts.onRejected);
+      opts.onRejected?.("the desktop is busy");
+      return { integration: { command: "node", args: [], env: {}, platform: "linux" } };
+    };
+    const reported: string[] = [];
+    const direct = depsWith({ mountBotVps });
+    const edge = edgeWith(direct.log, { vpsRejected: (failure) => { reported.push(failure); } });
+    await mountTurnPlace(plan(), createComputerMounts(direct.deps), edge);
+    expect(reported).toEqual(["the desktop is busy"]);
+
+    const chosenCloud = { computer: "cloud" as const, browser: false, pinned: null, note: "" };
+    const room = depsWith({ mountBotVps });
+    await mountTurnPlace(planTurnPlace(ROOM_MEMBER_TURN, facts({ surface: chosenCloud })), createComputerMounts(room.deps), edgeWith(room.log));
+    expect(hooks).toEqual([edge.vpsRejected, undefined]);
+  });
+});
+
 describe("pin timing", () => {
   it("pins the VPS where its own claim does, but only while the live gate allows it", async () => {
     let allowed = false;
@@ -380,7 +432,7 @@ describe("pin timing", () => {
 
 describe("the failed mount's resources", () => {
   it("drops the Local VM lease and the turn's claim before Auto moves on", async () => {
-    const { deps, log } = depsWith({
+    const { deps, log, threadTargets } = depsWith({
       containerComputerStatus: async () => STOPPED,
       readyLocalVmForTurn: async () => { throw new Error("this Local VM is not ready"); },
       hostConnection: () => null,
@@ -388,7 +440,7 @@ describe("the failed mount's resources", () => {
     const placed = await mountTurnPlace(autoNoVps(), createComputerMounts(deps), edgeWith(log));
     expect(placed.kind).toBeNull();
     expect(deps.localVmLeaseFor(TARGET).current(() => true)).toBeNull();
-    expect(deps.localVmThreadTargets.has("thread-1")).toBe(false);
+    expect(threadTargets.has("thread-1")).toBe(false);
     expect(log.releaseOne).toEqual([`computer:vm:${TARGET.key}`]);
     expect(log.releasedThreads).toBe(1);
   });
@@ -426,9 +478,9 @@ describe("giving the computer back", () => {
   });
 
   it("leaves a lease the thread's newer turn now owns to that turn", async () => {
-    const { deps, log } = depsWith({ mountBotVps: vpsMounted as unknown as ComputerMountDeps["mountBotVps"] });
+    const { deps, log, resourceOwners } = depsWith({ mountBotVps: vpsMounted as unknown as ComputerMountDeps["mountBotVps"] });
     const placed = await mountTurnPlace(plan({ surface: chosenCloud }), createComputerMounts(deps), edgeWith(log));
-    deps.turnResourceOwners.set("thread-1", { threadId: "thread-1", generation: "gen-2" });
+    resourceOwners.set("thread-1", { threadId: "thread-1", generation: "gen-2" });
     placed.release();
     expect(log.stopped).toBe(0);
     expect(log.ended).toBe(0);
@@ -452,15 +504,15 @@ describe("giving the computer back", () => {
 
     const moved = depsWith();
     const older = await mountTurnPlace(planTurnPlace(ROOM_MEMBER_TURN, facts({ surface: chosenVm })), createComputerMounts(moved.deps), edgeWith(moved.log));
-    moved.deps.localVmThreadTargets.set("thread-1", { ...TARGET });
+    moved.threadTargets.set("thread-1", { ...TARGET });
     older.release();
     expect(moved.log.releasedThreads).toBe(0);
   });
 
   it("leaves a Local VM lease a newer turn now owns to that turn", async () => {
-    const { deps, log } = depsWith();
+    const { deps, log, resourceOwners } = depsWith();
     const placed = await mountTurnPlace(planTurnPlace(ROOM_MEMBER_TURN, facts({ surface: chosenVm })), createComputerMounts(deps), edgeWith(log));
-    deps.turnResourceOwners.set("thread-1", { threadId: "thread-1", generation: "gen-2" });
+    resourceOwners.set("thread-1", { threadId: "thread-1", generation: "gen-2" });
     placed.release();
     expect(log.releasedThreads).toBe(0);
   });
