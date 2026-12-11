@@ -1,5 +1,13 @@
-// How a turn chooses where it works, as data: the pair of runners differ only in these values. The planner below
+// How a turn chooses where it works, as data: the pair of runners differ only in these values. The planner
 // turns a policy plus synchronous facts into an ordered chain of attempts; executing them is another module's job.
+import type { RoutineRunTrigger } from "../../shared/routines.ts";
+import type { PlaceSource } from "../../shared/place-view.ts";
+import type { Surface } from "../../shared/wire.ts";
+import type { ComputerKind } from "../managed-policy.ts";
+import type { BotRecord } from "../store.ts";
+import { pinSource, type ComputerWant, type SurfacePlan } from "../surface.ts";
+import type { TeamComputerRecord } from "../team-computers.ts";
+import { vpsStartsForTurn } from "../vps-hints.ts";
 
 export type TurnEnd =
   | "settled"
@@ -45,3 +53,97 @@ export const ROOM_MEMBER_TURN: TurnPlacePolicy = {
   rejectedClaim: "record-for-outcome",
   settlement: { completed: "runner", failedStart: "room-outcome" },
 };
+
+export type AttemptFailure = "fail" | "next" | "skip";
+export type PlaceWhy = "chosen" | "works-on";
+
+type AttemptBase = { readonly why: PlaceWhy; readonly onFailure: AttemptFailure };
+
+export type TurnPlaceAttempt =
+  | (AttemptBase & { readonly mount: "team"; readonly computer: TeamComputerRecord })
+  | (AttemptBase & { readonly mount: "cloud"; readonly source: PlaceSource; readonly existingOnly: boolean })
+  | (AttemptBase & { readonly mount: "vps"; readonly start: boolean })
+  | (AttemptBase & { readonly mount: "vm"; readonly lazy: boolean })
+  | (AttemptBase & { readonly mount: "host"; readonly guard?: "host-not-barred" });
+
+export type TurnPlaceFacts = {
+  readonly surface: SurfacePlan;
+  readonly bot: Pick<BotRecord, "id" | "name" | "computer" | "cloudBackend" | "autoStartVps">;
+  readonly task: { readonly surface?: Surface; readonly surfaceSource?: "user" | "auto" } | undefined;
+  readonly teamComputer: TeamComputerRecord | undefined;
+  /** Admission already refused a computer this turn. */
+  readonly skipped: string | undefined;
+  /** A Team incidents report: a place that cannot mount is skipped, not fatal. */
+  readonly incident: boolean;
+  readonly runOnCloud: boolean;
+  readonly automation: RoutineRunTrigger | undefined;
+  readonly cloud: { readonly configured: boolean; readonly canWork: boolean };
+  readonly vps: { readonly autoAllowed: boolean };
+  readonly provider: { readonly computerMcp: boolean; readonly localSupported: boolean };
+  readonly host: { readonly connected: boolean; readonly eligible: boolean };
+  readonly handoff: { readonly ownCloud: boolean; readonly ownCloudUnavailable: boolean };
+};
+
+export type TurnPlacePlan = {
+  readonly policy: TurnPlacePolicy;
+  readonly wants: ComputerWant;
+  readonly cloudBackend: "box" | "vps";
+  readonly placeSource: PlaceSource | undefined;
+  /** The ComputerKind a caller checks for a place refusal; null when no place was chosen. */
+  readonly wantedKind: ComputerKind | null;
+  readonly attempts: readonly TurnPlaceAttempt[];
+  readonly pin: boolean;
+  /** How the caller treats a planned place's refusal: an ordinary turn fails it, an incident skips it. */
+  readonly onRefusal: "fail" | "skip";
+};
+
+export function planTurnPlace(policy: TurnPlacePolicy, facts: TurnPlaceFacts): TurnPlacePlan {
+  const team = facts.skipped ? undefined : facts.teamComputer;
+  const wants: ComputerWant = facts.skipped ? "off" : facts.handoff.ownCloud ? "cloud" : facts.surface.computer;
+  const cloudBackend = team || facts.runOnCloud || facts.bot.cloudBackend !== "vps" ? "box" : "vps";
+  const chosen = !team && wants !== undefined && wants !== "off";
+  const namedSource: PlaceSource = policy.kind === "room-member"
+    ? "room"
+    : facts.runOnCloud
+      ? "routine"
+      : facts.surface.pinned
+        ? pinSource(facts.surface.pinned, facts.task, facts.bot.computer)
+        : "works-on";
+  const placeSource = chosen ? namedSource : undefined;
+  const onRefusal = facts.incident ? "skip" : "fail";
+  const failure = (chosenPlace: boolean): AttemptFailure => facts.incident ? "skip" : chosenPlace ? "fail" : "next";
+  const attempts: TurnPlaceAttempt[] = [];
+  if (team) {
+    attempts.push({ mount: "team", computer: team, why: "chosen", onFailure: failure(true) });
+  } else if (wants === "vm") {
+    attempts.push({ mount: "vm", why: "chosen", onFailure: onRefusal, lazy: false });
+  } else if (wants === "local") {
+    attempts.push({ mount: "host", why: "chosen", onFailure: onRefusal });
+  } else if (wants === "cloud") {
+    if (cloudBackend === "vps") {
+      attempts.push({ mount: "vps", why: "chosen", onFailure: onRefusal, start: true });
+    } else {
+      attempts.push({ mount: "cloud", why: "chosen", onFailure: onRefusal, source: namedSource, existingOnly: facts.handoff.ownCloud });
+    }
+  } else if (wants === undefined && policy.fallback === "works-on") {
+    const onFailure = failure(false);
+    if (cloudBackend === "vps" && facts.vps.autoAllowed && facts.cloud.canWork) {
+      attempts.push({
+        mount: "vps", why: "works-on", onFailure,
+        start: vpsStartsForTurn({ wants, autoStartVps: facts.bot.autoStartVps, automationSource: facts.automation }),
+      });
+    }
+    if (facts.provider.computerMcp) attempts.push({ mount: "vm", why: "works-on", onFailure, lazy: true });
+    if (facts.host.eligible && facts.host.connected && !(cloudBackend === "vps" && facts.automation !== undefined)) {
+      attempts.push({ mount: "host", why: "works-on", onFailure, guard: "host-not-barred" });
+    }
+  }
+  const wantedKind: ComputerKind | null = team ? "box"
+    : wants === "vm" ? "localVm"
+      : wants === "local" ? "thisComputer"
+        : wants === "cloud" ? (cloudBackend === "vps" ? "vps" : "box")
+          : null;
+  const pin = policy.pin === "auto" && wants === undefined && !team && !facts.runOnCloud && !facts.surface.pinned &&
+    !facts.skipped && !facts.handoff.ownCloudUnavailable && facts.task !== undefined && facts.task.surfaceSource !== "user";
+  return { policy, wants, cloudBackend, placeSource, wantedKind, attempts, pin, onRefusal };
+}
