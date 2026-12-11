@@ -13,7 +13,6 @@ import type { Audio } from "../tts/elevenlabs.ts";
 import { voiceNoteFailure } from "../tts/errors.ts";
 import { speak, voiceProvider, voiceReady, type VoiceProvider } from "../tts/index.ts";
 import { synthesizeSystem, systemVoicesAvailable } from "../tts/system-voices.ts";
-import { PASS } from "./table.ts";
 
 /** A voiceover is one file per beat: a long video's beats, each redone a few times, and no runaway loop. */
 export const SPEECH_MAX_PER_TURN = 20;
@@ -130,8 +129,8 @@ export function createSpeechToolRoutes(deps: { config: () => AppConfig; liveTurn
   const say = deps.speak ?? speak;
   const system = deps.systemVoice ?? SYSTEM_VOICE;
   return {
-    async internal(ctx: SpeechRouteContext): Promise<typeof PASS | void> {
-      if (ctx.method !== "POST" || ctx.path !== "/api/internal/speech/generate") return PASS;
+    async internal(ctx: SpeechRouteContext): Promise<boolean> {
+      if (ctx.method !== "POST" || ctx.path !== "/api/internal/speech/generate") return false;
       ctx.requireActive();
       const cfg = deps.config();
       const bot = ctx.bot();
@@ -145,6 +144,7 @@ export function createSpeechToolRoutes(deps: { config: () => AppConfig; liveTurn
         personTurn: ctx.personTurn, voice, turn: deps.liveTurn(ctx.threadId) ?? null, made, threadId: ctx.threadId, folders: ctx.folders, signal: call.signal,
       });
       ctx.json(ctx.res, outcome.status, outcome.body);
+      return true;
     },
   };
 }

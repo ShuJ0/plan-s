@@ -33,4 +33,4 @@ that answered. A stage that is not this request's falls through. The final
 
 A new internal route goes in the stage that owns its area, not in `internal.ts`, and takes what it
 needs from `request` and `request.deps` rather than importing a singleton. A leaf that declines a
-request still returns `PASS`; only a stage's answer is what stops the walk.
+request returns `false` and one that answers returns `true`; only a stage's answer is what stops the walk.

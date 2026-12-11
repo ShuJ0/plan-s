@@ -343,7 +343,7 @@ describe("the generate_image route", () => {
     const answered = vi.fn<(res: ServerResponse, status: number, body: unknown) => void>();
     const res = new ServerResponse(new IncomingMessage(new Socket()));
     const out = await routes.internal({ method: "POST", path: "/api/internal/voice-note", res, json: answered, readBody: async () => ({}), folders: async () => ({ roots: [], vmWorkspace: null }), threadId: "t", requireActive: () => {}, personTurn: true });
-    expect(typeof out).toBe("symbol");
+    expect(out).toBe(false);
     expect(answered).not.toHaveBeenCalled();
   });
 

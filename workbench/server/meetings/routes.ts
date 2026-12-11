@@ -8,7 +8,6 @@ import type { WidgetRoot } from "../../shared/widget.ts";
 import type { OutboundHold, OutboundHoldBot } from "../outbound-hold.ts";
 import type { json } from "../harness/http.ts";
 import { recordsText } from "../records-block.ts";
-import { PASS } from "../routes/table.ts";
 import { notesCard, type MeetingNotes } from "./cards.ts";
 import { MeetingError, transcriptText, type Meetings } from "./manager.ts";
 
@@ -136,15 +135,19 @@ export function createMeetingRoutes(deps: MeetingRouteDeps) {
   }
 
   return {
-    async internal(ctx: MeetingRouteContext): Promise<typeof PASS | void> {
-      if (ctx.method !== "POST" || !ctx.path.startsWith(PREFIX)) return PASS;
+    async internal(ctx: MeetingRouteContext): Promise<boolean> {
+      if (ctx.method !== "POST" || !ctx.path.startsWith(PREFIX)) return false;
       const action = ctx.path.slice(PREFIX.length);
-      if (!(action in schemas)) return PASS;
+      if (!(action in schemas)) return false;
       try {
         const out = await answer(action as Action, await ctx.readBody(), ctx);
         ctx.json(ctx.res, out.status, out.error ? { error: out.error } : { text: out.text });
+        return true;
       } catch (error) {
-        if (error instanceof MeetingError) return void ctx.json(ctx.res, 404, { error: error.message });
+        if (error instanceof MeetingError) {
+          ctx.json(ctx.res, 404, { error: error.message });
+          return true;
+        }
         throw error;
       }
     },

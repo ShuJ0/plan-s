@@ -380,10 +380,13 @@ export function createShareToolRoute(deps: Omit<ShareRouteDeps, "bots"> & { bots
     const messageId = ctx.post(cardText(card), card);
     if (messageId) host.shown(card.id, ctx.threadId, messageId);
   };
-  return async (ctx: ShareToolContext): Promise<typeof PASS | void> => {
-    if (ctx.method !== "POST" || ctx.path !== "/api/internal/share") return PASS;
+  return async (ctx: ShareToolContext): Promise<boolean> => {
+    if (ctx.method !== "POST" || ctx.path !== "/api/internal/share") return false;
     const body = (await ctx.readBody() ?? {}) as Record<string, unknown>;
-    const reply = (status: number, text: string) => ctx.json(ctx.res, status, status < 300 ? { text } : { error: text });
+    const reply = (status: number, text: string): true => {
+      ctx.json(ctx.res, status, status < 300 ? { text } : { error: text });
+      return true;
+    };
     const department = body.department === true;
     const section = ctx.bot.section?.trim() ?? "";
     if (department && (!ctx.bot.chiefOfStaff || !section)) return reply(403, "Only a department's Chief of Staff can share the department. Share yourself instead, or ask the person to use the department's Share.");

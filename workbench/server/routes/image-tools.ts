@@ -17,7 +17,6 @@ import { botFileSource, canonicalRoots, containedBy, PageBundleError, readContai
 import { createImageDailyCap, type ImageDailyCap } from "../image-daily-cap.ts";
 import type { MediaCards, MediaCardSpeaker, OpenMediaCard } from "../host/media-cards.ts";
 import type { json } from "../harness/http.ts";
-import { PASS } from "./table.ts";
 
 export const IMAGE_MESSAGES = {
   notSetUp: "No image key is connected, so nothing was made. If your instructions give you your own image tool, make the picture with it instead: it needs no key. Otherwise ask the person for one with request_credential (a secure card, never in chat): geminiTtsKey (Gemini: images, clips and voice) or openrouterApiKey (images and clips); openaiApiKey, xaiApiKey or modelgoApiKey also work. In reason, say where to get it (aistudio.google.com/apikey, openrouter.ai/keys). Then call this tool again.",
@@ -275,9 +274,9 @@ export function createImageToolRoutes(deps: ImageTurnStore & {
   const daily = createImageDailyCap(deps.dataDir);
   return {
     daily,
-    async internal(ctx: ImageRouteContext): Promise<typeof PASS | void> {
+    async internal(ctx: ImageRouteContext): Promise<boolean> {
       const editing = ctx.path === "/api/internal/images/edit";
-      if (ctx.method !== "POST" || (!editing && ctx.path !== "/api/internal/images/generate")) return PASS;
+      if (ctx.method !== "POST" || (!editing && ctx.path !== "/api/internal/images/generate")) return false;
       const turn = imageTurn(deps, ctx.threadId, ctx.requireActive, ctx.speaker);
       const attached: AttachedImage = (file) => deps.conversationImage(ctx.threadId, file);
       const call = new AbortController();
@@ -287,16 +286,23 @@ export function createImageToolRoutes(deps: ImageTurnStore & {
       let request = body;
       if (editing) {
         const parsed = editSchema.safeParse(body);
-        if (!parsed.success) return ctx.json(ctx.res, 400, { error: "edit_image takes a prompt, the path of the image to change and, optionally, the path of a transparent PNG of marks drawn over it and a save_as path." });
+        if (!parsed.success) {
+          ctx.json(ctx.res, 400, { error: "edit_image takes a prompt, the path of the image to change and, optionally, the path of a transparent PNG of marks drawn over it and a save_as path." });
+          return true;
+        }
         request = { prompt: parsed.data.prompt, save_as: parsed.data.save_as };
         const image = await readEditImage(parsed.data.image, ctx.folders, attached);
         const markup = parsed.data.markup ? await readEditImage(parsed.data.markup, ctx.folders, attached) : undefined;
         const problem = typeof image === "string" ? image : typeof markup === "string" ? markup : markup && markupProblem(image, markup);
-        if (problem) return ctx.json(ctx.res, 400, { error: problem });
+        if (problem) {
+          ctx.json(ctx.res, 400, { error: problem });
+          return true;
+        }
         edit = { image: image as ImageInput, ...(markup && { markup: markup as ImageInput }) };
       }
       const outcome = await generateImageForTurn(request, { cfg: deps.config(), personTurn: ctx.personTurn, daily, fetchImpl: deps.fetchImpl, folders: ctx.folders, attached, turn, inFlight, signal: call.signal, router: deps.router }, edit);
       ctx.json(ctx.res, outcome.status, outcome.body);
+      return true;
     },
   };
 }

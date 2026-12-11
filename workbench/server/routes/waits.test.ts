@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import { WAIT_KINDS } from "../../shared/waits.ts";
 import type { NewWait, WaitRecord } from "../waits.ts";
 import { createWaitRoutes, findWaitPeer, handedAssignment, hostWaitRefusal, isNetworkPath, parseWaitRequest, waitSourceRefusal, WAIT_MESSAGES } from "./waits.ts";
-import { PASS } from "./table.ts";
 
 const HOME = "/home/maus";
 const FILE_WAIT = { label: "the report", kind: "file_exists", path: "/r.txt" };
@@ -30,8 +29,8 @@ async function call(method: string, path: string, body?: unknown, overrides: Par
 
 describe("the waits route", () => {
   it("passes requests that are not its own", async () => {
-    expect((await call("GET", "/api/internal/triggers")).outcome).toBe(PASS);
-    expect((await call("DELETE", "/api/internal/waits")).outcome).toBe(PASS);
+    expect((await call("GET", "/api/internal/triggers")).outcome).toBe(false);
+    expect((await call("DELETE", "/api/internal/waits")).outcome).toBe(false);
   });
   it("makes a wait for the capability's bot and chat, never ids from the body", async () => {
     waits.create.mockClear();

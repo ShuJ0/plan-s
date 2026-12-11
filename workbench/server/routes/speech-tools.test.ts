@@ -10,7 +10,6 @@ import { mp3Bytes, wavBytes } from "../testing/audio-fixtures.ts";
 import type { Audio } from "../tts/elevenlabs.ts";
 import { NoVoiceConfigured } from "../tts/index.ts";
 import { createSpeechToolRoutes, generateSpeechForTurn, SPEECH_MAX_PER_TURN, SPEECH_MESSAGES, type SpeechToolDeps } from "./speech-tools.ts";
-import { PASS } from "./table.ts";
 
 const scratch = () => realpathSync(mkdtempSync(join(tmpdir(), "omb-speech-tools-")));
 
@@ -125,7 +124,7 @@ describe("the generate_speech route", () => {
         readBody: async () => ({ text: "Hello.", save_as: "hello.wav" }), folders: async () => ({ roots: [folder], vmWorkspace: null }),
         threadId: "thread", requireActive: () => {}, personTurn: true, bot: () => bot,
       });
-      return out === PASS ? PASS : answer!;
+      return out ? answer! : false;
     };
     return { call, speak, systemSpeak, folder };
   }
@@ -154,6 +153,6 @@ describe("the generate_speech route", () => {
   });
 
   it("leaves other requests to the next route", async () => {
-    expect(await route(ELEVENLABS, {}).call("/api/internal/voice-note")).toBe(PASS);
+    expect(await route(ELEVENLABS, {}).call("/api/internal/voice-note")).toBe(false);
   });
 });

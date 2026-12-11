@@ -24,7 +24,6 @@ import type { CloudTeam, TeamRole } from "../cloud-team.ts";
 import type { json as sendJson } from "../harness/http.ts";
 import { personKey } from "../person-key.ts";
 import type { RequestAuth } from "../request-auth.ts";
-import { PASS } from "../routes/table.ts";
 import type { PresenceAnswer } from "./brief.ts";
 import type { BotRecord, GroupRecord, Message, Store, StoreChange } from "../store.ts";
 import type { TeamPeople } from "../team-people.ts";
@@ -444,27 +443,28 @@ export function createTeamMessages(deps: TeamMessagesDeps) {
     mentionablePeople: mentionable,
     /** The internal call behind message_person, inside index.ts's /api/internal/ block: the bot and the conversation are
      * the capability's, never a body field. */
-    async internal(ctx: MessagePersonContext): Promise<typeof PASS | void> {
-      if (ctx.path !== MESSAGE_PERSON_PATH) return PASS;
-      if (ctx.method !== "POST") return ctx.json(ctx.res, 405, { error: "method not allowed" });
+    async internal(ctx: MessagePersonContext): Promise<boolean> {
+      if (ctx.path !== MESSAGE_PERSON_PATH) return false;
+      const answer = (status: number, body: unknown): true => { ctx.json(ctx.res, status, body); return true; };
+      if (ctx.method !== "POST") return answer(405, { error: "method not allowed" });
       if (!team && deps.place) {
         const body = placeBodySchema.safeParse(await ctx.readBody());
-        if (!body.success) return ctx.json(ctx.res, 400, { error: `message_person needs message (up to ${MESSAGE_PERSON_MAX} characters).` });
+        if (!body.success) return answer(400, { error: `message_person needs message (up to ${MESSAGE_PERSON_MAX} characters).` });
         const to = body.data.to ?? "";
         const target = to ? messagePersonTarget({ bots: () => store.bots, personNames: deps.named?.personNames ?? (() => []), ...(deps.named?.elsewhere ? { elsewhere: deps.named.elsewhere } : {}) }, ctx.botId, ctx.threadId, to) : "person";
-        if (target !== "person" && target) return ctx.json(ctx.res, 409, { error: target.refusal });
+        if (target !== "person" && target) return answer(409, { error: target.refusal });
         const sent = deps.place.message(ctx.botId, ctx.threadId, body.data.message);
         // There is one person here: a name that is no bot's still reaches them, and the bot is told so, never left waiting on "Bob".
         const shown = JSON.stringify(oneLine(to, 80));
         const text = target === null && sent.status === 200 ? `No bot here is called ${shown}, and only the person you work for can be messaged from here, so this went to their own Inbox. ${sent.text}` : sent.text;
-        return ctx.json(ctx.res, sent.status, sent.status === 200 ? { text } : { error: sent.text });
+        return answer(sent.status, sent.status === 200 ? { text } : { error: sent.text });
       }
-      if (!team || !deps.people) return ctx.json(ctx.res, 404, { error: "Passing a message to a person works only on a team's Cloud." });
-      if (deps.confined?.(ctx.threadId)) return ctx.json(ctx.res, 403, { error: OUTSIDE_REFUSAL });
+      if (!team || !deps.people) return answer(404, { error: "Passing a message to a person works only on a team's Cloud." });
+      if (deps.confined?.(ctx.threadId)) return answer(403, { error: OUTSIDE_REFUSAL });
       const body = bodySchema.safeParse(await ctx.readBody());
-      if (!body.success) return ctx.json(ctx.res, 400, { error: `message_person needs to (a teammate's name or email) and message (up to ${MESSAGE_PERSON_MAX} characters).` });
+      if (!body.success) return answer(400, { error: `message_person needs to (a teammate's name or email) and message (up to ${MESSAGE_PERSON_MAX} characters).` });
       const passed = pass(ctx.botId, ctx.threadId, body.data.to, body.data.message);
-      return ctx.json(ctx.res, passed.status, passed.status === 200 ? { text: passed.text } : { error: passed.text });
+      return answer(passed.status, passed.status === 200 ? { text: passed.text } : { error: passed.text });
     },
     pass,
     ask,
