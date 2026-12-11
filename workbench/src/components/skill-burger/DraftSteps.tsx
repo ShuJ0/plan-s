@@ -9,7 +9,7 @@ import { composedFor, dependents, type DraftStepView, type DraftView } from "../
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { actionText, computerText } from "./computer-line";
-import { LayerIcon } from "./SkillBurger";
+import { LayerIcon } from "./icons";
 
 export type InputChoices = Record<string, { name?: string; value?: string }>;
 

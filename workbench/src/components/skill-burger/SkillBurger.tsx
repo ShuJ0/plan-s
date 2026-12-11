@@ -1,4 +1,4 @@
-import { Check, FileText, Globe, Monitor, Signpost, Sparkles, Terminal, Users, X, XCircle } from "lucide-react";
+import { Check, X, XCircle } from "lucide-react";
 import { useEffect, useId, useRef, useState, type CSSProperties, type FocusEvent, type KeyboardEvent } from "react";
 
 import { appMeta, BARE_READ } from "../../../shared/skill-burger/apps";
@@ -8,19 +8,11 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { rememberSavedRun, removeBurger, saveBurger, savedRun, type DraftView, type SavedWorkflow } from "@/lib/skill-burger";
-import { ServiceIcon } from "../ServiceIcon";
+import { LayerIcon } from "./icons";
 import { DraftInputs, DraftSteps, replayLine, type InputChoices } from "./DraftSteps";
 import { BurgerPill, PILL_ACTION, pillMarks, Sheen, WithCount } from "./BurgerPill";
 
-/** One layer's icon: the app's own mark, or a plain icon for a command, a file, a page or the AI. */
-export function LayerIcon({ kind, app }: { kind: BurgerLayer["kind"]; app?: string }) {
-  if (kind === "app" && app) {
-    const meta = appMeta(app);
-    return <ServiceIcon card={{ slug: app, logo: meta.logo, domain: meta.domain, label: meta.label }} className="size-4 shrink-0 rounded-[4px] text-[10px]" />;
-  }
-  const Icon = kind === "shell" ? Terminal : kind === "file" ? FileText : kind === "browser" ? Globe : kind === "computer" ? Monitor : kind === "decide" ? Signpost : kind === "delegate" ? Users : Sparkles;
-  return <Icon size={16} aria-hidden="true" className={cn("shrink-0", kind === "ai" ? "text-accent-text" : "text-ink-secondary")} />;
-}
+export { LayerIcon };
 
 const capital = (words: string) => (words ? words[0]!.toUpperCase() + words.slice(1) : words);
 
