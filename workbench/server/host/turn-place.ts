@@ -147,3 +147,11 @@ export function planTurnPlace(policy: TurnPlacePolicy, facts: TurnPlaceFacts): T
     !facts.skipped && !facts.handoff.ownCloudUnavailable && facts.task !== undefined && facts.task.surfaceSource !== "user";
   return { policy, wants, cloudBackend, placeSource, wantedKind, attempts, pin, onRefusal };
 }
+
+export type PlaceFailureKind = "unavailable" | "parked" | "cancelled";
+
+/** The edge classifies a rejected attempt by identity, then follows this action. Only an unavailable place follows the
+ * attempt's own onFailure; a parked or cancelled turn is rethrown unchanged, so it can never become a fallback. */
+export function attemptFailureAction(attempt: TurnPlaceAttempt, failure: PlaceFailureKind): AttemptFailure {
+  return failure === "unavailable" ? attempt.onFailure : "fail";
+}

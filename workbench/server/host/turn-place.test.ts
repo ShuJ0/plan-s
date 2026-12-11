@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { TeamComputerRecord } from "../team-computers.ts";
-import { DIRECT_TURN, ROOM_MEMBER_TURN, planTurnPlace, type TurnPlaceFacts } from "./turn-place.ts";
+import { attemptFailureAction, DIRECT_TURN, ROOM_MEMBER_TURN, planTurnPlace, type TurnPlaceFacts } from "./turn-place.ts";
 
 describe("turn place policies", () => {
   it("writes the direct turn's fallback, pin, lease, claim and settlement rules as data", () => {
@@ -169,5 +169,56 @@ describe("turn place planning", () => {
     const room = planTurnPlace(ROOM_MEMBER_TURN, facts({ surface: { ...BASE.surface, computer: "local" } }));
     expect(room.placeSource).toBe("room");
     expect(planTurnPlace(DIRECT_TURN, facts()).placeSource).toBeUndefined();
+  });
+});
+
+describe("turn place failure handling", () => {
+  it("fails a chosen place instead of falling back", () => {
+    const plan = planTurnPlace(DIRECT_TURN, facts({ surface: { ...BASE.surface, computer: "vm" } }));
+    expect(plan.attempts).toHaveLength(1);
+    expect(plan.attempts[0].onFailure).toBe("fail");
+  });
+
+  it("tries the next Auto attempt on an unavailable place", () => {
+    const plan = planTurnPlace(DIRECT_TURN, facts());
+    expect(plan.attempts.map((attempt) => attempt.onFailure)).toEqual(["next", "next", "next"]);
+    expect(attemptFailureAction(plan.attempts[0], "unavailable")).toBe("next");
+  });
+
+  it("skips the computer on an incident turn", () => {
+    const auto = planTurnPlace(DIRECT_TURN, facts({ incident: true }));
+    expect(auto.attempts.map((attempt) => attempt.onFailure)).toEqual(["skip", "skip", "skip"]);
+    expect(auto.onRefusal).toBe("skip");
+    const chosen = planTurnPlace(DIRECT_TURN, facts({ incident: true, surface: { ...BASE.surface, computer: "vm" } }));
+    expect(chosen.attempts.map((attempt) => attempt.onFailure)).toEqual(["skip"]);
+  });
+
+  it("never turns a parked or cancelled attempt into a fallback", () => {
+    const auto = planTurnPlace(DIRECT_TURN, facts()).attempts[0];
+    expect(attemptFailureAction(auto, "parked")).toBe("fail");
+    expect(attemptFailureAction(auto, "cancelled")).toBe("fail");
+    const incident = planTurnPlace(DIRECT_TURN, facts({ incident: true })).attempts[0];
+    expect(attemptFailureAction(incident, "parked")).toBe("fail");
+  });
+});
+
+describe("turn place pinning", () => {
+  it("pins an Auto direct turn while its task is still Auto", () => {
+    expect(planTurnPlace(DIRECT_TURN, facts()).pin).toBe(true);
+  });
+
+  it("never pins a room member", () => {
+    expect(planTurnPlace(ROOM_MEMBER_TURN, facts()).pin).toBe(false);
+  });
+
+  it("does not pin when the destination is chosen, pinned, routine, skipped or handed off", () => {
+    expect(planTurnPlace(DIRECT_TURN, facts({ surface: { ...BASE.surface, computer: "vm" } })).pin).toBe(false);
+    expect(planTurnPlace(DIRECT_TURN, facts({ surface: { ...BASE.surface, pinned: "local" } })).pin).toBe(false);
+    expect(planTurnPlace(DIRECT_TURN, facts({ task: { surfaceSource: "user" } })).pin).toBe(false);
+    expect(planTurnPlace(DIRECT_TURN, facts({ task: undefined })).pin).toBe(false);
+    expect(planTurnPlace(DIRECT_TURN, facts({ runOnCloud: true })).pin).toBe(false);
+    expect(planTurnPlace(DIRECT_TURN, facts({ teamComputer: TEAM })).pin).toBe(false);
+    expect(planTurnPlace(DIRECT_TURN, facts({ skipped: "no computer" })).pin).toBe(false);
+    expect(planTurnPlace(DIRECT_TURN, facts({ handoff: { ownCloud: false, ownCloudUnavailable: true } })).pin).toBe(false);
   });
 });
