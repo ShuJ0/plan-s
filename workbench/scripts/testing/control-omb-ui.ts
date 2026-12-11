@@ -1,7 +1,5 @@
 // `control-omb ui`: drives the real renderer headlessly against the fake-engine
-// fixture through the agent-browser binary the harness pins. It touches
-// control-omb.ts's bindings only inside functions, so the import cycle is
-// harmless whichever loads first.
+// fixture through the agent-browser binary the harness pins.
 import { spawn, type ChildProcess } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
@@ -12,9 +10,9 @@ import {
   HELP_UI,
   launchVerificationServer,
   parse,
-  runControlOmb,
+  runHeadlessVerb,
   type VerificationServer,
-} from "../control-omb.ts";
+} from "../control-omb-core.ts";
 import {
   closeBrowserSession,
   ensureChrome,
@@ -290,7 +288,7 @@ async function waitSettle(handle: UiHandle, timeoutSeconds: number): Promise<Rec
   let browser: Record<string, unknown> = { state: "unknown" };
   const state = () => ({ status: "timed-out", bots, renderer, browser, wait });
   for (;;) {
-    wait = await runControlOmb(["wait", "--bot", handle.botId, "--timeout", String(Math.min(120, remaining())), "--url", handle.url]) as Record<string, unknown>;
+    wait = await runHeadlessVerb(["wait", "--bot", handle.botId, "--timeout", String(Math.min(120, remaining())), "--url", handle.url]) as Record<string, unknown>;
     if (wait.status !== "settled") return { ok: false, ...state(), status: wait.status };
     bots = summarizeBots(((await api("GET", "/api/bots?messages=0")) as { bots: Array<Record<string, unknown>> }).bots);
     if (!bots.some((bot) => bot.busy || bot.waitingForTeammates)) break;
@@ -476,7 +474,7 @@ export async function launchUi(
     await api("PATCH", "/api/config", { language: "en" });
     const { bots } = await api("GET", "/api/bots") as { bots: Array<{ id: string; defaultBot?: object }> };
     for (const bot of bots.filter((bot) => bot.defaultBot)) await api("PATCH", `/api/bots/${bot.id}`, { welcomed: true });
-    const created = await runControlOmb(["new-bot", "--name", SEEDED_BOT, "--url", fixture.info.url]) as { bot: { id: string } };
+    const created = await runHeadlessVerb(["new-bot", "--name", SEEDED_BOT, "--url", fixture.info.url]) as { bot: { id: string } };
     checkpoint();
     // stdout carries the handle and nothing else; Vite's port and dependency
     // notes would otherwise land there first.
