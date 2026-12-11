@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { TeamComputerRecord } from "../team-computers.ts";
-import { attemptFailureAction, DIRECT_TURN, ROOM_MEMBER_TURN, planTurnPlace, type TurnPlaceFacts } from "./turn-place.ts";
+import { DIRECT_TURN, ROOM_MEMBER_TURN, planTurnPlace, rejectionAction, type TurnPlaceFacts } from "./turn-place.ts";
 
 describe("turn place policies", () => {
   it("writes the direct turn's fallback, pin, lease, claim and settlement rules as data", () => {
@@ -182,12 +182,13 @@ describe("turn place failure handling", () => {
   it("tries the next Auto attempt on an unavailable place", () => {
     const plan = planTurnPlace(DIRECT_TURN, facts());
     expect(plan.attempts.map((attempt) => attempt.onFailure)).toEqual(["next", "next", "next"]);
-    expect(attemptFailureAction(plan.attempts[0], "unavailable")).toBe("next");
+    // An Auto rejection ends the walk: its adapter returns "mounted nothing" to continue.
+    expect(rejectionAction(plan.attempts[0], "unavailable")).toBe("fail");
   });
 
-  it("skips the computer on an incident turn", () => {
+  it("skips a chosen place on an incident turn, and lets Auto's attempts go on trying", () => {
     const auto = planTurnPlace(DIRECT_TURN, facts({ incident: true }));
-    expect(auto.attempts.map((attempt) => attempt.onFailure)).toEqual(["skip", "skip", "skip"]);
+    expect(auto.attempts.map((attempt) => attempt.onFailure)).toEqual(["next", "next", "next"]);
     expect(auto.onRefusal).toBe("skip");
     const chosen = planTurnPlace(DIRECT_TURN, facts({ incident: true, surface: { ...BASE.surface, computer: "vm" } }));
     expect(chosen.attempts.map((attempt) => attempt.onFailure)).toEqual(["skip"]);
@@ -195,10 +196,11 @@ describe("turn place failure handling", () => {
 
   it("never turns a parked or cancelled attempt into a fallback", () => {
     const auto = planTurnPlace(DIRECT_TURN, facts()).attempts[0];
-    expect(attemptFailureAction(auto, "parked")).toBe("fail");
-    expect(attemptFailureAction(auto, "cancelled")).toBe("fail");
+    expect(rejectionAction(auto, "parked")).toBe("fail");
+    expect(rejectionAction(auto, "cancelled")).toBe("fail");
     const incident = planTurnPlace(DIRECT_TURN, facts({ incident: true })).attempts[0];
-    expect(attemptFailureAction(incident, "parked")).toBe("fail");
+    expect(rejectionAction(incident, "unavailable")).toBe("fail");
+    expect(rejectionAction(incident, "parked")).toBe("fail");
   });
 });
 

@@ -74,7 +74,6 @@ import type { LiveGoalRun } from "./goal-cards.ts";
 import type { RemoteComputerProvider } from "./remote-computer.ts";
 import type { RoomRoundLine } from "./room-jobs.ts";
 import type { RoomSpeaker } from "./room-speaker.ts";
-import { createComputerMounts } from "./turn-place-mounts.ts";
 import { mountTurnPlace, planTurnPlace, ROOM_MEMBER_TURN, type PlacedTurn } from "./turn-place.ts";
 import type { TurnRunnerDeps } from "./turn-runner.ts";
 
@@ -153,14 +152,8 @@ export type RoomTurnRunnerDeps = TurnRunnerDeps & {
 };
 
 export function createRoomTurnRunner(deps: RoomTurnRunnerDeps) {
-  const { CLOUD_HOME, CLOUD_HOME_LENDER, CLOUD_PERSONAL, CLOUD_TEAM, HOSTED_WORKSPACE, activeInternalGenerationByThread, agentsIntegration, appLanguage, asPlaceFailure, autoRecallPrompt, availableSkills, beginInternalCapabilityGeneration, bindInternalCapabilityToProviderTurn, bindTurnComputer, botHolds, botLink, botLogins, browserIntegration, browserPromptFor, cfg, chatAppsMcp, clearCancelledProviderHandshake, cloudEngine, cloudGuestDriven, cloudGuestDrivenHandoff, cloudGuestOpened, cloudLendingTurn, cloudLifecycleBusyBots, cloudNotConfigured, computerPlaceRefusal, confinedWhy, controlIntegration, coordinator, dataIntegration, dataPrompt, directCoordinationSettlers, drainQueuedSends, emailHost, emailIntegration, engineImages, foreignTurns, gmailDrafts, guestDrivenTurns, guestEngineRefusal, handoffOpener, hooksEnabled, hooksIntegration, inheritedTeamComputer, isUnattended, lendingEnabled, lendingMemory, lentMcp, limitTakeover, linkLimits, localVmActiveThreads, localVmIdleFor, localVmImageBusy, localVmLeaseFor, localVmLifecycleBusy, localVmModeChangeBusy, localVmOwnerBusy, localVmSeatPool, localVmTargetForThread, localVmThreadTargets, managedPolicy, mcpServersHost, messageFileRootsForThread, mountBotCloudComputer, mountBotVps, mountHostComputer, mountTeamCloudComputer, moveFreeze, noteForeignTurn, pendingCancelledProviderHandshakes, placesElsewhere, policyModelRefusal, providerConfigs, providerInstancesChanging, providerTransitionForTurn, readyLocalVmForTurn, recentWorkFilter, recentWorkSources, recordTurnPlace, registry, releaseLocalVmThread, releaseTurnResources, retireProviderTurn, revokeEarlierTurnCapabilities, revokeInternalCapabilityGeneration, runningTurnEngines, settleDirectCoordination, sharedComputers, skillsHost, startScreenPoller, stopScreenPoller, store, teamComputerPrompt, teamConnections, teamHost, teamMessages, threadLanguage, toolScopeForTurn, turnPromptBytes, turnResourceOwners, usageCapGate, userNameFor, vaultReaders, vpsThreadEnded, vpsThreadStarted, waitForLocalVmUpdate, watchdog, workspaceMaintenance, activeGroupSpeaker, approvalAsk, broadcast, bus, clearHeldReplay, cloudHomeLendingRefusal, goalTurns, groupSpeakers, heldInterrupts, heldReplayFor, latestRoomTextId, markCancelledProviderHandshake, nativeCompactTokens, noteHeldSkip, publicGroupState, roomHeld, roomLimits, roomMemberContexts, roomMemberLock, roomPeople, roomReactionNotes, roomRun, roomSessions, roomStallCompletions, roomTranscript, roomTurnApprovalMode, roomTurnBlocked, roomTurnLevels, roomTurnStarted, routineTriggerOf, shouldIgnoreProviderEvent, stoppedTurnText, summaryReasks, turnProvider, unansweredApprovals, usageTrace, waitForChatRoomMember , ComputerWaitParked, DirectTurnSetupCancelled } = deps;
-  const mounts = createComputerMounts({
-    bindTurnComputer, cfg, controlIntegration, localVmActiveThreads, localVmIdleFor, localVmImageBusy,
-    localVmLeaseFor, localVmLifecycleBusy, localVmModeChangeBusy, localVmOwnerBusy, localVmSeatPool,
-    localVmTargetForThread, localVmThreadTargets, mountBotCloudComputer, mountBotVps, mountHostComputer,
-    mountTeamCloudComputer, readyLocalVmForTurn, releaseLocalVmThread, stopScreenPoller, turnResourceOwners,
-    vpsThreadEnded, vpsThreadStarted, waitForLocalVmUpdate,
-  });
+  const { CLOUD_HOME, CLOUD_HOME_LENDER, CLOUD_PERSONAL, CLOUD_TEAM, HOSTED_WORKSPACE, activeInternalGenerationByThread, agentsIntegration, appLanguage, asPlaceFailure, autoRecallPrompt, availableSkills, beginInternalCapabilityGeneration, bindInternalCapabilityToProviderTurn, botHolds, botLink, botLogins, browserIntegration, browserPromptFor, cfg, chatAppsMcp, clearCancelledProviderHandshake, cloudEngine, cloudGuestDriven, cloudGuestDrivenHandoff, cloudGuestOpened, cloudLendingTurn, cloudLifecycleBusyBots, cloudNotConfigured, computerPlaceRefusal, confinedWhy, coordinator, dataIntegration, dataPrompt, directCoordinationSettlers, drainQueuedSends, emailHost, emailIntegration, engineImages, foreignTurns, gmailDrafts, guestDrivenTurns, guestEngineRefusal, handoffOpener, hooksEnabled, hooksIntegration, inheritedTeamComputer, isUnattended, lendingEnabled, lendingMemory, lentMcp, limitTakeover, linkLimits, managedPolicy, mcpServersHost, messageFileRootsForThread, moveFreeze, noteForeignTurn, pendingCancelledProviderHandshakes, placesElsewhere, policyModelRefusal, providerConfigs, providerInstancesChanging, providerTransitionForTurn, recentWorkFilter, recentWorkSources, recordTurnPlace, registry, releaseTurnResources, retireProviderTurn, revokeEarlierTurnCapabilities, revokeInternalCapabilityGeneration, runningTurnEngines, settleDirectCoordination, sharedComputers, skillsHost, startScreenPoller, store, teamComputerPrompt, teamConnections, teamHost, teamMessages, threadLanguage, toolScopeForTurn, turnPromptBytes, turnResourceOwners, usageCapGate, userNameFor, vaultReaders, watchdog, workspaceMaintenance, activeGroupSpeaker, approvalAsk, broadcast, bus, clearHeldReplay, cloudHomeLendingRefusal, goalTurns, groupSpeakers, heldInterrupts, heldReplayFor, latestRoomTextId, markCancelledProviderHandshake, nativeCompactTokens, noteHeldSkip, publicGroupState, roomHeld, roomLimits, roomMemberContexts, roomMemberLock, roomPeople, roomReactionNotes, roomRun, roomSessions, roomStallCompletions, roomTranscript, roomTurnApprovalMode, roomTurnBlocked, roomTurnLevels, roomTurnStarted, routineTriggerOf, shouldIgnoreProviderEvent, stoppedTurnText, summaryReasks, turnProvider, unansweredApprovals, usageTrace, waitForChatRoomMember , ComputerWaitParked, DirectTurnSetupCancelled } = deps;
+  const { mounts } = deps;
 
 function roomTurnBrief(threadId: string, bot: BotRecord, hop: number, latestUser: Message | undefined): string {
   const mention = hop > 0
@@ -573,18 +566,25 @@ async function runClaimedGroupMemberTurn(
     roomPlace = await mountTurnPlace(roomPlacePlan, mounts, {
       bot: readyBot,
       owner: resourceOwner,
+      placeSource: roomPlacePlan.placeSource,
+      automation: undefined,
       isCurrent: roomSetupIsCurrent,
       isSetupCurrent: () => roomSetupIsCurrent() &&
         store.group(readyGroup.id)?.memberIds.includes(readyBot.id) === true &&
         store.bot(readyBot.id)?.busy === true,
       setupCancelled: (message) => new DirectTurnSetupCancelled(message),
       claimed: showClaimedScreen,
-      onRejected: failRoomClaim,
+      rejected: (_label, failure, error) => failRoomClaim(failure, error),
+      skipped: async () => {},
+      pinAllowedNow: () => false,
+      claimPending: () => false,
+      pin: () => {},
+      approvalFullNow: () => true,
+      wantJournal: undefined,
       teamCanMount: canWorkOnCloud(cloudEngine(instance)),
       localComputerAllowed: localComputerAllowed(instance.adapter.capabilities.localComputerMcp, preparedApprovalMode),
       mountsComputerMcp: instance.adapter.capabilities.computerMcp === true,
       vmUnsupported: () => placeUnavailable("vm", { state: "vm-cannot", params: { bot: readyBot.name, model: cloudEngine(instance, turnSelection.model).name }, source: "room" }, Boolean(CLOUD_HOME)),
-      hostBarred: () => false,
       failureKind: (error) => error instanceof ComputerWaitParked ? "parked" : error instanceof DirectTurnSetupCancelled ? "cancelled" : "unavailable",
     });
     if (roomPlace.integration) integrations.localComputer = roomPlace.integration;
