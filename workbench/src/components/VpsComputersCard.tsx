@@ -8,7 +8,7 @@ import {
   vpsComputerInventoryStateKind,
   vpsComputerShortId,
   type VpsComputerInventoryInstance,
-} from "./LocalComputerSection";
+} from "./vps-computers";
 
 /** Settings' list of OpenMaus-managed VPS computers, across every server in play. */
 export function VpsComputersCard({
