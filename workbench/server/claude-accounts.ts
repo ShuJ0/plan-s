@@ -8,7 +8,7 @@ import { DATA_DIR, persistableInstanceConfigs, type AppConfig } from "./config.t
 import type { InstanceConfig, InstanceConfigMap } from "./contracts.ts";
 import { addEndpointSchema } from "./openai-compat-endpoints.ts";
 import { customHeadersPatchSchema } from "./drivers/openai-compat-headers.ts";
-import { CLAUDE_ACCOUNT_ENV_KEYS, resolveClaudeConfigDir } from "./drivers/claude.ts";
+import { CLAUDE_ACCOUNT_ENV_KEYS, resolveClaudeConfigDir } from "./claude-config.ts";
 import { resolveCli } from "./procs.ts";
 
 const displayName = z.string().trim().min(1).max(80).refine((value) => !/\p{Cc}/u.test(value), "Name cannot contain control characters");

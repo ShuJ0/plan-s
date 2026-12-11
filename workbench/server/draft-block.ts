@@ -3,7 +3,7 @@
 import { z } from "zod";
 
 import { DRAFT_BLOCK_LIMITS, DRAFT_BLOCK_PATH, type DraftBlockCardData } from "../shared/draft-block.ts";
-import { speakerIn, type AgentCardArgs, type AgentCardResult, type AgentCardStore } from "./chat-widgets.ts";
+import { speakerIn, type AgentCardArgs, type AgentCardResult, type AgentCardStore } from "./agent-card.ts";
 import { redactSecretsInText } from "./redact.ts";
 import type { RequestAuth } from "./request-auth.ts";
 import { PASS, type RouteHandler } from "./routes/table.ts";

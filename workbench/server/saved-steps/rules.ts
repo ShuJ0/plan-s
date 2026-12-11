@@ -2,7 +2,7 @@ import type { Message } from "../store.ts";
 import { elementPath, type SlimStructured, type WireElement } from "./driver-wire.ts";
 import type { RecordedCall, RequestJournal } from "./journal.ts";
 import { exactRequest, hasMomentWords, inRequest, requestKey } from "./key.ts";
-import { matchElement } from "./resolve.ts";
+import { matchElement, type ElementIdentity } from "./match-element.ts";
 import { namesFinalAction, namesSecret } from "./screen-words.ts";
 
 export type ActionTool = "click" | "double_click" | "right_click" | "type_text" | "set_value" | "press_key" | "scroll" | "launch_app" | "bring_to_front" | "hotkey";
@@ -12,8 +12,9 @@ export const OBSERVATION_TOOLS: ReadonlySet<string> = new Set([
   "get_cursor_position", "get_agent_cursor_state", "get_session_state", "check_permissions", "screenshot",
 ]);
 
+export type { ElementIdentity };
+
 export interface AppIdentity { bundleId?: string; name?: string }
-export interface ElementIdentity { role: string; label: string; path: string[] }
 export interface RecipeStep { tool: ActionTool; args: Record<string, unknown>; app?: AppIdentity; window?: { title: string }; element?: ElementIdentity }
 export interface Recipe { id: string; key: string; request: string; steps: RecipeStep[]; createdAt: number; lastUsedAt: number }
 
