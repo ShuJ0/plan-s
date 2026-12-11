@@ -106,6 +106,24 @@ export type TurnPlacePlan = {
   readonly onRefusal: "fail" | "skip";
 };
 
+/** What an automatic pin reads: the live bot's Works on, the task, and anything that named this turn's place. */
+export type AutoPinFacts = {
+  readonly botComputer: BotRecord["computer"];
+  readonly teamComputer: boolean;
+  readonly runOnCloud: boolean;
+  readonly pinned: boolean;
+  readonly skipped: boolean;
+  readonly ownCloudUnavailable: boolean;
+  readonly task: { readonly surfaceSource?: "user" | "auto" } | undefined;
+};
+
+/** An automatic mount may move the conversation's pin only while the conversation still follows Auto; the planner reads
+ * this at plan time and the runner re-reads it live, so the same rule answers both. */
+export function autoPinAllowed(facts: AutoPinFacts): boolean {
+  return facts.botComputer === undefined && !facts.teamComputer && !facts.runOnCloud && !facts.pinned && !facts.skipped &&
+    !facts.ownCloudUnavailable && facts.task !== undefined && facts.task.surfaceSource !== "user";
+}
+
 export function planTurnPlace(policy: TurnPlacePolicy, facts: TurnPlaceFacts): TurnPlacePlan {
   const team = facts.skipped ? undefined : facts.teamComputer;
   const wants: ComputerWant = facts.skipped ? "off" : facts.handoff.ownCloud ? "cloud" : facts.surface.computer;
@@ -152,18 +170,30 @@ export function planTurnPlace(policy: TurnPlacePolicy, facts: TurnPlaceFacts): T
       : wants === "local" ? "thisComputer"
         : wants === "cloud" ? (cloudBackend === "vps" ? "vps" : "box")
           : null;
-  const pin = policy.pin === "auto" && wants === undefined && !team && !facts.runOnCloud && !facts.surface.pinned &&
-    !facts.skipped && !facts.handoff.ownCloudUnavailable && facts.task !== undefined && facts.task.surfaceSource !== "user";
+  const pin = policy.pin === "auto" && autoPinAllowed({
+    botComputer: facts.bot.computer,
+    teamComputer: Boolean(facts.teamComputer),
+    runOnCloud: facts.runOnCloud,
+    pinned: Boolean(facts.surface.pinned),
+    skipped: Boolean(facts.skipped),
+    ownCloudUnavailable: facts.handoff.ownCloudUnavailable,
+    task: facts.task,
+  });
   return { policy, wants, cloudBackend, placeSource, wantedKind, attempts, pin, onRefusal };
 }
 
 export type PlaceFailureKind = "unavailable" | "parked" | "cancelled";
 
-/** A rejected attempt: a parked or cancelled turn keeps its own error, a chosen place follows its own policy, and an
- * Auto attempt's rejection ends the walk — its adapter returns an outcome when another place may still be tried. */
-export function rejectionAction(attempt: TurnPlaceAttempt, failure: PlaceFailureKind): AttemptFailure {
+/** An attempt that threw: a parked or cancelled turn keeps its own error, and an Auto attempt's rejection ends the walk
+ * — its adapter is the one that returns an outcome when another place may still be tried. */
+export function thrownRejection(attempt: TurnPlaceAttempt, failure: PlaceFailureKind): AttemptFailure {
   if (attempt.why === "works-on" || failure !== "unavailable") return "fail";
   return attempt.onFailure;
+}
+
+/** An attempt that returned no computer: only an Auto attempt walks on; a chosen place follows its own policy. */
+export function returnedRejection(attempt: TurnPlaceAttempt): AttemptFailure {
+  return attempt.why === "works-on" ? "next" : attempt.onFailure;
 }
 
 export type MountedKind = "team" | "host" | "vps" | "cloud" | "vm";
@@ -211,6 +241,8 @@ export type TurnPlaceRequest = {
   readonly setupCancelled: (message: string) => Error;
   readonly claimed: (capture: FrameCapture) => void;
   readonly onRejected: (failure: string, error?: unknown) => void;
+  /** The VPS's own claim rejection, absent for a room turn that records the outcome instead. */
+  readonly vpsRejected: ((failure: string, error?: unknown) => void) | undefined;
   readonly pin: (surface: Surface) => void;
   /** Which adapter's own mount details apply: the pair differ in how the Local VM is claimed. */
   readonly kind: TurnPlacePolicy["kind"];
@@ -240,6 +272,8 @@ export type TurnPlaceEdge = {
   readonly setupCancelled: (message: string) => Error;
   readonly claimed: (capture: FrameCapture) => void;
   readonly rejected: (label: string, failure: string, error?: unknown) => void;
+  /** A VPS claim the turn cannot complete; a room turn leaves it out and records the outcome itself. */
+  readonly vpsRejected?: (failure: string, error?: unknown) => void;
   /** A place failed on an incident turn: the caller records why, releases what it held, and the walk ends. */
   readonly skipped: (error: unknown) => Promise<void>;
   readonly pinAllowedNow: () => boolean;
@@ -281,13 +315,13 @@ export function releaseTurnPlace(placed: PlacedTurn | null | undefined, releaseT
 export function leaseStillHeld(
   lease: TurnLease,
   facts: {
-    readonly threadTargets: ReadonlyMap<string, LocalVmTarget>;
-    readonly resourceOwners: ReadonlyMap<string, TurnOwner>;
+    readonly threadTarget: (threadId: string) => LocalVmTarget | undefined;
+    readonly resourceOwner: (threadId: string) => TurnOwner | undefined;
   },
 ): boolean {
-  const owner = facts.resourceOwners.get(lease.threadId);
+  const owner = facts.resourceOwner(lease.threadId);
   const stillThisTurn = !owner || owner.generation === lease.generation;
-  if (lease.localVm) return stillThisTurn && facts.threadTargets.get(lease.threadId) === lease.localVm;
+  if (lease.localVm) return stillThisTurn && facts.threadTarget(lease.threadId) === lease.localVm;
   return stillThisTurn;
 }
 
@@ -298,6 +332,9 @@ const MOUNT_LABEL: Readonly<Record<TurnPlaceAttempt["mount"], string>> = {
   vm: "the Local VM",
   host: "this computer",
 };
+
+/** The words a rejected VPS claim is reported under: a direct turn's own hook is labelled with them. */
+export const VPS_REJECTION_LABEL = MOUNT_LABEL.vps;
 
 /** Executes the planned attempts in order. A chosen place never falls back; an Auto attempt continues only from the
  * outcome that mounted nothing, and the notes it leaves can bar this computer later; a parked or cancelled turn
@@ -318,6 +355,7 @@ export async function mountTurnPlace(
     setupCancelled: edge.setupCancelled,
     claimed: edge.claimed,
     onRejected: (failure, error) => edge.rejected(MOUNT_LABEL[attempt.mount], failure, error),
+    vpsRejected: edge.vpsRejected,
     pin: (surface) => { if (plan.pin && edge.pinAllowedNow()) edge.pin(surface); },
     kind: plan.policy.kind,
     approvalFullNow: edge.approvalFullNow,
@@ -356,13 +394,13 @@ export async function mountTurnPlace(
     try {
       outcome = await mounts.mount(attempt, request(attempt));
     } catch (error) {
-      const action = rejectionAction(attempt, edge.failureKind(error));
+      const action = thrownRejection(attempt, edge.failureKind(error));
       if (action === "fail") throw error;
       await edge.skipped(error);
       return placed(null, undefined, undefined);
     }
     if (outcome.mounted) return placed(outcome.kind, outcome.integration, outcome.lease, outcome.capture);
-    const action: AttemptFailure = attempt.why === "works-on" ? "next" : attempt.onFailure;
+    const action = returnedRejection(attempt);
     if (action === "fail") throw new Error(outcome.problem);
     if (action === "skip") {
       await edge.skipped(new Error(outcome.problem));

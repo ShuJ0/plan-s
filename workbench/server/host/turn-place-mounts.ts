@@ -1,4 +1,4 @@
-import type { AutoVmClaimTable } from "../auto-vm-claims.ts";
+import type { AutoVmClaimSlot } from "../auto-vm-claims.ts";
 import { localVmMode, type AppConfig } from "../config.ts";
 import {
   autoLocalVmAttachable, containerComputerFrame, containerComputerStatus, poolLocalVmTarget,
@@ -20,10 +20,34 @@ import {
   leaseStillHeld, type ComputerMounts, type FrameCapture, type MountOutcome, type TurnLease, type TurnPlaceAttempt, type TurnPlaceRequest,
 } from "./turn-place.ts";
 
+/** The thread-scoped tables a mount reads and writes, as functions: the server owns the maps behind them. */
+export type MountState = {
+  /** The Local VM this thread last claimed, which a lazy claim mounts against. */
+  threadTarget(threadId: string): LocalVmTarget | undefined;
+  setThreadTarget(threadId: string, target: LocalVmTarget): void;
+  clearThreadTarget(threadId: string): void;
+  /** The thread holding a Local VM, by target key. */
+  activeThread(targetKey: string): string | undefined;
+  setActiveThread(targetKey: string, threadId: string): void;
+  clearActiveThread(targetKey: string): void;
+  /** A desktop this server has seen set up. */
+  seenTarget(targetKey: string): boolean;
+  /** A Local VM starting, stopping or being replaced right now. */
+  lifecycleBusy(targetKey: string): boolean;
+  /** The turn that owns this thread's work. */
+  resourceOwner(threadId: string): TurnOwner | undefined;
+  /** The computer resource the turn claimed, released with the lease. */
+  computerResource(threadId: string): { owner: TurnOwner; resource: string } | undefined;
+  clearComputerResource(threadId: string): void;
+  /** The dispatch generation that owns this thread's turn. */
+  generation(threadId: string): string | undefined;
+  /** A lazy claim, for the first screen call to fire. */
+  setClaim(threadId: string, slot: AutoVmClaimSlot): void;
+};
+
 /** The local facts a mount adapter reads; the remote mounts themselves stay in the modules that own them. */
 export type ComputerMountDeps = {
   approvalBus: YourComputerBus;
-  autoVmClaims: AutoVmClaimTable;
   bindTurnComputer: (owner: TurnOwner, resource: string, exclusive?: boolean) => Promise<void>;
   burgerDesk: BurgerDesk;
   cfg: AppConfig;
@@ -33,21 +57,16 @@ export type ComputerMountDeps = {
     localVmTarget?: LocalVmTarget;
     boxId?: string | null;
 }) => { url: string; token: string; };
-  directTurnGenerationByThread: Map<string, string>;
   /** The desktop app's connection to this computer; only the server that app launched has one. */
   hostConnection: () => LocalComputerConnection | null;
-  localVmActiveThreads: Map<string, string>;
   localVmIdleFor: (target: LocalVmTarget) => ComputerIdleTimer;
   localVmImageBusy: () => boolean;
   localVmLeaseFor: (target: LocalVmTarget) => LocalVmLease;
-  localVmLifecycleBusy: Set<string>;
   localVmModeChangeBusy: () => boolean;
   localVmOwnerBusy: (botId: string) => boolean;
   localVmPoolSeatHolder: (seat: number) => LocalVmSeatHolder | null;
   localVmSeatPool: LocalVmSeatPool;
-  localVmSeen: Set<string>;
   localVmTargetForThread: (botId: string, threadId: string) => LocalVmTarget;
-  localVmThreadTargets: Map<string, LocalVmTarget>;
   localVmUpdates: { observe: (target: LocalVmTarget, status: ContainerComputerStatus | null | undefined) => boolean; pending: (target: LocalVmTarget) => boolean; kick(target: LocalVmTarget): string; describe(target: LocalVmTarget, status: ContainerComputerStatus): ContainerComputerStatus; waitFor(target: LocalVmTarget, hooks: import("../desktop-updates.ts").WaitHooks): Promise<void>; sweep(): Promise<void>; };
   mountBotCloudComputer: (bot: BotRecord, owner: TurnOwner, opts: {
     source?: PlaceSource;
@@ -77,9 +96,8 @@ export type ComputerMountDeps = {
   readyLocalVmForTurn: (botId: string, target: LocalVmTarget, isCurrent: () => boolean, waitForRunning?: boolean) => Promise<ContainerComputerStatus>;
   recordTurnPlace: (botId: string, threadId: string, place: Surface | null) => void;
   releaseLocalVmThread: (threadId: string) => void;
+  state: MountState;
   stopScreenPoller: (botId: string, threadId?: string) => void;
-  turnComputerResources: Map<string, { owner: TurnOwner; resource: string; }>;
-  turnResourceOwners: Map<string, TurnOwner>;
   turnResources: TurnResources;
   vpsThreadEnded: (botId: string, threadId: string) => void;
   vpsThreadStarted: (botId: string, threadId: string) => void;
@@ -101,7 +119,7 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
     const finish = held.get(lease);
     if (!finish) return;
     held.delete(lease);
-    if (!leaseStillHeld(lease, { threadTargets: deps.localVmThreadTargets, resourceOwners: deps.turnResourceOwners })) return;
+    if (!leaseStillHeld(lease, { threadTarget: deps.state.threadTarget, resourceOwner: deps.state.resourceOwner })) return;
     finish();
   };
   const heldScreen = (lease: TurnLease, screen: { claimed: boolean }) => {
@@ -122,10 +140,10 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
   const claimDirectLocalVm = async (request: TurnPlaceRequest, pinnedTarget?: LocalVmTarget): Promise<{ target: LocalVmTarget; runtime: Runtime; capture: FrameCapture }> => {
     const { bot, owner } = request;
     const threadId = owner.threadId;
-    const target = pinnedTarget ?? deps.localVmThreadTargets.get(threadId) ?? { ...deps.localVmTargetForThread(bot.id, threadId) };
+    const target = pinnedTarget ?? deps.state.threadTarget(threadId) ?? { ...deps.localVmTargetForThread(bot.id, threadId) };
     await deps.waitForLocalVmUpdate(target, threadId, request.isCurrent);
     await deps.bindTurnComputer(owner, `computer:vm:${target.key}`, true);
-    if (deps.localVmImageBusy() || deps.localVmModeChangeBusy() || deps.localVmLifecycleBusy.has(target.key)) {
+    if (deps.localVmImageBusy() || deps.localVmModeChangeBusy() || deps.state.lifecycleBusy(target.key)) {
       throw new Error("this Local VM is being started, stopped, or replaced — wait for setup to finish");
     }
     // Claim before the first await; the lifecycle route checks synchronously too.
@@ -133,17 +151,17 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
       throw new Error("this Local VM is already being used by another turn — wait for that turn to finish");
     }
     if (localVmMode(deps.cfg) === "pool") deps.localVmSeatPool.touch(threadId);
-    deps.localVmThreadTargets.set(threadId, target);
-    deps.localVmActiveThreads.set(target.key, threadId);
+    deps.state.setThreadTarget(threadId, target);
+    deps.state.setActiveThread(target.key, threadId);
     deps.localVmIdleFor(target).touch();
     const dropLease = () => {
-      if (deps.localVmThreadTargets.get(threadId) !== target) return;
+      if (deps.state.threadTarget(threadId) !== target) return;
       deps.localVmLeaseFor(target).release(threadId);
-      if (deps.localVmActiveThreads.get(target.key) === threadId) deps.localVmActiveThreads.delete(target.key);
-      deps.localVmThreadTargets.delete(threadId);
+      if (deps.state.activeThread(target.key) === threadId) deps.state.clearActiveThread(target.key);
+      deps.state.clearThreadTarget(threadId);
       const resource = `computer:vm:${target.key}`;
       deps.turnResources.releaseOne(resource, owner);
-      if (deps.turnComputerResources.get(threadId)?.resource === resource) deps.turnComputerResources.delete(threadId);
+      if (deps.state.computerResource(threadId)?.resource === resource) deps.state.clearComputerResource(threadId);
     };
     let localVm: Awaited<ReturnType<ComputerMountDeps["readyLocalVmForTurn"]>>;
     try {
@@ -178,15 +196,15 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
     }
     if (!strict && localVmMode(deps.cfg) === "pool") {
       const poolCandidate = poolLocalVmTarget(deps.localVmSeatPool.candidate(threadId, deps.localVmPoolSeatHolder));
-      if (!deps.localVmSeen.has(poolCandidate.key) && !request.automation) return { mounted: false, problem: "this Local VM has not been set up" };
+      if (!deps.state.seenTarget(poolCandidate.key) && !request.automation) return { mounted: false, problem: "this Local VM has not been set up" };
     }
     const target = { ...deps.localVmTargetForThread(bot.id, threadId) };
     let lazyReadyVm: { runtime: Runtime } | null = null;
     if (strict) {
       const seen = request.automation === "schedule" ? null : await deps.containerComputerStatus(undefined, undefined, target).catch(() => null);
-      if (seen?.ready && seen.runtime && !deps.localVmUpdates.observe(target, seen) && !deps.localVmImageBusy() && !deps.localVmModeChangeBusy() && !deps.localVmLifecycleBusy.has(target.key)) lazyReadyVm = { runtime: seen.runtime };
+      if (seen?.ready && seen.runtime && !deps.localVmUpdates.observe(target, seen) && !deps.localVmImageBusy() && !deps.localVmModeChangeBusy() && !deps.state.lifecycleBusy(target.key)) lazyReadyVm = { runtime: seen.runtime };
     } else {
-      if (!deps.localVmSeen.has(target.key) && !request.automation) return { mounted: false, problem: "this Local VM has not been set up" };
+      if (!deps.state.seenTarget(target.key) && !request.automation) return { mounted: false, problem: "this Local VM has not been set up" };
       let seen = await deps.containerComputerStatus(undefined, undefined, target).catch(() => null);
       // An old desktop is updated, never swapped for this computer: an unattended run waits for it, a chat is told.
       if (deps.localVmUpdates.observe(target, seen)) {
@@ -195,7 +213,7 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
         seen = await deps.containerComputerStatus(undefined, undefined, target).catch(() => null);
       }
       if (!seen || !autoLocalVmAttachable(seen)) return { mounted: false, problem: "this Local VM is not ready" };
-      if (deps.localVmImageBusy() || deps.localVmModeChangeBusy() || deps.localVmLifecycleBusy.has(target.key)) return { mounted: false, problem: "this Local VM is being started, stopped, or replaced" };
+      if (deps.localVmImageBusy() || deps.localVmModeChangeBusy() || deps.state.lifecycleBusy(target.key)) return { mounted: false, problem: "this Local VM is being started, stopped, or replaced" };
       if (seen.ready && seen.runtime) lazyReadyVm = { runtime: seen.runtime };
     }
     try {
@@ -203,7 +221,7 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
         const integration = containerComputerMcp(lazyReadyVm.runtime, deps.controlIntegration(bot.id, threadId, owner.generation), target, deps.burgerDesk.enabled());
         const lease = leaseOf("vm", request, target);
         held.set(lease, () => deps.releaseLocalVmThread(threadId));
-        deps.autoVmClaims.set(threadId, {
+        deps.state.setClaim(threadId, {
           owner, lazy: true, label: "the Local VM", localVm: true,
           onRejected: request.onRejected,
           claim: async () => {
@@ -217,7 +235,7 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
       const integration = containerComputerMcp(claimed.runtime, deps.controlIntegration(bot.id, threadId, owner.generation), claimed.target, deps.burgerDesk.enabled());
       const lease = leaseOf("vm", request, claimed.target);
       held.set(lease, () => deps.releaseLocalVmThread(threadId));
-      deps.autoVmClaims.set(threadId, {
+      deps.state.setClaim(threadId, {
         owner,
         label: "the Local VM",
         claim: async () => { await claimDirectLocalVm(request); },
@@ -225,7 +243,7 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
       return { mounted: true, kind: "vm", integration, lease, capture: claimed.capture };
     } catch (error) {
       if (strict || request.failureKind(error) === "parked") throw error;
-      if (deps.directTurnGenerationByThread.get(threadId) === owner.generation) deps.releaseLocalVmThread(threadId);
+      if (deps.state.generation(threadId) === owner.generation) deps.releaseLocalVmThread(threadId);
       return { mounted: false, problem: error instanceof Error ? error.message : String(error) };
     }
   };
@@ -241,15 +259,15 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
     try {
       await deps.waitForLocalVmUpdate(target, threadId, request.isCurrent, { botId: bot.id, name: bot.name, color: bot.color });
       await deps.bindTurnComputer(owner, `computer:vm:${target.key}`, true);
-      if (deps.localVmImageBusy() || deps.localVmModeChangeBusy() || deps.localVmLifecycleBusy.has(target.key)) {
+      if (deps.localVmImageBusy() || deps.localVmModeChangeBusy() || deps.state.lifecycleBusy(target.key)) {
         throw new Error("this Local VM is being started, stopped, or replaced");
       }
       if (!deps.localVmLeaseFor(target).claim(threadId, bot.id, deps.localVmOwnerBusy)) {
         throw new Error("this Local VM is already being used by another turn");
       }
       if (localVmMode(deps.cfg) === "pool") deps.localVmSeatPool.touch(threadId);
-      deps.localVmThreadTargets.set(threadId, target);
-      deps.localVmActiveThreads.set(target.key, threadId);
+      deps.state.setThreadTarget(threadId, target);
+      deps.state.setActiveThread(target.key, threadId);
       deps.localVmIdleFor(target).touch();
       const vm = await deps.readyLocalVmForTurn(bot.id, target, request.isSetupCurrent);
       if (!request.isSetupCurrent()) throw request.setupCancelled("the turn stopped while its Local VM was being prepared");
@@ -295,7 +313,7 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
         }
         const cua = deps.hostConnection();
         if (!cua) return { mounted: false, problem: "this computer is not available" };
-        deps.autoVmClaims.set(owner.threadId, {
+        deps.state.setClaim(owner.threadId, {
           owner, lazy: true, label: "this computer", onRejected: request.onRejected,
           claim: async (call) => {
             await claimWithYourComputerConsent(() => !request.approvalFullNow(), () => askToUseYourComputer(deps.approvalBus, bot, owner, call), () => deps.bindTurnComputer(owner, "computer:host", true));
@@ -318,6 +336,7 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
           mounted = await deps.mountBotVps(bot, owner, {
             start: attempt.start,
             onClaimed: (capture) => { screen.claimed = true; request.pin("cloud"); request.claimed(capture); },
+            ...(request.vpsRejected ? { onRejected: request.vpsRejected } : {}),
           });
         } catch (error) {
           release(lease);

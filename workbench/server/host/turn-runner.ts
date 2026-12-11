@@ -121,7 +121,7 @@ import type { ComputerWant, PlaceSource, Surface } from "../surface.ts";
 import { AUTOMATION_REPLY_PROMPT, BOT_API_OWNER_PROMPT, BOT_API_PROMPT, CREDENTIAL_PROMPT, JUST_DO_IT_PROMPT, LEARN_PROMPT, LEARN_RULES_PROMPT, PROFILE_PROMPT, READ_ONLY_ROUTINE_EXECUTION_PROMPT, ROUTINE_EXECUTION_PROMPT, THREADS_PROMPT, TRIGGER_PROMPT, WEBHOOK_PROMPT, WIDGET_PROMPT, botPersona, buildSystemPrompt, cloudComputersNowPart, cloudHomePrompt, composioSystemPrompt, computerPrompt, customMcpPrompt, longCommandsPrompt, resolveComputerPromptKind, syncedFolders, teamAvailabilityPart, teamRosterPart, userProfileSystemPrompt } from "../system-prompt.ts";
 import { TAGGED_ANSWER_PROMPT } from "../tagged-answer.ts";
 import type { TeamComputerRecord } from "../team-computers.ts";
-import { computerKindOf, DIRECT_TURN, mountTurnPlace, planTurnPlace, releaseTurnPlace, type ComputerMounts, type PlacedTurn, type TurnPlacePlan } from "./turn-place.ts";
+import { autoPinAllowed, computerKindOf, DIRECT_TURN, mountTurnPlace, planTurnPlace, releaseTurnPlace, VPS_REJECTION_LABEL, type ComputerMounts, type PlacedTurn, type TurnPlacePlan } from "./turn-place.ts";
 import { threadNotesPrompt } from "../thread-notes.ts";
 import { personAsks as personAskAt } from "../thread-presence.ts";
 import { toolsOffPart } from "../tool-groups.ts";
@@ -773,12 +773,15 @@ async function beginTurn(
       const placePlan: TurnPlacePlan = computerSkipped ? { ...planned, attempts: [], pin: false } : planned;
       let previewCapture: (() => Promise<{ png: string; format: string }>) | null = null;
       let browserCapture: (() => Promise<{ png: string; format: string }>) | null = null;
-      const autoPinAllowed = () => {
-        const liveBot = store.bot(bot.id);
-        const liveTask = store.taskByThread(bot.id, threadId);
-        return liveBot?.computer === undefined && !teamComputer && opts?.runOn !== "cloud" && !plan.pinned && !computerSkipped && !ownCloud?.unavailable &&
-          Boolean(liveTask && liveTask.surfaceSource !== "user");
-      };
+      const autoPinStillAllowed = () => autoPinAllowed({
+        botComputer: store.bot(bot.id)?.computer,
+        teamComputer: Boolean(teamComputer),
+        runOnCloud: opts?.runOn === "cloud",
+        pinned: Boolean(plan.pinned),
+        skipped: Boolean(computerSkipped),
+        ownCloudUnavailable: ownCloud?.unavailable === true,
+        task: store.taskByThread(bot.id, threadId),
+      });
 
       // Fenced to this dispatch generation, so a rejection landing after settle never touches a newer turn.
       const surfaceLazyClaimRejection = (label: string) => (failure: string, error?: unknown) => {
@@ -832,8 +835,9 @@ async function beginTurn(
           setupCancelled: (message) => new DirectTurnSetupCancelled(message),
           claimed: adoptClaimedCapture,
           rejected: (label, failure, error) => surfaceLazyClaimRejection(label)(failure, error),
+          vpsRejected: surfaceLazyClaimRejection(VPS_REJECTION_LABEL),
           skipped: async (error) => { skipComputer(!namedPlace || !placeSource ? error : await asPlaceFailure(error, namedPlace, placeSource, bot, cloudBackend)); },
-          pinAllowedNow: autoPinAllowed,
+          pinAllowedNow: autoPinStillAllowed,
           claimPending: () => autoVmClaims.get(threadId)?.owner.generation === resourceOwner.generation,
           pin: (surface) => store.patchTask(bot.id, threadId, { surface, surfaceSource: "auto" }),
           approvalFullNow: () => liveApprovalMode(bot, threadId, commsDepth > 0) === "full",
