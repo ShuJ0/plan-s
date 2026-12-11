@@ -4,8 +4,9 @@ import type { TaskOpenedBy } from "../shared/wire.ts";
 import { newId, type ModelSelection } from "./contracts.ts";
 import { mainThread } from "./main-thread.ts";
 import type { BotRecord, TaskRecord } from "./store.ts";
+import { UNTITLED_THREAD } from "./thread-labels.ts";
 
-export const UNTITLED_THREAD = "New thread";
+export { UNTITLED_THREAD };
 const TASK_TITLE_MAX = 80;
 
 export function threadTitleFrom(title?: string): string {
