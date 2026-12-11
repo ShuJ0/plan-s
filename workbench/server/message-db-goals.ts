@@ -1,13 +1,8 @@
-import { prepared } from "./message-db.ts";
+import { prepared, STARTED_AT } from "./message-db-sql.ts";
 import type { Message } from "./store.ts";
 
-const STARTED_AT = "COALESCE(json_extract(json, '$.goalRun.startedAt'), at)";
 const THREAD_GOALS = "FROM messages INDEXED BY messages_thread_goals WHERE thread_id = ? AND kind = 'goal.run'";
 const ORDER = `ORDER BY ${STARTED_AT} DESC, at DESC, id DESC LIMIT ?`;
-
-export const GOAL_MESSAGE_INDEXES_SQL = `
-  CREATE INDEX IF NOT EXISTS messages_thread_goals ON messages(thread_id, ${STARTED_AT}, at, id) WHERE kind = 'goal.run';
-  CREATE INDEX IF NOT EXISTS messages_goal_run ON messages(at) WHERE kind = 'goal.run';`;
 
 export function threadGoalPage(threadId: string, limit: number, before: string | null): { messages: Message[]; nextBefore: string | null } | null {
   let rows: Array<{ json: string }>;
