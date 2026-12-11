@@ -16,7 +16,7 @@ import { sidePanelCls } from "./bot-panel/side-panel";
 import { ELEVATED_FLOAT } from "./elevated";
 import type { Bot } from "@/state/store";
 import { MENU_ITEM, MENU_SHEET } from "./menu-recipe";
-import type { MenuState } from "./Sidebar";
+import type { MenuState } from "./sidebar-shared";
 
 let open: { menu: MenuState; ownId: string; name: string } | null = null;
 const listeners = new Set<() => void>();
