@@ -119,11 +119,11 @@ export function planTurnPlace(policy: TurnPlacePolicy, facts: TurnPlaceFacts): T
         ? pinSource(facts.surface.pinned, facts.task, facts.bot.computer)
         : "works-on";
   const placeSource = chosen ? namedSource : undefined;
-  const onRefusal = facts.incident ? "skip" : "fail";
-  const failure = (chosenPlace: boolean): AttemptFailure => facts.incident ? "skip" : chosenPlace ? "fail" : "next";
+  /** Only a chosen place can skip: an Auto attempt that mounts nothing lets the next place be tried. */
+  const onRefusal: AttemptFailure = facts.incident ? "skip" : "fail";
   const attempts: TurnPlaceAttempt[] = [];
   if (team) {
-    attempts.push({ mount: "team", computer: team, why: "chosen", onFailure: failure(true) });
+    attempts.push({ mount: "team", computer: team, why: "chosen", onFailure: onRefusal });
   } else if (wants === "vm") {
     attempts.push({ mount: "vm", why: "chosen", onFailure: onRefusal, lazy: false });
   } else if (wants === "local") {
@@ -135,7 +135,7 @@ export function planTurnPlace(policy: TurnPlacePolicy, facts: TurnPlaceFacts): T
       attempts.push({ mount: "cloud", why: "chosen", onFailure: onRefusal, source: namedSource, existingOnly: facts.handoff.ownCloud });
     }
   } else if (wants === undefined && policy.fallback === "works-on") {
-    const onFailure = failure(false);
+    const onFailure: AttemptFailure = "next";
     if (cloudBackend === "vps" && facts.vps.autoAllowed && facts.cloud.canWork) {
       attempts.push({
         mount: "vps", why: "works-on", onFailure,
@@ -159,10 +159,11 @@ export function planTurnPlace(policy: TurnPlacePolicy, facts: TurnPlaceFacts): T
 
 export type PlaceFailureKind = "unavailable" | "parked" | "cancelled";
 
-/** The edge classifies a rejected attempt by identity, then follows this action. Only an unavailable place follows the
- * attempt's own onFailure; a parked or cancelled turn is rethrown unchanged, so it can never become a fallback. */
-export function attemptFailureAction(attempt: TurnPlaceAttempt, failure: PlaceFailureKind): AttemptFailure {
-  return failure === "unavailable" ? attempt.onFailure : "fail";
+/** A rejected attempt: a parked or cancelled turn keeps its own error, a chosen place follows its own policy, and an
+ * Auto attempt's rejection ends the walk — its adapter returns an outcome when another place may still be tried. */
+export function rejectionAction(attempt: TurnPlaceAttempt, failure: PlaceFailureKind): AttemptFailure {
+  if (attempt.why === "works-on" || failure !== "unavailable") return "fail";
+  return attempt.onFailure;
 }
 
 export type MountedKind = "team" | "host" | "vps" | "cloud" | "vm";
@@ -170,6 +171,11 @@ export type MountedKind = "team" | "host" | "vps" | "cloud" | "vm";
 export type ComputerIntegration = NonNullable<NonNullable<SendTurnInput["integrations"]>["localComputer"]>;
 
 export type FrameCapture = () => Promise<{ png: string; format: string }>;
+
+/** The kind the runners' prompts and place records keep: a team or cloud box is "box", this computer is "local". */
+export function computerKindOf(mounted: MountedKind | null): "box" | "vps" | "vm" | "local" | null {
+  return mounted === "team" || mounted === "cloud" ? "box" : mounted === "host" ? "local" : mounted;
+}
 
 /** One turn's hold on a mounted computer. The Local VM names the target it claimed; the other computers release
  * their thread's screen and VPS record. */
@@ -181,25 +187,39 @@ export type TurnLease = {
   readonly localVm: LocalVmTarget | undefined;
 };
 
-export type MountOutcome =
-  | { readonly mounted: true; readonly kind: MountedKind; readonly integration: ComputerIntegration | undefined; readonly lease: TurnLease }
-  | { readonly mounted: false; readonly problem: string };
+/** What a fallback learned on its way to the place that mounted: the caller composes the words it shows. */
+export type MountNotes = {
+  /** Why the VPS attempt mounted nothing; `outdated` also bars this computer as a fallback. */
+  readonly vps: { readonly problem: string; readonly reachable: boolean | undefined; readonly outdated: boolean } | undefined;
+  /** The note for a Local VM that updates; it also bars this computer as a fallback. */
+  readonly vmUpdate: string | undefined;
+};
 
-/** The turn facts an adapter needs; the edge passes them through unchanged. `isSetupCurrent` is stricter than
- * `isCurrent`: readiness may attach only a desktop the turn still owns. */
+export type MountOutcome =
+  | { readonly mounted: true; readonly kind: MountedKind; readonly integration: ComputerIntegration | undefined; readonly lease: TurnLease; readonly capture?: FrameCapture }
+  | { readonly mounted: false; readonly problem: string; readonly reachable?: boolean; readonly outdated?: boolean; readonly vmUpdate?: string };
+
+/** The turn facts an adapter needs, with the attempt's own label and the policy's live pin already bound.
+ * `isSetupCurrent` is stricter than `isCurrent`: readiness may attach only a desktop the turn still owns. */
 export type TurnPlaceRequest = {
   readonly bot: BotRecord;
   readonly owner: TurnOwner;
+  readonly placeSource: PlaceSource | undefined;
+  readonly automation: RoutineRunTrigger | undefined;
   readonly isCurrent: () => boolean;
   readonly isSetupCurrent: () => boolean;
   readonly setupCancelled: (message: string) => Error;
   readonly claimed: (capture: FrameCapture) => void;
   readonly onRejected: (failure: string, error?: unknown) => void;
+  readonly pin: (surface: Surface) => void;
+  /** Which adapter's own mount details apply: the pair differ in how the Local VM is claimed. */
+  readonly kind: TurnPlacePolicy["kind"];
+  readonly approvalFullNow: () => boolean;
+  readonly wantJournal: boolean | "desk" | undefined;
   readonly teamCanMount: boolean;
   readonly localComputerAllowed: boolean;
   readonly mountsComputerMcp: boolean;
   readonly vmUnsupported: () => Error;
-  readonly hostBarred: () => boolean;
   readonly failureKind: (error: unknown) => PlaceFailureKind;
 };
 
@@ -209,13 +229,41 @@ export interface ComputerMounts {
   release(lease: TurnLease): void;
 }
 
+/** The turn's hooks and live reads; mountTurnPlace binds them per attempt (its label, the policy's pin). */
+export type TurnPlaceEdge = {
+  readonly bot: BotRecord;
+  readonly owner: TurnOwner;
+  readonly placeSource: PlaceSource | undefined;
+  readonly automation: RoutineRunTrigger | undefined;
+  readonly isCurrent: () => boolean;
+  readonly isSetupCurrent: () => boolean;
+  readonly setupCancelled: (message: string) => Error;
+  readonly claimed: (capture: FrameCapture) => void;
+  readonly rejected: (label: string, failure: string, error?: unknown) => void;
+  /** A place failed on an incident turn: the caller records why, releases what it held, and the walk ends. */
+  readonly skipped: (error: unknown) => Promise<void>;
+  readonly pinAllowedNow: () => boolean;
+  readonly claimPending: () => boolean;
+  readonly pin: (surface: Surface) => void;
+  readonly approvalFullNow: () => boolean;
+  readonly wantJournal: boolean | "desk" | undefined;
+  readonly teamCanMount: boolean;
+  readonly localComputerAllowed: boolean;
+  readonly mountsComputerMcp: boolean;
+  readonly vmUnsupported: () => Error;
+  readonly failureKind: (error: unknown) => PlaceFailureKind;
+};
+
 export type PlacedTurn = {
   readonly kind: MountedKind | null;
   readonly integration: ComputerIntegration | undefined;
+  /** A Local VM preview this turn's claim made; null while a lazy claim waits for the first screen call. */
+  readonly capture: FrameCapture | null;
   /** The Local VM this turn leased, for the workspace its skills come from. */
   readonly vmTarget: LocalVmTarget | undefined;
-  /** Why an incident turn mounted nothing; its words are that turn's note. */
-  readonly skipped: string | undefined;
+  readonly notes: MountNotes;
+  /** Pins the place this turn worked once its browser is settled; a lazy claim this turn still holds pins itself. */
+  pin(surface: Surface | null): void;
   /** Ends that keep the mounted computer's lease for the caller to settle. */
   keepsLease(end: TurnEnd): boolean;
   release(): void;
@@ -235,20 +283,55 @@ export function leaseStillHeld(
   return !owner || owner.generation === lease.generation;
 }
 
-/** Executes the planned attempts in order. A named place never falls back, an unavailable fallback follows its own
- * `onFailure`, and a parked or cancelled turn keeps its own error: identity is the rule, not the words. */
+const MOUNT_LABEL: Readonly<Record<TurnPlaceAttempt["mount"], string>> = {
+  team: "the team's cloud computer",
+  cloud: "the cloud computer",
+  vps: "the VPS computer",
+  vm: "the Local VM",
+  host: "this computer",
+};
+
+/** Executes the planned attempts in order. A chosen place never falls back; an Auto attempt continues only from the
+ * outcome that mounted nothing, and the notes it leaves can bar this computer later; a parked or cancelled turn
+ * keeps its own error: identity is the rule, not the words. */
 export async function mountTurnPlace(
   plan: TurnPlacePlan,
   mounts: ComputerMounts,
-  request: TurnPlaceRequest,
+  edge: TurnPlaceEdge,
 ): Promise<PlacedTurn> {
-  const placed = (kind: MountedKind | null, integration: ComputerIntegration | undefined, lease: TurnLease | undefined, skipped?: string): PlacedTurn => {
+  const notes: { vps: NonNullable<MountNotes["vps"]> | undefined; vmUpdate: string | undefined } = { vps: undefined, vmUpdate: undefined };
+  const request = (attempt: TurnPlaceAttempt): TurnPlaceRequest => ({
+    bot: edge.bot,
+    owner: edge.owner,
+    placeSource: edge.placeSource,
+    automation: edge.automation,
+    isCurrent: edge.isCurrent,
+    isSetupCurrent: edge.isSetupCurrent,
+    setupCancelled: edge.setupCancelled,
+    claimed: edge.claimed,
+    onRejected: (failure, error) => edge.rejected(MOUNT_LABEL[attempt.mount], failure, error),
+    pin: (surface) => { if (plan.pin && edge.pinAllowedNow()) edge.pin(surface); },
+    kind: plan.policy.kind,
+    approvalFullNow: edge.approvalFullNow,
+    wantJournal: edge.wantJournal,
+    teamCanMount: edge.teamCanMount,
+    localComputerAllowed: edge.localComputerAllowed,
+    mountsComputerMcp: edge.mountsComputerMcp,
+    vmUnsupported: edge.vmUnsupported,
+    failureKind: edge.failureKind,
+  });
+  const placed = (kind: MountedKind | null, integration: ComputerIntegration | undefined, lease: TurnLease | undefined, capture?: FrameCapture): PlacedTurn => {
     let released = false;
     return {
       kind,
       integration,
+      capture: capture ?? null,
       vmTarget: lease?.localVm,
-      skipped,
+      notes,
+      pin(surface) {
+        if (!plan.pin || !edge.pinAllowedNow() || edge.claimPending() || !surface) return;
+        edge.pin(surface);
+      },
       keepsLease: (end) => plan.policy.keepLeaseOn.includes(end),
       release() {
         if (released) return;
@@ -257,28 +340,28 @@ export async function mountTurnPlace(
       },
     };
   };
-  let skipped: string | undefined;
   for (const attempt of plan.attempts) {
-    if (attempt.mount === "host" && attempt.guard === "host-not-barred" && request.hostBarred()) continue;
+    // An outdated VPS or a Local VM that updates stops this computer as a fallback; the planner already omitted it
+    // for a VPS-backed unattended turn.
+    if (attempt.mount === "host" && attempt.guard === "host-not-barred" && (notes.vps?.outdated === true || notes.vmUpdate !== undefined)) continue;
     let outcome: MountOutcome;
     try {
-      outcome = await mounts.mount(attempt, request);
+      outcome = await mounts.mount(attempt, request(attempt));
     } catch (error) {
-      const action = attemptFailureAction(attempt, request.failureKind(error));
+      const action = rejectionAction(attempt, edge.failureKind(error));
       if (action === "fail") throw error;
-      if (action === "skip") {
-        skipped = error instanceof Error ? error.message : String(error);
-        break;
-      }
-      continue;
+      await edge.skipped(error);
+      return placed(null, undefined, undefined);
     }
-    if (outcome.mounted) return placed(outcome.kind, outcome.integration, outcome.lease);
-    const action = attemptFailureAction(attempt, "unavailable");
+    if (outcome.mounted) return placed(outcome.kind, outcome.integration, outcome.lease, outcome.capture);
+    const action: AttemptFailure = attempt.why === "works-on" ? "next" : attempt.onFailure;
     if (action === "fail") throw new Error(outcome.problem);
     if (action === "skip") {
-      skipped = outcome.problem;
-      break;
+      await edge.skipped(new Error(outcome.problem));
+      return placed(null, undefined, undefined);
     }
+    if (attempt.mount === "vps") notes.vps = { problem: outcome.problem, reachable: outcome.reachable, outdated: outcome.outdated === true };
+    if (attempt.mount === "vm" && outcome.vmUpdate !== undefined) notes.vmUpdate = outcome.vmUpdate;
   }
-  return placed(null, undefined, undefined, skipped);
+  return placed(null, undefined, undefined);
 }
