@@ -1,62 +1,89 @@
-import { localVmMode } from "../config.ts";
+import type { AutoVmClaimTable } from "../auto-vm-claims.ts";
+import { localVmMode, type AppConfig } from "../config.ts";
 import {
   autoLocalVmAttachable, containerComputerFrame, containerComputerStatus, poolLocalVmTarget,
-  type LocalVmTarget, type Runtime,
+  type ContainerComputerStatus, type LocalVmTarget, type Runtime,
 } from "../container-computer.ts";
+import type { ComputerIdleTimer } from "../computer-idle.ts";
+import type { SendTurnInput } from "../contracts.ts";
 import { containerComputerMcp } from "../local-vm-box.ts";
 import { gatedLocalComputer, type LocalComputerConnection } from "../local-computer.ts";
-import { askToUseYourComputer, claimWithYourComputerConsent } from "../your-computer-consent.ts";
+import type { LocalVmLease } from "../local-vm-lease.ts";
+import type { LocalVmSeatHolder, LocalVmSeatPool } from "../local-vm-seat-pool.ts";
+import type { BurgerDesk } from "../skill-burger/desk.ts";
+import type { BotRecord, Message } from "../store.ts";
+import type { PlaceSource, Surface } from "../surface.ts";
+import type { TeamComputerRecord } from "../team-computers.ts";
+import type { TurnOwner, TurnResources } from "../turn-resources.ts";
+import { askToUseYourComputer, claimWithYourComputerConsent, type YourComputerBus } from "../your-computer-consent.ts";
 import {
   leaseStillHeld, type ComputerMounts, type FrameCapture, type MountOutcome, type TurnLease, type TurnPlaceAttempt, type TurnPlaceRequest,
 } from "./turn-place.ts";
-import type { TurnRunnerDeps } from "./turn-runner.ts";
 
 /** The local facts a mount adapter reads; the remote mounts themselves stay in the modules that own them. */
-export type ComputerMountDeps = Pick<TurnRunnerDeps,
-  | "activeInternalGenerationByThread"
-  | "approvalBus"
-  | "autoVmClaims"
-  | "bindTurnComputer"
-  | "burgerDesk"
-  | "cfg"
-  | "companyShutdown"
-  | "controlIntegration"
-  | "directTurnGenerationByThread"
-  | "localVmActiveThreads"
-  | "localVmIdleFor"
-  | "localVmImageBusy"
-  | "localVmLeaseFor"
-  | "localVmLifecycleBusy"
-  | "localVmModeChangeBusy"
-  | "localVmOwnerBusy"
-  | "localVmPoolSeatHolder"
-  | "localVmSeatPool"
-  | "localVmSeen"
-  | "localVmTargetForThread"
-  | "localVmThreadTargets"
-  | "localVmUpdates"
-  | "mountBotCloudComputer"
-  | "mountBotVps"
-  | "mountHostComputer"
-  | "mountTeamCloudComputer"
-  | "readyLocalVmForTurn"
-  | "recordTurnPlace"
-  | "releaseLocalVmThread"
-  | "screenPollers"
-  | "startScreenPoller"
-  | "stopScreenPoller"
-  | "threadBusy"
-  | "turnComputerResources"
-  | "turnResourceOwners"
-  | "turnResources"
-  | "vpsThreadEnded"
-  | "vpsThreadStarted"
-  | "waitForLocalVmUpdate"
-> & {
-  /** The desktop app's connection to this computer; only the server that app launched has one. */
-  hostConnection: () => LocalComputerConnection | null;
+export type ComputerMountDeps = {
+  approvalBus: YourComputerBus;
+  autoVmClaims: AutoVmClaimTable;
+  bindTurnComputer: (owner: TurnOwner, resource: string, exclusive?: boolean) => Promise<void>;
+  burgerDesk: BurgerDesk;
+  cfg: AppConfig;
   /** A status probe, never a start; Auto attaches only a desktop already seen and ready (or wakeable). */
   containerComputerStatus: typeof containerComputerStatus;
+  controlIntegration: (botId: string, threadId: string, generation: string, machine?: "this computer" | {
+    localVmTarget?: LocalVmTarget;
+    boxId?: string | null;
+}) => { url: string; token: string; };
+  directTurnGenerationByThread: Map<string, string>;
+  /** The desktop app's connection to this computer; only the server that app launched has one. */
+  hostConnection: () => LocalComputerConnection | null;
+  localVmActiveThreads: Map<string, string>;
+  localVmIdleFor: (target: LocalVmTarget) => ComputerIdleTimer;
+  localVmImageBusy: () => boolean;
+  localVmLeaseFor: (target: LocalVmTarget) => LocalVmLease;
+  localVmLifecycleBusy: Set<string>;
+  localVmModeChangeBusy: () => boolean;
+  localVmOwnerBusy: (botId: string) => boolean;
+  localVmPoolSeatHolder: (seat: number) => LocalVmSeatHolder | null;
+  localVmSeatPool: LocalVmSeatPool;
+  localVmSeen: Set<string>;
+  localVmTargetForThread: (botId: string, threadId: string) => LocalVmTarget;
+  localVmThreadTargets: Map<string, LocalVmTarget>;
+  localVmUpdates: { observe: (target: LocalVmTarget, status: ContainerComputerStatus | null | undefined) => boolean; pending: (target: LocalVmTarget) => boolean; kick(target: LocalVmTarget): string; describe(target: LocalVmTarget, status: ContainerComputerStatus): ContainerComputerStatus; waitFor(target: LocalVmTarget, hooks: import("../desktop-updates.ts").WaitHooks): Promise<void>; sweep(): Promise<void>; };
+  mountBotCloudComputer: (bot: BotRecord, owner: TurnOwner, opts: {
+    source?: PlaceSource;
+    onClaimed: (capture: () => Promise<{
+        png: string;
+        format: string;
+    }>) => void;
+    onRejected?: (failure: string, error?: unknown) => void;
+    /** Wake or attach the bot's own computer, never create one. */ existingOnly?: boolean;
+}) => NonNullable<SendTurnInput["integrations"]>["localComputer"];
+  mountBotVps: (bot: BotRecord, owner: TurnOwner, opts: {
+    start: boolean;
+    onClaimed: (capture: () => Promise<{
+        png: string;
+        format: string;
+    }>) => void;
+    onRejected?: (failure: string) => void;
+}) => Promise<{ problem: string | null; reachable: boolean; outdated: boolean; integration?: undefined; } | { problem?: undefined; reachable?: undefined; outdated?: undefined; integration: { command: string; args: string[]; env: Record<string, string>; platform: "linux"; }; } | { problem?: undefined; reachable?: undefined; outdated?: undefined; integration: { command: string; args: string[]; env: { OMB_CONTROL_URL: string; OMB_CONTROL_TOKEN: string; }; }; }>;
+  mountHostComputer: (owner: TurnOwner, botId: string, providerSupportsLocal: boolean, onRejected: (failure: string, error?: unknown) => void, askNow?: () => boolean, journal?: boolean | "desk") => Promise<import("../local-computer.ts").LocalComputerConnection>;
+  mountTeamCloudComputer: (computer: TeamComputerRecord, botId: string, owner: TurnOwner, canMount: boolean, opts: {
+    onClaimed: (capture: () => Promise<{
+        png: string;
+        format: string;
+    }>) => void;
+    onRejected: (failure: string, error?: unknown) => void;
+}) => NonNullable<SendTurnInput["integrations"]>["localComputer"];
+  readyLocalVmForTurn: (botId: string, target: LocalVmTarget, isCurrent: () => boolean, waitForRunning?: boolean) => Promise<ContainerComputerStatus>;
+  recordTurnPlace: (botId: string, threadId: string, place: Surface | null) => void;
+  releaseLocalVmThread: (threadId: string) => void;
+  stopScreenPoller: (botId: string, threadId?: string) => void;
+  turnComputerResources: Map<string, { owner: TurnOwner; resource: string; }>;
+  turnResourceOwners: Map<string, TurnOwner>;
+  turnResources: TurnResources;
+  vpsThreadEnded: (botId: string, threadId: string) => void;
+  vpsThreadStarted: (botId: string, threadId: string) => void;
+  waitForLocalVmUpdate: (target: LocalVmTarget, threadId: string, isCurrent: () => boolean, from?: Message["from"]) => Promise<void>;
 };
 
 /** The five computers behind one port. Each mount returns the integration plus the lease that releases only what that
@@ -293,8 +320,8 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
             onClaimed: (capture) => { screen.claimed = true; request.pin("cloud"); request.claimed(capture); },
           });
         } catch (error) {
-          if (attempt.why === "chosen") throw error;
           release(lease);
+          if (attempt.why === "chosen") throw error;
           return { mounted: false, problem: error instanceof Error ? error.message : String(error), reachable: undefined, outdated: false };
         }
         if (!("integration" in mounted)) {

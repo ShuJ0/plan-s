@@ -33,6 +33,7 @@ type Captured = {
   cloud: Array<{ source: string | undefined; existingOnly: boolean }>;
   started: number;
   ended: number;
+  stopped: number;
   releasedThreads: number;
   control: unknown[];
   releaseOne: string[];
@@ -44,7 +45,7 @@ type Captured = {
 
 function depsWith(overrides: Partial<ComputerMountDeps> = {}, captured: Partial<Captured> = {}): { deps: ComputerMountDeps; log: Captured } {
   const log: Captured = {
-    vps: [], host: [], team: [], cloud: [], started: 0, ended: 0, releasedThreads: 0, control: [], releaseOne: [], recordPlace: [], pins: [], claimed: [], rejected: [],
+    vps: [], host: [], team: [], cloud: [], started: 0, ended: 0, stopped: 0, releasedThreads: 0, control: [], releaseOne: [], recordPlace: [], pins: [], claimed: [], rejected: [],
     ...captured,
   };
   const leases = new Map<string, LocalVmLease>();
@@ -54,13 +55,11 @@ function depsWith(overrides: Partial<ComputerMountDeps> = {}, captured: Partial<
     return lease;
   };
   const deps: ComputerMountDeps = {
-    activeInternalGenerationByThread: new Map([["thread-1", "gen-1"]]),
     approvalBus: { store: {} as never },
     autoVmClaims: new Map(),
     bindTurnComputer: async () => {},
     burgerDesk: { enabled: () => false } as unknown as ComputerMountDeps["burgerDesk"],
     cfg: {} as AppConfig,
-    companyShutdown: () => false,
     containerComputerStatus: async () => STATUS,
     controlIntegration: (_botId: string, _threadId: string, _generation: string, machine?: unknown) => {
       log.control.push(machine);
@@ -97,10 +96,7 @@ function depsWith(overrides: Partial<ComputerMountDeps> = {}, captured: Partial<
     readyLocalVmForTurn: async () => STATUS,
     recordTurnPlace: (botId, threadId, place) => { log.recordPlace.push([botId, threadId, place]); },
     releaseLocalVmThread: () => { log.releasedThreads += 1; },
-    screenPollers: new Map(),
-    startScreenPoller: () => {},
-    stopScreenPoller: () => {},
-    threadBusy: () => true,
+    stopScreenPoller: () => { log.stopped += 1; },
     turnComputerResources: new Map(),
     turnResourceOwners: new Map([["thread-1", OWNER]]),
     turnResources: { releaseOne: (_resource: string) => { log.releaseOne.push(_resource); } } as unknown as ComputerMountDeps["turnResources"],
@@ -407,4 +403,66 @@ describe("the failed mount's resources", () => {
     expect(deps.localVmLeaseFor(TARGET).current(() => true)).toBeNull();
     expect(log.releaseOne).toEqual([`computer:vm:${TARGET.key}`]);
   });
+});
+
+describe("giving the computer back", () => {
+  const chosenCloud = { computer: "cloud" as const, browser: false, pinned: null, note: "" };
+  const chosenVm = { computer: "vm" as const, browser: false, pinned: null, note: "" };
+  const vpsMounted = async (_bot: unknown, _owner: unknown, opts: { onClaimed: (capture: FrameCapture) => void }) => {
+    opts.onClaimed(CAPTURE);
+    return { integration: { command: "node", args: [], env: {}, platform: "linux" as const } };
+  };
+
+  it("hands a VPS's screen and idle record back once, however often the turn asks", async () => {
+    const { deps, log } = depsWith({ mountBotVps: vpsMounted as unknown as ComputerMountDeps["mountBotVps"] });
+    const placed = await mountTurnPlace(plan({ surface: chosenCloud }), createComputerMounts(deps), edgeWith(log));
+    expect(log.started).toBe(1);
+    expect(placed.release()).toBeUndefined();
+    expect(log.stopped).toBe(1);
+    expect(log.ended).toBe(1);
+    placed.release();
+    expect(log.stopped).toBe(1);
+    expect(log.ended).toBe(1);
+  });
+
+  it("leaves a lease the thread's newer turn now owns to that turn", async () => {
+    const { deps, log } = depsWith({ mountBotVps: vpsMounted as unknown as ComputerMountDeps["mountBotVps"] });
+    const placed = await mountTurnPlace(plan({ surface: chosenCloud }), createComputerMounts(deps), edgeWith(log));
+    deps.turnResourceOwners.set("thread-1", { threadId: "thread-1", generation: "gen-2" });
+    placed.release();
+    expect(log.stopped).toBe(0);
+    expect(log.ended).toBe(0);
+  });
+
+  it("drops the VPS record it took when a chosen VPS refuses to start", async () => {
+    const { deps, log } = depsWith({ mountBotVps: async () => { throw new Error("the VPS could not be started"); } });
+    await expect(mountTurnPlace(plan({ surface: chosenCloud }), createComputerMounts(deps), edgeWith(log)))
+      .rejects.toThrow("the VPS could not be started");
+    expect(log.started).toBe(1);
+    expect(log.ended).toBe(1);
+  });
+
+  it("hands a Local VM thread back once, and only while the thread still holds that target", async () => {
+    const room = depsWith();
+    const placed = await mountTurnPlace(planTurnPlace(ROOM_MEMBER_TURN, facts({ surface: chosenVm })), createComputerMounts(room.deps), edgeWith(room.log));
+    placed.release();
+    expect(room.log.releasedThreads).toBe(1);
+    placed.release();
+    expect(room.log.releasedThreads).toBe(1);
+
+    const moved = depsWith();
+    const older = await mountTurnPlace(planTurnPlace(ROOM_MEMBER_TURN, facts({ surface: chosenVm })), createComputerMounts(moved.deps), edgeWith(moved.log));
+    moved.deps.localVmThreadTargets.set("thread-1", { ...TARGET });
+    older.release();
+    expect(moved.log.releasedThreads).toBe(0);
+  });
+
+  it("leaves a Local VM lease a newer turn now owns to that turn", async () => {
+    const { deps, log } = depsWith();
+    const placed = await mountTurnPlace(planTurnPlace(ROOM_MEMBER_TURN, facts({ surface: chosenVm })), createComputerMounts(deps), edgeWith(log));
+    deps.turnResourceOwners.set("thread-1", { threadId: "thread-1", generation: "gen-2" });
+    placed.release();
+    expect(log.releasedThreads).toBe(0);
+  });
+
 });

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import type { BotRecord } from "../store.ts";
 import {
-  computerKindOf, DIRECT_TURN, leaseStillHeld, mountTurnPlace, planTurnPlace, rejectionAction, ROOM_MEMBER_TURN,
-  type ComputerMounts, type FrameCapture, type MountOutcome, type TurnLease, type TurnPlaceEdge, type TurnPlaceFacts,
+  computerKindOf, DIRECT_TURN, leaseStillHeld, mountTurnPlace, planTurnPlace, rejectionAction, releaseTurnPlace, ROOM_MEMBER_TURN,
+  type ComputerMounts, type FrameCapture, type MountOutcome, type PlacedTurn, type TurnLease, type TurnPlaceEdge, type TurnPlaceFacts,
   type TurnPlaceRequest,
 } from "./turn-place.ts";
 
@@ -321,12 +321,43 @@ describe("the mounted turn's lease", () => {
     expect(placed.keepsLease("stalled")).toBe(false);
   });
 
+  it("releases a direct turn's lease on the first ask, and synchronously", async () => {
+    const held = lease({ mount: "vps" });
+    const mounts = scripted({ vps: { mounted: true, kind: "vps", integration: INTEGRATION, lease: held } });
+    const placed = await mountTurnPlace(chosen("cloud"), mounts, edgeWith().edge);
+    const order: string[] = [];
+    const release = mounts.release;
+    mounts.release = (given) => { order.push("release"); release(given); };
+    placed.release();
+    order.push("after");
+    expect(order).toEqual(["release", "after"]);
+    expect(mounts.released).toEqual([held]);
+    placed.release();
+    expect(mounts.released).toEqual([held]);
+  });
+
+  it("never calls the port for a turn that mounted nothing, however often it is released", async () => {
+    const mounts = scripted({});
+    const placed = await mountTurnPlace(planTurnPlace(ROOM_MEMBER_TURN, facts()), mounts, edgeWith().edge);
+    placed.release();
+    placed.release();
+    expect(mounts.released).toEqual([]);
+  });
+
   it("releases a Local VM target only while the thread still holds it", () => {
     const target = { key: "pool:1", containerName: "vm", workspaceDir: "/w", viewerPort: null, label: "VM" };
     const held = lease({ mount: "vm", localVm: target });
     expect(leaseStillHeld(held, { threadTargets: new Map([["thread-1", target]]), resourceOwners: new Map() })).toBe(true);
     expect(leaseStillHeld(held, { threadTargets: new Map([["thread-1", { ...target }]]), resourceOwners: new Map() })).toBe(false);
     expect(leaseStillHeld(held, { threadTargets: new Map(), resourceOwners: new Map() })).toBe(false);
+  });
+
+  it("leaves a Local VM target alone once a newer turn owns the thread, even on the same target", () => {
+    const target = { key: "pool:1", containerName: "vm", workspaceDir: "/w", viewerPort: null, label: "VM" };
+    const held = lease({ mount: "vm", localVm: target });
+    const newer = { threadId: "thread-1", generation: "gen-2" };
+    expect(leaseStillHeld(held, { threadTargets: new Map([["thread-1", target]]), resourceOwners: new Map([["thread-1", newer]]) })).toBe(false);
+    expect(leaseStillHeld(held, { threadTargets: new Map([["thread-1", target]]), resourceOwners: new Map([["thread-1", { threadId: "thread-1", generation: "gen-1" }]]) })).toBe(true);
   });
 
   it("releases a screen or VPS record only while no newer turn owns the thread", () => {
@@ -346,5 +377,20 @@ describe("the kind the runners keep", () => {
     expect(computerKindOf("vm")).toBe("vm");
     expect(computerKindOf("host")).toBe("local");
     expect(computerKindOf(null)).toBeNull();
+  });
+});
+
+describe("letting go of a mounted place", () => {
+  it("releases the lease before the turn resources it was claimed with", () => {
+    const order: string[] = [];
+    const held = { release: () => order.push("lease") } as unknown as PlacedTurn;
+    releaseTurnPlace(held, () => order.push("resources"));
+    expect(order).toEqual(["lease", "resources"]);
+  });
+
+  it("releases only the turn resources when no computer mounted", () => {
+    const order: string[] = [];
+    releaseTurnPlace(null, () => order.push("resources"));
+    expect(order).toEqual(["resources"]);
   });
 });
