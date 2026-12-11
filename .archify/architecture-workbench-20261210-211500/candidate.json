@@ -10,7 +10,7 @@
     "repository": {
       "url": "https://github.com/ShuJ0/plan-s.git",
       "provider": "github",
-      "revision": "70c892992fe3eaa081a40ac9e5bb4a999a544576"
+      "revision": "97667203183abab4b7b1cc2d4017525b6d6d1c50"
     }
   },
   "components": [
@@ -168,18 +168,23 @@
       "id": "internal",
       "type": "security",
       "label": "Internal 能力派发",
-      "sublabel": "capability → botId / threadId",
+      "sublabel": "capability 门 → 9 段有序表",
       "tag": "/api/internal/*",
       "sources": [
         {
           "path": "workbench/server/routes/internal.ts",
-          "line": 394,
-          "end_line": 410
+          "line": 30,
+          "end_line": 40
         },
         {
-          "path": "workbench/server/index.ts",
-          "line": 10196,
-          "end_line": 10196
+          "path": "workbench/server/routes/internal/request.ts",
+          "line": 36,
+          "end_line": 48
+        },
+        {
+          "path": "workbench/server/routes/internal/tool-leaves.ts",
+          "line": 1,
+          "end_line": 11
         }
       ],
       "pos": [
@@ -189,7 +194,8 @@
       "size": [
         191,
         72
-      ]
+      ],
+      "explanation": "createInternalRoutes 先做 capability 门：非 /api/internal/ 路径直接 PASS；bearer 解析出这次 turn 的 capability，校验 kind、sender 与 thread 声明、外部执行 fence，并把 body 读取包成受保护的 reader。通过后按 INTERNAL_STAGES 依次派发九个阶段：tool-leaves、tools、workspace、files、requests、checks、links、rooms、hosting；阶段写 request.json 或直接写 res 即为作答，首个作答即停。所有阶段都不认领时，才在 internal.ts 末尾返回 unknown internal endpoint 404。internal-only 的叶子用 boolean 表示作答（true）或不是我的（false），只有 application 路由表仍用 PASS 表达“功能关闭时让给下一条”。"
     },
     {
       "id": "bot-runtime",
@@ -715,7 +721,8 @@
       "dot": "rose",
       "title": "仍需记住的边界",
       "items": [
-        "Internal 能力派发在 capability bearer 之后运行，未知路径 404 文案独立",
+        "Internal 能力派发：capability 门 → 9 段有序阶段表，首个作答即停；未知路径 404 只在整张表之后",
+        "internal 叶子用 boolean（true=作答）；PASS 只留给 application 表的“功能关闭时让下一条”",
         "模型提供方、MCP、GitHub、Webhook 都是外部进程或服务",
         "docs / prototype / reference / research 不是运行时组件",
         "模型提供方不在进程内：由引擎驱动调用；外部服务由路由或驱动触达"

@@ -7,13 +7,13 @@
   "quality": "showcase",
   "specification": {
     "path": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-workbench-20261210-211500/candidate.json",
-    "sha256": "781f91069a0066c578751beae707f8e9b730418d46fedb8da6e8bb50623d309d",
-    "bytes": 15666
+    "sha256": "9c7d10fbb12843dbf37e376e2ab7c4de8b6a4332b0305735220294e93894db9e",
+    "bytes": 16723
   },
   "artifact": {
     "path": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-workbench-20261210-211500/architecture.html",
-    "sha256": "689013481db8752ffcb64e98c99d407a3d9181769ba6f8397b6021773fc9d2a2",
-    "bytes": 987892
+    "sha256": "a8d134939049b37d9fbf6c9e9bbe24dcf80e10737b43b2b187afbeebcb410e72",
+    "bytes": 989133
   },
   "gates": {
     "validate": "pass",
@@ -34,8 +34,8 @@
   },
   "repositoryReferences": {
     "status": "verified",
-    "revision": "70c892992fe3eaa081a40ac9e5bb4a999a544576",
-    "count": 38
+    "revision": "97667203183abab4b7b1cc2d4017525b6d6d1c50",
+    "count": 39
   },
   "codeAnalysisOffer": {
     "action": "offer-code-analysis",
@@ -59,7 +59,7 @@
     "reference": "references/delivery-contract.md#architecture-diagnosis-offer"
   },
   "visualReview": "not-requested",
-  "durationMs": 1800,
+  "durationMs": 4623,
   "browserCheck": {
     "requested": true,
     "ran": true
