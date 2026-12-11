@@ -88,10 +88,12 @@ export type TurnPlacePlan = {
   readonly policy: TurnPlacePolicy;
   readonly wants: ComputerWant;
   readonly cloudBackend: "box" | "vps";
+  /** Where a chosen place came from; undefined when no place was chosen. */
   readonly placeSource: PlaceSource | undefined;
   /** The ComputerKind a caller checks for a place refusal; null when no place was chosen. */
   readonly wantedKind: ComputerKind | null;
   readonly attempts: readonly TurnPlaceAttempt[];
+  /** True when this turn may pin at plan time; the mount edge re-reads the live Works on setting before writing. */
   readonly pin: boolean;
   /** How the caller treats a planned place's refusal: an ordinary turn fails it, an incident skips it. */
   readonly onRefusal: "fail" | "skip";
