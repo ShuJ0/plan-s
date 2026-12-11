@@ -7,7 +7,7 @@ import { z } from "zod";
 import { AVATAR_FOCUS_CENTER, AVATAR_ZOOM_MIN, botAvatarProfile, type BotAvatarCrop } from "../../shared/bot-avatar.ts";
 import type { BotRecord } from "../store.ts";
 import { PICTURE_FILE_KINDS, PICTURE_FILE_MAX_BYTES } from "./picture-file.ts";
-import { withoutKeys, type RegistryDeps, type SettingEntry, type WritableSpec } from "./registry.ts";
+import { withoutKeys, type RegistryDeps, type SettingEntry, type WritableSpec } from "./registry-shared.ts";
 
 const path = z.string().trim().max(4096);
 const SOURCE = `${PICTURE_FILE_KINDS} of up to ${PICTURE_FILE_MAX_BYTES / 1024 / 1024} MB in your workspace, your working folder or this conversation's files`;

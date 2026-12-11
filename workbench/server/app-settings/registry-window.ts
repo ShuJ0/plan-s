@@ -1,7 +1,7 @@
 // More preferences the app window keeps, or reaches through the desktop app's bridge, each applied with Undo on a card
 // saying what it does. A window that can't apply one (a browser has no desktop bridge) refuses it.
 import { PLACE_SWATCHES, TALK_KEYS, type WindowPrefId } from "../../shared/app-settings.ts";
-import type { SettingEntry, WindowPref } from "./registry.ts";
+import type { SettingEntry, WindowPref } from "./registry-shared.ts";
 
 const turn = (on: boolean, yes: string, no: string) => (on ? yes : no);
 
