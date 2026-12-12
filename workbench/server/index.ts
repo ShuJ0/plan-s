@@ -135,8 +135,9 @@ import type { CaptureTurn, RoomLine } from "./memory-capture.ts";
 import { createAboutMe } from "./about-me.ts"; import { createPersonPreference } from "./host/person-preference.ts";
 import { botMemoryUpdate } from "./memory-forget.ts";
 import { canManage, canManageSetup, setupChangeCovered, departmentRefusal, inChargeOfEvery, livePeerRoster, livePeerRosterBlock, peerName, peerRosterSystemPrompt, reachablePeers } from "./peer-roster.ts"; import { createLinkedRoster } from "./host/linked-roster.ts";
-import { containerComputerAction, containerComputerStatus, containerRuntimeStatus, localVmWakeAction, perBotLocalVmTarget, poolLocalVmTarget, SHARED_LOCAL_VM_TARGET, setupCommands, VM_WORKSPACE_GUEST, type LocalVmTarget, type Runtime } from "./container-computer.ts";
+import { containerComputerAction, containerComputerStatus, containerRuntimeStatus, perBotLocalVmTarget, poolLocalVmTarget, SHARED_LOCAL_VM_TARGET, setupCommands, VM_WORKSPACE_GUEST, type ContainerComputerStatus, type LocalVmTarget, type Runtime } from "./container-computer.ts";
 import { createComputerMounts } from "./host/turn-place-mounts.ts";
+import { createContainerLocalVmBackend, localVmAttachable, type LocalVmStatus } from "./local-vm-backend.ts";
 import { saveBotAttachment } from "./bot-attachment.ts"; import { createMediaCards } from "./host/media-cards.ts"; import { createClipCostNotice } from "./host/clip-cost-notice.ts";  import { cacheKeepWarmUnavailableReason } from "./claude-endpoints.ts";
 import {
   cacheUntilConfigChanges,
@@ -264,7 +265,7 @@ import { createSharedComputerRoutes } from "./routes/shared-computers.ts";
 import { createSetupRecovery } from "./host/setup-recovered.ts";
 import { createCloudTeamHost, type MemberProfile } from "./host/cloud-team-host.ts"; import { engineHomes } from "./engine-homes/engine-homes.ts"; import { audienceMember, layerId, memberAudience } from "./audience.ts"; import { createPersonRooms, createRoomReads, type OwnGroupFrames } from "./host/room-reads.ts"; import { createPersonBotOrder } from "./host/person-bot-order.ts"; import { createMeRoutes } from "./routes/me.ts"; import { createSidebarSectionRoutes } from "./routes/sidebar-sections.ts"; import { createSectionContextRoutes } from "./routes/section-context.ts"; import { createPersonNames, seedFromPairing } from "./host/person-names.ts"; 
 import { RESTART_EXIT_CODE } from "./restart.ts"; import { installCrashGuard, SERVER_ERROR_CAUSE } from "./crash-guard.ts"; import { createThreadMaps, keepThreadEntry } from "./host/thread-maps.ts"; 
-import { applyIncludedXMessage, holdIncludedServices, hostingCredential, researchCredential, xCredential, xResearchStatus } from "./included-services.ts"; import { createLocalVmAvailability, waitForLocalVmDesktop } from "./local-vm-availability.ts"; import { createResearchAvailability } from "./research.ts";
+import { applyIncludedXMessage, holdIncludedServices, hostingCredential, researchCredential, xCredential, xResearchStatus } from "./included-services.ts"; import { createLocalVmAvailability } from "./local-vm-availability.ts"; import { createResearchAvailability } from "./research.ts";
 
 import { createRoutineHoldsHost } from "./host/routine-holds-host.ts"; import { tellTurnedBackOn } from "./host/routines-turned-back-on.ts";
 import { TRIAL_CREDIT_OWN_AI, TRIAL_KEY_HELD } from "./trial-credit.ts";
@@ -410,8 +411,6 @@ import type { PackageImportDeps } from "./package-import.ts";
 import { createPresetStore } from "./presets.ts"; import { createShareWiring } from "./host/share.ts";
 import { OrgLibrary } from "./org-library.ts";
 import { localComputerAllowed, newBotWorksOn, shouldMountLocalComputer } from "./local-routing.ts";
-import { autoLocalVmAttachable, type ContainerComputerStatus } from "./container-computer.ts";
-import { startStoppedPodmanMachine } from "./podman-machine.ts";
 import { keepTransient, lazyClaimFailedText, lazyClaimRetryText, settledWithin, startAutoVmClaim, withinBudget, type AutoVmClaimSlot, type AutoVmClaimTable } from "./auto-vm-claims.ts";
 import { CONTROL_ACT_WITHIN_MS, CONTROL_HANDED_BACK, CONTROL_NOT_READY, CONTROL_WAIT_MS, controlRefusal, type ControlState } from "./control-client.ts";
 import { computerFreeAfterText, computerParkedRefusal, computerParkedText, computerPersonAwayText, computerStoppedWaitingText, computerWaitingText, type ComputerHolder } from "./computer-wait.ts"; import { createComputerGateAnswers } from "./host/computer-gate-answers.ts";
@@ -5329,11 +5328,18 @@ const browserSeats = createBrowserSeats({ resources: turnResources, claim: claim
 const localVmSeen = new Set<string>();
 /** An old desktop waiting for its update is still the bot's place, so it counts as seen: Auto never takes it for absent. */
 function noteLocalVmSeen(target: LocalVmTarget, status: ContainerComputerStatus | null | undefined): void {
-  if (status && (localVmUpdates.observe(target, status) || autoLocalVmAttachable(status))) localVmSeen.add(target.key);
+  if (status && (localVmUpdates.observe(target, status) || localVmAttachable(status))) localVmSeen.add(target.key);
 }
 let localVmImageBusy = false;
 let localVmProvisionBusy = false;
 let localVmModeChangeBusy = false;
+const localVmBackend = createContainerLocalVmBackend({
+  resources: () => localVmResources(cfg),
+  onProvisioning: (botId) => broadcast({ kind: "computer", botId, state: "provisioning" }),
+  onWakeAttempt: (target) => localVmIdleFor(target).touch(),
+  perBotLimitProblem: async (runtime) => perBotLocalVmLimitProblem(cfg, await existingPerBotLocalVmCount(runtime)),
+  provisionBusy: { get: () => localVmProvisionBusy, set: (busy) => { localVmProvisionBusy = busy; } },
+});
 const localVmUpdates = createLocalVmUpdater({
   status: (target) => containerComputerStatus(undefined, undefined, target),
   act: (action, target) => containerComputerAction(action, undefined, undefined, target, localVmResources(cfg)),
@@ -5717,8 +5723,8 @@ async function computerPreviewSurface(bot: BotRecord, threadId?: string) {
   }
   const target = localVmTargetForStatus(bot.id, threadId);
   if (!CLOUD_HOME && instance?.adapter.capabilities.computerMcp && localVmSeen.has(target.key)) {
-    const vm = await containerComputerStatus(undefined, undefined, target).catch(() => null);
-    if (vm && (autoLocalVmAttachable(vm) || localVmUpdates.observe(target, vm))) return "vm";
+    const vm = await localVmBackend.status(target).catch(() => null);
+    if (vm && (localVmAttachable(vm) || localVmUpdates.observe(target, vm))) return "vm";
   }
   if (!CLOUD_HOME && shouldMountLocalComputer({ requested: undefined, hostPlatform: process.platform,
     providerSupportsLocal: localComputerAllowed(instance?.adapter.capabilities.localComputerMcp, approvalModeForTurn(bot, false, threadId)) }) && desktopComputer.connection()) return "local";
@@ -5765,9 +5771,9 @@ async function selectableComputers(bot: BotRecord) {
         }
       } else if (surface === "vm" && caps?.computerMcp) {
         const target = localVmTargetForStatus(bot.id);
-        const status = await containerComputerStatus(undefined, undefined, target);
+        const status = await localVmBackend.status(target);
         ready = status.ready;
-        canCreate = !ready && autoLocalVmAttachable(status);
+        canCreate = !ready && localVmAttachable(status);
         if (ready || canCreate) noteLocalVmSeen(target, status);
         const updating = localVmUpdates.observe(target, status);
         ownDesktopAwaitsUpdate ||= updating;
@@ -5932,7 +5938,9 @@ function localVmIdleFor(target: LocalVmTarget): ComputerIdleTimer {
       try {
         return await stopIdleLocalVm({
           keepRunning: () => Boolean(target.botId && store.bot(target.botId)?.localVm?.keepDesktopRunning),
-          status: () => containerComputerStatus(undefined, undefined, target), stop: () => containerComputerAction("stop", undefined, undefined, target),
+          status: () => localVmBackend.status(target),
+          mayStopWhenIdle: (status) => localVmBackend.mayStopWhenIdle(status),
+          stop: () => localVmBackend.act("stop", target),
           record: (stoppedAt) => recordLocalVmIdleStop(target.key, stoppedAt),
         });
       } finally {
@@ -5962,7 +5970,7 @@ function releaseLocalVmThread(threadId: string): void {
 recoverVpsIdles();
 void recoverLocalVms({ // at once: a queued or channel turn sent as the server listens finds a running VM
   mode: localVmMode(cfg), seats: localVmMaxInstances(cfg), bots: store.bots, seen: localVmSeen,
-  status: (target) => containerComputerStatus(undefined, undefined, target).catch(() => null),
+  status: (target) => localVmBackend.status(target).catch(() => null),
   note: noteLocalVmSeen, armIdle: (target) => localVmIdleFor(target).touch(),
 }).then(() => localVmUpdates.sweep()).catch(() => {});
 
@@ -5978,7 +5986,7 @@ async function localVmInventoryPayload() {
   }
   const existing = await discoverExistingPerBotLocalVms(store.bots, runtime.runtime);
   const statuses = await Promise.all(existing.map(({ target }) =>
-    containerComputerStatus(undefined, undefined, target),
+    localVmBackend.status(target),
   ));
   const instances = existing.flatMap(({ bot, target }, index) => {
     const status = statuses[index];
@@ -6646,7 +6654,7 @@ const computerMounts = () => computerMountsOnce ??= createComputerMounts({
   turnResources,
   vpsThreadEnded,
   vpsThreadStarted,
-  waitForLocalVmUpdate, containerComputerStatus,
+  waitForLocalVmUpdate, localVmBackend,
 });
 const turnRunnerDeps = (): TurnRunnerDeps => ({ mounts: computerMounts(), activeGroupTurnForBot, activeInternalGenerationByThread, activeRoutineRunForThread, agentsIntegration, appLanguage, approvalModeForTurn, appTriggers, askCards, asPlaceFailure, automaticTitles, automationReports, autoRecallPrompt, autoVmClaims, availableSkills, beginInternalCapabilityGeneration, bindInternalCapabilityToProviderTurn, botApiThread, botAtThreadCapacity, botHolds, botLink, botLogins, browserIntegration, browserPromptFor, browserRuntime, browserSelectable, burgerDesk, cfg, chatAppsMcp, checkedTaskModelSwitch, checkWork, claimTurnResource, clearDirectTurnDispatch, clearFailedAutoPin, clearTurnDigestState, clearUnattended, CLOUD_HOME, CLOUD_HOME_LENDER, CLOUD_PERSONAL, CLOUD_TEAM, cloudEngine, cloudGuestDriven, cloudGuestDrivenHandoff, cloudGuestOpened, cloudHomeOwnTurnRefusal, cloudLendingTurn, cloudLifecycleBusyBots, cloudNotConfigured, cloudOwnerOnlyThread, cloudPlanTier, cloudRoutineReadiness, compactConversation, computerPlaceRefusal, computerSelectionTurns, ComputerWaitParked, confinedWhy, continueAfterLimit, coordinationSystemInstructions, coordinator, dataIntegration, dataPrompt, decider, DESKTOP_MANAGED, directCoordinationSettlers, directFollowupSettlers, directFollowupTurns, directRequestOwners, directTurnBots, directTurnClaimExists, directTurnClaimIsCurrent, directTurnDispatchClaims, directTurnGenerationByThread, dispatchHandshake, DirectTurnSetupCancelled, doneNotice, drainQueuedSends, emailHost, emailIntegration, engineImages, engineName, enginePrestart, foreignTurns, forgetTurnCheckpoint, gmailDrafts, guestDrivenTurns, guestEngineRefusal, handoffOpener, handoffs, healThreadModel, hooksEnabled, hooksIntegration, HOSTED_WORKSPACE, hostedModels, inheritedTeamComputer, interruptDirectThread, interruptParkedTurn, isExternalContextMarker, isUnattended, lendingEnabled, lendingMemory, lentMcp, lentToServer, limitClock, limitFailovers, limitTakeover, lineLabels, linkedRoster, linkLimits, liveApprovalMode, liveTurns, localVmTargetForStatus, managedPolicy, markDirectTurnDispatching, markUnattended, mcpServersHost, messageFileRootsForThread, moveFreeze, networkConnectorStore, noteForeignTurn, noTerminal, notify, outsideLineage, peerLimitResend, perf, personalReach, placesElsewhere, policyModelRefusal, proactive, providerConfigs, providerInstancesChanging, providerTransitionForTurn, quickFallback, quietTurnThreads, recentWorkFilter, recentWorkSources, recordTurnPlace, registry, releaseTurnComputer, releaseTurnResources, replayInputs, reportIncident, requestCheckBack, retireProviderTurn, retryComputerEngineMove, revokeEarlierTurnCapabilities, revokeInternalCapabilityGeneration, roomHandoffProblem, roomJobs, routineRunNote, runningTurnEngines, savedSteps, screenPollers, sessionConfigFor, settingNudges, settleDirectCoordination, settleDirectFollowup, settleTrackedRequest, settlingResourceOwners, setupConnectedApps, sharedComputers, signInResume, signInSettle, skillsHost, startedOutside, starterCaps, startScreenPoller, startTurn, stopScreenPoller, store, taggedTeammates, teamComputerPrompt, teamConnections, teamConversationPerson, teamHost, teammatePrompts, teamMessages, threadBusy, threadLanguage, threadOwner, threadScoped, threadStanding, threadTitleGate, titleRegenerations, toolScopeForTurn, turnAnswers, turnCheckpoints, turnContext, turnOrigin, turnPromptBytes, turnResourceOwners, turnSurfacePlan, turnTriggers, turnUsage, usageCapGate, userNameFor, vaultReaders, warmSummaries, watchdog, webhooks, workspaceMaintenance, companyShutdown: () => companyShutdown, routines: () => routines
 });
@@ -8558,7 +8566,7 @@ const { fillLoginForTurn } = createFillLoginTurn({
 
 
 async function localVmPayload(target: LocalVmTarget, auth: RequestAuth) {
-  const status = localVmUpdates.describe(target, await containerComputerStatus(undefined, undefined, target));
+  const status = localVmUpdates.describe(target, await localVmBackend.status(target));
   return {
     ...localVmViewerStatus(status, auth),
     stop_reason: localVmStopReason(target.key, status),
@@ -8569,43 +8577,15 @@ async function localVmPayload(target: LocalVmTarget, auth: RequestAuth) {
   };
 }
 
-async function readyLocalVmForTurn(botId: string, target: LocalVmTarget, isCurrent: () => boolean, waitForRunning = false) {
+async function readyLocalVmForTurn(botId: string, target: LocalVmTarget, isCurrent: () => boolean, waitForRunning = false): Promise<LocalVmStatus> {
   localVmLifecycleBusy.add(target.key);
-  // Fence before the first await, so two concurrent turns cannot both pass the per-bot limit between count and create.
-  const pooled = target.key.startsWith("pool:");
-  const ownsProvision = !pooled && !localVmProvisionBusy;
-  if (ownsProvision) localVmProvisionBusy = true;
-  let status: ContainerComputerStatus;
   try {
-    status = await containerComputerStatus(undefined, undefined, target);
-    status = await startStoppedPodmanMachine(status, () => containerComputerStatus(undefined, undefined, target), () => broadcast({ kind: "computer", botId, state: "provisioning" }));
+    const status = await localVmBackend.act("start", target, { botId, isCurrent, waitForRunning });
     noteLocalVmSeen(target, status);
-    if (!isCurrent()) return status;
-    const action = localVmWakeAction(status);
-    if (status.ready || !status.runtime) return status;
-    if (!action) return waitForRunning ? waitForLocalVmDesktop(status, () => containerComputerStatus(undefined, undefined, target), isCurrent) : status;
-    if (action === "run" && target.key.startsWith("bot:")) {
-      const limit = perBotLocalVmLimitProblem(cfg, await existingPerBotLocalVmCount(status.runtime));
-      if (!isCurrent() || limit) return { ...status, problem: limit ?? status.problem };
-    }
-
-    if (action === "run" && !pooled && !ownsProvision) return status;
-
-    broadcast({ kind: "computer", botId, state: "provisioning" });
-    try {
-      status = await containerComputerAction(action, undefined, undefined, target, localVmResources(cfg));
-    } catch {
-      // `run` can throw after the container exists, so arm the idle backstop anyway.
-      localVmIdleFor(target).touch();
-      return { ...status, problem: "The container runtime could not start the Local VM. Check the runtime and try again" };
-    }
+    return status;
   } finally {
-    if (ownsProvision) localVmProvisionBusy = false;
     localVmLifecycleBusy.delete(target.key);
   }
-  localVmIdleFor(target).touch();
-
-  return waitForLocalVmDesktop(status, () => containerComputerStatus(undefined, undefined, target), isCurrent);
 }
 
 async function existingPerBotLocalVmCount(runtime: Runtime) {

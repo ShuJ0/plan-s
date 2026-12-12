@@ -1,0 +1,137 @@
+import { DEFAULT_DESKTOP_RESOURCES, type DesktopResources } from "./container-limits.ts";
+import {
+  containerComputerAction,
+  containerComputerFrame,
+  containerComputerStatus,
+  localVmWakeAction,
+  sh,
+  type CommandRunner,
+  type ContainerComputerStatus,
+  type LocalVmTarget,
+  type Runtime,
+} from "./container-computer.ts";
+import { waitForLocalVmDesktop } from "./local-vm-availability.ts";
+import { containerComputerMcp as mountContainerComputerMcp } from "./local-vm-box.ts";
+import { startStoppedPodmanMachine } from "./podman-machine.ts";
+
+export type LocalVmBackendKind = "container" | "lume";
+
+export type LocalVmStatus = ContainerComputerStatus & {
+  backend: LocalVmBackendKind;
+  /** Whether this desktop may be stopped because it is idle right now. */
+  idleStoppable: boolean;
+};
+
+export type LocalVmWake = {
+  /** The bot whose turn is waiting, for the provisioning notice. */
+  botId: string;
+  isCurrent?(): boolean;
+  waitForRunning?: boolean;
+};
+
+export type LocalVmFrame = { png: string; format: "png" | "jpeg" };
+
+export type LocalVmMcpLaunch = {
+  command: string;
+  args: string[];
+  env: Record<string, string>;
+};
+
+/** What a private desktop is asked to do: one seam for its status, lifecycle, screen, tools and idle rule. */
+export interface LocalVmBackend {
+  status(target: LocalVmTarget): Promise<LocalVmStatus>;
+  /** Makes the desktop ready for a waiting turn: boots or resumes it, then waits for its screen within the readiness bound. */
+  act(action: "start", target: LocalVmTarget, wake: LocalVmWake): Promise<LocalVmStatus>;
+  act(action: "stop", target: LocalVmTarget): Promise<LocalVmStatus>;
+  frame(target: LocalVmTarget): Promise<LocalVmFrame>;
+  computerMcp(status: LocalVmStatus, control: { url: string; token: string } | undefined, target: LocalVmTarget, deskJournal?: boolean): LocalVmMcpLaunch;
+  mayStopWhenIdle(status: LocalVmStatus): boolean;
+}
+
+type BusyFlag = { get(): boolean; set(busy: boolean): void };
+
+export interface ContainerLocalVmBackendDeps {
+  runner?: CommandRunner;
+  platform?: NodeJS.Platform;
+  resources?(): DesktopResources;
+  /** A desktop this turn is about to boot for the person to watch. */
+  onProvisioning?(botId: string): void;
+  /** A lifecycle action ran, so the idle backstop must be armed even if it failed. */
+  onWakeAttempt?(target: LocalVmTarget): void;
+  perBotLimitProblem?(runtime: Runtime): Promise<string | null>;
+  provisionBusy?: BusyFlag;
+}
+
+/** Whether Auto may attach this desktop without a person: it is ready, startable, or recreatable. */
+export function localVmAttachable(status: ContainerComputerStatus): boolean {
+  return status.ready === true || localVmWakeAction(status) !== null;
+}
+
+export function createContainerLocalVmBackend(deps: ContainerLocalVmBackendDeps = {}): LocalVmBackend {
+  const runner = deps.runner ?? sh;
+  const platform = deps.platform ?? process.platform;
+  const resources = deps.resources ?? (() => DEFAULT_DESKTOP_RESOURCES);
+  const onProvisioning = deps.onProvisioning ?? (() => {});
+  const onWakeAttempt = deps.onWakeAttempt ?? (() => {});
+  const perBotLimitProblem = deps.perBotLimitProblem ?? (async () => null);
+  const provisionBusy = deps.provisionBusy ?? { get: () => false, set: () => {} };
+
+  const asBackend = (status: ContainerComputerStatus): LocalVmStatus => ({
+    ...status,
+    backend: "container",
+    idleStoppable: status.container === "running" && status.managed,
+  });
+  const status = async (target: LocalVmTarget) => asBackend(await containerComputerStatus(runner, platform, target));
+
+  async function start(target: LocalVmTarget, wake: LocalVmWake): Promise<LocalVmStatus> {
+    const isCurrent = wake.isCurrent ?? (() => true);
+    const pooled = target.key.startsWith("pool:");
+    const ownsProvision = !pooled && !provisionBusy.get();
+    if (ownsProvision) provisionBusy.set(true);
+    let current: LocalVmStatus;
+    try {
+      current = await status(target);
+      current = await startStoppedPodmanMachine(current, () => status(target), () => onProvisioning(wake.botId));
+      if (!isCurrent()) return current;
+      const action = localVmWakeAction(current);
+      if (current.ready || !current.runtime) return current;
+      if (!action) {
+        return wake.waitForRunning
+          ? asBackend(await waitForLocalVmDesktop(current, () => status(target), isCurrent))
+          : current;
+      }
+      if (action === "run" && target.key.startsWith("bot:")) {
+        const limit = await perBotLimitProblem(current.runtime);
+        if (!isCurrent() || limit) return { ...current, problem: limit ?? current.problem };
+      }
+      if (action === "run" && !pooled && !ownsProvision) return current;
+      onProvisioning(wake.botId);
+      try {
+        current = asBackend(await containerComputerAction(action, runner, platform, target, resources()));
+      } catch {
+        onWakeAttempt(target);
+        return { ...current, problem: "The container runtime could not start the Local VM. Check the runtime and try again" };
+      }
+    } finally {
+      if (ownsProvision) provisionBusy.set(false);
+    }
+    onWakeAttempt(target);
+    return asBackend(await waitForLocalVmDesktop(current, () => status(target), isCurrent));
+  }
+
+  async function act(action: "start" | "stop", target: LocalVmTarget, wake?: LocalVmWake): Promise<LocalVmStatus> {
+    if (action === "stop") return asBackend(await containerComputerAction("stop", runner, platform, target));
+    return start(target, wake ?? { botId: target.botId ?? target.label });
+  }
+
+  return {
+    status,
+    act,
+    frame: (target) => containerComputerFrame(runner, platform, target),
+    computerMcp(desktop, control, target, deskJournal) {
+      if (!desktop.runtime) throw Object.assign(new Error(desktop.problem ?? "The Local VM is not ready"), { status: 409 });
+      return mountContainerComputerMcp(desktop.runtime, control, target, deskJournal);
+    },
+    mayStopWhenIdle: (status) => status.idleStoppable,
+  };
+}
