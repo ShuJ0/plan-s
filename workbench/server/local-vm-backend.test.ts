@@ -209,6 +209,25 @@ describe("the container Local VM backend", () => {
     expect(direct.calls).toContain(previewProbe);
   });
 
+  it("reports the container capture cache as the computer list's state, never a fresh read", async () => {
+    const fake = dockerDesktop();
+    const cached = (await containerComputerStatus(fake.run, "linux"));
+    const backend = createContainerLocalVmBackend({
+      runner: fake.run,
+      platform: "linux",
+      lastStatus: (target) => target.key === SHARED_LOCAL_VM_TARGET.key
+        ? { status: { ...cached, managed: true, container: "running", ready: true, desktopReady: true }, at: 5 }
+        : null,
+    });
+
+    expect(backend.lastStatus(SHARED_LOCAL_VM_TARGET)).toMatchObject({
+      at: 5,
+      status: { backend: "container", idleStoppable: true, ready: true, container: "running" },
+    });
+    expect(backend.lastStatus(perBotLocalVmTarget("other"))).toBeNull();
+    expect(createContainerLocalVmBackend({ runner: fake.run, platform: "linux" }).lastStatus(SHARED_LOCAL_VM_TARGET)).toBeNull();
+  });
+
   it("mounts the Cua MCP bridge exactly as the container function does, with the desk journal", () => {
     const backend = createContainerLocalVmBackend();
     const control = { url: "http://127.0.0.1:1", token: "token" };

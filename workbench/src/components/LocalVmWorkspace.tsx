@@ -126,6 +126,8 @@ function elementBounds(ref: RefObject<HTMLDivElement | null>): DesktopWorkspaceB
 
 function statusLabel(status: LocalVmWorkspaceStatus | null, nativeStatus: DesktopWorkspaceState["status"]) {
   if (!status) return t("vm.workspace.status.checking");
+  // A Lume VM has no live desktop connection to open here; its screen is watched in the Computer panel.
+  if (status.backend === "lume") return status.ready ? t("vm.workspace.status.viewerUnavailable") : t("vm.workspace.status.unavailable");
   if (status.container === "missing") return t("vm.workspace.status.missing");
   if (status.container === "stopped") return t("vm.workspace.status.stopped");
   if (!status.ready) return t("vm.workspace.status.unavailable");

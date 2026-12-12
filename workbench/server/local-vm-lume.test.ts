@@ -41,15 +41,26 @@ const STOPPED: LumeVmInfo = { name: VM, status: "stopped" };
 const READY_PROBE = "console=lume\ncua=installed\ncua-driver 0.45.4\ndaemon=running\n";
 const target = { key: "lume:botmac", containerName: VM, workspaceDir: "", viewerPort: null, label: "lume" };
 
+const PNG = Buffer.concat([
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+  Buffer.alloc(600),
+  Buffer.from("IEND", "ascii"),
+]);
+const PNG64 = PNG.toString("base64");
+const FRAME_REMOTE = `/usr/local/bin/cua-driver call get_desktop_state '{}' --socket ` +
+  `/Users/lume/Library/Caches/cua-driver/cua-driver.sock --screenshot-out-file /tmp/openmausbot-lume-preview.png ` +
+  `>/dev/null && base64 -i /tmp/openmausbot-lume-preview.png`;
+
 type Machine = {
   calls: string[];
   run: (command: string, args: string[], timeout?: number) => Promise<{ stdout: string }>;
-  state: { vm: LumeVmInfo | null; ssh: string | Error };
+  state: { vm: LumeVmInfo | null; ssh: string | Error; frame: string | Error };
 };
 
 function machine(opts: {
   vm?: LumeVmInfo | null;
   ssh?: string | Error;
+  frame?: string | Error;
   afterRun?: LumeVmInfo;
   afterStop?: LumeVmInfo;
   installed?: boolean;
@@ -58,6 +69,7 @@ function machine(opts: {
   const state = {
     vm: opts.vm === undefined ? (RUNNING as LumeVmInfo | null) : opts.vm,
     ssh: opts.ssh ?? READY_PROBE,
+    frame: opts.frame ?? PNG64,
   };
   const calls: string[] = [];
   const run = async (command: string, args: string[], _timeout?: number) => {
@@ -83,6 +95,11 @@ function machine(opts: {
       return { stdout: "" };
     }
     if (command === "ssh" && args.at(-2) === "lume@192.168.64.2") {
+      const remote = args.at(-1) ?? "";
+      if (remote.includes("--screenshot-out-file")) {
+        if (state.frame instanceof Error) throw state.frame;
+        return { stdout: state.frame };
+      }
       if (state.ssh instanceof Error) throw state.ssh;
       return { stdout: state.ssh };
     }
@@ -322,9 +339,8 @@ describe("the Lume private desktop's lifecycle", () => {
     expect(backend.mayStopWhenIdle({ ...stopped, container: "running", container_name: VM })).toBe(false);
   });
 
-  it("keeps the screen stub until its ticket lands, and refuses tools before a probe knows the address", async () => {
+  it("refuses tools before a probe knows the address", async () => {
     const backend = createLumeLocalVmBackend({ cfg: () => config({ backend: "lume" }), runner: machine().run, platform: "darwin" });
-    await expect(backend.frame(TARGET)).rejects.toMatchObject({ status: 501 });
     expect(() => backend.computerMcp({ backend: "lume" } as LocalVmStatus, undefined, TARGET))
       .toThrowError(expect.objectContaining({ status: 409 }));
   });
@@ -368,6 +384,81 @@ describe("the Lume private desktop's lifecycle", () => {
     } finally {
       vi.mocked(botBox.enabled).mockReturnValue(false);
     }
+  });
+});
+
+describe("the Lume private desktop's screen", () => {
+  it("captures a frame in one ssh that writes and reads one file, then records the status the frame proved", async () => {
+    const m = machine();
+    const backend = backendFor(m);
+    await backend.status(TARGET);
+    m.calls.length = 0;
+
+    const frame = await backend.frame(TARGET);
+
+    expect(frame).toEqual({ png: PNG64, format: "png" });
+    expect(m.calls).toEqual([`ssh -T -o BatchMode=yes -o ConnectTimeout=5 lume@192.168.64.2 ${FRAME_REMOTE}`]);
+    expect(backend.lastStatus(TARGET)).toMatchObject({
+      at: expect.any(Number),
+      status: {
+        backend: "lume", target_key: "lume:botmac", container_name: "botmac", container: "running",
+        daemonUp: true, desktopReady: true, ready: true, problem: null, idleStoppable: false,
+      },
+    });
+  });
+
+  it("refuses to call a frame successful when ssh stdio carries anything but base64", async () => {
+    const backend = backendFor(machine({ frame: `${PNG64}\nWarning: Permanently added 'botmac' to the list of known hosts.\n` }));
+    await backend.status(TARGET);
+
+    await expect(backend.frame(TARGET)).rejects.toMatchObject({
+      status: 502,
+      message: "Cua Driver returned an incomplete screenshot",
+    });
+    expect(backend.lastStatus(TARGET)).toBeNull();
+  });
+
+  it("refuses a truncated or short PNG even when the base64 characters are valid", async () => {
+    const truncated = backendFor(machine({ frame: PNG64.slice(0, 600) }));
+    await truncated.status(TARGET);
+    await expect(truncated.frame(TARGET)).rejects.toMatchObject({ status: 502 });
+
+    const tooShort = backendFor(machine({ frame: Buffer.from("hello").toString("base64") }));
+    await tooShort.status(TARGET);
+    await expect(tooShort.frame(TARGET)).rejects.toMatchObject({ status: 502 });
+  });
+
+  it("says the screen did not answer when ssh fails, and never claims a frame", async () => {
+    const backend = backendFor(machine({ frame: Object.assign(new Error("ssh: connect refused"), { code: 255 }) }));
+    await backend.status(TARGET);
+
+    await expect(backend.frame(TARGET)).rejects.toMatchObject({
+      status: 409,
+      message: "The Lume VM did not return its screen. Check that it is running and Cua Driver is signed in.",
+    });
+    expect(backend.lastStatus(TARGET)).toBeNull();
+  });
+
+  it("learns the address with one probe when no status was read yet, and still sends one frame ssh", async () => {
+    const m = machine();
+    const backend = backendFor(m);
+
+    const frame = await backend.frame(TARGET);
+
+    expect(frame).toEqual({ png: PNG64, format: "png" });
+    expect(m.calls.filter((call) => call.includes("--screenshot-out-file"))).toHaveLength(1);
+    expect(m.calls.filter((call) => call.includes("console=%s"))).toHaveLength(1);
+  });
+
+  it("will not ask for a frame when the VM itself is not reachable, naming what to fix", async () => {
+    const m = machine({ vm: STOPPED });
+    const backend = backendFor(m);
+
+    await expect(backend.frame(TARGET)).rejects.toMatchObject({
+      status: 409,
+      message: "The Lume VM botmac is stopped. A turn that needs this desktop starts it.",
+    });
+    expect(m.calls.some((call) => call.includes("--screenshot-out-file"))).toBe(false);
   });
 });
 
@@ -419,6 +510,7 @@ describe("the backend facade and attachment rule", () => {
     status: vi.fn(async () => ({ backend } as LocalVmStatus)),
     act: vi.fn(async () => ({ backend } as LocalVmStatus)),
     frame: vi.fn(async () => ({ png: "", format: "png" as const })),
+    lastStatus: vi.fn(() => ({ status: { backend } as LocalVmStatus, at: backend === "lume" ? 2 : 1 })),
     computerMcp: vi.fn(() => ({ command: "", args: [], env: {} })),
     mayStopWhenIdle: vi.fn(() => true),
   });
@@ -440,6 +532,13 @@ describe("the backend facade and attachment rule", () => {
     const lumeStatus = { backend: "lume" } as LocalVmStatus;
     expect(backend.mayStopWhenIdle(lumeStatus)).toBe(true);
     expect(lume.mayStopWhenIdle).toHaveBeenCalledWith(lumeStatus);
+
+    // The computer list's state comes from the same backend the config names.
+    expect(backend.lastStatus(TARGET)?.at).toBe(2);
+    cfg = config();
+    expect(backend.lastStatus(TARGET)?.at).toBe(1);
+    expect(container.lastStatus).toHaveBeenCalledOnce();
+    expect(lume.lastStatus).toHaveBeenCalledOnce();
   });
 
   it("attaches a stopped Lume VM for a turn to wake, but never one this app cannot start", () => {

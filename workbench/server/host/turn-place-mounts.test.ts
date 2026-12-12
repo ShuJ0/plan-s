@@ -53,6 +53,7 @@ function backendFor(log: Captured, overrides: Partial<LocalVmBackend> = {}): Loc
     status: async () => STATUS,
     act: async () => STATUS,
     frame: async (target) => { log.frames.push(target.key); return { png: "frame", format: "png" }; },
+    lastStatus: () => null,
     computerMcp: (status, _control, target, deskJournal) => {
       log.mcp.push({ target, status, deskJournal });
       return INTEGRATION;

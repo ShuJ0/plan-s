@@ -78,6 +78,7 @@ function fixture(bots: BotRecord[], over: Partial<BotComputersHost> = {}) {
     teamComputers: { forBot: (b) => (b.section === "Design" && b.computer === undefined && b.cloudBackend !== "vps" ? { ...TEAM, createdAt: 0, requestId: "r" } as never : undefined) },
     frames, localVmSeen: new Set([SEEN_VM]), localVmActiveThreads: new Map(),
     localVmTargetForStatus: (botId, threadId) => ({ key: threadId === "pool-t0" ? "pool:2" : botId === "seen" ? SEEN_VM : "shared", containerName: "c", workspaceDir: "/w", viewerPort: null, label: "l" }),
+    localVmLastStatus: () => null,
     botComputers: host, now: () => 1_000, platform: "darwin",
   };
   return { deps, frames };
@@ -156,13 +157,24 @@ describe("GET /api/computers/bots", () => {
   it("resolves Auto to the VPS or the browser when nothing else could be picked, and keeps a pool seat per chat", async () => {
     const bots = [bot("vee", { cloudBackend: "vps" }), bot("web"), bot("pool", { computer: "vm" }, [{ threadId: "pool-t0" } as Partial<TaskRecord>])];
     const { deps } = fixture(bots, { thisComputerConnected: () => false });
-    vi.mocked(container.lastLocalVmStatus).mockImplementation((target) => (target.key === "pool:2" ? { status: { daemonUp: true, container: "running", desktopReady: true, ready: true } as never, at: 900 } : null));
+    deps.localVmLastStatus = (target) => (target.key === "pool:2" ? { status: { daemonUp: true, container: "running", desktopReady: true, ready: true } as never, at: 900 } : null);
     const rows = botComputerRows(deps, { bot: () => true, thread: () => true });
     expect(rows.find((row) => row.botId === "vee")).toMatchObject({ kind: "auto", autoKind: "vps", vps: { alias: "hetz" }, state: "unknown" });
     expect(rows.find((row) => row.botId === "web")).toMatchObject({ kind: "auto", autoKind: "browser" });
     expect(rows.find((row) => row.threadId === "pool-t0")).toMatchObject({ kind: "vm", computerId: "vm:pool:2", state: "ready", stateAt: 900 });
     expect(botComputerRows(fixture(bots, { cloudHome: true }).deps, { bot: () => true, thread: () => true })
       .find((row) => row.botId === "web")).toMatchObject({ autoKind: "browser" });
+  });
+
+  it("reads a Lume desktop's state from the seam's last capture, not from the container cache", async () => {
+    const bots = [bot("lume", { computer: "vm" })];
+    const { deps } = fixture(bots);
+    deps.localVmLastStatus = () => ({ status: { backend: "lume", daemonUp: true, container: "running", desktopReady: true, ready: true } as never, at: 400 });
+
+    const rows = botComputerRows(deps, { bot: () => true, thread: () => true });
+
+    expect(rows.find((row) => row.botId === "lume")).toMatchObject({ kind: "vm", computerId: "vm:shared", state: "ready", stateAt: 400 });
+    expect(seams.calls).not.toContain("container.lastLocalVmStatus");
   });
 
   it("reads a cloud desktop from the map's last listing, and one that stopped answering as unreachable", async () => {

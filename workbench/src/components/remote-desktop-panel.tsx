@@ -84,6 +84,8 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
   const [creatingRoutine, setCreatingRoutine] = useState(false);
   // The host runs this bot on its Local VM: preview, control and viewer all go to that desktop, not the cloud computer.
   const localVm = bot.computer === "vm";
+  // A Lume private desktop has no live viewer to open; its screen is watched as frames.
+  const [vmStatus, setVmStatus] = useState<{ backend?: "container" | "lume"; problem?: string | null } | null>(null);
   const [view, setView] = useState<"desktop" | "browser">(() => takeComputerPanelBrowserView(bot.id) ? "browser" : "desktop");
   const [signIn, setSignIn] = useState<BrowserSignIn>();
   const help = computerControl[bot.id]?.help ?? null;
@@ -109,7 +111,15 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
     setFrame(null);
     setPreviewPending(true);
     setPreviewUnavailable(false);
+    setVmStatus(null);
+    if (!localVm) return;
+    const controller = new AbortController();
+    void api(`/api/bots/${bot.id}/local-computer`, { signal: controller.signal })
+      .then((status) => { if (!controller.signal.aborted) setVmStatus(status); })
+      .catch(() => {});
+    return () => controller.abort();
   }, [bot.id, localVm]);
+  const lumeDesktop = localVm && vmStatus?.backend === "lume";
 
   useEffect(() => {
     const viewer = desktop()?.desktopViewer;
@@ -278,13 +288,21 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
         {help && help.place !== "browser" && <div className="-mt-3 w-full" />}
         <button
           type="button"
-          onClick={() => void open()}
-          disabled={pending || !frame}
+          data-watch-only={lumeDesktop ? "" : undefined}
+          onClick={() => { if (!lumeDesktop) void open(); }}
+          disabled={lumeDesktop || pending || !frame}
           className="group relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl border border-hairline bg-black disabled:cursor-default"
-          aria-label={frame ? t("computer.openLiveDesktopAria", { name: bot.name }) : t("remoteDesktop.previewUnavailableLabel")}
+          aria-label={lumeDesktop
+            ? frame ? t("computer.watchOnly") : t("remoteDesktop.previewUnavailableLabel")
+            : frame ? t("computer.openLiveDesktopAria", { name: bot.name }) : t("remoteDesktop.previewUnavailableLabel")}
         >
           {frame ? (
             <img src={frame} alt={t("remoteDesktop.previewAlt", { name: bot.name })} className="h-full w-full object-contain" />
+          ) : lumeDesktop && vmStatus?.problem ? (
+            <div className="flex flex-col items-center gap-2 px-4 text-ink-secondary" role="status">
+              <ImageOff size={24} />
+              <span className="text-[11px]">{vmStatus.problem}</span>
+            </div>
           ) : previewPending ? (
             <Loader2 size={22} className="animate-spin text-ink-secondary" />
           ) : (
@@ -294,11 +312,13 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
             </div>
           )}
           {frame && (
-            <span className="absolute inset-x-0 bottom-0 bg-black/65 py-2 text-[11px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
-              {t("computer.openLiveDesktop")}
+            <span className={cn("absolute inset-x-0 bottom-0 bg-black/65 py-2 text-[11px] font-medium text-white", lumeDesktop ? "opacity-100" : "opacity-0 transition-opacity group-hover:opacity-100")}>
+              {t(lumeDesktop ? "computer.watchOnly" : "computer.openLiveDesktop")}
             </span>
           )}
         </button>
+        {!lumeDesktop && (
+          <>
         <div>
           <div className="text-[14px] font-medium text-ink">{t("remoteDesktop.openLive")}</div>
           <p className="mt-2 text-[12px] leading-relaxed text-ink-secondary">
@@ -314,6 +334,8 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
           {pending ? <Loader2 size={15} className="animate-spin" /> : <Monitor size={15} />}
           {t(pending ? "settings.updates.opening" : "computer.takeControl")}
         </button>
+          </>
+        )}
         {error && (
           <div role="alert" className="w-full rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-left text-[12px] text-danger">
             {error}

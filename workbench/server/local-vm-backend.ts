@@ -3,6 +3,7 @@ import {
   containerComputerAction,
   containerComputerFrame,
   containerComputerStatus,
+  lastLocalVmStatus as containerLastLocalVmStatus,
   localVmWakeAction,
   setupCommands,
   sh,
@@ -35,6 +36,9 @@ export type LocalVmWake = {
 
 export type LocalVmFrame = { png: string; format: "png" | "jpeg" };
 
+/** The status a desktop's last successful screen capture read, and when: the computer list's state. */
+export type LocalVmLastStatus = { status: LocalVmStatus; at: number };
+
 export type LocalVmMcpLaunch = {
   command: string;
   args: string[];
@@ -48,6 +52,8 @@ export interface LocalVmBackend {
   act(action: "start", target: LocalVmTarget, wake: LocalVmWake): Promise<LocalVmStatus>;
   act(action: "stop", target: LocalVmTarget): Promise<LocalVmStatus>;
   frame(target: LocalVmTarget): Promise<LocalVmFrame>;
+  /** The status a screen capture proved, for the computer list: never a new read of the desktop. */
+  lastStatus(target: LocalVmTarget): LocalVmLastStatus | null;
   computerMcp(status: LocalVmStatus, control: { url: string; token: string } | undefined, target: LocalVmTarget, deskJournal?: boolean): LocalVmMcpLaunch;
   mayStopWhenIdle(status: LocalVmStatus): boolean;
 }
@@ -64,6 +70,8 @@ export interface ContainerLocalVmBackendDeps {
   onWakeAttempt?(target: LocalVmTarget): void;
   perBotLimitProblem?(runtime: Runtime): Promise<string | null>;
   provisionBusy?: BusyFlag;
+  /** The container capture cache, read as-is so the computer list keeps its existing semantics. */
+  lastStatus?(target: LocalVmTarget): { status: ContainerComputerStatus; at: number } | null;
 }
 
 /** Whether Auto may attach this desktop without a person: it is ready, startable, or recreatable. */
@@ -83,6 +91,7 @@ export function createLocalVmBackend(deps: { cfg: () => AppConfig; container: Lo
       ? pick().act("stop", target)
       : pick().act("start", target, wake ?? { botId: target.botId ?? target.label }),
     frame: (target) => pick().frame(target),
+    lastStatus: (target) => pick().lastStatus(target),
     computerMcp: (status, control, target, deskJournal) => pick(status).computerMcp(status, control, target, deskJournal),
     mayStopWhenIdle: (status) => pick(status).mayStopWhenIdle(status),
   };
@@ -105,6 +114,7 @@ export function createContainerLocalVmBackend(deps: ContainerLocalVmBackendDeps 
   const onWakeAttempt = deps.onWakeAttempt ?? (() => {});
   const perBotLimitProblem = deps.perBotLimitProblem ?? (async () => null);
   const provisionBusy = deps.provisionBusy ?? { get: () => false, set: () => {} };
+  const lastCapturedStatus = deps.lastStatus ?? containerLastLocalVmStatus;
 
   const asBackend = (status: ContainerComputerStatus): LocalVmStatus => ({
     ...status,
@@ -158,6 +168,10 @@ export function createContainerLocalVmBackend(deps: ContainerLocalVmBackendDeps 
     status,
     act,
     frame: (target) => containerComputerFrame(runner, platform, target),
+    lastStatus: (target) => {
+      const last = lastCapturedStatus(target);
+      return last ? { status: asBackend(last.status), at: last.at } : null;
+    },
     computerMcp(desktop, control, target, deskJournal) {
       if (!desktop.runtime) throw Object.assign(new Error(desktop.problem ?? "The Local VM is not ready"), { status: 409 });
       return mountContainerComputerMcp(desktop.runtime, control, target, deskJournal);
