@@ -85,7 +85,7 @@ export interface TurnEventsDeps {
   coordinator: import("../coordinator.ts").Coordinator;
   directRequestOwners: Map<string, { generation: string; messageId?: string; generations: Set<string>; turnId: string | null; stopped?: boolean; automation?: import("../routines.ts").RoutineRunTrigger; automationRunId?: string; origin?: import("../peer-provenance.ts").WorkOrigin; personLine?: true; kind?: import("../agents-turn.ts").TurnKind; gmailDrafts?: Set<string>; checkBack?: { id: string; ownerLine: string; }; }>;
   directTurnBots: Map<string, import("../store.ts").BotRecord>;
-  directTurnDispatchClaims: import("../host/dispatch-claims.ts").DispatchClaims<{ id: string; botId: string; threadId: string; phase: "setup" | "dispatching" }>;
+  directTurnDispatchClaims: import("../host/dispatch-claims.ts").DispatchClaims<{ id: string; botId: string; threadId: string }>;
   directTurnGenerationByThread: Map<string, string>;
   doneNotice: { atTurnEnd(turn: { botId: string; threadId: string; review: boolean; ok: boolean; routine: boolean; }): import("../done-notice.ts").DoneVerdict; personTurnStarted(threadId: string): void; owes: (threadId: string) => boolean; };
   drainQueuedSends: () => void;
