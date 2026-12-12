@@ -497,7 +497,7 @@ describe("workflow layout in the monorepo", () => {
 
   it("keeps every workflow at the repository root, where GitHub reads them, and none under workbench/", () => {
     expect(files).toEqual([
-      "browser-vendor-windows.yml", "ci-stop-closed.yml", "ci.yml", "docker.yml", "npm-package.yml",
+      "ai-docs.yml", "browser-vendor-windows.yml", "ci-stop-closed.yml", "ci.yml", "docker.yml", "npm-package.yml",
       "package-linux.yml", "package-win.yml", "podman-service.yml", "prepare-release.yml", "promote-stable.yml", "release.yml",
       "server-installer.yml", "server-update-e2e.yml", "shared-terminal-smoke.yml", "sync-published-release.yml", "windows-defender-check.yml",
     ]);

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
+import { repoRoot } from "../lib/root.ts";
 import { test } from "node:test";
 import { CHECKS } from "../checks/index.ts";
 import { evaluateUpstream, scanUpstream } from "../checks/upstream.ts";
@@ -8,7 +9,7 @@ import { UPSTREAM_BRAND_ALLOWLIST, UPSTREAM_DOMAINS, UPSTREAM_TOTALS } from "../
 import { DIRECTIVES, DOC_VERDICTS } from "../registry.ts";
 import { runProbes } from "../probes.ts";
 
-const root = process.cwd();
+const root = repoRoot();
 const fixture = path.join(root, "ai-docs/fixtures/clean");
 
 test("every document-scoped check passes on the clean fixture", () => {

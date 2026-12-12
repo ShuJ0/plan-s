@@ -18,9 +18,9 @@ code,pre{font-family:var(--mono);font-size:12px}pre{background:var(--panel);bord
 <div class="card"><b>2,107</b><span>always-on tokens</span><div class="note">was 4,740 (every turn, every session)</div></div>
 <div class="card"><b>23 / 42</b><span>directives codified</span><div class="note">each names an artifact and a probe</div></div>
 <div class="card"><b>18 / 18</b><span>probes caught</span><div class="note">clean fixture 0 → one mutation → rule fires</div></div>
-<div class="card"><b>1325 ms</b><span>ten checks</span><div class="note">0 tokens per turn; runs in CI</div></div>
+<div class="card"><b>1442 ms</b><span>ten checks</span><div class="note">0 tokens per turn; runs in CI</div></div>
 </div>
-<p>结论先说：<b>常驻上下文减少 2,633 tokens（56%）</b>；执行覆盖从 8 / 42 条升到 29 / 42 条；剩下 10 条判断类文字保留，其余删除或改成指针。文字里写着的规则，机器从来没抓过的那部分，就是最贵的那部分。</p>
+<p>结论先说：<b>常驻上下文减少 2,633 tokens（56%）</b>；执行覆盖从 10 / 42 条升到 29 / 42 条；剩下 10 条判断类文字保留，其余删除或改成指针。文字里写着的规则，机器从来没抓过的那部分，就是最贵的那部分。</p>
 <h2>1. 先证明检查会失败：18 个变异探针</h2>
 <p>每个探针都在一份干净 fixture 上跑两遍：注入前 0 命中，注入后恰好命中预期规则。没有这一步，一个永远通过的检查只是另一种文字。</p>
 <table><tr><th>探针</th><th>检查</th><th>注入</th><th>前</th><th>后</th><th>命中规则</th><th></th></tr>
@@ -45,16 +45,16 @@ code,pre{font-family:var(--mono);font-size:12px}pre{background:var(--panel);bord
 </table>
 <h2>2. 检查矩阵</h2>
 <table><tr><th>检查</th><th>当前</th><th>ratchet</th><th>耗时</th><th>扫描</th><th></th></tr>
-<tr><td class="k">upstream-allowlist</td><td>0</td><td>0</td><td>730.64 ms</td><td class="note">brand: 33 files / 75 lines (ADR expects 33/75) · domains: 37 files</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">upstream-allowlist</td><td>0</td><td>0</td><td>813.25 ms</td><td class="note">brand: 33 files / 75 lines (ADR expects 33/75) · domains: 37 files</td><td><span class="pill ok">ok</span></td></tr>
 <tr><td class="k">adr-structure</td><td>0</td><td>0</td><td>0.34 ms</td><td class="note">6 ADRs, 6 distinct numbers</td><td><span class="pill ok">ok</span></td></tr>
-<tr><td class="k">triage-labels</td><td>0</td><td>0</td><td>1.72 ms</td><td class="note">0 label strings in use</td><td><span class="pill ok">ok</span></td></tr>
-<tr><td class="k">site-record-schema</td><td>0</td><td>0</td><td>0.2 ms</td><td class="note">2/2 example records valid</td><td><span class="pill ok">ok</span></td></tr>
-<tr><td class="k">comment-policy</td><td>357</td><td>357</td><td>535.84 ms</td><td class="note">46660 comments scanned in 7108 files</td><td><span class="pill ok">ok</span></td></tr>
-<tr><td class="k">design-tokens</td><td>411</td><td>411</td><td>41.99 ms</td><td class="note"></td><td><span class="pill ok">ok</span></td></tr>
-<tr><td class="k">skill-contract</td><td>0</td><td>0</td><td>0.72 ms</td><td class="note">10 skills</td><td><span class="pill ok">ok</span></td></tr>
-<tr><td class="k">docs-rot</td><td>0</td><td>0</td><td>4.36 ms</td><td class="note">37 documents</td><td><span class="pill ok">ok</span></td></tr>
-<tr><td class="k">issue-target</td><td>0</td><td>0</td><td>7.07 ms</td><td class="note">https://github.com/ShuJ0/plan-s.git</td><td><span class="pill ok">ok</span></td></tr>
-<tr><td class="k">directive-registry</td><td>0</td><td>0</td><td>2.26 ms</td><td class="note">42 directives registered</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">triage-labels</td><td>0</td><td>0</td><td>1.84 ms</td><td class="note">0 label strings in use</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">site-record-schema</td><td>0</td><td>0</td><td>0.21 ms</td><td class="note">2/2 example records valid</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">comment-policy</td><td>357</td><td>357</td><td>555.96 ms</td><td class="note">46660 comments scanned in 7108 files</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">design-tokens</td><td>411</td><td>411</td><td>51.88 ms</td><td class="note"></td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">skill-contract</td><td>0</td><td>0</td><td>0.84 ms</td><td class="note">10 skills</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">docs-rot</td><td>0</td><td>0</td><td>5.88 ms</td><td class="note">37 documents</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">issue-target</td><td>0</td><td>0</td><td>9 ms</td><td class="note">https://github.com/ShuJ0/plan-s.git</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">directive-registry</td><td>0</td><td>0</td><td>2.59 ms</td><td class="note">42 directives registered</td><td><span class="pill ok">ok</span></td></tr>
 </table>
 <p class="note">ratchet 只许下降（ADR-0006 的规则，<span class="k">ai-docs/lib/ratchet.ts</span> 执行）：当前计数 <span class="k">{"adr-structure":0,"comment-policy":357,"design-tokens":411,"directive-registry":0,"docs-rot":0,"issue-target":0,"site-record-schema":0,"skill-contract":0,"triage-labels":0,"upstream-allowlist":0}</span>。</p>
 <h2>3. 上下文账本：每份文字现在值多少</h2>
@@ -107,7 +107,7 @@ code,pre{font-family:var(--mono);font-size:12px}pre{background:var(--panel);bord
 <tr><td class="k">WB-01</td><td class="k">workbench/AGENTS.md</td><td class="quote">Never verify a mutation against the live app</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill ">keep-prose</span></td></tr>
 <tr><td class="k">WB-02</td><td class="k">workbench/AGENTS.md</td><td class="quote">UI changes follow [`DESIGN.md`](DESIGN.md).</td><td>prose</td><td>lint</td><td class="k note">ai-docs/checks/design.ts · design-palette-class</td><td><span class="pill ok">codify</span></td></tr>
 <tr><td class="k">WB-03</td><td class="k">workbench/AGENTS.md</td><td class="quote">belongs in a type, a test or a lint rule</td><td>prose</td><td>type+test+lint</td><td class="k note">ai-docs/checks/index.ts</td><td><span class="pill ok">codify</span></td></tr>
-<tr><td class="k">WB-04</td><td class="k">workbench/AGENTS.md</td><td class="quote">do not narrate the next line</td><td>prose</td><td>lint</td><td class="k note">ai-docs/checks/comments.ts · comment-narration</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">WB-04</td><td class="k">workbench/AGENTS.md</td><td class="quote">do not narrate the next line</td><td>prose+test</td><td>lint+test</td><td class="k note">ai-docs/checks/comments.ts · comment-narration</td><td><span class="pill ok">codify</span></td></tr>
 <tr><td class="k">WB-05</td><td class="k">workbench/AGENTS.md</td><td class="quote">suppress a lint rule that guards correctness</td><td>prose</td><td>lint</td><td class="k note">ai-docs/checks/comments.ts · comment-history</td><td><span class="pill ok">codify</span></td></tr>
 <tr><td class="k">LABELS-01</td><td class="k">docs/agents/triage-labels.md</td><td class="quote">Canonical labels 的唯一来源</td><td>prose</td><td>type+test</td><td class="k note">ai-docs/policy/triage.ts · labels-doc-drift</td><td><span class="pill ok">codify</span></td></tr>
 <tr><td class="k">LABELS-02</td><td class="k">docs/agents/triage-labels.md</td><td class="quote">表格不再手写</td><td>prose</td><td>script</td><td class="k note">ai-docs/checks/labels.ts · labels-doc-drift</td><td><span class="pill ok">codify</span></td></tr>
@@ -137,7 +137,7 @@ code,pre{font-family:var(--mono);font-size:12px}pre{background:var(--panel);bord
 <tr><td class="k">ADR2-01</td><td class="k">docs/adr/0002-upstream-references.md</td><td class="quote">33 个文件 / 75 行</td><td>prose</td><td>test</td><td class="k note">ai-docs/policy/upstream.ts · upstream-brand-count-drift</td><td><span class="pill ok">codify</span></td></tr>
 <tr><td class="k">ADR2-02</td><td class="k">docs/adr/0002-upstream-references.md</td><td class="quote">上游运营域名（小写）白名单</td><td>prose</td><td>test</td><td class="k note">ai-docs/checks/upstream.ts · upstream-unlisted-domain</td><td><span class="pill ok">codify</span></td></tr>
 <tr><td class="k">ADR3-01</td><td class="k">docs/adr/0003-linux-package-acceptance.md</td><td class="quote">可直接运行的脚本</td><td>script</td><td>script</td><td class="k note"></td><td><span class="pill warn">trim</span></td></tr>
-<tr><td class="k">ADR6-01</td><td class="k">docs/adr/0006-deepening-campaign.md</td><td class="quote">Ratchet 只降不升</td><td>prose</td><td>script+test</td><td class="k note">ai-docs/lib/ratchet.ts</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">ADR6-01</td><td class="k">docs/adr/0006-deepening-campaign.md</td><td class="quote">Ratchet 只降不升</td><td>script+test</td><td>script+test</td><td class="k note">ai-docs/lib/ratchet.ts</td><td><span class="pill ok">codify</span></td></tr>
 <tr><td class="k">SKILL-01</td><td class="k">workbench/skills/create-verification-skill/SKILL.md</td><td class="quote">must contain YAML frontmatter and these sections</td><td>prose</td><td>test</td><td class="k note">ai-docs/checks/skills.ts · skill-name-dir</td><td><span class="pill ok">codify</span></td></tr>
 <tr><td class="k">SKILL-02</td><td class="k">workbench/skills/publish-to-netlify/site-record.md</td><td class="quote">the shape below is version 1 and stays stable</td><td>prose</td><td>type+test</td><td class="k note">ai-docs/types/site-record.ts · site-record-version</td><td><span class="pill ok">codify</span></td></tr>
 <tr><td class="k">SKILL-03</td><td class="k">workbench/skills/video-studio/SKILL.md</td><td class="quote">Replace only the JSON in its `storyboard-data` block</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill ">keep-prose</span></td></tr>
@@ -176,7 +176,7 @@ code,pre{font-family:var(--mono);font-size:12px}pre{background:var(--panel);bord
 </ul>
 <p class="note">另有 8 条改成一句指针（已被别处执行，或属于厂商帮助文本），1 条删除（指向不存在的 GLOSSARY.md / 失效路径）。研究文档不删：加了状态头，标成历史，任何加载器都不会自动读它。</p>
 <h2>8. 代价与复现</h2>
-<p>新增 <span class="k">ai-docs/</span>：10 个检查、18 个探针、42 条规则记录、1 份基线；检查总耗时 1325 ms/次，CI 里跑一次，不进每轮上下文。oxlint 仍是 164 ms，两者互不替代。</p>
+<p>新增 <span class="k">ai-docs/</span>：10 个检查、18 个探针、42 条规则记录、1 份基线；检查总耗时 1442 ms/次，CI 里跑一次，不进每轮上下文。oxlint 仍是 164 ms，两者互不替代。</p>
 <pre>node --experimental-strip-types ai-docs/cli.ts check     # 10 checks, ratchet
 node --experimental-strip-types ai-docs/cli.ts probe     # 18 mutations
 node --experimental-strip-types ai-docs/cli.ts inventory # token ledger

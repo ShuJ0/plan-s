@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { repoRoot } from "../lib/root.ts";
 import { test } from "node:test";
 import { DIRECTIVES } from "../registry.ts";
 
-const root = process.cwd();
+const root = repoRoot();
 
 test("every directive quote is still in its document", () => {
   for (const directive of DIRECTIVES) {

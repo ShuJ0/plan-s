@@ -11,7 +11,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.43
+    "ms": 0.37
   },
   {
     "probe": "labels-doc-drift",
@@ -25,7 +25,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 1.2
+    "ms": 1.21
   },
   {
     "probe": "comment-history",
@@ -39,7 +39,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.83
+    "ms": 0.89
   },
   {
     "probe": "comment-narration",
@@ -53,7 +53,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.44
+    "ms": 0.47
   },
   {
     "probe": "design-inbetween-radius",
@@ -67,7 +67,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.77
+    "ms": 0.83
   },
   {
     "probe": "design-palette-class",
@@ -81,7 +81,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.15
+    "ms": 0.16
   },
   {
     "probe": "skill-name-dir",
@@ -95,7 +95,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.35
+    "ms": 0.36
   },
   {
     "probe": "skill-description-period",
@@ -123,7 +123,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.24
+    "ms": 0.25
   },
   {
     "probe": "docs-missing-link",
@@ -137,7 +137,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 1.21
+    "ms": 1.28
   },
   {
     "probe": "docs-missing-script",
@@ -151,7 +151,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.93
+    "ms": 1.23
   },
   {
     "probe": "upstream-clean-scan",
@@ -207,7 +207,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.11
+    "ms": 0.12
   },
   {
     "probe": "issue-clean-guard",

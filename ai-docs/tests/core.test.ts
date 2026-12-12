@@ -5,6 +5,7 @@ import { scanStrings } from "../lib/strings.ts";
 import { estimateTokens } from "../lib/tokens.ts";
 import { globToRegExp, expandGlob } from "../lib/check.ts";
 import { applyRatchet } from "../lib/ratchet.ts";
+import { repoRoot } from "../lib/root.ts";
 
 test("token estimate: a CJK character costs more than a Latin one", () => {
   const latin = estimateTokens("the quick brown fox jumps over the lazy dog");
@@ -34,7 +35,7 @@ test("string scanner returns literals with their line and skips comments", () =>
 });
 
 test("glob with a wildcard directory expands", () => {
-  const root = process.cwd();
+  const root = repoRoot();
   const found = expandGlob(root, "workbench/skills/*/SKILL.md");
   assert.ok(found.length >= 8, `expected the product skills, got ${found.length}`);
   assert.ok(found.every((file) => globToRegExp("workbench/skills/*/SKILL.md").test(file)));

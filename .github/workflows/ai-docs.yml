@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+# Every run step in this repository runs from workbench/: see
+# workbench/scripts/ci-workflow.test.ts. The ai-docs tree lives at the root.
+defaults:
+  run:
+    working-directory: workbench
+
 jobs:
   policy:
     runs-on: ubuntu-latest
@@ -17,9 +23,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+          cache-dependency-path: workbench/pnpm-lock.yaml
       - name: Policy checks (labels, ADRs, upstream allowlist, comment and design lint)
-        run: node --experimental-strip-types ai-docs/cli.ts check
+        run: node --experimental-strip-types ../ai-docs/cli.ts check
       - name: Mutation probes (each check must fail on its violation)
-        run: node --experimental-strip-types ai-docs/cli.ts probe
+        run: node --experimental-strip-types ../ai-docs/cli.ts probe
       - name: Tests
-        run: node --experimental-strip-types --test ai-docs/tests/*.test.ts
+        run: node --experimental-strip-types --test ../ai-docs/tests/*.test.ts
