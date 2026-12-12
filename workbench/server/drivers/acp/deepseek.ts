@@ -125,7 +125,27 @@ function dotenvValuePresent(path: string): boolean {
 export function hasDeepSeekKey(env: Record<string, string | undefined>): boolean {
   if (nonEmpty(env.DEEPSEEK_API_KEY)) return true;
   const home = dshHome(env);
-  return storedCredentialPresent(join(home, ".credentials.yaml")) || dotenvValuePresent(join(home, ".env"));
+  const credentials = join(home, ".credentials.yaml");
+  return storedCredentialPresent(credentials) || storedSessionPresent(credentials) || dotenvValuePresent(join(home, ".env"));
+}
+
+function storedSessionPresent(path: string): boolean {
+  let doc: unknown;
+  try {
+    doc = parseYaml(readFileSync(path, "utf8"));
+  } catch {
+    return false;
+  }
+  const records = (doc as { records?: unknown } | null)?.records;
+  if (!records || typeof records !== "object") return false;
+  return Object.entries(records as Record<string, unknown>).some(([id, record]) => {
+    if (!id.startsWith("deepseek-account-platform/")) return false;
+    if ((record as { kind?: unknown } | null)?.kind !== "grant") return false;
+    const payload = (record as { payload?: unknown } | null)?.payload;
+    if (!payload || typeof payload !== "object") return false;
+    const grant = payload as Record<string, unknown>;
+    return grant.version === 1 && nonEmpty(grant.token) && nonEmpty(grant.issuer);
+  });
 }
 
 /** Every `value` string under a select option, descending into groups. */

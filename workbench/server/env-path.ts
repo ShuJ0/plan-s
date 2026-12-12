@@ -47,6 +47,10 @@ function knownDirs(home: string = homedir()): string[] {
     ...(process.platform === "darwin" ? [
       join(home, ".docker", "bin"),
       ...(sealedFixture() ? [] : ["/opt/podman/bin"]),
+      ...(sealedFixture() ? [] : [
+        "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin",
+        join(home, "Applications", "DeepSeek Harness.app", "Contents", "Resources", "runtime", "cli", "bin"),
+      ]),
     ] : []),
   ];
 }

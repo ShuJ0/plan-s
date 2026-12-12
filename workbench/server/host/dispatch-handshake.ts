@@ -10,7 +10,7 @@ export interface DispatchOwner {
   id: string;
 }
 
-/** What the handshake tells the watchdog when a turn's events are discarded: the turn can no longer report its own end. */
+/** What the handshake tells the watchdog when a turn's events are discarded: the turn cannot report its own end. */
 export interface DispatchWatchdog {
   eventsDiscarded(threadId: string): void;
 }

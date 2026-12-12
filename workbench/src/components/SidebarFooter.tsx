@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Settings as SettingsIcon } from "lucide-react";
+import { ChevronDown, ChevronRight, Rocket, Settings as SettingsIcon, Zap } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -40,13 +40,32 @@ function WorkbenchSettingsButton() {
   );
 }
 
-function SimpleSidebarFooter() {
+const SIMPLE_TOOL = "flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-secondary transition-colors hover:bg-ink/[0.06] hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
+
+function SimpleToolsRow() {
+  const dispatch = useStoreDispatch();
+  const automationsNeedYou = useAutomationsNeedYou();
+  return (
+    <div data-sidebar-simple-tools="" className="flex items-center gap-1 pb-1">
+      <button type="button" data-sidebar-nav="automations" aria-label={t("sidebar.nav.automations")} title={t("sidebar.nav.automations")} onClick={() => dispatch({ type: "showRoutines", view: "list" })} className={cn(SIMPLE_TOOL, "relative")}>
+        <Zap size={16} aria-hidden="true" />
+        {automationsNeedYou && <span aria-hidden="true" className="absolute right-1 top-1 size-1.5 rounded-full bg-danger" />}
+      </button>
+      <button type="button" data-sidebar-nav="published-apps" aria-label={t("sidebar.nav.publishedApps")} title={t("sidebar.nav.publishedApps")} onClick={() => dispatch({ type: "showPublishedApps" })} className={SIMPLE_TOOL}>
+        <Rocket size={16} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+function SimpleSidebarFooter({ framed }: { framed: boolean }) {
   const place = useSimplePlace();
   return (
     <div data-sidebar-footer="simple" className="px-4 pb-4 pt-2">
       <SidebarPlaceStatus place={place} className="mb-2 px-1" />
-      <div className="flex items-center gap-2 not-first:mt-2">
-        <WorkbenchSettingsButton />
+      <SimpleToolsRow />
+      <div className="flex items-center gap-2">
+        {!framed && <WorkbenchSettingsButton />}
         <UpdateIndicator />
       </div>
     </div>
@@ -74,16 +93,17 @@ function ToolsFoldButton({ collapsed, alert, onToggle }: { collapsed: boolean; a
   );
 }
 
-export function SidebarFooter({ density, simple = false, toolsCollapsed, onToggleTools }: {
+export function SidebarFooter({ density, simple = false, framed = false, toolsCollapsed, onToggleTools }: {
   density: SidebarDensity;
   simple?: boolean;
+  framed?: boolean;
   owner?: string | null;
   archived?: ArchivedBots;
   toolsCollapsed: boolean;
   onToggleTools?: () => void;
 }) {
   const automationsNeedYou = useAutomationsNeedYou();
-  if (simple) return <SimpleSidebarFooter />;
+  if (simple) return <SimpleSidebarFooter framed={framed} />;
   const icons = density === "icons";
   const toolsOpen = !icons || !toolsCollapsed;
   return (

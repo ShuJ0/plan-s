@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { X } from "lucide-react";
+import { Workflow, X } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -7,6 +7,7 @@ import type { Bot, BotSettingsSection } from "@/state/store";
 import { ChatShareMenu } from "@/components/ChatMoreMenu";
 import { useCaptionChrome } from "../DesktopCapabilities";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
+import { closeCanvas, openCanvas } from "@/lib/canvas-open";
 import { useCanvasApi } from "./canvas-bridge";
 import { CardsTab } from "./canvas-proto/cards-tab";
 import { AvatarEditorCard } from "./AvatarEditorCard";
@@ -128,6 +129,17 @@ export function BotPanel({ bot, derived, linkedSection, onClose }: {
   return (
     <div className="flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown}>
       <div {...dragProps} className="flex h-[50px] shrink-0 items-start justify-end gap-2.5 px-[13px] pt-[13px]">
+        <button type="button" data-panel-canvas aria-label={t("botPanel.page.canvas")} title={t("botPanel.page.canvas")} aria-pressed={canvasOpen}
+          onClick={() => {
+            if (canvasOpen) { closeCanvas(); return; }
+            setStack([]);
+            setAnchor(null);
+            setEditorOpen(false);
+            setEditingInstructions(false);
+            openCanvas(bot.id);
+          }} className={roundButtonCls}>
+          <Workflow size={16} aria-hidden="true" />
+        </button>
         <ChatShareMenu bot={bot} className={roundButtonCls} />
         <button type="button" onClick={onClose} aria-label={t("botSettings.simple.close")} className={roundButtonCls}>
           <X size={16} className="pointer-events-none" />

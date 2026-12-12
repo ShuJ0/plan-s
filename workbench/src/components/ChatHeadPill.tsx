@@ -7,7 +7,6 @@ import { t } from "@/lib/i18n";
 import type { Bot } from "@/state/store"; import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { awayFromMainThread } from "@/state/thread-navigation";
 import { useComposerFocused } from "@/lib/composer-focus";
-import { openCanvas } from "@/lib/canvas-open";
 import { BotSettingsDialog, preloadOverNetwork } from "./lazy-screens";
 import { BotAvatar } from "./Avatar";
 import { ELEVATED_FLOAT, ELEVATED_HOVER } from "./elevated";
@@ -89,10 +88,7 @@ export function ChatHeadPill({ bot, avatar, privacy, onToggle, switcher = false 
       type="button"
       data-chathead-pill
       data-tour="bot-pill"
-      onClick={() => {
-        onToggle();
-        openCanvas(bot.id);
-      }}
+      onClick={onToggle}
       title={t("chat.openBotPanel")}
       aria-label={[label, conversation, privacyLabel].filter(Boolean).join(", ")}
       aria-expanded={open}
