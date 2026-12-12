@@ -105,6 +105,7 @@ const refsNamed = (snapshot: Record<string, any>, name: string, role?: string) =
 async function leaveCanvas(handle: string) {
   const exit = async () => (await ui("eval", handle, "--js", "Boolean(document.querySelector('[data-canvas-exit]'))")).result;
   if (!(await exit())) {
+    await expect.poll(async () => (await ui("eval", handle, "--js", "Boolean(document.querySelector('[data-panel-canvas]'))")).result, { timeout: 10_000 }).toBe(true);
     const entered = await ui("eval", handle, "--js", "(() => { const button = document.querySelector('[data-panel-canvas]'); if (!button) return false; button.click(); return true; })()");
     expect(entered.result).toBe(true);
   }
