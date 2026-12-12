@@ -1,5 +1,7 @@
 # OpenMausBot 架构与可卡片化模块清单
 
+> **Status: historical research (2026-12-06), not maintained.** Module inventory taken before the split in ADR-0001. Live decisions are in `docs/adr/`; the plan numbers here are stale.
+
 > 调研对象：`milind-soni/OpenMausBot`（浅克隆至 `reference/openmausbot`，未提交进 plan-s）。
 > 分析方法：archify `code-analysis prepare`（`--locale zh-CN --language ts`），4970 个文件被分析，3042 条 findings（17 error / 1143 warning / 1882 info），4064 个文件因 generated/test 角色排除。
 > Analysis HTML：`reference/openmausbot-analysis/analysis/repo.analysis.html`（绝对路径 `/Users/shu/Documents/bot-项目工厂/Plan-s/reference/openmausbot-analysis/analysis/repo.analysis.html`）。

@@ -41,7 +41,7 @@ pnpm package:mac   # DMG + ZIP; requires Swift/Xcode tools
 pnpm package:linux # Linux x64 .deb + .rpm + AppImage; no Swift required
 ```
 
-To reproduce a failing CI test job, follow [Vitest shards](docs/ci.md#vitest-shards).
+To reproduce a failing CI test job, read the shard matrix in [`ci.yml`](../.github/workflows/ci.yml).
 Use the job's checkout revision, OS, file filters, shard fraction, and
 `OMB_VITEST_E2E` value; the same shard number alone does not select the same files.
 
@@ -51,7 +51,7 @@ binary. Packaging continues to use `pnpm build:cloudflared`, which stages every 
 host's desktop package build requires. To stage only the current development target without
 launching Electron, run `node scripts/prepare-cloudflared.mjs --current`.
 
-For Ubuntu installation and real desktop checks, see [`docs/linux-desktop.md`](docs/linux-desktop.md).
+For Ubuntu installation and real desktop checks, see [ADR-0003](../docs/adr/0003-linux-package-acceptance.md) and [`package-linux.yml`](../.github/workflows/package-linux.yml).
 
 ## Ubuntu release checklist
 
@@ -243,7 +243,7 @@ The SPI in [`server/contracts.ts`](server/contracts.ts) is deliberately small. A
 ## Agent-facing control CLIs
 
 Before claiming a server or conversation change works, use the isolated flow
-in [`docs/verification/README.md`](docs/verification/README.md). For new CLIs
+in [`README.md`](README.md). For new CLIs
 intended for automation:
 
 - Reuse an existing MCP or API operation; keep the CLI to argument parsing and
@@ -307,7 +307,7 @@ The helper runs the model without repository access, custom instructions, or
 write-capable tools. It accepts only one complete JSON object. Do not edit
 `src/locales/source-hashes.json` for new keys: the release records their
 English source hashes. See
-[`docs/localization.md`](docs/localization.md) for the workflow and safety rules.
+[`src/locales/index.ts`](src/locales/index.ts) and `pnpm i18n:check` for the workflow and safety rules.
 
 Only a slice of the UI is extracted so far. Move strings into the catalog
 with `t("…")` as you touch components — never in big sweeps, which conflict
@@ -382,20 +382,20 @@ out of its commits and screenshots.
 
 Every PR runs locale validation (`pnpm i18n:check`), lint, CI-selection tests,
 verification-documentation checks, and the required `CI` gate. The changed files
-select the remaining checks; see [CI job selection](docs/ci.md). Documentation-only
+select the remaining checks; see the job selection in [`ci.yml`](../.github/workflows/ci.yml). Documentation-only
 PRs run the docs tests, while translation-only PRs run the locale subset. Runtime
 changes select broader tests and smokes.
 
 - **preflight** — the static job always runs the checks above, in under a minute, before the dependent jobs.
 - **typecheck + build** — when selected, typecheck, Electron syntax checks and a production UI build, beside the shards.
-- **vitest (os, part)** — full platform suites use eight Linux or Windows shards and four macOS shards; subset jobs have their own file lists and shard counts. Windows jobs run on PRs whose changes can affect Windows or carry the `windows` label. macOS Vitest shards run in the nightly/manual full lane. Files run serially within each shard, balanced by recorded platform time. Use the [reproduction steps](docs/ci.md#vitest-shards) for the failing job.
+- **vitest (os, part)** — full platform suites use eight Linux or Windows shards and four macOS shards; subset jobs have their own file lists and shard counts. Windows jobs run on PRs whose changes can affect Windows or carry the `windows` label. macOS Vitest shards run in the nightly/manual full lane. Files run serially within each shard, balanced by recorded platform time. Use the shard matrix in [`ci.yml`](../.github/workflows/ci.yml) to reproduce the failing job.
 - **packaged server smoke (os)** — when selected, the server bundle is copied out of the repo and started with no `node_modules` in reach.
 - **Windows CUA host smoke**, **macOS smokes (packaged server + Electron)** — when selected, real Electron utility processes run against disposable homes; never the live app.
 - **CI** — the required aggregate gate checks that selected jobs passed and unselected jobs were skipped. Its log names any failing dependency.
 
 For eligible owner runs on Boat, the static job also runs the selected Linux
 test lanes; their logs appear in groups named for each lane. Fork PRs use
-GitHub-hosted jobs. See [Linux on Boat](docs/ci.md#linux-on-boat).
+GitHub-hosted jobs. See the Boat note at the top of [`ci.yml`](../.github/workflows/ci.yml).
 
 A `pre-push` hook installed by `pnpm install` checks the files a push changes, in seconds: lint, the locale check when a catalog changed, and the size and vocabulary guards when a source they read changed. Typecheck and the suite stay in CI. A checkout without dependencies checks nothing and lets the push go. `git push --no-verify` skips it once; `OMB_SKIP_HOOKS=1` skips it for a session.
 

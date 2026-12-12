@@ -1,5 +1,7 @@
 # ComfyUI 参数化实测：widget、原始卡、convert-to-input 与执行语义
 
+> **Status: historical research (2026-12-06), not maintained.** It answered a design question about ComfyUI's widget/input model; the live artifact is `workbench/src/components/bot-panel/canvas-proto/` (see `card-factory.ts`). Nothing loads this file automatically. Read the TL;DR below before the body.
+
 > 调研对象（浅克隆，depth 1，只读源码、未装依赖、未跑 GUI）：
 > - `comfyanonymous/ComfyUI` @ `8624999`（下称 **CU**）
 > - `Comfy-Org/ComfyUI_frontend` @ `36bfac3`（下称 **FE**）

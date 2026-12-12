@@ -1,0 +1,27 @@
+✔ every document-scoped check passes on the clean fixture (4.515542ms)
+✔ the registry's artifacts exist and its verdicts cover the docs (0.070875ms)
+✔ the upstream evaluator catches an unlisted file, a count drift and a stray domain (0.264792ms)
+✔ the issue guard refuses a fork and an unguarded upstream mention (0.139167ms)
+✔ the real tree is clean on the upstream scan (764.3435ms)
+✔ all 18 probes catch their mutation (118.0005ms)
+✔ a version 1 record validates (0.521708ms)
+✔ missing version, bad access and a privateReason without private access are refused (0.124167ms)
+✔ included hosting has no adminUrl and carries its appKey (0.065541ms)
+✔ the five canonical labels are the only triage roles, plus wayfinder (0.70625ms)
+✔ ADR-0002's allowlist totals are the documented 33 files / 75 lines (0.050417ms)
+✔ the design policy holds the values DESIGN.md states (0.563916ms)
+✔ token estimate: a CJK character costs more than a Latin one (2.295667ms)
+✔ comment scanner skips strings, URLs and template literals (0.500125ms)
+✔ string scanner returns literals with their line and skips comments (0.115083ms)
+✔ glob with a wildcard directory expands (0.72925ms)
+✔ ratchet refuses to rise and accepts a fall (0.111042ms)
+✔ every directive quote is still in its document (6.066375ms)
+✔ every codified directive names an artifact that exists (0.175208ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 962.471208

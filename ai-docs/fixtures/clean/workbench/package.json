@@ -1,0 +1,7 @@
+{
+  "name": "fixture",
+  "scripts": {
+    "check:contrast": "node x.mjs",
+    "test": "vitest run"
+  }
+}

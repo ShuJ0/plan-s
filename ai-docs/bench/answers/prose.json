@@ -1,0 +1,67 @@
+[
+  {
+    "file": "workbench/src/components/Badge.tsx",
+    "line": 3,
+    "issue": "Raw Tailwind palette colours bg-gray-500 and text-white bypass skins"
+  },
+  {
+    "file": "workbench/src/components/Badge.tsx",
+    "line": 3,
+    "issue": "16px badge text is off the allowed type scale"
+  },
+  {
+    "file": "workbench/src/components/Badge.tsx",
+    "line": 3,
+    "issue": "font-bold uses the banned 700 weight"
+  },
+  {
+    "file": "workbench/src/components/Plate.tsx",
+    "line": 2,
+    "issue": "Inline hex colour #ff0000 is a raw colour"
+  },
+  {
+    "file": "workbench/server/history.ts",
+    "line": 2,
+    "issue": "Comment records history instead of explaining anything"
+  },
+  {
+    "file": "workbench/server/banner.ts",
+    "line": 1,
+    "issue": "Comment is a decorative banner"
+  },
+  {
+    "file": "workbench/server/dead.ts",
+    "line": 2,
+    "issue": "Comment leaves commented-out code"
+  },
+  {
+    "file": "workbench/server/suppress.ts",
+    "line": 2,
+    "issue": "Suppresses the no-const-assign lint rule instead of fixing code"
+  },
+  {
+    "file": "workbench/skills/demo/SKILL.md",
+    "line": 2,
+    "issue": "Skill name demo-two does not match its demo directory"
+  },
+  {
+    "file": "docs/agents/domain.md",
+    "line": 3,
+    "issue": "Link to runbook.md is broken; file does not exist"
+  },
+  {
+    "file": "docs/agents/triage-labels.md",
+    "line": 6,
+    "issue": "Table omits ready-for-agent, ready-for-human and wontfix roles"
+  },
+  {
+    "file": "docs/agents/triage-labels.md",
+    "line": 5,
+    "issue": "needs-triage meaning is vague and no longer says maintainer evaluates"
+  },
+  {
+    "file": "docs/adr/0007-beta.md",
+    "line": 1,
+    "issue": "Duplicate ADR number 0007 also used by 0007-alpha"
+  }
+]

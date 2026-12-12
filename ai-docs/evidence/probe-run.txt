@@ -1,0 +1,20 @@
+ok    adr-duplicate-number       check=adr-structure        before=0 after=1 expected=adr/duplicate-number 0.49ms
+ok    labels-doc-drift           check=triage-labels        before=0 after=1 expected=labels/doc-drift 1.33ms
+ok    comment-history            check=comment-policy       before=0 after=1 expected=comment/history 0.91ms
+ok    comment-narration          check=comment-policy       before=0 after=1 expected=comment/narration 0.55ms
+ok    design-inbetween-radius    check=design-tokens        before=0 after=1 expected=design/arbitrary-radius 0.89ms
+ok    design-palette-class       check=design-tokens        before=0 after=1 expected=design/palette-class 0.22ms
+ok    skill-name-dir             check=skill-contract       before=0 after=1 expected=skill/name-dir 0.52ms
+ok    skill-description-period   check=skill-contract       before=0 after=1 expected=skill/description 0.29ms
+ok    site-record-version        check=site-record-schema   before=0 after=1 expected=site-record/contract 0.27ms
+ok    docs-missing-link          check=docs-rot             before=0 after=1 expected=docs/missing-link 1.33ms
+ok    docs-missing-script        check=docs-rot             before=0 after=1 expected=docs/missing-script 0.72ms
+ok    upstream-clean-scan        check=upstream-allowlist   before=0 after=0 expected=none 0.08ms
+ok    upstream-unlisted-brand    check=upstream-allowlist   before=0 after=2 expected=upstream/unlisted-brand 0.02ms
+ok    upstream-brand-count-drift check=upstream-allowlist   before=0 after=2 expected=upstream/brand-count-drift 0.02ms
+ok    upstream-unlisted-domain   check=upstream-allowlist   before=0 after=1 expected=upstream/unlisted-domain 0.15ms
+ok    issue-clean-guard          check=issue-target         before=0 after=0 expected=none 0.03ms
+ok    issue-remote-drift         check=issue-target         before=0 after=1 expected=issues/remote-drift 0.01ms
+ok    issue-upstream-guard       check=issue-target         before=0 after=1 expected=issues/upstream-unguarded 0ms
+
+18/18 probes caught their mutation; 18 checks exercised

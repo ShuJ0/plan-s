@@ -1,0 +1,25 @@
+name: ai-docs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Policy checks (labels, ADRs, upstream allowlist, comment and design lint)
+        run: node --experimental-strip-types ai-docs/cli.ts check
+      - name: Mutation probes (each check must fail on its violation)
+        run: node --experimental-strip-types ai-docs/cli.ts probe
+      - name: Tests
+        run: node --experimental-strip-types --test ai-docs/tests/*.test.ts

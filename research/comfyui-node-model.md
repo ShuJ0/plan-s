@@ -1,5 +1,7 @@
 # ComfyUI / LiteGraph 节点图模型调研
 
+> **Status: historical research (2026-12-06), not maintained.** Node/edge model behind the canvas cards; the live artifact is `workbench/src/components/bot-panel/canvas-proto/`. Nothing loads this file automatically; the TL;DR is the durable part.
+
 > 目标：为「能力卡片标准化通用化」提供节点模型参考。所有结论以 ComfyUI / LiteGraph 一手来源（仓库源码 + 官方文档）为准，逐条标注 source。
 
 ## TL;DR 结论

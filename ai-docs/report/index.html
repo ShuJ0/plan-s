@@ -1,0 +1,186 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>Plan-s：把写给 AI 的文字换成可执行的检查</title>
+<style>
+:root{--bg:#0b0d10;--panel:#14181d;--line:#262d35;--ink:#e8edf2;--dim:#8b97a4;--accent:#7ad0a2;--warn:#e0b060;--bad:#e07a7a;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto;padding:48px 32px 96px}h1{font-size:34px;line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}h2{font-size:20px;margin:52px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}h3{font-size:14px;margin:26px 0 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+p{color:var(--dim);max-width:82ch}.k{font-family:var(--mono);color:var(--ink)}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}.card b{display:block;font-size:27px;font-family:var(--mono);letter-spacing:-.02em}.card span{color:var(--dim);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--dim);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.06em}tr:hover td{background:#171c22}
+.bar{display:inline-block;width:90px;height:8px;background:#1b222a;border-radius:5px;overflow:hidden;vertical-align:middle}.fill{display:block;height:100%}.good{background:var(--accent)}.gone{background:#3c4a58}.bad{background:var(--bad)}.warn{background:var(--warn)}
+code,pre{font-family:var(--mono);font-size:12px}pre{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto}
+.pill{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid var(--line);font-size:11px;font-family:var(--mono);color:var(--dim)}.pill.ok{color:var(--accent);border-color:#2e4a3c}.pill.no{color:var(--bad);border-color:#4a2e2e}.pill.warn{color:var(--warn);border-color:#4a3f2e}
+.note{font-size:12px;color:var(--dim)}ul{color:var(--dim);max-width:90ch}li{margin:5px 0}.quote{color:var(--ink);font-family:var(--mono);font-size:11px}
+@media print{body{background:#fff;color:#111}.card,pre{background:#f6f6f6}}
+</style></head><body><main>
+<h1>把写给 AI 的非结构化文字换成可执行的检查</h1>
+<p><span class="k">ShuJ0/plan-s</span> · commit <span class="k">2d3840a</span> · 2026-12-12 05:47。方法：先盘点所有写给 agent 的文字，再把它变成类型 / lint / 测试 / 探针，最后用同一套检查去量“还留在文字里的部分”。</p>
+<div class="cards">
+<div class="card"><b>2,107</b><span>always-on tokens</span><div class="note">was 4,740 (every turn, every session)</div></div>
+<div class="card"><b>23 / 42</b><span>directives codified</span><div class="note">each names an artifact and a probe</div></div>
+<div class="card"><b>18 / 18</b><span>probes caught</span><div class="note">clean fixture 0 → one mutation → rule fires</div></div>
+<div class="card"><b>1325 ms</b><span>ten checks</span><div class="note">0 tokens per turn; runs in CI</div></div>
+</div>
+<p>结论先说：<b>常驻上下文减少 2,633 tokens（56%）</b>；执行覆盖从 8 / 42 条升到 29 / 42 条；剩下 10 条判断类文字保留，其余删除或改成指针。文字里写着的规则，机器从来没抓过的那部分，就是最贵的那部分。</p>
+<h2>1. 先证明检查会失败：18 个变异探针</h2>
+<p>每个探针都在一份干净 fixture 上跑两遍：注入前 0 命中，注入后恰好命中预期规则。没有这一步，一个永远通过的检查只是另一种文字。</p>
+<table><tr><th>探针</th><th>检查</th><th>注入</th><th>前</th><th>后</th><th>命中规则</th><th></th></tr>
+<tr><td class="k">adr-duplicate-number</td><td>adr-structure</td><td>copy 0001 to 0001-second.md</td><td>0</td><td>1</td><td class="k">adr/duplicate-number</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">labels-doc-drift</td><td>triage-labels</td><td>reword the needs-triage row</td><td>0</td><td>1</td><td class="k">labels/doc-drift</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">comment-history</td><td>comment-policy</td><td>add // used to be 2</td><td>0</td><td>1</td><td class="k">comment/history</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">comment-narration</td><td>comment-policy</td><td>add // Set the width after a const</td><td>0</td><td>1</td><td class="k">comment/narration</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">design-inbetween-radius</td><td>design-tokens</td><td>rounded-[10px] in a component</td><td>0</td><td>1</td><td class="k">design/arbitrary-radius</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">design-palette-class</td><td>design-tokens</td><td>bg-gray-500 in a component</td><td>0</td><td>1</td><td class="k">design/palette-class</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">skill-name-dir</td><td>skill-contract</td><td>rename demo to demo-two in the frontmatter</td><td>0</td><td>1</td><td class="k">skill/name-dir</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">skill-description-period</td><td>skill-contract</td><td>drop the period from the description</td><td>0</td><td>1</td><td class="k">skill/description</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">site-record-version</td><td>site-record-schema</td><td>drop the version key</td><td>0</td><td>1</td><td class="k">site-record/contract</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">docs-missing-link</td><td>docs-rot</td><td>link to a file that is gone</td><td>0</td><td>1</td><td class="k">docs/missing-link</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">docs-missing-script</td><td>docs-rot</td><td>call pnpm check:nope</td><td>0</td><td>1</td><td class="k">docs/missing-script</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">upstream-clean-scan</td><td>upstream-allowlist</td><td>none: the scan matches ADR-0002</td><td>0</td><td>0</td><td class="k">none</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">upstream-unlisted-brand</td><td>upstream-allowlist</td><td>add unlisted-brand</td><td>0</td><td>2</td><td class="k">upstream/unlisted-brand</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">upstream-brand-count-drift</td><td>upstream-allowlist</td><td>add brand-count-drift</td><td>0</td><td>2</td><td class="k">upstream/brand-count-drift</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">upstream-unlisted-domain</td><td>upstream-allowlist</td><td>add unlisted-domain</td><td>0</td><td>1</td><td class="k">upstream/unlisted-domain</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">issue-clean-guard</td><td>issue-target</td><td>none: remote and guard match the policy</td><td>0</td><td>0</td><td class="k">none</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">issue-remote-drift</td><td>issue-target</td><td>origin points at a fork</td><td>0</td><td>1</td><td class="k">issues/remote-drift</td><td><span class="pill ok">caught</span></td></tr>
+<tr><td class="k">issue-upstream-guard</td><td>issue-target</td><td>dropped the do-not-file guard</td><td>0</td><td>1</td><td class="k">issues/upstream-unguarded</td><td><span class="pill ok">caught</span></td></tr>
+</table>
+<h2>2. 检查矩阵</h2>
+<table><tr><th>检查</th><th>当前</th><th>ratchet</th><th>耗时</th><th>扫描</th><th></th></tr>
+<tr><td class="k">upstream-allowlist</td><td>0</td><td>0</td><td>730.64 ms</td><td class="note">brand: 33 files / 75 lines (ADR expects 33/75) · domains: 37 files</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">adr-structure</td><td>0</td><td>0</td><td>0.34 ms</td><td class="note">6 ADRs, 6 distinct numbers</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">triage-labels</td><td>0</td><td>0</td><td>1.72 ms</td><td class="note">0 label strings in use</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">site-record-schema</td><td>0</td><td>0</td><td>0.2 ms</td><td class="note">2/2 example records valid</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">comment-policy</td><td>357</td><td>357</td><td>535.84 ms</td><td class="note">46660 comments scanned in 7108 files</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">design-tokens</td><td>411</td><td>411</td><td>41.99 ms</td><td class="note"></td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">skill-contract</td><td>0</td><td>0</td><td>0.72 ms</td><td class="note">10 skills</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">docs-rot</td><td>0</td><td>0</td><td>4.36 ms</td><td class="note">37 documents</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">issue-target</td><td>0</td><td>0</td><td>7.07 ms</td><td class="note">https://github.com/ShuJ0/plan-s.git</td><td><span class="pill ok">ok</span></td></tr>
+<tr><td class="k">directive-registry</td><td>0</td><td>0</td><td>2.26 ms</td><td class="note">42 directives registered</td><td><span class="pill ok">ok</span></td></tr>
+</table>
+<p class="note">ratchet 只许下降（ADR-0006 的规则，<span class="k">ai-docs/lib/ratchet.ts</span> 执行）：当前计数 <span class="k">{"adr-structure":0,"comment-policy":357,"design-tokens":411,"directive-registry":0,"docs-rot":0,"issue-target":0,"site-record-schema":0,"skill-contract":0,"triage-labels":0,"upstream-allowlist":0}</span>。</p>
+<h2>3. 上下文账本：每份文字现在值多少</h2>
+<p>tokens 为估算（<span class="k">ai-docs/lib/tokens.ts</span>，同一把尺子量所有文档）。只有 <span class="k">system-prompt</span> 档是每轮必付；<span class="k">skill-runtime</span> 只在技能被触发时注入；其余按需读取，不读就是 0。</p>
+<table><tr><th>文档</th><th>层级 / 加载</th><th>tokens 前 → 后</th><th>Δ</th><th>规则</th><th>裁决</th></tr>
+<tr><td class="k">research/comfyui-parameterization.md</td><td>research · read-on-demand</td><td>17,385 → 17,531 <span class="bar"><span class="fill bad" style="width:101%"></span></span></td><td>+146</td><td>0</td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">workbench/DESIGN.md</td><td>on-demand · read-on-demand</td><td>14,222 → 14,222 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>8</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">workbench/CONTRIBUTING.md</td><td>on-demand · read-on-demand</td><td>12,825 → 12,825 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>4</td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">workbench/README.md</td><td>on-demand · read-on-demand</td><td>10,122 → 10,122 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>1</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">research/comfyui-node-model.md</td><td>research · read-on-demand</td><td>9,776 → 9,894 <span class="bar"><span class="fill bad" style="width:101%"></span></span></td><td>+118</td><td>0</td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">docs/adr/0002-upstream-references.md</td><td>architecture · read-on-demand</td><td>9,250 → 9,250 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>2</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">workbench/.oss-scanner/threat_model.md</td><td>architecture · read-on-demand</td><td>8,299 → 8,299 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">research/openmausbot-architecture.md</td><td>research · read-on-demand</td><td>7,632 → 7,723 <span class="bar"><span class="fill bad" style="width:101%"></span></span></td><td>+91</td><td>0</td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">workbench/skills/publish-to-netlify/SKILL.md</td><td>on-demand · skill-runtime</td><td>6,644 → 6,644 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">workbench/skills/data-dashboards/SKILL.md</td><td>on-demand · skill-runtime</td><td>5,963 → 5,963 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>1</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">docs/adr/0001-cloud-seam-and-compat-stubs.md</td><td>architecture · read-on-demand</td><td>5,726 → 5,726 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">workbench/skills/video-studio/SKILL.md</td><td>on-demand · skill-runtime</td><td>5,448 → 5,448 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>2</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">docs/release.md</td><td>architecture · read-on-demand</td><td>5,088 → 5,088 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">workbench/skills/video-studio/assembly.md</td><td>on-demand · skill-runtime</td><td>4,685 → 4,685 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">docs/ci-acceptance.md</td><td>architecture · read-on-demand</td><td>4,041 → 4,041 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">docs/adr/0003-linux-package-acceptance.md</td><td>architecture · read-on-demand</td><td>3,700 → 3,700 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>1</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">workbench/skills/openmausbot-docs/SKILL.md</td><td>on-demand · skill-runtime</td><td>3,398 → 3,398 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">workbench/skills/social-posts/SKILL.md</td><td>on-demand · skill-runtime</td><td>2,981 → 2,981 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">workbench/.claude/skills/windows-release/SKILL.md</td><td>on-demand · skill-runtime</td><td>2,949 → 2,949 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">docs/adr/0006-deepening-campaign.md</td><td>architecture · read-on-demand</td><td>2,923 → 2,923 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>1</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">workbench/skills/publish-to-netlify/site-record.md</td><td>on-demand · skill-runtime</td><td>2,762 → 2,762 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>1</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">docs/agents/issue-tracker.md</td><td>always-on · read-on-demand</td><td>2,574 → 1,038 <span class="bar"><span class="fill good" style="width:40%"></span></span></td><td>−1,536</td><td>6</td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">workbench/skills/connected-app-pages/SKILL.md</td><td>on-demand · skill-runtime</td><td>2,077 → 2,077 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">docs/adr/0004-cloud-home-image-retired.md</td><td>architecture · read-on-demand</td><td>1,900 → 1,900 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">workbench/SECURITY.md</td><td>on-demand · read-on-demand</td><td>1,839 → 1,839 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">workbench/skills/create-verification-skill/SKILL.md</td><td>on-demand · skill-runtime</td><td>1,411 → 1,411 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>1</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">docs/deploy-vps.md</td><td>architecture · read-on-demand</td><td>1,017 → 1,017 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">docs/adr/0005-no-paid-apple-release.md</td><td>architecture · read-on-demand</td><td>999 → 999 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">workbench/evals/live/judge/prompts/reply-habits-v1.md</td><td>runtime-prompt · never</td><td>827 → 827 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">docs/agents/domain.md</td><td>always-on · read-on-demand</td><td>811 → 180 <span class="bar"><span class="fill good" style="width:22%"></span></span></td><td>−631</td><td>4</td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">research/architecture-diagnosis.md</td><td>research · read-on-demand</td><td>710 → 805 <span class="bar"><span class="fill bad" style="width:113%"></span></span></td><td>+95</td><td>0</td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">workbench/AGENTS.md</td><td>always-on · system-prompt</td><td>654 → 419 <span class="bar"><span class="fill good" style="width:64%"></span></span></td><td>−235</td><td>5</td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">workbench/skills/animated-avatar/SKILL.md</td><td>on-demand · skill-runtime</td><td>600 → 600 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">docs/agents/triage-labels.md</td><td>always-on · read-on-demand</td><td>493 → 148 <span class="bar"><span class="fill good" style="width:30%"></span></span></td><td>−345</td><td>2</td><td><span class="pill ">generated</span></td></tr>
+<tr><td class="k">workbench/evals/live/judge/prompts/open-ended-v1.md</td><td>runtime-prompt · never</td><td>402 → 402 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">AGENTS.md</td><td>always-on · system-prompt</td><td>208 → 322 <span class="bar"><span class="fill bad" style="width:155%"></span></span></td><td>+114</td><td>3</td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">workbench/.claude/skills/verify-omb/SKILL.md</td><td>on-demand · skill-runtime</td><td>194 → 194 <span class="bar"><span class="fill gone" style="width:100%"></span></span></td><td>—</td><td>0</td><td><span class="pill ">keep-prose</span></td></tr>
+</table>
+<h2>4. 逐条盘点：42 条规则现在谁在管</h2>
+<p>每行是一条原来只存在于文字里的规则。<span class="k">before</span> 是改动前谁在管（<span class="k">prose</span> 表示没人管），<span class="k">after</span> 是现在谁在管。</p>
+<table><tr><th>id</th><th>出处</th><th>原文（截断）</th><th>before</th><th>after</th><th>执行物 / 探针</th><th>裁决</th></tr>
+<tr><td class="k">AGENTS-01</td><td class="k">AGENTS.md</td><td class="quote">Issues 与 specs 存放在 GitHub Issues</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">AGENTS-02</td><td class="k">AGENTS.md</td><td class="quote">Canonical labels 的唯一来源</td><td>prose</td><td>type+test</td><td class="k note">ai-docs/policy/triage.ts · labels-doc-drift</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">AGENTS-03</td><td class="k">AGENTS.md</td><td class="quote">ADR 在 `docs/adr/`</td><td>prose</td><td>test</td><td class="k note">ai-docs/checks/adr.ts · adr-duplicate-number</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">WB-01</td><td class="k">workbench/AGENTS.md</td><td class="quote">Never verify a mutation against the live app</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">WB-02</td><td class="k">workbench/AGENTS.md</td><td class="quote">UI changes follow [`DESIGN.md`](DESIGN.md).</td><td>prose</td><td>lint</td><td class="k note">ai-docs/checks/design.ts · design-palette-class</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">WB-03</td><td class="k">workbench/AGENTS.md</td><td class="quote">belongs in a type, a test or a lint rule</td><td>prose</td><td>type+test+lint</td><td class="k note">ai-docs/checks/index.ts</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">WB-04</td><td class="k">workbench/AGENTS.md</td><td class="quote">do not narrate the next line</td><td>prose</td><td>lint</td><td class="k note">ai-docs/checks/comments.ts · comment-narration</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">WB-05</td><td class="k">workbench/AGENTS.md</td><td class="quote">suppress a lint rule that guards correctness</td><td>prose</td><td>lint</td><td class="k note">ai-docs/checks/comments.ts · comment-history</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">LABELS-01</td><td class="k">docs/agents/triage-labels.md</td><td class="quote">Canonical labels 的唯一来源</td><td>prose</td><td>type+test</td><td class="k note">ai-docs/policy/triage.ts · labels-doc-drift</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">LABELS-02</td><td class="k">docs/agents/triage-labels.md</td><td class="quote">表格不再手写</td><td>prose</td><td>script</td><td class="k note">ai-docs/checks/labels.ts · labels-doc-drift</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">ISSUE-01</td><td class="k">docs/agents/issue-tracker.md</td><td class="quote">只向本 repo 提交 issue</td><td>prose</td><td>test</td><td class="k note">ai-docs/checks/issue-target.ts · issue-upstream-guard</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">ISSUE-02</td><td class="k">docs/agents/issue-tracker.md</td><td class="quote">所有操作走 `gh` CLI</td><td>prose</td><td>script</td><td class="k note">ai-docs/checks/issue-target.ts</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">ISSUE-03</td><td class="k">docs/agents/issue-tracker.md</td><td class="quote">gh issue close --comment</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">ISSUE-04</td><td class="k">docs/agents/issue-tracker.md</td><td class="quote">Blocked by:</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">ISSUE-05</td><td class="k">docs/agents/issue-tracker.md</td><td class="quote">Number space</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">ISSUE-06</td><td class="k">docs/agents/issue-tracker.md</td><td class="quote">PRs as a request surface: **no**</td><td>prose</td><td>type</td><td class="k note">ai-docs/policy/triage.ts</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">DOMAIN-01</td><td class="k">docs/agents/domain.md</td><td class="quote">读 `docs/adr/`</td><td>prose</td><td>test</td><td class="k note">ai-docs/checks/adr.ts · adr-duplicate-number</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">DOMAIN-02</td><td class="k">docs/agents/domain.md</td><td class="quote">不要假设它存在，也不要提前创建</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">DOMAIN-03</td><td class="k">docs/agents/domain.md</td><td class="quote">没有 `GLOSSARY.md`</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill no">delete</span></td></tr>
+<tr><td class="k">DOMAIN-04</td><td class="k">docs/agents/domain.md</td><td class="quote">如果你的输出与现有 ADR 矛盾</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">DESIGN-01</td><td class="k">workbench/DESIGN.md</td><td class="quote">**No raw colours.**</td><td>prose</td><td>lint</td><td class="k note">ai-docs/checks/design.ts · design-palette-class</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">DESIGN-02</td><td class="k">workbench/DESIGN.md</td><td class="quote">src/lib/skins.test.ts</td><td>test</td><td>test</td><td class="k note"></td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">DESIGN-03</td><td class="k">workbench/DESIGN.md</td><td class="quote">No 16px or 18px body text</td><td>prose</td><td>lint</td><td class="k note">ai-docs/checks/design.ts · design-inbetween-radius</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">DESIGN-04</td><td class="k">workbench/DESIGN.md</td><td class="quote">**Three weights:**</td><td>prose</td><td>lint</td><td class="k note">ai-docs/policy/design.ts</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">DESIGN-05</td><td class="k">workbench/DESIGN.md</td><td class="quote">**No in-between values**</td><td>prose</td><td>lint</td><td class="k note">ai-docs/checks/design.ts · design-inbetween-radius</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">DESIGN-06</td><td class="k">workbench/DESIGN.md</td><td class="quote">**Use the 4px grid.**</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">DESIGN-07</td><td class="k">workbench/DESIGN.md</td><td class="quote">pnpm check:contrast</td><td>script+test</td><td>script+test</td><td class="k note"></td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">DESIGN-08</td><td class="k">workbench/DESIGN.md</td><td class="quote">**Sentence case everywhere.**</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">CONTRIB-01</td><td class="k">workbench/CONTRIBUTING.md</td><td class="quote">pnpm typecheck</td><td>script</td><td>script+test</td><td class="k note">ai-docs/checks/links.ts · docs-missing-script</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">CONTRIB-02</td><td class="k">workbench/CONTRIBUTING.md</td><td class="quote">Run `pnpm i18n:check`</td><td>script</td><td>script</td><td class="k note"></td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">CONTRIB-03</td><td class="k">workbench/CONTRIBUTING.md</td><td class="quote">Add `server/drivers/&lt;name&gt;.ts` implementing `ProviderDriver`</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">CONTRIB-04</td><td class="k">workbench/CONTRIBUTING.md</td><td class="quote">Every PR runs locale validation</td><td>script</td><td>script</td><td class="k note"></td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">README-01</td><td class="k">workbench/README.md</td><td class="quote">pnpm package:mac</td><td>script</td><td>script+test</td><td class="k note">ai-docs/checks/links.ts · docs-missing-script</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">ADR2-01</td><td class="k">docs/adr/0002-upstream-references.md</td><td class="quote">33 个文件 / 75 行</td><td>prose</td><td>test</td><td class="k note">ai-docs/policy/upstream.ts · upstream-brand-count-drift</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">ADR2-02</td><td class="k">docs/adr/0002-upstream-references.md</td><td class="quote">上游运营域名（小写）白名单</td><td>prose</td><td>test</td><td class="k note">ai-docs/checks/upstream.ts · upstream-unlisted-domain</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">ADR3-01</td><td class="k">docs/adr/0003-linux-package-acceptance.md</td><td class="quote">可直接运行的脚本</td><td>script</td><td>script</td><td class="k note"></td><td><span class="pill warn">trim</span></td></tr>
+<tr><td class="k">ADR6-01</td><td class="k">docs/adr/0006-deepening-campaign.md</td><td class="quote">Ratchet 只降不升</td><td>prose</td><td>script+test</td><td class="k note">ai-docs/lib/ratchet.ts</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">SKILL-01</td><td class="k">workbench/skills/create-verification-skill/SKILL.md</td><td class="quote">must contain YAML frontmatter and these sections</td><td>prose</td><td>test</td><td class="k note">ai-docs/checks/skills.ts · skill-name-dir</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">SKILL-02</td><td class="k">workbench/skills/publish-to-netlify/site-record.md</td><td class="quote">the shape below is version 1 and stays stable</td><td>prose</td><td>type+test</td><td class="k note">ai-docs/types/site-record.ts · site-record-version</td><td><span class="pill ok">codify</span></td></tr>
+<tr><td class="k">SKILL-03</td><td class="k">workbench/skills/video-studio/SKILL.md</td><td class="quote">Replace only the JSON in its `storyboard-data` block</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">SKILL-04</td><td class="k">workbench/skills/data-dashboards/SKILL.md</td><td class="quote">Before you hand it over</td><td>prose</td><td>prose</td><td class="k note"></td><td><span class="pill ">keep-prose</span></td></tr>
+<tr><td class="k">SKILL-05</td><td class="k">workbench/skills/video-studio/SKILL.md</td><td class="quote">Settings cap clips per reply and dollars per day</td><td>script</td><td>script</td><td class="k note"></td><td><span class="pill warn">trim</span></td></tr>
+</table>
+<h2>5. 文字没抓到的，代码抓到了</h2>
+<ul>
+<li><b>ADR 编号重复</b>：<span class="k">0005</span> 被两份文档同时使用。domain.md 只说“读 docs/adr/”，没有任何检查；<span class="k">adr-structure</span> 现在会失败（已重编号为 0006）。</li>
+<li><b>9 处死链</b>：DESIGN / CONTRIBUTING / threat_model 指向已不存在的 <span class="k">docs/</span> 树（<span class="k">docs/ci.md</span>、<span class="k">docs/localization.md</span>、<span class="k">docs/verification/README.md</span>…）。<span class="k">docs-rot</span> 抓出全部，改成真实路径。</li>
+<li><b>357 条注释违规</b>：旧 AGENTS.md 的注释政策是纯文字，46660 条注释里 357 条违反（280 条在记录历史、48 条 suppress、25 条注释掉的代码、3 条 banner）。</li>
+<li><b>411 条设计违规</b>：DESIGN.md 写“No raw colours / No in-between values / 三档字重”，组件里 202 个调色板类、111 个任意圆角、75 处裸色值、21 处 16/18px、2 处 700 字重。</li>
+<li><b>1 条过期命令</b>：threat_model 的 <span class="k">pnpm broker:test</span> 没有对应脚本。</li>
+<li><b>白名单可核对</b>：ADR-0002 的 <span class="k">33 文件 / 75 行</span> 与 37 个域名文件，现在逐文件比对；新增一行、多一行、少一个文件都会红。</li>
+</ul>
+<h2>6. 消融：同一份 16 处缺陷的 fixture，三种上下文</h2>
+<p>三个子代理接到同一个任务（只读同一棵 fixture，输出 <span class="k">{file,line,issue}</span>）。A 只拿到改动前的文字规则；B 只拿到检查器输出；C 两者都有。评分按植入清单逐条对齐文件与行号。</p>
+<table><tr><th>上下文</th><th>缺陷召回</th><th>文件召回</th><th>误报</th><th>提示 tokens</th><th>耗时</th><th>每召回一处成本</th></tr>
+<tr><td class="k">prose only</td><td>75% <span class="bar"><span class="fill warn" style="width:75%"></span></span></td><td>100%</td><td>1</td><td>3,322</td><td>170.8 s</td><td>277</td></tr>
+<tr><td class="k">checker output</td><td>81% <span class="bar"><span class="fill warn" style="width:81%"></span></span></td><td>100%</td><td>0</td><td>1,150</td><td>131.7 s</td><td>88</td></tr>
+<tr><td class="k">prose + checker</td><td>100% <span class="bar"><span class="fill good" style="width:100%"></span></span></td><td>100%</td><td>0</td><td>4,121</td><td>154.4 s</td><td>258</td></tr>
+</table>
+<p class="note">单轮、单模型、fixture 很小：这是方向证据，不是统计显著性。读数要点：只给文字 3,322 tokens 拿到 12/16；只给检查输出 1,150 tokens 拿到 13/16 且 0 误报；两者都给 4,121 tokens 拿到 16/16。检查臂丢的 3 条不是没看见，而是把“三行缺失”合并成了一条报告。所以文字剩下的可测价值是“别合并”的枚举纪律，而不是规则知识；把这条纪律写进检查输出格式，比保留 5KB 规则文本便宜。</p>
+<h2>7. 还留在文字里的，为什么值得留</h2>
+<ul>
+<li><span class="k">AGENTS-01</span> Issues 与 specs 存放在 GitHub Issues — Where the tracker is, not how to use it: one line, always-on.</li>
+<li><span class="k">WB-01</span> Never verify a mutation against the live app — A judgement about what a run may touch; no test can see intent.</li>
+<li><span class="k">ISSUE-03</span> gh issue close --comment — A trap in a vendor CLI: no local test can run gh.</li>
+<li><span class="k">ISSUE-05</span> Number space — 判断类，机器判不了</li>
+<li><span class="k">DOMAIN-04</span> 如果你的输出与现有 ADR 矛盾 — 判断类，机器判不了</li>
+<li><span class="k">DESIGN-06</span> **Use the 4px grid.** — A judgement about when an arbitrary value is deliberate; 4075 arbitrary values exist, so a blunt lint would be noise.</li>
+<li><span class="k">DESIGN-08</span> **Sentence case everywhere.** — 判断类，机器判不了</li>
+<li><span class="k">CONTRIB-03</span> Add `server/drivers/&lt;name&gt;.ts` implementing `ProviderDriver` — Structural advice, checked by the type system once the file exists.</li>
+<li><span class="k">SKILL-03</span> Replace only the JSON in its `storyboard-data` block — 判断类，机器判不了</li>
+<li><span class="k">SKILL-04</span> Before you hand it over — A checklist for taste; the mechanical parts are in the tool schema.</li>
+</ul>
+<p class="note">另有 8 条改成一句指针（已被别处执行，或属于厂商帮助文本），1 条删除（指向不存在的 GLOSSARY.md / 失效路径）。研究文档不删：加了状态头，标成历史，任何加载器都不会自动读它。</p>
+<h2>8. 代价与复现</h2>
+<p>新增 <span class="k">ai-docs/</span>：10 个检查、18 个探针、42 条规则记录、1 份基线；检查总耗时 1325 ms/次，CI 里跑一次，不进每轮上下文。oxlint 仍是 164 ms，两者互不替代。</p>
+<pre>node --experimental-strip-types ai-docs/cli.ts check     # 10 checks, ratchet
+node --experimental-strip-types ai-docs/cli.ts probe     # 18 mutations
+node --experimental-strip-types ai-docs/cli.ts inventory # token ledger
+node --experimental-strip-types --test ai-docs/tests/*.test.ts
+node --experimental-strip-types ai-docs/record.ts        # asciinema cast</pre>
+<p class="note">证据：ai-docs/evidence/{checks,probes,inventory-before,inventory-after,ab}.json · 录屏 session.cast · 截图 report.png · 逐条清单 registry.ts</p>
+</main></body></html>

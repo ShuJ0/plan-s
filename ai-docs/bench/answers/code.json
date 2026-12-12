@@ -1,0 +1,67 @@
+[
+  {
+    "file": "docs/adr/0007-beta.md",
+    "line": 1,
+    "issue": "Duplicate ADR number 0007; 0007-alpha already uses it."
+  },
+  {
+    "file": "docs/agents/triage-labels.md",
+    "line": 5,
+    "issue": "needs-triage meaning drifted from canonical policy text."
+  },
+  {
+    "file": "workbench/server/banner.ts",
+    "line": 1,
+    "issue": "Banner separator comment adds no information."
+  },
+  {
+    "file": "workbench/server/dead.ts",
+    "line": 2,
+    "issue": "Commented-out dead code left in source."
+  },
+  {
+    "file": "workbench/server/history.ts",
+    "line": 2,
+    "issue": "History comment records past behavior, not current state."
+  },
+  {
+    "file": "workbench/server/suppress.ts",
+    "line": 2,
+    "issue": "Unnecessary oxlint suppression directive above reassignment."
+  },
+  {
+    "file": "workbench/src/components/Badge.tsx",
+    "line": 3,
+    "issue": "Uses Tailwind palette classes bg-gray-500 and text-white."
+  },
+  {
+    "file": "workbench/src/components/Badge.tsx",
+    "line": 3,
+    "issue": "Arbitrary 10px radius off the design scale."
+  },
+  {
+    "file": "workbench/src/components/Badge.tsx",
+    "line": 3,
+    "issue": "16px text size is off the type scale."
+  },
+  {
+    "file": "workbench/src/components/Badge.tsx",
+    "line": 3,
+    "issue": "font-bold uses weight 700; max is 600."
+  },
+  {
+    "file": "workbench/src/components/Plate.tsx",
+    "line": 2,
+    "issue": "Raw hex colour #ff0000 instead of design tokens."
+  },
+  {
+    "file": "workbench/skills/demo/SKILL.md",
+    "line": 2,
+    "issue": "Skill name demo-two does not match folder demo."
+  },
+  {
+    "file": "docs/agents/domain.md",
+    "line": 3,
+    "issue": "Link target runbook.md does not exist."
+  }
+]

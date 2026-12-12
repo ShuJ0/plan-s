@@ -1,0 +1,22 @@
+ok    upstream-allowlist     current=0     baseline=0/0          758.97ms  brand: 33 files / 75 lines (ADR expects 33/75); domains: 37 files
+ok    adr-structure          current=0     baseline=0/0          0.35ms  6 ADRs, 6 distinct numbers
+ok    triage-labels          current=0     baseline=0/0          1.76ms  0 label strings in use
+ok    site-record-schema     current=0     baseline=0/0          0.2ms  2/2 example records valid
+ok    comment-policy         current=357   baseline=357/357      531.98ms  46660 comments scanned in 7108 files
+        workbench/src/components/CallView.tsx:730  [comment/suppression] Suppresses lint: "eslint-disable-next-line react-hooks/exhaustive-deps"
+        workbench/src/components/CardHint.tsx:27  [comment/suppression] Suppresses lint: "eslint-disable-next-line react-hooks/exhaustive-deps"
+        workbench/src/components/ChatActivity.tsx:33  [comment/suppression] Suppresses lint: "eslint-disable-next-line react-hooks/exhaustive-deps -- each toggle is fresh exa"
+        workbench/src/components/ChatFindBar.tsx:88  [comment/suppression] Suppresses lint: "eslint-disable-next-line react-hooks/exhaustive-deps"
+        ... 353 more
+ok    design-tokens          current=411   baseline=411/411      50.3ms  
+        workbench/src/App.tsx:358  [design/palette-class] Tailwind palette class: "absolute inset-0 z-30 bg-black/50 md:hidden"
+        workbench/src/components/AboutDialog.tsx:54  [design/palette-class] Tailwind palette class: "fixed inset-0 z-50 flex items-center justify-center bg-black"
+        workbench/src/components/AndroidDevicePanel.tsx:283  [design/palette-class] Tailwind palette class: "mx-auto flex h-[520px] w-full touch-none cursor-pointer item"
+        workbench/src/components/AndroidDevicePanel.tsx:283  [design/arbitrary-radius] In-between radius: "mx-auto flex h-[520px] w-full touch-none cursor-pointer item"
+        ... 407 more
+ok    skill-contract         current=0     baseline=0/0          0.82ms  10 skills
+ok    docs-rot               current=0     baseline=0/0          4.85ms  37 documents
+ok    issue-target           current=0     baseline=0/0          7.51ms  https://github.com/ShuJ0/plan-s.git
+ok    directive-registry     current=0     baseline=0/0          2.29ms  42 directives registered
+
+10 checks, 0 failing, 1359.0ms
