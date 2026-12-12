@@ -24,6 +24,8 @@ export type LocalVmStatus = ContainerComputerStatus & {
   backend: LocalVmBackendKind;
   /** Whether this desktop may be stopped because it is idle right now. */
   idleStoppable: boolean;
+  /** The VM and the account this app connects as, in Lume's own names; absent for containers. */
+  lume?: { vm: string; user: string };
 };
 
 export type LocalVmWake = {

@@ -4,20 +4,19 @@ import { waitForLocalVmReady } from "@/lib/local-vm-readiness";
 import type { LocaleKey } from "@/locales";
 import {
   AlertTriangle,
-  Check,
   Cloud,
   Loader2,
   Moon,
-  RotateCcw,
   Square,
   Trash2,
 } from "lucide-react";
 import { SettingsSkeletonRows } from "./settings/SettingsStates";
-import { Card, CommandLine, LearnMore, SETTINGS_INLINE_INPUT, Segmented, StatusDot } from "./SettingsPrimitives";
+import { Card, LearnMore, SETTINGS_INLINE_INPUT, Segmented, StatusDot } from "./SettingsPrimitives";
 import { MacLocalControl } from "./MacLocalControl";
 import { Select } from "./Select";
 import { cn } from "@/lib/cn";
 import { localizeComputerProblem } from "@/lib/computer-messages";
+import { ActionButton, PrivateDesktopSetupCard, type Action } from "./PrivateDesktopSetup";
 import { computerInventoryRequest, jsonPostRequest, type ComputerApiRequest } from "@/lib/computer-requests";
 import { useSettingsStore } from "@/state/store-domains";
 import { VpsComputersCard } from "./VpsComputersCard";
@@ -38,10 +37,11 @@ export {
   type VpsComputerInventoryInstance,
 };
 
-type Action = "pull" | "run" | "start" | "stop" | "remove" | "recreate";
-
 interface Status {
   platform: string;
+  backend?: "container" | "lume";
+  /** The VM and the account this app connects as, in Lume's own names; absent for containers. */
+  lume?: { vm: string; user: string };
   runtime: string | null;
   available: string[];
   daemonUp: boolean;
@@ -564,50 +564,6 @@ export function LocalVmInventoryCard({
   );
 }
 
-/** A numbered step: the 20 px ink 6% circle centred in the 32 px leading slot, its text at the icon-card edge. */
-function Step({ n, title, done, children }: { n: number; title: string; done: boolean; children?: React.ReactNode }) {
-  return (
-    <div className="flex gap-3" data-vm-step={n}>
-      <span className="flex size-8 shrink-0 items-start justify-center pt-0.5">
-        <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-ink/[0.06] text-[12px] font-medium leading-4 text-ink-secondary">
-          {done ? <Check size={12} /> : n}
-        </span>
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className={cn("text-[14px] leading-5", done ? "text-ink-secondary" : "text-ink")}>{title}</div>
-        {!done && children && <div className="mt-2 flex flex-col items-start gap-2 [&>*]:max-w-full">{children}</div>}
-      </div>
-    </div>
-  );
-}
-
-function ActionButton({
-  action,
-  pending,
-  children,
-  onClick,
-  danger = false,
-}: {
-  action: Action;
-  pending: Action | null;
-  children: React.ReactNode;
-  onClick: () => void;
-  danger?: boolean;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      aria-busy={pending === action}
-      disabled={pending !== null}
-      data-danger={danger ? "" : undefined}
-      className={cn(danger ? "settings-quiet flex cursor-pointer items-center gap-1.5" : "ui-button ui-button-md cursor-pointer rounded-full", "disabled:opacity-50")}
-    >
-      {pending === action && <Loader2 size={13} className="animate-spin" />}
-      {children}
-    </button>
-  );
-}
-
 // Mirrors localVm.idleTimeoutMinutes in server/config.ts; the server is the authority.
 const MIN_LOCAL_VM_IDLE_TIMEOUT_MINUTES = 5;
 const MAX_LOCAL_VM_IDLE_TIMEOUT_MINUTES = 1_440;
@@ -700,22 +656,92 @@ export function LocalVmIdleTimeoutSetting({
   );
 }
 
-/** A command, behind a quiet Show (no native triangle). */
-function ShowCommand({ label, command }: { label: string; command: string }) {
-  const [open, setOpen] = useState(false);
-  return <div className="flex w-full flex-col gap-2">
-    <button type="button" aria-expanded={open} className="settings-quiet -ml-1.5 cursor-pointer self-start" onClick={() => setOpen((value) => !value)}>{label}</button>
-    {open && <CommandLine command={command} />}
-  </div>;
+/** The safety promise in the backend's own terms: a managed container sandbox, or the person's own macOS VM. */
+export function safetyText({ backend, perBot, path }: { backend?: "container" | "lume"; perBot: boolean; path: string }) {
+  if (backend === "lume") return { short: t("vm.safety.lumeShort"), long: t("vm.safety.lume") };
+  return {
+    short: t(perBot ? "vm.safety.perBotShort" : "vm.safety.sharedShort", { path }),
+    long: t(perBot ? "vm.safety.perBot" : "vm.safety.shared", { path }),
+  };
 }
 
 /** Safety and storage in two lines, the rest behind Learn more. */
-function SafetyLine({ perBot, path }: { perBot: boolean; path: string }) {
+export function SafetyLine({ perBot, path, backend }: { perBot: boolean; path: string; backend?: "container" | "lume" }) {
   const [more, setMore] = useState(false);
+  const copy = safetyText({ backend, perBot, path });
   return <div className="flex flex-col gap-1 text-[13px] leading-[18px] text-ink-secondary">
-    <p>{t(perBot ? "vm.safety.perBotShort" : "vm.safety.sharedShort", { path })}{" "}<LearnMore onClick={() => setMore((value) => !value)} /></p>
-    {more && <p className="text-[12px] leading-4">{t(perBot ? "vm.safety.perBot" : "vm.safety.shared", { path })}</p>}
+    <p>{copy.short}{" "}<LearnMore onClick={() => setMore((value) => !value)} /></p>
+    {more && <p className="text-[12px] leading-4">{copy.long}</p>}
   </div>;
+}
+
+/** The fields the safety card reads from either backend. */
+export interface PrivateDesktopSafetyStatus {
+  backend?: "container" | "lume";
+  container: "running" | "stopped" | "missing";
+  workspace_guest_path: string;
+  workspace_path: string;
+  driver_version: string;
+  image_ref: string;
+  base_image_ref: string;
+  container_name: string;
+  lume?: { vm: string; user: string };
+}
+
+/** One "Label: value" line per storage fact: the durable folder and image, or the Lume VM's own names. */
+export function safetyDetailLines(status: PrivateDesktopSafetyStatus | null): string[] {
+  if (status?.backend === "lume") {
+    return t("vm.safety.lumeDetails", {
+      vm: status.lume?.vm ?? status.container_name,
+      driver: status.driver_version || t("vm.safety.notReported"),
+    }).split(" · ");
+  }
+  return [
+    ...t("vm.safety.workspace", {
+      path: status?.workspace_path ?? t("vm.safety.notCreated"),
+      driver: status?.driver_version ?? "0.37.0",
+      image: status?.image_ref ?? t("vm.safety.notPrepared"),
+    }).split(" · "),
+    ...(status?.base_image_ref ? [t("vm.safety.baseImage", { image: status.base_image_ref })] : []),
+  ];
+}
+
+/** The safety and storage card: the promise, then stop and delete when they apply, then one detail per line. */
+export function PrivateDesktopSafetyCard({ status, perBot, existing, pending, act }: {
+  status: PrivateDesktopSafetyStatus | null;
+  perBot: boolean;
+  existing: boolean;
+  pending: Action | null;
+  act: (action: Action) => Promise<void>;
+}) {
+  return (
+    <Card title={t("vm.safety.title")}>
+      <SafetyLine perBot={perBot} path={status?.workspace_guest_path ?? "/home/cua/workspace"} backend={status?.backend} />
+      {existing && (
+        <div className="flex flex-wrap gap-2">
+          {status?.container === "running" && (
+            <ActionButton action="stop" pending={pending} onClick={() => void act("stop")}>
+              <Square size={12} /> {t("vm.safety.stop")}
+            </ActionButton>
+          )}
+          {/* A Lume VM is managed outside this app, so deleting one here is not offered. */}
+          {status?.backend !== "lume" && (
+            <ActionButton action="remove" pending={pending} onClick={() => void act("remove")} danger>
+              <Trash2 size={12} /> {perBot ? t("vm.safety.deleteLegacy") : t("vm.safety.deleteVm")}
+            </ActionButton>
+          )}
+        </div>
+      )}
+      {/* One detail per line, "Label: value"; only an image's digest may break anywhere, never a word. */}
+      <div data-vm-folder="" className="flex flex-col font-mono text-[12px] leading-4 text-ink-secondary">
+        {safetyDetailLines(status).map((detail) => {
+          const at = detail.indexOf(": ");
+          const value = at < 0 ? detail : detail.slice(at + 2);
+          return <span key={detail} className="block">{at < 0 ? null : detail.slice(0, at + 2)}<span className={/[@:]sha256|^sha256|[0-9a-f]{24,}/.test(value) ? "[overflow-wrap:anywhere]" : "break-words"}>{value}</span></span>;
+        })}
+      </div>
+    </Card>
+  );
 }
 
 export function LocalComputerSection({ privateOnly = false }: { privateOnly?: boolean }) {
@@ -1131,15 +1157,9 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
   const c = status?.commands;
   const ready = status?.ready === true;
   const existing = status?.container !== "missing";
-  const needsRecreate = Boolean(
-    existing &&
-      (!status?.imageMatches ||
-        !status?.managed ||
-        status?.network === "unsafe" ||
-        status?.security === "unsafe" ||
-        status?.persistence === "unsafe"),
-  );
   const unavailable = !loading && !status;
+  // Lume reports fixed English sentences; container problems keep the server's wording on this page.
+  const problem = status?.backend === "lume" ? localizeComputerProblem(status.problem) : status?.problem;
   const host = status?.platform === "darwin" ? t("vm.host.mac") : t("vm.host.computer");
   const perBot = status?.mode === "per-bot";
   const perBotRuntimeUnsupported = perBot && status?.runtime === "container";
@@ -1177,7 +1197,9 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
         title={t("vm.main.title")}
         subtitle={perBot
           ? t("vm.main.perBotSubtitle", { host })
-          : t("vm.main.sharedSubtitle", { host })}
+          : status?.backend === "lume"
+            ? t("vm.main.sharedSubtitleLume", { host })
+            : t("vm.main.sharedSubtitle", { host })}
       >
         <div className="flex flex-wrap items-center gap-2">
           <span aria-live="polite" className="mr-auto flex items-center text-[13px] leading-[18px] text-ink-secondary">
@@ -1192,7 +1214,7 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
                     ? t("vm.main.perBotUnsupported")
                   : ready
                     ? t("vm.main.ready")
-                    : (status?.problem ?? t("vm.main.notReady"))}
+                    : (problem ?? t("vm.main.notReady"))}
           </span>
           <button
             onClick={() => {
@@ -1205,7 +1227,7 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
           >
             {t("vm.main.recheck")}
           </button>
-          {ready && !perBot && (
+          {ready && !perBot && status?.backend !== "lume" && (
             <a
               href={status?.viewer_url ?? c?.view}
               target="_blank"
@@ -1252,92 +1274,7 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
         {policyPending && <div className="mt-2 flex items-center gap-1.5 text-[12px] text-ink-secondary"><Loader2 size={12} className="animate-spin" /> {t("vm.saving")}</div>}
       </Card>
 
-      <Card title={t("vm.setup.title")} subtitle={t("vm.setup.subtitle")}>
-        <div className="flex flex-col gap-4">
-          <Step n={1} title={t("vm.setup.step1")} done={Boolean(status?.runtime)}>
-            <div className="text-[13px] leading-relaxed text-ink-secondary">
-              {t("vm.setup.step1Detail")}
-            </div>
-            {c?.install ? (
-              <CommandLine command={c.install} />
-            ) : (
-              <a href="https://podman.io/docs/installation" target="_blank" rel="noreferrer" className="text-[13px] text-accent hover:underline">
-                {t("vm.setup.podmanGuide")}
-              </a>
-            )}
-          </Step>
-
-          <Step
-            n={2}
-            title={
-              status?.runtime && !status.daemonUp
-                ? t("vm.setup.step2Open", { runtime: status.runtime })
-                : t("vm.setup.step2")
-            }
-            done={Boolean(status?.daemonUp)}
-          >
-            {!status?.runtime ? null : c?.runtimeStart ? (
-              <CommandLine command={c.runtimeStart} />
-            ) : (
-              <div className="text-[13px] text-ink-secondary">{t("vm.setup.step2Detail")}</div>
-            )}
-          </Step>
-
-          <Step n={3} title={t("vm.setup.step3")} done={Boolean(status?.image)}>
-            {status?.daemonUp && (
-              <ActionButton action="pull" pending={pending} onClick={() => void act("pull")}>{t("vm.setup.prepare")}</ActionButton>
-            )}
-            {c?.pull && <ShowCommand label={t("vm.setup.showPull")} command={c.pull} />}
-          </Step>
-
-          <Step
-            n={4}
-            title={
-              perBot
-                ? t("vm.setup.step4PerBot")
-                : needsRecreate
-                  ? t("vm.setup.step4Recreate")
-                  : t("vm.setup.step4")
-            }
-            done={!perBot && ready}
-          >
-            {perBot ? (
-              <div className="text-[13px] leading-relaxed text-ink-secondary">
-                {perBotRuntimeUnsupported
-                  ? t("vm.setup.applePort")
-                  : t("vm.setup.perBotHint")}
-              </div>
-            ) : needsRecreate ? (
-              <>
-                <div className="flex gap-2 text-[13px] text-warning">
-                  <AlertTriangle size={15} className="mt-0.5 shrink-0" />
-                  <span>{status?.problem}</span>
-                </div>
-                {status?.image ? (
-                  <ActionButton action="recreate" pending={pending} onClick={() => void act("recreate")} danger>
-                    <RotateCcw size={13} /> {t("vm.setup.recreate")}
-                  </ActionButton>
-                ) : (
-                  <div className="text-[13px] text-ink-secondary">{t("vm.setup.prepareFirst")}</div>
-                )}
-              </>
-            ) : status?.container === "stopped" ? (
-              <>
-                <p className="text-[13px] text-ink-secondary">{t(status.stop_reason === "idle" ? "vm.stopped.idle" : "vm.stopped.detail")}</p>
-                <ActionButton action="start" pending={pending} onClick={() => void act("start")}>{t("vm.setup.start")}</ActionButton>
-              </>
-            ) : status?.container === "running" ? (
-              <div className="flex items-center gap-2 text-[13px] text-ink-secondary"><Loader2 size={13} className="animate-spin" /> {t("vm.setup.waiting")}</div>
-            ) : status?.image ? (
-              <>
-                <ActionButton action="run" pending={pending} onClick={() => void act("run")}>{t("vm.setup.start")}</ActionButton>
-                <p className="text-[13px] leading-relaxed text-ink-secondary">{t("vm.setup.idleHint")}</p>
-              </>
-            ) : null}
-            {c?.run && <ShowCommand label={t("vm.setup.showCommand")} command={c.run} />}
-          </Step>
-        </div>
-      </Card>
+      <PrivateDesktopSetupCard status={status} pending={pending} act={act} />
 
       {perBot && (
         <LocalVmInventoryCard
@@ -1361,33 +1298,7 @@ export function LocalComputerSection({ privateOnly = false }: { privateOnly?: bo
         </Card>
       )}
 
-      <Card title={t("vm.safety.title")}>
-        <SafetyLine perBot={perBot} path={status?.workspace_guest_path ?? "/home/cua/workspace"} />
-        {existing && (
-          <div className="flex flex-wrap gap-2">
-            {status?.container === "running" && (
-              <ActionButton action="stop" pending={pending} onClick={() => void act("stop")}>
-                <Square size={12} /> {t("vm.safety.stop")}
-              </ActionButton>
-            )}
-            <ActionButton action="remove" pending={pending} onClick={() => void act("remove")} danger>
-              <Trash2 size={12} /> {perBot ? t("vm.safety.deleteLegacy") : t("vm.safety.deleteVm")}
-            </ActionButton>
-          </div>
-        )}
-        {/* One detail per line, "Label: value"; only an image's digest may break anywhere, never a word. */}
-        <div data-vm-folder="" className="flex flex-col font-mono text-[12px] leading-4 text-ink-secondary">
-          {[...t("vm.safety.workspace", {
-            path: status?.workspace_path ?? t("vm.safety.notCreated"),
-            driver: status?.driver_version ?? "0.37.0",
-            image: status?.image_ref ?? t("vm.safety.notPrepared"),
-          }).split(" · "), ...(status?.base_image_ref ? [t("vm.safety.baseImage", { image: status.base_image_ref })] : [])].map((detail) => {
-            const at = detail.indexOf(": ");
-            const value = at < 0 ? detail : detail.slice(at + 2);
-            return <span key={detail} className="block">{at < 0 ? null : detail.slice(0, at + 2)}<span className={/[@:]sha256|^sha256|[0-9a-f]{24,}/.test(value) ? "[overflow-wrap:anywhere]" : "break-words"}>{value}</span></span>;
-          })}
-        </div>
-      </Card>
+      <PrivateDesktopSafetyCard status={status} perBot={perBot} existing={existing} pending={pending} act={act} />
       </>}
     </>
   );
