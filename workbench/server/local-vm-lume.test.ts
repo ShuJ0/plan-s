@@ -291,7 +291,21 @@ describe("the Lume private desktop's lifecycle", () => {
 
     expect(status.ready).toBe(false);
     expect(status.container).toBe("running");
-    expect(m.calls.filter((call) => call.startsWith("lume get"))).toHaveLength(3);
+    expect(m.calls.filter((call) => call.startsWith("lume get"))).toHaveLength(4);
+  });
+
+  it("does not claim a VM whose run never produced a running machine", async () => {
+    const m = machine({ vm: STOPPED, afterRun: STOPPED });
+    let clock = 0;
+    const backend = createLumeLocalVmBackend({
+      cfg: () => config({ backend: "lume" }), runner: m.run, platform: "darwin",
+      now: () => clock, sleep: async (ms: number) => { clock += ms; }, waitMs: 2_000, pollMs: 2_000,
+    });
+
+    const status = await backend.act("start", TARGET, { botId: "bot-1" });
+
+    expect(status.container).toBe("stopped");
+    expect(backend.mayStopWhenIdle({ ...status, container: "running" })).toBe(false);
   });
 
   it("stops with lume stop, records the stop time, and gives up the right to stop it when idle", async () => {

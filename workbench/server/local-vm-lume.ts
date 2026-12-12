@@ -189,12 +189,15 @@ export function createLumeLocalVmBackend(deps: LumeBackendDeps): LocalVmBackend 
     const isCurrent = wake.isCurrent ?? (() => true);
     await runner("lume", ["run", vm, "--detach", "--display", "none"], LUME_RUN_TIMEOUT_MS);
     startedByUs.add(vm);
+    current = await status(target);
     const deadline = now() + waitMs;
     while (!current.ready && isCurrent()) {
-      if (now() >= deadline) return current;
+      if (now() >= deadline) break;
       await sleep(Math.max(0, Math.min(pollMs, deadline - now())));
       current = await status(target);
     }
+    // A run that never produced a running VM is not ours to stop later, even if a person starts it afterwards.
+    if (current.container !== "running") startedByUs.delete(vm);
     return current;
   }
 
