@@ -5929,11 +5929,12 @@ function localVmTargetForThread(botId: string, threadId: string): LocalVmTarget 
   return poolLocalVmTarget(localVmSeatPool.assign(threadId, localVmPoolSeatHolder));
 }
 
-/** Records no affinity: a status probe must not steer a later turn's seat. */
+/** The one desktop the settings panel manages: the shared container target, or the configured Lume VM. */
 function localVmTargetForSettings(): LocalVmTarget {
   return localVmBackendKind(cfg) === "lume" ? lumeLocalVmTarget(cfg) : SHARED_LOCAL_VM_TARGET;
 }
 
+/** Records no affinity: a status probe must not steer a later turn's seat. */
 function localVmTargetForStatus(botId: string, threadId?: string): LocalVmTarget {
   if (localVmBackendKind(cfg) === "lume") return lumeLocalVmTarget(cfg);
   if (localVmMode(cfg) !== "pool") return localVmTargetForBot(botId);
