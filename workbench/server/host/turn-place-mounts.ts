@@ -1,13 +1,10 @@
 import type { AutoVmClaimSlot } from "../auto-vm-claims.ts";
 import { localVmMode, type AppConfig } from "../config.ts";
-import {
-  autoLocalVmAttachable, containerComputerFrame, containerComputerStatus, poolLocalVmTarget,
-  type ContainerComputerStatus, type LocalVmTarget, type Runtime,
-} from "../container-computer.ts";
+import { poolLocalVmTarget, type ContainerComputerStatus, type LocalVmTarget } from "../container-computer.ts";
 import type { ComputerIdleTimer } from "../computer-idle.ts";
 import type { SendTurnInput } from "../contracts.ts";
-import { containerComputerMcp } from "../local-vm-box.ts";
 import { gatedLocalComputer, type LocalComputerConnection } from "../local-computer.ts";
+import { localVmAttachable, type LocalVmBackend, type LocalVmStatus } from "../local-vm-backend.ts";
 import type { LocalVmLease } from "../local-vm-lease.ts";
 import type { LocalVmSeatHolder, LocalVmSeatPool } from "../local-vm-seat-pool.ts";
 import type { BurgerDesk } from "../skill-burger/desk.ts";
@@ -51,14 +48,14 @@ export type ComputerMountDeps = {
   bindTurnComputer: (owner: TurnOwner, resource: string, exclusive?: boolean) => Promise<void>;
   burgerDesk: BurgerDesk;
   cfg: AppConfig;
-  /** A status probe, never a start; Auto attaches only a desktop already seen and ready (or wakeable). */
-  containerComputerStatus: typeof containerComputerStatus;
   controlIntegration: (botId: string, threadId: string, generation: string, machine?: "this computer" | {
     localVmTarget?: LocalVmTarget;
     boxId?: string | null;
 }) => { url: string; token: string; };
   /** The desktop app's connection to this computer; only the server that app launched has one. */
   hostConnection: () => LocalComputerConnection | null;
+  /** The one seam this layer reads: a status probe only, never a start on its own. */
+  localVmBackend: LocalVmBackend;
   localVmIdleFor: (target: LocalVmTarget) => ComputerIdleTimer;
   localVmImageBusy: () => boolean;
   localVmLeaseFor: (target: LocalVmTarget) => LocalVmLease;
@@ -93,7 +90,7 @@ export type ComputerMountDeps = {
     }>) => void;
     onRejected: (failure: string, error?: unknown) => void;
 }) => NonNullable<SendTurnInput["integrations"]>["localComputer"];
-  readyLocalVmForTurn: (botId: string, target: LocalVmTarget, isCurrent: () => boolean, waitForRunning?: boolean) => Promise<ContainerComputerStatus>;
+  readyLocalVmForTurn: (botId: string, target: LocalVmTarget, isCurrent: () => boolean, waitForRunning?: boolean) => Promise<LocalVmStatus>;
   recordTurnPlace: (botId: string, threadId: string, place: Surface | null) => void;
   releaseLocalVmThread: (threadId: string) => void;
   state: MountState;
@@ -132,12 +129,12 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
   const localVmPreviewFor = (target: LocalVmTarget, claimThreadId: string): FrameCapture => () => {
     const owner = deps.localVmLeaseFor(target).current(deps.localVmOwnerBusy);
     if (owner && owner.threadId !== claimThreadId) throw new Error("the Local VM moved on to another turn");
-    return containerComputerFrame(undefined, undefined, target);
+    return deps.localVmBackend.frame(target);
   };
 
   /** The direct turn's claim: the target it mounted against or the one this thread already held; leased before the first
    * await, its lease and turn resources dropped when the readiness walk fails. */
-  const claimDirectLocalVm = async (request: TurnPlaceRequest, pinnedTarget?: LocalVmTarget): Promise<{ target: LocalVmTarget; runtime: Runtime; capture: FrameCapture }> => {
+  const claimDirectLocalVm = async (request: TurnPlaceRequest, pinnedTarget?: LocalVmTarget): Promise<{ target: LocalVmTarget; status: LocalVmStatus; capture: FrameCapture }> => {
     const { bot, owner } = request;
     const threadId = owner.threadId;
     const target = pinnedTarget ?? deps.state.threadTarget(threadId) ?? { ...deps.localVmTargetForThread(bot.id, threadId) };
@@ -171,7 +168,7 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
       dropLease();
       throw error;
     }
-    if (!localVm.ready || !localVm.runtime) {
+    if (!localVm.ready) {
       dropLease();
       throw new Error(`${localVm.problem ?? "the Local VM is not ready"} (Settings → Desktops & browser)`);
     }
@@ -183,7 +180,7 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
     }
     const capture = localVmPreviewFor(target, threadId);
     request.pin("vm");
-    return { target, runtime: localVm.runtime, capture };
+    return { target, status: localVm, capture };
   };
 
   /** The direct turn's Local VM: chosen is strict; Auto attaches only a desktop it has seen, and updates an old one. */
@@ -199,26 +196,31 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
       if (!deps.state.seenTarget(poolCandidate.key) && !request.automation) return { mounted: false, problem: "this Local VM has not been set up" };
     }
     const target = { ...deps.localVmTargetForThread(bot.id, threadId) };
-    let lazyReadyVm: { runtime: Runtime } | null = null;
+    let lazyReadyVm: LocalVmStatus | null = null;
     if (strict) {
-      const seen = request.automation === "schedule" ? null : await deps.containerComputerStatus(undefined, undefined, target).catch(() => null);
-      if (seen?.ready && seen.runtime && !deps.localVmUpdates.observe(target, seen) && !deps.localVmImageBusy() && !deps.localVmModeChangeBusy() && !deps.state.lifecycleBusy(target.key)) lazyReadyVm = { runtime: seen.runtime };
+      const seen = request.automation === "schedule" ? null : await deps.localVmBackend.status(target).catch(() => null);
+      if (seen?.ready && !deps.localVmUpdates.observe(target, seen) && !deps.localVmImageBusy() && !deps.localVmModeChangeBusy() && !deps.state.lifecycleBusy(target.key)) lazyReadyVm = seen;
     } else {
       if (!deps.state.seenTarget(target.key) && !request.automation) return { mounted: false, problem: "this Local VM has not been set up" };
-      let seen = await deps.containerComputerStatus(undefined, undefined, target).catch(() => null);
+      let seen = await deps.localVmBackend.status(target).catch(() => null);
       // An old desktop is updated, never swapped for this computer: an unattended run waits for it, a chat is told.
       if (deps.localVmUpdates.observe(target, seen)) {
         if (!request.automation) return { mounted: false, problem: "this Local VM is being updated", vmUpdate: deps.localVmUpdates.kick(target) };
         await deps.waitForLocalVmUpdate(target, threadId, request.isCurrent);
-        seen = await deps.containerComputerStatus(undefined, undefined, target).catch(() => null);
+        seen = await deps.localVmBackend.status(target).catch(() => null);
       }
-      if (!seen || !autoLocalVmAttachable(seen)) return { mounted: false, problem: "this Local VM is not ready" };
+      if (!seen || !localVmAttachable(seen)) return { mounted: false, problem: "this Local VM is not ready" };
       if (deps.localVmImageBusy() || deps.localVmModeChangeBusy() || deps.state.lifecycleBusy(target.key)) return { mounted: false, problem: "this Local VM is being started, stopped, or replaced" };
-      if (seen.ready && seen.runtime) lazyReadyVm = { runtime: seen.runtime };
+      if (seen.ready) lazyReadyVm = seen;
     }
     try {
       if (lazyReadyVm) {
-        const integration = containerComputerMcp(lazyReadyVm.runtime, deps.controlIntegration(bot.id, threadId, owner.generation), target, deps.burgerDesk.enabled());
+        const integration = deps.localVmBackend.computerMcp(
+          lazyReadyVm,
+          deps.controlIntegration(bot.id, threadId, owner.generation),
+          target,
+          deps.burgerDesk.enabled(),
+        );
         const lease = leaseOf("vm", request, target);
         held.set(lease, () => deps.releaseLocalVmThread(threadId));
         deps.state.setClaim(threadId, {
@@ -232,7 +234,12 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
         return { mounted: true, kind: "vm", integration, lease };
       }
       const claimed = await claimDirectLocalVm(request);
-      const integration = containerComputerMcp(claimed.runtime, deps.controlIntegration(bot.id, threadId, owner.generation), claimed.target, deps.burgerDesk.enabled());
+      const integration = deps.localVmBackend.computerMcp(
+        claimed.status,
+        deps.controlIntegration(bot.id, threadId, owner.generation),
+        claimed.target,
+        deps.burgerDesk.enabled(),
+      );
       const lease = leaseOf("vm", request, claimed.target);
       held.set(lease, () => deps.releaseLocalVmThread(threadId));
       deps.state.setClaim(threadId, {
@@ -271,14 +278,18 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
       deps.localVmIdleFor(target).touch();
       const vm = await deps.readyLocalVmForTurn(bot.id, target, request.isSetupCurrent);
       if (!request.isSetupCurrent()) throw request.setupCancelled("the turn stopped while its Local VM was being prepared");
-      if (!vm.ready || !vm.runtime) throw new Error(vm.problem ?? "the Local VM is not ready");
+      if (!vm.ready) throw new Error(vm.problem ?? "the Local VM is not ready");
       const current = deps.localVmLeaseFor(target).current(deps.localVmOwnerBusy);
       if (current?.threadId !== threadId || current.botId !== bot.id) throw new Error("the Local VM lease expired while preparing the turn");
       return {
         mounted: true,
         kind: "vm",
         lease,
-        integration: containerComputerMcp(vm.runtime, deps.controlIntegration(bot.id, threadId, owner.generation, { localVmTarget: target }), target),
+        integration: deps.localVmBackend.computerMcp(
+          vm,
+          deps.controlIntegration(bot.id, threadId, owner.generation, { localVmTarget: target }),
+          target,
+        ),
       };
     } catch (error) {
       release(lease);
