@@ -1,14 +1,33 @@
-// A stdio bridge into Cua Driver's MCP server in the Local VM.
+// A stdio bridge into Cua Driver's MCP server in the Local VM: a container runtime, or the person's Lume macOS VM over ssh.
 import { cuaExecArgs } from "./container-computer.ts";
 import { runMcpBridge } from "./mcp-bridge.ts";
 import { bridgeJournal } from "./saved-steps/journal-tap.ts";
 
-const [runtime, container, socket] = process.argv.slice(2);
-if (!runtime || !["docker", "podman", "container"].includes(runtime)) {
+// ssh joins its arguments into one remote shell command, so these are validated as shell words, not just argv.
+const SSH_TARGET = /^[A-Za-z_][A-Za-z0-9_-]{0,31}@(?:[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?|\[[0-9a-fA-F:]+\])$/;
+const SSH_SOCKET = /^\/[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/;
+const LUME_CUA_DRIVER = "/usr/local/bin/cua-driver";
+const SSH_ARGS = [
+  "-T",
+  "-o", "BatchMode=yes",
+  "-o", "ConnectTimeout=5",
+  "-o", "ServerAliveInterval=15",
+  "-o", "ServerAliveCountMax=3",
+];
+
+const [transport, containerOrHost, socket] = process.argv.slice(2);
+if (!transport || (transport !== "ssh" && !["docker", "podman", "container"].includes(transport))) {
   process.stderr.write("invalid Local VM runtime\n");
   process.exit(2);
 }
-if (!container || !/^[a-zA-Z0-9_.-]+$/.test(container) || !socket?.startsWith("/run/user/1000/")) {
+if (!containerOrHost || !socket) {
+  process.stderr.write("invalid Local VM connection\n");
+  process.exit(2);
+}
+const connectionValid = transport === "ssh"
+  ? SSH_TARGET.test(containerOrHost) && SSH_SOCKET.test(socket)
+  : /^[a-zA-Z0-9_.-]+$/.test(containerOrHost) && socket.startsWith("/run/user/1000/");
+if (!connectionValid) {
   process.stderr.write("invalid Local VM connection\n");
   process.exit(2);
 }
@@ -39,12 +58,20 @@ function textInputResultLine(line: string): string {
 }
 
 runMcpBridge({
-  command: runtime,
-  args: cuaExecArgs(["mcp", "--socket", socket], { container, interactive: true }),
+  command: transport === "ssh" ? "ssh" : transport,
+  args: transport === "ssh"
+    ? [
+        ...SSH_ARGS,
+        containerOrHost,
+        // Remote env, not the host's: the guest PATH has no cua-driver, and the update check would dirty stderr.
+        "env", "CUA_DRIVER_RS_UPDATE_CHECK=false", "CUA_DRIVER_RS_TELEMETRY_ENABLED=false",
+        LUME_CUA_DRIVER, "mcp", "--socket", socket, "--embedded",
+      ]
+    : cuaExecArgs(["mcp", "--socket", socket], { container: containerOrHost, interactive: true }),
   label: "Cua Driver",
   rewriteResponse: textInputResultLine,
   consoleChild: true,
-  // No liveness watchdog: the runtime CLI talks to a local daemon and fails fast on its own.
+  // No liveness watchdog: docker fails fast locally, and ssh's ServerAlive options end a half-open link.
   ...(controlUrl && controlToken ? { gate: { url: controlUrl, token: controlToken } } : {}),
   ...(journal ? { journal } : {}),
 });

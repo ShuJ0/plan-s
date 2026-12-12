@@ -188,6 +188,7 @@ describe("Local VM workspace status", () => {
     const status = sanitizeLocalVmWorkspaceStatus(ready);
     expect(status).toEqual({
       mode: "per-bot",
+      backend: "container",
       maxInstances: 2,
       container: "running",
       network: "loopback",
@@ -198,6 +199,35 @@ describe("Local VM workspace status", () => {
     });
     expect(status).not.toHaveProperty("viewer_url");
     expect(status).not.toHaveProperty("problem");
+  });
+
+  it("treats a Lume desktop as ready from its own screen, not from container hardening facts", () => {
+    const lume = {
+      mode: "shared",
+      backend: "lume",
+      container: "running",
+      network: "unknown",
+      security: "unknown",
+      persistence: "unknown",
+      desktopReady: true,
+      ready: true,
+      viewer_url: "",
+    };
+
+    expect(sanitizeLocalVmWorkspaceStatus(lume)).toEqual({
+      mode: "shared",
+      backend: "lume",
+      maxInstances: 0,
+      container: "running",
+      network: "unknown",
+      security: "unknown",
+      persistence: "unknown",
+      desktopReady: true,
+      ready: true,
+    });
+    expect(sanitizeLocalVmWorkspaceStatus({ ...lume, desktopReady: false }).ready).toBe(false);
+    expect(sanitizeLocalVmWorkspaceStatus({ ...lume, ready: false }).ready).toBe(false);
+    expect(readyLocalVmViewerUrl(lume)).toBeNull();
   });
 
   it("fails closed when any required readiness guard is unsafe", () => {

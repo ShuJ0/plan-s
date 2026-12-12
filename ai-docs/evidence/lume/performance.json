@@ -1,0 +1,58 @@
+{
+  "at": "2026-12-12T14:06:40.244Z",
+  "backend": "lume",
+  "vm": "botmac",
+  "guest": {
+    "macOS": "27.2.1",
+    "cuaDriver": "0.45.4",
+    "arch": "arm64",
+    "cpus": 4,
+    "memoryGb": 12
+  },
+  "transportChoices": {
+    "rawSshMedianMs": 79.7,
+    "lumeSshWrapperMedianMs": 360.4,
+    "note": "7 raw ssh runs vs 5 lume ssh runs, same command 'true'; the product uses raw ssh for the 4.5x lower round trip."
+  },
+  "mcp": {
+    "initMs": 228.53,
+    "toolsListMs": 3.48,
+    "tools": 62,
+    "getDesktopStateMs": [
+      110.44,
+      125.13
+    ],
+    "launchAppMs": 234.26,
+    "bringToFrontMs": 230.75,
+    "typeTextMs": 1001.66,
+    "source": "operation.json (real product adapter launch + real ssh + real guest daemon)"
+  },
+  "frames": {
+    "samples": 30,
+    "p50Ms": 214.1,
+    "p95Ms": 277.9,
+    "minMs": 179.7,
+    "maxMs": 325.8,
+    "pngBytes": 256254,
+    "transport": "one ssh: cua-driver call get_desktop_state --screenshot-out-file + base64 -i",
+    "source": "t154-evidence/frames-30.json"
+  },
+  "wake": {
+    "stoppedStatusMs": 34,
+    "lumeRunToReadyMs": 15448,
+    "statusAfterStartMs": 394,
+    "source": "t152-evidence/timeline.json"
+  },
+  "panel": {
+    "firstFrameMs": 3511,
+    "watchOnly": true,
+    "liveEntry": false,
+    "takeControl": false,
+    "source": "final-evidence/capture-panel.mjs"
+  },
+  "containerBaseline": {
+    "available": false,
+    "reason": "No Docker daemon and no initialized Podman machine on this host (same as spec #150); the container backend could not be exercised for a like-for-like latency comparison.",
+    "comparison": "Transport choices above compare direct ssh, the lume ssh wrapper, and one-ssh vs two-ssh frame capture; container numbers are from the existing container tests only."
+  }
+}

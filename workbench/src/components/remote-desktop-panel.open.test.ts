@@ -6,7 +6,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { AppState, Bot, InstanceInfo } from "@/state/store";
 
-const fixture = vi.hoisted(() => ({ owned: true, controls: [] as Array<{ action: string; controlLeaseId?: string }>, joins: [] as string[], viewerCloses: 0 }));
+const fixture = vi.hoisted(() => ({ owned: true, controls: [] as Array<{ action: string; controlLeaseId?: string }>, joins: [] as string[], viewerCloses: 0, vmStatus: {} as Record<string, unknown> }));
 vi.mock("./DesktopCapabilities", async (importOriginal) => ({
   ...await importOriginal<typeof import("./DesktopCapabilities")>(),
   useCaptionChrome: () => ({ padClass: undefined }),
@@ -28,6 +28,8 @@ vi.mock("@/state/store", async (importOriginal) => ({
       fixture.joins.push(path);
       return { joinUrl: "/vps-viewer/relay-1" };
     }
+    if (path === "/api/bots/scout/local-computer") return fixture.vmStatus;
+    if (path === "/api/bots/scout/local-computer/screenshot") return { image: "data:image/png;base64,FRAME" };
     return {};
   },
 }));
@@ -54,6 +56,7 @@ beforeEach(() => {
   fixture.controls = [];
   fixture.joins = [];
   fixture.viewerCloses = 0;
+  fixture.vmStatus = {};
   viewerClosedRelease("scout");
 });
 afterEach(() => {
@@ -111,6 +114,26 @@ it("a client whose host runs the bot on its Local VM takes and opens that deskto
   expect(fixture.controls).toEqual([{ action: "take", controlLeaseId: expect.stringMatching(/^[0-9a-f]{36}$/) }]);
   expect(fixture.joins).toEqual([`/api/bots/scout/local-computer/join?controlLeaseId=${lease}`]);
   expect(open).toHaveBeenCalledWith(new URL("/vps-viewer/relay-1", window.location.origin).toString(), expect.any(String), "scout");
+});
+
+it("a client whose host runs the bot on a Lume private desktop watches frames and is offered no live viewer", async () => {
+  fixture.vmStatus = { backend: "lume", ready: false, problem: "The Lume VM botmac is stopped. A turn that needs this desktop starts it.", viewer_url: "" };
+  const open = vi.fn(async () => true);
+  vi.stubGlobal("ogb", { desktopViewer: { open, close: vi.fn(async () => true), onState: () => () => {}, currentState: async () => ({ open: false, contextId: null }) } });
+  const container = document.createElement("div");
+  document.body.append(container);
+  root = createRoot(container);
+  flushSync(() => root!.render(createElement(BotEditorStore, { value: {
+    state: { ...initialState, instances: [engine], config: { box: { configured: true } } as AppState["config"] } as AppState,
+    dispatch: vi.fn(), flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {},
+  }, children: createElement(RemoteDesktopPanel, { bot: { ...bot, computer: "vm" } }) })));
+
+  await vi.waitFor(() => expect(document.body.textContent).toContain("The Lume VM botmac is stopped"));
+  expect(document.querySelector("[data-watch-only]")).not.toBeNull();
+  expect([...document.querySelectorAll("button")].some((button) => button.textContent?.trim() === "Take control")).toBe(false);
+  expect(document.body.textContent).not.toContain("Open the live desktop");
+  expect(fixture.joins).toEqual([]);
+  expect(open).not.toHaveBeenCalled();
 });
 
 it("a client whose host's Local VM is already held in another view is told so, and never joins with a lease it does not own", async () => {

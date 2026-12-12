@@ -1,0 +1,62 @@
+{
+  "at": "2026-12-12T13:14:52.137Z",
+  "target": {
+    "key": "lume:botmac",
+    "containerName": "botmac",
+    "workspaceDir": "",
+    "viewerPort": null,
+    "label": "lume"
+  },
+  "sandboxNote": "lume run got --log-file under /private/tmp because this evidence process runs inside the agent file sandbox; the product passes the same lume run <vm> --detach --display none unsandboxed.",
+  "stoppedProblem": "The Lume VM botmac is stopped. A turn that needs this desktop starts it.",
+  "startMs": 15448,
+  "readyProblem": null,
+  "idleStoppableAfterStart": true,
+  "freshAdapterMayStop": false,
+  "steps": [
+    {
+      "step": "status while stopped",
+      "ms": 34,
+      "result": {
+        "backend": "lume",
+        "container": "stopped",
+        "ready": false,
+        "problem": "The Lume VM botmac is stopped. A turn that needs this desktop starts it.",
+        "idleStoppable": false
+      }
+    },
+    {
+      "step": "act start from stopped",
+      "ms": 15448,
+      "result": {
+        "backend": "lume",
+        "container": "running",
+        "ready": true,
+        "problem": null,
+        "idleStoppable": true
+      }
+    },
+    {
+      "step": "status after start",
+      "ms": 394,
+      "result": {
+        "backend": "lume",
+        "container": "running",
+        "ready": true,
+        "problem": null,
+        "idleStoppable": true
+      }
+    },
+    {
+      "step": "fresh adapter status",
+      "ms": 413,
+      "result": {
+        "backend": "lume",
+        "container": "running",
+        "ready": true,
+        "problem": null,
+        "idleStoppable": false
+      }
+    }
+  ]
+}

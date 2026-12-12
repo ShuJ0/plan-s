@@ -1,0 +1,241 @@
+{
+  "startedAt": "2026-12-12T14:05:55.375Z",
+  "finishedAt": "2026-12-12T14:06:03.898Z",
+  "totalMs": 8523,
+  "ok": true,
+  "adapter": {
+    "backend": "lume",
+    "target": "lume:botmac",
+    "ready": true,
+    "driver_version": "0.45.4",
+    "runtime": null,
+    "launch": {
+      "command": "/Users/shu/.local/node/bin/node",
+      "args": [
+        "/private/tmp/dsh-lume/combine/workbench/server/container-mcp.ts",
+        "ssh",
+        "lume@192.168.64.2",
+        "/Users/lume/Library/Caches/cua-driver/cua-driver.sock"
+      ],
+      "env": {
+        "ELECTRON_RUN_AS_NODE": "1",
+        "OMB_CONTROL_URL": "http://127.0.0.1:64194/api/internal/computer-control?botId=bot-1",
+        "OMB_CONTROL_TOKEN": "t153-evidence"
+      }
+    }
+  },
+  "tools": {
+    "count": 62,
+    "names": [
+      "list_apps",
+      "list_windows",
+      "get_window_state",
+      "verify_state",
+      "launch_app",
+      "kill_app",
+      "bring_to_front",
+      "set_window_frame",
+      "invoke_menu",
+      "click",
+      "double_click",
+      "right_click",
+      "drag",
+      "type_text",
+      "press_key",
+      "hotkey",
+      "set_value",
+      "scroll",
+      "clipboard_read",
+      "clipboard_write",
+      "get_screen_size",
+      "get_desktop_state",
+      "get_cursor_position",
+      "move_cursor",
+      "set_agent_cursor_enabled",
+      "set_agent_cursor_motion",
+      "set_agent_cursor_theme",
+      "get_agent_cursor_state",
+      "check_permissions",
+      "health_report",
+      "get_config",
+      "set_config",
+      "get_accessibility_tree",
+      "zoom",
+      "page",
+      "get_browser_state",
+      "browser_prepare",
+      "browser_navigate",
+      "browser_click",
+      "browser_type",
+      "browser_select",
+      "browser_dialog",
+      "browser_set_input_files",
+      "browser_download",
+      "browser_pointer",
+      "start_recording",
+      "stop_recording",
+      "get_recording_state",
+      "replay_trajectory",
+      "install_ffmpeg",
+      "start_session",
+      "escalate_session",
+      "get_session",
+      "list_sessions",
+      "get_session_state",
+      "end_session",
+      "get_guide",
+      "run_steps",
+      "run_script",
+      "check_for_update",
+      "install_extension",
+      "parse_visual_regions"
+    ]
+  },
+  "steps": [
+    {
+      "name": "initialize",
+      "ms": 228.53,
+      "isError": null
+    },
+    {
+      "name": "tools/list",
+      "ms": 3.48,
+      "isError": null
+    },
+    {
+      "name": "tools/call",
+      "ms": 154.49,
+      "isError": null
+    },
+    {
+      "name": "tools/call",
+      "ms": 110.44,
+      "isError": null
+    },
+    {
+      "name": "tools/call",
+      "ms": 234.26,
+      "isError": null
+    },
+    {
+      "name": "tools/call",
+      "ms": 3.33,
+      "isError": null
+    },
+    {
+      "name": "tools/call",
+      "ms": 230.75,
+      "isError": null
+    },
+    {
+      "name": "tools/call",
+      "ms": 1001.66,
+      "isError": null
+    },
+    {
+      "name": "tools/call",
+      "ms": 125.13,
+      "isError": null
+    },
+    {
+      "name": "tools/call",
+      "ms": 126.61,
+      "isError": null
+    },
+    {
+      "name": "tools/call",
+      "ms": 39.64,
+      "isError": null
+    }
+  ],
+  "frameBefore": {
+    "ms": 110.44,
+    "bytes": 255906,
+    "pngHeader": true,
+    "iend": true,
+    "structured": {
+      "agent_overlay_capture": {
+        "status": "not_present"
+      },
+      "capture_id": "capture_a10752fbe4194af281e4d0d345a3b4e2_0000000000000028",
+      "display": "primary",
+      "platform": "macos",
+      "scale_factor": 2,
+      "screen_height": 600,
+      "screen_width": 960,
+      "screenshot_height": 854,
+      "screenshot_mime_type": "image/png",
+      "screenshot_original_height": 1200,
+      "screenshot_original_width": 1920,
+      "screenshot_width": 1366
+    }
+  },
+  "frameAfter": {
+    "ms": 125.13,
+    "bytes": 232231,
+    "pngHeader": true,
+    "iend": true,
+    "changedBytesVsBefore": true
+  },
+  "launch": {
+    "ms": 234.26,
+    "pid": 1445,
+    "windowId": 48,
+    "isError": null,
+    "text": "Launched TextEdit (pid 1445) in background.\n\nWindows:\n- \"Untitled\" [window_id: 48]\n- (no title) [window_id: 47]\n- (no title) [window_id: 52]\n- (no title) [window_id: 51]\n- (no title) [window_id: 50]\n- (no title) [window_id: 49]\n→ Call get_window_state(pid: 1445, window_id) to inspect."
+  },
+  "bringToFront": {
+    "ms": 230.75,
+    "pid": 1445,
+    "windowId": 48,
+    "isError": null,
+    "text": "Brought exact window 48 for pid 1445 to the foreground."
+  },
+  "typeText": {
+    "text": "DSH T153 Lume real-machine check ✓ 私有桌面",
+    "isError": null,
+    "ms": 1001.66,
+    "result": "✅ Inserted 39 char(s) into AXTextArea \"\"."
+  },
+  "windowState": {
+    "ms": 126.61,
+    "isError": null,
+    "containsTypedText": true,
+    "textHead": "window_id=48 pid=1445 size=1366x827 elements=363 snapshot_id=s00000003\nelement_token for row [N] = s00000003:N (row [1] is \"s00000003:1\")\n\n- [0] AXWindow \"Untitled\" [id=_NS:31 actions=[raise]]\n  - [1] AXTextArea = \"DSH T153 Lume real-machine check ✓ 私有桌面DSH T153 Lume real-machine check ✓ 私有桌面DSH T153 Lume real-machine check ✓ 私有桌面\" [id=First Text View]\n"
+  },
+  "startRecording": {
+    "ms": 154.49,
+    "isError": null,
+    "structured": {
+      "enabled": true,
+      "last_error": null,
+      "last_video_path": null,
+      "next_turn": 1,
+      "output_dir": "/private/tmp/omb-evidence",
+      "owner": "mcp-3530-1797084355852895000",
+      "recording": true,
+      "video_active": true
+    },
+    "text": "✅ Recording started -> /private/tmp/omb-evidence (video → recording.mp4)"
+  },
+  "stopRecording": {
+    "ms": 39.64,
+    "isError": null,
+    "structured": {
+      "enabled": false,
+      "last_error": null,
+      "last_video_path": "/private/tmp/omb-evidence/recording.mp4",
+      "next_turn": 1,
+      "output_dir": null,
+      "owner": null,
+      "recording": false,
+      "video_active": false
+    },
+    "text": "✅ Recording stopped. (video → /private/tmp/omb-evidence/recording.mp4)"
+  },
+  "video": {
+    "guestPath": "/tmp/omb-evidence/recording.mp4",
+    "bytes": 72396
+  },
+  "stderr": ""
+}

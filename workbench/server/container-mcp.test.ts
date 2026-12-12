@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
-import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,9 +16,58 @@ afterEach(async () => {
   await Promise.all(temporary.splice(0).map((path) => rm(path, { recursive: true, force: true })));
 });
 
-// The fake Docker executable below is a POSIX shell script. The production
-// bridge remains portable; only this byte-for-byte process fixture is gated.
+// The fake ssh/docker executables below are POSIX shell scripts. The production
+// bridge remains portable; only these byte-for-byte process fixtures are gated.
 const posixOnly = describe.skipIf(process.platform === "win32");
+
+const LUME_HOST = "lume@192.168.64.2";
+const LUME_SOCKET = "/Users/lume/Library/Caches/cua-driver/cua-driver.sock";
+const LUME_SSH_ARGS =
+  `-T -o BatchMode=yes -o ConnectTimeout=5 -o ServerAliveInterval=15 -o ServerAliveCountMax=3 ${LUME_HOST} ` +
+  `env CUA_DRIVER_RS_UPDATE_CHECK=false CUA_DRIVER_RS_TELEMETRY_ENABLED=false /usr/local/bin/cua-driver ` +
+  `mcp --socket ${LUME_SOCKET} --embedded`;
+
+function runBridge(args: string[], env: NodeJS.ProcessEnv, input: string) {
+  return new Promise<{ code: number | null; stdout: string; stderr: string }>((resolve, reject) => {
+    const child = spawn(
+      process.execPath,
+      [fileURLToPath(new URL("./container-mcp.ts", import.meta.url)), ...args],
+      { env: { ...process.env, NODE_NO_WARNINGS: "1", ...env }, stdio: ["pipe", "pipe", "pipe"] },
+    );
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk: Buffer) => (stdout += chunk.toString()));
+    child.stderr.on("data", (chunk: Buffer) => (stderr += chunk.toString()));
+    child.on("error", reject);
+    child.on("close", (code) => resolve({ code, stdout, stderr }));
+    child.stdin.end(input);
+  });
+}
+
+async function fakeExecutable(name: string, script: string): Promise<string> {
+  const bin = await mkdtemp(join(tmpdir(), `openmausbot-fake-${name}-`));
+  temporary.push(bin);
+  const path = join(bin, name);
+  await writeFile(path, script, { mode: 0o700 });
+  await chmod(path, 0o700);
+  return bin;
+}
+
+async function controlServer(held: boolean, blockedReason?: string) {
+  const requests: string[] = [];
+  const server = createServer((request, response) => {
+    requests.push(request.url ?? "");
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(JSON.stringify({ held, helpOpen: false, ...(blockedReason ? { blockedReason } : {}) }));
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address() as AddressInfo;
+  return {
+    url: `http://127.0.0.1:${port}/api/internal/computer-control?botId=bot-1`,
+    requests,
+    close: () => new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve()))),
+  };
+}
 
 posixOnly("Local VM Cua MCP bridge", () => {
   it("passes MCP bytes unchanged to cua-driver mcp over the container runtime", async () => {
@@ -195,5 +246,101 @@ posixOnly("Local VM Cua MCP bridge", () => {
       },
       { jsonrpc: "2.0", id: 2, result: { content: [{ type: "image", data: "iVBORw0KGgo=", mimeType: "image/png" }] } },
     ]);
+  });
+
+  it("starts cua-driver in the Lume VM over ssh, with the guest env and --embedded", async () => {
+    const bin = await fakeExecutable("ssh", "#!/bin/sh\nprintf 'ARGS:%s\\n' \"$*\" >&2\ncat\n");
+    const input = '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n';
+
+    const result = await runBridge(["ssh", LUME_HOST, LUME_SOCKET], { OMB_EXTRA_PATH: bin }, input);
+
+    expect(result.code, result.stderr).toBe(0);
+    expect(result.stdout).toBe(input);
+    expect(result.stderr).toContain(`ARGS:${LUME_SSH_ARGS}`);
+  });
+
+  it("rejects an ssh host or socket that could smuggle another command", async () => {
+    const bin = await fakeExecutable("ssh", "#!/bin/sh\nprintf 'RAN\\n' >&2\ncat\n");
+    const bad = [
+      ["ssh", "lume@192.168.64.2 -o ProxyCommand=sh", LUME_SOCKET],
+      ["ssh", "lume@192.168.64.2", "relative/cua-driver.sock"],
+      ["ssh", "lume@192.168.64.2", "/Users/lume/Library/Caches/cua-driver/cua driver.sock"],
+      ["ssh", "lume@192.168.64.2", "/Users/lume/Library/Caches/cua-driver/cua\"driver.sock"],
+      ["ssh", "lume@192.168.64.2", "/Users/lume/Library/Caches/cua-driver/cua-driver.sock\n"],
+    ];
+    for (const args of bad) {
+      const result = await runBridge(args, { OMB_EXTRA_PATH: bin }, "");
+      expect(result.code, args.join(" ")).toBe(2);
+      expect(result.stderr, args.join(" ")).toContain("invalid Local VM connection");
+      expect(result.stderr, args.join(" ")).not.toContain("RAN");
+    }
+  });
+
+  it("refuses a tools/call at the bridge while the control service holds the Lume desktop, before ssh sees it", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "openmausbot-ssh-held-"));
+    temporary.push(dir);
+    const log = join(dir, "seen.log");
+    const bin = await fakeExecutable(
+      "ssh",
+      `#!/bin/sh\nprintf 'ARGS:%s\\n' "$*" >> "${log}"\nwhile IFS= read -r line; do printf '%s\\n' "$line" >> "${log}"; done\n`,
+    );
+    const control = await controlServer(true, "The person is using the Lume VM.");
+    try {
+      const input = '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_desktop_state","arguments":{}}}\n';
+      const result = await runBridge(
+        ["ssh", LUME_HOST, LUME_SOCKET],
+        { OMB_EXTRA_PATH: bin, OMB_CONTROL_URL: control.url, OMB_CONTROL_TOKEN: "token" },
+        input,
+      );
+
+      expect(result.code, result.stderr).toBe(0);
+      expect(JSON.parse(result.stdout.trim()).result).toEqual({
+        content: [{ type: "text", text: "The person is using the Lume VM." }],
+        isError: true,
+      });
+      expect(await readFile(log, "utf8")).not.toContain('"method":"tools/call"');
+      expect(control.requests).toHaveLength(1);
+    } finally {
+      await control.close();
+    }
+  });
+
+  it("forwards a tools/call to ssh once the control service frees the Lume desktop", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "openmausbot-ssh-free-"));
+    temporary.push(dir);
+    const log = join(dir, "seen.log");
+    const bin = await fakeExecutable(
+      "ssh",
+      "#!/bin/sh\n" +
+        `printf 'ARGS:%s\\n' "$*" >> "${log}"\n` +
+        "while IFS= read -r line; do\n" +
+        `  printf '%s\\n' "$line" >> "${log}"\n` +
+        "  case \"$line\" in\n" +
+        "    *'\"method\":\"tools/call\"'*) printf '%s\\n' '{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"done in the VM\"}]}}' ;;\n" +
+        "  esac\n" +
+        "done\n",
+    );
+    const control = await controlServer(false);
+    try {
+      const input = '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_desktop_state","arguments":{}}}\n';
+      const result = await runBridge(
+        ["ssh", LUME_HOST, LUME_SOCKET],
+        { OMB_EXTRA_PATH: bin, OMB_CONTROL_URL: control.url, OMB_CONTROL_TOKEN: "token", OMB_COMPUTER_JOURNAL: "desk" },
+        input,
+      );
+
+      expect(result.code, result.stderr).toBe(0);
+      expect(JSON.parse(result.stdout.trim())).toEqual({
+        jsonrpc: "2.0",
+        id: 1,
+        result: { content: [{ type: "text", text: "done in the VM" }] },
+      });
+      expect(await readFile(log, "utf8")).toContain('"method":"tools/call"');
+      expect(control.requests.filter((url) => url.startsWith("/api/internal/computer-control"))).toHaveLength(1);
+      // The Lume bridge journals with the container bridge's place, so saved steps and the Skill Burger still line up.
+      expect(control.requests.some((url) => url.startsWith("/api/internal/computer/journal") && url.includes("for=desk") && url.includes("place=vm"))).toBe(true);
+    } finally {
+      await control.close();
+    }
   });
 });
