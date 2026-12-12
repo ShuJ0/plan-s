@@ -7,7 +7,9 @@ import { describe, expect, it, vi } from "vitest";
 import { chatNotice, failedNoticeTool } from "./chat-notices.ts";
 import type { ProviderAdapter, RuntimeEvent } from "./contracts.ts";
 import { EngineMemory } from "./engine-memory.ts";
+import { createDispatchHandshake } from "./host/dispatch-handshake.ts";
 import type { Message } from "./store.ts";
+import { PendingTurnCancellations } from "./turn-dispatch-guard.ts";
 import { TurnStops, stoppedTurnOutcome } from "./turn-outcome.ts";
 import { engineCommandCpuMs, engineProcessExited, engineProcessGone, ENGINE_EXIT_STALL_MS, stallLimitMs, stallNotice, stuckCommand, TurnWatchdog, type StallReason, type TurnWatchdogOptions, type WatchedTurn } from "./turn-watchdog.ts";
 
@@ -683,38 +685,19 @@ describe("the stall handler", () => {
   });
 });
 
-// The harness's Stop during provider setup (index.ts), run against a real watchdog without starting a server.
+// A Stop that lands inside a dispatch window, against a real watchdog and pending cancellations.
 describe("a Stop that wins against a provider dispatch", () => {
-  function load(watchdog: TurnWatchdog) {
-    const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
-    const section = (from: string, to: string) => {
-      const start = source.indexOf(from), end = source.indexOf(to, start);
-      if (start < 0 || end <= start) throw new Error(`${from.trim()} moved`);
-      return source.slice(start, end);
-    };
-    const code = ts.transpileModule(section("\nfunction markCancelledProviderHandshake", "\nfunction clearCancelledProviderHandshake") +
-      section("\nfunction cancelDirectTurnDispatch", "\nconst {") + "\nglobalThis.cancelDirectTurnDispatch = cancelDirectTurnDispatch;",
-    { compilerOptions: { target: ts.ScriptTarget.ESNext } }).outputText;
-    const quarantined: string[] = [];
-    const context = vm.createContext({
-      watchdog,
-      pendingCancelledProviderHandshakes: { mark: (threadId: string) => quarantined.push(threadId) },
-      store: { bot: () => undefined },
-      directTurnDispatchClaims: new Map([["t1", { id: "gen-1", botId: "bot1", threadId: "t1", phase: "dispatching" }]]),
-      compactionControllers: new Map(), directTurnGenerationByThread: new Map([["t1", "gen-1"]]), clearTurnDigestState() {},
-    });
-    vm.runInContext(code, context, { filename: "index.ts (dispatch cancel fixture)" });
-    return { cancel: (threadId: string) => context.cancelDirectTurnDispatch("bot1", threadId), quarantined };
-  }
-
   it("gives the stopped turn the silence limit, since its quarantined tool can never report its end", () => {
     const r = rig();
-    const { cancel, quarantined } = load(r.dog);
+    const pending = new PendingTurnCancellations();
+    const handshake = createDispatchHandshake({ pending, watchdog: () => r.dog });
+    const direct = { kind: "direct" as const, threadId: "t1", id: "gen-1" };
     r.dog.watch("t1", "bot1");
     r.dog.observe(toolStarted("tool-1"));
     r.tick(STALL * 2);
-    cancel("t1");
-    expect(quarantined).toEqual(["t1"]);
+    handshake.begin(direct);
+    handshake.stop(direct);
+    expect(pending.has("t1"), "the stopped turn waits out its pre-id window").toBe(true);
     r.tick(STALL - 1);
     r.dog.sweep();
     expect(r.stalls).toHaveLength(0);
@@ -724,6 +707,77 @@ describe("a Stop that wins against a provider dispatch", () => {
     // The stall handler cancels the dispatch after the sweep dropped the turn: that must not watch it again.
     r.dog.eventsDiscarded("t1");
     expect(r.dog.watching("t1")).toBe(false);
+  });
+});
+
+// The real cancelDirectTurnDispatch, sliced from index.ts: its Stop wiring, against a real handshake.
+describe("a Stop's direct dispatch claim", () => {
+  const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+  function section(start: string, end: string) {
+    const lineStart = (marker: string, from: number) => {
+      if (from === 0 && source.startsWith(marker)) return 0;
+      const at = source.indexOf(`\n${marker}`, from);
+      return at < 0 ? -1 : at + 1;
+    };
+    const from = lineStart(start, 0), to = from < 0 ? -1 : lineStart(end, from + start.length);
+    if (from < 0 || to <= from) throw new Error(`Source section moved: ${start}`);
+    return source.slice(from, to);
+  }
+  const code = ts.transpileModule(section("function cancelDirectTurnDispatch(", "const {"), { compilerOptions: { target: ts.ScriptTarget.ESNext } }).outputText;
+
+  function load() {
+    const pending = new PendingTurnCancellations();
+    const discarded: string[] = [];
+    const dispatchHandshake = createDispatchHandshake({ pending, watchdog: () => ({ eventsDiscarded: (threadId: string) => discarded.push(threadId) }) });
+    const claims = new Map([["t1", { id: "gen-1", botId: "bot1", threadId: "t1" }]]);
+    const clearedDigest: string[] = [];
+    const context = vm.createContext({
+      store: { bot: (botId: string) => (botId === "bot1" ? { threadId: "t1" } : undefined) },
+      directTurnDispatchClaims: claims,
+      directTurnGenerationByThread: new Map([["t1", "gen-1"]]),
+      compactionControllers: new Map(),
+      dispatchHandshake,
+      DirectTurnSetupCancelled: class extends Error {},
+      clearTurnDigestState: (threadId: string) => clearedDigest.push(threadId),
+    });
+    vm.runInContext(code, context, { filename: "index.ts (direct dispatch cancel fixture)" });
+    return { context, claims, pending, discarded, clearedDigest, dispatchHandshake };
+  }
+
+  it("deletes the claim without leaving an owner when the turn never reached dispatch", () => {
+    const f = load();
+    expect(f.context.cancelDirectTurnDispatch("bot1")).toMatchObject({ id: "gen-1" });
+    expect(f.claims.has("t1")).toBe(false);
+    expect(f.pending.has("t1"), "setup is not a handshake owner").toBe(false);
+    expect(f.discarded).toEqual([]);
+    expect(f.clearedDigest).toEqual(["t1"]);
+  });
+
+  it("leaves the stopped turn's owner and notifies the watchdog once inside the dispatch window", () => {
+    const f = load();
+    f.dispatchHandshake.begin({ kind: "direct", threadId: "t1", id: "gen-1" });
+    f.context.cancelDirectTurnDispatch("bot1");
+    expect(f.claims.has("t1")).toBe(false);
+    expect(f.pending.has("t1"), "the stopped turn's events are quarantined").toBe(true);
+    expect(f.discarded).toEqual(["t1"]);
+  });
+
+  it("lets the stopped turn's late clear or settle release that owner", () => {
+    const cleared = load();
+    cleared.dispatchHandshake.begin({ kind: "direct", threadId: "t1", id: "gen-1" });
+    cleared.context.cancelDirectTurnDispatch("bot1");
+    cleared.dispatchHandshake.clear({ kind: "direct", threadId: "t1", id: "gen-1" });
+    expect(cleared.pending.has("t1")).toBe(false);
+    expect(cleared.dispatchHandshake.dispatching("t1"), "the runner settles the window separately").toBe(true);
+    cleared.dispatchHandshake.settle({ kind: "direct", threadId: "t1", id: "gen-1" });
+    expect(cleared.dispatchHandshake.dispatching("t1")).toBe(false);
+
+    const settled = load();
+    settled.dispatchHandshake.begin({ kind: "direct", threadId: "t1", id: "gen-1" });
+    settled.context.cancelDirectTurnDispatch("bot1");
+    settled.dispatchHandshake.settle({ kind: "direct", threadId: "t1", id: "gen-1" });
+    expect(settled.pending.has("t1")).toBe(false);
+    expect(settled.dispatchHandshake.dispatching("t1")).toBe(false);
   });
 });
 

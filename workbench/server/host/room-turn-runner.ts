@@ -82,7 +82,6 @@ export type GroupTurnOperation = {
   botIds: Set<string>;
   cancelled: boolean;
   cancellation: AbortController;
-  providerHandshakePending: boolean;
   queuedQueueIds?: string[];
   line?: RoomRoundLine;
   /** The person's room line this run answers (its member turns, mentions included, act for whoever wrote it), or the handed-on work it does. */
@@ -129,7 +128,6 @@ export type RoomTurnRunnerDeps = TurnRunnerDeps & {
   roomPeople: (threadId: string, userName: PersonName) => string;
   heldReplayFor: (groupId: string, threadId: string, botId: string, userName: PersonName, roomContext: string) => { block: string; messageIds: string[]; };
   activeGroupSpeaker: (groupId: string) => RoomSpeaker | undefined;
-  markCancelledProviderHandshake: (threadId: string, ownerId: string) => void;
   bus: EventBus;
   shouldIgnoreProviderEvent: (event: RuntimeEvent) => boolean;
   clearHeldReplay: (groupId: string, botId: string, messageIds: readonly string[]) => void;
@@ -150,7 +148,7 @@ export type RoomTurnRunnerDeps = TurnRunnerDeps & {
 };
 
 export function createRoomTurnRunner(deps: RoomTurnRunnerDeps) {
-  const { CLOUD_HOME, CLOUD_HOME_LENDER, CLOUD_PERSONAL, CLOUD_TEAM, HOSTED_WORKSPACE, activeInternalGenerationByThread, agentsIntegration, appLanguage, asPlaceFailure, autoRecallPrompt, availableSkills, beginInternalCapabilityGeneration, bindInternalCapabilityToProviderTurn, botHolds, botLink, botLogins, browserIntegration, browserPromptFor, cfg, chatAppsMcp, clearCancelledProviderHandshake, cloudEngine, cloudGuestDriven, cloudGuestDrivenHandoff, cloudGuestOpened, cloudLendingTurn, cloudLifecycleBusyBots, cloudNotConfigured, computerPlaceRefusal, confinedWhy, coordinator, dataIntegration, dataPrompt, directCoordinationSettlers, drainQueuedSends, emailHost, emailIntegration, engineImages, foreignTurns, gmailDrafts, guestDrivenTurns, guestEngineRefusal, handoffOpener, hooksEnabled, hooksIntegration, inheritedTeamComputer, isUnattended, lendingEnabled, lendingMemory, lentMcp, limitTakeover, linkLimits, managedPolicy, mcpServersHost, messageFileRootsForThread, moveFreeze, noteForeignTurn, pendingCancelledProviderHandshakes, placesElsewhere, policyModelRefusal, providerConfigs, providerInstancesChanging, providerTransitionForTurn, recentWorkFilter, recentWorkSources, recordTurnPlace, registry, releaseTurnResources, retireProviderTurn, revokeEarlierTurnCapabilities, revokeInternalCapabilityGeneration, runningTurnEngines, settleDirectCoordination, sharedComputers, skillsHost, startScreenPoller, store, teamComputerPrompt, teamConnections, teamHost, teamMessages, threadLanguage, toolScopeForTurn, turnPromptBytes, turnResourceOwners, usageCapGate, userNameFor, vaultReaders, watchdog, workspaceMaintenance, activeGroupSpeaker, approvalAsk, broadcast, bus, clearHeldReplay, cloudHomeLendingRefusal, goalTurns, groupSpeakers, heldInterrupts, heldReplayFor, latestRoomTextId, markCancelledProviderHandshake, nativeCompactTokens, noteHeldSkip, publicGroupState, roomHeld, roomLimits, roomMemberContexts, roomMemberLock, roomPeople, roomReactionNotes, roomRun, roomSessions, roomStallCompletions, roomTranscript, roomTurnApprovalMode, roomTurnBlocked, roomTurnLevels, roomTurnStarted, routineTriggerOf, shouldIgnoreProviderEvent, stoppedTurnText, summaryReasks, turnProvider, unansweredApprovals, usageTrace, waitForChatRoomMember , ComputerWaitParked, DirectTurnSetupCancelled } = deps;
+  const { CLOUD_HOME, CLOUD_HOME_LENDER, CLOUD_PERSONAL, CLOUD_TEAM, HOSTED_WORKSPACE, activeInternalGenerationByThread, agentsIntegration, appLanguage, asPlaceFailure, autoRecallPrompt, availableSkills, beginInternalCapabilityGeneration, bindInternalCapabilityToProviderTurn, botHolds, botLink, botLogins, browserIntegration, browserPromptFor, cfg, chatAppsMcp, cloudEngine, cloudGuestDriven, cloudGuestDrivenHandoff, cloudGuestOpened, cloudLendingTurn, cloudLifecycleBusyBots, cloudNotConfigured, computerPlaceRefusal, confinedWhy, coordinator, dataIntegration, dataPrompt, directCoordinationSettlers, dispatchHandshake, drainQueuedSends, emailHost, emailIntegration, engineImages, foreignTurns, gmailDrafts, guestDrivenTurns, guestEngineRefusal, handoffOpener, hooksEnabled, hooksIntegration, inheritedTeamComputer, isUnattended, lendingEnabled, lendingMemory, lentMcp, limitTakeover, linkLimits, managedPolicy, mcpServersHost, messageFileRootsForThread, moveFreeze, noteForeignTurn, placesElsewhere, policyModelRefusal, providerConfigs, providerInstancesChanging, providerTransitionForTurn, recentWorkFilter, recentWorkSources, recordTurnPlace, registry, releaseTurnResources, retireProviderTurn, revokeEarlierTurnCapabilities, revokeInternalCapabilityGeneration, runningTurnEngines, settleDirectCoordination, sharedComputers, skillsHost, startScreenPoller, store, teamComputerPrompt, teamConnections, teamHost, teamMessages, threadLanguage, toolScopeForTurn, turnPromptBytes, turnResourceOwners, usageCapGate, userNameFor, vaultReaders, watchdog, workspaceMaintenance, activeGroupSpeaker, approvalAsk, broadcast, bus, clearHeldReplay, cloudHomeLendingRefusal, goalTurns, groupSpeakers, heldInterrupts, heldReplayFor, latestRoomTextId, nativeCompactTokens, noteHeldSkip, publicGroupState, roomHeld, roomLimits, roomMemberContexts, roomMemberLock, roomPeople, roomReactionNotes, roomRun, roomSessions, roomStallCompletions, roomTranscript, roomTurnApprovalMode, roomTurnBlocked, roomTurnLevels, roomTurnStarted, routineTriggerOf, shouldIgnoreProviderEvent, stoppedTurnText, summaryReasks, turnProvider, unansweredApprovals, usageTrace, waitForChatRoomMember , ComputerWaitParked, DirectTurnSetupCancelled } = deps;
   const { mounts } = deps;
 
 function roomTurnBrief(threadId: string, bot: BotRecord, hop: number, latestUser: Message | undefined): string {
@@ -178,11 +176,11 @@ async function runClaimedGroupMemberTurn(
   cardContinuation?: string,
   onDispatchError?: (message: string) => void,
   isCancelled?: () => boolean,
-  onProviderHandshakeStarted?: () => void,
-  onProviderHandshakeSettled?: () => void,
   skillAuthoringClaim: RoomSkillsClaim = { claimed: false },
   orchestration?: GroupTurnOrchestration,
   operation?: GroupTurnOperation,
+  /** The turn whose stop handshake this dispatch marks; separate from operation because a goal step has an owner but not the operation's semantics, and a far-side follow has the operation but never marks a window. */
+  handshakeOwner?: { threadId: string; id: string },
   // Rebuild the turn once from the fresh bot rather than mix a stale adapter with fresh permissions.
   setupRetry = 0,
 ): Promise<boolean> {
@@ -387,11 +385,10 @@ async function runClaimedGroupMemberTurn(
         cardContinuation,
         onDispatchError,
         isCancelled,
-        onProviderHandshakeStarted,
-        onProviderHandshakeSettled,
         skillAuthoringClaim,
         orchestration,
         operation,
+        handshakeOwner,
         1,
       );
     }
@@ -703,7 +700,7 @@ async function runClaimedGroupMemberTurn(
   ], integrations.agents, { rules: cfg.everyBotRules, pagesOff: (store.bot(bot.id) ?? bot).toolsOff?.includes("pages") });
 
   // Never launch a replacement into a stopped handshake's pre-id window.
-  await pendingCancelledProviderHandshakes.waitForClear(threadId);
+  await dispatchHandshake.wait(threadId);
   const heldBeforeDispatch = roomHeld(store.group(group.id), bot.id);
   if (
     heldBeforeDispatch ||
@@ -736,13 +733,13 @@ async function runClaimedGroupMemberTurn(
   let turnCompleted: Extract<RuntimeEvent, { type: "turn.completed" }> | undefined, oneTimeInputTaken = false;
   let providerTurnId: string | undefined;
   let abandoned = false;
-  const retirementOwner = `room-abandoned:${randomUUID()}`;
+  const retirementOwner = randomUUID();
   const abandonProviderTurn = () => {
     if (abandoned) return;
     abandoned = true;
     watchdog.settle(threadId);
     if (providerTurnId) retireProviderTurn(providerTurnId);
-    else markCancelledProviderHandshake(threadId, retirementOwner);
+    else dispatchHandshake.abandon({ kind: "abandoned", threadId, id: retirementOwner });
   };
   const liveGroup = store.group(groupId) ?? group;
   const timeoutMinutes = effectiveRoomTurnTimeoutMinutes(
@@ -805,7 +802,7 @@ async function runClaimedGroupMemberTurn(
       abandonProviderTurn();
       finish("stalled");
     });
-    onProviderHandshakeStarted?.();
+    if (handshakeOwner) dispatchHandshake.begin({ kind: "group", threadId: handshakeOwner.threadId, id: handshakeOwner.id });
     providerDispatched = true;
     clearHeldReplay(group.id, bot.id, heldReplay.messageIds);
     turnPromptBytes.set(threadId, { stable: Buffer.byteLength(roomSystem.stable), volatile: Buffer.byteLength(roomSystem.volatile) });
@@ -865,19 +862,19 @@ async function runClaimedGroupMemberTurn(
         orchestration?.onTurnStarted?.(dispatch.value.turnId);
         if (abandoned) {
           retireProviderTurn(dispatch.value.turnId);
-          clearCancelledProviderHandshake(threadId, retirementOwner);
+          dispatchHandshake.clear({ kind: "abandoned", threadId, id: retirementOwner });
         }
         if (dispatch.cancelled) {
           retireProviderTurn(dispatch.value.turnId);
-          onProviderHandshakeSettled?.();
+          if (handshakeOwner) dispatchHandshake.settle({ kind: "group", threadId: handshakeOwner.threadId, id: handshakeOwner.id });
           finish("cancelled");
           return;
         }
-        onProviderHandshakeSettled?.();
+        if (handshakeOwner) dispatchHandshake.settle({ kind: "group", threadId: handshakeOwner.threadId, id: handshakeOwner.id });
       })
       .catch((err) => {
-        onProviderHandshakeSettled?.();
-        clearCancelledProviderHandshake(threadId, retirementOwner);
+        if (handshakeOwner) dispatchHandshake.settle({ kind: "group", threadId: handshakeOwner.threadId, id: handshakeOwner.id });
+        dispatchHandshake.clear({ kind: "abandoned", threadId, id: retirementOwner });
         if (abandoned) return;
         const message = err instanceof Error ? err.message : "turn failed";
         store.appendMessage(threadId, {
@@ -969,7 +966,7 @@ async function runClaimedGroupMemberTurn(
     return false;
   }
   const resent = orchestration || cardContinuation || oneTimeInputTaken || outcome !== "settled" || isCancelled?.() ? undefined : await roomLimits.resendOnce(threadId, bot, preparedApprovalMode, turnCompleted, roomSpeaker?.since ?? 0,
-    () => runGroupMemberTurn(groupId, threadId, bot.id, hop, spoken, undefined, onDispatchError, isCancelled, onProviderHandshakeStarted, onProviderHandshakeSettled, skillAuthoringClaim, undefined, operation)); if (resent !== undefined) return resent;
+    () => runGroupMemberTurn(groupId, threadId, bot.id, hop, spoken, undefined, onDispatchError, isCancelled, skillAuthoringClaim, undefined, operation, handshakeOwner)); if (resent !== undefined) return resent;
 
   if (
     !orchestration &&
@@ -999,11 +996,10 @@ async function runClaimedGroupMemberTurn(
         ROOM_SUMMARY_REASK,
         onDispatchError,
         isCancelled,
-        onProviderHandshakeStarted,
-        onProviderHandshakeSettled,
         skillAuthoringClaim,
         undefined,
         operation,
+        handshakeOwner,
       );
     } finally {
       summaryReasks.delete(reaskKey);
@@ -1059,11 +1055,10 @@ async function runClaimedGroupMemberTurn(
         undefined,
         undefined,
         isCancelled,
-        onProviderHandshakeStarted,
-        onProviderHandshakeSettled,
         skillAuthoringClaim,
         undefined,
         operation,
+        handshakeOwner,
       ))) {
         return false;
       }

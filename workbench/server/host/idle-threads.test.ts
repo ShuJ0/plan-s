@@ -14,15 +14,22 @@ function fixture({ routineRun = false } = {}) {
   const bot = store.createBot({ name: "Postie" });
   const thread = bot.threadId;
   const task = () => store.taskByThread(bot.id, thread)!;
-  const claims = new Map<string, { phase: "setup" | "dispatching" }>();
+  const claims = new Map<string, { id: string }>();
+  const dispatching = new Set<string>();
   const engines = new Set<string>();
   const generations = new Map([[thread, "gen-1"]]);
-  const holds = { set: (threadId: string, hold: Hold) => { if (hold === "engine") engines.add(threadId); else claims.set(threadId, { phase: hold }); } };
+  const holds = {
+    set: (threadId: string, hold: Hold) => {
+      if (hold === "engine") engines.add(threadId);
+      else if (hold === "dispatching") { claims.set(threadId, { id: "claim-1" }); dispatching.add(threadId); }
+      else claims.set(threadId, { id: "claim-1" });
+    },
+  };
   const state = { newerTurnDuringInterrupt: false };
   const settled: string[] = [], released: string[] = [], cancelledRuns: string[] = [];
   let drains = 0;
   const idle = createIdleThreads({
-    store, claims, generations,
+    store, claims, dispatching: (threadId) => dispatching.has(threadId), generations,
     engineTurn: (threadId) => engines.has(threadId),
     settle: (_botId, threadId) => { settled.push(threadId); },
     releaseComputer: (_botId, threadId) => { released.push(threadId); },
@@ -31,6 +38,7 @@ function fixture({ routineRun = false } = {}) {
   // As index.ts's interrupts, a person's or a routine's: the dispatch claim goes at once, while an engine's turn is only asked to end.
   const interrupt = (threadId: string) => {
     claims.delete(threadId);
+    dispatching.delete(threadId);
     if (state.newerTurnDuringInterrupt) generations.set(threadId, "gen-2");
   };
   const run = { id: "run-1", threadId: thread } as RoutineRun;
@@ -41,7 +49,7 @@ function fixture({ routineRun = false } = {}) {
     stopping: idle.stopping, clearUnattended: () => {}, markStopped: () => {}, stopGoal: () => {},
     working: () => true, asking: () => false, language: () => undefined,
   });
-  return { store, bot, thread, task, holds, state, settled, released, cancelledRuns, drains: () => drains, idle, stop };
+  return { store, bot, thread, task, holds, claims, dispatching, state, settled, released, cancelledRuns, drains: () => drains, idle, stop };
 }
 
 describe("a conversation shown working with nothing running for it (server/host/idle-threads.ts)", () => {
@@ -90,6 +98,18 @@ describe("a conversation shown working with nothing running for it (server/host/
       expect(released).toEqual([]);
       expect(drains()).toBe(0);
     }
+  });
+
+  it("frees a thread whose dispatch claim is gone even while its dispatch window still shows", () => {
+    const { store, bot, thread, task, claims, holds, settled, released, idle } = fixture();
+    holds.set(thread, "dispatching");
+    store.setTaskActivity(bot.id, thread, "working");
+    claims.delete(thread);
+    expect(idle.unheld()).toEqual([{ threadId: thread, botId: bot.id }]);
+    idle.free(bot.id, thread);
+    expect(task()).toMatchObject({ activity: "idle", busy: false });
+    expect(settled).toEqual([thread]);
+    expect(released).toEqual([thread]);
   });
 
   it("a Stop never frees a newer turn that began while it interrupted, nor touches that turn's computer", async () => {
