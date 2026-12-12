@@ -51,7 +51,7 @@ describe("the room turn runner's admission branches", () => {
       noteHeldSkip: () => {},
       latestRoomTextId: () => undefined,
     });
-    await expect(runner.runGroupMemberTurn("g1", "room-1", "editor", 0, new Set(), undefined, undefined, undefined, undefined, undefined, undefined, orchestration)).resolves.toBe(true);
+    await expect(runner.runGroupMemberTurn("g1", "room-1", "editor", 0, new Set(), undefined, undefined, undefined, undefined, orchestration)).resolves.toBe(true);
     expect(orchestration.result).toMatchObject({ outcome: "unavailable", stopReason: heldMemberLine("Editor") });
   });
 
