@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import type { AppConfig } from "../config.ts";
 import type { AutoVmClaimSlot } from "../auto-vm-claims.ts";
-import { poolLocalVmTarget, type ContainerComputerStatus, type LocalVmTarget } from "../container-computer.ts";
+import { poolLocalVmTarget, type LocalVmTarget } from "../container-computer.ts";
 import type { LocalComputerConnection } from "../local-computer.ts";
+import type { LocalVmBackend, LocalVmStatus } from "../local-vm-backend.ts";
 import { LocalVmLease } from "../local-vm-lease.ts";
 import { LocalVmSeatPool } from "../local-vm-seat-pool.ts";
 import type { BotRecord } from "../store.ts";
@@ -18,11 +19,11 @@ const INTEGRATION = { command: "node", args: ["computer"], env: {} };
 const HOST_CONNECTION: LocalComputerConnection = { command: "cua", args: [], env: {}, platform: "darwin", scope: "local-computer" };
 const CAPTURE: FrameCapture = async () => ({ png: "frame", format: "png" });
 const TARGET: LocalVmTarget = { key: "pool:0", containerName: "vm-0", workspaceDir: "/tmp/vm-0", viewerPort: null, label: "0" };
-const STATUS = { ready: true, runtime: "docker", container: "running", managed: true, imageMatches: true, network: "loopback", security: "hardened" } as unknown as ContainerComputerStatus;
+const STATUS = { ready: true, runtime: "docker", container: "running", managed: true, imageMatches: true, network: "loopback", security: "hardened", backend: "container", idleStoppable: true } as unknown as LocalVmStatus;
 const STOPPED = {
   ready: false, runtime: "docker", daemonUp: true, image: true, container: "stopped", managed: true,
-  imageMatches: true, network: "loopback", security: "hardened", persistence: "durable",
-} as unknown as ContainerComputerStatus;
+  imageMatches: true, network: "loopback", security: "hardened", persistence: "durable", backend: "container", idleStoppable: true,
+} as unknown as LocalVmStatus;
 const noStatus = async () => { throw new Error("the runtime is not answering"); };
 const TEAM: TeamComputerRecord = { id: "00000000-0000-4000-8000-000000000000", name: "Team box", section: null, createdAt: 1 };
 const OWNER: TurnOwner = { threadId: "thread-1", generation: "gen-1" };
@@ -42,7 +43,24 @@ type Captured = {
   pins: string[];
   claimed: FrameCapture[];
   rejected: Array<[string, unknown?]>;
+  frames: string[];
+  mcp: Array<{ target: LocalVmTarget; status: LocalVmStatus; deskJournal: boolean | undefined }>;
 };
+
+/** The one seam a mount reads: a fake backend that records the calls this test asserts on. */
+function backendFor(log: Captured, overrides: Partial<LocalVmBackend> = {}): LocalVmBackend {
+  return {
+    status: async () => STATUS,
+    act: async () => STATUS,
+    frame: async (target) => { log.frames.push(target.key); return { png: "frame", format: "png" }; },
+    computerMcp: (status, _control, target, deskJournal) => {
+      log.mcp.push({ target, status, deskJournal });
+      return INTEGRATION;
+    },
+    mayStopWhenIdle: (status) => status.idleStoppable,
+    ...overrides,
+  };
+}
 
 /** The mount's deps, the calls it made, and the tables a test inspects behind the state functions. */
 type MountRig = {
@@ -58,9 +76,13 @@ type MountRig = {
   generations: Map<string, string>;
 };
 
-function depsWith(overrides: Partial<ComputerMountDeps> = {}, captured: Partial<Captured> = {}): MountRig {
+function depsWith(
+  overrides: Partial<ComputerMountDeps> = {},
+  captured: Partial<Captured> = {},
+  backendOverrides: Partial<LocalVmBackend> = {},
+): MountRig {
   const log: Captured = {
-    vps: [], host: [], team: [], cloud: [], started: 0, ended: 0, stopped: 0, releasedThreads: 0, control: [], releaseOne: [], recordPlace: [], pins: [], claimed: [], rejected: [],
+    vps: [], host: [], team: [], cloud: [], started: 0, ended: 0, stopped: 0, releasedThreads: 0, control: [], releaseOne: [], recordPlace: [], pins: [], claimed: [], rejected: [], frames: [], mcp: [],
     ...captured,
   };
   const leases = new Map<string, LocalVmLease>();
@@ -97,7 +119,6 @@ function depsWith(overrides: Partial<ComputerMountDeps> = {}, captured: Partial<
     bindTurnComputer: async () => {},
     burgerDesk: { enabled: () => false } as unknown as ComputerMountDeps["burgerDesk"],
     cfg: {} as AppConfig,
-    containerComputerStatus: async () => STATUS,
     controlIntegration: (_botId: string, _threadId: string, _generation: string, machine?: unknown) => {
       log.control.push(machine);
       return { url: "http://127.0.0.1:1", token: "token" };
@@ -110,6 +131,7 @@ function depsWith(overrides: Partial<ComputerMountDeps> = {}, captured: Partial<
     localVmOwnerBusy: () => true,
     localVmPoolSeatHolder: () => null,
     localVmSeatPool: new LocalVmSeatPool(() => 1),
+    localVmBackend: backendFor(log, backendOverrides),
     localVmTargetForThread: () => TARGET,
     localVmUpdates: { observe: () => false, kick: () => "", pending: () => false, describe: (_target, status) => status, waitFor: async () => {}, sweep: async () => {} },
     mountBotCloudComputer: () => INTEGRATION,
@@ -300,9 +322,8 @@ describe("a chosen place", () => {
 
   it("fails without falling back when the chosen Local VM cannot be prepared", async () => {
     const { deps, log } = depsWith({
-      containerComputerStatus: noStatus,
       readyLocalVmForTurn: async () => { throw new Error("this Local VM is not ready"); },
-    });
+    }, {}, { status: noStatus });
     const calls: string[] = [];
     const mounts = createComputerMounts(deps);
     const wrapping = {
@@ -433,10 +454,9 @@ describe("pin timing", () => {
 describe("the failed mount's resources", () => {
   it("drops the Local VM lease and the turn's claim before Auto moves on", async () => {
     const { deps, log, threadTargets } = depsWith({
-      containerComputerStatus: async () => STOPPED,
       readyLocalVmForTurn: async () => { throw new Error("this Local VM is not ready"); },
       hostConnection: () => null,
-    });
+    }, {}, { status: async () => STOPPED });
     const placed = await mountTurnPlace(autoNoVps(), createComputerMounts(deps), edgeWith(log));
     expect(placed.kind).toBeNull();
     expect(deps.localVmLeaseFor(TARGET).current(() => true)).toBeNull();
@@ -447,9 +467,8 @@ describe("the failed mount's resources", () => {
 
   it("drops the lease before a chosen Local VM's error reaches the caller", async () => {
     const { deps, log } = depsWith({
-      containerComputerStatus: noStatus,
       readyLocalVmForTurn: async () => { throw new Error("this Local VM is not ready"); },
-    });
+    }, {}, { status: noStatus });
     await expect(mountTurnPlace(plan({ surface: { computer: "vm", browser: false, pinned: null, note: "" } }), createComputerMounts(deps), edgeWith(log)))
       .rejects.toThrow("this Local VM is not ready");
     expect(deps.localVmLeaseFor(TARGET).current(() => true)).toBeNull();
@@ -517,4 +536,18 @@ describe("giving the computer back", () => {
     expect(log.releasedThreads).toBe(0);
   });
 
+});
+
+describe("the private desktop seam", () => {
+  it("mounts a turn's private desktop through the backend alone, including its preview", async () => {
+    const { deps, log } = depsWith({}, {}, { status: async () => ({ ...STATUS, ready: false }) });
+    const placed = await mountTurnPlace(plan({ surface: { computer: "vm", browser: false, pinned: null, note: "" } }), createComputerMounts(deps), edgeWith(log));
+    expect(placed.kind).toBe("vm");
+    expect(placed.integration).toBe(INTEGRATION);
+    expect(log.mcp).toHaveLength(1);
+    expect(log.mcp[0]).toMatchObject({ target: expect.objectContaining({ key: TARGET.key }), status: expect.objectContaining({ backend: "container" }) });
+    expect(await placed.capture!()).toEqual({ png: "frame", format: "png" });
+    expect(log.frames).toEqual([TARGET.key]);
+    expect(deps.localVmLeaseFor(TARGET).current(() => true)?.threadId).toBe("thread-1");
+  });
 });
