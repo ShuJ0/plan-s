@@ -1,0 +1,82 @@
+[
+ {
+  "file": "docs/adr/0007-beta.md",
+  "line": 1,
+  "rule": "adr/duplicate-number"
+ },
+ {
+  "file": "docs/agents/triage-labels.md",
+  "line": 5,
+  "rule": "labels/doc-drift"
+ },
+ {
+  "file": "docs/agents/triage-labels.md",
+  "line": 1,
+  "rule": "labels/doc-missing"
+ },
+ {
+  "file": "docs/agents/triage-labels.md",
+  "line": 1,
+  "rule": "labels/doc-missing"
+ },
+ {
+  "file": "docs/agents/triage-labels.md",
+  "line": 1,
+  "rule": "labels/doc-missing"
+ },
+ {
+  "file": "workbench/server/banner.ts",
+  "line": 1,
+  "rule": "comment/banner"
+ },
+ {
+  "file": "workbench/server/dead.ts",
+  "line": 2,
+  "rule": "comment/dead-code"
+ },
+ {
+  "file": "workbench/server/history.ts",
+  "line": 2,
+  "rule": "comment/history"
+ },
+ {
+  "file": "workbench/server/suppress.ts",
+  "line": 2,
+  "rule": "comment/suppression"
+ },
+ {
+  "file": "workbench/src/components/Badge.tsx",
+  "line": 3,
+  "rule": "design/palette-class"
+ },
+ {
+  "file": "workbench/src/components/Badge.tsx",
+  "line": 3,
+  "rule": "design/arbitrary-radius"
+ },
+ {
+  "file": "workbench/src/components/Badge.tsx",
+  "line": 3,
+  "rule": "design/type-size"
+ },
+ {
+  "file": "workbench/src/components/Badge.tsx",
+  "line": 3,
+  "rule": "design/weight"
+ },
+ {
+  "file": "workbench/src/components/Plate.tsx",
+  "line": 2,
+  "rule": "design/raw-color"
+ },
+ {
+  "file": "workbench/skills/demo/SKILL.md",
+  "line": 2,
+  "rule": "skill/name-dir"
+ },
+ {
+  "file": "docs/agents/domain.md",
+  "line": 3,
+  "rule": "docs/missing-link"
+ }
+]

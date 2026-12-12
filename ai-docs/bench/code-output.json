@@ -1,0 +1,183 @@
+{
+  "generatedAt": "2026-12-12T05:45:18.996Z",
+  "results": [
+    {
+      "id": "adr-structure",
+      "title": "ADR filenames, numbering and sections",
+      "ok": false,
+      "current": 1,
+      "baseline": null,
+      "findings": [
+        {
+          "file": "docs/adr/0007-beta.md",
+          "line": 1,
+          "rule": "adr/duplicate-number",
+          "message": "ADR-0007 is also used by 0007-alpha.md"
+        }
+      ],
+      "scanned": 2,
+      "notes": [
+        "2 ADRs, 1 distinct numbers"
+      ],
+      "ms": 0.28
+    },
+    {
+      "id": "triage-labels",
+      "title": "Canonical triage labels live in code and docs match them",
+      "ok": false,
+      "current": 4,
+      "baseline": null,
+      "findings": [
+        {
+          "file": "docs/agents/triage-labels.md",
+          "line": 5,
+          "rule": "labels/doc-drift",
+          "message": "Row for \"needs-triage\" does not match the code's meaning"
+        },
+        {
+          "file": "docs/agents/triage-labels.md",
+          "line": 1,
+          "rule": "labels/doc-missing",
+          "message": "No row for \"ready-for-agent\""
+        },
+        {
+          "file": "docs/agents/triage-labels.md",
+          "line": 1,
+          "rule": "labels/doc-missing",
+          "message": "No row for \"ready-for-human\""
+        },
+        {
+          "file": "docs/agents/triage-labels.md",
+          "line": 1,
+          "rule": "labels/doc-missing",
+          "message": "No row for \"wontfix\""
+        }
+      ],
+      "scanned": 3,
+      "notes": [
+        "0 label strings in use"
+      ],
+      "ms": 0.95
+    },
+    {
+      "id": "comment-policy",
+      "title": "workbench/AGENTS.md comment policy as a lint",
+      "ok": false,
+      "current": 4,
+      "baseline": null,
+      "findings": [
+        {
+          "file": "workbench/server/banner.ts",
+          "line": 1,
+          "rule": "comment/banner",
+          "message": "Banner comment"
+        },
+        {
+          "file": "workbench/server/dead.ts",
+          "line": 2,
+          "rule": "comment/dead-code",
+          "message": "Commented-out code: \"const unused = 42;\""
+        },
+        {
+          "file": "workbench/server/history.ts",
+          "line": 2,
+          "rule": "comment/history",
+          "message": "Records history instead of state: \"used to return null before the migration\""
+        },
+        {
+          "file": "workbench/server/suppress.ts",
+          "line": 2,
+          "rule": "comment/suppression",
+          "message": "Suppresses lint: \"oxlint-disable-next-line no-const-assign\""
+        }
+      ],
+      "scanned": 6,
+      "notes": [
+        "4 comments scanned in 6 files"
+      ],
+      "ms": 1.13
+    },
+    {
+      "id": "design-tokens",
+      "title": "DESIGN.md colour, type, radius and weight rules as a lint",
+      "ok": false,
+      "current": 5,
+      "baseline": null,
+      "findings": [
+        {
+          "file": "workbench/src/components/Badge.tsx",
+          "line": 3,
+          "rule": "design/palette-class",
+          "message": "Tailwind palette class: \"rounded-[10px] bg-gray-500 px-2 text-[16px] font-bold text-w\""
+        },
+        {
+          "file": "workbench/src/components/Badge.tsx",
+          "line": 3,
+          "rule": "design/arbitrary-radius",
+          "message": "In-between radius: \"rounded-[10px] bg-gray-500 px-2 text-[16px] font-bold text-w\""
+        },
+        {
+          "file": "workbench/src/components/Badge.tsx",
+          "line": 3,
+          "rule": "design/type-size",
+          "message": "16/18px body text is off the scale: \"rounded-[10px] bg-gray-500 px-2 text-[16px] font-bold text-w\""
+        },
+        {
+          "file": "workbench/src/components/Badge.tsx",
+          "line": 3,
+          "rule": "design/weight",
+          "message": "A weight above 600: \"rounded-[10px] bg-gray-500 px-2 text-[16px] font-bold text-w\""
+        },
+        {
+          "file": "workbench/src/components/Plate.tsx",
+          "line": 2,
+          "rule": "design/raw-color",
+          "message": "Raw colour in a component: \"#ff0000\""
+        }
+      ],
+      "scanned": 2,
+      "notes": [],
+      "ms": 0.89
+    },
+    {
+      "id": "skill-contract",
+      "title": "SKILL.md frontmatter and body contract",
+      "ok": false,
+      "current": 1,
+      "baseline": null,
+      "findings": [
+        {
+          "file": "workbench/skills/demo/SKILL.md",
+          "line": 2,
+          "rule": "skill/name-dir",
+          "message": "name \"demo-two\" must equal the folder \"demo\""
+        }
+      ],
+      "scanned": 1,
+      "notes": [
+        "1 skills"
+      ],
+      "ms": 0.23
+    },
+    {
+      "id": "docs-rot",
+      "title": "Links and commands in AI-facing docs resolve",
+      "ok": false,
+      "current": 1,
+      "baseline": null,
+      "findings": [
+        {
+          "file": "docs/agents/domain.md",
+          "line": 3,
+          "rule": "docs/missing-link",
+          "message": "\"runbook.md\" does not resolve"
+        }
+      ],
+      "scanned": 5,
+      "notes": [
+        "5 documents"
+      ],
+      "ms": 0.86
+    }
+  ]
+}

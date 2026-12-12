@@ -1,0 +1,6 @@
+{
+  "name": "bench",
+  "scripts": {
+    "test": "vitest run"
+  }
+}

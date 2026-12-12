@@ -306,8 +306,7 @@ pnpm exec vitest run server/request-auth.test.ts server/request-auth.e2e.test.ts
 pnpm exec vitest run server/browser/egress/
 pnpm exec vitest run companion/
 pnpm exec vitest run server/webhooks.test.ts server/webhook-ingress.test.ts
-pnpm broker:test                                             # composio-broker Worker
-pnpm --filter @openmausbot/control-plane test                # control-plane Worker
+# The two Workers have no test script in this repo; see cloudflare/composio-broker/README.md.
 ```
 
 The whole suite runs one file at a time and takes over an hour, so run

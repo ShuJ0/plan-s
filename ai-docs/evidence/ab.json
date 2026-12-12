@@ -1,0 +1,65 @@
+[
+  {
+    "arm": "prose only",
+    "recall": 0.75,
+    "fileRecall": 1,
+    "falsePositives": 1,
+    "reported": 13,
+    "tokens": 3322,
+    "seconds": 170.8,
+    "sample": [
+      {
+        "file": "workbench/src/components/Badge.tsx",
+        "line": 3,
+        "issue": "Raw Tailwind palette colours bg-gray-500 and text-white bypass skins"
+      },
+      {
+        "file": "workbench/src/components/Badge.tsx",
+        "line": 3,
+        "issue": "16px badge text is off the allowed type scale"
+      }
+    ]
+  },
+  {
+    "arm": "checker output",
+    "recall": 0.8125,
+    "fileRecall": 1,
+    "falsePositives": 0,
+    "reported": 13,
+    "tokens": 1150,
+    "seconds": 131.7,
+    "sample": [
+      {
+        "file": "docs/adr/0007-beta.md",
+        "line": 1,
+        "issue": "Duplicate ADR number 0007; 0007-alpha already uses it."
+      },
+      {
+        "file": "docs/agents/triage-labels.md",
+        "line": 5,
+        "issue": "needs-triage meaning drifted from canonical policy text."
+      }
+    ]
+  },
+  {
+    "arm": "prose + checker",
+    "recall": 1,
+    "fileRecall": 1,
+    "falsePositives": 0,
+    "reported": 16,
+    "tokens": 4121,
+    "seconds": 154.4,
+    "sample": [
+      {
+        "file": "workbench/server/banner.ts",
+        "line": 1,
+        "issue": "Banner comment draws a divider the code does not need"
+      },
+      {
+        "file": "workbench/server/dead.ts",
+        "line": 2,
+        "issue": "Commented-out code left in the function body"
+      }
+    ]
+  }
+]

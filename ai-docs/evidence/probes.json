@@ -1,0 +1,252 @@
+[
+  {
+    "probe": "adr-duplicate-number",
+    "check": "adr-structure",
+    "mutation": "copy 0001 to 0001-second.md",
+    "caught": true,
+    "expectedRule": "adr/duplicate-number",
+    "rulesSeen": [
+      "adr/duplicate-number"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 0.37
+  },
+  {
+    "probe": "labels-doc-drift",
+    "check": "triage-labels",
+    "mutation": "reword the needs-triage row",
+    "caught": true,
+    "expectedRule": "labels/doc-drift",
+    "rulesSeen": [
+      "labels/doc-drift"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 1.21
+  },
+  {
+    "probe": "comment-history",
+    "check": "comment-policy",
+    "mutation": "add // used to be 2",
+    "caught": true,
+    "expectedRule": "comment/history",
+    "rulesSeen": [
+      "comment/history"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 0.89
+  },
+  {
+    "probe": "comment-narration",
+    "check": "comment-policy",
+    "mutation": "add // Set the width after a const",
+    "caught": true,
+    "expectedRule": "comment/narration",
+    "rulesSeen": [
+      "comment/narration"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 0.47
+  },
+  {
+    "probe": "design-inbetween-radius",
+    "check": "design-tokens",
+    "mutation": "rounded-[10px] in a component",
+    "caught": true,
+    "expectedRule": "design/arbitrary-radius",
+    "rulesSeen": [
+      "design/arbitrary-radius"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 0.83
+  },
+  {
+    "probe": "design-palette-class",
+    "check": "design-tokens",
+    "mutation": "bg-gray-500 in a component",
+    "caught": true,
+    "expectedRule": "design/palette-class",
+    "rulesSeen": [
+      "design/palette-class"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 0.16
+  },
+  {
+    "probe": "skill-name-dir",
+    "check": "skill-contract",
+    "mutation": "rename demo to demo-two in the frontmatter",
+    "caught": true,
+    "expectedRule": "skill/name-dir",
+    "rulesSeen": [
+      "skill/name-dir"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 0.36
+  },
+  {
+    "probe": "skill-description-period",
+    "check": "skill-contract",
+    "mutation": "drop the period from the description",
+    "caught": true,
+    "expectedRule": "skill/description",
+    "rulesSeen": [
+      "skill/description"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 0.16
+  },
+  {
+    "probe": "site-record-version",
+    "check": "site-record-schema",
+    "mutation": "drop the version key",
+    "caught": true,
+    "expectedRule": "site-record/contract",
+    "rulesSeen": [
+      "site-record/contract"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 0.25
+  },
+  {
+    "probe": "docs-missing-link",
+    "check": "docs-rot",
+    "mutation": "link to a file that is gone",
+    "caught": true,
+    "expectedRule": "docs/missing-link",
+    "rulesSeen": [
+      "docs/missing-link"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 1.28
+  },
+  {
+    "probe": "docs-missing-script",
+    "check": "docs-rot",
+    "mutation": "call pnpm check:nope",
+    "caught": true,
+    "expectedRule": "docs/missing-script",
+    "rulesSeen": [
+      "docs/missing-script"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 1.23
+  },
+  {
+    "probe": "upstream-clean-scan",
+    "check": "upstream-allowlist",
+    "mutation": "none: the scan matches ADR-0002",
+    "caught": true,
+    "expectedRule": "none",
+    "rulesSeen": [],
+    "before": 0,
+    "after": 0,
+    "cleanBefore": true,
+    "ms": 0.07
+  },
+  {
+    "probe": "upstream-unlisted-brand",
+    "check": "upstream-allowlist",
+    "mutation": "add unlisted-brand",
+    "caught": true,
+    "expectedRule": "upstream/unlisted-brand",
+    "rulesSeen": [
+      "upstream/total-drift",
+      "upstream/unlisted-brand"
+    ],
+    "before": 0,
+    "after": 2,
+    "cleanBefore": true,
+    "ms": 0.02
+  },
+  {
+    "probe": "upstream-brand-count-drift",
+    "check": "upstream-allowlist",
+    "mutation": "add brand-count-drift",
+    "caught": true,
+    "expectedRule": "upstream/brand-count-drift",
+    "rulesSeen": [
+      "upstream/brand-count-drift",
+      "upstream/total-drift"
+    ],
+    "before": 0,
+    "after": 2,
+    "cleanBefore": true,
+    "ms": 0.02
+  },
+  {
+    "probe": "upstream-unlisted-domain",
+    "check": "upstream-allowlist",
+    "mutation": "add unlisted-domain",
+    "caught": true,
+    "expectedRule": "upstream/unlisted-domain",
+    "rulesSeen": [
+      "upstream/unlisted-domain"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 0.12
+  },
+  {
+    "probe": "issue-clean-guard",
+    "check": "issue-target",
+    "mutation": "none: remote and guard match the policy",
+    "caught": true,
+    "expectedRule": "none",
+    "rulesSeen": [],
+    "before": 0,
+    "after": 0,
+    "cleanBefore": true,
+    "ms": 0.03
+  },
+  {
+    "probe": "issue-remote-drift",
+    "check": "issue-target",
+    "mutation": "origin points at a fork",
+    "caught": true,
+    "expectedRule": "issues/remote-drift",
+    "rulesSeen": [
+      "issues/remote-drift"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 0.01
+  },
+  {
+    "probe": "issue-upstream-guard",
+    "check": "issue-target",
+    "mutation": "dropped the do-not-file guard",
+    "caught": true,
+    "expectedRule": "issues/upstream-unguarded",
+    "rulesSeen": [
+      "issues/upstream-unguarded"
+    ],
+    "before": 0,
+    "after": 1,
+    "cleanBefore": true,
+    "ms": 0
+  }
+]

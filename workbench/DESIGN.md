@@ -380,7 +380,7 @@ talks.
   command that asks for more before acting ("Rename…").
 - **Every string goes through `t("…")`** with its English in
   `src/locales/en.json`. Changing the English of an existing key makes its
-  translations stale; follow [`docs/localization.md`](docs/localization.md).
+  translations stale; follow [`src/locales/index.ts`](src/locales/index.ts) and `pnpm i18n:check`.
   Placeholders are never labels: a field has a visible label or a clear
   `aria-label`.
 

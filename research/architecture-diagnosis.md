@@ -1,5 +1,7 @@
 # 架构诊断摘要（2026-12-06）
 
+> **Status: historical research (2026-12-06), not maintained.** Diagnosis that led to ADR-0006's deepening campaign; the ratchet and the seams live in code and `docs/adr/0006-deepening-campaign.md`.
+
 > 工具：archify `code-analysis prepare --ir`（TypeScript 适配器，`--locale zh-CN`）。
 > 完整工作台：`.archify/workbench-diagnosis-20261206-123044/analysis/repo.analysis.html`（126MB，超 GitHub 上限，只留本地）。
 

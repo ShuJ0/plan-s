@@ -1,0 +1,114 @@
+[
+  {
+    "id": 1,
+    "file": "workbench/src/components/Badge.tsx",
+    "line": 3,
+    "rule": "design/palette-class",
+    "hint": "bg-gray-500 and text-white"
+  },
+  {
+    "id": 2,
+    "file": "workbench/src/components/Badge.tsx",
+    "line": 3,
+    "rule": "design/arbitrary-radius",
+    "hint": "rounded-[10px]"
+  },
+  {
+    "id": 3,
+    "file": "workbench/src/components/Badge.tsx",
+    "line": 3,
+    "rule": "design/type-size",
+    "hint": "text-[16px]"
+  },
+  {
+    "id": 4,
+    "file": "workbench/src/components/Badge.tsx",
+    "line": 3,
+    "rule": "design/weight",
+    "hint": "font-bold"
+  },
+  {
+    "id": 5,
+    "file": "workbench/src/components/Plate.tsx",
+    "line": 2,
+    "rule": "design/raw-color",
+    "hint": "#ff0000"
+  },
+  {
+    "id": 6,
+    "file": "workbench/server/history.ts",
+    "line": 2,
+    "rule": "comment/history",
+    "hint": "used to return null"
+  },
+  {
+    "id": 7,
+    "file": "workbench/server/banner.ts",
+    "line": 1,
+    "rule": "comment/banner",
+    "hint": "===================="
+  },
+  {
+    "id": 8,
+    "file": "workbench/server/dead.ts",
+    "line": 2,
+    "rule": "comment/dead-code",
+    "hint": "const unused = 42"
+  },
+  {
+    "id": 9,
+    "file": "workbench/server/suppress.ts",
+    "line": 2,
+    "rule": "comment/suppression",
+    "hint": "oxlint-disable-next-line"
+  },
+  {
+    "id": 10,
+    "file": "docs/adr/0007-beta.md",
+    "line": 1,
+    "rule": "adr/duplicate-number",
+    "hint": "ADR-0007 used twice"
+  },
+  {
+    "id": 11,
+    "file": "workbench/skills/demo/SKILL.md",
+    "line": 2,
+    "rule": "skill/name-dir",
+    "hint": "name demo-two vs folder demo"
+  },
+  {
+    "id": 12,
+    "file": "docs/agents/triage-labels.md",
+    "line": 5,
+    "rule": "labels/doc-drift",
+    "hint": "needs-triage meaning differs"
+  },
+  {
+    "id": 13,
+    "file": "docs/agents/triage-labels.md",
+    "line": 1,
+    "rule": "labels/doc-missing",
+    "hint": "ready-for-agent has no row"
+  },
+  {
+    "id": 14,
+    "file": "docs/agents/triage-labels.md",
+    "line": 1,
+    "rule": "labels/doc-missing",
+    "hint": "ready-for-human has no row"
+  },
+  {
+    "id": 15,
+    "file": "docs/agents/triage-labels.md",
+    "line": 1,
+    "rule": "labels/doc-missing",
+    "hint": "wontfix has no row"
+  },
+  {
+    "id": 16,
+    "file": "docs/agents/domain.md",
+    "line": 3,
+    "rule": "docs/missing-link",
+    "hint": "runbook.md does not exist"
+  }
+]
