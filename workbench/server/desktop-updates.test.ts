@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ContainerComputerStatus, LocalVmTarget } from "./container-computer.ts";
-import { createLocalVmUpdater, localVmUpdateNeed, vpsDesktopOutdated } from "./desktop-updates.ts";
+import { createLocalVmUpdater, localVmUpdateNeed, recoverLocalVms, vpsDesktopOutdated } from "./desktop-updates.ts";
 
 const status = (over: Partial<ContainerComputerStatus>) => ({
   runtime: "docker", daemonUp: true, image: true, imageMatches: true, managed: true, container: "running",
@@ -18,6 +18,35 @@ describe("localVmUpdateNeed", () => {
     expect(localVmUpdateNeed(status({ container: "missing", image: false, imageMatches: false }), false)).toBeNull();
     expect(localVmUpdateNeed(status({ managed: false, imageMatches: false }), true)).toBeNull();
     expect(localVmUpdateNeed(status({ daemonUp: false, imageMatches: false }), true)).toBeNull();
+  });
+
+  it("leaves a Lume desktop out of image updates: it has no image this app owns", () => {
+    const lume = { ...status({}), backend: "lume", runtime: null, daemonUp: true, image: false, imageMatches: false, managed: false, container: "running" } as ContainerComputerStatus;
+    expect(localVmUpdateNeed(lume, true)).toBeNull();
+    expect(localVmUpdateNeed({ ...lume, container: "missing" }, true)).toBeNull();
+  });
+});
+
+describe("recoverLocalVms", () => {
+  const lumeTarget: LocalVmTarget = { key: "lume:botmac", containerName: "botmac", workspaceDir: "", viewerPort: null, label: "lume" };
+
+  it("settles the one Lume desktop on the shared path, without any per-bot container discovery", async () => {
+    const seen: string[] = [];
+    const noted: Array<string | null> = [];
+    const armed: string[] = [];
+    const lumeStatus = { ...status({}), backend: "lume", runtime: null, daemonUp: true, managed: false, image: false, imageMatches: false, container: "running" } as ContainerComputerStatus;
+
+    await recoverLocalVms({
+      mode: "shared", sharedTarget: lumeTarget, seats: 1, bots: [], seen: new Set(),
+      status: async (target) => { seen.push(target.key); return lumeStatus; },
+      note: (_target, value) => noted.push(value?.container ?? null),
+      armIdle: (target) => armed.push(target.key),
+    });
+
+    expect(seen).toEqual(["lume:botmac"]);
+    expect(noted).toEqual(["running"]);
+    // A human-started VM is not armed for idle stopping: only the adapter knows who booted it.
+    expect(armed).toEqual([]);
   });
 });
 

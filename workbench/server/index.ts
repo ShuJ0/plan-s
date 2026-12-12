@@ -135,9 +135,11 @@ import type { CaptureTurn, RoomLine } from "./memory-capture.ts";
 import { createAboutMe } from "./about-me.ts"; import { createPersonPreference } from "./host/person-preference.ts";
 import { botMemoryUpdate } from "./memory-forget.ts";
 import { canManage, canManageSetup, setupChangeCovered, departmentRefusal, inChargeOfEvery, livePeerRoster, livePeerRosterBlock, peerName, peerRosterSystemPrompt, reachablePeers } from "./peer-roster.ts"; import { createLinkedRoster } from "./host/linked-roster.ts";
-import { containerComputerAction, containerComputerStatus, containerRuntimeStatus, perBotLocalVmTarget, poolLocalVmTarget, SHARED_LOCAL_VM_TARGET, setupCommands, VM_WORKSPACE_GUEST, type ContainerComputerStatus, type LocalVmTarget, type Runtime } from "./container-computer.ts";
+import { containerComputerAction, containerComputerStatus, containerRuntimeStatus, perBotLocalVmTarget, poolLocalVmTarget, SHARED_LOCAL_VM_TARGET, VM_WORKSPACE_GUEST, type ContainerComputerStatus, type LocalVmTarget, type Runtime } from "./container-computer.ts";
 import { createComputerMounts } from "./host/turn-place-mounts.ts";
-import { createContainerLocalVmBackend, localVmAttachable, type LocalVmStatus } from "./local-vm-backend.ts";
+import { createContainerLocalVmBackend, createLocalVmBackend, localVmAttachable, localVmCommands, type LocalVmStatus } from "./local-vm-backend.ts";
+import { lumeLocalVmInventory } from "./local-vm-inventory.ts";
+import { createLumeLocalVmBackend, lumeRuntimeStatus } from "./local-vm-lume.ts";
 import { saveBotAttachment } from "./bot-attachment.ts"; import { createMediaCards } from "./host/media-cards.ts"; import { createClipCostNotice } from "./host/clip-cost-notice.ts";  import { cacheKeepWarmUnavailableReason } from "./claude-endpoints.ts";
 import {
   cacheUntilConfigChanges,
@@ -146,6 +148,9 @@ import {
   loadConfig,
   changedInstanceIds,
   engineLaunches,
+  localVmBackendKind,
+  localVmEffectiveMode,
+  lumeLocalVmTarget, lumeUserName, lumeVmName,
   localVmIdleTimeoutMinutes,
   localVmMaxInstances,
   localVmMode, perBotLocalVmLimitProblem,
@@ -1671,7 +1676,7 @@ function internalCapabilityIsActive(capability: InternalCapability): boolean {
 const MAX_COMMS_DEPTH = 1;
 const MAX_WORKSPACE_BOTS = 100;
 
-const researchAvailability = createResearchAvailability({ credential: () => researchCredential(cfg.treg?.key) }); researchAvailability.available(); const localVmAvailability = createLocalVmAvailability(() => containerRuntimeStatus()); // at once, sharing Local VM recovery's read: a turn's tools never change once known
+const researchAvailability = createResearchAvailability({ credential: () => researchCredential(cfg.treg?.key) }); researchAvailability.available(); const localVmAvailability = createLocalVmAvailability(() => localVmBackendKind(cfg) === "lume" ? lumeRuntimeStatus() : containerRuntimeStatus()); // at once: a turn's tools never change once known
 function agentsIntegration(
   botId: string,
   threadId: string,
@@ -2579,7 +2584,7 @@ const store = new Store(
   personLanguages.forPlace,
   () => sharedMembership() ? undefined : cfg.profile?.name,
 );
-const sharedVm = createSharedVmControl({ control: computerControl, store, mode: () => CLOUD_HOME ? null : localVmMode(cfg), botForThread, turnBots: directTurnBots,
+const sharedVm = createSharedVmControl({ control: computerControl, store, mode: () => CLOUD_HOME ? null : localVmEffectiveMode(cfg), botForThread, turnBots: directTurnBots,
   teamTurns: teamComputerTurns, teamComputer: (bot) => inheritedTeamComputer(bot)?.id, place: (bot, threadId) => turnSurfacePlan(bot, undefined, threadId).computer,
   turnVmTargets: { get: (threadId) => localVmThreadTargets.get(threadId) }, busy: () => localVmModeChangeBusy || localVmImageBusy || localVmLifecycleBusy.has(SHARED_LOCAL_VM_TARGET.key) });
 const outsideLineage = createOutsideLineage({
@@ -2610,7 +2615,7 @@ const creditMoves: any = null;
 const routineHolds = CLOUD_HOME ? createRoutineHoldsHost({ dataDir: DATA_DIR, store, mcpServers: () => Object.keys(cfg.mcpServers ?? {}).length, log: (line) => console.warn(line),
   appsConnected: async () => composio.configured(cfg) ? Object.values(await composio.connectedServices(cfg)).some((service) => service.connected) : false }) : null;
 const skillsHost = createSkillsLibraryHost({ store, cfg, appendSkillRequestCard, engineConfig: (instanceId) => providerConfigs()[instanceId], instanceOf: (instanceId) => { const instance = registry.get(instanceId); return instance ? { instanceId, driverKind: instance.driverKind } : undefined; },
-  projectVmWorkspace: (bot, threadId) => !CLOUD_HOME && !cloudGuestOpened(threadId) && (chosenPin(store.taskByThread(bot.id, threadId)) ?? bot.computer) === "vm" && (localVmMode(cfg) !== "pool" || localVmSeatPool.affinitySeat(threadId) !== null)
+  projectVmWorkspace: (bot, threadId) => !CLOUD_HOME && !cloudGuestOpened(threadId) && (chosenPin(store.taskByThread(bot.id, threadId)) ?? bot.computer) === "vm" && (localVmEffectiveMode(cfg) !== "pool" || localVmSeatPool.affinitySeat(threadId) !== null)
     ? localVmTargetForStatus(bot.id, threadId).workspaceDir : undefined });
 const { listBotSkills, readBotSkillFile } = skillsHost;  const lentMcp = createLentMcp({ cfg: () => cfg, keys: mcpKeys, computers: sharedComputers, policy: (servers) => managedPolicy.filterMcp(servers), bot: (id) => store.bot(id), principal: (turn) => (CLOUD_TEAM || !botLending() ? null : sharedComputerPrincipal(turn)), notice: (turn) => (CLOUD_HOME ? cloudLendingRefusalNotice(turn) : null), refusal: (turn) => (CLOUD_HOME ? cloudLendingRefusalForBot(turn) : null), ready: async (turn) => { await lendingMemory?.prime(turn.botId); }, mint: (turn) => mintInternalCapability({ ...turn, kind: "lent", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }), active: (turn) => activeInternalGenerationByThread.get(turn.threadId) === turn.generation, origin: `http://127.0.0.1:${PORT}`, personal: CLOUD_PERSONAL, place: CLOUD_HOME ? "My Cloud" : "this server" }); // Security: a team Cloud lends nothing, so nobody's own computer serves its bots.
 const emailHost = createEmailHost({ service: emailService, dataDir: DATA_DIR, bot: (id) => store.bot(id), inRoom: (threadId) => Boolean(store.groupByThread(threadId)), appendMessage: (threadId, message) => { store.appendMessage(threadId, message as Parameters<typeof store.appendMessage>[1]); }, appAllowed: () => managedPolicy.appAllowed("email"), onChange: (listener) => store.onChange(listener as never), markOutside: (threadId) => outsideLineage.mark(threadId) });
@@ -2717,7 +2722,7 @@ function previewSystemPrompt(bot: BotRecord) {
   const computerPromptKind = resolveComputerPromptKind({
     kind: previewComputer === "vm" ? "vm" : previewComputer === "cloud"
       ? bot.cloudBackend === "vps" ? "vps" : "box" : previewComputer === "local" ? "local" : null,
-    vmPrivate: localVmMode(cfg) === "per-bot",
+    vmPrivate: localVmEffectiveMode(cfg) === "per-bot",
   });
   const peers = reachablePeers(store.bots, bot);
   const coordination = chiefLevel(bot)
@@ -3643,7 +3648,7 @@ const questionRouting = createQuestionRouting({ store, handedInUnproven, active:
   keptPrivate: (node, requester) => keptPrivate({ child: teamHost.privateTo(node.threadId), parent: teamHost.privateTo(requester.threadId) }),
   steer: async (threadId, text) => canSteerThread(threadId) && (await steerThread(threadId, text)) !== "refused", mayReach: outsideLineage.mayReach });
 const remoteTeammates = new RemoteTeammates(); const remoteHandoff = createRemoteHandoff({ teammates: remoteTeammates, coordinator: () => coordinator, localBots: () => store.bots, botName: (id) => store.bot(id)?.name, outside: (threadId) => (outsideLineage.outsideDrivenThread(threadId) || outsideLineage.cloudGuestDriven(threadId) ? OUTSIDE_STAYS_HERE : undefined), file: join(DATA_DIR, "remote-teammate-work.json"), log: (line) => console.error(line) }); const handoffFiles = createHandoffFiles({ dataDir: DATA_DIR, attachmentsDir: ATTACHMENTS_DIR, botName: (id) => store.bot(id)?.name, node: (id) => coordinator.node(id), children: (id) => coordinator.children(id), discard: deleteAttachment, threadsReferencing, changes: (listener) => store.onChange(listener), log: (line) => console.error(line),
-  worksInOwnFolder: (botId, threadId) => turnsRunInOwnFolder(botId, threadId, store.taskByThread(botId, threadId)?.cwd, store.bot(botId)?.cwd, Boolean(store.groupByThread(threadId))), vmHome: (botId) => localVmMode(cfg) === "per-bot" ? perBotLocalVmTarget(botId).workspaceDir : null, withheld: (child, parent) => Boolean(roomHandoffProblem(child, parent)) || keptPrivate({ child: teamHost.privateTo(child.threadId), parent: teamHost.privateTo(parent.threadId) }) });
+  worksInOwnFolder: (botId, threadId) => turnsRunInOwnFolder(botId, threadId, store.taskByThread(botId, threadId)?.cwd, store.bot(botId)?.cwd, Boolean(store.groupByThread(threadId))), vmHome: (botId) => localVmEffectiveMode(cfg) === "per-bot" ? perBotLocalVmTarget(botId).workspaceDir : null, withheld: (child, parent) => Boolean(roomHandoffProblem(child, parent)) || keptPrivate({ child: teamHost.privateTo(child.threadId), parent: teamHost.privateTo(parent.threadId) }) });
 const validateModelProposal = (selection: ModelSelection, current?: BotRecord): string | null => {
   const checked = checkedModelSelection(selection, undefined, true);
   if (!checked.ok) return checked.error; const unusable = registry.get(selection.instanceId)?.models.options.find((option) => option.id === selection.model && (option.orgBlocked || option.needsCliUpdate)); if (unusable) return unusable.orgBlocked ? "This account's organization turned that model off. Propose another one." : `That model needs version ${unusable.needsCliUpdate} of its engine's CLI. Update it, or propose another model.`;
@@ -5333,12 +5338,18 @@ function noteLocalVmSeen(target: LocalVmTarget, status: ContainerComputerStatus 
 let localVmImageBusy = false;
 let localVmProvisionBusy = false;
 let localVmModeChangeBusy = false;
-const localVmBackend = createContainerLocalVmBackend({
+const localVmContainerBackend = createContainerLocalVmBackend({
   resources: () => localVmResources(cfg),
   onProvisioning: (botId) => broadcast({ kind: "computer", botId, state: "provisioning" }),
   onWakeAttempt: (target) => localVmIdleFor(target).touch(),
   perBotLimitProblem: async (runtime) => perBotLocalVmLimitProblem(cfg, await existingPerBotLocalVmCount(runtime)),
   provisionBusy: { get: () => localVmProvisionBusy, set: (busy) => { localVmProvisionBusy = busy; } },
+});
+/** One seam for both desktops; the config picks on every call, so switching backends takes effect without a restart. */
+const localVmBackend = createLocalVmBackend({
+  cfg: () => cfg,
+  container: localVmContainerBackend,
+  lume: createLumeLocalVmBackend({ cfg: () => cfg }),
 });
 const localVmUpdates = createLocalVmUpdater({
   status: (target) => containerComputerStatus(undefined, undefined, target),
@@ -5906,16 +5917,25 @@ function claimManagedVpsMutation(containerName: string): () => void {
   return claimBotComputerLifecycle(owner.id);
 }
 
-function localVmTargetForBot(botId: string): LocalVmTarget { return localVmMode(cfg) === "per-bot" ? perBotLocalVmTarget(botId) : SHARED_LOCAL_VM_TARGET; }
+function localVmTargetForBot(botId: string): LocalVmTarget {
+  if (localVmBackendKind(cfg) === "lume") return lumeLocalVmTarget(cfg);
+  return localVmMode(cfg) === "per-bot" ? perBotLocalVmTarget(botId) : SHARED_LOCAL_VM_TARGET;
+}
 function localVmPoolSeatHolder(seat: number): LocalVmSeatHolder | null { return localVmLeases.forTarget(poolLocalVmTarget(seat).key).current(localVmOwnerBusy); }
 
 function localVmTargetForThread(botId: string, threadId: string): LocalVmTarget {
+  if (localVmBackendKind(cfg) === "lume") return lumeLocalVmTarget(cfg);
   if (localVmMode(cfg) !== "pool") return localVmTargetForBot(botId);
   return poolLocalVmTarget(localVmSeatPool.assign(threadId, localVmPoolSeatHolder));
 }
 
 /** Records no affinity: a status probe must not steer a later turn's seat. */
+function localVmTargetForSettings(): LocalVmTarget {
+  return localVmBackendKind(cfg) === "lume" ? lumeLocalVmTarget(cfg) : SHARED_LOCAL_VM_TARGET;
+}
+
 function localVmTargetForStatus(botId: string, threadId?: string): LocalVmTarget {
+  if (localVmBackendKind(cfg) === "lume") return lumeLocalVmTarget(cfg);
   if (localVmMode(cfg) !== "pool") return localVmTargetForBot(botId);
   // Prefer the live target: an in-flight turn keeps its seat after its affinity TTL decays.
   const activeTarget = threadId ? localVmThreadTargets.get(threadId) : undefined;
@@ -5969,12 +5989,15 @@ function releaseLocalVmThread(threadId: string): void {
 
 recoverVpsIdles();
 void recoverLocalVms({ // at once: a queued or channel turn sent as the server listens finds a running VM
-  mode: localVmMode(cfg), seats: localVmMaxInstances(cfg), bots: store.bots, seen: localVmSeen,
+  mode: localVmEffectiveMode(cfg), seats: localVmMaxInstances(cfg), bots: store.bots, seen: localVmSeen,
+  sharedTarget: localVmBackendKind(cfg) === "lume" ? lumeLocalVmTarget(cfg) : undefined,
   status: (target) => localVmBackend.status(target).catch(() => null),
   note: noteLocalVmSeen, armIdle: (target) => localVmIdleFor(target).touch(),
 }).then(() => localVmUpdates.sweep()).catch(() => {});
 
 async function localVmInventoryPayload() {
+  // Lume is one configured VM, not a per-bot inventory, and the list is useful before anyone created one.
+  if (localVmBackendKind(cfg) === "lume") return lumeLocalVmInventory(localVmMaxInstances(cfg));
   const runtime = await containerRuntimeStatus();
   if (!runtime.runtime || !runtime.daemonUp) {
     return {
@@ -7085,7 +7108,7 @@ async function deleteBotWithLifecycle(botId: string, revalidate: () => void = ()
       let claimedLocalVmTarget: LocalVmTarget | null = null;
       try {
         let localVmCleanup: { target: LocalVmTarget; removeContainer: boolean } | null = null;
-        if (localVmMode(cfg) === "per-bot") {
+        if (localVmMode(cfg) === "per-bot" && localVmBackendKind(cfg) !== "lume") {
           const target = perBotLocalVmTarget(bot.id);
           if (localVmActiveThreads.has(target.key) || localVmLifecycleBusy.has(target.key)) {
             return deletionResponse( 409, { error: "stop this bot's Local VM turn or setup action before deleting the bot" });
@@ -8570,9 +8593,9 @@ async function localVmPayload(target: LocalVmTarget, auth: RequestAuth) {
   return {
     ...localVmViewerStatus(status, auth),
     stop_reason: localVmStopReason(target.key, status),
-    commands: setupCommands(status.runtime, process.platform, target),
+    commands: localVmCommands(status, process.platform, target),
     idle_timeout_ms: localVmIdleMs(),
-    mode: localVmMode(cfg),
+    mode: localVmEffectiveMode(cfg),
     max_instances: localVmMaxInstances(cfg),
   };
 }
@@ -8659,6 +8682,9 @@ function configStatus() {
       maxInstances: localVmMaxInstances(cfg),
       idleTimeoutMinutes: localVmIdleTimeoutMinutes(cfg),
       preserveInstalledApps: localVmPreservesInstalledApps(cfg),
+      backend: localVmBackendKind(cfg) === "lume" ? "lume" : "containers",
+      lumeVm: lumeVmName(cfg),
+      lumeUser: lumeUserName(cfg),
     },
     features: {
       skillAuthoring: skillAuthoringEnabled(cfg),
@@ -9265,7 +9291,7 @@ ROUTES.push(...createComputerRoutes(createComputerService({
   localVmImageBusy: { get: () => localVmImageBusy, set: (busy) => { localVmImageBusy = busy; } },
   localVmProvisionBusy: { get: () => localVmProvisionBusy, set: (busy) => { localVmProvisionBusy = busy; } },
   localVmModeChangeBusy: { get: () => localVmModeChangeBusy },
-  localVmOwnerBusy, localVmIdleMs, localVmLeaseFor, localVmIdleFor, localVmTargetForBot, localVmTargetForStatus,
+  localVmOwnerBusy, localVmIdleMs, localVmLeaseFor, localVmIdleFor, localVmTargetForBot, localVmTargetForStatus, localVmTargetForSettings, localVmBackend,
   localVmPayload, localVmInventoryPayload, existingPerBotLocalVmCount, teamComputersPayload, teamComputerInUse,
   managedCloudComputerOwners, providerTransitionMessage, botHasActiveTurn, localVmLeaseKey: sharedVm.leaseKey, botComputerControlSnapshot: sharedVm.snapshot,
   computerPreviewBot, computerPreviewSurface, claimTeamComputerLifecycle, claimBotComputerLifecycle,

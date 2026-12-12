@@ -4,6 +4,7 @@ import {
   discoverExistingPerBotLocalVms,
   discoverExistingPoolLocalVms,
   localVmInventoryEntry,
+  lumeLocalVmInventory,
   shouldArmLocalVmIdle,
 } from "./local-vm-inventory.ts";
 import {
@@ -82,6 +83,10 @@ describe("Local VM inventory", () => {
 
     expect(found).toEqual([poolLocalVmTarget(0)]);
     expect(exists).toHaveBeenCalledTimes(3);
+  });
+
+  it("publishes no Lume inventory: it is one configured VM Workbench does not own", () => {
+    expect(lumeLocalVmInventory(3)).toEqual({ instances: [], maxInstances: 3, available: true, problem: null });
   });
 
   it("clamps a nonsensical pool seat count to at least one probe", async () => {

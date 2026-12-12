@@ -4,12 +4,16 @@ import {
   containerComputerFrame,
   containerComputerStatus,
   localVmWakeAction,
+  setupCommands,
   sh,
   type CommandRunner,
   type ContainerComputerStatus,
   type LocalVmTarget,
   type Runtime,
 } from "./container-computer.ts";
+import type { AppConfig } from "./config.ts";
+import { lumeSetupCommands } from "./local-vm-lume.ts";
+import { localVmBackendKind } from "./local-vm-settings.ts";
 import { waitForLocalVmDesktop } from "./local-vm-availability.ts";
 import { containerComputerMcp as mountContainerComputerMcp } from "./local-vm-box.ts";
 import { startStoppedPodmanMachine } from "./podman-machine.ts";
@@ -63,8 +67,34 @@ export interface ContainerLocalVmBackendDeps {
 }
 
 /** Whether Auto may attach this desktop without a person: it is ready, startable, or recreatable. */
-export function localVmAttachable(status: ContainerComputerStatus): boolean {
+export function localVmAttachable(status: ContainerComputerStatus & { backend?: LocalVmBackendKind }): boolean {
+  if (status.backend === "lume") return status.ready === true || status.container === "stopped";
   return status.ready === true || localVmWakeAction(status) !== null;
+}
+
+/** Which adapter answers now; the config is read at each call so a change applies without a restart. */
+export function createLocalVmBackend(deps: { cfg: () => AppConfig; container: LocalVmBackend; lume: LocalVmBackend }): LocalVmBackend {
+  const pick = (status?: LocalVmStatus) => status
+    ? (status.backend === "lume" ? deps.lume : deps.container)
+    : (localVmBackendKind(deps.cfg()) === "lume" ? deps.lume : deps.container);
+  return {
+    status: (target) => pick().status(target),
+    act: (action: "start" | "stop", target: LocalVmTarget, wake?: LocalVmWake) => action === "stop"
+      ? pick().act("stop", target)
+      : pick().act("start", target, wake ?? { botId: target.botId ?? target.label }),
+    frame: (target) => pick().frame(target),
+    computerMcp: (status, control, target, deskJournal) => pick(status).computerMcp(status, control, target, deskJournal),
+    mayStopWhenIdle: (status) => pick(status).mayStopWhenIdle(status),
+  };
+}
+
+/** The panel's setup steps, in the backend's own vocabulary. */
+export function localVmCommands(
+  status: { backend?: LocalVmBackendKind; runtime: Runtime | null },
+  platform: NodeJS.Platform = process.platform,
+  target: LocalVmTarget,
+) {
+  return status.backend === "lume" ? lumeSetupCommands(target) : setupCommands(status.runtime, platform, target);
 }
 
 export function createContainerLocalVmBackend(deps: ContainerLocalVmBackendDeps = {}): LocalVmBackend {

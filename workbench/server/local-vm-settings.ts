@@ -2,6 +2,7 @@
 import { z } from "zod";
 
 import type { AppConfig } from "./config.ts";
+import type { LocalVmTarget } from "./container-computer.ts";
 import {
   DEFAULT_DESKTOP_RESOURCES,
   MAX_DESKTOP_CPUS,
@@ -12,6 +13,10 @@ import {
 } from "./container-limits.ts";
 
 export const DEFAULT_LOCAL_VM_MODE = "shared" as const;
+/** Which implementation backs the private desktop; "containers" unless the person chose their Lume VM. */
+export const DEFAULT_LOCAL_VM_BACKEND = "containers" as const;
+export const DEFAULT_LUME_VM = "botmac" as const;
+export const DEFAULT_LUME_USER = "lume" as const;
 export const DEFAULT_LOCAL_VM_MAX_INSTANCES = 2;
 export const MIN_LOCAL_VM_MAX_INSTANCES = 1;
 export const MAX_LOCAL_VM_MAX_INSTANCES = 8;
@@ -22,6 +27,12 @@ export const MAX_LOCAL_VM_IDLE_TIMEOUT_MINUTES = 1_440;
 /** Bot desktop isolation, default "shared"; `maxInstances` caps per-bot desktops or pool seats. Switching modes cold-starts every desktop. */
 export const localVmConfigSchema = z.object({
   mode: z.enum(["shared", "per-bot", "pool"]).optional(),
+  /** "containers" runs a Cua Linux container; "lume" runs the person's own macOS VM through the lume CLI. */
+  backend: z.enum(["containers", "lume"]).optional(),
+  /** The Lume VM this desktop is, by name in lume's own list. */
+  lumeVm: z.string().trim().min(1).max(100).regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/).optional(),
+  /** The macOS account signed in on that VM's screen and reachable over SSH. */
+  lumeUser: z.string().trim().regex(/^[a-z_][a-z0-9_-]*$/i).max(64).optional(),
   maxInstances: z
     .number()
     .int()
@@ -74,4 +85,32 @@ export function localVmResources(cfg: AppConfig): DesktopResources {
     memoryGb: cfg.localVm?.memoryGb ?? DEFAULT_DESKTOP_RESOURCES.memoryGb,
     cpus: cfg.localVm?.cpus ?? DEFAULT_DESKTOP_RESOURCES.cpus,
   };
+}
+
+/** The backend's wire name: settings say "containers", one desktop says "container". */
+export function localVmBackendKind(cfg: AppConfig): "container" | "lume" {
+  return cfg.localVm?.backend === "lume" ? "lume" : "container";
+}
+
+export function localVmBackendName(cfg: AppConfig): "containers" | "lume" {
+  return cfg.localVm?.backend === "lume" ? "lume" : DEFAULT_LOCAL_VM_BACKEND;
+}
+
+export function lumeVmName(cfg: AppConfig): string {
+  return cfg.localVm?.lumeVm ?? DEFAULT_LUME_VM;
+}
+
+export function lumeUserName(cfg: AppConfig): string {
+  return cfg.localVm?.lumeUser ?? DEFAULT_LUME_USER;
+}
+
+/** Lume runs one VM at a time, so every isolation mode collapses to the shared desktop. */
+export function localVmEffectiveMode(cfg: AppConfig): "shared" | "per-bot" | "pool" {
+  return localVmBackendKind(cfg) === "lume" ? "shared" : localVmMode(cfg);
+}
+
+/** The one target every Lume path resolves to: the configured VM, with no container workspace or viewer. */
+export function lumeLocalVmTarget(cfg: AppConfig): LocalVmTarget {
+  const vm = lumeVmName(cfg);
+  return { key: `lume:${vm}`, containerName: vm, workspaceDir: "", viewerPort: null, label: "lume" };
 }

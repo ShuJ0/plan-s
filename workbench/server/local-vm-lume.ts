@@ -1,0 +1,231 @@
+// The private desktop as the person's own Lume macOS VM: lume's CLI for its lifecycle, one SSH probe for the screen.
+import { sh, type CommandRunner, type LocalVmTarget } from "./container-computer.ts";
+import type { AppConfig } from "./config.ts";
+import type { LocalVmBackend, LocalVmStatus, LocalVmWake } from "./local-vm-backend.ts";
+import { lumeUserName } from "./local-vm-settings.ts";
+
+export const LUME_VM_NOT_INSTALLED_PROBLEM = "Lume is not installed. Install Lume first.";
+export const LUME_MACOS_ONLY_PROBLEM = "Lume runs only on macOS.";
+export const LUME_CUA_PROBLEM = "SSH works, but Cua Driver is not running in the Lume VM.";
+
+const CUA_DRIVER = "/usr/local/bin/cua-driver";
+const DESKTOP_WAIT_MS = 90_000;
+const DESKTOP_POLL_MS = 2_000;
+const LUME_GET_TIMEOUT_MS = 10_000;
+const SSH_TIMEOUT_MS = 15_000;
+const LUME_RUN_TIMEOUT_MS = 120_000;
+const LUME_STOP_TIMEOUT_MS = 180_000;
+
+export type LumeVmInfo = {
+  name?: string;
+  status?: string;
+  ipAddress?: string;
+  sshAvailable?: boolean;
+};
+
+export type LumeBackendDeps = {
+  cfg: () => AppConfig;
+  runner?: CommandRunner;
+  platform?: NodeJS.Platform;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+  waitMs?: number;
+  pollMs?: number;
+};
+
+export type LumeSetupCommands = {
+  install: string | null;
+  runtimeStart: string | null;
+  pull: string | null;
+  run: string | null;
+  start: string | null;
+  stop: string | null;
+  remove: string | null;
+  view: string;
+};
+
+/** What the panel tells a person to type when Lume itself is the desktop. */
+export function lumeSetupCommands(target: LocalVmTarget): LumeSetupCommands {
+  const vm = target.containerName;
+  const run = `lume run ${vm} --detach --display none`;
+  return { install: null, runtimeStart: null, pull: null, run, start: run, stop: `lume stop ${vm} --timeout 60`, remove: null, view: "" };
+}
+
+/** Whether this host can give a bot Lume: the CLI answers, whatever state its VMs are in. */
+export async function lumeRuntimeStatus(
+  runner: CommandRunner = sh,
+  platform: NodeJS.Platform = process.platform,
+): Promise<{ available: string[]; daemonUp: boolean }> {
+  if (platform !== "darwin") return { available: [], daemonUp: false };
+  try {
+    await runner("/usr/bin/which", ["lume"], 4_000);
+    await runner("lume", ["--version"], 4_000);
+    return { available: ["lume"], daemonUp: true };
+  } catch {
+    return { available: [], daemonUp: false };
+  }
+}
+
+const missingProblem = (vm: string) => `The Lume VM ${vm} does not exist. Create it in Lume first.`;
+const stoppedProblem = (vm: string) => `The Lume VM ${vm} is stopped. A turn that needs this desktop starts it.`;
+const sshProblem = (vm: string, user: string, address: string) =>
+  `The Lume VM ${vm} is running, but SSH to ${user}@${address} does not answer. Check Remote Login in the VM.`;
+const noConsoleProblem = (user: string) => `No one is signed in on the Lume VM screen. Sign in as ${user} in the VM.`;
+
+/** One SSH round trip answers who owns the console and whether Cua Driver is up; its output is a line protocol. */
+function parseProbe(stdout: string): { consoleUser: string | null; daemonRunning: boolean; driverVersion: string } {
+  let consoleUser: string | null = null;
+  let daemonRunning = false;
+  let driverVersion = "";
+  for (const line of stdout.split("\n")) {
+    const console = /^console=(.*)$/.exec(line.trim());
+    if (console) { consoleUser = console[1]!.trim(); continue; }
+    if (line.trim() === "daemon=running") { daemonRunning = true; continue; }
+    const version = /^cua-driver\s+(\S+)/.exec(line.trim());
+    if (version) driverVersion = version[1]!;
+  }
+  return { consoleUser, daemonRunning, driverVersion };
+}
+
+function probeArgs(user: string, address: string): string[] {
+  const remote = [
+    "printf 'console=%s\\n' \"$(stat -f %Su /dev/console)\"",
+    `if [ -x ${CUA_DRIVER} ]; then printf 'cua=installed\\n'; ${CUA_DRIVER} --version; ${CUA_DRIVER} status >/dev/null 2>&1 && printf 'daemon=running\\n' || printf 'daemon=stopped\\n'; else printf 'cua=missing\\n'; fi`,
+  ].join("; ");
+  return ["-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", `${user}@${address}`, remote];
+}
+
+/** The Lume adapter: status from lume get plus one SSH probe, lifecycle from lume run/stop, and its own memory of who started it. */
+export function createLumeLocalVmBackend(deps: LumeBackendDeps): LocalVmBackend {
+  const runner = deps.runner ?? sh;
+  const platform = deps.platform ?? process.platform;
+  const now = deps.now ?? Date.now;
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const waitMs = deps.waitMs ?? DESKTOP_WAIT_MS;
+  const pollMs = deps.pollMs ?? DESKTOP_POLL_MS;
+  // Never on the wire: a VM this adapter booted may be stopped when idle; one the person booted never is.
+  const startedByUs = new Set<string>();
+  const starting = new Map<string, Promise<LocalVmStatus>>();
+
+  const statusOf = (target: LocalVmTarget): LocalVmStatus => ({
+    platform,
+    runtime: null,
+    available: [],
+    daemonUp: false,
+    image: false,
+    imageMatches: false,
+    managed: false,
+    container: "missing",
+    network: "unknown",
+    security: "unknown",
+    persistence: "unknown",
+    desktopReady: false,
+    desktop_error: null,
+    stopped_at: null,
+    resumable: false,
+    create_supported: false,
+    ready: false,
+    problem: null,
+    image_ref: "",
+    image_id: null,
+    base_image_ref: "",
+    driver_version: "",
+    container_name: target.containerName,
+    target_key: target.key,
+    workspace_path: "",
+    workspace_guest_path: "",
+    viewer_port: null,
+    viewer_url: "",
+    backend: "lume",
+    idleStoppable: false,
+  });
+
+  async function status(target: LocalVmTarget): Promise<LocalVmStatus> {
+    const base = statusOf(target);
+    const vm = target.containerName;
+    const user = lumeUserName(deps.cfg());
+    if (platform !== "darwin") return { ...base, problem: LUME_MACOS_ONLY_PROBLEM };
+    try {
+      await runner("/usr/bin/which", ["lume"], 4_000);
+      await runner("lume", ["--version"], 4_000);
+    } catch {
+      return { ...base, problem: LUME_VM_NOT_INSTALLED_PROBLEM };
+    }
+    base.daemonUp = true;
+    let info: LumeVmInfo | undefined;
+    try {
+      const read = await runner("lume", ["get", vm, "--format", "json"], LUME_GET_TIMEOUT_MS);
+      const parsed: unknown = JSON.parse(read.stdout);
+      info = (Array.isArray(parsed) ? parsed[0] : parsed) as LumeVmInfo | undefined;
+    } catch {
+      info = undefined;
+    }
+    if (!info) return { ...base, problem: missingProblem(vm) };
+    if (info.status !== "running") return { ...base, container: "stopped", resumable: true, problem: stoppedProblem(vm) };
+    const address = info.ipAddress?.trim() || vm;
+    const running = { ...base, container: "running" as const, idleStoppable: startedByUs.has(vm) };
+    if (!info.ipAddress?.trim() || info.sshAvailable === false) return { ...running, problem: sshProblem(vm, user, address) };
+    let probe;
+    try {
+      probe = parseProbe((await runner("ssh", probeArgs(user, address), SSH_TIMEOUT_MS)).stdout);
+    } catch {
+      return { ...running, problem: sshProblem(vm, user, address) };
+    }
+    const withVersion = { ...running, driver_version: probe.driverVersion };
+    if (probe.consoleUser !== user) return { ...withVersion, problem: noConsoleProblem(user) };
+    if (!probe.daemonRunning) {
+      return { ...withVersion, desktopReady: false, desktop_error: LUME_CUA_PROBLEM, problem: LUME_CUA_PROBLEM };
+    }
+    return { ...withVersion, desktopReady: true, ready: true, problem: null };
+  }
+
+  async function startOnce(target: LocalVmTarget, wake: LocalVmWake): Promise<LocalVmStatus> {
+    const vm = target.containerName;
+    let current = await status(target);
+    if (current.container === "missing") {
+      throw Object.assign(new Error(current.problem ?? missingProblem(vm)), { status: 409 });
+    }
+    if (current.container === "running") return current;
+    const isCurrent = wake.isCurrent ?? (() => true);
+    await runner("lume", ["run", vm, "--detach", "--display", "none"], LUME_RUN_TIMEOUT_MS);
+    startedByUs.add(vm);
+    const deadline = now() + waitMs;
+    while (!current.ready && isCurrent()) {
+      if (now() >= deadline) return current;
+      await sleep(Math.max(0, Math.min(pollMs, deadline - now())));
+      current = await status(target);
+    }
+    return current;
+  }
+
+  function start(target: LocalVmTarget, wake: LocalVmWake): Promise<LocalVmStatus> {
+    const vm = target.containerName;
+    const pending = starting.get(vm);
+    if (pending) return pending;
+    const run = startOnce(target, wake).finally(() => starting.delete(vm));
+    starting.set(vm, run);
+    return run;
+  }
+
+  async function stop(target: LocalVmTarget): Promise<LocalVmStatus> {
+    const vm = target.containerName;
+    await runner("lume", ["stop", vm, "--timeout", "60"], LUME_STOP_TIMEOUT_MS);
+    startedByUs.delete(vm);
+    const current = await status(target);
+    return { ...current, stopped_at: new Date(now()).toISOString() };
+  }
+
+  return {
+    status,
+    act: (action: "start" | "stop", target: LocalVmTarget, wake?: LocalVmWake) => action === "stop"
+      ? stop(target)
+      : start(target, wake ?? { botId: target.botId ?? target.label }),
+    frame: async () => {
+      throw Object.assign(new Error("Lume desktop screen frames are not available yet"), { status: 501 });
+    },
+    computerMcp: () => {
+      throw Object.assign(new Error("Lume desktop computer tools are not available yet"), { status: 501 });
+    },
+    mayStopWhenIdle: (status) => status.container === "running" && startedByUs.has(status.container_name),
+  };
+}

@@ -313,7 +313,9 @@ export function createConfigService(deps: ConfigServiceDeps): ConfigService {
       ...(changingVpsAlias ? ["vps" as const] : []),
     ];
     providerConfigBusy.set(true);
-    const changingLocalVmMode = patch.localVm?.mode !== undefined && patch.localVm.mode !== localVmMode(cfg);
+    // Lume has one desktop; the isolation mode is stored but changes nothing, so no per-bot teardown may run.
+    const nextLocalVmBackend = patch.localVm?.backend ?? cfg.localVm?.backend;
+    const changingLocalVmMode = nextLocalVmBackend !== "lume" && patch.localVm?.mode !== undefined && patch.localVm.mode !== localVmMode(cfg);
     if (changingLocalVmMode) localVmModeChangeBusy.set(true);
     // Set once the alias change is saved: every reply after that, a failed one too, must carry it.
     let savedVpsNotice: string | null = null;

@@ -1,17 +1,17 @@
 import { z, type ZodString } from "zod";
 import * as cloudComputer from "../cloud-computer-provider.ts";
 import type { ComputerControl } from "../computer-control.ts";
-import { isValidSshAlias, localVmMaxInstances, localVmMode, localVmResources, perBotLocalVmLimitProblem, type AppConfig } from "../config.ts";
+import { isValidSshAlias, localVmBackendKind, localVmEffectiveMode, localVmMaxInstances, localVmMode, localVmResources, perBotLocalVmLimitProblem, type AppConfig } from "../config.ts";
 import {
   containerComputerAction,
   containerComputerExists,
   containerComputerScreenshot,
   containerComputerStatus,
   SHARED_LOCAL_VM_TARGET,
-  setupCommands,
   type LocalVmTarget,
   type Runtime,
 } from "../container-computer.ts";
+import { localVmCommands, type LocalVmBackend } from "../local-vm-backend.ts";
 import { viewerTargetId } from "../../shared/desktop-viewer.ts";
 import { localVmViewerStatus } from "../desktop-viewer-targets.ts";
 import { keepFirefoxProfileBeforeRemove } from "../local-vm-profiles.ts";
@@ -60,6 +60,9 @@ export interface ComputerServiceDeps {
   localVmIdleFor(target: LocalVmTarget): Pick<ComputerIdleTimer, "touch" | "cancel">;
   localVmTargetForBot(botId: string): LocalVmTarget;
   localVmTargetForStatus(botId: string, threadId?: string): LocalVmTarget;
+  /** The one desktop the settings panel manages: the shared container target, or the configured Lume VM. */
+  localVmTargetForSettings(): LocalVmTarget;
+  localVmBackend: LocalVmBackend;
   localVmPayload(target: LocalVmTarget, auth: RequestAuth): Promise<unknown>;
   localVmInventoryPayload(): Promise<unknown>;
   existingPerBotLocalVmCount(runtime: Runtime): Promise<number>;
@@ -106,7 +109,7 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
     store, cfg, sessions, teamComputers, computerControl, controlLeaseIdSchema, cloudLifecycleBusyBots,
     computerProviderConfigTransitions, localVmActiveThreads, localVmLifecycleBusy, localVmSeen, localVmImageBusy,
     localVmProvisionBusy, localVmModeChangeBusy, localVmOwnerBusy, localVmIdleMs, localVmLeaseFor, localVmIdleFor,
-    localVmTargetForBot, localVmTargetForStatus, localVmPayload, localVmInventoryPayload, existingPerBotLocalVmCount,
+    localVmTargetForBot, localVmTargetForStatus, localVmTargetForSettings, localVmBackend, localVmPayload, localVmInventoryPayload, existingPerBotLocalVmCount,
     teamComputersPayload, teamComputerInUse, managedCloudComputerOwners, providerTransitionMessage, botHasActiveTurn,
     localVmLeaseKey, botComputerControlSnapshot, computerPreviewBot, computerPreviewSurface,
     claimTeamComputerLifecycle, claimBotComputerLifecycle, claimCloudInventoryRequest, claimManagedCloudComputerMutation,
@@ -298,9 +301,12 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
     }
   };
   const handleLocalComputer = async (ctx: RouteContext, op: "status" | "instances" | "action" | "screenshot", m?: RegExpMatchArray): Promise<void> => {
+    // Lume has one configured VM; the container backend keeps the shared target its panel always used.
+    const target = localVmTargetForSettings();
+    const lume = localVmBackendKind(cfg) === "lume";
     if (op === "status") {
       const { res, auth, json } = ctx;
-    return json(res, 200, await localVmPayload(SHARED_LOCAL_VM_TARGET, auth));
+    return json(res, 200, await localVmPayload(target, auth));
     }
     if (op === "instances") {
       const { res, json } = ctx;
@@ -314,51 +320,60 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
       return json(res, 415, { error: "content-type must be application/json" });
     }
     const action = z.enum(["pull", "run", "start", "stop", "remove"]).parse(m![1]);
-    if (localVmImageBusy.get() || localVmModeChangeBusy.get() || localVmLifecycleBusy.has(SHARED_LOCAL_VM_TARGET.key)) {
+    if (localVmImageBusy.get() || localVmModeChangeBusy.get() || localVmLifecycleBusy.has(target.key)) {
       return json(res, 409, { error: "another Local VM setup action is still running" });
     }
-    if (localVmMode(cfg) === "per-bot" && action === "run") {
+    if (lume && (action === "pull" || action === "remove")) {
+      return json(res, 409, { error: "Lume VMs are managed outside Workbench; this desktop can only be started and stopped here" });
+    }
+    if (!lume && localVmMode(cfg) === "per-bot" && action === "run") {
       return json(res, 409, { error: "Per-bot mode creates each desktop from that bot's Computer panel" });
     }
-    if (localVmMode(cfg) === "pool" && action === "run") {
+    if (!lume && localVmMode(cfg) === "pool" && action === "run") {
       return json(res, 409, { error: "Pool mode creates its desktops automatically from conversation turns" });
     }
-    const vmOwner = localVmLeaseFor(SHARED_LOCAL_VM_TARGET).current(localVmOwnerBusy);
+    const vmOwner = localVmLeaseFor(target).current(localVmOwnerBusy);
     if (vmOwner && (action === "stop" || action === "remove" || action === "run")) {
       return json(res, 409, { error: "the Local VM is being used by a bot — stop that turn first" });
     }
     // A lease can lapse under a long, quiet turn, so also refuse while the thread registry or a setup action pins it.
-    if ((action === "stop" || action === "remove") && (localVmActiveThreads.has(SHARED_LOCAL_VM_TARGET.key) || localVmLifecycleBusy.has(SHARED_LOCAL_VM_TARGET.key))) {
-      return json(res, 409, { error: localVmActiveThreads.has(SHARED_LOCAL_VM_TARGET.key) ? "the Local VM is being used by a bot — stop that turn first" : "another Local VM setup action is still running" });
+    if ((action === "stop" || action === "remove") && (localVmActiveThreads.has(target.key) || localVmLifecycleBusy.has(target.key))) {
+      return json(res, 409, { error: localVmActiveThreads.has(target.key) ? "the Local VM is being used by a bot — stop that turn first" : "another Local VM setup action is still running" });
     }
-    if (action === "pull") localVmImageBusy.set(true);
-    else localVmLifecycleBusy.add(SHARED_LOCAL_VM_TARGET.key);
+    const starts = action === "run" || action === "start";
+    if (!lume && action === "pull") localVmImageBusy.set(true);
+    else localVmLifecycleBusy.add(target.key);
     try {
-      if (action === "remove") await keepSignInsBeforeRemove(SHARED_LOCAL_VM_TARGET);
-      const status = await containerComputerAction(action, undefined, undefined, SHARED_LOCAL_VM_TARGET, localVmResources(cfg));
-      if (action === "run" || action === "start") {
-        localVmSeen.add(SHARED_LOCAL_VM_TARGET.key);
-        localVmIdleFor(SHARED_LOCAL_VM_TARGET).touch();
+      if (!lume && action === "remove") await keepSignInsBeforeRemove(target);
+      const status = lume
+        ? (starts
+          ? await localVmBackend.act("start", target, { botId: target.botId ?? target.label })
+          : await localVmBackend.act("stop", target))
+        : await containerComputerAction(action, undefined, undefined, target, localVmResources(cfg));
+      if (starts) {
+        localVmSeen.add(target.key);
+        localVmIdleFor(target).touch();
       }
-      if (action === "stop" || action === "remove") localVmIdleFor(SHARED_LOCAL_VM_TARGET).cancel();
+      if (action === "stop" || action === "remove") localVmIdleFor(target).cancel();
       return json(res, 200, {
         ...localVmViewerStatus(status, auth),
-        commands: setupCommands(status.runtime, process.platform, SHARED_LOCAL_VM_TARGET),
+        commands: localVmCommands(status, process.platform, target),
         idle_timeout_ms: localVmIdleMs(),
-        mode: localVmMode(cfg),
+        mode: localVmEffectiveMode(cfg),
         max_instances: localVmMaxInstances(cfg),
       });
     } finally {
-      if (action === "pull") localVmImageBusy.set(false);
-      else localVmLifecycleBusy.delete(SHARED_LOCAL_VM_TARGET.key);
+      if (!lume && action === "pull") localVmImageBusy.set(false);
+      else localVmLifecycleBusy.delete(target.key);
     }
     }
     if (op === "screenshot") {
       const { res, json } = ctx;
-    localVmIdleFor(SHARED_LOCAL_VM_TARGET).touch();
+    if (lume) return json(res, 501, { error: "Lume desktop screen frames are not available yet" });
+    localVmIdleFor(target).touch();
     res.setHeader("cache-control", "private, no-store");
     return json(res, 200, {
-      image: await containerComputerScreenshot(undefined, undefined, SHARED_LOCAL_VM_TARGET),
+      image: await containerComputerScreenshot(undefined, undefined, target),
     });
     }
   };
@@ -381,13 +396,17 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
     }
     const action = z.enum(["run", "start", "stop", "remove"]).parse(m[2]);
     const target = localVmTargetForBot(bot.id);
+    const lume = localVmBackendKind(cfg) === "lume";
     if (target.key === SHARED_LOCAL_VM_TARGET.key) {
       return json(res, 409, { error: "Shared mode manages this desktop in Settings → Desktops & browser" });
+    }
+    if (lume && action === "remove") {
+      return json(res, 409, { error: "Lume VMs are managed outside Workbench; this desktop can only be started and stopped here" });
     }
     if (localVmImageBusy.get() || localVmModeChangeBusy.get() || localVmLifecycleBusy.has(target.key)) {
       return json(res, 409, { error: "this bot's Local VM setup action is still running" });
     }
-    if (action === "run" && localVmProvisionBusy.get()) {
+    if (!lume && action === "run" && localVmProvisionBusy.get()) {
       return json(res, 409, { error: "another per-bot Local VM is being created — retry after it finishes" });
     }
     const vmOwner = localVmLeaseFor(target).current(localVmOwnerBusy);
@@ -397,9 +416,9 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
     }
     // Fenced before the first await, so two requests cannot both pass the limit.
     localVmLifecycleBusy.add(target.key);
-    if (action === "run") localVmProvisionBusy.set(true);
+    if (!lume && action === "run") localVmProvisionBusy.set(true);
     try {
-      if (action === "run") {
+      if (!lume && action === "run") {
         const before = await containerComputerStatus(undefined, undefined, target);
         if (!before.runtime) return json(res, 409, { error: before.problem ?? "No container runtime is installed" });
         if (!(await containerComputerExists(before.runtime, target))) {
@@ -407,22 +426,27 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
           if (limit) return json(res, 409, { error: limit });
         }
       }
-      if (action === "remove") await keepSignInsBeforeRemove(target);
-      const status = await containerComputerAction(action, undefined, undefined, target, localVmResources(cfg));
-      if (action === "run" || action === "start") {
+      if (!lume && action === "remove") await keepSignInsBeforeRemove(target);
+      const starts = action === "run" || action === "start";
+      const status = lume
+        ? (starts
+          ? await localVmBackend.act("start", target, { botId: bot.id })
+          : await localVmBackend.act("stop", target))
+        : await containerComputerAction(action, undefined, undefined, target, localVmResources(cfg));
+      if (starts) {
         localVmSeen.add(target.key);
         localVmIdleFor(target).touch();
       }
       if (action === "stop" || action === "remove") localVmIdleFor(target).cancel();
       return json(res, 200, {
         ...localVmViewerStatus(status, auth),
-        commands: setupCommands(status.runtime, process.platform, target),
+        commands: localVmCommands(status, process.platform, target),
         idle_timeout_ms: localVmIdleMs(),
-        mode: localVmMode(cfg),
+        mode: localVmEffectiveMode(cfg),
         max_instances: localVmMaxInstances(cfg),
       });
     } finally {
-      if (action === "run") localVmProvisionBusy.set(false);
+      if (!lume && action === "run") localVmProvisionBusy.set(false);
       localVmLifecycleBusy.delete(target.key);
     }
     }
@@ -434,6 +458,9 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
       return json(res, 409, { error: "This conversation is not using the Local VM" });
     }
     const target = localVmTargetForStatus(bot.id, url.searchParams.has("threadId") ? bot.threadId : undefined);
+    if (localVmBackendKind(cfg) === "lume") {
+      return json(res, 501, { error: "Lume desktop screen frames are not available yet" });
+    }
     localVmIdleFor(target).touch();
     res.setHeader("cache-control", "private, no-store");
     return json(res, 200, {
@@ -450,7 +477,7 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
     if (threadId && await computerPreviewSurface(bot, threadId) !== "vm") {
       return json(res, 409, { error: "This conversation is not using the Local VM" });
     }
-    if (localVmMode(cfg) === "pool") {
+    if (localVmEffectiveMode(cfg) === "pool") {
       return json(res, 409, { error: "Phone control is not available in pool mode. Select shared or per-bot mode in Settings → Desktops & browser." });
     }
     const lease = controlLeaseIdSchema.safeParse(url.searchParams.get("controlLeaseId") ?? undefined);
@@ -459,6 +486,10 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
       return json(res, 409, { error: "Take control of this computer first" });
     }
     const target = localVmTargetForStatus(bot.id, threadId);
+    if (localVmBackendKind(cfg) === "lume") {
+      const status = await localVmBackend.status(target);
+      return json(res, 409, { error: status.problem ?? "The Lume desktop has no live viewer; watch its screen in the Computer panel" });
+    }
     const status = await containerComputerStatus(undefined, undefined, target);
     if (!status.ready || !status.managed || status.container !== "running" || status.network !== "loopback"
       || !status.viewer_url) {
