@@ -5,7 +5,7 @@ import { setLocale } from "./i18n";
 
 afterEach(() => setLocale("en"));
 
-// The fixed sentences the Lume backend reports (#152). English must keep the server's own words; Chinese is the copy a
+// The fixed sentences the Lume backend reports. English must keep the server's own words; Chinese is the copy a
 // person reads. Each line is: the server's sentence, the same sentence in English, and the Chinese it should show.
 const LUME_PROBLEMS = [
   {

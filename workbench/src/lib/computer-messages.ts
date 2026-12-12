@@ -6,7 +6,7 @@ export type LumeProblemStage = "missing" | "stopped" | "ssh" | "console" | "driv
 
 type LumeRule = { stage: LumeProblemStage; key: LocaleKey; pattern: RegExp; params: readonly string[] };
 
-// The server's exact words (#152), so the settings page can translate them and know how far a desktop got.
+// The server's exact words, so the settings page can translate them and know how far a desktop got.
 const LUME_RULES: readonly LumeRule[] = [
   { stage: "missing", key: "computer.problem.lumeMissing", pattern: /^The Lume VM (.+) does not exist\. Create it in Lume first\.$/, params: ["vm"] },
   { stage: "stopped", key: "computer.problem.lumeStopped", pattern: /^The Lume VM (.+) is stopped\. A turn that needs this desktop starts it\.$/, params: ["vm"] },
