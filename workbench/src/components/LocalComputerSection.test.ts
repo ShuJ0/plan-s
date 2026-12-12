@@ -15,6 +15,10 @@ import {
   LocalComputerSection,
   LocalVmIdleTimeoutSetting,
   LocalVmInventoryCard,
+  PrivateDesktopSafetyCard,
+  SafetyLine,
+  safetyText,
+  safetyDetailLines,
   cloudComputerActionPlan,
   cloudComputerInventoryState,
   confirmComputerAction,
@@ -613,5 +617,158 @@ describe("Local VM idle timeout setting", () => {
     expect(markup).toContain('max="1440"');
     expect(markup).toContain('value="30"');
     expect(markup).toContain("minutes");
+  });
+});
+
+describe("the private desktop's safety copy, per backend", () => {
+  const path = "/home/cua/workspace";
+
+  it("keeps the container limits and loopback viewer for the container backend", () => {
+    const shared = safetyText({ backend: "container", perBot: false, path });
+    expect(shared.short).toContain(`Files in ${path} survive replacing it`);
+    expect(shared.long).toContain("4 GB memory and 2 CPUs");
+    expect(shared.long).toContain("4,096 processes");
+    expect(shared.long).toContain("Linux capabilities");
+    expect(shared.long).toContain("available only on this machine");
+
+    const perBot = safetyText({ backend: "container", perBot: true, path });
+    expect(perBot.short).toContain(path);
+    expect(perBot.long).toContain("4 GB and 2 CPUs");
+    expect(perBot.long).toContain("4,096-process cap");
+    expect(perBot.long).toContain("Linux capabilities");
+    expect(perBot.long).toContain("loopback");
+  });
+
+  it("promises no container limits or loopback viewer for a Lume VM", () => {
+    for (const perBot of [false, true]) {
+      const lume = safetyText({ backend: "lume", perBot, path });
+      const copy = `${lume.short} ${lume.long}`;
+      expect(copy).toContain("your own macOS VM");
+      expect(copy).toContain("A bot sees only what is on that VM");
+      expect(copy).toContain("Workbench on this machine");
+      for (const claim of ["4 GB", "2 CPU", "4,096", "Linux capabilities", "loopback", "Durable folder", "Local image"]) {
+        expect(copy, claim).not.toContain(claim);
+      }
+    }
+    const lume = safetyText({ backend: "lume", perBot: false, path });
+    expect(lume.short).not.toContain(path);
+    expect(lume.long).toContain("sets none of the container limits");
+  });
+
+  it("renders the backend's own short line", () => {
+    const container = renderToStaticMarkup(createElement(SafetyLine, { perBot: false, path, backend: "container" }));
+    expect(container).toContain("Bots work only inside the private desktop.");
+    const lume = renderToStaticMarkup(createElement(SafetyLine, { perBot: false, path, backend: "lume" }));
+    expect(lume).toContain("your own macOS VM");
+    expect(lume).toContain("sets no memory, CPU or process limits there");
+  });
+
+  it("words both safety lines in Chinese", () => {
+    setLocale("zh");
+    const lume = safetyText({ backend: "lume", perBot: false, path });
+    expect(lume.short).toContain("你自己的 macOS 虚拟机");
+    expect(lume.long).toContain("机器人只看得到这台虚拟机屏幕上的内容");
+    expect(lume.long).not.toContain("4 GB");
+    expect(lume.long).not.toContain("Linux capabilities");
+    expect(safetyText({ backend: "container", perBot: false, path }).long).toContain("4 GB 内存和 2 个 CPU");
+  });
+});
+
+describe("the safety card's detail lines, per backend", () => {
+  const base = {
+    container: "running" as const,
+    workspace_guest_path: "/home/cua/workspace",
+    workspace_path: "/Users/a/.openmausbot/local-vm",
+    driver_version: "0.45.4",
+    image_ref: "openmausbot/computer:2026-12",
+    base_image_ref: "ubuntu:24.04",
+    container_name: "openmausbot-local-vm",
+  };
+
+  it("names the durable folder, driver, image and base for a container desktop", () => {
+    expect(safetyDetailLines({ ...base, backend: "container" })).toEqual([
+      "Durable folder: /Users/a/.openmausbot/local-vm",
+      "Cua Driver: 0.45.4",
+      "Local image: openmausbot/computer:2026-12",
+      "Base: ubuntu:24.04",
+    ]);
+  });
+
+  it("names the Lume VM instead of a folder and image, and says when the driver is unknown", () => {
+    expect(safetyDetailLines({
+      ...base,
+      backend: "lume",
+      workspace_path: "",
+      image_ref: "",
+      base_image_ref: "",
+      container_name: "botmac",
+      lume: { vm: "botmac", user: "lume" },
+    })).toEqual(["VM: botmac", "Cua Driver: 0.45.4"]);
+    expect(safetyDetailLines({
+      ...base,
+      backend: "lume",
+      workspace_path: "",
+      driver_version: "",
+      image_ref: "",
+      base_image_ref: "",
+      container_name: "botmac",
+      lume: { vm: "botmac", user: "lume" },
+    })).toEqual(["VM: botmac", "Cua Driver: not reported"]);
+  });
+});
+
+describe("the safety and storage card, per backend", () => {
+  const base = {
+    container: "running" as const,
+    workspace_guest_path: "/home/cua/workspace",
+    workspace_path: "/Users/a/.openmausbot/local-vm",
+    driver_version: "0.45.4",
+    image_ref: "openmausbot/computer:2026-12",
+    base_image_ref: "ubuntu:24.04",
+    container_name: "openmausbot-local-vm",
+  };
+  const render = (status: Parameters<typeof PrivateDesktopSafetyCard>[0]["status"], existing = true) =>
+    renderToStaticMarkup(createElement(PrivateDesktopSafetyCard, {
+      status,
+      perBot: false,
+      existing,
+      pending: null,
+      act: async () => {},
+    }));
+
+  it("keeps the container promises and offers stop and delete", () => {
+    const markup = render({ ...base, backend: "container" });
+    expect(markup).toContain("Files in /home/cua/workspace survive replacing it");
+    expect(markup).toContain("Durable folder: ");
+    expect(markup).toContain(">/Users/a/.openmausbot/local-vm<");
+    expect(markup).toContain("Local image: ");
+    expect(markup).toContain(">openmausbot/computer:2026-12<");
+    expect(markup).toContain(" Stop</button>");
+    expect(markup).toContain("Delete desktop");
+  });
+
+  it("offers a Lume VM stop only, and names the VM instead of a folder", () => {
+    const running = render({ ...base, backend: "lume", container_name: "botmac", lume: { vm: "botmac", user: "lume" } });
+    expect(running).toContain("your own macOS VM");
+    expect(running).toContain("VM: ");
+    expect(running).toContain(">botmac<");
+    expect(running).toContain(" Stop</button>");
+    expect(running).not.toContain("Delete desktop");
+    expect(running).not.toContain("Durable folder");
+    expect(running).not.toContain("4 GB");
+
+    const stopped = render({ ...base, backend: "lume", container: "stopped", container_name: "botmac", lume: { vm: "botmac", user: "lume" } });
+    expect(stopped).toContain("VM: ");
+    expect(stopped).toContain(">botmac<");
+    expect(stopped).not.toContain(" Stop</button>");
+    expect(stopped).not.toContain("Delete desktop");
+  });
+
+  it("translates the stop button and the Lume detail lines", () => {
+    setLocale("zh");
+    const markup = render({ ...base, backend: "lume", container_name: "botmac", lume: { vm: "botmac", user: "lume" } });
+    expect(markup).toContain("虚拟机：botmac");
+    expect(markup).toContain("停止");
+    expect(markup).not.toContain("删除桌面");
   });
 });

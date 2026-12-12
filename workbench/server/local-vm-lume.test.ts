@@ -128,6 +128,7 @@ describe("the Lume private desktop's status", () => {
       viewer_port: null,
       viewer_url: "",
       idleStoppable: false,
+      lume: { vm: VM, user: DEFAULT_LUME_USER },
     });
     expect(m.calls).toContain("/usr/bin/which lume");
     expect(m.calls).toContain("lume --version");
@@ -215,8 +216,10 @@ describe("the Lume private desktop's status", () => {
     const backend = createLumeLocalVmBackend({ cfg: () => cfg, runner: m.run, platform: "darwin" });
 
     expect((await backend.status(TARGET)).problem).toContain("lume@192.168.64.2");
+    expect((await backend.status(TARGET)).lume).toEqual({ vm: VM, user: "lume" });
     cfg = config({ backend: "lume", lumeUser: "otheruser" });
     expect((await backend.status(TARGET)).problem).toContain("otheruser@192.168.64.2");
+    expect((await backend.status(TARGET)).lume).toEqual({ vm: VM, user: "otheruser" });
   });
 });
 
