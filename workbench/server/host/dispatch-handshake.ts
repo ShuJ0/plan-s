@@ -24,10 +24,10 @@ export interface DispatchHandshakeDeps {
 
 /** The stop handshake of a thread's turns, which nobody but this object marks or waits on. */
 export interface DispatchHandshake {
-  /** Opens the thread's dispatch window for the owner being dispatched. A window already open stays as it was. */
+  /** Opens the thread's dispatch window for the owner being dispatched. The same owner keeps its window and marks; a different owner takes it over. */
   begin(owner: DispatchOwner): void;
-  /** Closes the thread's window and clears the owners stop() marked in it, releasing a waiter before the TTL. */
-  settle(threadId: string): void;
+  /** Closes the thread's window only while it still belongs to the owner, clearing the owner stop() marked in it. */
+  settle(owner: DispatchOwner): void;
   /** Leaves the owner while the thread's window is open for that same owner; no window or another owner is a no-op. */
   stop(owner: DispatchOwner): void;
   /** Leaves the owner even outside a window, for a room turn given up before its provider id exists. */
@@ -47,15 +47,11 @@ const OWNER_PREFIX: Record<DispatchOwnerKind, string> = {
 };
 
 /**
- * The stop handshake of a thread's turns.
- *
- * A thread has one dispatch window: begin() opens it for the owner being dispatched, and settle() closes it, clearing
- * the owners stop() marked inside. stop() leaves an owner only while the window is open for that owner; abandon()
- * leaves one outside the window too. Every mark notifies the watchdog once that the turn's events are discarded;
- * clear() and settle() never notify. TTL expiry and waiter wake-ups belong to the pending cancellations passed in.
+ * A thread has at most one dispatch window, and an owner's kind is part of its identity, so different kinds never clear
+ * each other. Marks notify the watchdog once; TTL expiry and waiter wake-ups belong to the pending cancellations.
  */
 export function createDispatchHandshake(deps: DispatchHandshakeDeps): DispatchHandshake {
-  const windows = new Map<string, { owner: DispatchOwner; marked: Set<string> }>();
+  const windows = new Map<string, { owner: DispatchOwner; markedOwnerId?: string }>();
 
   const ownerId = (owner: DispatchOwner): string => `${OWNER_PREFIX[owner.kind]}:${owner.id}`;
   const sameOwner = (left: DispatchOwner, right: DispatchOwner): boolean =>
@@ -69,21 +65,22 @@ export function createDispatchHandshake(deps: DispatchHandshakeDeps): DispatchHa
 
   return {
     begin(owner) {
-      if (windows.has(owner.threadId)) return;
-      windows.set(owner.threadId, { owner: { ...owner }, marked: new Set() });
+      const window = windows.get(owner.threadId);
+      if (window && sameOwner(window.owner, owner)) return;
+      windows.set(owner.threadId, { owner: { ...owner } });
     },
 
-    settle(threadId) {
-      const window = windows.get(threadId);
-      if (!window) return;
-      windows.delete(threadId);
-      for (const id of window.marked) deps.pending.clear(threadId, id);
+    settle(owner) {
+      const window = windows.get(owner.threadId);
+      if (!window || !sameOwner(window.owner, owner)) return;
+      windows.delete(owner.threadId);
+      if (window.markedOwnerId !== undefined) deps.pending.clear(owner.threadId, window.markedOwnerId);
     },
 
     stop(owner) {
       const window = windows.get(owner.threadId);
       if (!window || !sameOwner(window.owner, owner)) return;
-      window.marked.add(mark(owner));
+      window.markedOwnerId = mark(owner);
     },
 
     abandon(owner) {

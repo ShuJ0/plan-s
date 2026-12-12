@@ -180,7 +180,7 @@ async function runClaimedGroupMemberTurn(
   orchestration?: GroupTurnOrchestration,
   operation?: GroupTurnOperation,
   /** The turn whose stop handshake this dispatch marks; separate from operation because a goal step has an owner but not the operation's semantics, and a far-side follow has the operation but never marks a window. */
-  handshakeOwner?: GroupTurnOperation,
+  handshakeOwner?: { threadId: string; id: string },
   // Rebuild the turn once from the fresh bot rather than mix a stale adapter with fresh permissions.
   setupRetry = 0,
 ): Promise<boolean> {
@@ -866,14 +866,14 @@ async function runClaimedGroupMemberTurn(
         }
         if (dispatch.cancelled) {
           retireProviderTurn(dispatch.value.turnId);
-          if (handshakeOwner) dispatchHandshake.settle(threadId);
+          if (handshakeOwner) dispatchHandshake.settle({ kind: "group", threadId: handshakeOwner.threadId, id: handshakeOwner.id });
           finish("cancelled");
           return;
         }
-        if (handshakeOwner) dispatchHandshake.settle(threadId);
+        if (handshakeOwner) dispatchHandshake.settle({ kind: "group", threadId: handshakeOwner.threadId, id: handshakeOwner.id });
       })
       .catch((err) => {
-        if (handshakeOwner) dispatchHandshake.settle(threadId);
+        if (handshakeOwner) dispatchHandshake.settle({ kind: "group", threadId: handshakeOwner.threadId, id: handshakeOwner.id });
         dispatchHandshake.clear({ kind: "abandoned", threadId, id: retirementOwner });
         if (abandoned) return;
         const message = err instanceof Error ? err.message : "turn failed";
