@@ -101,10 +101,11 @@ const refsNamed = (snapshot: Record<string, any>, name: string, role?: string) =
     .filter(([, element]) => element.name === name && (!role || element.role === role))
     .map(([id]) => `@${id}`);
 
-/** The chat header's pill enters the bot panel through the bot's capability canvas, which covers the chat: leaving it
- * is the pill's own way back to the conversation. */
+/** The palette's capability-canvas button enters the board; its exit pill returns to the bot panel. */
 async function leaveCanvas(handle: string) {
-  await expect.poll(async () => (await ui("eval", handle, "--js", "Boolean(document.querySelector('[data-canvas-exit]'))")).result, { timeout: 10_000 }).toBe(true);
+  const exit = async () => (await ui("eval", handle, "--js", "Boolean(document.querySelector('[data-canvas-exit]'))")).result;
+  if (!(await exit())) await ui("click", handle, "--name", "Capability canvas");
+  await expect.poll(exit, { timeout: 10_000 }).toBe(true);
   await ui("click", handle, "--name", "Leave Pepper's canvas");
 }
 
