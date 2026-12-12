@@ -18,7 +18,7 @@ const EVERYDAY_PREFIXES: Record<string, readonly string[]> = {
   ],
   "the Screen panel and where a bot works": [
     "place.", "computer.tab.", "computer.simple.", "computer.phase.", "computer.cloud.", "computer.badge.", "computer.problem.",
-    "computer.screen.", "vm.cloud.", "browser.",
+    "computer.screen.", "vm.cloud.", "vm.safety.", "vm.setup.", "browser.",
   ],
   "Workbench Cloud: buying it, setting it up, moving to it and sharing with it": [
     "cloudBuy.", "cloudIntro.", "cloudTrial.", "cloudCancel.", "cloudSetup.", "cloudIntent.", "cloudNotice.", "cloudHowTo.", "whatsNew.",
@@ -99,6 +99,7 @@ const ALLOWED: Record<string, string> = {
   "rail.local": "the owner's own name for the ＋ choice that adds a workspace of this computer's own",
   "rail.localNumbered": "a new workspace's first name, which the person may change, in the owner's word for it",
   "devicesPage.map.servers": "the device map's narrow column header, which the owner asked to keep short; the list under it says your own servers",
+  "vm.safety.shared": "Docker Engine is Docker's own product name for the container runtime it installs",
 };
 
 const prefixes = Object.values(EVERYDAY_PREFIXES).flat();

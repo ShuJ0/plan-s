@@ -142,6 +142,7 @@ export function createLumeLocalVmBackend(deps: LumeBackendDeps): LocalVmBackend 
     viewer_url: "",
     backend: "lume",
     idleStoppable: false,
+    lume: { vm: target.containerName, user: lumeUserName(deps.cfg()) },
   });
 
   async function status(target: LocalVmTarget): Promise<LocalVmStatus> {
