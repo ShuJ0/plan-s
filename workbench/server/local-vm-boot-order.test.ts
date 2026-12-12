@@ -15,6 +15,6 @@ describe("the Local VM at server start", () => {
   });
 
   it("starts its availability read at once", () => {
-    expect(source).toMatch(/createLocalVmAvailability\(\(\) => containerRuntimeStatus\(\)\);/);
+    expect(source).toMatch(/createLocalVmAvailability\(\(\) => localVmBackendKind\(cfg\) === "lume" \? lumeRuntimeStatus\(\) : containerRuntimeStatus\(\)\);/);
   });
 });

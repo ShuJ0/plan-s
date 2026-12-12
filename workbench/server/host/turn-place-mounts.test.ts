@@ -320,6 +320,37 @@ describe("a chosen place", () => {
     expect(claims.get("thread-1")).toMatchObject({ lazy: true, label: "the Local VM" });
   });
 
+  it("wakes a stopped Lume VM for a chosen desktop and mounts its tools, without falling back", async () => {
+    const stoppedLume = {
+      ...STOPPED, backend: "lume", runtime: null, daemonUp: true, managed: false, image: false, imageMatches: false,
+      network: "unknown", security: "unknown", persistence: "unknown", idleStoppable: false,
+      problem: "The Lume VM botmac is stopped. A turn that needs this desktop starts it.",
+    } as unknown as LocalVmStatus;
+    const readyLume = {
+      ...STATUS, backend: "lume", runtime: null, managed: false, image: false, imageMatches: false,
+      network: "unknown", security: "unknown", persistence: "unknown", idleStoppable: true, container_name: TARGET.containerName,
+    } as unknown as LocalVmStatus;
+    const wakes: string[] = [];
+    const { deps, log } = depsWith({}, {}, {
+      status: async () => stoppedLume,
+      act: ((action: string) => { wakes.push(action); return Promise.resolve(readyLume); }) as unknown as LocalVmBackend["act"],
+    });
+    deps.readyLocalVmForTurn = async (botId, target, isCurrent) =>
+      deps.localVmBackend.act("start", target, { botId, isCurrent });
+
+    const placed = await mountTurnPlace(
+      plan({ surface: { computer: "vm", browser: false, pinned: null, note: "" } }),
+      createComputerMounts(deps),
+      edgeWith(log),
+    );
+
+    expect(placed.kind).toBe("vm");
+    expect(wakes).toEqual(["start"]);
+    expect(log.mcp).toHaveLength(1);
+    expect(log.mcp[0]!.status.backend).toBe("lume");
+    expect(deps.localVmLeaseFor(TARGET).current(() => true)?.threadId).toBe("thread-1");
+  });
+
   it("fails without falling back when the chosen Local VM cannot be prepared", async () => {
     const { deps, log } = depsWith({
       readyLocalVmForTurn: async () => { throw new Error("this Local VM is not ready"); },

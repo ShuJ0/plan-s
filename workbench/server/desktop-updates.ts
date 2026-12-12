@@ -229,6 +229,8 @@ export type LocalVmUpdater = ReturnType<typeof createLocalVmUpdater>;
 /** Finds the desktops a previous run left, so Auto turns can use them and idle ones stop on time. */
 export async function recoverLocalVms(input: {
   mode: "shared" | "per-bot" | "pool";
+  /** What a shared-mode server settles; Lume passes its one VM instead of the container target. */
+  sharedTarget?: LocalVmTarget;
   seats: number;
   bots: LocalVmInventoryBot[];
   seen: Set<string>;
@@ -243,7 +245,7 @@ export async function recoverLocalVms(input: {
       if (shouldArmLocalVmIdle(statuses[index])) input.armIdle(target);
     });
   };
-  if (input.mode === "shared") return settle([SHARED_LOCAL_VM_TARGET]);
+  if (input.mode === "shared") return settle([input.sharedTarget ?? SHARED_LOCAL_VM_TARGET]);
   const workspaces = input.mode === "pool"
     ? Array.from({ length: input.seats }, (_, seat) => poolLocalVmTarget(seat))
     : input.bots.map((bot) => perBotLocalVmTarget(bot.id));

@@ -38,6 +38,11 @@ export function shouldArmLocalVmIdle(
   return status?.container === "running" && status.managed;
 }
 
+/** Lume is one configured VM that Workbench never creates or owns, so its bot inventory is always empty and ready. */
+export function lumeLocalVmInventory(maxInstances: number) {
+  return { instances: [] as LocalVmInventoryEntry[], maxInstances, available: true as const, problem: null };
+}
+
 /** Bot destination is deliberately irrelevant: a VM stays visible after its bot moves elsewhere. */
 export async function discoverExistingPerBotLocalVms(
   bots: LocalVmInventoryBot[],
