@@ -14,15 +14,16 @@ function fixture({ routineRun = false } = {}) {
   const bot = store.createBot({ name: "Postie" });
   const thread = bot.threadId;
   const task = () => store.taskByThread(bot.id, thread)!;
-  const claims = new Map<string, { phase: "setup" | "dispatching" }>();
+  const claims = new Map<string, unknown>();
+  const dispatching = new Set<string>();
   const engines = new Set<string>();
   const generations = new Map([[thread, "gen-1"]]);
-  const holds = { set: (threadId: string, hold: Hold) => { if (hold === "engine") engines.add(threadId); else claims.set(threadId, { phase: hold }); } };
+  const holds = { set: (threadId: string, hold: Hold) => { if (hold === "engine") engines.add(threadId); else if (hold === "dispatching") dispatching.add(threadId); else claims.set(threadId, {}); } };
   const state = { newerTurnDuringInterrupt: false };
   const settled: string[] = [], released: string[] = [], cancelledRuns: string[] = [];
   let drains = 0;
   const idle = createIdleThreads({
-    store, claims, generations,
+    store, claims, dispatching: (threadId) => dispatching.has(threadId), generations,
     engineTurn: (threadId) => engines.has(threadId),
     settle: (_botId, threadId) => { settled.push(threadId); },
     releaseComputer: (_botId, threadId) => { released.push(threadId); },
@@ -31,6 +32,7 @@ function fixture({ routineRun = false } = {}) {
   // As index.ts's interrupts, a person's or a routine's: the dispatch claim goes at once, while an engine's turn is only asked to end.
   const interrupt = (threadId: string) => {
     claims.delete(threadId);
+    dispatching.delete(threadId);
     if (state.newerTurnDuringInterrupt) generations.set(threadId, "gen-2");
   };
   const run = { id: "run-1", threadId: thread } as RoutineRun;

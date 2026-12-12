@@ -401,7 +401,7 @@ it("ends a room stopped by the harness with its cause, and one the person stoppe
       roomMemberLock: { releaseThread: (threadId: string) => calls.push(`member-claims:${threadId}`) },
       groupTurnOperations: new Map([["g", new Set([{ threadId: "room", cancellation: new AbortController() }])]]),
       finishGroupGoalRun: (_groupId: string, _operation: unknown, status: string, detail: string) => calls.push(`goal:${status}|${detail}`),
-      markCancelledProviderHandshake() {},
+      dispatchHandshake: { stop() {} },
     });
     vm.runInContext(ts.transpileModule(section("function cancelGroupTurnOperations(", "function groupProviderHandshakeStarted("),
       { compilerOptions: { target: ts.ScriptTarget.ESNext } }).outputText, context);

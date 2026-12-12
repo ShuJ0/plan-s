@@ -316,7 +316,7 @@ import { Handoffs, isContextMessage, recordHanded, type ContextMessage } from ".
 import { conversationImage, extractTurnImages } from "./turn-images.ts";
 import { callTitleExcerpt } from "./thread-title.ts";
 import { generateThreadTitle } from "./thread-title-generate.ts"; import { createAutomaticThreadTitles, type ThreadTitleGate } from "./host/thread-titles.ts"; import { createHandedThreadTitle } from "./host/handed-thread-title.ts"; import { handedMainThread, postHandedLine, type HandedLineDeps } from "./host/handed-line.ts";
-import { engineCommandCpuMs, engineProcessExited, engineProcessGone, ENGINE_EXIT_STALL_MS, stallLimitMs, stallNotice, TurnWatchdog } from "./turn-watchdog.ts"; import { createIdleThreads } from "./host/idle-threads.ts"; import { createDispatchClaims } from "./host/dispatch-claims.ts"; import { busyThreads } from "./thread-lookup.ts";
+import { engineCommandCpuMs, engineProcessExited, engineProcessGone, ENGINE_EXIT_STALL_MS, stallLimitMs, stallNotice, TurnWatchdog } from "./turn-watchdog.ts"; import { createIdleThreads } from "./host/idle-threads.ts"; import { createDispatchClaims } from "./host/dispatch-claims.ts"; import { createDispatchHandshake } from "./host/dispatch-handshake.ts"; import { busyThreads } from "./thread-lookup.ts";
 import { TurnResources, type TurnOwner } from "./turn-resources.ts";
 import { dataPrompts } from "./data-prompt.ts";
 import { ensureWorkspace, supportsWorkspaceFiles, appendMemoryLog, memoryLogPath, memoryNotesPrompt, memoryRulesPrompt, memorySourceLabel, TASK_WORKSPACES_DIR, readMemoryOnlyFromRegularFiles, workspaceDir } from "./workspace.ts";
@@ -1711,7 +1711,6 @@ type DirectTurnDispatchClaim = {
   id: string;
   botId: string;
   threadId: string;
-  phase: "setup" | "dispatching";
 };
 class DirectTurnSetupCancelled extends Error {}
 class ComputerWaitParked extends Error {
@@ -2141,6 +2140,7 @@ async function interruptAllDirectThreads(botId: string): Promise<void> {
 const toolTurnMessages = createToolTurnMessages();
 const retiredProviderTurns = new RetiredTurnRegistry(undefined, toolTurnMessages.retire);
 const pendingCancelledProviderHandshakes = new PendingTurnCancellations();
+const dispatchHandshake = createDispatchHandshake({ pending: pendingCancelledProviderHandshakes, watchdog: () => watchdog });
 
 const turnAttachmentsByTurn = new Map<string, Array<ParkedTurnAttachment>>();
 const turnAttachmentKey = parkedFilesKey;
@@ -2153,15 +2153,6 @@ function purgeTurnAttachmentsForThread(threadId: string): void {
       deleteAttachment(attachment.path);
     }
   }
-}
-
-function markCancelledProviderHandshake(threadId: string, ownerId: string): void {
-  pendingCancelledProviderHandshakes.mark(threadId, ownerId);
-  watchdog.eventsDiscarded(threadId);
-}
-
-function clearCancelledProviderHandshake(threadId: string, ownerId: string): void {
-  pendingCancelledProviderHandshakes.clear(threadId, ownerId);
 }
 
 function retireProviderTurn(turnId: string): void {
@@ -2195,7 +2186,8 @@ function directTurnClaimExists(botId: string, claimId: string, threadId: string)
 
 function markDirectTurnDispatching(botId: string, claimId: string, threadId: string): boolean {
   if (!directTurnClaimIsCurrent(botId, claimId, threadId)) return false;
-  directTurnDispatchClaims.set(threadId, { id: claimId, botId, threadId, phase: "dispatching" });
+  directTurnDispatchClaims.set(threadId, { id: claimId, botId, threadId });
+  dispatchHandshake.begin({ kind: "direct", threadId, id: claimId });
   return true;
 }
 
@@ -2218,9 +2210,7 @@ function cancelDirectTurnDispatch(botId: string, expectedThreadId?: string): Dir
   if (compacting?.generation === claim.id) compacting.controller.abort(new DirectTurnSetupCancelled("context summarization stopped"));
   directTurnDispatchClaims.delete(threadId);
   if (directTurnGenerationByThread.get(threadId) === claim.id) clearTurnDigestState(threadId);
-  if (claim.phase === "dispatching") {
-    markCancelledProviderHandshake(claim.threadId, `direct:${claim.id}`);
-  }
+  dispatchHandshake.stop({ kind: "direct", threadId: claim.threadId, id: claim.id });
   // Keep setup ownership until the guarded send resolves, or a replacement could start early enough for old events to settle it.
   return claim;
 }
@@ -3929,7 +3919,7 @@ function finishGroupTurnOperation(groupId: string, operation: GroupTurnOperation
   if (operation.goalRun && !operation.goalRun.finished) {
     finishGroupGoalRun(groupId, operation, "failed", "The team run ended before the lead reported an outcome.");
   }
-  clearCancelledProviderHandshake(operation.threadId, `group:${operation.id}`);
+  dispatchHandshake.clear({ kind: "group", threadId: operation.threadId, id: operation.id });
   const operations = groupTurnOperations.get(groupId);
   operations?.delete(operation);
   if (operations?.size === 0) groupTurnOperations.delete(groupId);
@@ -4224,18 +4214,19 @@ function cancelGroupTurnOperations(
     operation.cancellation.abort();
     finishGroupGoalRun(groupId, operation, outcome.status, outcome.detail);
     if (operation.providerHandshakePending) {
-      markCancelledProviderHandshake(operation.threadId, `group:${operation.id}`);
+      dispatchHandshake.stop({ kind: "group", threadId: operation.threadId, id: operation.id });
     }
   }
 }
 
 function groupProviderHandshakeStarted(operation: GroupTurnOperation): void {
   operation.providerHandshakePending = true;
+  dispatchHandshake.begin({ kind: "group", threadId: operation.threadId, id: operation.id });
 }
 
 function groupProviderHandshakeSettled(operation: GroupTurnOperation): void {
   operation.providerHandshakePending = false;
-  clearCancelledProviderHandshake(operation.threadId, `group:${operation.id}`);
+  dispatchHandshake.settle(operation.threadId);
 }
 
 /** Every room thread this bot has a turn in. */
@@ -4809,7 +4800,7 @@ const watchdog = new TurnWatchdog({
     release.unref?.();
   },
 });
-watchdog.start(); const roomLimits = createRoomLimitTakeover({ store, turnStops, takeover: () => limitTakeover }); const idleThreads = createIdleThreads({ store, claims: directTurnDispatchClaims, generations: directTurnGenerationByThread, drain: drainQueuedSends, engineTurn: (threadId) => runningTurnEngines.has(threadId) || liveTurns.running(threadId) !== undefined || settlingTurns.has(threadId), settle: (botId, threadId) => { watchdog.settle(threadId); settleDirectFollowup(directTurnGenerationByThread.get(threadId)); stopScreenPoller(botId, threadId); directTurnBots.delete(threadId); }, releaseComputer: (botId, threadId) => { releaseTurnResources(turnResourceOwners.get(threadId)); releaseLocalVmThread(threadId); vpsThreadEnded(botId, threadId); } }); const peerLimitResend = createPeerLimitResend<NonNullable<Parameters<typeof startTurn>[2]>, DirectTurnOutcome>({ store, registry, takeover: () => limitTakeover, turnStops, hostedModels, providerConfigs, quotaSwitchEnabled: () => quotaSwitchEnabled(), policyModelRefusal, checkedTaskModelSwitch, assertWithinBudget: () => assertWithinBudget(cfg, DATA_DIR), handedOff: (id) => coordinator.node(id)?.parentId !== undefined, guest: (threadId) => guestDrivenTurns.has(threadId) || cloudGuestDriven(threadId), generation: (threadId) => directTurnGenerationByThread.get(threadId), blocked: (botId, threadId) => botHolds.held(botId) || threadBusy(botId, threadId) || hasQueuedSteeredMessages(botId, threadId) || Boolean(directRequestOwners.get(threadId)?.stopped), settle: settleDirectCoordination, release: (generation) => directCoordinationSettlers.delete(generation), failedLine: (threadId, detail) => serverLine(threadLanguage(threadId), "server.peerResend.failed", { detail }), startTurn }); // bot-to-bot turns whose AI met its usage limit before anything ran go once to the backup AI
+watchdog.start(); const roomLimits = createRoomLimitTakeover({ store, turnStops, takeover: () => limitTakeover }); const idleThreads = createIdleThreads({ store, claims: directTurnDispatchClaims, dispatching: (threadId) => dispatchHandshake.dispatching(threadId), generations: directTurnGenerationByThread, drain: drainQueuedSends, engineTurn: (threadId) => runningTurnEngines.has(threadId) || liveTurns.running(threadId) !== undefined || settlingTurns.has(threadId), settle: (botId, threadId) => { watchdog.settle(threadId); settleDirectFollowup(directTurnGenerationByThread.get(threadId)); stopScreenPoller(botId, threadId); directTurnBots.delete(threadId); }, releaseComputer: (botId, threadId) => { releaseTurnResources(turnResourceOwners.get(threadId)); releaseLocalVmThread(threadId); vpsThreadEnded(botId, threadId); } }); const peerLimitResend = createPeerLimitResend<NonNullable<Parameters<typeof startTurn>[2]>, DirectTurnOutcome>({ store, registry, takeover: () => limitTakeover, turnStops, hostedModels, providerConfigs, quotaSwitchEnabled: () => quotaSwitchEnabled(), policyModelRefusal, checkedTaskModelSwitch, assertWithinBudget: () => assertWithinBudget(cfg, DATA_DIR), handedOff: (id) => coordinator.node(id)?.parentId !== undefined, guest: (threadId) => guestDrivenTurns.has(threadId) || cloudGuestDriven(threadId), generation: (threadId) => directTurnGenerationByThread.get(threadId), blocked: (botId, threadId) => botHolds.held(botId) || threadBusy(botId, threadId) || hasQueuedSteeredMessages(botId, threadId) || Boolean(directRequestOwners.get(threadId)?.stopped), settle: settleDirectCoordination, release: (generation) => directCoordinationSettlers.delete(generation), failedLine: (threadId, detail) => serverLine(threadLanguage(threadId), "server.peerResend.failed", { detail }), startTurn }); // bot-to-bot turns whose AI met its usage limit before anything ran go once to the backup AI
 
 bus.subscribe((event: RuntimeEvent) => {
   if (shouldIgnoreProviderEvent(event)) return;
@@ -6670,7 +6661,7 @@ const computerMounts = () => computerMountsOnce ??= createComputerMounts({
   vpsThreadStarted,
   waitForLocalVmUpdate, containerComputerStatus,
 });
-const turnRunnerDeps = (): TurnRunnerDeps => ({ mounts: computerMounts(), activeGroupTurnForBot, activeInternalGenerationByThread, activeRoutineRunForThread, agentsIntegration, appLanguage, approvalModeForTurn, appTriggers, askCards, asPlaceFailure, automaticTitles, automationReports, autoRecallPrompt, autoVmClaims, availableSkills, beginInternalCapabilityGeneration, bindInternalCapabilityToProviderTurn, botApiThread, botAtThreadCapacity, botHolds, botLink, botLogins, browserIntegration, browserPromptFor, browserRuntime, browserSelectable, burgerDesk, cfg, chatAppsMcp, checkedTaskModelSwitch, checkWork, claimTurnResource, clearCancelledProviderHandshake, clearDirectTurnDispatch, clearFailedAutoPin, clearTurnDigestState, clearUnattended, CLOUD_HOME, CLOUD_HOME_LENDER, CLOUD_PERSONAL, CLOUD_TEAM, cloudEngine, cloudGuestDriven, cloudGuestDrivenHandoff, cloudGuestOpened, cloudHomeOwnTurnRefusal, cloudLendingTurn, cloudLifecycleBusyBots, cloudNotConfigured, cloudOwnerOnlyThread, cloudPlanTier, cloudRoutineReadiness, compactConversation, computerPlaceRefusal, computerSelectionTurns, ComputerWaitParked, confinedWhy, continueAfterLimit, coordinationSystemInstructions, coordinator, dataIntegration, dataPrompt, decider, DESKTOP_MANAGED, directCoordinationSettlers, directFollowupSettlers, directFollowupTurns, directRequestOwners, directTurnBots, directTurnClaimExists, directTurnClaimIsCurrent, directTurnDispatchClaims, directTurnGenerationByThread, DirectTurnSetupCancelled, doneNotice, drainQueuedSends, emailHost, emailIntegration, engineImages, engineName, enginePrestart, foreignTurns, forgetTurnCheckpoint, gmailDrafts, guestDrivenTurns, guestEngineRefusal, handoffOpener, handoffs, healThreadModel, hooksEnabled, hooksIntegration, HOSTED_WORKSPACE, hostedModels, inheritedTeamComputer, interruptDirectThread, interruptParkedTurn, isExternalContextMarker, isUnattended, lendingEnabled, lendingMemory, lentMcp, lentToServer, limitClock, limitFailovers, limitTakeover, lineLabels, linkedRoster, linkLimits, liveApprovalMode, liveTurns, localVmTargetForStatus, managedPolicy, markDirectTurnDispatching, markUnattended, mcpServersHost, messageFileRootsForThread, moveFreeze, networkConnectorStore, noteForeignTurn, noTerminal, notify, outsideLineage, peerLimitResend, pendingCancelledProviderHandshakes, perf, personalReach, placesElsewhere, policyModelRefusal, proactive, providerConfigs, providerInstancesChanging, providerTransitionForTurn, quickFallback, quietTurnThreads, recentWorkFilter, recentWorkSources, recordTurnPlace, registry, releaseTurnComputer, releaseTurnResources, replayInputs, reportIncident, requestCheckBack, retireProviderTurn, retryComputerEngineMove, revokeEarlierTurnCapabilities, revokeInternalCapabilityGeneration, roomHandoffProblem, roomJobs, routineRunNote, runningTurnEngines, savedSteps, screenPollers, sessionConfigFor, settingNudges, settleDirectCoordination, settleDirectFollowup, settleTrackedRequest, settlingResourceOwners, setupConnectedApps, sharedComputers, signInResume, signInSettle, skillsHost, startedOutside, starterCaps, startScreenPoller, startTurn, stopScreenPoller, store, taggedTeammates, teamComputerPrompt, teamConnections, teamConversationPerson, teamHost, teammatePrompts, teamMessages, threadBusy, threadLanguage, threadOwner, threadScoped, threadStanding, threadTitleGate, titleRegenerations, toolScopeForTurn, turnAnswers, turnCheckpoints, turnContext, turnOrigin, turnPromptBytes, turnResourceOwners, turnSurfacePlan, turnTriggers, turnUsage, usageCapGate, userNameFor, vaultReaders, warmSummaries, watchdog, webhooks, workspaceMaintenance, companyShutdown: () => companyShutdown, routines: () => routines
+const turnRunnerDeps = (): TurnRunnerDeps => ({ mounts: computerMounts(), activeGroupTurnForBot, activeInternalGenerationByThread, activeRoutineRunForThread, agentsIntegration, appLanguage, approvalModeForTurn, appTriggers, askCards, asPlaceFailure, automaticTitles, automationReports, autoRecallPrompt, autoVmClaims, availableSkills, beginInternalCapabilityGeneration, bindInternalCapabilityToProviderTurn, botApiThread, botAtThreadCapacity, botHolds, botLink, botLogins, browserIntegration, browserPromptFor, browserRuntime, browserSelectable, burgerDesk, cfg, chatAppsMcp, checkedTaskModelSwitch, checkWork, claimTurnResource, clearDirectTurnDispatch, clearFailedAutoPin, clearTurnDigestState, clearUnattended, CLOUD_HOME, CLOUD_HOME_LENDER, CLOUD_PERSONAL, CLOUD_TEAM, cloudEngine, cloudGuestDriven, cloudGuestDrivenHandoff, cloudGuestOpened, cloudHomeOwnTurnRefusal, cloudLendingTurn, cloudLifecycleBusyBots, cloudNotConfigured, cloudOwnerOnlyThread, cloudPlanTier, cloudRoutineReadiness, compactConversation, computerPlaceRefusal, computerSelectionTurns, ComputerWaitParked, confinedWhy, continueAfterLimit, coordinationSystemInstructions, coordinator, dataIntegration, dataPrompt, decider, DESKTOP_MANAGED, directCoordinationSettlers, directFollowupSettlers, directFollowupTurns, directRequestOwners, directTurnBots, directTurnClaimExists, directTurnClaimIsCurrent, directTurnDispatchClaims, directTurnGenerationByThread, dispatchHandshake, DirectTurnSetupCancelled, doneNotice, drainQueuedSends, emailHost, emailIntegration, engineImages, engineName, enginePrestart, foreignTurns, forgetTurnCheckpoint, gmailDrafts, guestDrivenTurns, guestEngineRefusal, handoffOpener, handoffs, healThreadModel, hooksEnabled, hooksIntegration, HOSTED_WORKSPACE, hostedModels, inheritedTeamComputer, interruptDirectThread, interruptParkedTurn, isExternalContextMarker, isUnattended, lendingEnabled, lendingMemory, lentMcp, lentToServer, limitClock, limitFailovers, limitTakeover, lineLabels, linkedRoster, linkLimits, liveApprovalMode, liveTurns, localVmTargetForStatus, managedPolicy, markDirectTurnDispatching, markUnattended, mcpServersHost, messageFileRootsForThread, moveFreeze, networkConnectorStore, noteForeignTurn, noTerminal, notify, outsideLineage, peerLimitResend, perf, personalReach, placesElsewhere, policyModelRefusal, proactive, providerConfigs, providerInstancesChanging, providerTransitionForTurn, quickFallback, quietTurnThreads, recentWorkFilter, recentWorkSources, recordTurnPlace, registry, releaseTurnComputer, releaseTurnResources, replayInputs, reportIncident, requestCheckBack, retireProviderTurn, retryComputerEngineMove, revokeEarlierTurnCapabilities, revokeInternalCapabilityGeneration, roomHandoffProblem, roomJobs, routineRunNote, runningTurnEngines, savedSteps, screenPollers, sessionConfigFor, settingNudges, settleDirectCoordination, settleDirectFollowup, settleTrackedRequest, settlingResourceOwners, setupConnectedApps, sharedComputers, signInResume, signInSettle, skillsHost, startedOutside, starterCaps, startScreenPoller, startTurn, stopScreenPoller, store, taggedTeammates, teamComputerPrompt, teamConnections, teamConversationPerson, teamHost, teammatePrompts, teamMessages, threadBusy, threadLanguage, threadOwner, threadScoped, threadStanding, threadTitleGate, titleRegenerations, toolScopeForTurn, turnAnswers, turnCheckpoints, turnContext, turnOrigin, turnPromptBytes, turnResourceOwners, turnSurfacePlan, turnTriggers, turnUsage, usageCapGate, userNameFor, vaultReaders, warmSummaries, watchdog, webhooks, workspaceMaintenance, companyShutdown: () => companyShutdown, routines: () => routines
 });
 function startTurn(botId: string, text: string, opts?: TurnRunOptions): Promise<Message> {
   return batchSaves(() => (turnRunner ??= createTurnRunner(turnRunnerDeps())).beginTurn(botId, text, opts));
@@ -7549,7 +7540,7 @@ function goalRunLive(groupId: string, threadId: string, runId: string): boolean 
 let roomTurnRunner: ReturnType<typeof createRoomTurnRunner> | null = null;
 const roomTurnRunnerDeps = (): RoomTurnRunnerDeps => ({
   ...turnRunnerDeps(),
-  roomMemberLock, roomHeld, noteHeldSkip, latestRoomTextId, heldInterrupts, roomTurnApprovalMode, roomLimits, groupSpeakers, roomTurnBlocked, cloudHomeLendingRefusal, routineTriggerOf, roomTranscript, roomStallCompletions, stoppedTurnText, turnProvider, roomPeople, heldReplayFor, activeGroupSpeaker, markCancelledProviderHandshake, bus, shouldIgnoreProviderEvent, clearHeldReplay, roomTurnLevels, roomMemberContexts, broadcast, publicGroupState, roomReactionNotes, roomSessions, nativeCompactTokens, unansweredApprovals, approvalAsk, goalTurns, summaryReasks, waitForChatRoomMember, usageTrace, roomTurnStarted, roomRun,
+  roomMemberLock, roomHeld, noteHeldSkip, latestRoomTextId, heldInterrupts, roomTurnApprovalMode, roomLimits, groupSpeakers, roomTurnBlocked, cloudHomeLendingRefusal, routineTriggerOf, roomTranscript, roomStallCompletions, stoppedTurnText, turnProvider, roomPeople, heldReplayFor, activeGroupSpeaker, bus, shouldIgnoreProviderEvent, clearHeldReplay, roomTurnLevels, roomMemberContexts, broadcast, publicGroupState, roomReactionNotes, roomSessions, nativeCompactTokens, unansweredApprovals, approvalAsk, goalTurns, summaryReasks, waitForChatRoomMember, usageTrace, roomTurnStarted, roomRun, pendingCancelledProviderHandshakes,
 });
 function runGroupMemberTurn(...args: Parameters<ReturnType<typeof createRoomTurnRunner>["runGroupMemberTurn"]>): Promise<boolean> {
   return (roomTurnRunner ??= createRoomTurnRunner(roomTurnRunnerDeps())).runGroupMemberTurn(...args);

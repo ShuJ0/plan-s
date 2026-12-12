@@ -62,6 +62,7 @@ import { buildSystemPrompt, cloudComputersNowPart, cloudHomePrompt, composioSyst
 import { toolsOffPart } from "../tool-groups.ts";
 import { hostTimeZone, turnClockLine, withTurnClock } from "../turn-clock.ts";
 import { guardTurnDispatch } from "../turn-dispatch-guard.ts";
+import type { PendingTurnCancellations } from "../turn-dispatch-guard.ts";
 import { extractContinuationImages, extractTurnImages, turnMedia } from "../turn-images.ts";
 import type { TurnOwner } from "../turn-resources.ts";
 import { personWaitingInRoom } from "../usage-caps.ts";
@@ -129,7 +130,7 @@ export type RoomTurnRunnerDeps = TurnRunnerDeps & {
   roomPeople: (threadId: string, userName: PersonName) => string;
   heldReplayFor: (groupId: string, threadId: string, botId: string, userName: PersonName, roomContext: string) => { block: string; messageIds: string[]; };
   activeGroupSpeaker: (groupId: string) => RoomSpeaker | undefined;
-  markCancelledProviderHandshake: (threadId: string, ownerId: string) => void;
+  pendingCancelledProviderHandshakes: PendingTurnCancellations;
   bus: EventBus;
   shouldIgnoreProviderEvent: (event: RuntimeEvent) => boolean;
   clearHeldReplay: (groupId: string, botId: string, messageIds: readonly string[]) => void;
@@ -150,7 +151,7 @@ export type RoomTurnRunnerDeps = TurnRunnerDeps & {
 };
 
 export function createRoomTurnRunner(deps: RoomTurnRunnerDeps) {
-  const { CLOUD_HOME, CLOUD_HOME_LENDER, CLOUD_PERSONAL, CLOUD_TEAM, HOSTED_WORKSPACE, activeInternalGenerationByThread, agentsIntegration, appLanguage, asPlaceFailure, autoRecallPrompt, availableSkills, beginInternalCapabilityGeneration, bindInternalCapabilityToProviderTurn, botHolds, botLink, botLogins, browserIntegration, browserPromptFor, cfg, chatAppsMcp, clearCancelledProviderHandshake, cloudEngine, cloudGuestDriven, cloudGuestDrivenHandoff, cloudGuestOpened, cloudLendingTurn, cloudLifecycleBusyBots, cloudNotConfigured, computerPlaceRefusal, confinedWhy, coordinator, dataIntegration, dataPrompt, directCoordinationSettlers, drainQueuedSends, emailHost, emailIntegration, engineImages, foreignTurns, gmailDrafts, guestDrivenTurns, guestEngineRefusal, handoffOpener, hooksEnabled, hooksIntegration, inheritedTeamComputer, isUnattended, lendingEnabled, lendingMemory, lentMcp, limitTakeover, linkLimits, managedPolicy, mcpServersHost, messageFileRootsForThread, moveFreeze, noteForeignTurn, pendingCancelledProviderHandshakes, placesElsewhere, policyModelRefusal, providerConfigs, providerInstancesChanging, providerTransitionForTurn, recentWorkFilter, recentWorkSources, recordTurnPlace, registry, releaseTurnResources, retireProviderTurn, revokeEarlierTurnCapabilities, revokeInternalCapabilityGeneration, runningTurnEngines, settleDirectCoordination, sharedComputers, skillsHost, startScreenPoller, store, teamComputerPrompt, teamConnections, teamHost, teamMessages, threadLanguage, toolScopeForTurn, turnPromptBytes, turnResourceOwners, usageCapGate, userNameFor, vaultReaders, watchdog, workspaceMaintenance, activeGroupSpeaker, approvalAsk, broadcast, bus, clearHeldReplay, cloudHomeLendingRefusal, goalTurns, groupSpeakers, heldInterrupts, heldReplayFor, latestRoomTextId, markCancelledProviderHandshake, nativeCompactTokens, noteHeldSkip, publicGroupState, roomHeld, roomLimits, roomMemberContexts, roomMemberLock, roomPeople, roomReactionNotes, roomRun, roomSessions, roomStallCompletions, roomTranscript, roomTurnApprovalMode, roomTurnBlocked, roomTurnLevels, roomTurnStarted, routineTriggerOf, shouldIgnoreProviderEvent, stoppedTurnText, summaryReasks, turnProvider, unansweredApprovals, usageTrace, waitForChatRoomMember , ComputerWaitParked, DirectTurnSetupCancelled } = deps;
+  const { CLOUD_HOME, CLOUD_HOME_LENDER, CLOUD_PERSONAL, CLOUD_TEAM, HOSTED_WORKSPACE, activeInternalGenerationByThread, agentsIntegration, appLanguage, asPlaceFailure, autoRecallPrompt, availableSkills, beginInternalCapabilityGeneration, bindInternalCapabilityToProviderTurn, botHolds, botLink, botLogins, browserIntegration, browserPromptFor, cfg, chatAppsMcp, cloudEngine, cloudGuestDriven, cloudGuestDrivenHandoff, cloudGuestOpened, cloudLendingTurn, cloudLifecycleBusyBots, cloudNotConfigured, computerPlaceRefusal, confinedWhy, coordinator, dataIntegration, dataPrompt, directCoordinationSettlers, dispatchHandshake, drainQueuedSends, emailHost, emailIntegration, engineImages, foreignTurns, gmailDrafts, guestDrivenTurns, guestEngineRefusal, handoffOpener, hooksEnabled, hooksIntegration, inheritedTeamComputer, isUnattended, lendingEnabled, lendingMemory, lentMcp, limitTakeover, linkLimits, managedPolicy, mcpServersHost, messageFileRootsForThread, moveFreeze, noteForeignTurn, pendingCancelledProviderHandshakes, placesElsewhere, policyModelRefusal, providerConfigs, providerInstancesChanging, providerTransitionForTurn, recentWorkFilter, recentWorkSources, recordTurnPlace, registry, releaseTurnResources, retireProviderTurn, revokeEarlierTurnCapabilities, revokeInternalCapabilityGeneration, runningTurnEngines, settleDirectCoordination, sharedComputers, skillsHost, startScreenPoller, store, teamComputerPrompt, teamConnections, teamHost, teamMessages, threadLanguage, toolScopeForTurn, turnPromptBytes, turnResourceOwners, usageCapGate, userNameFor, vaultReaders, watchdog, workspaceMaintenance, activeGroupSpeaker, approvalAsk, broadcast, bus, clearHeldReplay, cloudHomeLendingRefusal, goalTurns, groupSpeakers, heldInterrupts, heldReplayFor, latestRoomTextId, nativeCompactTokens, noteHeldSkip, publicGroupState, roomHeld, roomLimits, roomMemberContexts, roomMemberLock, roomPeople, roomReactionNotes, roomRun, roomSessions, roomStallCompletions, roomTranscript, roomTurnApprovalMode, roomTurnBlocked, roomTurnLevels, roomTurnStarted, routineTriggerOf, shouldIgnoreProviderEvent, stoppedTurnText, summaryReasks, turnProvider, unansweredApprovals, usageTrace, waitForChatRoomMember , ComputerWaitParked, DirectTurnSetupCancelled } = deps;
   const { mounts } = deps;
 
 function roomTurnBrief(threadId: string, bot: BotRecord, hop: number, latestUser: Message | undefined): string {
@@ -736,13 +737,13 @@ async function runClaimedGroupMemberTurn(
   let turnCompleted: Extract<RuntimeEvent, { type: "turn.completed" }> | undefined, oneTimeInputTaken = false;
   let providerTurnId: string | undefined;
   let abandoned = false;
-  const retirementOwner = `room-abandoned:${randomUUID()}`;
+  const retirementOwner = randomUUID();
   const abandonProviderTurn = () => {
     if (abandoned) return;
     abandoned = true;
     watchdog.settle(threadId);
     if (providerTurnId) retireProviderTurn(providerTurnId);
-    else markCancelledProviderHandshake(threadId, retirementOwner);
+    else dispatchHandshake.abandon({ kind: "abandoned", threadId, id: retirementOwner });
   };
   const liveGroup = store.group(groupId) ?? group;
   const timeoutMinutes = effectiveRoomTurnTimeoutMinutes(
@@ -865,7 +866,7 @@ async function runClaimedGroupMemberTurn(
         orchestration?.onTurnStarted?.(dispatch.value.turnId);
         if (abandoned) {
           retireProviderTurn(dispatch.value.turnId);
-          clearCancelledProviderHandshake(threadId, retirementOwner);
+          dispatchHandshake.clear({ kind: "abandoned", threadId, id: retirementOwner });
         }
         if (dispatch.cancelled) {
           retireProviderTurn(dispatch.value.turnId);
@@ -877,7 +878,7 @@ async function runClaimedGroupMemberTurn(
       })
       .catch((err) => {
         onProviderHandshakeSettled?.();
-        clearCancelledProviderHandshake(threadId, retirementOwner);
+        dispatchHandshake.clear({ kind: "abandoned", threadId, id: retirementOwner });
         if (abandoned) return;
         const message = err instanceof Error ? err.message : "turn failed";
         store.appendMessage(threadId, {
