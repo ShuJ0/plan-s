@@ -12,6 +12,8 @@ The executable form of this repository's AI-facing prose.
 - `probes.ts` — a clean fixture, one mutation per rule, and the rule that must fire.
 - `baseline.json` — today's counts; a check may only get quieter.
 - `report/index.html` — the evidence page (`evidence/report.png`).
+- `evidence/session.cast` — the recorded run; `render-cast.py` turns it into
+  `evidence/session.mp4` (15s, re-timed so the output is readable).
 
 ```sh
 node --experimental-strip-types ai-docs/cli.ts check       # 10 checks, ratchet

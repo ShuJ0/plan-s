@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T05:48:51.721Z",
+  "generatedAt": "2026-12-12T05:50:17.027Z",
   "results": [
     {
       "id": "upstream-allowlist",
@@ -13,7 +13,7 @@
         "brand: 33 files / 75 lines (ADR expects 33/75)",
         "domains: 37 files"
       ],
-      "ms": 730.64
+      "ms": 732.69
     },
     {
       "id": "adr-structure",
@@ -39,7 +39,7 @@
       "notes": [
         "0 label strings in use"
       ],
-      "ms": 1.72
+      "ms": 1.59
     },
     {
       "id": "site-record-schema",
@@ -2208,7 +2208,7 @@
       "notes": [
         "46660 comments scanned in 7108 files"
       ],
-      "ms": 535.84
+      "ms": 534.62
     },
     {
       "id": "design-tokens",
@@ -4686,7 +4686,7 @@
       ],
       "scanned": 695,
       "notes": [],
-      "ms": 41.99
+      "ms": 41.84
     },
     {
       "id": "skill-contract",
@@ -4699,7 +4699,7 @@
       "notes": [
         "10 skills"
       ],
-      "ms": 0.72
+      "ms": 0.7
     },
     {
       "id": "docs-rot",
@@ -4712,7 +4712,7 @@
       "notes": [
         "37 documents"
       ],
-      "ms": 4.36
+      "ms": 4.25
     },
     {
       "id": "issue-target",

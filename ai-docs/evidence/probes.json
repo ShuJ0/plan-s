@@ -11,7 +11,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.45
+    "ms": 0.43
   },
   {
     "probe": "labels-doc-drift",
@@ -25,7 +25,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 1.18
+    "ms": 1.2
   },
   {
     "probe": "comment-history",
@@ -39,7 +39,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.85
+    "ms": 0.83
   },
   {
     "probe": "comment-narration",
@@ -67,7 +67,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.81
+    "ms": 0.77
   },
   {
     "probe": "design-palette-class",
@@ -81,7 +81,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.17
+    "ms": 0.15
   },
   {
     "probe": "skill-name-dir",
@@ -109,7 +109,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.18
+    "ms": 0.16
   },
   {
     "probe": "site-record-version",
@@ -123,7 +123,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.27
+    "ms": 0.24
   },
   {
     "probe": "docs-missing-link",
@@ -137,7 +137,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 1.63
+    "ms": 1.21
   },
   {
     "probe": "docs-missing-script",
@@ -151,7 +151,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 1.27
+    "ms": 0.93
   },
   {
     "probe": "upstream-clean-scan",
@@ -207,7 +207,7 @@
     "before": 0,
     "after": 1,
     "cleanBefore": true,
-    "ms": 0.12
+    "ms": 0.11
   },
   {
     "probe": "issue-clean-guard",
