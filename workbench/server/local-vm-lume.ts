@@ -3,12 +3,14 @@ import { sh, type CommandRunner, type LocalVmTarget } from "./container-computer
 import type { AppConfig } from "./config.ts";
 import type { LocalVmBackend, LocalVmStatus, LocalVmWake } from "./local-vm-backend.ts";
 import { lumeUserName } from "./local-vm-settings.ts";
+import { SPAWNED_PROXIES } from "./proxy-paths.ts";
 
 export const LUME_VM_NOT_INSTALLED_PROBLEM = "Lume is not installed. Install Lume first.";
 export const LUME_MACOS_ONLY_PROBLEM = "Lume runs only on macOS.";
 export const LUME_CUA_PROBLEM = "SSH works, but Cua Driver is not running in the Lume VM.";
 
 const CUA_DRIVER = "/usr/local/bin/cua-driver";
+const lumeCuaSocket = (user: string) => `/Users/${user}/Library/Caches/cua-driver/cua-driver.sock`;
 const DESKTOP_WAIT_MS = 90_000;
 const DESKTOP_POLL_MS = 2_000;
 const LUME_GET_TIMEOUT_MS = 10_000;
@@ -106,6 +108,8 @@ export function createLumeLocalVmBackend(deps: LumeBackendDeps): LocalVmBackend 
   // Never on the wire: a VM this adapter booted may be stopped when idle; one the person booted never is.
   const startedByUs = new Set<string>();
   const starting = new Map<string, Promise<LocalVmStatus>>();
+  // Also never on the wire: the address the last SSH probe reached, for the bridge argv a turn mounts.
+  const addresses = new Map<string, string>();
 
   const statusOf = (target: LocalVmTarget): LocalVmStatus => ({
     platform,
@@ -160,15 +164,26 @@ export function createLumeLocalVmBackend(deps: LumeBackendDeps): LocalVmBackend 
     } catch {
       info = undefined;
     }
-    if (!info) return { ...base, problem: missingProblem(vm) };
-    if (info.status !== "running") return { ...base, container: "stopped", resumable: true, problem: stoppedProblem(vm) };
+    if (!info) {
+      addresses.delete(vm);
+      return { ...base, problem: missingProblem(vm) };
+    }
+    if (info.status !== "running") {
+      addresses.delete(vm);
+      return { ...base, container: "stopped", resumable: true, problem: stoppedProblem(vm) };
+    }
     const address = info.ipAddress?.trim() || vm;
     const running = { ...base, container: "running" as const, idleStoppable: startedByUs.has(vm) };
-    if (!info.ipAddress?.trim() || info.sshAvailable === false) return { ...running, problem: sshProblem(vm, user, address) };
+    if (!info.ipAddress?.trim() || info.sshAvailable === false) {
+      addresses.delete(vm);
+      return { ...running, problem: sshProblem(vm, user, address) };
+    }
     let probe;
     try {
       probe = parseProbe((await runner("ssh", probeArgs(user, address), SSH_TIMEOUT_MS)).stdout);
+      addresses.set(vm, address);
     } catch {
+      addresses.delete(vm);
       return { ...running, problem: sshProblem(vm, user, address) };
     }
     const withVersion = { ...running, driver_version: probe.driverVersion };
@@ -214,6 +229,7 @@ export function createLumeLocalVmBackend(deps: LumeBackendDeps): LocalVmBackend 
     const vm = target.containerName;
     await runner("lume", ["stop", vm, "--timeout", "60"], LUME_STOP_TIMEOUT_MS);
     startedByUs.delete(vm);
+    addresses.delete(vm);
     const current = await status(target);
     return { ...current, stopped_at: new Date(now()).toISOString() };
   }
@@ -226,8 +242,25 @@ export function createLumeLocalVmBackend(deps: LumeBackendDeps): LocalVmBackend 
     frame: async () => {
       throw Object.assign(new Error("Lume desktop screen frames are not available yet"), { status: 501 });
     },
-    computerMcp: () => {
-      throw Object.assign(new Error("Lume desktop computer tools are not available yet"), { status: 501 });
+    computerMcp: (_status, control, target, deskJournal) => {
+      const address = addresses.get(target.containerName);
+      if (!address) {
+        throw Object.assign(
+          new Error("The Lume VM's address is not known yet; check the desktop before using its tools"),
+          { status: 409 },
+        );
+      }
+      const user = lumeUserName(deps.cfg());
+      return {
+        command: process.execPath,
+        args: [SPAWNED_PROXIES.containerMcp, "ssh", `${user}@${address}`, lumeCuaSocket(user)],
+        // The control pair rides in env, not argv, which `ps` shows for the whole bridge life.
+        env: {
+          ELECTRON_RUN_AS_NODE: "1",
+          ...(control ? { OMB_CONTROL_URL: control.url, OMB_CONTROL_TOKEN: control.token } : {}),
+          ...(deskJournal && control ? { OMB_COMPUTER_JOURNAL: "desk" } : {}),
+        },
+      };
     },
     mayStopWhenIdle: (status) => status.container === "running" && startedByUs.has(status.container_name),
   };
