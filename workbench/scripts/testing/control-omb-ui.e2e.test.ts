@@ -104,7 +104,10 @@ const refsNamed = (snapshot: Record<string, any>, name: string, role?: string) =
 /** The palette's capability-canvas button enters the board; its exit pill returns to the bot panel. */
 async function leaveCanvas(handle: string) {
   const exit = async () => (await ui("eval", handle, "--js", "Boolean(document.querySelector('[data-canvas-exit]'))")).result;
-  if (!(await exit())) await ui("click", handle, "--name", "Capability canvas");
+  if (!(await exit())) {
+    const entered = await ui("eval", handle, "--js", "(() => { const button = document.querySelector('[data-panel-canvas]'); if (!button) return false; button.click(); return true; })()");
+    expect(entered.result).toBe(true);
+  }
   await expect.poll(exit, { timeout: 10_000 }).toBe(true);
   await ui("click", handle, "--name", "Leave Pepper's canvas");
 }
