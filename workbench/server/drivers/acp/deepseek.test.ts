@@ -143,6 +143,40 @@ describe("DeepSeek key detection", () => {
     expect(hasDeepSeekKey({ DSH_HOME: h })).toBe(true);
   });
 
+  it("counts dsh's own DeepSeek account sign-in, which is a grant and not an API key", () => {
+    const h = home();
+    writeFileSync(join(h, ".credentials.yaml"), [
+      "version: 1",
+      "records:",
+      "  deepseek-account-platform/default:",
+      "    kind: grant",
+      "    payload:",
+      "      token: signed-in",
+      "refs: {}",
+      "",
+    ].join("\n"));
+    expect(hasDeepSeekKey({ DSH_HOME: h })).toBe(true);
+  });
+
+  it("does not count a grant for another account or an empty one", () => {
+    const h = home();
+    writeFileSync(join(h, ".credentials.yaml"), [
+      "version: 1",
+      "records:",
+      "  other-account/default:",
+      "    kind: grant",
+      "    payload:",
+      "      token: elsewhere",
+      "  deepseek-account-platform/default:",
+      "    kind: grant",
+      "    payload:",
+      "      token: \"\"",
+      "refs: {}",
+      "",
+    ].join("\n"));
+    expect(hasDeepSeekKey({ DSH_HOME: h })).toBe(false);
+  });
+
   it("reads a stored key from dsh's version-1 refs layout", () => {
     const h = home();
     writeFileSync(join(h, ".credentials.yaml"), "version: 1\nrefs:\n  DEEPSEEK_API_KEY: sk-stored\nrecords: {}\n");

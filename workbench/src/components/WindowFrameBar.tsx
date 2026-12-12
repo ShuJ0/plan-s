@@ -6,7 +6,7 @@ import { sayFrameDrawn } from "@/lib/chrome-rail";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 
-import { ChromeRailToggle } from "./ChromeRailToggle";
+import { SidebarCollapseToggle } from "./SidebarCollapseToggle";
 import { captionChrome, useDesktopCapabilities, windowFrameable, windowFramed } from "./DesktopCapabilities";
 import { FrameBarPinnedPages } from "./FrameBarPinnedPages";
 import { NotificationBell } from "./NotificationsPanel";
@@ -39,7 +39,7 @@ export function WindowFrameBar({ notifications = false, sidebarUpdate = false }:
     >
       {/* macOS: the traffic lights span 12-72px of the window, so the first button starts at 80px. */}
       <div data-frame-bar-start className={cn("flex items-center gap-0.5", mac ? "pl-20" : "pl-[calc(var(--rail-beside,0px)+8px)]")}>
-        <ChromeRailToggle bar={FRAME_BAR_BUTTON} />
+        <SidebarCollapseToggle bar={FRAME_BAR_BUTTON} />
         <FrameBarPinnedPages />
       </div>
       <WindowPlaceTitle />

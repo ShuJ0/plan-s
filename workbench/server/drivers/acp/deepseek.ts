@@ -125,7 +125,25 @@ function dotenvValuePresent(path: string): boolean {
 export function hasDeepSeekKey(env: Record<string, string | undefined>): boolean {
   if (nonEmpty(env.DEEPSEEK_API_KEY)) return true;
   const home = dshHome(env);
-  return storedCredentialPresent(join(home, ".credentials.yaml")) || dotenvValuePresent(join(home, ".env"));
+  const credentials = join(home, ".credentials.yaml");
+  return storedCredentialPresent(credentials) || storedSessionPresent(credentials) || dotenvValuePresent(join(home, ".env"));
+}
+
+function storedSessionPresent(path: string): boolean {
+  let doc: unknown;
+  try {
+    doc = parseYaml(readFileSync(path, "utf8"));
+  } catch {
+    return false;
+  }
+  const records = (doc as { records?: unknown } | null)?.records;
+  if (!records || typeof records !== "object") return false;
+  return Object.entries(records as Record<string, unknown>).some(([id, record]) => {
+    if (!id.startsWith("deepseek-account-platform/")) return false;
+    const payload = (record as { payload?: unknown } | null)?.payload;
+    return Boolean(payload && typeof payload === "object"
+      && (nonEmpty((payload as Record<string, unknown>).token) || nonEmpty((payload as Record<string, unknown>).secret)));
+  });
 }
 
 /** Every `value` string under a select option, descending into groups. */
