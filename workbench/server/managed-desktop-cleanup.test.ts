@@ -3,7 +3,9 @@ import vm from "node:vm";
 import ts from "@typescript/typescript6";
 import { expect, it } from "vitest";
 import { changedInstanceIds, engineLaunches } from "./config.ts";
+import { createDispatchHandshake } from "./host/dispatch-handshake.ts";
 import { createToolTurnMessages } from "./host/tool-turn-messages.ts";
+import { PendingTurnCancellations } from "./turn-dispatch-guard.ts";
 
 // Runs the real cleanup functions sliced from index.ts: importing index.ts would start a server.
 const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
@@ -390,8 +392,12 @@ it("a changed key replaces only its engine and tells only that engine's requeste
 });
 
 it("ends a room stopped by the harness with its cause, and one the person stopped as theirs", () => {
-  const run = (outcome?: { status: "stopped"; detail: string; byHarness: true }) => {
-    const calls: string[] = [];
+  const run = (outcome?: { status: "stopped"; detail: string; byHarness: true }, dispatching = false) => {
+    const calls: string[] = [], discarded: string[] = [];
+    const pending = new PendingTurnCancellations();
+    const dispatchHandshake = createDispatchHandshake({ pending, watchdog: () => ({ eventsDiscarded: (threadId: string) => discarded.push(threadId) }) });
+    const operation = { id: "op-1", threadId: "room", cancellation: new AbortController() };
+    if (dispatching) dispatchHandshake.begin({ kind: "group", threadId: operation.threadId, id: operation.id });
     const context = vm.createContext({
       coordinator: {
         cancelRoom: (...args: string[]) => calls.push(`assignments:${args.join("|")}`),
@@ -399,22 +405,29 @@ it("ends a room stopped by the harness with its cause, and one the person stoppe
       },
       stopParkedCards: (threadId: string) => calls.push(`cards-stopped:${threadId}`),
       roomMemberLock: { releaseThread: (threadId: string) => calls.push(`member-claims:${threadId}`) },
-      groupTurnOperations: new Map([["g", new Set([{ threadId: "room", cancellation: new AbortController() }])]]),
+      groupTurnOperations: new Map([["g", new Set([operation])]]),
       finishGroupGoalRun: (_groupId: string, _operation: unknown, status: string, detail: string) => calls.push(`goal:${status}|${detail}`),
-      dispatchHandshake: { stop() {} },
+      dispatchHandshake,
     });
-    vm.runInContext(ts.transpileModule(section("function cancelGroupTurnOperations(", "function groupProviderHandshakeStarted("),
+    vm.runInContext(ts.transpileModule(section("function cancelGroupTurnOperations(", "function groupTurnsForBot("),
       { compilerOptions: { target: ts.ScriptTarget.ESNext } }).outputText, context);
     context.cancelGroupTurnOperations("g", "room", outcome);
-    return calls;
+    return { calls, discarded, pending, dispatchHandshake };
   };
-  expect(run({ status: "stopped", detail: "Turn interrupted — provider settings changed.", byHarness: true })).toEqual([
+  expect(run({ status: "stopped", detail: "Turn interrupted — provider settings changed.", byHarness: true }).calls).toEqual([
     "assignments:g|room|Turn interrupted — provider settings changed.|failed",
     "member-claims:room",
     "goal:stopped|Turn interrupted — provider settings changed.",
   ]);
-  expect(run()).toEqual([
+  expect(run().calls).toEqual([
     "cards-stopped:room", "stop-awaiting:room",
     "assignments:g|room", "member-claims:room", "goal:stopped|Stopped by you.",
   ]);
+  // Stop leaves the group owner only inside the room turn's dispatch window.
+  expect(run().pending.has("room"), "a Stop before dispatch leaves no owner").toBe(false);
+  const dispatching = run(undefined, true);
+  expect(dispatching.pending.has("room"), "a Stop inside the dispatch window leaves the group owner").toBe(true);
+  expect(dispatching.discarded, "the discarded turn's events are the watchdog's").toEqual(["room"]);
+  dispatching.dispatchHandshake.settle("room");
+  expect(dispatching.pending.has("room"), "settling the window releases the owner").toBe(false);
 });
