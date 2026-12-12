@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronRight, Rocket, Settings as SettingsIcon, UsersRound, Zap } from "lucide-react";
+import { ChevronDown, ChevronRight, Rocket, Settings as SettingsIcon, Zap } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -50,9 +50,6 @@ function SimpleToolsRow() {
       <button type="button" data-sidebar-nav="automations" aria-label={t("sidebar.nav.automations")} title={t("sidebar.nav.automations")} onClick={() => dispatch({ type: "showRoutines", view: "list" })} className={cn(SIMPLE_TOOL, "relative")}>
         <Zap size={16} aria-hidden="true" />
         {automationsNeedYou && <span aria-hidden="true" className="absolute right-1 top-1 size-1.5 rounded-full bg-danger" />}
-      </button>
-      <button type="button" data-sidebar-nav="team-map" aria-label={t("sidebar.nav.teamMap")} title={t("sidebar.nav.teamMap")} onClick={() => dispatch({ type: "showTeamMap" })} className={SIMPLE_TOOL}>
-        <UsersRound size={16} aria-hidden="true" />
       </button>
       <button type="button" data-sidebar-nav="published-apps" aria-label={t("sidebar.nav.publishedApps")} title={t("sidebar.nav.publishedApps")} onClick={() => dispatch({ type: "showPublishedApps" })} className={SIMPLE_TOOL}>
         <Rocket size={16} aria-hidden="true" />

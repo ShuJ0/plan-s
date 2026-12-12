@@ -833,6 +833,7 @@
   "connect.copied": "Copied",
   "rail.hide": "Hide your computers",
   "sidebar.collapse": "Collapse sidebar",
+  "sidebar.foldedByPanel": "A panel is holding the sidebar folded",
   "sidebar.expand": "Expand sidebar",
   "rail.show": "Show your computers",
   "rail.showSub": "An icon for each place your bots live, on the left of the app.",

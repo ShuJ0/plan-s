@@ -382,12 +382,20 @@ describe("sidebar foot in Simple mode", () => {
     expect(foot).toContain('data-sidebar-footer="simple"');
     expect(foot).toContain('data-sidebar-simple-tools');
     expect(html).toContain('data-sidebar-nav="automations"');
-    expect(html).toContain('data-sidebar-nav="team-map"');
+    expect(html).not.toContain('data-sidebar-nav="team-map"');
     expect(html).toContain('data-sidebar-nav="published-apps"');
     expect(html).not.toContain('data-sidebar-nav="apps"');
     expect(foot).not.toContain("data-sidebar-account");
     expect(foot).not.toContain("Connect apps");
     expect(foot).toContain("data-workbench-settings");
+  });
+
+  it("leaves the framed top bar as the only settings entry", () => {
+    fixture.advanced = false;
+    fixture.windowChrome = "mac-inset";
+    fixture.windowFrame = true;
+    const html = render();
+    expect(html).not.toContain("data-workbench-settings");
   });
 
   it("keeps one Automations row in the foot and no Routines row in Advanced mode, and still one Apps", () => {

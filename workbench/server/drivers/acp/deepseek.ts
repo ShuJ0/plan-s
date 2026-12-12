@@ -140,9 +140,11 @@ function storedSessionPresent(path: string): boolean {
   if (!records || typeof records !== "object") return false;
   return Object.entries(records as Record<string, unknown>).some(([id, record]) => {
     if (!id.startsWith("deepseek-account-platform/")) return false;
+    if ((record as { kind?: unknown } | null)?.kind !== "grant") return false;
     const payload = (record as { payload?: unknown } | null)?.payload;
-    return Boolean(payload && typeof payload === "object"
-      && (nonEmpty((payload as Record<string, unknown>).token) || nonEmpty((payload as Record<string, unknown>).secret)));
+    if (!payload || typeof payload !== "object") return false;
+    const grant = payload as Record<string, unknown>;
+    return grant.version === 1 && nonEmpty(grant.token) && nonEmpty(grant.issuer);
   });
 }
 

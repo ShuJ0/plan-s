@@ -77,6 +77,13 @@ describe("the window frame's top bar", () => {
     expect(bar()!.querySelector("[data-sidebar-collapse-toggle]")!.className).toContain("size-[22px]");
   });
 
+  it("disables the fold while a panel holds the sidebar folded", async () => {
+    await mount(createElement(WindowFrameBar, { sidebarCollapsed: true }));
+    const toggle = bar()!.querySelector<HTMLButtonElement>("[data-sidebar-collapse-toggle]")!;
+    expect(toggle.disabled).toBe(true);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("spans the window under its rail, so the place it names sits in the window's middle with equal sides", async () => {
     await mount(createElement(WindowFrameBar));
     const classes = bar()!.className.split(" ");

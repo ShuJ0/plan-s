@@ -130,7 +130,14 @@ export function BotPanel({ bot, derived, linkedSection, onClose }: {
     <div className="flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown}>
       <div {...dragProps} className="flex h-[50px] shrink-0 items-start justify-end gap-2.5 px-[13px] pt-[13px]">
         <button type="button" data-panel-canvas aria-label={t("botPanel.page.canvas")} title={t("botPanel.page.canvas")} aria-pressed={canvasOpen}
-          onClick={() => (canvasOpen ? closeCanvas() : openCanvas(bot.id))} className={roundButtonCls}>
+          onClick={() => {
+            if (canvasOpen) { closeCanvas(); return; }
+            setStack([]);
+            setAnchor(null);
+            setEditorOpen(false);
+            setEditingInstructions(false);
+            openCanvas(bot.id);
+          }} className={roundButtonCls}>
           <Workflow size={16} aria-hidden="true" />
         </button>
         <ChatShareMenu bot={bot} className={roundButtonCls} />

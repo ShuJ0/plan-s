@@ -151,7 +151,9 @@ describe("DeepSeek key detection", () => {
       "  deepseek-account-platform/default:",
       "    kind: grant",
       "    payload:",
+      "      version: 1",
       "      token: signed-in",
+      "      issuer: https://platform.deepseek.com",
       "refs: {}",
       "",
     ].join("\n"));
@@ -171,6 +173,27 @@ describe("DeepSeek key detection", () => {
       "    kind: grant",
       "    payload:",
       "      token: \"\"",
+      "refs: {}",
+      "",
+    ].join("\n"));
+    expect(hasDeepSeekKey({ DSH_HOME: h })).toBe(false);
+  });
+
+  it("ignores a device record and a record that is not a version-1 grant", () => {
+    const h = home();
+    writeFileSync(join(h, ".credentials.yaml"), [
+      "version: 1",
+      "records:",
+      "  deepseek-account-platform/device:",
+      "    kind: grant",
+      "    payload:",
+      "      id: 4cbb1bac-6669-4fd4-959c-d28aaa0ad51d",
+      "  deepseek-account-platform/default:",
+      "    kind: api-key",
+      "    payload:",
+      "      version: 1",
+      "      token: not-a-grant",
+      "      issuer: https://platform.deepseek.com",
       "refs: {}",
       "",
     ].join("\n"));
