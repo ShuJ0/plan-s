@@ -179,6 +179,8 @@ async function runClaimedGroupMemberTurn(
   skillAuthoringClaim: RoomSkillsClaim = { claimed: false },
   orchestration?: GroupTurnOrchestration,
   operation?: GroupTurnOperation,
+  /** The turn whose stop handshake this dispatch marks; separate from operation because a goal step has an owner but not the operation's semantics, and a far-side follow has the operation but never marks a window. */
+  handshakeOwner?: GroupTurnOperation,
   // Rebuild the turn once from the fresh bot rather than mix a stale adapter with fresh permissions.
   setupRetry = 0,
 ): Promise<boolean> {
@@ -386,6 +388,7 @@ async function runClaimedGroupMemberTurn(
         skillAuthoringClaim,
         orchestration,
         operation,
+        handshakeOwner,
         1,
       );
     }
@@ -799,7 +802,7 @@ async function runClaimedGroupMemberTurn(
       abandonProviderTurn();
       finish("stalled");
     });
-    if (operation) dispatchHandshake.begin({ kind: "group", threadId, id: operation.id });
+    if (handshakeOwner) dispatchHandshake.begin({ kind: "group", threadId: handshakeOwner.threadId, id: handshakeOwner.id });
     providerDispatched = true;
     clearHeldReplay(group.id, bot.id, heldReplay.messageIds);
     turnPromptBytes.set(threadId, { stable: Buffer.byteLength(roomSystem.stable), volatile: Buffer.byteLength(roomSystem.volatile) });
@@ -863,14 +866,14 @@ async function runClaimedGroupMemberTurn(
         }
         if (dispatch.cancelled) {
           retireProviderTurn(dispatch.value.turnId);
-          if (operation) dispatchHandshake.settle(threadId);
+          if (handshakeOwner) dispatchHandshake.settle(threadId);
           finish("cancelled");
           return;
         }
-        if (operation) dispatchHandshake.settle(threadId);
+        if (handshakeOwner) dispatchHandshake.settle(threadId);
       })
       .catch((err) => {
-        if (operation) dispatchHandshake.settle(threadId);
+        if (handshakeOwner) dispatchHandshake.settle(threadId);
         dispatchHandshake.clear({ kind: "abandoned", threadId, id: retirementOwner });
         if (abandoned) return;
         const message = err instanceof Error ? err.message : "turn failed";
@@ -963,7 +966,7 @@ async function runClaimedGroupMemberTurn(
     return false;
   }
   const resent = orchestration || cardContinuation || oneTimeInputTaken || outcome !== "settled" || isCancelled?.() ? undefined : await roomLimits.resendOnce(threadId, bot, preparedApprovalMode, turnCompleted, roomSpeaker?.since ?? 0,
-    () => runGroupMemberTurn(groupId, threadId, bot.id, hop, spoken, undefined, onDispatchError, isCancelled, skillAuthoringClaim, undefined, operation)); if (resent !== undefined) return resent;
+    () => runGroupMemberTurn(groupId, threadId, bot.id, hop, spoken, undefined, onDispatchError, isCancelled, skillAuthoringClaim, undefined, operation, handshakeOwner)); if (resent !== undefined) return resent;
 
   if (
     !orchestration &&
@@ -996,6 +999,7 @@ async function runClaimedGroupMemberTurn(
         skillAuthoringClaim,
         undefined,
         operation,
+        handshakeOwner,
       );
     } finally {
       summaryReasks.delete(reaskKey);
@@ -1054,6 +1058,7 @@ async function runClaimedGroupMemberTurn(
         skillAuthoringClaim,
         undefined,
         operation,
+        handshakeOwner,
       ))) {
         return false;
       }
