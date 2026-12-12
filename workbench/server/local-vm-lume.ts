@@ -1,15 +1,20 @@
 // The private desktop as the person's own Lume macOS VM: lume's CLI for its lifecycle, one SSH probe for the screen.
-import { sh, type CommandRunner, type LocalVmTarget } from "./container-computer.ts";
+import { sh, wholeScreenshot, type CommandRunner, type LocalVmTarget } from "./container-computer.ts";
 import type { AppConfig } from "./config.ts";
-import type { LocalVmBackend, LocalVmStatus, LocalVmWake } from "./local-vm-backend.ts";
+import type { LocalVmBackend, LocalVmLastStatus, LocalVmStatus, LocalVmWake } from "./local-vm-backend.ts";
 import { lumeUserName } from "./local-vm-settings.ts";
 import { SPAWNED_PROXIES } from "./proxy-paths.ts";
 
 export const LUME_VM_NOT_INSTALLED_PROBLEM = "Lume is not installed. Install Lume first.";
 export const LUME_MACOS_ONLY_PROBLEM = "Lume runs only on macOS.";
 export const LUME_CUA_PROBLEM = "SSH works, but Cua Driver is not running in the Lume VM.";
+export const LUME_SCREEN_PROBLEM = "The Lume VM did not return its screen. Check that it is running and Cua Driver is signed in.";
+export const LUME_INCOMPLETE_SCREENSHOT = "Cua Driver returned an incomplete screenshot";
 
 const CUA_DRIVER = "/usr/local/bin/cua-driver";
+const PREVIEW_FILE = "/tmp/openmausbot-lume-preview.png";
+/** Only base64 may reach the decoder: ssh warnings on stdout would otherwise become a silently corrupt image. */
+const BASE64_ONLY = /^[A-Za-z0-9+/=\n]+$/;
 const lumeCuaSocket = (user: string) => `/Users/${user}/Library/Caches/cua-driver/cua-driver.sock`;
 const DESKTOP_WAIT_MS = 90_000;
 const DESKTOP_POLL_MS = 2_000;
@@ -89,6 +94,13 @@ function parseProbe(stdout: string): { consoleUser: string | null; daemonRunning
   return { consoleUser, daemonRunning, driverVersion };
 }
 
+/** One round trip: the driver writes the PNG, then base64 reads that same file, so no second ssh is needed. */
+function frameArgs(user: string, address: string): string[] {
+  const remote = `${CUA_DRIVER} call get_desktop_state '{}' --socket ${lumeCuaSocket(user)} ` +
+    `--screenshot-out-file ${PREVIEW_FILE} >/dev/null && base64 -i ${PREVIEW_FILE}`;
+  return ["-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", `${user}@${address}`, remote];
+}
+
 function probeArgs(user: string, address: string): string[] {
   const remote = [
     "printf 'console=%s\\n' \"$(stat -f %Su /dev/console)\"",
@@ -110,6 +122,8 @@ export function createLumeLocalVmBackend(deps: LumeBackendDeps): LocalVmBackend 
   const starting = new Map<string, Promise<LocalVmStatus>>();
   // Also never on the wire: the address the last SSH probe reached, for the bridge argv a turn mounts.
   const addresses = new Map<string, string>();
+  // What a captured frame proved about the desktop, for the computer list; a failed capture writes nothing.
+  const lastStatuses = new Map<string, LocalVmLastStatus>();
 
   const statusOf = (target: LocalVmTarget): LocalVmStatus => ({
     platform,
@@ -240,9 +254,41 @@ export function createLumeLocalVmBackend(deps: LumeBackendDeps): LocalVmBackend 
     act: (action: "start" | "stop", target: LocalVmTarget, wake?: LocalVmWake) => action === "stop"
       ? stop(target)
       : start(target, wake ?? { botId: target.botId ?? target.label }),
-    frame: async () => {
-      throw Object.assign(new Error("Lume desktop screen frames are not available yet"), { status: 501 });
+    frame: async (target) => {
+      const vm = target.containerName;
+      const user = lumeUserName(deps.cfg());
+      let address = addresses.get(vm);
+      if (!address) {
+        // No probe has run yet: learn the address once, then still send a single frame ssh.
+        const probed = await status(target);
+        address = addresses.get(vm);
+        if (!address) throw Object.assign(new Error(probed.problem ?? LUME_SCREEN_PROBLEM), { status: 409 });
+      }
+      let stdout: string;
+      try {
+        stdout = (await runner("ssh", frameArgs(user, address), SSH_TIMEOUT_MS)).stdout;
+      } catch {
+        // A new boot may hand the VM a new address; the next status read finds it again.
+        addresses.delete(vm);
+        throw Object.assign(new Error(LUME_SCREEN_PROBLEM), { status: 409 });
+      }
+      const data = stdout.trim();
+      if (!data || !BASE64_ONLY.test(data)) throw Object.assign(new Error(LUME_INCOMPLETE_SCREENSHOT), { status: 502 });
+      const checked = wholeScreenshot(Buffer.from(data, "base64"));
+      if (!checked.ok) throw Object.assign(new Error(LUME_INCOMPLETE_SCREENSHOT), { status: 502 });
+      const proved: LocalVmStatus = {
+        ...statusOf(target),
+        daemonUp: true,
+        container: "running",
+        desktopReady: true,
+        ready: true,
+        problem: null,
+        idleStoppable: startedByUs.has(vm),
+      };
+      lastStatuses.set(target.key, { status: proved, at: now() });
+      return { png: data, format: checked.mime === "image/jpeg" ? "jpeg" : "png" };
     },
+    lastStatus: (target) => lastStatuses.get(target.key) ?? null,
     computerMcp: (_status, control, target, deskJournal) => {
       const address = addresses.get(target.containerName);
       if (!address) {

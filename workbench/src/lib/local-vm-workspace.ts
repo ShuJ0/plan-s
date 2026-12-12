@@ -12,6 +12,8 @@ export type LocalVmWorkspaceSlots = [string | null, string | null];
 
 export interface LocalVmWorkspaceStatus {
   mode: "shared" | "per-bot" | "pool" | "unknown";
+  /** Which desktop answered: a Lume VM has no container runtime, image or live viewer. */
+  backend: "container" | "lume";
   maxInstances: number;
   container: "running" | "stopped" | "missing" | "unknown";
   network: "loopback" | "unsafe" | "unknown";
@@ -166,6 +168,7 @@ export function reconcileLocalVmWorkspaceSlots(
 
 const localVmStatusPayloadSchema = z.object({
   mode: z.enum(["shared", "per-bot", "pool"]).optional(),
+  backend: z.enum(["container", "lume"]).optional(),
   max_instances: z.number().int().positive().optional(),
   container: z.enum(["running", "stopped", "missing"]).optional(),
   network: z.enum(["loopback", "unsafe", "unknown"]).optional(),
@@ -173,7 +176,7 @@ const localVmStatusPayloadSchema = z.object({
   persistence: z.enum(["durable", "unsafe", "unknown"]).optional(),
   desktopReady: z.boolean().optional(),
   ready: z.boolean().optional(),
-  viewer_url: z.string().min(1).optional(),
+  viewer_url: z.string().optional(),
 });
 
 function parseLocalVmStatusPayload(raw: JsonValue) {
@@ -185,26 +188,30 @@ function parseLocalVmStatusPayload(raw: JsonValue) {
 export function sanitizeLocalVmWorkspaceStatus(raw: JsonValue): LocalVmWorkspaceStatus {
   const value = parseLocalVmStatusPayload(raw);
   const mode = value?.mode ?? "unknown";
+  const backend = value?.backend ?? "container";
   const container = value?.container ?? "unknown";
   const network = value?.network ?? "unknown";
   const security = value?.security ?? "unknown";
   const persistence = value?.persistence ?? "unknown";
   const maxInstances = value?.max_instances ?? 0;
   const desktopReady = value?.desktopReady === true;
-  const ready = Boolean(
-    value?.ready === true &&
-      container === "running" &&
-      network === "loopback" &&
-      security === "hardened" &&
-      persistence === "durable" &&
-      desktopReady,
-  );
-  return { mode, maxInstances, container, network, security, persistence, desktopReady, ready };
+  // A Lume desktop is its own machine: the container's image, network and hardening fields never apply to it.
+  const ready = backend === "lume"
+    ? Boolean(value?.ready === true && desktopReady)
+    : Boolean(
+      value?.ready === true &&
+        container === "running" &&
+        network === "loopback" &&
+        security === "hardened" &&
+        persistence === "durable" &&
+        desktopReady,
+    );
+  return { mode, backend, maxInstances, container, network, security, persistence, desktopReady, ready };
 }
 
 /** Only for the immediate main-process handoff: never in component state, logs, errors, analytics or state events. */
 export function readyLocalVmViewerUrl(raw: JsonValue): string | null {
   const value = parseLocalVmStatusPayload(raw);
-  if (!value || !sanitizeLocalVmWorkspaceStatus(raw).ready) return null;
-  return value.viewer_url ?? null;
+  if (!value || value.backend === "lume" || !sanitizeLocalVmWorkspaceStatus(raw).ready) return null;
+  return value.viewer_url || null;
 }

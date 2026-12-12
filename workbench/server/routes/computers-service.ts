@@ -5,13 +5,12 @@ import { isValidSshAlias, localVmBackendKind, localVmEffectiveMode, localVmMaxIn
 import {
   containerComputerAction,
   containerComputerExists,
-  containerComputerScreenshot,
   containerComputerStatus,
   SHARED_LOCAL_VM_TARGET,
   type LocalVmTarget,
   type Runtime,
 } from "../container-computer.ts";
-import { localVmCommands, type LocalVmBackend } from "../local-vm-backend.ts";
+import { localVmCommands, type LocalVmBackend, type LocalVmLastStatus } from "../local-vm-backend.ts";
 import { viewerTargetId } from "../../shared/desktop-viewer.ts";
 import { localVmViewerStatus } from "../desktop-viewer-targets.ts";
 import { keepFirefoxProfileBeforeRemove } from "../local-vm-profiles.ts";
@@ -60,6 +59,8 @@ export interface ComputerServiceDeps {
   localVmIdleFor(target: LocalVmTarget): Pick<ComputerIdleTimer, "touch" | "cancel">;
   localVmTargetForBot(botId: string): LocalVmTarget;
   localVmTargetForStatus(botId: string, threadId?: string): LocalVmTarget;
+  /** The status the desktop's last frame proved, whichever backend answered it. */
+  localVmLastStatus(target: LocalVmTarget): LocalVmLastStatus | null;
   /** The one desktop the settings panel manages: the shared container target, or the configured Lume VM. */
   localVmTargetForSettings(): LocalVmTarget;
   localVmBackend: LocalVmBackend;
@@ -369,12 +370,10 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
     }
     if (op === "screenshot") {
       const { res, json } = ctx;
-    if (lume) return json(res, 501, { error: "Lume desktop screen frames are not available yet" });
     localVmIdleFor(target).touch();
     res.setHeader("cache-control", "private, no-store");
-    return json(res, 200, {
-      image: await containerComputerScreenshot(undefined, undefined, target),
-    });
+    const { png, format } = await localVmBackend.frame(target);
+    return json(res, 200, { image: `data:image/${format};base64,${png}` });
     }
   };
   const handleBotLocalComputer = async (ctx: RouteContext, op: "status" | "action" | "screenshot" | "join", m: RegExpMatchArray): Promise<void> => {
@@ -458,14 +457,10 @@ export function createComputerService(deps: ComputerServiceDeps): ComputerServic
       return json(res, 409, { error: "This conversation is not using the Local VM" });
     }
     const target = localVmTargetForStatus(bot.id, url.searchParams.has("threadId") ? bot.threadId : undefined);
-    if (localVmBackendKind(cfg) === "lume") {
-      return json(res, 501, { error: "Lume desktop screen frames are not available yet" });
-    }
     localVmIdleFor(target).touch();
     res.setHeader("cache-control", "private, no-store");
-    return json(res, 200, {
-      image: await containerComputerScreenshot(undefined, undefined, target),
-    });
+    const { png, format } = await localVmBackend.frame(target);
+    return json(res, 200, { image: `data:image/${format};base64,${png}` });
     }
     const { req, res, url, auth, json } = ctx;
     if (!String(req.headers["content-type"] ?? "").toLowerCase().startsWith("application/json")) {

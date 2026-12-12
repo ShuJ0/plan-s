@@ -4,7 +4,8 @@ import { vpsServerId, type BotComputerKind, type BotComputerRow, type BotCompute
 import * as cloudComputer from "../cloud-computer-provider.ts";
 import { mapComputerState, type ComputerFrames } from "../computer-frames.ts";
 import type { AppConfig } from "../config.ts";
-import { lastLocalVmStatus, type LocalVmTarget } from "../container-computer.ts";
+import type { LocalVmTarget } from "../container-computer.ts";
+import type { LocalVmLastStatus } from "../local-vm-backend.ts";
 import { shouldMountLocalComputer } from "../local-routing.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { BotRecord, Store } from "../store.ts";
@@ -35,6 +36,8 @@ export interface BotComputersRouteDeps {
   localVmSeen: Pick<Set<string>, "has">;
   localVmActiveThreads: Pick<Map<string, string>, "has">;
   localVmTargetForStatus(botId: string, threadId?: string): LocalVmTarget;
+  /** The status the desktop's last frame proved, whichever backend answered it. */
+  localVmLastStatus(target: LocalVmTarget): LocalVmLastStatus | null;
   botComputers: BotComputersHost;
   now?(): number;
   platform?: NodeJS.Platform;
@@ -107,7 +110,7 @@ export function botComputerRows(deps: BotComputersRouteDeps, visible: ReturnType
     }
     if (kind === "vm") {
       const target = deps.localVmTargetForStatus(bot.id, threadId);
-      const last = lastLocalVmStatus(target);
+      const last = deps.localVmLastStatus(target);
       const reading: Reading = deps.localVmActiveThreads.has(target.key) ? { state: "ready", at: now }
         : last ? { state: containerState(last.status), at: last.at } : UNKNOWN;
       return { kind, computerId: `vm:${target.key}`, name: null, state: reading.state, stateAt: reading.at };

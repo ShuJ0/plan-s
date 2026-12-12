@@ -88,6 +88,8 @@ type Phase =
   | "error";
 
 interface LocalVmStatus {
+  /** Which desktop answered: a Lume VM has no container runtime, image or live viewer. */
+  backend?: "container" | "lume";
   resumable?: boolean;
   stop_reason?: "idle" | null;
   mode: "shared" | "per-bot" | "pool";
@@ -278,6 +280,8 @@ export function ComputerPanel({
     return () => controller.abort();
   }, [connectionKey, livePlace, computerSelectionPersisted, threadPath, retry]);
   const vmResumable = phase === "vm-unavailable" && vmStatus?.resumable === true;
+  // A Lume desktop has no VNC surface, so "take control" would offer a control that cannot open anything.
+  const vmHasNoViewer = vmStatus?.backend === "lume";
   const vmReadinessAttempts = useRef(0);
   const vmActionController = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -421,19 +425,21 @@ export function ComputerPanel({
           const status: LocalVmStatus = rawStatus;
           setResolvedComputerSelection({ botId: bot.id, threadId: bot.threadId, computer: bot.computer, cloudBackend });
           setVmStatus(status);
+          const lume = status.backend === "lume";
+          // A Lume VM is the person's own machine: only its own screen, its own reason and its own start decide readiness.
+          const warming = lume
+            ? !status.desktopReady && !status.problem && !status.resumable
+            : status.container === "running" &&
+              status.imageMatches &&
+              status.managed &&
+              status.network === "loopback" &&
+              status.security === "hardened" &&
+              status.persistence === "durable" &&
+              !status.desktopReady;
           if (status.ready) {
             vmReadinessAttempts.current = 0;
             setPhase("vm");
-          } else if (
-            status.container === "running" &&
-            status.imageMatches &&
-            status.managed &&
-            status.network === "loopback" &&
-            status.security === "hardened" &&
-            status.persistence === "durable" &&
-            !status.desktopReady &&
-            vmReadinessAttempts.current < 15
-          ) {
+          } else if (warming && vmReadinessAttempts.current < 15) {
             vmReadinessAttempts.current += 1;
             setError(null);
             setPhase("checking");
@@ -441,6 +447,7 @@ export function ComputerPanel({
           }
           else {
             const canCreateHere =
+              !lume &&
               status.mode === "per-bot" &&
               status.container === "missing" &&
               status.image &&
@@ -1531,7 +1538,7 @@ export function ComputerPanel({
         )}
         {advanced && phase === "vm" && (
           <div className="mt-3 flex flex-wrap gap-2">
-            {!control.held && !bannerTakesControl && (
+            {!vmHasNoViewer && !control.held && !bannerTakesControl && (
               <button
                 type="button"
                 onClick={() => void takeControl()}
@@ -1560,7 +1567,7 @@ export function ComputerPanel({
         )}
         {!advanced && (cloudPreviewReady || phase === "vm") && (
           <div className="mt-3 flex flex-wrap gap-2" data-testid="computer-actions">
-            {!control.held && !bannerTakesControl && (
+            {!vmHasNoViewer && !control.held && !bannerTakesControl && (
               <button
                 type="button"
                 onClick={() => void takeControl()}
