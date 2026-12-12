@@ -428,6 +428,6 @@ it("ends a room stopped by the harness with its cause, and one the person stoppe
   const dispatching = run(undefined, true);
   expect(dispatching.pending.has("room"), "a Stop inside the dispatch window leaves the group owner").toBe(true);
   expect(dispatching.discarded, "the discarded turn's events are the watchdog's").toEqual(["room"]);
-  dispatching.dispatchHandshake.settle("room");
+  dispatching.dispatchHandshake.settle({ kind: "group", threadId: "room", id: "op-1" });
   expect(dispatching.pending.has("room"), "settling the window releases the owner").toBe(false);
 });

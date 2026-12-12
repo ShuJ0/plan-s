@@ -1076,7 +1076,7 @@ async function beginTurn(
         if (outcome) settleDirectCoordination(dispatchClaimId, withLimitNote(outcome, peerLimitResend.bound(threadId, dispatch.value.turnId, dispatchClaimId)));
         settleDirectFollowup(dispatchClaimId);
       }
-      dispatchHandshake.settle(threadId);
+      dispatchHandshake.settle({ kind: "direct", threadId, id: dispatchClaimId });
       clearDirectTurnDispatch(threadId, dispatchClaimId);
       if (rewound) store.patchTask(bot.id, threadId, { rewound: false, resumeCursors: {} });
       if (contextReset && record) store.patchTask(bot.id, threadId, { appliedCompactionId: record.id, contextFloor: undefined });
@@ -1110,7 +1110,7 @@ async function beginTurn(
       }
       handoffs.abandon(threadId, dispatchClaimId);
       if (computerSelectionTurns.get(threadId)?.generation === dispatchClaimId) computerSelectionTurns.delete(threadId);
-      dispatchHandshake.settle(threadId);
+      dispatchHandshake.settle({ kind: "direct", threadId, id: dispatchClaimId });
       clearDirectTurnDispatch(threadId, dispatchClaimId);
       revokeInternalCapabilityGeneration(threadId, dispatchClaimId);
       const ownsLatestGeneration = directTurnGenerationByThread.get(threadId) === dispatchClaimId;

@@ -3917,6 +3917,7 @@ function finishGroupTurnOperation(groupId: string, operation: GroupTurnOperation
   if (operation.goalRun && !operation.goalRun.finished) {
     finishGroupGoalRun(groupId, operation, "failed", "The team run ended before the lead reported an outcome.");
   }
+  dispatchHandshake.settle({ kind: "group", threadId: operation.threadId, id: operation.id });
   dispatchHandshake.clear({ kind: "group", threadId: operation.threadId, id: operation.id });
   const operations = groupTurnOperations.get(groupId);
   operations?.delete(operation);

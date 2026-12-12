@@ -6,7 +6,7 @@ import type { Store } from "../store.ts";
 export interface IdleThreadsDeps {
   store: Pick<Store, "bots" | "tasks" | "taskByThread" | "setTaskActivity">;
   /** Each thread's direct turn dispatch claim, while the thread has one. */
-  claims: ReadonlyMap<string, unknown>;
+  claims: ReadonlyMap<string, { id: string }>;
   /** The thread is inside its dispatch window: an engine is being handed the turn. */
   dispatching(threadId: string): boolean;
   /** Each thread's direct turn generation. */
@@ -22,7 +22,7 @@ export interface IdleThreadsDeps {
 
 export function createIdleThreads(deps: IdleThreadsDeps) {
   const { store } = deps;
-  const engineHolds = (threadId: string) => deps.dispatching(threadId) || deps.engineTurn(threadId);
+  const engineHolds = (threadId: string) => (deps.claims.has(threadId) && deps.dispatching(threadId)) || deps.engineTurn(threadId);
   const held = (threadId: string) => deps.claims.has(threadId) || engineHolds(threadId);
 
   function free(botId: string, threadId: string): void {

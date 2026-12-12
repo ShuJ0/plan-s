@@ -49,7 +49,7 @@ describe("dispatch handshake", () => {
     handshake.stop(current);
     expect(pending.has("thread-1")).toBe(true);
 
-    handshake.settle("thread-1");
+    handshake.settle(current);
     expect(handshake.dispatching("thread-1")).toBe(false);
     expect(pending.has("thread-1")).toBe(false);
   });
@@ -66,7 +66,7 @@ describe("dispatch handshake", () => {
     await Promise.resolve();
     expect(released).toBe(false);
 
-    handshake.settle("thread-1");
+    handshake.settle(owner("group", "group-1"));
     await waiting;
     expect(released).toBe(true);
     await expect(handshake.wait("thread-1")).resolves.toBeUndefined();
@@ -76,7 +76,7 @@ describe("dispatch handshake", () => {
     const { pending, handshake } = handshakeWith();
     const abandoned = owner("abandoned", "room-1");
     handshake.abandon(abandoned);
-    handshake.settle("thread-1");
+    handshake.settle(abandoned);
     expect(pending.has("thread-1"), "settling without a window clears nothing").toBe(true);
 
     let released = false;
@@ -102,7 +102,7 @@ describe("dispatch handshake", () => {
     expect(discarded).toHaveBeenNthCalledWith(2, "thread-1");
     expect(discarded).toHaveBeenNthCalledWith(3, "thread-1");
 
-    handshake.settle("thread-1");
+    handshake.settle(owner("direct", "direct-1"));
     handshake.clear(owner("abandoned", "room-1"));
     expect(discarded).toHaveBeenCalledTimes(3);
   });
@@ -154,5 +154,64 @@ describe("dispatch handshake", () => {
     handshake.clear(second);
     await waiting;
     expect(released).toBe(true);
+  });
+
+  it("ignores a late settle from the owner whose window a newer turn took over", () => {
+    const { pending, handshake } = handshakeWith();
+    const stale = owner("direct", "stale");
+    const current = owner("direct", "current");
+    handshake.begin(stale);
+    handshake.stop(stale);
+    handshake.begin(current);
+    handshake.stop(current);
+
+    handshake.settle(stale);
+    expect(handshake.dispatching("thread-1"), "the newer turn's window stays open").toBe(true);
+    expect(pending.has("thread-1"), "the newer turn's owner stays marked").toBe(true);
+
+    handshake.clear(stale);
+    expect(pending.has("thread-1"), "the stale owner's clear leaves the newer mark").toBe(true);
+    handshake.settle(current);
+    expect(handshake.dispatching("thread-1")).toBe(false);
+    expect(pending.has("thread-1")).toBe(false);
+  });
+
+  it("takes over an unsettled window for a newer owner, whose Stop then takes effect", async () => {
+    const { pending, handshake, discarded } = handshakeWith();
+    const hung = owner("direct", "hung");
+    const newer = owner("direct", "newer");
+    handshake.begin(hung);
+    handshake.stop(hung);
+    expect(pending.has("thread-1")).toBe(true);
+
+    handshake.begin(newer);
+    expect(handshake.dispatching("thread-1"), "the newer turn keeps a window").toBe(true);
+    handshake.stop(newer);
+    expect(discarded, "the newer Stop reached the watchdog").toHaveBeenCalledTimes(2);
+
+    handshake.settle(newer);
+    expect(handshake.dispatching("thread-1")).toBe(false);
+    let released = false;
+    const waiting = handshake.wait("thread-1").then(() => {
+      released = true;
+    });
+    await Promise.resolve();
+    expect(released, "the hung owner is still pending for its own clear").toBe(false);
+
+    handshake.clear(hung);
+    await waiting;
+    expect(released).toBe(true);
+  });
+
+  it("keeps a marked owner when the same owner begins again, and releases it on settle", () => {
+    const { pending, handshake } = handshakeWith();
+    const direct = owner("direct", "direct-1");
+    handshake.begin(direct);
+    handshake.stop(direct);
+    handshake.begin(direct);
+    expect(handshake.dispatching("thread-1")).toBe(true);
+
+    handshake.settle(direct);
+    expect(pending.has("thread-1")).toBe(false);
   });
 });
