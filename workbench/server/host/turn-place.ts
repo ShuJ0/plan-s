@@ -34,13 +34,6 @@ export type TurnPlacePolicy = {
   readonly pin: "auto" | "never";
   /** Ends that keep the mounted computer's lease until the caller settles it. */
   readonly keepLeaseOn: readonly TurnEnd[];
-  /** How a rejected claim is handled. The hook itself stays with the caller. */
-  readonly rejectedClaim: "report-and-interrupt" | "record-for-outcome";
-  /** Who owns the turn's settlement. Declared here, executed by the callers. */
-  readonly settlement: {
-    readonly completed: "fold" | "runner";
-    readonly failedStart: "runner" | "room-outcome";
-  };
 };
 
 export const DIRECT_TURN: TurnPlacePolicy = {
@@ -48,8 +41,6 @@ export const DIRECT_TURN: TurnPlacePolicy = {
   fallback: "works-on",
   pin: "auto",
   keepLeaseOn: [],
-  rejectedClaim: "report-and-interrupt",
-  settlement: { completed: "fold", failedStart: "runner" },
 };
 
 export const ROOM_MEMBER_TURN: TurnPlacePolicy = {
@@ -57,8 +48,6 @@ export const ROOM_MEMBER_TURN: TurnPlacePolicy = {
   fallback: "never",
   pin: "never",
   keepLeaseOn: ["timed_out", "stalled"],
-  rejectedClaim: "record-for-outcome",
-  settlement: { completed: "runner", failedStart: "room-outcome" },
 };
 
 export type AttemptFailure = "fail" | "next" | "skip";
