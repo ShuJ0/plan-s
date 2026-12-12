@@ -27,12 +27,17 @@ import {
   perBotLocalVmTarget,
   type CommandRunner,
 } from "./container-computer.ts";
+import type { AppConfig } from "./config.ts";
 import { DESKTOP_FLAGS_LABEL, DESKTOP_FLAGS_VERSION } from "./container-isolation.ts";
 import {
   createContainerLocalVmBackend,
+  createLocalVmBackend,
   localVmAttachable,
   type LocalVmStatus,
 } from "./local-vm-backend.ts";
+import { createLumeLocalVmBackend } from "./local-vm-lume.ts";
+import { lumeLocalVmTarget } from "./local-vm-settings.ts";
+import { SPAWNED_PROXIES } from "./proxy-paths.ts";
 
 const PACKAGE_INSTALL_CAPS = ["CAP_CHOWN", "CAP_DAC_OVERRIDE", "CAP_FOWNER", "CAP_FSETID", "CAP_SETGID", "CAP_SETUID"];
 const validPng = Buffer.concat([
@@ -215,6 +220,44 @@ describe("the container Local VM backend", () => {
       .toEqual({ ...containerComputerMcp("podman", control, SHARED_LOCAL_VM_TARGET), env: { ELECTRON_RUN_AS_NODE: "1", OMB_CONTROL_URL: control.url, OMB_CONTROL_TOKEN: control.token, OMB_COMPUTER_JOURNAL: "desk" } });
     expect(backend.computerMcp(status, undefined, SHARED_LOCAL_VM_TARGET, true))
       .toEqual(containerComputerMcp("podman", undefined, SHARED_LOCAL_VM_TARGET));
+  });
+
+  it("mounts the Lume desktop's tools over ssh, at the address its status probe found", async () => {
+    const cfg = { localVm: { backend: "lume" } } as AppConfig;
+    const target = lumeLocalVmTarget(cfg);
+    const address = "192.168.64.2";
+    const run: CommandRunner = async (command, args) => {
+      const key = [command, ...args].join(" ");
+      if (key === "/usr/bin/which lume") return { stdout: "/opt/homebrew/bin/lume\n" };
+      if (key === "lume --version") return { stdout: "0.6.1\n" };
+      if (key === `lume get ${target.containerName} --format json`) {
+        return { stdout: JSON.stringify([{ name: target.containerName, status: "running", ipAddress: address, sshAvailable: true }]) };
+      }
+      if (command === "ssh") return { stdout: "console=lume\ncua=installed\ncua-driver 0.45.4\ndaemon=running\n" };
+      throw new Error(`unexpected command: ${key}`);
+    };
+    const lume = createLumeLocalVmBackend({ cfg: () => cfg, runner: run, platform: "darwin" });
+    const status = await lume.status(target);
+    const backend = createLocalVmBackend({ cfg: () => cfg, container: createContainerLocalVmBackend(), lume });
+    const control = { url: "http://127.0.0.1:1", token: "token" };
+    const mounted = {
+      command: process.execPath,
+      args: [SPAWNED_PROXIES.containerMcp, "ssh", "lume@192.168.64.2", "/Users/lume/Library/Caches/cua-driver/cua-driver.sock"],
+    };
+
+    // The address came from the probe, not the wire status the UI and prompts read.
+    expect(JSON.stringify(status)).not.toContain(address);
+    expect(backend.computerMcp(status, control, target)).toEqual({
+      ...mounted,
+      env: { ELECTRON_RUN_AS_NODE: "1", OMB_CONTROL_URL: control.url, OMB_CONTROL_TOKEN: control.token },
+    });
+    expect(backend.computerMcp(status, control, target, true).env).toEqual({
+      ELECTRON_RUN_AS_NODE: "1",
+      OMB_CONTROL_URL: control.url,
+      OMB_CONTROL_TOKEN: control.token,
+      OMB_COMPUTER_JOURNAL: "desk",
+    });
+    expect(backend.computerMcp(status, undefined, target, true)).toEqual({ ...mounted, env: { ELECTRON_RUN_AS_NODE: "1" } });
   });
 
   it("attaches only a desktop that is ready, startable, or recreatable", () => {

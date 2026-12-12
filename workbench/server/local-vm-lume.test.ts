@@ -4,6 +4,7 @@ vi.mock("./bot-box/box.ts", () => ({
   botBox: { enabled: vi.fn(() => false) },
 }));
 
+import { botBox } from "./bot-box/box.ts";
 import type { AppConfig } from "./config.ts";
 import { setupCommands } from "./container-computer.ts";
 import {
@@ -321,11 +322,52 @@ describe("the Lume private desktop's lifecycle", () => {
     expect(backend.mayStopWhenIdle({ ...stopped, container: "running", container_name: VM })).toBe(false);
   });
 
-  it("keeps the screen and tool connection stubs explicit until their tickets land", async () => {
+  it("keeps the screen stub until its ticket lands, and refuses tools before a probe knows the address", async () => {
     const backend = createLumeLocalVmBackend({ cfg: () => config({ backend: "lume" }), runner: machine().run, platform: "darwin" });
     await expect(backend.frame(TARGET)).rejects.toMatchObject({ status: 501 });
     expect(() => backend.computerMcp({ backend: "lume" } as LocalVmStatus, undefined, TARGET))
-      .toThrowError(expect.objectContaining({ status: 501 }));
+      .toThrowError(expect.objectContaining({ status: 409 }));
+  });
+
+  it("mounts the tool bridge over SSH at the address its probe found, and keeps the address off the wire", async () => {
+    const m = machine();
+    const backend = backendFor(m);
+
+    const status = await backend.status(TARGET);
+
+    expect(status.ready).toBe(true);
+    expect(JSON.stringify(status)).not.toContain("192.168.64.2");
+    expect(backend.computerMcp(status, undefined, TARGET).args.slice(1)).toEqual([
+      "ssh",
+      "lume@192.168.64.2",
+      "/Users/lume/Library/Caches/cua-driver/cua-driver.sock",
+    ]);
+  });
+
+  it("takes the user and its guest socket from the config every time it mounts the bridge", async () => {
+    const m = machine();
+    let cfg: AppConfig = config({ backend: "lume" });
+    const backend = createLumeLocalVmBackend({ cfg: () => cfg, runner: m.run, platform: "darwin" });
+    await backend.status(TARGET);
+
+    cfg = config({ backend: "lume", lumeUser: "otheruser" });
+
+    expect(backend.computerMcp({ backend: "lume" } as LocalVmStatus, undefined, TARGET).args.slice(1)).toEqual([
+      "ssh",
+      "otheruser@192.168.64.2",
+      "/Users/otheruser/Library/Caches/cua-driver/cua-driver.sock",
+    ]);
+  });
+
+  it("mounts the Lume bridge with the bot box on, since this desktop needs no Docker socket", async () => {
+    vi.mocked(botBox.enabled).mockReturnValue(true);
+    try {
+      const backend = backendFor(machine());
+      const status = await backend.status(TARGET);
+      expect(backend.computerMcp(status, undefined, TARGET).args.slice(1, 3)).toEqual(["ssh", "lume@192.168.64.2"]);
+    } finally {
+      vi.mocked(botBox.enabled).mockReturnValue(false);
+    }
   });
 });
 
