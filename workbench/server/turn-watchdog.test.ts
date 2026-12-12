@@ -710,6 +710,77 @@ describe("a Stop that wins against a provider dispatch", () => {
   });
 });
 
+// The real cancelDirectTurnDispatch, sliced from index.ts: its Stop wiring, against a real handshake.
+describe("a Stop's direct dispatch claim", () => {
+  const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
+  function section(start: string, end: string) {
+    const lineStart = (marker: string, from: number) => {
+      if (from === 0 && source.startsWith(marker)) return 0;
+      const at = source.indexOf(`\n${marker}`, from);
+      return at < 0 ? -1 : at + 1;
+    };
+    const from = lineStart(start, 0), to = from < 0 ? -1 : lineStart(end, from + start.length);
+    if (from < 0 || to <= from) throw new Error(`Source section moved: ${start}`);
+    return source.slice(from, to);
+  }
+  const code = ts.transpileModule(section("function cancelDirectTurnDispatch(", "const {"), { compilerOptions: { target: ts.ScriptTarget.ESNext } }).outputText;
+
+  function load() {
+    const pending = new PendingTurnCancellations();
+    const discarded: string[] = [];
+    const dispatchHandshake = createDispatchHandshake({ pending, watchdog: () => ({ eventsDiscarded: (threadId: string) => discarded.push(threadId) }) });
+    const claims = new Map([["t1", { id: "gen-1", botId: "bot1", threadId: "t1" }]]);
+    const clearedDigest: string[] = [];
+    const context = vm.createContext({
+      store: { bot: (botId: string) => (botId === "bot1" ? { threadId: "t1" } : undefined) },
+      directTurnDispatchClaims: claims,
+      directTurnGenerationByThread: new Map([["t1", "gen-1"]]),
+      compactionControllers: new Map(),
+      dispatchHandshake,
+      DirectTurnSetupCancelled: class extends Error {},
+      clearTurnDigestState: (threadId: string) => clearedDigest.push(threadId),
+    });
+    vm.runInContext(code, context, { filename: "index.ts (direct dispatch cancel fixture)" });
+    return { context, claims, pending, discarded, clearedDigest, dispatchHandshake };
+  }
+
+  it("deletes the claim without leaving an owner when the turn never reached dispatch", () => {
+    const f = load();
+    expect(f.context.cancelDirectTurnDispatch("bot1")).toMatchObject({ id: "gen-1" });
+    expect(f.claims.has("t1")).toBe(false);
+    expect(f.pending.has("t1"), "setup is not a handshake owner").toBe(false);
+    expect(f.discarded).toEqual([]);
+    expect(f.clearedDigest).toEqual(["t1"]);
+  });
+
+  it("leaves the stopped turn's owner and notifies the watchdog once inside the dispatch window", () => {
+    const f = load();
+    f.dispatchHandshake.begin({ kind: "direct", threadId: "t1", id: "gen-1" });
+    f.context.cancelDirectTurnDispatch("bot1");
+    expect(f.claims.has("t1")).toBe(false);
+    expect(f.pending.has("t1"), "the stopped turn's events are quarantined").toBe(true);
+    expect(f.discarded).toEqual(["t1"]);
+  });
+
+  it("lets the stopped turn's late clear or settle release that owner", () => {
+    const cleared = load();
+    cleared.dispatchHandshake.begin({ kind: "direct", threadId: "t1", id: "gen-1" });
+    cleared.context.cancelDirectTurnDispatch("bot1");
+    cleared.dispatchHandshake.clear({ kind: "direct", threadId: "t1", id: "gen-1" });
+    expect(cleared.pending.has("t1")).toBe(false);
+    expect(cleared.dispatchHandshake.dispatching("t1"), "the runner settles the window separately").toBe(true);
+    cleared.dispatchHandshake.settle({ kind: "direct", threadId: "t1", id: "gen-1" });
+    expect(cleared.dispatchHandshake.dispatching("t1")).toBe(false);
+
+    const settled = load();
+    settled.dispatchHandshake.begin({ kind: "direct", threadId: "t1", id: "gen-1" });
+    settled.context.cancelDirectTurnDispatch("bot1");
+    settled.dispatchHandshake.settle({ kind: "direct", threadId: "t1", id: "gen-1" });
+    expect(settled.pending.has("t1")).toBe(false);
+    expect(settled.dispatchHandshake.dispatching("t1")).toBe(false);
+  });
+});
+
 describe("a turn the crash guard stops", () => {
   it("is stopped at once as a stall with the server-error reason, once, and only while it is watched", () => {
     const stalls: Array<[string, StallReason]> = [];
