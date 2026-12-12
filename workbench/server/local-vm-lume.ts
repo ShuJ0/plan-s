@@ -185,6 +185,8 @@ export function createLumeLocalVmBackend(deps: LumeBackendDeps): LocalVmBackend 
     }
     if (info.status !== "running") {
       addresses.delete(vm);
+      // A VM someone stopped is not one this app may stop when idle, even if they start it again later.
+      if (!starting.has(vm)) startedByUs.delete(vm);
       return { ...base, container: "stopped", resumable: true, problem: stoppedProblem(vm) };
     }
     const address = info.ipAddress?.trim() || vm;

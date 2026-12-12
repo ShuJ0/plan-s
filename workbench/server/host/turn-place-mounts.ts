@@ -1,5 +1,5 @@
 import type { AutoVmClaimSlot } from "../auto-vm-claims.ts";
-import { localVmMode, type AppConfig } from "../config.ts";
+import { localVmEffectiveMode, type AppConfig } from "../config.ts";
 import { poolLocalVmTarget, type ContainerComputerStatus, type LocalVmTarget } from "../container-computer.ts";
 import type { ComputerIdleTimer } from "../computer-idle.ts";
 import type { SendTurnInput } from "../contracts.ts";
@@ -147,7 +147,7 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
     if (!deps.localVmLeaseFor(target).claim(threadId, bot.id, deps.localVmOwnerBusy)) {
       throw new Error("this Local VM is already being used by another turn — wait for that turn to finish");
     }
-    if (localVmMode(deps.cfg) === "pool") deps.localVmSeatPool.touch(threadId);
+    if (localVmEffectiveMode(deps.cfg) === "pool") deps.localVmSeatPool.touch(threadId);
     deps.state.setThreadTarget(threadId, target);
     deps.state.setActiveThread(target.key, threadId);
     deps.localVmIdleFor(target).touch();
@@ -191,7 +191,7 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
       if (!strict) return { mounted: false, problem: "this model cannot use the private desktop" };
       throw request.vmUnsupported();
     }
-    if (!strict && localVmMode(deps.cfg) === "pool") {
+    if (!strict && localVmEffectiveMode(deps.cfg) === "pool") {
       const poolCandidate = poolLocalVmTarget(deps.localVmSeatPool.candidate(threadId, deps.localVmPoolSeatHolder));
       if (!deps.state.seenTarget(poolCandidate.key) && !request.automation) return { mounted: false, problem: "this Local VM has not been set up" };
     }
@@ -272,7 +272,7 @@ export function createComputerMounts(deps: ComputerMountDeps): ComputerMounts {
       if (!deps.localVmLeaseFor(target).claim(threadId, bot.id, deps.localVmOwnerBusy)) {
         throw new Error("this Local VM is already being used by another turn");
       }
-      if (localVmMode(deps.cfg) === "pool") deps.localVmSeatPool.touch(threadId);
+      if (localVmEffectiveMode(deps.cfg) === "pool") deps.localVmSeatPool.touch(threadId);
       deps.state.setThreadTarget(threadId, target);
       deps.state.setActiveThread(target.key, threadId);
       deps.localVmIdleFor(target).touch();
