@@ -5,7 +5,7 @@
  * `asciinema play ai-docs/evidence/session.cast`.
  */
 import { execSync } from "node:child_process";
-import { repoRoot } from "../lib/root.ts";
+import { repoRoot } from "./lib/root.ts";
 import fs from "node:fs";
 import path from "node:path";
 
