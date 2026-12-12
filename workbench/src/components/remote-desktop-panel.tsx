@@ -16,7 +16,7 @@ import { releaseComputerPanelFocus, takeComputerPanelBrowserView, useComputerPan
 import { RoutineEditor } from "./RoutinesPage";
 import { BrowserPanel, type BrowserSignIn } from "./BrowserPanel";
 import { openProviderDesktop } from "./computer-takeover";
-import { LocalizedPanelError, panelErrorText } from "@/lib/computer-messages";
+import { LocalizedPanelError, localizeComputerProblem, panelErrorText } from "@/lib/computer-messages";
 import { desktop } from "@/lib/desktop";
 
 function viewerAddress(raw: unknown): string {
@@ -301,7 +301,7 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
           ) : lumeDesktop && vmStatus?.problem ? (
             <div className="flex flex-col items-center gap-2 px-4 text-ink-secondary" role="status">
               <ImageOff size={24} />
-              <span className="text-[11px]">{vmStatus.problem}</span>
+              <span className="text-[12px]">{localizeComputerProblem(vmStatus.problem)}</span>
             </div>
           ) : previewPending ? (
             <Loader2 size={22} className="animate-spin text-ink-secondary" />
@@ -312,7 +312,7 @@ export function RemoteDesktopPanel({ bot }: { bot: Bot }) {
             </div>
           )}
           {frame && (
-            <span className={cn("absolute inset-x-0 bottom-0 bg-black/65 py-2 text-[11px] font-medium text-white", lumeDesktop ? "opacity-100" : "opacity-0 transition-opacity group-hover:opacity-100")}>
+            <span className={cn("absolute inset-x-0 bottom-0 bg-black/65 py-2 text-[12px] font-medium text-white", lumeDesktop ? "opacity-100" : "opacity-0 transition-opacity group-hover:opacity-100 touch:opacity-100 focus-visible:opacity-100")}>
               {t(lumeDesktop ? "computer.watchOnly" : "computer.openLiveDesktop")}
             </span>
           )}
