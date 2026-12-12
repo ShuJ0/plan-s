@@ -188,13 +188,13 @@ describe("the panel's top", () => {
   it("has a round Share button that shares the bot as a template or copies or downloads the conversation, and Close", async () => {
     render(null);
     await settle();
-    const top = [...host.querySelectorAll("button")].slice(0, 2);
-    expect(top.map((button) => button.getAttribute("aria-label") ?? button.getAttribute("title"))).toEqual(["Share", "Close settings"]);
-    for (const button of [moreButton()!, top[1]!]) expect(button.querySelector("span, svg")).not.toBeNull();
+    const top = [...host.querySelectorAll("button")].slice(0, 3);
+    expect(top.map((button) => button.getAttribute("aria-label") ?? button.getAttribute("title"))).toEqual(["Capability canvas", "Share", "Close settings"]);
+    for (const button of [moreButton()!, top[2]!]) expect(button.querySelector("span, svg")).not.toBeNull();
     click(moreButton());
     expect([...menu()!.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"))).toEqual(["publish", "copy", "download"]);
     press(moreButton(), "Escape");
-    click(top[1]!);
+    click(top[2]!);
     expect(onClose).toHaveBeenCalledOnce();
   });
 

@@ -380,8 +380,10 @@ describe("sidebar foot in Simple mode", () => {
     const html = render();
     const foot = html.slice(html.indexOf('data-glass-bar="bottom"'));
     expect(foot).toContain('data-sidebar-footer="simple"');
-    expect(html).not.toContain('data-sidebar-nav="automations"');
-    expect(html).not.toContain('data-sidebar-nav="team-map"');
+    expect(foot).toContain('data-sidebar-simple-tools');
+    expect(html).toContain('data-sidebar-nav="automations"');
+    expect(html).toContain('data-sidebar-nav="team-map"');
+    expect(html).toContain('data-sidebar-nav="published-apps"');
     expect(html).not.toContain('data-sidebar-nav="apps"');
     expect(foot).not.toContain("data-sidebar-account");
     expect(foot).not.toContain("Connect apps");
