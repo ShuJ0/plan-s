@@ -200,7 +200,7 @@ function RemoveRow({ place, onRemoved }: { place: RailPlace; onRemoved: () => vo
 }
 
 /** Show bots together in the menu of This computer (or the workspace of its own that runs) and of My Cloud: one checkable
- * row for the same switch as Settings → Plan & billing; main says what it is once it changed, and the menu stays open. */
+ * row for the same switch as the rail's one list; main says what it is once it changed, and the menu stays open. */
 function TogetherRow({ on }: { on: boolean }) {
   const [shown, setShown] = useState(on);
   const [busy, setBusy] = useState(false);

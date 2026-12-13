@@ -74,7 +74,6 @@ const FILES = [
   "src/components/settings/SettingsWindow.tsx",
   "src/components/settings/SignOutConfirm.tsx",
   "src/components/settings/inert.tsx",
-  "src/components/settings/pages/AccountPages.tsx",
   "src/components/settings/pages/AppPages.tsx",
   "src/components/settings/pages/DataPages.tsx",
   "src/components/settings/pages/PlacePages.tsx",

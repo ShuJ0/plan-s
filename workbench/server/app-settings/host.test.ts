@@ -133,7 +133,7 @@ describe("reads", () => {
     const owner = await host.handle({ action: "get", id: "vault.logins" }, turn);
     expect(JSON.parse(String(owner.body.text))).toMatchObject({ where: "Settings → Vault", change: "only the person, in Settings → Vault" });
     const none = await host.handle({ action: "find", query: "invoice" }, turn);
-    expect(none.body.text).toMatch(/^No setting you can change matches "invoice"\. Where the person finds it in the app: Settings → Plan & billing/);
+    expect(none.body.text).toMatch(/^No setting you can change matches "invoice"\./);
     expect((await host.handle({ action: "places", query: "spending" }, turn)).body.text).toMatch(/^Settings → Spending$/m);
     expect((await host.handle({ action: "places", query: "storage" }, turn)).body.text).toMatch(/^Settings → Data.*\(shown in Advanced mode; the switch is at the bottom of Settings\)$/m);
     const every = String((await host.handle({ action: "places" }, turn)).body.text).split("\n");
