@@ -83,32 +83,6 @@ export function usePlacesTogetherPart<T>(select: (state: PlacesTogetherState | n
   return select(null);
 }
 
-export async function setPlacesTogether(_on: boolean, _from?: "notice"): Promise<void> {
-  return;
-}
-
-export function useTogetherNoticeDue(): boolean | null {
-  return false;
-}
-
-export function useTogetherNoticeDrawn(): boolean {
-  return false;
-}
-
-export async function togetherNoticeShown(): Promise<void> {
-  return;
-}
-
-export function togetherNoticeDone(): void {}
-
-export async function togetherSlideShown(): Promise<void> {
-  return;
-}
-
-export async function setTogetherCommands(_on: boolean): Promise<boolean> {
-  return false;
-}
-
 export function arrangeOneList(entries: readonly ArrangedBot[]): Promise<boolean> {
   return Promise.resolve(!entries.length);
 }

@@ -395,10 +395,10 @@ function Shell({ viewer: _viewer }: { viewer: WelcomeViewer | null }) {
         feedThreadFull ? <ForkPanel full /> : <RoomFeedView key={group.id} group={group} />
       ) : group ? (
         <GroupView key={group.id} group={group} />
+      ) : noEngines && !bot?.messages?.length ? (
+        <NoEngines />
       ) : bot ? (
         <HandoffExchangeHost bot={shownChat ?? bot}><ChatView bot={shownChat ?? bot} /></HandoffExchangeHost>
-      ) : noEngines ? (
-        <NoEngines />
       ) : (
         <main data-app-loading={loading.text} className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-3 bg-app text-ink-secondary">
           <WindowDragStrip />

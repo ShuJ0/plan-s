@@ -152,7 +152,6 @@ const { MascotFaceColorPicker } = await import("./MascotFaceColorPicker");
 const { MascotMaterialPicker } = await import("./MascotMaterialPicker");
 const { MascotBodyColorSwatch } = await import("./MascotBodyColorSwatch");
 const { Switch } = await import("./SettingsPrimitives");
-const { OrgSkillsCard } = await import("./bot-settings/OrgSkillsCard");
 const { PackageProvenance } = await import("./bot-settings/PackageProvenance");
 const { AdvancedSettingsRow } = await import("./bot-panel/AdvancedSettingsRow");
 
@@ -1368,11 +1367,7 @@ describe("the drill-in pages", () => {
     expect(body("skills").html).toContain("Left out: .git/ (hidden).");
   });
 
-  it("offers the organization's skills on the skills page, and says on Bot settings where an installed bot came from", async () => {
-    const offered = ofType(body("skills"), OrgSkillsCard)!;
-    expect(offered.props.bot).toMatchObject({ id: "scout" });
-    (offered.props.onAdded as () => void)();
-    expect(fixture.skills.refresh).toHaveBeenCalled();
+  it("says on Bot settings where an installed bot came from", async () => {
     expect(ofType(settingsPage(makeBot()), PackageProvenance)?.props.bot).toMatchObject({ id: "scout" });
   });
 

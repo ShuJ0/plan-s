@@ -663,7 +663,7 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
   const filesReady = useCloudFilesReady();
   const desktop = Boolean(desktopBridge());
   const openSettings = (section: AppSettingsSection) => dispatch({ type: "toggleAppSettings", open: true, section });
-  const move = useAccountMove(cloudHome, { onOpen: () => openSettings("plan"), onPairPhone: () => dispatch(phonePairingSettingsAction()) });
+  const move = useAccountMove(cloudHome, { onOpen: () => openSettings("overview"), onPairPhone: () => dispatch(phonePairingSettingsAction()) });
   const accounts = useAccounts();
   const news = useAnnouncements();
   const openSource = desktop;

@@ -16,7 +16,7 @@ const PRO = "Meet the new Workbench Cloud", TEAM = "Shared bots for your whole t
 let host: HTMLDivElement, root: Root, opener: HTMLButtonElement;
 let steps: Array<[WhatsNewAction, WhatsNewSlide]>;
 const props = { report: vi.fn((action: WhatsNewAction, slide: WhatsNewSlide) => void steps.push([action, slide])), onBuy: vi.fn(), onSetUpServer: vi.fn(), onAddKey: vi.fn(), onDone: vi.fn() };
-const NEW: WhatsNewView = { ...BOTH, slides: ["server", "modelgo", "team", "together"], audience: "other", plans: {}, addKey: true };
+const NEW: WhatsNewView = { ...BOTH, slides: ["server", "modelgo", "team"], audience: "other", plans: {}, addKey: true };
 const SERVER = "Your own server, no terminal needed", MODELGO = "ModelGo is now in Workbench";
 const show = async (view: WhatsNewView = BOTH) => { await act(async () => { root.render(createElement(WhatsNewPopup, { view, ...props })); }); };
 const dialog = () => host.querySelector<HTMLElement>('[role="dialog"]')!;
@@ -165,7 +165,7 @@ describe("the What's new popup", () => {
   it("Your own server: what it is and where, by Settings' own names, its loop in either skin, and a button that opens it", async () => {
     await show(NEW);
     const slide = live();
-    expect(title()).toBe(SERVER); expect(live().getAttribute("aria-label")).toBe("Slide 1 of 4");
+    expect(title()).toBe(SERVER); expect(live().getAttribute("aria-label")).toBe("Slide 1 of 3");
     expect(slide.textContent).toContain("Pick a Mac or Linux machine you can sign in to with SSH, like a Mac mini at home or one you rent. Workbench installs itself there and stays connected.");
     const clip = slide.querySelector("video")!;
     expect(clip.getAttribute("src")).toMatch(/server-dark\.mp4/); expect(clip.getAttribute("poster")).toMatch(/server-dark\.webp/);
@@ -202,16 +202,6 @@ describe("the What's new popup", () => {
     await click("Get a ModelGo key"); await flush();
     expect(window.ogb!.openExternal).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\//));
     expect(steps.at(-1)).toEqual(["get_key", "modelgo"]);
-  });
-
-  it("the last slide, the notice of the bots together, only tells: no Not now, and Got it ends it", async () => {
-    await show(NEW);
-    for (let i = 0; i < 3; i++) await click("Next");
-    expect(live().getAttribute("data-whats-new-slide")).toBe("together");
-    expect(button("Not now")).toBeUndefined();
-    await click("Got it");
-    expect(props.onDone).toHaveBeenCalledOnce(); expect(steps.at(-1)).toEqual(["got_it", "together"]);
-    expect(props.onSetUpServer).not.toHaveBeenCalled();
   });
 
   it("a Team Cloud's Owner or Admin: Invite your team opens the team's People page", async () => {

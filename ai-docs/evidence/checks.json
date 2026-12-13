@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T06:07:55.427Z",
+  "generatedAt": "2026-12-13T15:38:45.550Z",
   "results": [
     {
       "id": "upstream-allowlist",
@@ -13,7 +13,7 @@
         "brand: 33 files / 75 lines (ADR expects 33/75)",
         "domains: 37 files"
       ],
-      "ms": 785.46
+      "ms": 763.99
     },
     {
       "id": "adr-structure",
@@ -26,7 +26,7 @@
       "notes": [
         "6 ADRs, 6 distinct numbers"
       ],
-      "ms": 1.02
+      "ms": 0.94
     },
     {
       "id": "triage-labels",
@@ -39,7 +39,7 @@
       "notes": [
         "0 label strings in use"
       ],
-      "ms": 3.61
+      "ms": 3.6
     },
     {
       "id": "site-record-schema",
@@ -105,7 +105,7 @@
         },
         {
           "file": "workbench/src/components/ComputerPanel.tsx",
-          "line": 817,
+          "line": 820,
           "rule": "comment/suppression",
           "message": "Suppresses lint: \"eslint-disable-next-line react-hooks/exhaustive-deps\""
         },
@@ -255,7 +255,7 @@
         },
         {
           "file": "workbench/src/components/onboarding/WelcomeFlow.tsx",
-          "line": 73,
+          "line": 76,
           "rule": "comment/suppression",
           "message": "Suppresses lint: \"eslint-disable-next-line react-hooks/exhaustive-deps\""
         },
@@ -1365,7 +1365,7 @@
         },
         {
           "file": "workbench/server/host/turn-runner.ts",
-          "line": 657,
+          "line": 658,
           "rule": "comment/history",
           "message": "Records history instead of state: \"The driver may fall back to one fresh session when the provider no longer honour\""
         },
@@ -1401,19 +1401,19 @@
         },
         {
           "file": "workbench/server/index.ts",
-          "line": 4435,
+          "line": 4418,
           "rule": "comment/history",
           "message": "Records history instead of state: \"A revoked owner device no longer vouches for its lines (cloudOwnerPerson).\""
         },
         {
           "file": "workbench/server/index.ts",
-          "line": 6409,
+          "line": 6420,
           "rule": "comment/history",
           "message": "Records history instead of state: \"steer() awaits the adapter: re-check ownership before appending, or a late ackno\""
         },
         {
           "file": "workbench/server/index.ts",
-          "line": 8837,
+          "line": 8822,
           "rule": "comment/suppression",
           "message": "Suppresses lint: \"oxlint-disable-next-line unicorn/no-useless-spread\""
         },
@@ -2206,15 +2206,15 @@
       ],
       "scanned": 7108,
       "notes": [
-        "46660 comments scanned in 7108 files"
+        "46697 comments scanned in 7108 files"
       ],
-      "ms": 510.68
+      "ms": 546.17
     },
     {
       "id": "design-tokens",
       "title": "DESIGN.md colour, type, radius and weight rules as a lint",
       "ok": true,
-      "current": 411,
+      "current": 409,
       "baseline": 411,
       "findings": [
         {
@@ -2228,18 +2228,6 @@
           "line": 54,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"fixed inset-0 z-50 flex items-center justify-center bg-black\""
-        },
-        {
-          "file": "workbench/src/components/AndroidDevicePanel.tsx",
-          "line": 283,
-          "rule": "design/palette-class",
-          "message": "Tailwind palette class: \"mx-auto flex h-[520px] w-full touch-none cursor-pointer item\""
-        },
-        {
-          "file": "workbench/src/components/AndroidDevicePanel.tsx",
-          "line": 283,
-          "rule": "design/arbitrary-radius",
-          "message": "In-between radius: \"mx-auto flex h-[520px] w-full touch-none cursor-pointer item\""
         },
         {
           "file": "workbench/src/components/AppGrantPrompt.tsx",
@@ -2723,31 +2711,31 @@
         },
         {
           "file": "workbench/src/components/ComputerPanel.tsx",
-          "line": 1326,
+          "line": 1325,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"pointer-events-none absolute right-2 top-2 flex items-center\""
         },
         {
           "file": "workbench/src/components/ComputerPanel.tsx",
-          "line": 1407,
+          "line": 1406,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"mt-1 flex items-center gap-1.5 rounded-lg bg-accent px-3 py-\""
         },
         {
           "file": "workbench/src/components/ComputerPanel.tsx",
-          "line": 1416,
+          "line": 1415,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"mt-1 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-mediu\""
         },
         {
           "file": "workbench/src/components/ComputerPanel.tsx",
-          "line": 1467,
+          "line": 1466,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"mt-1 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-mediu\""
         },
         {
           "file": "workbench/src/components/ComputerPanel.tsx",
-          "line": 1525,
+          "line": 1524,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"mt-2 flex w-full items-center justify-center gap-2 rounded-l\""
         },
@@ -3131,13 +3119,13 @@
         },
         {
           "file": "workbench/src/components/LocalVmWorkspace.tsx",
-          "line": 374,
+          "line": 376,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-2\""
         },
         {
           "file": "workbench/src/components/LocalVmWorkspace.tsx",
-          "line": 396,
+          "line": 398,
           "rule": "design/raw-color",
           "message": "Raw colour in a component: \"relative min-h-0 flex-1 bg-[#070707]\""
         },
@@ -4169,31 +4157,31 @@
         },
         {
           "file": "workbench/src/components/bot-settings/SkillsSection.tsx",
-          "line": 276,
+          "line": 275,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"fixed inset-0 z-[90] flex items-center justify-center bg-bla\""
         },
         {
           "file": "workbench/src/components/bot-settings/SkillsSection.tsx",
-          "line": 279,
+          "line": 278,
           "rule": "design/type-size",
           "message": "16/18px body text is off the scale: \"text-[16px] font-semibold text-ink\""
         },
         {
           "file": "workbench/src/components/bot-settings/SkillsSection.tsx",
-          "line": 311,
+          "line": 310,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"rounded-lg bg-accent px-4 py-2 text-[13px] font-semibold tex\""
         },
         {
           "file": "workbench/src/components/bot-settings/SkillsSection.tsx",
-          "line": 656,
+          "line": 653,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"fixed inset-0 z-[90] flex items-center justify-center bg-bla\""
         },
         {
           "file": "workbench/src/components/bot-settings/SkillsSection.tsx",
-          "line": 660,
+          "line": 657,
           "rule": "design/type-size",
           "message": "16/18px body text is off the scale: \"text-[16px] font-semibold text-ink\""
         },
@@ -4373,25 +4361,25 @@
         },
         {
           "file": "workbench/src/components/remote-desktop-panel.tsx",
-          "line": 283,
+          "line": 294,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"group relative flex aspect-video w-full items-center justify\""
         },
         {
           "file": "workbench/src/components/remote-desktop-panel.tsx",
-          "line": 297,
+          "line": 315,
           "rule": "design/palette-class",
-          "message": "Tailwind palette class: \"absolute inset-x-0 bottom-0 bg-black/65 py-2 text-[11px] fon\""
+          "message": "Tailwind palette class: \"absolute inset-x-0 bottom-0 bg-black/65 py-2 text-[12px] fon\""
         },
         {
           "file": "workbench/src/components/remote-desktop-panel.tsx",
-          "line": 312,
+          "line": 332,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"flex w-full items-center justify-center gap-2 rounded-lg bg-\""
         },
         {
           "file": "workbench/src/components/remote-desktop-panel.tsx",
-          "line": 375,
+          "line": 397,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"flex flex-1 items-center justify-center gap-1.5 rounded-lg b\""
         },
@@ -4684,9 +4672,9 @@
           "message": "16/18px body text is off the scale: \"max-w-[420px] text-[16px]\""
         }
       ],
-      "scanned": 695,
+      "scanned": 688,
       "notes": [],
-      "ms": 43.18
+      "ms": 43.06
     },
     {
       "id": "skill-contract",
@@ -4699,7 +4687,7 @@
       "notes": [
         "10 skills"
       ],
-      "ms": 0.7
+      "ms": 0.75
     },
     {
       "id": "docs-rot",
@@ -4712,7 +4700,7 @@
       "notes": [
         "37 documents"
       ],
-      "ms": 7.52
+      "ms": 7.75
     },
     {
       "id": "issue-target",
@@ -4725,7 +4713,7 @@
       "notes": [
         "https://github.com/ShuJ0/plan-s.git"
       ],
-      "ms": 7.96
+      "ms": 7.41
     },
     {
       "id": "directive-registry",
@@ -4738,7 +4726,7 @@
       "notes": [
         "42 directives registered"
       ],
-      "ms": 2.31
+      "ms": 2.27
     }
   ]
 }

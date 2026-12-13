@@ -21,7 +21,6 @@ describe("the places bots cite", () => {
     const place = (id: string) => (SETTINGS_PLACES as readonly SettingsPlace[]).find((one) => one.id === id);
     expect(place("keys")).toMatchObject({ path: "Settings → AI → Other services" });
     expect(place("language")).toMatchObject({ path: "Settings → General → Language", advanced: true, simplePath: "Settings → This app → Language" });
-    expect(place("this-week")?.path).toBe("Settings → Plan & billing → This week");
     expect(place("apps")?.path).toMatch(/^the Apps panel/);
   });
 });

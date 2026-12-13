@@ -19,10 +19,9 @@ import { desktop } from "@/lib/desktop";
 /** What the Team slide may start (src/lib/teams-whats-new.ts), kept for the popup's shapes. */
 type TeamsAction = { kind: "invite"; url: string } | { kind: "got-it" } | { kind: "start"; inApp: boolean; url?: string };
 
-/** The plan slides, which sell a Cloud plan or a team. `server` opens Add your own server; `modelgo` is the sponsor's;
- * `together` carries the notice of "This computer and My Cloud together". */
+/** The plan slides, which sell a Cloud plan or a team. `server` opens Add your own server; `modelgo` is the sponsor's. */
 export type PlanSlide = "pro" | "team";
-export type WhatsNewSlide = PlanSlide | "server" | "modelgo" | "together";
+export type WhatsNewSlide = PlanSlide | "server" | "modelgo";
 /** Who the account is to Workbench Cloud: no plan, a plan of its own, in a team, or something else (being bought, needing
  * attention, not checked). Null until the sign-in is restored and checked. */
 export type WhatsNewAudience = "none" | "own" | "team" | "other";
@@ -88,18 +87,6 @@ export function whatsNewView(account: CloudAccountState | null, offer: CloudOffe
   return { slides, audience, signedIn: account?.status === "connected", staging: account?.staging === true, plans };
 }
 
-/**
- * Whether What's new carries the slide of "This computer and My Cloud together": where its corner notice would show (this
- * computer's own page, never a branded build's), while main calls it due (`due`, null until main answers) and it was
- * never drawn on screen before (`drawn`: an earlier launch showed the corner notice, which stays the one it gets). `kept`:
- * this page's carousel already showed the slide, which stays in it however main's answer reads now.
- */
-export function togetherSlideDue({ here, due, drawn, kept }: { here: boolean; due: boolean | null; drawn: boolean; kept: boolean }): boolean | null {
-  if (kept) return true;
-  if (!here || due === false) return false;
-  return due === null ? null : !drawn;
-}
-
 /** Add your own server sets a server up over SSH from the desktop app's own page only, where its bridge is. */
 export const serverSetupHere = (local: boolean) => local && Boolean((desktop() as { serverInstall?: unknown } | undefined)?.serverInstall);
 
@@ -108,13 +95,12 @@ export const serverSetupHere = (local: boolean) => local && Boolean((desktop() a
  * - Add your own server where `server` (serverSetupHere);
  * - the sponsor's where `modelgo` (its corner card's own rules);
  * - the new Cloud where `plans` (whatsNewView, "none" where this page can't sell a plan) has it;
- * - Team where `team` starts or grows one, unless the Admin's offer was read and sells no Team plan (`teamSold` false);
- * - the notice of "This computer and My Cloud together" last, where `together` (togetherSlideDue).
+ * - Team where `team` starts or grows one, unless the Admin's offer was read and sells no Team plan (`teamSold` false).
  * "none" when no slide is for this page, which then keeps What's new for a page that has one.
  */
-export function whatsNewCarousel({ plans, team, teamSold, server, modelgo, addKey, staging = false, together = false }: {
+export function whatsNewCarousel({ plans, team, teamSold, server, modelgo, addKey, staging = false }: {
   plans: WhatsNewView | "loading" | "none"; team: TeamsAction | null; teamSold?: boolean; server: boolean; modelgo: boolean; addKey: boolean;
-  staging?: boolean; together?: boolean;
+  staging?: boolean;
 }): WhatsNewView | "loading" | "none" {
   if (plans === "loading") return "loading";
   const sold = typeof plans === "object" ? plans : null;
@@ -125,7 +111,6 @@ export function whatsNewCarousel({ plans, team, teamSold, server, modelgo, addKe
     ...(modelgo ? ["modelgo" as const] : []),
     ...(sold?.slides.includes("pro") ? ["pro" as const] : []),
     ...(teamSlide ? ["team" as const] : []),
-    ...(together ? ["together" as const] : []),
   ];
   if (!slides.length) return "none";
   const teamTerms = teamSlide?.kind !== "start" ? null : sold?.plans.team ?? { name: "Team", terms: t("teamsNew.price") };
