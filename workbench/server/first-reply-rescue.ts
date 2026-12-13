@@ -1,8 +1,8 @@
 // The first-reply rescue, for every engine: a turn whose AI has sent nothing at all (no text, thinking, tool call
-// or progress) some seconds after it started gets one notice in its chat, which the desktop draws with "Switch AI"
-// and "Connect your subscription". The notice settles once the AI's first output arrives, and is over (history,
-// no live buttons) once its turn ends without one. Silence later in a turn stays the engine's own business (the ACP
-// quiet watch speaks at 60 s and 180 s).
+// or progress) 20 s after it started gets one quiet progress notice in its chat. The desktop keeps it as progress
+// with an elapsed count, and only offers another AI after 90 s. The notice settles once the AI's first output
+// arrives, and is over (history, no live buttons) once its turn ends without one. Silence later in a turn stays the
+// engine's own business (the ACP quiet watch speaks at 60 s and 180 s).
 import { firstReplyOverName, firstReplySettledName, firstReplyWaitingName, type FirstReplyRescue } from "../shared/first-reply-rescue.ts";
 import type { RuntimeEvent } from "./contracts.ts";
 import { openRescueMessages } from "./message-db.ts";
@@ -44,6 +44,8 @@ export interface FirstReplyRescueDeps {
 
 interface Watch {
   turnId: string;
+  /** When turn.started arrived: the client counts the wait from here, not from the notice's own later row. */
+  startedAt: number;
   timer: ReturnType<typeof setTimeout> | null;
   /** waiting: nothing from the AI yet; posted: the notice is up; over: nothing more to do this turn. */
   phase: "waiting" | "posted" | "over";
@@ -85,7 +87,8 @@ export function createFirstReplyRescue(deps: FirstReplyRescueDeps): { onEvent(ev
     const request = group ? undefined : deps.requests.get(threadId);
     const requestMessageId = request && !request.stopped && request.turnId === watch.turnId ? request.messageId : undefined;
     const rescue: FirstReplyRescue = {
-      botId: bot.id, threadId, turnId: watch.turnId, ...(requestMessageId ? { requestMessageId } : {}), instanceId, ai,
+      botId: bot.id, threadId, turnId: watch.turnId, startedAt: watch.startedAt,
+      ...(requestMessageId ? { requestMessageId } : {}), instanceId, ai,
       ...(group ? { groupId: group.id } : {}),
     };
     const name = firstReplyWaitingName(bot.name, ai);
@@ -120,7 +123,7 @@ export function createFirstReplyRescue(deps: FirstReplyRescueDeps): { onEvent(ev
         // A relaunch of the same turn keeps its watch: one notice per turn.
         if (!event.turnId || watch?.turnId === event.turnId) return;
         if (watch) close(event.threadId, watch, "over");
-        const next: Watch = { turnId: event.turnId, timer: null, phase: "waiting", row: null };
+        const next: Watch = { turnId: event.turnId, startedAt: Date.now(), timer: null, phase: "waiting", row: null };
         watches.set(event.threadId, next);
         arm(event.threadId, next);
         return;

@@ -344,7 +344,7 @@ const ALLOWED: ReadonlyArray<{ file: string; snippet: string; why: string }> = [
   { file: "server/host/helper-suggestion.ts", snippet: "Want me to sort your email for free?", why: "the app draws this suggestion in its own words (setupSuggestion)" },
   { file: "shared/client-cancel.ts", snippet: "You stopped this.", why: "a stopped turn's marker: the app says it in the reader's language (chat.turnStopped)" },
   // Moved out of the deleted packages/phone-protocol into shared/, where this guard now reads them.
-  { file: "shared/first-reply-rescue.ts", snippet: "hasn't heard back from", why: "the rescue row's tool name is a whole sentence, so a client that only prints tool names still reads it" },
+  { file: "shared/first-reply-rescue.ts", snippet: "is still working with", why: "the rescue row's tool name is a whole sentence, so a client that only prints tool names still reads it" },
   { file: "shared/live-call.ts", snippet: "Call with ", why: "a call row's plain-text fallback, for a client that does not know kind call" },
   { file: "shared/plain-time-zone.ts", snippet: "every day", why: "weekday words in a routine card's human line" },
 ];

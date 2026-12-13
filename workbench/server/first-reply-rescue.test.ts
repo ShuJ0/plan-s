@@ -70,15 +70,23 @@ describe("first-reply rescue", () => {
       role: "bot", kind: "activity", turnId: "turn-1",
       tool: {
         // The plain line every older client (the phones) prints as it is.
-        name: "notice: Maus hasn't heard back from OpenCode yet.",
+        name: "notice: Maus is still working with OpenCode.",
         ok: true,
         // The row names its own turn and the message that turn answers, so its buttons can never reach another one.
-        rescue: { botId: "bot-1", threadId: THREAD, turnId: "turn-1", requestMessageId: "request-of-turn-1", instanceId: "opencodeGo", ai: "OpenCode" },
+        rescue: { botId: "bot-1", threadId: THREAD, turnId: "turn-1", startedAt: expect.any(Number), requestMessageId: "request-of-turn-1", instanceId: "opencodeGo", ai: "OpenCode" },
       },
     });
     expect(rows()[0]!.tool!.rescue!.settled).toBeUndefined();
     vi.advanceTimersByTime(10 * 60_000);
     expect(rows()).toHaveLength(1);
+  });
+
+  it("records when the turn started, so clients count 20/40/89/90 from the turn and not from the later row", () => {
+    vi.setSystemTime(1_000);
+    const { rescue, rows } = harness();
+    rescue.onEvent(started());
+    vi.advanceTimersByTime(20_000);
+    expect(rows()[0]!.tool!.rescue!.startedAt).toBe(1_000);
   });
 
   it.each([
@@ -120,6 +128,21 @@ describe("first-reply rescue", () => {
     vi.advanceTimersByTime(20_000);
     rescue.onEvent(event({ type: "turn.progress", turnId: "turn-1", activity: "write", file: "index.html", bytes: 34_000 }));
     expect(rows()[0]!.tool!.rescue).toMatchObject({ settled: true });
+  });
+
+  it("keeps a task that finishes inside 40 s as progress, never as a missed reply", () => {
+    vi.setSystemTime(0);
+    const { rescue, rows } = harness();
+    rescue.onEvent(started());
+    vi.advanceTimersByTime(20_000);
+    expect(rows()).toHaveLength(1);
+    vi.advanceTimersByTime(19_000);
+    expect(rows()[0]!.tool!.rescue!.over).toBeUndefined();
+    rescue.onEvent(event({ type: "content.delta", turnId: "turn-1", streamKind: "assistant_text", delta: "Done" }));
+    rescue.onEvent(event({ type: "turn.completed", turnId: "turn-1", ok: true }));
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0]!.tool).toMatchObject({ name: "notice: OpenCode answered after a slow start.", rescue: { settled: true } });
+    expect(rows()[0]!.tool!.rescue!.over).toBeUndefined();
   });
 
   it.each([
@@ -244,7 +267,7 @@ describe("first-reply rescue", () => {
 
   it("closes the notices a restart left open: their turns are gone", () => {
     const left = { id: "old", at: 1, role: "bot", kind: "activity", turnId: "turn-0",
-      tool: { name: "notice: Maus hasn't heard back from OpenCode yet.", ok: true,
+      tool: { name: "notice: Maus is still working with OpenCode.", ok: true,
         rescue: { botId: "bot-1", threadId: THREAD, turnId: "turn-0", instanceId: "opencodeGo", ai: "OpenCode" } } } as Message;
     const { patch } = harness({ leftOpen: [left] });
     expect(patch).toHaveBeenCalledWith(THREAD, "old", {
