@@ -27,11 +27,11 @@ const UNKNOWN = { slug: "acmecrm", label: "Acme CRM", logo: "https://logos.compo
 
 describe("an app's icon", () => {
   it("draws a known app's own mark, with no request, whatever the switch says", () => {
-    usage.serverPrivacyArrived({ usageData: true, dailyCheckin: true });
+    usage.serverPrivacyArrived({ usageData: true, favicon: true, dailyCheckin: true });
     show({ slug: "gmail", label: "Gmail", logo: "https://logos.composio.dev/api/gmail", domain: "gmail.com" });
     expect(host.querySelector("[data-app-mark] path")?.getAttribute("fill")).toBe("#EA4335");
     expect(host.querySelector("img")).toBeNull();
-    act(() => usage.serverPrivacyArrived({ usageData: false, dailyCheckin: true }));
+    act(() => usage.serverPrivacyArrived({ usageData: false, favicon: false, dailyCheckin: true }));
     expect(host.querySelector("[data-app-mark]")).not.toBeNull();
   });
 
@@ -40,17 +40,16 @@ describe("an app's icon", () => {
     expect(host.querySelector("[data-app-mark]")).not.toBeNull();
   });
 
-  it("fetches an unknown app's logo, then its favicon, only while usage data is on", () => {
-    usage.serverPrivacyArrived({ usageData: true, dailyCheckin: true });
+  it("fetches an unknown app's logo, then its favicon, while website icons are on", () => {
+    usage.serverPrivacyArrived({ usageData: true, favicon: true, dailyCheckin: true });
     show(UNKNOWN);
     expect(host.querySelector("img")?.getAttribute("src")).toBe(UNKNOWN.logo);
     act(() => host.querySelector("img")!.dispatchEvent(new Event("error")));
     expect(host.querySelector("img")?.getAttribute("src")).toBe("https://www.google.com/s2/favicons?domain=acme.example&sz=64");
   });
 
-  it("shows a letter tile in the app's colour, and requests nothing, with usage data off", () => {
-    usage.serverPrivacyArrived({ usageData: true, dailyCheckin: true });
-    act(() => { void usage.setLocalUsageChoice(false); });
+  it("shows a letter tile in the app's colour, and requests nothing, with website icons off", () => {
+    usage.serverPrivacyArrived({ usageData: true, favicon: false, dailyCheckin: true });
     show(UNKNOWN);
     expect(host.querySelector("img")).toBeNull();
     const tile = host.querySelector<HTMLElement>("[data-letter-tile]")!;
@@ -58,11 +57,18 @@ describe("an app's icon", () => {
     expect(tile.style.backgroundColor).not.toBe("");
   });
 
-  it("shows the tile while the server's settings have not arrived, and when the server forces it off", () => {
+  it("loads the remote mark while usage data is off but website icons are on: the two switches are separate", () => {
+    usage.serverPrivacyArrived({ usageData: false, favicon: true, dailyCheckin: true });
+    act(() => { void usage.setLocalUsageChoice(false); });
+    show(UNKNOWN);
+    expect(host.querySelector("img")?.getAttribute("src")).toBe(UNKNOWN.logo);
+  });
+
+  it("shows the tile while the server's settings have not arrived, and when the server forces usage data off", () => {
     show(UNKNOWN);
     expect(host.querySelector("img")).toBeNull();
     act(() => usage.serverPrivacyArrived({ usageData: false, usageDataForcedBy: "OMB_TELEMETRY", dailyCheckin: true }));
-    expect(host.querySelector("img")).toBeNull();
+    expect(host.querySelector("img"), "an older server's usageData covers icons too").toBeNull();
     expect(host.querySelector("[data-letter-tile]")).not.toBeNull();
   });
 

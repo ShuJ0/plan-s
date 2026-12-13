@@ -6,10 +6,13 @@ import type { ConfigStatus } from "@/state/config-status";
 import { api } from "@/state/api";
 import { submitConfig } from "@/state/config-write";
 import { setAnalyticsEnabled } from "./analytics";
-import { onUsageDataChange, remoteIconsAllowed, usageDataOn } from "./usage-data";
+import { faviconOn, onUsageDataChange, remoteIconsAllowed, usageDataOn } from "./usage-data";
 
-/** "Share usage data and fetch website icons" as it stands on this page, kept current. */
+/** "Share anonymous usage data" as it stands on this page, kept current. */
 export const useUsageDataOn = (): boolean => useSyncExternalStore(onUsageDataChange, usageDataOn, usageDataOn);
+
+/** "Fetch website icons" as it stands here, kept current. */
+export const useFaviconOn = (): boolean => useSyncExternalStore(onUsageDataChange, faviconOn, faviconOn);
 
 /** Website icons may be fetched now, kept current. */
 export const useRemoteIcons = (): boolean => useSyncExternalStore(onUsageDataChange, remoteIconsAllowed, remoteIconsAllowed);
@@ -23,6 +26,13 @@ async function savePrivacy(privacy: PrivacyConfig): Promise<ConfigStatus> {
 export async function saveUsageData(on: boolean, canSave: boolean): Promise<ConfigStatus | null> {
   setAnalyticsEnabled(on);
   return canSave ? savePrivacy({ usageData: on }) : null;
+}
+
+/** The welcome's two answers: anonymous usage data and website icons, each kept on the server beside this page's
+ * analytics choice. */
+export async function saveConsent(usageData: boolean, favicon: boolean, canSave: boolean): Promise<ConfigStatus | null> {
+  setAnalyticsEnabled(usageData);
+  return canSave ? savePrivacy({ usageData, favicon }) : null;
 }
 
 export const saveDailyCheckin = (on: boolean): Promise<ConfigStatus> => savePrivacy({ dailyCheckin: on });
