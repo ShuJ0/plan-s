@@ -93,8 +93,8 @@ export function SettingsBody({ api }: { api: CanvasApi }) {
                 if (api.selectedId != null) api.setParam(api.selectedId, param.name, next);
               }, false)}
               {driven && (
-                <p data-driven={param.name} title={`来自 ${driven.from}，运行时会盖过这里的值`} className="mt-1 truncate text-[11px] text-ink-tertiary">
-                  ← 由 {driven.from} 提供（运行时以它为准）
+                <p data-driven={param.name} title={`来自 ${driven.from}，以它为准`} className="mt-1 truncate text-[11px] text-ink-tertiary">
+                  ← 由 {driven.from} 提供（以它为准）
                 </p>
               )}
             </div>

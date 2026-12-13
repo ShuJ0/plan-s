@@ -9,7 +9,7 @@ export function LayoutA({ api }: { api: CanvasApi }) {
       <div className="pointer-events-none absolute inset-x-0 top-2.5 z-10 flex justify-center px-4">
         <CanvasHeadPill api={api} />
       </div>
-      <div className="pointer-events-none absolute right-2.5 top-2.5 z-10">{api.runControls}</div>
+      <div className="pointer-events-none absolute right-2.5 top-2.5 z-10">{api.groupControls}</div>
       <div className="pointer-events-none absolute bottom-2.5 left-2.5 z-10">{api.zoomControls}</div>
     </div>
   );

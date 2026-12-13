@@ -83,7 +83,7 @@ export const CARD_DEFS: CardDef[] = [
     key: "note",
     group: "input",
     label: "便签",
-    hint: "画布上的说明，不参与运行",
+    hint: "画布上的说明，只是注释",
     colorVar: "--identity-silver",
     inputs: [],
     outputs: [],
