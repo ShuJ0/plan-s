@@ -12457,5 +12457,6 @@
   "botCanvas.group.output": "输出",
   "botCanvas.group.tool": "工具",
   "chat.openCanvasAria": "打开 {name} 的能力编排",
-  "native.appName": "工作台"
+  "native.appName": "工作台",
+  "chat.preview.saveExternal": "页面依赖外部资源，不能保存为单文件。"
 }

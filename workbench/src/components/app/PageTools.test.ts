@@ -17,7 +17,7 @@ import { botHtmlDocument } from "../../../shared/app-frame/document";
 import { marksMessage, POINT_LIMITS, POINT_SELECTION_METHOD, POINTED_METHOD } from "../../../shared/app-frame/point";
 import { createAppPool, type AppPool } from "./app-pool";
 import { AppMessage, forgetAppRows } from "./AppMessage";
-import { PAGE_HEIGHT, PageToolbar, type PageToolsProps } from "./PageTools";
+import { externalDependencies, PAGE_HEIGHT, PageToolbar, type PageToolsProps } from "./PageTools";
 import { PointedChips } from "./PointedChips";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -360,6 +360,17 @@ describe("a bot's page in the chat", () => {
     expect(markup).not.toContain("Share");
     expect(markup).not.toContain("Anyone with the link");
     expect(markup).not.toContain("Open in new tab");
+  });
+});
+
+describe("a page's remote dependencies", () => {
+  it("finds src, href and CSS urls, and ignores the SVG namespaces a single file may keep", () => {
+    expect(externalDependencies(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><use href="#x"/></svg>`)).toEqual([]);
+    expect(externalDependencies(`<script src="https://cdn.example/app.js"></script>`)).toEqual(["https://cdn.example/app.js"]);
+    expect(externalDependencies(`<link rel="stylesheet" href="//fonts.example/app.css">`)).toEqual(["//fonts.example/app.css"]);
+    expect(externalDependencies(`<style>@import url("https://fonts.example/app.css"); .x{background:url(https://img.example/a.png)}</style>`))
+      .toEqual(["https://fonts.example/app.css", "https://img.example/a.png"]);
+    expect(externalDependencies(`<img src="data:image/png;base64,AAAA"><a href="#part">x</a>`)).toEqual([]);
   });
 });
 

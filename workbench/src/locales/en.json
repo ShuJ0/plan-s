@@ -13111,5 +13111,6 @@
   "chat.openCanvasAria": "Open {name}'s capability canvas",
   "native.appName": "Workbench",
   "botLimit.planUnavailable": "This build has no Plan page. Upgrade options are not available here.",
-  "whatsNew.team.startElsewhere": "Team plans are managed in the Workbench desktop app."
+  "whatsNew.team.startElsewhere": "Team plans are managed in the Workbench desktop app.",
+  "chat.preview.saveExternal": "This page depends on external resources, so it can’t be saved as one file."
 }

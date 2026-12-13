@@ -115,6 +115,26 @@ async function saveToDevice(file: File): Promise<void> {
   }
 }
 
+const SVG_NAMESPACE = /^(?:https?:)?\/\/www\.w3\.org\/(?:2000\/svg|1999\/xlink)(?:[#?].*)?$/i;
+const REMOTE_RESOURCE = /^(?:https?:)?\/\//i;
+
+/** The remote resources a saved page would still need: `src`/`href`, CSS `url()` and `@import`, except SVG namespaces. */
+export function externalDependencies(html: string): string[] {
+  const found = new Set<string>();
+  const add = (value: string | null | undefined) => {
+    const url = value?.trim();
+    if (url && REMOTE_RESOURCE.test(url) && !SVG_NAMESPACE.test(url)) found.add(url);
+  };
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  for (const element of doc.querySelectorAll("[src], [href]")) {
+    add(element.getAttribute("src"));
+    add(element.getAttribute("href"));
+  }
+  for (const match of html.matchAll(/url\(\s*["']?((?:https?:)?\/\/[^"')\s]+)/gi)) add(match[1]);
+  for (const match of html.matchAll(/@import\s+(?:url\(\s*)?["']?((?:https?:)?\/\/[^"')\s;]+)/gi)) add(match[1]);
+  return [...found];
+}
+
 /** The page's version as one .html file on this device. */
 export function usePageSave(threadId: string, messageId: string, title: string) {
   const [busy, setBusy] = useState(false);
@@ -126,7 +146,10 @@ export function usePageSave(threadId: string, messageId: string, title: string) 
       const response = await serverFetch(appDownloadPath(threadId, messageId, rev));
       if (!response.ok) throw new Error(serverErrorText(await response.json().catch(() => null), t("chat.preview.saveFailed")));
       const name = canonicalDownloadFilename({ contentDisposition: response.headers.get("content-disposition"), fallback: `${title}.html` });
-      await saveToDevice(new File([await response.blob()], name, { type: "text/html" }));
+      const html = await (await response.blob()).text();
+      const external = externalDependencies(html);
+      if (external.length) throw new Error(`${t("chat.preview.saveExternal")} ${external.slice(0, 3).join(" ")}`);
+      await saveToDevice(new File([html], name, { type: "text/html" }));
     } catch (error) {
       setReason(error instanceof Error && error.message ? error.message : t("chat.preview.saveFailed"));
     } finally {
