@@ -1,6 +1,6 @@
 import { isSettingsPage } from "./settings-pages";
 import {
-  Archive, Bot, Coins, CreditCard, HardDrive, LockKeyhole, Monitor, Palette, Server, SlidersHorizontal, Sparkles,
+  Archive, Bot, Coins, HardDrive, LockKeyhole, Monitor, Palette, Server, SlidersHorizontal, Sparkles,
   type LucideIcon,
 } from "lucide-react";
 import type { LocaleKey } from "@/locales";
@@ -26,8 +26,6 @@ export interface SettingsContext {
   admin: boolean;
   /** the window has a rail, or the app knows two places or more */
   places: boolean;
-  /** Plan & billing can be read here: the desktop's plan bridge, or a personal Cloud's owner in a browser */
-  plan: boolean;
   organization: boolean;
   environments: boolean;
   installations: boolean;
@@ -53,9 +51,9 @@ const notClient = (ctx: SettingsContext) => !ctx.client;
 const browserAdmin = (ctx: SettingsContext) => !ctx.desktop && ctx.admin;
 /** What only an admin can use: a team's member isn't offered it at all (the installation's AI, desktops, spending, data). */
 const adminPage = (ctx: SettingsContext) => !ctx.client && !(ctx.team && !ctx.admin);
-/** A page Simple mode leaves out: its everyday rows show elsewhere in Simple (Overview, This app, Plan & billing). */
+/** A page Simple mode leaves out: its everyday rows show elsewhere in Simple (Overview, This app). */
 const advancedOnly = (when: (ctx: SettingsContext) => boolean) => (ctx: SettingsContext) => ctx.advanced && when(ctx);
-/** Simple mode's entries: the place (Overview, AI, Vault, Spending, Storage on a Cloud), Plan & billing and This app
+/** Simple mode's entries: the place (Overview, AI, Vault, Spending, Storage on a Cloud) and This app
  * (Appearance). Advanced adds You and your bots, Desktops & browser, Data and General. */
 export const ADVANCED_PAGES: readonly SettingsPageId[] = ["bots", "desktops", "data", "general"];
 
@@ -77,8 +75,6 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
     synonyms: ["data", "storage", "attachments", "activity", "audit"] },
   { id: "installations", owner: "place", labelKey: "settings.section.workspaces", icon: Server, when: (ctx) => !ctx.client && ctx.installations,
     synonyms: ["installations", "fleet", "clients", "tenants"] },
-  { id: "plan", owner: "app", labelKey: "settings.page.plan", icon: CreditCard, when: (ctx) => !ctx.client && ctx.plan,
-    synonyms: ["plan", "billing", "subscription", "invoice", "receipt", "payment", "card", "upgrade", "trial", "cancel", "refund", "usage & billing", "workbench cloud", "weekly", "limits"] },
   { id: "app", owner: "app", labelKey: "settings.page.app", when: () => true,
     synonyms: ["this app", "updates", "update", "version", "help", "about", "servers", "your computers", "environments", "diagnostics", "logs", "tour"] },
   { id: "general", owner: "app", labelKey: "settings.section.general", icon: SlidersHorizontal, when: advancedOnly(() => true),
@@ -104,7 +100,7 @@ export interface SettingsTarget {
 export const LEGACY_SETTINGS: Record<Exclude<AppSettingsSection, SettingsPageId>, (ctx: SettingsContext) => SettingsTarget> = {
   desktopWorkspaces: () => ({ page: "app", anchor: "your-computers" }),
   organization: () => ({ page: "overview" }),
-  cloudAccount: (ctx) => (ctx.plan ? { page: "plan", anchor: "plan" } : { page: "overview" }),
+  cloudAccount: () => ({ page: "overview" }),
   experimental: () => ({ page: "bots", anchor: "early" }),
   connections: () => ({ page: "ai", anchor: "ai-keys" }),
   decisionModel: () => ({ page: "ai", anchor: "routing" }),
@@ -148,7 +144,7 @@ export function resolveSettingsTarget(requested: AppSettingsSection, ctx: Settin
 
 /** A context with every page showing (Advanced mode), for tests and previews to narrow down. */
 export const fullContext = (over: Partial<SettingsContext> = {}): SettingsContext => ({
-  desktop: true, here: true, home: true, cloud: false, team: false, client: false, admin: true, places: false, plan: true,
+  desktop: true, here: true, home: true, cloud: false, team: false, client: false, admin: true, places: false,
   organization: false, environments: true, installations: false, skills: false, advanced: true, savedSteps: true, ...over,
 });
 
@@ -190,7 +186,6 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   { id: "images", page: "ai", anchor: "images", labelKey: "settings.ai.images", advanced: true, synonyms: ["image generation", "images", "generate", "picture"] },
   { id: "videos", page: "ai", anchor: "videos", labelKey: "settings.ai.videos", advanced: true, synonyms: ["video generation", "videos", "video", "clip", "clips"] },
   { id: "about-you", page: "bots", anchor: "about-you", labelKey: "settings.bots.aboutYou", topFor: ["name", "my name", "photo", "avatar", "picture", "profile", "profile picture", "about me"], synonyms: ["rules", "rules for every bot"] },
-  { id: "away-emails", page: "bots", anchor: "about-you", labelKey: "settings.profile.awayEmails", sectionKey: "settings.bots.aboutYou", synonyms: ["away", "emails", "email me"] },
   { id: "new-bots", page: "bots", anchor: "new-bots", labelKey: "settings.bots.newBots", synonyms: ["defaults", "effort", "reasoning", "preset", "share as preset"] },
   { id: "remote-teammates", page: "bots", anchor: "remote-teammates", labelKey: "settings.remoteTeammates.title", advanced: true, when: adminPage, synonyms: ["other servers", "remote", "another server", "bot api key", "teammates"] },
   { id: "limits", page: "bots", anchor: "limits", labelKey: "settings.simple.more.limits", advanced: true, synonyms: ["group turns", "timeout", "tool time limit", "parallel threads", "concurrency", "keep warm"] },
@@ -209,9 +204,6 @@ export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
     topFor: ["mcp", "mausbot mcp", "claude code", "agent", "connector"], synonyms: ["agents", "codex", "cursor", "chatgpt", "grok bot", "mcp link", "mcp server", "hand off", "tasks from"] },
   { id: "storage", page: "data", anchor: "storage", labelKey: "settings.data.storage", synonyms: ["attachments", "clear attachments", "event log", "cleanup", "retention"] },
   { id: "activity", page: "data", anchor: "activity", labelKey: "settings.section.activity", when: browserAdmin, topFor: ["activity", "audit", "audit log"], synonyms: ["history", "who did what"] },
-  { id: "plan", page: "plan", anchor: "plan", labelKey: "settings.page.plan", topFor: ["billing", "subscription", "invoice", "receipt", "payment", "card", "upgrade", "plan", "trial", "cancel", "cancel plan", "cancel subscription", "cancel trial", "unsubscribe", "refund"], synonyms: ["usage & billing", "manage subscription"] },
-  { id: "together", page: "plan", anchor: "together", labelKey: "together.switch.title", sectionKey: "settings.page.plan", synonyms: ["together", "one list", "both places", "cloud bots", "sidebar"] },
-  { id: "this-week", page: "plan", anchor: "this-week", labelKey: "settings.plan.thisWeek", sectionKey: "settings.page.plan", synonyms: ["usage", "weekly", "limits", "cloud desktop hours", "voice replies"] },
   { id: "updates", page: "app", anchor: "updates", labelKey: "settings.updates.title", when: desk, synonyms: ["update", "version", "check for updates", "release", "automatic updates", "auto update", "turn off updates", "stop updates"] },
   { id: "your-computers", page: "app", anchor: "your-computers", labelKey: "settings.app.computers", when: desk, synonyms: ["servers", "connect to another computer", "connect to a server", "environments", "switch"] },
   { id: "help", page: "app", anchor: "help", labelKey: "sidebar.menu.helpShort", synonyms: ["help center", "feedback", "diagnostics", "logs", "tour", "welcome tour"] },

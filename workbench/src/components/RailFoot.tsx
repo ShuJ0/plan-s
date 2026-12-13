@@ -72,8 +72,7 @@ export function RailFootRelay() {
   const dispatch = useStoreDispatch();
   const [about, setAbout] = useState(false);
   useEffect(() => desktop()?.rail?.onAct?.((action) => {
-    if (action === "plan") dispatch({ type: "toggleAppSettings", open: true, section: "plan" });
-    else if (action === "shortcuts") dispatch({ type: "toggleShortcuts", open: true });
+    if (action === "shortcuts") dispatch({ type: "toggleShortcuts", open: true });
     else setAbout(true);
   }), [dispatch]);
   return about ? <AboutDialog open onClose={() => setAbout(false)} /> : null;

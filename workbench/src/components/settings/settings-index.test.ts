@@ -20,13 +20,13 @@ const PEOPLE = {
   "This computer, with My Cloud": fullContext({ places: true }),
   "My Cloud's page in the desktop window": fullContext({ here: false, cloud: true, places: true }),
   "My Cloud in a browser (owner)": fullContext({ desktop: false, here: false, cloud: true, environments: false }),
-  "a team member": fullContext({ desktop: false, here: false, cloud: true, team: true, admin: false, plan: false, environments: false }),
-  "a team admin": fullContext({ desktop: false, here: false, cloud: true, team: true, admin: true, plan: false, environments: false }),
+  "a team member": fullContext({ desktop: false, here: false, cloud: true, team: true, admin: false, environments: false }),
+  "a team admin": fullContext({ desktop: false, here: false, cloud: true, team: true, admin: true, environments: false }),
 };
 
 describe("the pages", () => {
   it("lists the place's pages, then Your account, then This app, in one fixed order", () => {
-    expect(ids(fullContext())).toEqual([...PLACE_PAGES, "plan", "app", "general", "appearance"]);
+    expect(ids(fullContext())).toEqual([...PLACE_PAGES, "app", "general", "appearance"]);
   });
 
   it.each(Object.entries(PEOPLE))("keeps the same place pages, in the same order, for %s", (who, ctx) => {
@@ -37,7 +37,7 @@ describe("the pages", () => {
 
   it.each(["local only", "This computer, with My Cloud", "My Cloud's page in the desktop window", "My Cloud in a browser (owner)"] as const)(
     "shows Simple's twelve entries for %s", (who) => {
-      expect(ids({ ...PEOPLE[who], advanced: false })).toEqual(["overview", "ai", "vault", "usage", "plan", "app", "appearance"]);
+      expect(ids({ ...PEOPLE[who], advanced: false })).toEqual(["overview", "ai", "vault", "usage", "app", "appearance"]);
     });
 
   it("is shorter in Simple: the four Advanced pages come back in Advanced, in place", () => {
@@ -81,9 +81,9 @@ describe("the pages", () => {
 
 
 
-  it("shows Plan & billing where the plan can be read", () => {
-    expect(ids(PEOPLE["a team member"])).not.toContain("plan");
-    expect(ids(fullContext({ plan: false }))).not.toContain("plan");
+  it("has twelve pages, with no Plan & billing page", () => {
+    expect(SETTINGS_PAGE_IDS).toHaveLength(12);
+    expect(ids(fullContext())).not.toContain("plan");
   });
 
   it("offers a team's member none of the installation's admin pages, and a team's admin all of them", () => {
@@ -120,8 +120,7 @@ describe("old links", () => {
     expect(where("imageGeneration")).toEqual({ page: "ai", anchor: "images" });
     expect(where("computer")).toEqual({ page: "desktops" });
     expect(where("logins")).toEqual({ page: "vault" });
-    expect(where("cloudAccount")).toEqual({ page: "plan", anchor: "plan" });
-    expect(resolveSettingsTarget("cloudAccount", fullContext({ plan: false }))).toEqual({ page: "overview" });
+    expect(where("cloudAccount")).toEqual({ page: "overview" });
     expect(where("organization")).toEqual({ page: "overview" });
     expect(where("desktopWorkspaces")).toEqual({ page: "app", anchor: "your-computers" });
     expect(where("backups")).toEqual({ page: "overview" });

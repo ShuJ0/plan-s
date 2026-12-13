@@ -12,13 +12,13 @@ import type { HelperFollowupFacts } from "../../shared/helper-followup";
 
 const f = vi.hoisted(() => ({
   state: {} as Record<string, unknown>, dispatch: vi.fn(), advanced: false, local: false, reduced: false,
-  services: {} as Record<string, { connected: boolean }>, phones: [] as unknown[], found: null as unknown, detect: vi.fn(),
+  services: {} as Record<string, { connected: boolean }>, calls: [] as string[], found: null as unknown, detect: vi.fn(),
   followups: [] as unknown[], saves: true, bots: 0, routines: 0,
 }));
 vi.mock("@/state/store", () => ({
   useStore: () => ({ state: f.state, dispatch: f.dispatch }),
   api: async (path: string, init?: { body?: string }) => {
-    if (path === "/api/phones") return { phones: f.phones };
+    f.calls.push(path);
     if (path.endsWith("/helper-followup")) {
       const body = JSON.parse(init?.body ?? "{}");
       f.followups.push(body);
@@ -81,7 +81,7 @@ beforeEach(() => {
   f.local = false;
   f.reduced = false;
   f.services = {};
-  f.phones = [];
+  f.calls = [];
   f.found = null;
   f.followups = [];
   f.saves = true;
@@ -144,6 +144,7 @@ describe("in the chat (Simple mode)", () => {
     expect(first.dataset.chatBubble, "the chat's own Simple bubble").toBe("simple");
     expect(first.className).toContain(SIMPLE_BOT_BUBBLE);
     expect(chips()).toEqual(["apps", "phone", "cloud"]);
+    expect(f.calls).not.toContain("/api/phones");
     expect([...host.querySelectorAll("[data-helper-step]")].map((node) => node.textContent)).toEqual(["Connect email & calendar", "Connect your phone", "Try Cloud"]);
     expect(f.followups, "only a first run asks for a follow-up").toEqual([]);
   });

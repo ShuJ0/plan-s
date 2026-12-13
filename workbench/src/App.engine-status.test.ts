@@ -64,6 +64,27 @@ it("offers AI setup when there is no conversation and every engine is unavailabl
   }
 });
 
+it("offers AI setup for a saved bot when every engine is unavailable", () => {
+  vi.stubGlobal("fetch", () => new Promise(() => {}));
+  const bot = { id: "pepper", threadId: "main", name: "Pepper", title: "", description: "", color: "green", tasks: [],
+    modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, messages: [],
+  } as unknown as Bot;
+  state = { ...initialState, connected: true, hydrated: true, bots: [bot], selectedId: bot.id,
+    instances: [{ instanceId: "claude", driverKind: "claudeAgent", displayName: "Claude", models: { default: "", options: [] }, snapshot: { state: "unavailable" } }],
+  };
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    flushSync(() => root.render(createElement(App)));
+    expect(container.querySelector("[data-chathead-identity]"), "the dead chat never opens").toBeNull();
+    expect(container.textContent).toContain("Check again");
+  } finally {
+    root.unmount();
+    container.remove();
+  }
+});
+
 it("keeps the setup page away for an engine that worked earlier on this page while its checks cannot finish, not after a real loss", () => {
   vi.stubGlobal("fetch", () => new Promise(() => {}));
   const claude = (snapshot: AppState["instances"][number]["snapshot"]) => ({ instanceId: "claude", driverKind: "claudeAgent", displayName: "Claude", models: { default: "", options: [] }, snapshot });

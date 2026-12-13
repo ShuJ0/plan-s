@@ -324,13 +324,13 @@ function HitRow({ ctx, place, hit, query, onHit }: { ctx: SettingsContext; place
 
 const PAGE_OWNER: Record<SettingsPageId, SettingsOwner> = {
   overview: "place", ai: "place", bots: "place", desktops: "place", vault: "place", usage: "place", storage: "place",
-  data: "place", installations: "place", plan: "app", app: "app", general: "app", appearance: "app",
+  data: "place", installations: "place", app: "app", general: "app", appearance: "app",
 };
 
 const PAGE_KEY: Partial<Record<SettingsPageId, Parameters<typeof t>[0]>> = {
   ai: "settings.group.ai", bots: "settings.page.bots", desktops: "settings.page.desktops",
   vault: "settings.section.vault", usage: "settings.page.spending", storage: "settings.page.storage", data: "settings.page.data",
-  installations: "settings.section.workspaces", plan: "settings.page.plan", general: "settings.section.general", appearance: "settings.section.appearance",
+  installations: "settings.section.workspaces", general: "settings.section.general", appearance: "settings.section.appearance",
 };
 
 /** A result's second line: its owner and its page ("This computer › Devices"), or what a jump opens. */

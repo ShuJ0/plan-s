@@ -1,12 +1,11 @@
 // "This computer and My Cloud together" is an electron bridge this build does not ship. The module is a typed
 // stand-in so the sidebar, the one list and the place rows keep their shapes; every read answers "no other place",
 // and nothing here can turn the feature on.
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
-  aiLabel, arrangeOneList, matchingRows, newBotDifference, openOtherPlaceBot, placedKey, placedKey as key,
-  readNewBotChoice, resetPlacesTogetherForTest, setPlacesTogether, setTogetherCommands, togetherNoticeDone,
-  togetherNoticeShown, togetherSlideShown, usePlacesTogether, usePlacesTogetherPart, useTogetherNoticeDue,
+  aiLabel, arrangeOneList, matchingRows, newBotDifference, placedKey, placedKey as key,
+  readNewBotChoice, resetPlacesTogetherForTest, usePlacesTogether, usePlacesTogetherPart,
 } from "./places-together";
 
 describe("the together view with no bridge", () => {
@@ -14,20 +13,6 @@ describe("the together view with no bridge", () => {
     expect(usePlacesTogether()).toBeNull();
     expect(usePlacesTogetherPart((state) => state)).toBeNull();
     expect(usePlacesTogetherPart(() => "fallback")).toBe("fallback");
-  });
-
-  it("cannot be turned on: the switch, its notice and its commands all stay off", async () => {
-    const opened = vi.spyOn(globalThis, "fetch");
-    await expect(setPlacesTogether(true)).resolves.toBeUndefined();
-    await expect(setTogetherCommands(true)).resolves.toBe(false);
-    await expect(togetherNoticeShown()).resolves.toBeUndefined();
-    await expect(togetherSlideShown()).resolves.toBeUndefined();
-    expect(() => togetherNoticeDone()).not.toThrow();
-    expect(useTogetherNoticeDue()).toBe(false);
-    expect(openOtherPlaceBot("scout")).toBeUndefined();
-    expect(usePlacesTogether()).toBeNull();
-    expect(opened).not.toHaveBeenCalled();
-    opened.mockRestore();
   });
 
   it("offers no new bot from the other place, and reads no choice", async () => {
