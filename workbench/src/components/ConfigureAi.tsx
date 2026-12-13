@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Download, KeyRound, Sparkles, X } from "lucide-react";
 import { ConnectAi } from "@/components/onboarding/ConnectAi";
 import { useWelcomeAi } from "@/components/onboarding/welcome-ai";
@@ -6,8 +6,33 @@ import { openKeySettings } from "@/components/keys/key-focus";
 import { ConnectAiPlaceContext, useDialogOpened } from "@/lib/connect-ai-events";
 import { t } from "@/lib/i18n";
 import { aiWorks } from "@/lib/onboarding";
+import { noUsableEngine } from "@/lib/engine-availability";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
-import type { InstanceInfo } from "@/state/store";
+import type { AppState, InstanceInfo } from "@/state/store";
+
+/** What the chat reads to decide whether its setup card stands: the card shows while no engine can answer, and stays
+ * armed through configuration until the panel's test message comes back. */
+export function useConfigureAiGate(
+  state: Pick<AppState, "instances" | "instancesLoaded" | "config">,
+  options: { remoteClient: boolean; inForkPanel: boolean },
+): { show: boolean; panelOpen: boolean; open: () => void; close: () => void; markVerified: () => void } {
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [armed, setArmed] = useState(false);
+  const [verified, setVerified] = useState(false);
+  const missing = !options.remoteClient && noUsableEngine(state);
+  const show = !options.inForkPanel && (missing || (armed && !verified));
+  const open = useCallback(() => {
+    setArmed(true);
+    setPanelOpen(true);
+  }, []);
+  const close = useCallback(() => setPanelOpen(false), []);
+  const markVerified = useCallback(() => {
+    setVerified(true);
+    setArmed(false);
+    setPanelOpen(false);
+  }, []);
+  return { show, panelOpen, open, close, markVerified };
+}
 
 /** The card a chat pins while this computer has no AI that can answer: one click opens the setup panel. */
 export function ConfigureAiCard({ onOpen }: { onOpen: () => void }) {

@@ -15,6 +15,7 @@ import { uploadDraftImage } from "@/lib/composer-uploads";
 import { intakeFilesWithNotice } from "@/lib/attach-notice";
 import { activeLocale, t } from "@/lib/i18n";
 import { noUsableEngine } from "@/lib/engine-availability";
+import { ConfigureAiBlockedHint } from "./ConfigureAiBlockedHint";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { isDictationToggle, isMacPlatform } from "@/lib/keyboard-shortcuts";
 import { imeComposing, sendKeyLabel, sendsMessage, useSendKey } from "@/lib/send-key";
@@ -157,7 +158,6 @@ export function Composer({
   const remoteClient = desktop()?.remoteClient?.active === true;
   const engineBlocked = !remoteClient && noUsableEngine(state);
   const [configureNeeded, setConfigureNeeded] = useState(false);
-  useEffect(() => { if (!engineBlocked) setConfigureNeeded(false); }, [engineBlocked]);
   const threadId = group?.threadId ?? bot?.threadId ?? "";
   const currentGroupTask = group?.tasks?.find((task) => task.threadId === threadId);
   const groupBusyBotId = currentGroupTask?.busyBotId ?? (currentGroupTask?.working ? group?.busyBotId : (group?.threadId === threadId ? group?.busyBotId : null));
@@ -745,16 +745,7 @@ export function Composer({
       <div className="pointer-events-auto relative w-full">
         {side.target && <SideQuestionDrawer target={side.target} onClosed={side.focusComposer} />}{fork.error && <ComposerForkError message={fork.error} onRetry={() => { inputRef.current?.focus(); send(); }} />}
         <ComposerFailedSends draftId={draftId} failedSends={failedSends} onRetry={retryFailedSend} />
-        {engineBlocked && configureNeeded && (
-          <div role="status" data-configure-ai-blocked className="mb-2 flex items-center gap-2 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-[12px] leading-5 text-ink">
-            <span className="min-w-0 flex-1">{t("configureAi.sendBlocked")}</span>
-            {onConfigureAi && (
-              <button type="button" onClick={onConfigureAi} className="shrink-0 rounded-lg bg-control px-2.5 py-1 font-medium text-ink hover:bg-raised-hover">
-                {t("configureAi.card.action")}
-              </button>
-            )}
-          </div>
-        )}
+        {engineBlocked && configureNeeded && <ConfigureAiBlockedHint onConfigure={onConfigureAi} />}
         <SlashCommandMenu listRef={commandListRef} motion={commandMotion} commands={commandCandidates} highlight={highlight}
           onPick={pickCommand} onHighlight={setHighlight} />
         <MentionMenu listRef={mentionListRef} motion={mentionMotion} choices={candidates} highlight={highlight} unmatched={unmatched} onPick={pickMention} onHighlight={setHighlight} />
