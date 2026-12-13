@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type DragEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { LGraph, LGraphCanvas, LGraphNode, LiteGraph } from "@comfyorg/litegraph";
-import { Maximize2, Minus, Play, Plus } from "lucide-react";
+import { Maximize2, Minus, Plus } from "lucide-react";
 
 import { t } from "@/lib/i18n";
 import { Select } from "@/components/Select";
@@ -378,7 +378,6 @@ function CardView({
   onStartDrag,
   onStartWire,
   onSpawnPrimitive,
-  runState,
   picked,
   onTogglePick,
 }: {
@@ -388,7 +387,6 @@ function CardView({
   onStartDrag: (event: ReactPointerEvent, node: NodeView) => void;
   onStartWire: (event: ReactPointerEvent, node: NodeView, slot: number, isOutput: boolean, type: string) => void;
   onSpawnPrimitive: (node: NodeView, slot: number, type: string) => void;
-  runState?: "pending" | "running" | "done";
   picked?: boolean;
   onTogglePick: (id: string | number) => void;
 }) {
@@ -406,7 +404,6 @@ function CardView({
   return (
     <div
       data-card-node={node.key}
-      data-run={runState}
       style={frame}
       className={`pointer-events-none absolute overflow-hidden rounded-[8px] border bg-card shadow-[0_1px_3px_rgba(0,0,0,0.10)] ${
         picked ? "border-accent ring-2 ring-accent/50" : selected ? "border-accent" : "border-hairline"
@@ -428,8 +425,6 @@ function CardView({
       >
         <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-white/80" />
         <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-white">{def.label}</span>
-        {runState === "running" && <span className="shrink-0 rounded-full bg-white px-1.5 text-[10px] leading-4 text-ink">运行中</span>}
-        {runState === "done" && <span className="shrink-0 rounded-full bg-white/25 px-1.5 text-[10px] leading-4 text-white">✓</span>}
         {def.output ? (
           <span className="shrink-0 rounded-full bg-white/20 px-1.5 text-[10px] leading-4 text-white">输出</span>
         ) : (
@@ -468,7 +463,7 @@ function CardView({
               <span className="w-[46px] shrink-0 truncate text-ink-tertiary">{param.label}</span>
               <ParamControl param={param} value={param.value} onChange={(value) => onParam(node.id, param.name, value)} />
               {param.driven && (
-                <span data-driven={param.name} title={`来自 ${param.driven.from}，运行时会盖过这里的值`} className="shrink-0 truncate text-[10px] text-ink-secondary">← {param.driven.from}</span>
+                <span data-driven={param.name} title={`来自 ${param.driven.from}，以它为准`} className="shrink-0 truncate text-[10px] text-ink-secondary">← {param.driven.from}</span>
               )}
             </div>
           )))}
@@ -520,7 +515,6 @@ export function CanvasPage({ bot, derived, onBack }: { bot: Bot; derived?: Retur
   const [view, setView] = useState<ViewState>(EMPTY_VIEW);
   const [theme, setTheme] = useState<Theme | null>(null);
   const [selectedId, setSelectedId] = useState<string | number | null>(null);
-  const [run, setRun] = useState<{ order: Array<string | number>; step: number } | null>(null);
   const [groups, setGroups] = useState<CanvasGroupBox[]>(() => readGroups(bot.id));
   const [picked, setPicked] = useState<Set<string | number>>(() => new Set());
   const [wire, setWire] = useState<WireDrag | null>(null);
@@ -1051,59 +1045,6 @@ export function CanvasPage({ bot, derived, onBack }: { bot: Bot; derived?: Retur
     return next;
   });
 
-  const runnable = view.nodes.some((node) => CARD_INDEX[node.key]?.output);
-
-  const runStateOf = (id: string | number): "pending" | "running" | "done" | undefined => {
-    if (!run) return undefined;
-    const index = run.order.indexOf(id);
-    if (index < 0) return undefined;
-    if (index < run.step) return "done";
-    return index === run.step ? "running" : "pending";
-  };
-
-  const startRun = () => {
-    const graph = graphRef.current;
-    if (!graph) return;
-    const outputs = graph._nodes.filter((node) => CARD_INDEX[node.type.replace(NODE_PREFIX, "")]?.output);
-    if (outputs.length === 0) return;
-    const need = new Set<string | number>();
-    const stack: Array<string | number> = outputs.map((node) => node.id);
-    while (stack.length > 0) {
-      const id = stack.pop()!;
-      if (need.has(id)) continue;
-      need.add(id);
-      for (const link of graph.links.values()) if (link.target_id === id) stack.push(link.origin_id);
-    }
-    const indegree = new Map<string | number, number>();
-    for (const id of need) indegree.set(id, 0);
-    for (const link of graph.links.values()) {
-      if (need.has(link.origin_id) && need.has(link.target_id)) indegree.set(link.target_id, (indegree.get(link.target_id) ?? 0) + 1);
-    }
-    const order: Array<string | number> = [];
-    const ready = [...need].filter((id) => (indegree.get(id) ?? 0) === 0);
-    while (ready.length > 0) {
-      const id = ready.shift()!;
-      order.push(id);
-      for (const link of graph.links.values()) {
-        if (link.origin_id !== id || !need.has(link.target_id)) continue;
-        const left = (indegree.get(link.target_id) ?? 1) - 1;
-        indegree.set(link.target_id, left);
-        if (left === 0) ready.push(link.target_id);
-      }
-    }
-    setRun({ order, step: 0 });
-  };
-
-  useEffect(() => {
-    if (!run) return;
-    if (run.step >= run.order.length) {
-      const done = setTimeout(() => setRun(null), 1400);
-      return () => clearTimeout(done);
-    }
-    const next = setTimeout(() => setRun((current) => (current ? { ...current, step: current.step + 1 } : current)), 260);
-    return () => clearTimeout(next);
-  }, [run]);
-
   const selectedNode = selectedId == null ? null : graphRef.current?.getNodeById(selectedId) ?? null;
   const selectedDef = selectedNode ? CARD_INDEX[selectedNode.type.replace(NODE_PREFIX, "")] : undefined;
 
@@ -1222,7 +1163,6 @@ export function CanvasPage({ bot, derived, onBack }: { bot: Bot; derived?: Retur
               onStartDrag={onStartDrag}
               onStartWire={onStartWire}
               onSpawnPrimitive={spawnPrimitive}
-              runState={runStateOf(node.id)}
               picked={picked.has(node.id)}
               onTogglePick={togglePick}
             />
@@ -1232,31 +1172,18 @@ export function CanvasPage({ bot, derived, onBack }: { bot: Bot; derived?: Retur
     </div>
   );
 
-  const runControls = (
-    <div data-canvas-run className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-hairline bg-menu/95 py-0.5 pl-1 pr-2.5 shadow-sm">
+  // Grouping is layout only: it folds cards together for reading, and nothing on the canvas runs them.
+  const groupControls = picked.size >= 2 ? (
+    <div data-canvas-group className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-hairline bg-menu/95 py-0.5 pl-2 pr-2.5 shadow-sm">
       <button
         type="button"
-        onClick={startRun}
-        disabled={!runnable || run != null}
-        title={runnable ? "模拟运行：按连线顺序走一遍，不调用引擎" : "缺少对话卡（输出卡），不能运行"}
-        className="inline-flex h-6 items-center gap-1 rounded-full bg-accent px-2 text-[11px] font-medium text-accent-text disabled:opacity-45"
+        onClick={groupPicked}
+        className="inline-flex h-6 items-center rounded-full px-1 text-[11px] text-ink-secondary hover:bg-ink/[0.06]"
       >
-        <Play size={11} aria-hidden="true" /> 运行
+        收成一组（{picked.size}）
       </button>
-      {picked.size >= 2 && (
-        <button
-          type="button"
-          onClick={groupPicked}
-          className="inline-flex h-6 items-center rounded-full border border-hairline px-2 text-[11px] text-ink-secondary hover:bg-ink/[0.06]"
-        >
-          收成一组（{picked.size}）
-        </button>
-      )}
-      <span data-canvas-run-state className="text-[11px] text-ink-tertiary">
-        {run ? (run.step >= run.order.length ? "完成（模拟）" : `${run.step + 1} / ${run.order.length}`) : runnable ? "模拟" : "没有输出卡"}
-      </span>
     </div>
-  );
+  ) : null;
 
   const zoomControls = (
     <div className="pointer-events-auto flex items-center gap-0.5 rounded-full border border-hairline bg-menu/95 p-0.5 shadow-sm">
@@ -1303,7 +1230,7 @@ export function CanvasPage({ bot, derived, onBack }: { bot: Bot; derived?: Retur
     selectedDriven,
     canvas,
     zoomControls,
-    runControls,
+    groupControls,
     labels,
     derived,
     field: (param, value, onChange, compact) => (

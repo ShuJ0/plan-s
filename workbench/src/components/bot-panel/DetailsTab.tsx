@@ -1,4 +1,4 @@
-import { ChevronRight, Sparkles, Workflow } from "lucide-react";
+import { ChevronRight, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -10,10 +10,10 @@ import { BotConversations } from "./Conversations";
 import { BotKeeps } from "./Keeps";
 import type { SimplePageId } from "./page-registry";
 import { TryAsking } from "./TryAsking";
-import { CardLabel, LinkRow, panelTabStackCls, RowIcon, rowCls, RowText } from "./rows";
+import { CardLabel, panelTabStackCls, RowIcon, rowCls, RowText } from "./rows";
 import { useStoreSelector } from "@/state/store-select";
 import { newChatBot } from "@/state/new-chat";
-import { closeCanvas, openCanvas, useCanvasBotId } from "@/lib/canvas-open";
+import { CanvasSectionRow } from "./CanvasEntry";
 
 export const CONVERSATION_ITEMS = ["find", "start-fresh", "set-main", "share-team", "share-person", "usage", "activity", "inspector"];
 
@@ -38,16 +38,6 @@ export function ItemRow({ item }: { item: SidebarMenuItem }) {
       {item.trailing && <span className={cn("flex items-center", wrapsValue ? "min-w-0 flex-1 justify-end text-right" : "shrink-0")}>{item.trailing}</span>}
       {!["find", "start-fresh", "set-main"].includes(item.key) && <ChevronRight size={15} aria-hidden="true" className="shrink-0 text-ink-tertiary rtl:-scale-x-100" />}
     </button>
-  );
-}
-
-function CanvasRow({ bot }: { bot: Bot }) {
-  const open = useCanvasBotId() === bot.id;
-  return (
-    <section data-panel-card="canvas">
-      <CardLabel>{t("botPanel.section.canvas")}</CardLabel>
-      <LinkRow onClick={() => (open ? closeCanvas() : openCanvas(bot.id))} icon={Workflow}>{t("botPanel.page.canvas")}</LinkRow>
-    </section>
   );
 }
 
@@ -85,7 +75,7 @@ export function DetailsTab({ bot, onOpen }: {
         />
       </section>
 
-      <CanvasRow bot={bot} />
+      <CanvasSectionRow bot={bot} />
 
 
       <BotKeeps bot={bot} onOpen={onOpen} />

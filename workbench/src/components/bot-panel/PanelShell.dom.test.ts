@@ -7,7 +7,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, BotSettingsSection } from "@/state/store";
 
-const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), settingsOpen: false, bots: [] as Bot[] }));
+const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), settingsOpen: false, bots: [] as Bot[], advanced: false }));
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return {
@@ -15,7 +15,7 @@ vi.mock("@/state/store", async (importOriginal) => {
     useStore: () => ({ state: { ...original.initialState, settingsOpen: fixture.settingsOpen, bots: fixture.bots }, dispatch: fixture.dispatch, flushBotPatches: () => Promise.resolve(null) }),
   };
 });
-vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => false, readAdvancedMode: () => false, setAdvancedMode: vi.fn() }));
+vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => fixture.advanced, readAdvancedMode: () => fixture.advanced, setAdvancedMode: vi.fn() }));
 vi.mock("../DesktopCapabilities", async (importOriginal) => ({
   ...await importOriginal<typeof import("../DesktopCapabilities")>(),
   useCaptionChrome: () => ({ dragProps: {}, padClass: "" }),
@@ -186,16 +186,18 @@ describe("the panel's tabs", () => {
 
 describe("the panel's top", () => {
   it("has a round Share button that shares the bot as a template or copies or downloads the conversation, and Close", async () => {
+    fixture.advanced = true;
     render(null);
     await settle();
     const top = [...host.querySelectorAll("button")].slice(0, 3);
-    expect(top.map((button) => button.getAttribute("aria-label") ?? button.getAttribute("title"))).toEqual(["Capability canvas", "Share", "Close settings"]);
+    expect(top.map((button) => button.getAttribute("aria-label") ?? button.getAttribute("title"))).toEqual(["Preview steps (read-only)", "Share", "Close settings"]);
     for (const button of [moreButton()!, top[2]!]) expect(button.querySelector("span, svg")).not.toBeNull();
     click(moreButton());
     expect([...menu()!.querySelectorAll("[data-menu-key]")].map((row) => row.getAttribute("data-menu-key"))).toEqual(["publish", "copy", "download"]);
     press(moreButton(), "Escape");
     click(top[2]!);
     expect(onClose).toHaveBeenCalledOnce();
+    fixture.advanced = false;
   });
 
   it("puts the name right under the avatar, with no call button beside it", async () => {
@@ -407,5 +409,28 @@ describe("one body for every bot", () => {
     fixture.bots = [roundBot, { ...bot, id: "ada" }];
     await openEditor({ ...roundBot, avatarUrl: "/avatars/scout.png", avatarCrop: "circle" });
     expect(everywhere()).toBeNull();
+  });
+});
+
+describe("the canvas entry in the panel header", () => {
+  it("is missing in Simple mode", async () => {
+    fixture.advanced = false;
+    render(null);
+    await settle();
+    expect(host.querySelector("[data-panel-canvas]")).toBeNull();
+  });
+
+  it("says 预览步骤（不执行） in Advanced mode", async () => {
+    const { setLocale } = await import("@/lib/i18n");
+    fixture.advanced = true;
+    setLocale("zh");
+    try {
+      render(null);
+      await settle();
+      expect(host.querySelector("[data-panel-canvas]")?.getAttribute("aria-label")).toBe("预览步骤（不执行）");
+    } finally {
+      setLocale("en");
+      fixture.advanced = false;
+    }
   });
 });

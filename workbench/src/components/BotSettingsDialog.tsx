@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentProps } from "react";
-import { ChevronDown, Search, X } from "lucide-react";
+import { ChevronDown, Search, Workflow, X } from "lucide-react";
 
 import { type Bot } from "@/state/store";
 import { cn } from "@/lib/cn";
@@ -25,6 +25,7 @@ import { VisibilitySection } from "./bot-settings/VisibilitySection";
 import { t } from "@/lib/i18n";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { BotPanel } from "./bot-panel/PanelShell";
+import { openCanvas, useCanvasBotId } from "@/lib/canvas-open";
 import { LibraryTab } from "./bot-panel/LibraryTab";
 import { BOT_PANEL_ID, sidePanelCls, useSidePanelLeave } from "./bot-panel/side-panel";
 import { sidePanelSectionBodyCls } from "./bot-panel/rows";
@@ -55,6 +56,9 @@ export function BotSettingsDialog({ bot, overlay = false }: {
   const q = query.trim().toLowerCase();
   const advanced = useAdvancedMode();
   const simpleView = !advanced;
+  // The canvas lives beside the cards panel: Simple has no canvas at all, and Advanced keeps the cards panel while the
+  // preview is open, so every card and every parameter stays readable and editable there.
+  const canvasOpen = useCanvasBotId() === bot.id;
   const linkedSection = !collapsed && !state.botSettingsExpandRemembered ? section : null;
   const slackUrl = useSlackManagementUrl(bot.id);
   const ownerOrAdmin = useOwnerOrAdmin();
@@ -186,13 +190,13 @@ export function BotSettingsDialog({ bot, overlay = false }: {
     <>
       <aside
         ref={dialogRef}
-        id={simpleView ? BOT_PANEL_ID : undefined}
+        id={simpleView || canvasOpen ? BOT_PANEL_ID : undefined}
         role="dialog"
         aria-labelledby="bot-settings-title"
         tabIndex={-1}
-        className={sidePanelCls(overlay, simpleView)}
+        className={sidePanelCls(overlay, simpleView || canvasOpen)}
       >
-        {simpleView ? (
+        {simpleView || canvasOpen ? (
           <BotPanel
             key={bot.id}
             bot={bot}
@@ -238,6 +242,20 @@ export function BotSettingsDialog({ bot, overlay = false }: {
             className="w-full bg-transparent text-[13px] text-ink placeholder:text-ink-secondary focus:outline-none"
           />
         </div>
+
+        {/* Reading a bot's steps is Advanced work: the canvas shows the cards as laid out and runs none of them. */}
+        <button
+          type="button"
+          data-panel-canvas
+          aria-label={t("botPanel.page.canvas")}
+          title={t("botPanel.page.canvas")}
+          onClick={() => openCanvas(bot.id)}
+          className="mx-4 mb-2 flex shrink-0 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[14px] text-ink-secondary hover:bg-control/40 hover:text-ink"
+        >
+          <Workflow size={15} className="shrink-0" aria-hidden="true" />
+          <span className="min-w-0 flex-1 truncate">{t("botPanel.page.canvas")}</span>
+          <ChevronDown size={16} className="shrink-0 -rotate-90 text-ink-secondary" aria-hidden="true" />
+        </button>
 
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           {visibleSections.length === 0 && (

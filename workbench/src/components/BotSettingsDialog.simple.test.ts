@@ -1433,6 +1433,9 @@ describe("the bot settings dialog", () => {
     expect(shell.props.bot).toBe(bot);
     expect(shell.props.linkedSection).toBeNull();
     expect(simple.html).not.toContain("data-bot-settings-section");
+    // Simple has no canvas entry anywhere in the panel.
+    expect(simple.html).not.toContain("data-panel-canvas");
+    expect(simple.html).not.toContain('data-panel-card="canvas"');
 
     fresh();
     fixture.storeState = { settingsOpen: true, botSettingsSection: "model", botSettingsExpandAccordion: true };
@@ -1453,6 +1456,9 @@ describe("the bot settings dialog", () => {
     expect(ofType(rendered, BotPanel)).toBeUndefined();
     expect(rendered.html).not.toContain('id="bot-panel"');
     expect(rendered.html).toContain("Search settings");
+    // Advanced names the read-only preview and offers no run from the panel.
+    expect(rendered.html).toContain("data-panel-canvas");
+    expect(rendered.html).toContain("Preview steps (read-only)");
     for (const label of ["Overview", "Identity", "Soul", "Skills", "Memory", "Routines", "Access", "Model", "Permissions", "Voice &amp; alerts", "History", "Usage"]) {
       expect(rendered.html).toContain(`>${label}</span>`);
     }

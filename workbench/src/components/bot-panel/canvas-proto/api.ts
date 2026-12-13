@@ -30,7 +30,7 @@ export interface CanvasApi {
   selectedDriven: Record<string, ParamDriven>;
   canvas: ReactNode;
   zoomControls: ReactNode;
-  runControls: ReactNode;
+  groupControls: ReactNode;
   labels: CanvasLabels;
   derived?: ReturnType<typeof useBotSettingsDerived>;
   field: (param: CardParam, value: ParamValue, onChange: (value: ParamValue) => void, compact?: boolean) => ReactNode;
