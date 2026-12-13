@@ -2,15 +2,16 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { privacyStatus } from "../shared/privacy.ts";
 import { boxEnvironment } from "./bot-box/env.ts";
-import { bindPrivacy, carriedOptOut, currentPrivacy, ENGINE_TELEMETRY_OPT_OUT, usageDataOn, withEngineTelemetryChoice } from "./privacy.ts";
+import { bindPrivacy, carriedOptOut, currentPrivacy, ENGINE_TELEMETRY_OPT_OUT, faviconOn, splitPrivacyChoice, usageDataOn, withEngineTelemetryChoice } from "./privacy.ts";
 
 afterEach(() => bindPrivacy(() => ({})));
 
 describe("the privacy switches in force", () => {
   it("are both on by default, and each follows config.json", () => {
-    expect(privacyStatus(undefined, {})).toMatchObject({ usageData: true, dailyCheckin: true });
-    expect(privacyStatus({ usageData: false }, {})).toMatchObject({ usageData: false, dailyCheckin: true });
-    expect(privacyStatus({ dailyCheckin: false }, {})).toMatchObject({ usageData: true, dailyCheckin: false });
+    expect(privacyStatus(undefined, {})).toMatchObject({ usageData: true, favicon: true, dailyCheckin: true });
+    expect(privacyStatus({ usageData: false }, {})).toMatchObject({ usageData: false, favicon: false, dailyCheckin: true });
+    expect(privacyStatus({ usageData: true, favicon: false }, {})).toMatchObject({ usageData: true, favicon: false });
+    expect(privacyStatus({ dailyCheckin: false }, {})).toMatchObject({ usageData: true, favicon: true, dailyCheckin: false });
   });
 
   it("OMB_TELEMETRY=0 or DO_NOT_TRACK=1 forces usage data off for the server and says which, whatever config.json says", () => {
@@ -28,12 +29,16 @@ describe("the privacy switches in force", () => {
   });
 
   it("reads the live config on every use", () => {
-    const cfg: { privacy?: { usageData?: boolean } } = {};
+    const cfg: { privacy?: { usageData?: boolean; favicon?: boolean } } = {};
     bindPrivacy(() => cfg);
     expect(usageDataOn({})).toBe(true);
     cfg.privacy = { usageData: false };
     expect(usageDataOn({})).toBe(false);
-    expect(currentPrivacy({})).toMatchObject({ usageData: false, dailyCheckin: true });
+    expect(faviconOn({}), "the old combined switch still governs icons until the split is saved").toBe(false);
+    expect(currentPrivacy({})).toMatchObject({ usageData: false, favicon: false, dailyCheckin: true });
+    cfg.privacy = { usageData: true, favicon: false };
+    expect(usageDataOn({})).toBe(true);
+    expect(faviconOn({})).toBe(false);
   });
 });
 
@@ -41,7 +46,7 @@ describe("Off the grid", () => {
   it("is off by default, and on, holds both detailed switches off while keeping their own choices to come back", () => {
     expect(privacyStatus(undefined, {})).toMatchObject({ offTheGrid: false, usageData: true, dailyCheckin: true });
     const on = privacyStatus({ offTheGrid: true, usageData: true, dailyCheckin: false }, {});
-    expect(on).toEqual({ offTheGrid: true, usageDataChoice: true, dailyCheckinChoice: false, usageData: false, dailyCheckin: false });
+    expect(on).toEqual({ offTheGrid: true, usageDataChoice: true, faviconChoice: true, dailyCheckinChoice: false, usageData: false, favicon: false, dailyCheckin: false });
     // Turned off again, the detailed choices are back as they were.
     expect(privacyStatus({ offTheGrid: false, usageData: true, dailyCheckin: false }, {})).toMatchObject({ usageData: true, dailyCheckin: false });
   });
@@ -59,6 +64,19 @@ describe("Off the grid", () => {
     expect(withEngineTelemetryChoice({ PATH: "/bin" })).toMatchObject(ENGINE_TELEMETRY_OPT_OUT);
     cfg.privacy = { offTheGrid: false };
     expect(usageDataOn({})).toBe(true);
+  });
+});
+
+describe("splitting the old combined switch", () => {
+  it("keeps an existing explicit choice for both, and lets a new install start with usage data off and icons on", () => {
+    expect(splitPrivacyChoice({ privacy: { usageData: true, dailyCheckin: false }, onboarding: { completedAt: "2026-01-01" } }))
+      .toEqual({ privacy: { usageData: true, favicon: true, dailyCheckin: false } });
+    expect(splitPrivacyChoice({ privacy: { usageData: false }, onboarding: { completedAt: "2026-01-01" } }))
+      .toEqual({ privacy: { usageData: false, favicon: false } });
+    expect(splitPrivacyChoice({ onboarding: { completedAt: "2026-01-01" } }))
+      .toEqual({ privacy: { usageData: true, favicon: true } });
+    expect(splitPrivacyChoice({})).toEqual({ privacy: { usageData: false, favicon: true } });
+    expect(splitPrivacyChoice({ privacy: { usageData: false, favicon: true } }), "already split").toBeNull();
   });
 });
 

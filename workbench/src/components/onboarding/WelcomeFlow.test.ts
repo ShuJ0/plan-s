@@ -155,29 +155,58 @@ describe("What's new", () => {
   });
 });
 
-describe("the usage-data box", () => {
+describe("the two consent boxes", () => {
   const box = () => host.querySelector<HTMLInputElement>("[data-welcome-usage-data]");
+  const icons = () => host.querySelector<HTMLInputElement>("[data-welcome-favicon]");
   const privacy = () => saved().filter((patch) => patch.privacy).map((patch) => patch.privacy);
 
-  it("is ticked on the first screen, says locally what it sends, and left ticked keeps usage data on, here and on the server", async () => {
+  it("are two separate boxes, each saying in its own words what it does", async () => {
+    f.state = { ...f.state, instances: [signIn()] };
+    await show();
+    expect(box()!.closest("label")!.textContent).toContain("Share anonymous usage data");
+    expect(box()!.closest("label")!.textContent).toContain("Never your messages, files or keys");
+    expect(icons()!.closest("label")!.textContent).toContain("Fetch website icons");
+    expect(icons()!.closest("label")!.textContent).toContain("No messages or files leave your computer");
+    expect(box()!.closest("label")).not.toBe(icons()!.closest("label"));
+  });
+
+  it("starts with usage data off and website icons on for a new install", async () => {
+    f.state = { ...f.state, config: { onboarding: EMPTY_ONBOARDING, privacy: { usageData: false, favicon: true } }, instances: [signIn()] };
+    await show();
+    expect(box()?.checked).toBe(false);
+    expect(icons()?.checked).toBe(true);
+  });
+
+  it("left as they are, keep usage data on here and on the server, and icons on", async () => {
     f.state = { ...f.state, instances: [signIn()] };
     await show();
     expect(box()?.checked).toBe(true);
-    expect(box()!.closest("label")!.querySelector("a")).toBeNull();
-    expect(box()!.closest("label")!.textContent).toBe("Share anonymous usage data and fetch website icons");
+    expect(icons()?.checked).toBe(true);
     await press("Set up later");
     expect(f.usageData).toHaveBeenCalledExactlyOnceWith(true);
-    expect(privacy()).toEqual([{ usageData: true }]);
+    expect(privacy()).toEqual([{ usageData: true, favicon: true }]);
   });
 
-  it("unticked, keeps it off, here and on the server", async () => {
+  it("turns usage data off alone, leaving website icons on", async () => {
     f.state = { ...f.state, instances: [signIn()] };
     await show();
     await act(async () => { box()!.click(); });
     expect(box()?.checked).toBe(false);
+    expect(icons()?.checked).toBe(true);
     await press("Set up later");
     expect(f.usageData).toHaveBeenCalledExactlyOnceWith(false);
-    expect(privacy()).toEqual([{ usageData: false }]);
+    expect(privacy()).toEqual([{ usageData: false, favicon: true }]);
+  });
+
+  it("turns website icons off alone, leaving usage data on", async () => {
+    f.state = { ...f.state, instances: [signIn()] };
+    await show();
+    await act(async () => { icons()!.click(); });
+    expect(box()?.checked).toBe(true);
+    expect(icons()?.checked).toBe(false);
+    await press("Set up later");
+    expect(f.usageData).toHaveBeenCalledExactlyOnceWith(true);
+    expect(privacy()).toEqual([{ usageData: true, favicon: false }]);
   });
 
   it("starts unticked where usage data was turned off before, so showing the welcome again never turns it back on", async () => {
@@ -194,6 +223,7 @@ describe("the usage-data box", () => {
     await (await import("@/lib/usage-data")).setLocalUsageChoice(false);
     await show();
     expect(box()).toBeNull();
+    expect(icons()).toBeNull();
     expect(localStorage.getItem("omb-analytics-opt-out")).toBe("1");
     expect(privacy()).toEqual([]);
     await (await import("@/lib/usage-data")).setLocalUsageChoice(true);

@@ -1,6 +1,7 @@
 // The privacy switches in force on this server: config.json `privacy` under what the server's environment forces
 // (shared/privacy.ts). Read per use, so a Settings save applies to the next report, spawn or check-in.
 import { privacyStatus, type PrivacyConfig, type PrivacyStatus } from "../shared/privacy.ts";
+export { splitPrivacyChoice } from "../shared/privacy.ts";
 
 let config: () => { privacy?: PrivacyConfig } = () => ({});
 
@@ -21,8 +22,14 @@ export function carriedOptOut(privacy: PrivacyConfig | undefined, env: NodeJS.Pr
   return env.OMB_USAGE_DATA_OPTED_OUT === "1" && privacy?.usageData === undefined ? { privacy: { ...privacy, usageData: false } } : null;
 }
 
-/** "Share usage data and fetch website icons": @devs feedback and some engines' own telemetry follow it. */
+/** "Share anonymous usage data": @devs feedback and some engines' own telemetry follow it. */
 export const usageDataOn = (env: NodeJS.ProcessEnv = process.env): boolean => currentPrivacy(env).usageData;
+
+/** "Fetch website icons": an app's remote logo and its site's favicon may be fetched. */
+export const faviconOn = (env: NodeJS.ProcessEnv = process.env): boolean => {
+  const status = currentPrivacy(env);
+  return status.favicon ?? status.usageData;
+};
 
 /**
  * The opt-outs the engines' CLIs document, set on an engine's process while usage data is off. Only names that stop

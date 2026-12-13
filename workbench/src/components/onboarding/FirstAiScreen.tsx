@@ -20,10 +20,12 @@ const MASCOT_SIZE = 72;
 export const aiReadyForChat = (instance: InstanceInfo): boolean => aiRuns(instance) && !freeFallback(instance) && instance.aiTest !== "failed";
 
 /** The first run's one screen, for a computer with no AI working yet: the sign-ins (Claude, ChatGPT and OpenCode), other
- * ways to connect, Set up later, and the usage-data box (none while the server's environment holds usage data off).
- * `onConnected` once an AI has answered its test message. */
-export function FirstAiScreen({ onConnected, onLater, usageData, onUsageData }: {
-  onConnected: () => void; onLater: () => void; usageData: boolean | null; onUsageData: (on: boolean) => void;
+ * ways to connect, Set up later, and the two consent boxes - anonymous usage data, and website icons - each absent
+ * while the server's environment holds that one off. `onConnected` once an AI has answered its test message. */
+export function FirstAiScreen({ onConnected, onLater, usageData, onUsageData, favicon, onFavicon }: {
+  onConnected: () => void; onLater: () => void;
+  usageData: boolean | null; onUsageData: (on: boolean) => void;
+  favicon: boolean | null; onFavicon: (on: boolean) => void;
 }) {
   const state = useStoreSelector((s) => ({ bots: s.bots, instances: s.instances }), sameFields);
   const maus = myDefaultBot(state.bots, useViewerEmail());
@@ -90,12 +92,22 @@ export function FirstAiScreen({ onConnected, onLater, usageData, onUsageData }: 
           <button type="button" data-welcome-later="" onClick={() => { step("later"); onLater(); }} className="rounded transition-colors hover:text-ink">{t("onboarding.meet.setupLater")}</button>
         </p>
         {failure && <p role="alert" className="mt-2 max-w-[420px] text-[13px] leading-[18px] text-danger">{failure}</p>}
-        {usageData !== null && <label className="mt-8 flex max-w-[420px] cursor-pointer items-start gap-2 text-left text-[12px] leading-[18px] text-ink-secondary">
-          <input type="checkbox" data-welcome-usage-data="" checked={usageData} onChange={(event) => onUsageData(event.target.checked)} className="mt-0.5 size-3.5 shrink-0 accent-accent" />
-          <span>
-            {t("onboarding.welcome.usageData")}
-          </span>
-        </label>}
+        {(usageData !== null || favicon !== null) && <div className="mt-8 flex max-w-[420px] flex-col gap-3">
+          {usageData !== null && <label className="flex cursor-pointer items-start gap-2 text-left text-[12px] leading-[18px] text-ink-secondary">
+            <input type="checkbox" data-welcome-usage-data="" checked={usageData} onChange={(event) => onUsageData(event.target.checked)} className="mt-0.5 size-3.5 shrink-0 accent-accent" />
+            <span>
+              <span className="block text-ink">{t("onboarding.welcome.usageData.title")}</span>
+              {t("onboarding.welcome.usageData.detail")}
+            </span>
+          </label>}
+          {favicon !== null && <label className="flex cursor-pointer items-start gap-2 text-left text-[12px] leading-[18px] text-ink-secondary">
+            <input type="checkbox" data-welcome-favicon="" checked={favicon} onChange={(event) => onFavicon(event.target.checked)} className="mt-0.5 size-3.5 shrink-0 accent-accent" />
+            <span>
+              <span className="block text-ink">{t("onboarding.welcome.favicon.title")}</span>
+              {t("onboarding.welcome.favicon.detail")}
+            </span>
+          </label>}
+        </div>}
         {dialog && <ConnectAiDialog tested={tested} onChoose={setChosen} onClose={() => setDialog(false)} />}
       </div>
     </ConnectAiPlaceContext.Provider>
