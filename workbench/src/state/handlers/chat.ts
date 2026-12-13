@@ -14,6 +14,8 @@ import { sendArrived, sendReconciled } from "../optimistic-send";
 import { roomAnswers } from "../room-frames";
 import { savedStateAction, type SavedOwner, type SavedSnapshot } from "../saved-state";
 import { runForkEffect } from "../fork-panel";
+import { noUsableEngine } from "@/lib/engine-availability";
+import { t } from "@/lib/i18n";
 import type { BotPatchQueue } from "../bot-patch-queue";
 import type { Action, AppState, Bot, BotAnnouncement, Group, Message, OptionCardData } from "../store";
 import type { ActionHandlers } from "./types";
@@ -187,10 +189,16 @@ export function createChatHandlers(deps: ChatHandlerDeps): ChatHandlers {
     },
     send: (action, context) => {
       const { botBeforeSend, quizBeforeSend } = context;
-      if (quizBeforeSend) persistCard(action.botId, quizBeforeSend.id, { dismissed: true });
       const threadId =
         action.threadId ?? state().bots.find((bot) => bot.id === action.botId)?.threadId;
       const sendId = action.sendId ?? randomUuid();
+      if (noUsableEngine(state())) {
+        if (threadId) rawDispatch({ type: "optimisticMessageRemoved", threadId, sendId });
+        rawDispatch({ type: "notice", notice: { kind: "note", botName: null, text: t("configureAi.sendBlocked"), threadId } });
+        action.onError?.();
+        return;
+      }
+      if (quizBeforeSend) persistCard(action.botId, quizBeforeSend.id, { dismissed: true });
       const arrived = () => {
         const panel = state().forkPanel;
         return sendArrived(panel?.kind === "bot" && panel.ownerId === action.botId && panel.threadId === threadId
@@ -365,6 +373,12 @@ export function createChatHandlers(deps: ChatHandlerDeps): ChatHandlers {
       const threadId =
         action.threadId ?? state().groups.find((group) => group.id === action.groupId)?.threadId;
       const sendId = action.sendId ?? randomUuid();
+      if (noUsableEngine(state())) {
+        if (threadId) rawDispatch({ type: "optimisticMessageRemoved", threadId, sendId });
+        rawDispatch({ type: "notice", notice: { kind: "note", botName: null, text: t("configureAi.sendBlocked"), threadId } });
+        action.onError?.();
+        return;
+      }
       const arrived = () => {
         const panel = state().forkPanel;
         return sendArrived(panel?.kind === "group" && panel.ownerId === action.groupId && panel.threadId === threadId

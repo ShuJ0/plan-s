@@ -71,6 +71,7 @@ import { openLiveEvents, placeFrames, publishLiveFrame, publishMissedFrames, wit
 import { unlessRefused } from "@/lib/admin-scope";
 import { olderRunsSince, ROUTINE_RUNS_WINDOW_MS, trimRoutineRuns, withOlderRoutineRuns } from "./routine-runs";
 import { reconcileSnapshotQueues, rememberConsumedQueueId, replaceBotQueues } from "./queue-receipts";
+import { noUsableEngine } from "@/lib/engine-availability";
 
 export type { MausColor } from "@/lib/mascot";
 export type { RoutineRunCardData } from "../../shared/routine-run";
@@ -1631,6 +1632,7 @@ function reduceApp(state: AppState, action: Action): AppState {
       return { ...state, pendingQueued };
     }
     case "send": {
+      if (noUsableEngine(state)) return state;
       const animated = addForkOptimistic(withMascotMotion(
         dismissOnboardingCard(state, action.botId),
         action.botId,
