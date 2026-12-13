@@ -2,6 +2,9 @@
 // notice row with what the person can do about it. The row's tool name is a
 // whole plain sentence, so a client that only prints tool names (the phones)
 // still reads it; this payload is what lets the desktop draw its buttons.
+//
+// The row is progress, not a timeout: it says the turn is still working, and
+// only offers "Switch AI" once the wait has gone on long enough to be worth it.
 
 export interface FirstReplyRescue {
   /** The bot whose turn is waiting: its AI is what "Switch AI" changes. */
@@ -9,6 +12,8 @@ export interface FirstReplyRescue {
   threadId: string;
   /** The turn this row is about: its buttons never reach another one. */
   turnId: string;
+  /** When that turn started, so every client measures the wait from the same place. */
+  startedAt?: number;
   /** The person's message that turn answers, to send again on another AI. */
   requestMessageId?: string;
   /** The AI the turn waits on, as its instance id and the name a person knows it by. */
@@ -22,9 +27,12 @@ export interface FirstReplyRescue {
   over?: true;
 }
 
+/** How long a silent turn may run before the row offers another AI. Before this, waiting is the only ask. */
+export const FIRST_REPLY_SWITCH_AFTER_MS = 90_000;
+
 /** The waiting row's words, for clients that print the tool name. */
 export function firstReplyWaitingName(botName: string, ai: string): string {
-  return `notice: ${botName} hasn't heard back from ${ai} yet.`;
+  return `notice: ${botName} is still working with ${ai}.`;
 }
 
 /** The same row once its turn ended without an answer: history, true as it stands. */
