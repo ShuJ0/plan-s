@@ -1,4 +1,5 @@
 import { useCallback, useContext, useEffect, useId, useRef, useState } from "react";
+import { ArrowUpRight, Download, Loader2, X } from "lucide-react";
 import type { Message } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { t } from "@/lib/i18n";
@@ -13,7 +14,8 @@ import { AppFrame, type AppFrameHandle, type AppFrameProblem } from "./AppFrame"
 import type { AppSelection } from "./app-frame-host";
 import { PageCitationButton } from "../CitationUI";
 import { addCitationToDraft, appendComposerDraft } from "@/lib/drafts";
-import { returnFocusToComposer } from "../AskCard";
+import { ASK_CHIP, ASK_CHIP_IDLE, returnFocusToComposer } from "../AskCard";
+import { useViewerEmail } from "@/lib/default-bot";
 import { closePage, onPageOpened, openPage, openPageFor } from "@/lib/open-page";
 import { useSaveAsApp } from "./SaveAsApp";
 import { PAGE_HEIGHT, PAGE_PREVIEW_HEIGHT, PageFullScreen, PageNotes, PagePaneContext, PageToolbar, usePagePin, usePagePoint, usePageSave, usePageShare, usePageVersion } from "./PageTools";
@@ -107,6 +109,7 @@ function AppRow({ botId, botName, threadId, groupId, message, payload, pool, roo
   room?: boolean;
 }) {
   const dispatch = useStoreDispatch();
+  const viewer = useViewerEmail();
   const uid = useId();
   const page = payload.source === "html";
   const version = usePageVersion(payload);
@@ -220,7 +223,7 @@ function AppRow({ botId, botName, threadId, groupId, message, payload, pool, roo
   const save = usePageSave(threadId, message.id, payload.title);
   const pin = usePagePin({ botId, threadId, messageId: message.id }, payload.title);
   const saveApp = useSaveAsApp({ botId, threadId, messageId: message.id }, room || !page || !payload.doc);
-  const tools = { version, point, share, save, room, pin, saveApp, ready: pointReady, fullScreen: { open: fullScreen, pane: Boolean(pane), toggle: () => { point.stop(); setSelection(null); setFullScreen((open) => !open); } } };
+  const tools = { version, point, share, save, room, pin, saveApp, canShare: viewer !== null, ready: pointReady, fullScreen: { open: fullScreen, pane: Boolean(pane), toggle: () => { point.stop(); setSelection(null); setFullScreen((open) => !open); } } };
 
   const reloadNow = () => {
     setProblem(null);
@@ -366,7 +369,20 @@ function AppRow({ botId, botName, threadId, groupId, message, payload, pool, roo
               onInfo={() => setInfoOpen((open) => !open)}
               onReload={docKey ? reloadNow : undefined}
               reloading={fetching && Boolean(current)}
-              {...(pane && current && !point.pointing ? { open: { pressed: fullScreen, onClick: tools.fullScreen.toggle } } : {})}
+              note={save.reason || undefined}
+              {...(current && !point.pointing ? { actions: <>
+                {!room && <button type="button" data-page-open data-page-open-page aria-pressed={fullScreen} onClick={tools.fullScreen.toggle}
+                  aria-label={t(fullScreen ? "chat.preview.closePage" : "chat.preview.openPage")}
+                  title={t(fullScreen ? "chat.preview.closePage" : "chat.preview.openPage")} className={cn(ASK_CHIP, ASK_CHIP_IDLE)}>
+                  {fullScreen ? <X aria-hidden="true" size={14} /> : <ArrowUpRight aria-hidden="true" size={14} />}
+                  {t(fullScreen ? "chat.preview.closePage" : "chat.preview.openPage")}
+                </button>}
+                <button type="button" data-page-save onClick={() => void save.run(version.rev)} disabled={save.busy}
+                  aria-label={t("chat.preview.save")} title={t("chat.preview.saveSingle")} className={cn(ASK_CHIP, ASK_CHIP_IDLE, "disabled:opacity-40")}>
+                  {save.busy ? <Loader2 aria-hidden="true" size={14} className="animate-spin" /> : <Download aria-hidden="true" size={14} />}
+                  {t("chat.preview.save")}
+                </button>
+              </> } : {})}
             />
             {room && current && !point.pointing && (
               <button type="button" data-page-open onClick={tools.fullScreen.toggle} aria-pressed={fullScreen}
@@ -391,7 +407,7 @@ function AppRow({ botId, botName, threadId, groupId, message, payload, pool, roo
             bordered={bordered}
           />
           {page && <PageToolbar {...tools} className={bordered ? "px-4 pb-3" : "pb-2"} />}
-          {page && <PageNotes version={version} point={point} share={share} save={save} room={room} className={bordered ? "px-4 pb-3" : "pb-2"} />}
+          {page && <PageNotes version={version} point={point} share={share} save={save} room={room} canShare={tools.canShare} className={bordered ? "px-4 pb-3" : "pb-2"} />}
           {info}
           {reopen}
           {body}

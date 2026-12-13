@@ -229,12 +229,14 @@ export interface PageToolsProps {
   fullScreen: { open: boolean; toggle(): void; pane?: boolean };
   /** Shown in a room: the page acts for nobody, so no Share; Point sends the pick to the bot that made the page. */
   room?: boolean;
+  /** Someone is signed in to this server: a public link has an owner. Without an account there is no Share at all. */
+  canShare?: boolean;
   pin?: ReturnType<typeof usePagePin>;
   saveApp?: ReturnType<typeof useSaveAsApp>;
 }
 
 /** The card's toolbar: ‹ v2 › and Updated on the left; Point, Share, Open in new tab and Full screen on the right. */
-export function PageToolbar({ version, point, share, save, ready, fullScreen, room, pin, saveApp, className }: PageToolsProps & { className?: string }) {
+export function PageToolbar({ version, point, share, save, ready, fullScreen, room, canShare = true, pin, saveApp, className }: PageToolsProps & { className?: string }) {
   const label = version.latest ? t("chat.preview.version", { n: version.rev + 1 }) : t("chat.preview.versionOf", { n: version.rev + 1, count: version.last + 1 });
   const busy = share.share.kind === "busy", owner = share.visibility === "owner";
   return (
@@ -254,15 +256,17 @@ export function PageToolbar({ version, point, share, save, ready, fullScreen, ro
           <Crosshair size={14} />{t("chat.preview.point")}
         </button>
         {!room && <>
-          {!share.url && (
+          {canShare && !share.url && (
             <button type="button" data-page-visibility aria-pressed={owner} onClick={share.toggleVisibility} disabled={busy}
               title={t(owner ? "chat.page.makePublicHint" : "chat.page.makeOwnerHint")} className={cn(ASK_CHIP, owner ? ASK_CHIP_PICKED : ASK_CHIP_IDLE)}>
               {owner ? <Lock size={14} /> : <Globe size={14} />}{t(owner ? "chat.page.ownerOnly" : "chat.page.anyoneLink")}
             </button>
           )}
-          <button type="button" onClick={() => void share.run(version.rev)} disabled={busy} className={cn(ASK_CHIP, ASK_CHIP_IDLE)}>
-            {busy ? <Loader2 size={14} className="animate-spin" /> : <Share2 size={14} />}{t("chat.preview.share")}
-          </button>
+          {canShare && (
+            <button type="button" onClick={() => void share.run(version.rev)} disabled={busy} className={cn(ASK_CHIP, ASK_CHIP_IDLE)}>
+              {busy ? <Loader2 size={14} className="animate-spin" /> : <Share2 size={14} />}{t("chat.preview.share")}
+            </button>
+          )}
           {saveApp && <SaveAsAppButton app={saveApp} />}
           {pin?.show && (
             <button type="button" data-page-pin aria-pressed={pin.pinned} onClick={pin.toggle} disabled={pin.full}
@@ -272,17 +276,19 @@ export function PageToolbar({ version, point, share, save, ready, fullScreen, ro
             </button>
           )}
         </>}
-        <button type="button" className={TOOL} disabled={save.busy} onClick={() => void save.run(version.rev)}
-          aria-label={t("chat.preview.save")} title={t("chat.preview.save")}>
-          {save.busy ? <Loader2 size={15} className="animate-spin" /> : <Download size={15} />}
+        <button type="button" data-page-save className={cn(ASK_CHIP, ASK_CHIP_IDLE, "disabled:opacity-40")} disabled={save.busy} onClick={() => void save.run(version.rev)}
+          aria-label={t("chat.preview.save")} title={t("chat.preview.saveSingle")}>
+          {save.busy ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}{t("chat.preview.save")}
         </button>
-        <button type="button" className={TOOL} disabled={!share.url} onClick={() => share.url && void openExternalLink(share.url)}
-          aria-label={t("chat.preview.openTab")} title={share.url ? t("chat.preview.openTab") : t("chat.preview.openTabNeedsLink")}>
-          <ArrowUpRight size={15} />
-        </button>
-        <button type="button" className={TOOL} onClick={fullScreen.toggle} aria-pressed={fullScreen.open}
+        {canShare && (
+          <button type="button" className={TOOL} disabled={!share.url} onClick={() => share.url && void openExternalLink(share.url)}
+            aria-label={t("chat.preview.openTab")} title={share.url ? t("chat.preview.openTab") : t("chat.preview.openTabNeedsLink")}>
+            <ArrowUpRight size={15} />
+          </button>
+        )}
+        <button type="button" data-page-open-page className={cn(ASK_CHIP, fullScreen.open ? ASK_CHIP_PICKED : ASK_CHIP_IDLE)} onClick={fullScreen.toggle} aria-pressed={fullScreen.open}
           aria-label={fullScreenLabel(fullScreen)} title={fullScreenLabel(fullScreen)}>
-          {fullScreen.open ? <X size={16} /> : <Maximize2 size={14} />}
+          {fullScreen.open ? <X size={14} /> : <><Maximize2 size={14} />{t("chat.preview.openPage")}</>}
         </button>
       </div>
       {saveApp?.failed && <p role="alert" data-page-save-app-failed className="basis-full text-end text-xs text-danger">{t("localApps.page.saveFailed")}</p>}
@@ -293,11 +299,11 @@ export function PageToolbar({ version, point, share, save, ready, fullScreen, ro
 
 /** Under the toolbar: the public link with Copy, Update link and Unpublish once shared, or why sharing failed; the Point
  * hint. */
-export function PageNotes({ version, point, share, save, room, className }: Pick<PageToolsProps, "version" | "point" | "share" | "save" | "room"> & { className?: string }) {
+export function PageNotes({ version, point, share, save, room, canShare = true, className }: Pick<PageToolsProps, "version" | "point" | "share" | "save" | "room"> & { canShare?: boolean; className?: string }) {
   const { state: copied, copy } = useCopyFeedback(share.url ?? "");
   const state = share.share, owner = share.visibility === "owner";
   const rows: ReactNode[] = [];
-  if (share.url) {
+  if (share.url && canShare) {
     rows.push(
       <div key="link" data-page-link className="flex min-w-0 flex-wrap items-center gap-2 rounded-2xl bg-inset px-3 py-2 text-[13px]">
         {owner ? <Lock size={14} className="shrink-0 text-ink-tertiary" aria-hidden="true" /> : <Globe size={14} className="shrink-0 text-ink-tertiary" aria-hidden="true" />}
@@ -325,9 +331,9 @@ export function PageNotes({ version, point, share, save, room, className }: Pick
       </div>,
     );
   }
-  if (share.unpublished && !share.url) rows.push(<p key="gone" className="px-1 text-[13px] text-ink-secondary">{t("chat.page.unpublished")}</p>);
-  if (state.kind === "unpublish-failed") rows.push(<p key="stuck" role="alert" className="px-1 text-[13px] text-danger">{t("chat.page.unpublishFailed")}</p>);
-  if (state.kind === "refused") {
+  if (canShare && share.unpublished && !share.url) rows.push(<p key="gone" className="px-1 text-[13px] text-ink-secondary">{t("chat.page.unpublished")}</p>);
+  if (canShare && state.kind === "unpublish-failed") rows.push(<p key="stuck" role="alert" className="px-1 text-[13px] text-danger">{t("chat.page.unpublishFailed")}</p>);
+  if (canShare && state.kind === "refused") {
     rows.push(
       <div key="refused" role="alert" className="flex items-center gap-2 rounded-2xl bg-inset px-3 py-2 text-[13px] text-ink-secondary">
         <span dir="auto" className="min-w-0 flex-1">{state.text}</span>
