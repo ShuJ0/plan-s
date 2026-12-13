@@ -8441,6 +8441,7 @@
   "chat.preview.publishFailed": "Couldn’t publish this page. Try again in a moment.",
   "chat.preview.openTab": "Open in new tab",
   "chat.preview.save": "Save to device",
+  "chat.preview.saveSingle": "Save as one file",
   "chat.preview.saveFailed": "Couldn't save the page.",
   "serverError.page.downloadHasFiles": "This page has files beside it, so it can't be saved as one file. Share it for a link instead.",
   "chat.preview.openTabNeedsLink": "Share the page to open it in a new tab",
@@ -13110,5 +13111,6 @@
   "chat.openCanvasAria": "Open {name}'s capability canvas",
   "native.appName": "Workbench",
   "botLimit.planUnavailable": "This build has no Plan page. Upgrade options are not available here.",
-  "whatsNew.team.startElsewhere": "Team plans are managed in the Workbench desktop app."
+  "whatsNew.team.startElsewhere": "Team plans are managed in the Workbench desktop app.",
+  "chat.preview.saveExternal": "This page depends on external resources, so it can’t be saved as one file."
 }

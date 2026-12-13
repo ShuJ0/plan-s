@@ -94,13 +94,21 @@ describe("a bot's page as a compact card", () => {
     expect(opener().className).toContain("inset-0");
   });
 
-  it("shows only the preview and a footer with the title and what it is", async () => {
+  it("shows only the preview and a footer with the title, what it is, and the two take-away actions", async () => {
     await render(row(payload()));
     expect(card().querySelector<HTMLElement>("[data-app-box]")!.style.height).toBe(`${PAGE_PREVIEW_HEIGHT}px`);
-    expect(card().querySelector("[data-page-footer]")!.textContent).toBe("PricingPage");
+    expect(card().querySelector("[data-page-footer]")!.textContent).toBe("PricingPageOpen pageSave to device");
     expect(card().querySelector("[data-app-header]")).toBeNull();
     expect(card().querySelector("[data-page-tools]")).toBeNull();
-    expect(Array.from(card().querySelectorAll("button"), (button) => button.getAttribute("aria-label"))).toEqual(["About this app", "Reload app", "Open page"]);
+    expect(Array.from(card().querySelectorAll("button"), (button) => button.getAttribute("aria-label"))).toEqual(["Open page", "Save to device", "About this app", "Reload app"]);
+  });
+
+  it("saves the shown version as one file from the card, in one click", async () => {
+    await render(row(payload()));
+    const save = card().querySelector<HTMLButtonElement>("[data-page-save]")!;
+    expect(save.getAttribute("aria-label")).toBe("Save to device");
+    await press(save);
+    expect(vi.mocked(fetch).mock.calls.some(([path]) => String(path).includes("/app/download?rev=0"))).toBe(true);
   });
 
   it("is narrower than a full page, start-aligned in the message column", async () => {
@@ -134,7 +142,7 @@ describe("a bot's page as a compact card", () => {
     expect(card().querySelector("[data-page-title]")).toBeNull();
     expect(card().querySelector("[data-page-settling]")).toBeNull();
     expect(card().querySelector("[data-app-box]")!.firstElementChild!.matches("[data-app-frame-box]")).toBe(true);
-    expect(card().querySelector("[data-page-footer]")!.textContent).toBe("PricingPage");
+    expect(card().querySelector("[data-page-footer]")!.textContent).toContain("PricingPage");
   });
 
   it("follows the page when it changes what it opens with, and remembers the answer for the next time the card is drawn", async () => {
@@ -302,7 +310,7 @@ describe("a bot's page as a compact card", () => {
 
   it("names the version once the page has been updated", async () => {
     await render(row(payload({ rev: 1, doc: "d1", history: ["d0"] })));
-    expect(card().querySelector("[data-page-footer]")!.textContent).toBe("PricingPage · v2");
+    expect(card().querySelector("[data-page-footer]")!.textContent).toContain("PricingPage · v2");
   });
 
   it("opens the page pane with its tools from the card, and closes it again", async () => {
@@ -347,7 +355,7 @@ describe("a bot's page as a compact card", () => {
   it("is the same card in a room, where it opens over the window", async () => {
     await render(row(payload()), true);
     expect(card().querySelector<HTMLElement>("[data-app-box]")!.style.height).toBe(`${PAGE_PREVIEW_HEIGHT}px`);
-    expect(card().querySelector("[data-page-footer]")!.textContent).toBe("PricingPage");
+    expect(card().querySelector("[data-page-footer]")!.textContent).toContain("PricingPage");
     expect(card().querySelector("[data-app-header]")).toBeNull();
     expect(card().querySelector("[data-page-tools]")).toBeNull();
     await press(opener());

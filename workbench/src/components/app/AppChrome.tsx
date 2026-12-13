@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { AppWindow, CircleAlert, CircleCheck, Info, Loader2, Maximize2, RotateCw, X } from "lucide-react";
+import { AppWindow, CircleAlert, CircleCheck, Info, Loader2, RotateCw } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { intlLocale, t } from "@/lib/i18n";
 import { openExternalLink } from "@/lib/app-links";
@@ -71,7 +71,7 @@ export function AppHeader({
   );
 }
 
-export function PageCardFooter({ title, detail, updated, infoId, infoOpen, onInfo, onReload, reloading = false, open }: {
+export function PageCardFooter({ title, detail, updated, infoId, infoOpen, onInfo, onReload, reloading = false, actions, note }: {
   title: string;
   detail: string;
   updated: boolean;
@@ -80,10 +80,12 @@ export function PageCardFooter({ title, detail, updated, infoId, infoOpen, onInf
   onInfo(): void;
   onReload?: () => void;
   reloading?: boolean;
-  open?: { pressed: boolean; onClick(): void };
+  /** The card's two take-away actions: open the page, save it as one file. */
+  actions?: ReactNode;
+  note?: string;
 }) {
   return (
-    <div data-page-footer className="flex min-h-18 items-center gap-3 border-t border-ink/[0.08] px-5 py-4">
+    <div data-page-footer className="flex min-h-18 flex-wrap items-center gap-x-3 gap-y-2 border-t border-ink/[0.08] px-5 py-4">
       <span data-page-icon className={PAGE_ICON}>
         <AppWindow aria-hidden="true" size={16} />
       </span>
@@ -92,6 +94,7 @@ export function PageCardFooter({ title, detail, updated, infoId, infoOpen, onInf
         <div className="truncate text-[13px] leading-[18px] text-ink-secondary">{detail}</div>
       </div>
       {updated && <span role="status" data-page-updated className="shrink-0 rounded-full bg-accent/15 px-2 py-px text-[13px] font-medium text-accent-text">{t("chat.preview.updated")}</span>}
+      {actions && <div data-page-actions className="flex shrink-0 items-center gap-1.5">{actions}</div>}
       <div className={cn(
         "relative z-[1] -me-1.5 flex shrink-0 items-center gap-0.5 transition-opacity duration-[120ms] motion-reduce:transition-none",
         "group-hover/page:opacity-100 group-focus-within/page:opacity-100 touch:opacity-100",
@@ -107,14 +110,7 @@ export function PageCardFooter({ title, detail, updated, infoId, infoOpen, onInf
           </button>
         )}
       </div>
-      {open && (
-        <button type="button" data-page-open aria-pressed={open.pressed} onClick={open.onClick}
-          aria-label={t(open.pressed ? "chat.preview.closePage" : "chat.preview.openPage")}
-          title={t(open.pressed ? "chat.preview.closePage" : "chat.preview.openPage")}
-          className={cn(ICON_BUTTON, "-me-1.5", open.pressed && "bg-ink/[0.07] text-ink")}>
-          {open.pressed ? <X aria-hidden="true" size={16} /> : <Maximize2 aria-hidden="true" size={14} />}
-        </button>
-      )}
+      {note && <p role="alert" data-page-save-note className="basis-full text-end text-xs text-danger">{note}</p>}
     </div>
   );
 }

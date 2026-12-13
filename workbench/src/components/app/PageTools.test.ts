@@ -3,6 +3,7 @@
 // message events from the frame's window.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { BotEditorStore, type Message, type useStore } from "@/state/store";
@@ -16,7 +17,7 @@ import { botHtmlDocument } from "../../../shared/app-frame/document";
 import { marksMessage, POINT_LIMITS, POINT_SELECTION_METHOD, POINTED_METHOD } from "../../../shared/app-frame/point";
 import { createAppPool, type AppPool } from "./app-pool";
 import { AppMessage, forgetAppRows } from "./AppMessage";
-import { PAGE_HEIGHT } from "./PageTools";
+import { externalDependencies, PAGE_HEIGHT, PageToolbar, type PageToolsProps } from "./PageTools";
 import { PointedChips } from "./PointedChips";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -77,6 +78,7 @@ beforeEach(() => {
   fetchMock.mockReset();
   fetchMock.mockImplementation(async (path, init) => {
     const url = new URL(path, "http://omb.test");
+    if (url.pathname === "/api/auth/session") return json(200, { email: "person@example.test" });
     if (url.pathname.endsWith("/app/publish")) {
       const asked = JSON.parse(String(init?.body ?? "{}")) as { visibility?: string };
       return json(200, { ok: true, card: asked.visibility === "owner" ? OWNER : LIVE });
@@ -341,6 +343,34 @@ describe("a bot's page in the chat", () => {
     await render(row(payload({ source: "mcp", mcp: { server: "excalidraw", tool: "create_view", resourceUri: "ui://excalidraw/app.html" } })));
     expect(card().querySelector("[data-page-tools]")).toBeNull();
     expect(card().querySelector("[data-page-link]")).toBeNull();
+  });
+
+  it("offers no Share or public link without an account, and still opens and saves the page", () => {
+    const share = { share: { kind: "idle" as const }, url: undefined, visibility: "public" as const, again: false, unpublished: false,
+      run: vi.fn(), unpublish: vi.fn(), toggleVisibility: vi.fn() };
+    const tools: PageToolsProps = {
+      version: { rev: 0, first: 0, last: 0, latest: true, flash: false, show: vi.fn() },
+      point: { pointing: false, selection: "none" as const, toggle: vi.fn(), stop: vi.fn() },
+      share, save: { busy: false, reason: "", run: vi.fn() }, ready: true, canShare: false,
+      fullScreen: { open: false, toggle: vi.fn() },
+    };
+    const markup = renderToStaticMarkup(createElement(PageToolbar, tools));
+    expect(markup).toContain("Open page");
+    expect(markup).toContain("Save to device");
+    expect(markup).not.toContain("Share");
+    expect(markup).not.toContain("Anyone with the link");
+    expect(markup).not.toContain("Open in new tab");
+  });
+});
+
+describe("a page's remote dependencies", () => {
+  it("finds src, href and CSS urls, and ignores the SVG namespaces a single file may keep", () => {
+    expect(externalDependencies(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><use href="#x"/></svg>`)).toEqual([]);
+    expect(externalDependencies(`<script src="https://cdn.example/app.js"></script>`)).toEqual(["https://cdn.example/app.js"]);
+    expect(externalDependencies(`<link rel="stylesheet" href="//fonts.example/app.css">`)).toEqual(["//fonts.example/app.css"]);
+    expect(externalDependencies(`<style>@import url("https://fonts.example/app.css"); .x{background:url(https://img.example/a.png)}</style>`))
+      .toEqual(["https://fonts.example/app.css", "https://img.example/a.png"]);
+    expect(externalDependencies(`<img src="data:image/png;base64,AAAA"><a href="#part">x</a>`)).toEqual([]);
   });
 });
 

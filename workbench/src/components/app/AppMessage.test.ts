@@ -126,6 +126,15 @@ describe("the row before its frame runs", () => {
     expect(renderToStaticMarkup(view(row(mcpPayload())))).toContain("App from Excalidraw");
   });
 
+  it("draws a plain text reply with neither page action", () => {
+    const markup = renderToStaticMarkup(view({ id: "t1", role: "bot", kind: "text", at: 1, text: "Just words." }));
+    expect(markup).toContain("Just words.");
+    expect(markup).not.toContain("data-page-open");
+    expect(markup).not.toContain("data-page-save");
+    expect(markup).not.toContain("Open page");
+    expect(markup).not.toContain("Save to device");
+  });
+
   it("shows the last change the card made itself, so a reopened conversation does not look unsent (#4532)", async () => {
     expect(renderToStaticMarkup(view(row(mcpPayload())))).not.toContain("data-app-done");
     const done = { tool: "Create issue", text: "Created issue #12", url: "https://github.com/o/r/issues/12", at: 2 };
