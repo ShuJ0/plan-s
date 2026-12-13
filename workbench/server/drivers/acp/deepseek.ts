@@ -444,6 +444,7 @@ export const deepseekSupport: AcpSupport = {
     if (current && values.includes(current)) return current;
     return null;
   },
+  pickerModel: (wire) => deepseekPickerId(wire),
 
   // House convention for ACP harnesses: the persona rides in the prompt text.
   buildPromptText: (turn) => (turn.system ? `${turn.system}\n\n${turn.text}` : turn.text),

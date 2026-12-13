@@ -152,7 +152,10 @@ export function isRuntimeEvent(value: unknown): value is RuntimeEvent {
   ) return false;
   switch (value.type) {
     case "session.started":
-      return (value.sessionId === null || typeof value.sessionId === "string") && stringOrNullOrMissing(value.model);
+      return (value.sessionId === null || typeof value.sessionId === "string") && stringOrNullOrMissing(value.model)
+        && (value.modelFallback === undefined || (isRecord(value.modelFallback)
+          && typeof value.modelFallback.from === "string" && typeof value.modelFallback.to === "string"
+          && stringOrMissing(value.modelFallback.instanceId)));
     case "session.exited":
       return stringOrMissing(value.reason);
     case "turn.started":

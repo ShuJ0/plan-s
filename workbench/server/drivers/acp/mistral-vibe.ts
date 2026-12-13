@@ -195,6 +195,7 @@ export const mistralVibeSupport: AcpSupport = {
     if (catalogDefault && values.includes(catalogDefault)) return catalogDefault;
     return current ?? null;
   },
+  pickerModel: (wire) => wire,
 
   // initialize advertises exactly one method: a browser sign-in the process opens itself, which the authenticate
   // request blocks on until the person finishes (see header). Already signed in, a turn skips it: no browser per turn.

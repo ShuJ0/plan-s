@@ -2,12 +2,13 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpath
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { parse } from "yaml";
 
 import { DATA_DIR } from "../../config.ts";
 import type { ProviderInstance } from "../../contracts.ts";
 import { removeTempDir } from "../../testing/cleanup.ts";
+import { persistModelFallback } from "../../host/model-fallback.ts";
 import { recordEvents } from "../../testing/events.ts";
 import {
   DEEPSEEK_MODELS,
@@ -652,4 +653,93 @@ describe("DeepSeek Harness when a turn's tools change", () => {
     expect(agentsServer).toContain("OMB_COMMS_TOKEN");
     expect(agentsServer).toContain("token-two");
   });
+});
+
+describe("DeepSeek Harness when the account stops offering the saved model", () => {
+  let cleanup: (() => Promise<void>) | null = null;
+  afterEach(async () => {
+    await cleanup?.();
+    cleanup = null;
+  });
+
+  it("saves the fallback picker id and never sends the retired option again, across two cold starts", async () => {
+    const scratch = mkdtempSync(join(tmpdir(), "omb-deepseek-fallback-"));
+    const modelsFile = join(scratch, "models");
+    const accountWire = '["deepseek-account","deepseek-flash"]';
+    writeFileSync(modelsFile, `${accountWire}\n`);
+    const instances: ProviderInstance[] = [];
+    const recorders: Array<ReturnType<typeof recordEvents>> = [];
+    cleanup = async () => {
+      for (const recorder of recorders) recorder.stop();
+      for (const instance of instances) await instance.dispose();
+      await removeTempDir(scratch);
+    };
+    const open = async () => {
+      const instance = await DeepSeekAgentDriver.create({
+        instanceId: "deepseek-fallback", displayName: "DeepSeek Harness", enabled: true,
+        config: { cli: FAKE_CLI, fullAuto: false, workspace: scratch },
+        environment: {
+          HOME: scratch, USERPROFILE: scratch, DSH_HOME: join(scratch, "dsh"), DEEPSEEK_API_KEY: "sk-fixture",
+          FAKE_ACP_MODELS_FILE: modelsFile,
+          FAKE_ACP_RPC_APPEND_FILE: join(scratch, "rpc.jsonl"),
+        },
+      });
+      instances.push(instance);
+      const recorder = recordEvents(instance.adapter);
+      recorders.push(recorder);
+      const run = async (model: string) => {
+        const { turnId } = await instance.adapter.sendTurn({ threadId: "t-fallback", text: "hello", model });
+        const done = await recorder.until((event) => event.type === "turn.completed" && event.turnId === turnId);
+        return { done, events: recorder.events.filter((event) => event.turnId === turnId) };
+      };
+      return { instance, run };
+    };
+
+    const retired = "deepseek-official/deepseek-v4-flash";
+    const account = "deepseek-account/deepseek-flash";
+    const stored = { instanceId: "deepseek-fallback", model: retired };
+    const task: { modelSelection?: typeof stored } = {};
+    const store = {
+      bot: () => ({ modelSelection: stored }),
+      taskByThread: () => task,
+      switchTaskModel: vi.fn((_botId: string, _threadId: string, selection: typeof stored, updateBotDefault: boolean) => {
+        if (updateBotDefault) stored.model = selection.model;
+        else task.modelSelection = selection;
+        return task;
+      }),
+    };
+
+    const first = await open();
+    const firstTurn = await first.run(retired);
+    expect(firstTurn.done).toMatchObject({ ok: true });
+    const firstStarted = firstTurn.events.find((event) => event.type === "session.started");
+    expect(firstStarted).toMatchObject({ model: accountWire, modelFallback: { from: retired, to: account } });
+    expect(firstTurn.events.filter((event) => event.type === "runtime.notice")).toHaveLength(1);
+    const change = firstStarted && "modelFallback" in firstStarted ? firstStarted.modelFallback : undefined;
+    expect(change).toBeDefined();
+    expect(persistModelFallback(store, "bot-fallback", "t-fallback", change!)).toBe(true);
+    expect(stored.model).toBe(account);
+
+    const secondTurn = await first.run(stored.model);
+    expect(secondTurn.done).toMatchObject({ ok: true });
+    expect(secondTurn.events.find((event) => event.type === "session.started")).not.toHaveProperty("modelFallback");
+    expect(secondTurn.events.filter((event) => event.type === "runtime.notice")).toEqual([]);
+    expect(secondTurn.events.filter((event) => event.type === "runtime.error")).toEqual([]);
+
+    await first.instance.dispose();
+    instances.splice(instances.indexOf(first.instance), 1);
+    const cold = await open();
+    for (let round = 0; round < 2; round += 1) {
+      const run = await cold.run(stored.model);
+      expect(run.done).toMatchObject({ ok: true });
+      expect(run.events.filter((event) => event.type === "runtime.error")).toEqual([]);
+      expect(run.events.filter((event) => event.type === "runtime.notice")).toEqual([]);
+    }
+
+    const calls = readFileSync(join(scratch, "rpc.jsonl"), "utf8").trim().split("\n")
+      .map((line) => JSON.parse(line) as { method: string });
+    expect(calls.filter((call) => call.method === "session/set_config_option")).toEqual([]);
+    expect(calls.filter((call) => call.method === "session/prompt")).toHaveLength(4);
+    expect(calls.filter((call) => call.method === "session/new")).toHaveLength(2);
+  }, 30_000);
 });

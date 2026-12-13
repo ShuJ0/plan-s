@@ -215,6 +215,7 @@ const SUPPORT: AcpSupport = {
     if (offered.includes(catalogDefault)) return catalogDefault;
     return offered.includes(AUTO) ? AUTO : null;
   },
+  pickerModel: (wire) => wire,
   restartOnMcpChange: true,
   mcpServersFromLaunch: true,
   pickAuthMethod: () => null,
