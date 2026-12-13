@@ -7,13 +7,13 @@
   "quality": "showcase",
   "specification": {
     "path": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-workbench-20261210-211500/candidate.json",
-    "sha256": "9c7d10fbb12843dbf37e376e2ab7c4de8b6a4332b0305735220294e93894db9e",
-    "bytes": 16723
+    "sha256": "cbf69d50d8c46f5ee60356284895ae5f72d62e8e5e7fca1c757aa43c4f5e2063",
+    "bytes": 20669
   },
   "artifact": {
     "path": "/Users/shu/Documents/bot-项目工厂/Plan-s/.archify/architecture-workbench-20261210-211500/architecture.html",
-    "sha256": "a8d134939049b37d9fbf6c9e9bbe24dcf80e10737b43b2b187afbeebcb410e72",
-    "bytes": 989133
+    "sha256": "70a9d1991f39550e9e5d0efecc1df0ea2b7b212ff09c1cb82bda16c56f2de183",
+    "bytes": 1009332
   },
   "gates": {
     "validate": "pass",
@@ -34,8 +34,8 @@
   },
   "repositoryReferences": {
     "status": "verified",
-    "revision": "97667203183abab4b7b1cc2d4017525b6d6d1c50",
-    "count": 39
+    "revision": "a0a24af77053a216987e40507b90fea7a6d0853b",
+    "count": 51
   },
   "codeAnalysisOffer": {
     "action": "offer-code-analysis",
@@ -58,10 +58,83 @@
     },
     "reference": "references/delivery-contract.md#architecture-diagnosis-offer"
   },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-13T03:11:15.498Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
   "visualReview": "not-requested",
-  "durationMs": 4623,
+  "durationMs": 2076,
   "browserCheck": {
     "requested": true,
     "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "resolvedCrossovers": 2
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [
+        {
+          "left": {
+            "id": "bot-memory-edge",
+            "from": "bot-runtime",
+            "to": "bot-memory",
+            "label": "读写记忆",
+            "collectionIndex": 17,
+            "artifactIndex": 18
+          },
+          "right": {
+            "id": "bot-rooms-dispatch-handshake",
+            "from": "bot-rooms",
+            "to": "dispatch-handshake",
+            "label": "room owner 生命周期",
+            "collectionIndex": 23,
+            "artifactIndex": 24
+          },
+          "point": [
+            514,
+            955
+          ]
+        },
+        {
+          "left": {
+            "from": "bot-runtime",
+            "to": "turn-seam",
+            "label": "规划 / 挂载",
+            "collectionIndex": 21,
+            "artifactIndex": 22
+          },
+          "right": {
+            "id": "routes-local-vm",
+            "from": "routes",
+            "to": "local-vm",
+            "label": "起停 / 状态 / 帧",
+            "collectionIndex": 24,
+            "artifactIndex": 25
+          },
+          "point": [
+            474,
+            656
+          ]
+        }
+      ],
+      "detours": [],
+      "truncated": false
+    },
+    "hints": [
+      "bot-runtime has 4 relationships facing its right side, which fits 3 ports: make that side at least 74px, or move some of those neighbours so they face another side of bot-runtime.",
+      "server has 4 relationships facing its right side, which fits 3 ports: make that side at least 74px, or move some of those neighbours so they face another side of server.",
+      "bot-runtime → bot-memory crosses bot-rooms → dispatch-handshake: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.",
+      "bot-runtime → turn-seam crosses routes → local-vm: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
   }
 }
