@@ -8,16 +8,9 @@ import { t } from "@/lib/i18n";
 import { sponsorRowRaised } from "@/lib/modelgo-offer";
 import { InstanceProviderMark } from "./ProviderIcons";
 import { useStoreActions } from "@/state/store-select";
+import { engineReady } from "../../shared/engine-ready";
 
-export function engineReady(instance: InstanceInfo): boolean {
-  // Only found installed while its checks could not finish: its sign-in is not known yet.
-  if (instance.snapshot.unverified === true) return false;
-  if (instance.driverKind === "clineAgent") {
-    return instance.snapshot.state === "available" && instance.snapshot.authenticated === true;
-  }
-  return instance.snapshot.state === "available" &&
-    (instance.access === "custom" || instance.snapshot.authenticated !== false);
-}
+export { engineReady };
 
 const providers: Record<string, string> = {
   claudeAgent: "Anthropic", codex: "OpenAI", grok: "xAI", grokBuild: "xAI", grokAgent: "xAI",

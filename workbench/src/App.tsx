@@ -11,7 +11,7 @@ import {
   LazyMausBotWelcome, LazyPublishTemplateHost, LazyWelcomeGate,
 } from "@/components/lazy-overlays";
 import { NewBotNameHost } from "@/components/NewBotName";
-import { noEnginesDue, spotlightsQuiet, type WelcomeViewer } from "@/lib/onboarding";
+import { noEnginesDue, spotlightsQuiet, welcomeFinishedThisLaunch, type WelcomeViewer } from "@/lib/onboarding";
 import { LiveCallHost } from "@/components/LiveCallHost";
 import { ThreadRefsProvider } from "@/components/ThreadRefs";
 import { initAnalytics } from "@/lib/analytics";
@@ -169,6 +169,8 @@ function Shell({ viewer: _viewer }: { viewer: WelcomeViewer | null }) {
 
   // Only engines truly absent, never status checks that could not finish on a busy machine (onboarding.ts).
   const noEngines = noEnginesDue(state);
+  // Before setup is answered the full setup page stands; after "Set up later" the chat takes over and pins its own card.
+  const setupPage = noEngines && !bot?.messages?.length && !state.config?.onboarding?.completedAt && !welcomeFinishedThisLaunch();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -395,7 +397,7 @@ function Shell({ viewer: _viewer }: { viewer: WelcomeViewer | null }) {
         feedThreadFull ? <ForkPanel full /> : <RoomFeedView key={group.id} group={group} />
       ) : group ? (
         <GroupView key={group.id} group={group} />
-      ) : noEngines && !bot?.messages?.length ? (
+      ) : setupPage ? (
         <NoEngines />
       ) : bot ? (
         <HandoffExchangeHost bot={shownChat ?? bot}><ChatView bot={shownChat ?? bot} /></HandoffExchangeHost>

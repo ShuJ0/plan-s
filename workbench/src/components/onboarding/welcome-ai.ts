@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { aiSignInKey, type AiTestState } from "../../../shared/ai-ranking";
-import { engineReady } from "@/components/EngineLibrary";
+import { engineRuns } from "../../../shared/engine-ready";
 import type { ConnectAiPlace } from "@/lib/analytics-allowlist";
 import { connectAiStep } from "@/lib/connect-ai-events";
 import { welcomeAi } from "@/lib/onboarding";
@@ -11,8 +11,7 @@ type Known = { state: AiTestState; error?: string; reason?: string };
 
 const keyOf = (instance: InstanceInfo) => `${instance.instanceId}\n${aiSignInKey(instance.snapshot)}`;
 /** As the new-bot default sees it: an AI that offers no model yet (OpenCode still listing them) can't run a bot. */
-export const aiRuns = (instance: InstanceInfo) =>
-  engineReady(instance) && Boolean(instance.models.default.trim() || instance.models.options.some((option) => option.id.trim()));
+export const aiRuns = engineRuns;
 
 export type WelcomeAiNow = NonNullable<ReturnType<typeof welcomeAi<InstanceInfo>>> & {
   /** The plain reason its test failed, when it gave one (signed out, a used-up limit…). */

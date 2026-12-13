@@ -110,6 +110,8 @@ import { webhookMessageView } from "@/lib/webhook-message";
 import { splitTranscriptAttachments } from "@/lib/composer-attachments";
 import { useComposerDockPad } from "@/lib/composer-dock";
 import { ChatBackdrop, GlassBar, GlassScrollFrame } from "./GlassScrollFrame";
+import { ConfigureAiCard, ConfigureAiPanel } from "./ConfigureAi";
+import { noUsableEngine } from "@/lib/engine-availability";
 import { PagePaneContext } from "./app/PageTools";
 import { useTranscriptViewport } from "@/hooks/use-transcript-viewport"; import { useAwaitingTurn } from "@/hooks/use-awaiting-turn"; import { staysInView } from "../../shared/person-wait";
 import { useUnreadDivider } from "@/hooks/use-unread-divider"; import { useTabsFrameOnRoot } from "@/hooks/use-tabs-frame-on-root";
@@ -724,7 +726,7 @@ const NO_TEAMMATES = { people: [], peers: [] };
 
 export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = false }: { bot: Bot; inForkPanel?: boolean }) {
   const bot = useMemo(() => currentTaskBot(profile), [profile]);
-  const state = useStoreSelector((s) => ({ computerStart: s.computerStarts[profile.id], mascotMotion: s.mascotMotion?.botId === profile.id ? s.mascotMotion : null, instances: s.instances, config: s.config, focusMessage: s.focusMessage, forkPanelOpen: s.forkPanel !== null, settingsOpen: s.settingsOpen, computerOpen: s.computerOpen, error: s.error, notice: s.notice }), sameFields), dispatch = useStoreDispatch(), store = useStoreRef();
+  const state = useStoreSelector((s) => ({ computerStart: s.computerStarts[profile.id], mascotMotion: s.mascotMotion?.botId === profile.id ? s.mascotMotion : null, instances: s.instances, instancesLoaded: s.instancesLoaded, config: s.config, focusMessage: s.focusMessage, forkPanelOpen: s.forkPanel !== null, settingsOpen: s.settingsOpen, computerOpen: s.computerOpen, error: s.error, notice: s.notice }), sameFields), dispatch = useStoreDispatch(), store = useStoreRef();
   const showThreads = useShowThreads();
   const remoteClient = desktop()?.remoteClient?.active === true;
   const { dragProps: headerDragProps, noDragStyle: headerNoDragStyle } = useCaptionChrome();
@@ -737,6 +739,21 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
   const phoneMenu = phone && !remoteClient;
   const simpleHead = !advanced && !remoteClient, headTabs = useThreadTabsShown() && !inForkPanel; useTabsFrameOnRoot(headTabs ? (simpleHead ? "simple" : "advanced") : undefined);
   const mayWrite = true;
+
+  const [configureOpen, setConfigureOpen] = useState(false);
+  const [configureArmed, setConfigureArmed] = useState(false);
+  const [configureVerified, setConfigureVerified] = useState(false);
+  const enginesMissing = !remoteClient && noUsableEngine(state);
+  const showConfigure = !inForkPanel && (enginesMissing || (configureArmed && !configureVerified));
+  const openConfigure = useCallback(() => {
+    setConfigureArmed(true);
+    setConfigureOpen(true);
+  }, []);
+  const verifiedConfigure = useCallback(() => {
+    setConfigureVerified(true);
+    setConfigureArmed(false);
+    setConfigureOpen(false);
+  }, []);
 
   const computerStarting = computerStartLine(state.computerStart, bot.name); useScreensWhile(Boolean(computerStarting));
   const mascotMotion = state.mascotMotion;
@@ -1038,6 +1055,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
 
       <ChatErrorBanner message={state.error} onDismiss={() => dispatch({ type: "error", message: null })} />
       <ChatNotice notice={state.notice} />
+      {showConfigure && <ConfigureAiCard onOpen={openConfigure} />}
       <UnreadContextOverlay messages={chatMessages} windowedMessages={windowedMessages} unreadMessageId={unreadDivider.messageId} scrollRef={scrollRef} visitKey={`${bot.id}:${bot.threadId}:${openedAt}`} onJump={(messageId) => dispatch({ type: "focusMessage", threadId: bot.threadId, messageId })} />
       {advanced && <ThreadGoals key={bot.threadId} thread={bot} botId={bot.id} canSwitchVersion inForkPanel={inForkPanel} />}
       </GlassBar>
@@ -1150,6 +1168,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
         onClearReply={clearReply}
         onConsumeReply={consumeReply}
         onRestoreReply={restoreReply}
+        onConfigureAi={openConfigure}
         onEditLast={lastTypedMessage && !lastTypedMessageHasAttachments && !bot.busy && !lastTypedMessage.id.startsWith("optimistic-")
           ? () => setEditingId(lastTypedMessage.id)
           : undefined}
@@ -1161,7 +1180,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
       />
       </div>
       </GlassScrollFrame>
-
+      {configureOpen && <ConfigureAiPanel onClose={() => setConfigureOpen(false)} onVerified={verifiedConfigure} />}
     </main>
     </ThreadLinkContext>
   );

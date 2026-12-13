@@ -106,3 +106,26 @@ it("keeps the setup page away for an engine that worked earlier on this page whi
     container.remove();
   }
 });
+
+it("lands in the chat with the pinned setup card after Set up later", () => {
+  vi.stubGlobal("fetch", () => new Promise(() => {}));
+  const bot = { id: "pepper", threadId: "main", name: "Pepper", title: "", description: "", color: "green", tasks: [],
+    modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, messages: [],
+  } as unknown as Bot;
+  state = { ...initialState, connected: true, hydrated: true, instancesLoaded: true, bots: [bot], selectedId: bot.id,
+    config: { onboarding: { completedAt: "2026-12-13T00:00:00.000Z", version: 1, reelSeen: true, hintsSeen: [] } } as unknown as AppState["config"],
+    instances: [{ instanceId: "claude", driverKind: "claudeAgent", displayName: "Claude", models: { default: "", options: [] }, snapshot: { state: "unavailable" } }],
+  };
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    flushSync(() => root.render(createElement(App)));
+    expect(container.querySelector("[data-chathead-identity]"), "the chat opens").not.toBeNull();
+    expect(container.querySelector("[data-configure-ai-card]"), "the card stays pinned").not.toBeNull();
+    expect(container.textContent, "the full setup page is behind the skip").not.toContain("Check again");
+  } finally {
+    root.unmount();
+    container.remove();
+  }
+});
