@@ -49,33 +49,66 @@ const tier = (list: number[]) => ({
   min: list.length ? Math.round(Math.min(...list)) : null,
   max: list.length ? Math.round(Math.max(...list)) : null,
 });
+// CI percentiles use linear interpolation, one decimal: the plan's 1,527 / 2,137.5 only reproduce this way.
+const quantile = (list: number[], p: number) => {
+  const sorted = list.filter(Number.isFinite).sort((a, b) => a - b);
+  if (!sorted.length) return null;
+  const index = ((sorted.length - 1) * p) / 100;
+  const low = Math.floor(index);
+  const high = Math.min(low + 1, sorted.length - 1);
+  return sorted[low]! + (sorted[high]! - sorted[low]!) * (index - low);
+};
+const round1 = (value: number) => Math.round(value * 10) / 10;
+const ciTier = (list: number[]) => ({
+  n: list.length,
+  p50: list.length ? round1(quantile(list, 50)!) : null,
+  p95: list.length ? round1(quantile(list, 95)!) : null,
+  min: list.length ? round1(Math.min(...list)) : null,
+  max: list.length ? round1(Math.max(...list)) : null,
+});
 const commit = (() => { try { return execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: ROOT, encoding: "utf8" }).trim(); } catch { return "unknown"; } })();
 
+const wallSeconds = (run: Record<string, unknown>) =>
+  (Date.parse(String(run.updated_at)) - Date.parse(String(run.created_at))) / 1000;
+
+function workflowRuns(query: string): Array<Record<string, unknown>> {
+  const raw = execFileSync("gh", ["api", `repos/ShuJ0/plan-s/actions/runs?${query}&per_page=100`], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
+  return JSON.parse(raw).workflow_runs as Array<Record<string, unknown>>;
+}
+
+function ciSummary(runs: Array<Record<string, unknown>>) {
+  const seconds = runs.map(wallSeconds);
+  const successSeconds = runs.filter((run) => run.conclusion === "success").map(wallSeconds);
+  const count = (kind: string) => runs.filter((run) => run.conclusion === kind).length;
+  const all = ciTier(seconds);
+  return {
+    window: runs.length,
+    first: runs[0]?.created_at ?? null,
+    last: runs.at(-1)?.created_at ?? null,
+    counts: { success: count("success"), failure: count("failure"), cancelled: count("cancelled") },
+    p50: all.p50,
+    p95: all.p95,
+    full: all,
+    successOnly: ciTier(successSeconds),
+    samples: runs.map((run) => ({ id: run.id, conclusion: run.conclusion, event: run.event, branch: run.head_branch,
+      createdAt: run.created_at, startedAt: run.run_started_at, seconds: round1(wallSeconds(run)) })),
+  };
+}
+
 function ciBaseline(): Record<string, unknown> {
-  const raw = execFileSync("gh", ["api", "repos/ShuJ0/plan-s/actions/runs?per_page=100"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
-  const runs = (JSON.parse(raw).workflow_runs as Array<Record<string, unknown>>).filter((run) => run.name === "CI" && run.conclusion);
-  const window = (() => {
-    const wanted = Number(values["ci-runs"]);
-    for (let start = 0; start + wanted <= runs.length; start += 1) {
-      const slice = runs.slice(start, start + wanted);
-      const count = (kind: string) => slice.filter((run) => run.conclusion === kind).length;
-      if (count("success") === 6 && count("failure") === 12 && count("cancelled") === 2) return slice;
-    }
-    return runs.slice(0, wanted);
-  })();
-  const seconds = window.map((run) => (Date.parse(String(run.updated_at)) - Date.parse(String(run.run_started_at ?? run.created_at))) / 1000);
-  const successSeconds = window.filter((run) => run.conclusion === "success")
-    .map((run) => (Date.parse(String(run.updated_at)) - Date.parse(String(run.run_started_at ?? run.created_at))) / 1000);
+  const wanted = Number(values["ci-runs"]);
+  const latest = (runs: Array<Record<string, unknown>>) => runs
+    .filter((run) => run.name === "CI" && run.status === "completed" && run.conclusion)
+    .sort((a, b) => Date.parse(String(b.created_at)) - Date.parse(String(a.created_at)))
+    .slice(0, wanted);
+  const main = ciSummary(latest(workflowRuns("branch=main")
+    .filter((run) => run.head_branch === "main" && (run.event === "push" || run.event === "schedule"))));
+  const pr = ciSummary(latest(workflowRuns("event=pull_request")));
   return {
     source: "GitHub Actions API, workflow CI",
-    window: window.length,
-    first: window[0]?.run_started_at ?? null,
-    last: window.at(-1)?.run_started_at ?? null,
-    counts: { success: successSeconds.length, failure: window.filter((run) => run.conclusion === "failure").length, cancelled: window.filter((run) => run.conclusion === "cancelled").length },
-    full: tier(seconds),
-    successOnly: tier(successSeconds),
-    samples: window.map((run) => ({ id: run.id, conclusion: run.conclusion, branch: run.head_branch, startedAt: run.run_started_at,
-      seconds: Math.round((Date.parse(String(run.updated_at)) - Date.parse(String(run.run_started_at ?? run.created_at))) / 1000) })),
+    population: "branch=main, event=push|schedule, status=completed",
+    ...main,
+    pr: { population: "event=pull_request, status=completed (PR CI, any head branch)", ...pr },
   };
 }
 
