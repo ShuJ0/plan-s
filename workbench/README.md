@@ -142,6 +142,23 @@ pnpm test:packaged-server   # 用打包后的 dist-server 起真服务
 代码侧依据：#23 的 `electron/startup-window.mjs`（冷启动恢复主窗口）+ `electron/startup-window.node-test.mjs`；
 打包产物已实测 `app.asar` 含 `electron/main.mjs` 与 `electron/startup-window.mjs`，且 `main.mjs` 有接线。
 
+## 性能基线（S0）
+
+S0 的四个读数（CI、本机全量测试、冷启动、首屏/首个 token）由同一脚本采样，输出一份可比的 JSON 和一张火焰图：
+
+```sh
+cd workbench
+pnpm install --frozen-lockfile
+gh auth login
+
+node --experimental-strip-types scripts/bench-baseline.ts \
+  --out ../docs/perf-baseline.json \
+  --flame-out ../docs/perf-baseline-flamegraph.svg
+```
+
+不跑全量测试或没有 Chrome 时用 `--skip-tests` / `--skip-ui`；复用一次 UI 结果用 `--desktop <json>`。
+结果与口径见 [`docs/perf-baseline.md`](../docs/perf-baseline.md)。
+
 ## Linux（Ubuntu 24.04 x64）安装与升级验收（#43）
 
 `.deb` / `.rpm` / AppImage 只能在 Linux 上构建（本机 macOS 没有 dpkg/rpm，也没有 Docker）；

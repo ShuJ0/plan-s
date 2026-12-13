@@ -359,7 +359,7 @@ async function pageLoad(page: Page, url: string, timeoutMs = 60_000) {
 }
 
 async function benchSnapshot(page: Page) {
-  return page.evaluate<{ commits: number; commitMs: number; probeMs: number; renderedTotal: number; maxRendered: number; renders: Record<string, number>; selfMs: Record<string, number>; mounts: Record<string, number>; why: Record<string, Record<string, number>>; timerFires: Record<string, number>; sse: { frames: number; bytes: number; kinds: Record<string, { n: number; bytes: number }> }; longTasks: Array<[number, number]>; liveIntervals: string[] }>(
+  return page.evaluate<{ commits: number; commitMs: number; probeMs: number; renderedTotal: number; maxRendered: number; renders: Record<string, number>; selfMs: Record<string, number>; mounts: Record<string, number>; why: Record<string, Record<string, number>>; timerFires: Record<string, number>; sse: { frames: number; bytes: number; kinds: Record<string, { n: number; bytes: number }>; firstAt: number | null; firstMessageAt: number | null }; longTasks: Array<[number, number]>; liveIntervals: string[] }>(
     "(() => { const b = window.__bench; return { ...b, liveIntervals: [...b.liveIntervals.values()], reset: undefined }; })()");
 }
 
@@ -447,7 +447,7 @@ async function waitTurn(fixture: Fixture, botId: string) {
 
 /** One streamed reply with tool calls into `botId`'s open chat, measured in the page, Chrome and the server. */
 async function streamTurn(chrome: Chrome, page: Page, fixture: Fixture, botId: string) {
-  await page.evaluate("window.__bench.reset()");
+  const resetAt = await page.evaluate<number>("window.__bench.reset(); performance.now()");
   const metrics0 = await page.metrics();
   const cpu0 = await chrome.cpu();
   const tally0 = await fixture.tally();
@@ -471,6 +471,8 @@ async function streamTurn(chrome: Chrome, page: Page, fixture: Fixture, botId: s
   const server = tallyDelta(tally0, tally1);
   return {
     settled: settled.status, drawn, wallMs: Math.round(wallMs),
+    firstServerFrameMs: snapshot.sse.firstAt === null ? null : Math.round(snapshot.sse.firstAt - resetAt),
+    firstTokenMs: snapshot.sse.firstMessageAt === null ? null : Math.round(snapshot.sse.firstMessageAt - resetAt),
     serverFrames: snapshot.sse.frames, serverFrameKb: kb(snapshot.sse.bytes),
     serverFrameKinds: Object.fromEntries(Object.entries(snapshot.sse.kinds).sort((a, b) => b[1].bytes - a[1].bytes).map(([kind, entry]) => [kind, { n: entry.n, kb: kb(entry.bytes) }])),
     reactCommits: snapshot.commits, commitsPerSec: round(snapshot.commits / seconds),
