@@ -50,7 +50,7 @@ main 与 PR 是两套 population，分表统计，不混：
 ```sh
 cd workbench
 pnpm install --frozen-lockfile
-pnpm exec vitest run
+pnpm exec vitest run src
 ```
 
 - 2026-12-13 实测：**exit 0，446s（7m26s）**，12,208 个测试中 **12,204 passed / 0 failed / 1 pending**，1,134 个文件。
