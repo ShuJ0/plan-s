@@ -120,6 +120,7 @@ agent.destroy();
 const summary = (list) => ({
   listening: median(list.map((r) => r.listening)), answered: median(list.map((r) => r.answered)), cpu: median(list.map((r) => r.cpu)),
   minListening: Math.round(Math.min(...list.map((r) => r.listening))), maxListening: Math.round(Math.max(...list.map((r) => r.listening))),
+  samplesMs: list.map((r) => ({ listening: Math.round(r.listening), answered: Math.round(r.answered), cpu: Math.round(r.cpu) })),
 });
 const paired = (name) => median(runs[0].map((run, index) => run[name] - runs[1][index][name]));
 process.stdout.write(`${JSON.stringify({

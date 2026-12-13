@@ -68,12 +68,12 @@ function probe(options: ProbeOptions): void {
     renders: {} as Record<string, number>, selfMs: {} as Record<string, number>, mounts: {} as Record<string, number>,
     why: {} as Record<string, Record<string, number>>,
     timerFires: {} as Record<string, number>, liveIntervals: new Map<number, string>(),
-    sse: { frames: 0, bytes: 0, kinds: {} as Record<string, { n: number; bytes: number }> },
+    sse: { frames: 0, bytes: 0, kinds: {} as Record<string, { n: number; bytes: number }>, firstAt: null as number | null, firstMessageAt: null as number | null },
     longTasks: [] as Array<[number, number]>,
     reset() {
       bench.commits = 0; bench.commitMs = 0; bench.probeMs = 0; bench.renderedTotal = 0; bench.maxRendered = 0;
       bench.renders = {}; bench.selfMs = {}; bench.mounts = {}; bench.why = {}; bench.timerFires = {}; bench.longTasks = [];
-      bench.sse = { frames: 0, bytes: 0, kinds: {} };
+      bench.sse = { frames: 0, bytes: 0, kinds: {}, firstAt: null, firstMessageAt: null };
     },
   };
   (window as unknown as { __bench: typeof bench }).__bench = bench;
@@ -118,6 +118,8 @@ function probe(options: ProbeOptions): void {
           bench.sse.bytes += data.length;
           let kind = "?";
           try { kind = String(JSON.parse(data).kind ?? "?"); } catch { /* counted as ? */ }
+          if (bench.sse.firstAt === null) bench.sse.firstAt = performance.now();
+          if (kind === "message" && bench.sse.firstMessageAt === null) bench.sse.firstMessageAt = performance.now();
           const entry = bench.sse.kinds[kind] ?? (bench.sse.kinds[kind] = { n: 0, bytes: 0 });
           entry.n += 1;
           entry.bytes += data.length;

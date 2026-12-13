@@ -1,0 +1,344 @@
+{
+  "meta": {
+    "commit": "0fbac972",
+    "date": "2026-12-13T14:22:43.418Z",
+    "node": "v24.22.3",
+    "platform": "darwin-arm64",
+    "cpu": "Apple M6"
+  },
+  "ci": {
+    "source": "GitHub Actions API, workflow CI",
+    "window": 20,
+    "first": "2026-12-12T14:47:12Z",
+    "last": "2026-12-12T07:54:48Z",
+    "counts": {
+      "success": 6,
+      "failure": 12,
+      "cancelled": 2
+    },
+    "full": {
+      "n": 20,
+      "p50": 779,
+      "p95": 1035,
+      "min": 70,
+      "max": 1909
+    },
+    "successOnly": {
+      "n": 6,
+      "p50": 875,
+      "p95": 935,
+      "min": 779,
+      "max": 935
+    },
+    "samples": [
+      {
+        "id": 48987445335,
+        "conclusion": "success",
+        "branch": "ticket/154-lume-preview-frames",
+        "startedAt": "2026-12-12T14:47:12Z",
+        "seconds": 875
+      },
+      {
+        "id": 48986630036,
+        "conclusion": "success",
+        "branch": "ticket/155-lume-safety-copy",
+        "startedAt": "2026-12-12T14:38:57Z",
+        "seconds": 787
+      },
+      {
+        "id": 48985523511,
+        "conclusion": "failure",
+        "branch": "ticket/154-lume-preview-frames",
+        "startedAt": "2026-12-12T14:27:33Z",
+        "seconds": 1035
+      },
+      {
+        "id": 48985410257,
+        "conclusion": "failure",
+        "branch": "ticket/155-lume-safety-copy",
+        "startedAt": "2026-12-12T14:26:22Z",
+        "seconds": 104
+      },
+      {
+        "id": 48985376892,
+        "conclusion": "success",
+        "branch": "ticket/153-lume-computer-mcp",
+        "startedAt": "2026-12-12T14:26:02Z",
+        "seconds": 779
+      },
+      {
+        "id": 48985251098,
+        "conclusion": "failure",
+        "branch": "ticket/154-lume-preview-frames",
+        "startedAt": "2026-12-12T14:24:47Z",
+        "seconds": 101
+      },
+      {
+        "id": 48985240383,
+        "conclusion": "failure",
+        "branch": "ticket/155-lume-safety-copy",
+        "startedAt": "2026-12-12T14:24:40Z",
+        "seconds": 75
+      },
+      {
+        "id": 48985129294,
+        "conclusion": "failure",
+        "branch": "ticket/153-lume-computer-mcp",
+        "startedAt": "2026-12-12T14:23:31Z",
+        "seconds": 97
+      },
+      {
+        "id": 48983212216,
+        "conclusion": "success",
+        "branch": "ticket/152-lume-status-lifecycle",
+        "startedAt": "2026-12-12T14:04:01Z",
+        "seconds": 904
+      },
+      {
+        "id": 48981400264,
+        "conclusion": "failure",
+        "branch": "ticket/154-lume-preview-frames",
+        "startedAt": "2026-12-12T13:44:53Z",
+        "seconds": 75
+      },
+      {
+        "id": 48979991814,
+        "conclusion": "failure",
+        "branch": "ticket/155-lume-safety-copy",
+        "startedAt": "2026-12-12T13:29:56Z",
+        "seconds": 80
+      },
+      {
+        "id": 48979984776,
+        "conclusion": "failure",
+        "branch": "ticket/153-lume-computer-mcp",
+        "startedAt": "2026-12-12T13:29:52Z",
+        "seconds": 84
+      },
+      {
+        "id": 48978870762,
+        "conclusion": "failure",
+        "branch": "ticket/152-lume-status-lifecycle",
+        "startedAt": "2026-12-12T13:36:44Z",
+        "seconds": 844
+      },
+      {
+        "id": 48966395272,
+        "conclusion": "failure",
+        "branch": "main",
+        "startedAt": "2026-12-12T11:02:31Z",
+        "seconds": 1909
+      },
+      {
+        "id": 48959559344,
+        "conclusion": "success",
+        "branch": "ticket/151-desktop-backend-seam",
+        "startedAt": "2026-12-12T09:47:00Z",
+        "seconds": 823
+      },
+      {
+        "id": 48959397341,
+        "conclusion": "failure",
+        "branch": "ticket/151-desktop-backend-seam",
+        "startedAt": "2026-12-12T09:45:13Z",
+        "seconds": 70
+      },
+      {
+        "id": 48952703747,
+        "conclusion": "failure",
+        "branch": "main",
+        "startedAt": "2026-12-12T08:31:36Z",
+        "seconds": 838
+      },
+      {
+        "id": 48951198496,
+        "conclusion": "success",
+        "branch": "ux/pass-1",
+        "startedAt": "2026-12-12T08:14:54Z",
+        "seconds": 935
+      },
+      {
+        "id": 48950213679,
+        "conclusion": "cancelled",
+        "branch": "ux/pass-1",
+        "startedAt": "2026-12-12T08:03:41Z",
+        "seconds": 691
+      },
+      {
+        "id": 48949445377,
+        "conclusion": "cancelled",
+        "branch": "ux/pass-1",
+        "startedAt": "2026-12-12T07:54:48Z",
+        "seconds": 553
+      }
+    ]
+  },
+  "tests": {
+    "command": "pnpm exec vitest run src",
+    "source": "provided JSON",
+    "exit": 0,
+    "durationMs": 446000,
+    "total": 12208,
+    "passed": 12204,
+    "failed": 0,
+    "pending": 1,
+    "files": 1134
+  },
+  "coldStart": {
+    "command": "bench-server-start.mjs --source --node",
+    "runs": 20,
+    "listening": {
+      "n": 20,
+      "p50": 975,
+      "p95": 985,
+      "min": 962,
+      "max": 1436
+    },
+    "answered": {
+      "n": 20,
+      "p50": 996,
+      "p95": 1006,
+      "min": 984,
+      "max": 1444
+    },
+    "cpu": {
+      "n": 20,
+      "p50": 1216,
+      "p95": 1228,
+      "min": 1200,
+      "max": 1419
+    },
+    "samples": [
+      {
+        "listening": 1436,
+        "answered": 1444,
+        "cpu": 1419
+      },
+      {
+        "listening": 975,
+        "answered": 996,
+        "cpu": 1214
+      },
+      {
+        "listening": 978,
+        "answered": 999,
+        "cpu": 1219
+      },
+      {
+        "listening": 967,
+        "answered": 988,
+        "cpu": 1206
+      },
+      {
+        "listening": 975,
+        "answered": 996,
+        "cpu": 1214
+      },
+      {
+        "listening": 978,
+        "answered": 1001,
+        "cpu": 1218
+      },
+      {
+        "listening": 975,
+        "answered": 996,
+        "cpu": 1214
+      },
+      {
+        "listening": 985,
+        "answered": 1006,
+        "cpu": 1228
+      },
+      {
+        "listening": 970,
+        "answered": 994,
+        "cpu": 1209
+      },
+      {
+        "listening": 982,
+        "answered": 1004,
+        "cpu": 1218
+      },
+      {
+        "listening": 962,
+        "answered": 985,
+        "cpu": 1200
+      },
+      {
+        "listening": 962,
+        "answered": 984,
+        "cpu": 1200
+      },
+      {
+        "listening": 971,
+        "answered": 992,
+        "cpu": 1217
+      },
+      {
+        "listening": 971,
+        "answered": 993,
+        "cpu": 1210
+      },
+      {
+        "listening": 982,
+        "answered": 1004,
+        "cpu": 1220
+      },
+      {
+        "listening": 974,
+        "answered": 994,
+        "cpu": 1210
+      },
+      {
+        "listening": 977,
+        "answered": 998,
+        "cpu": 1216
+      },
+      {
+        "listening": 975,
+        "answered": 997,
+        "cpu": 1219
+      },
+      {
+        "listening": 982,
+        "answered": 1003,
+        "cpu": 1226
+      },
+      {
+        "listening": 971,
+        "answered": 992,
+        "cpu": 1211
+      }
+    ]
+  },
+  "flamegraph": {
+    "file": "docs/perf-baseline-flamegraph.svg",
+    "frames": 5849,
+    "samples": 818
+  },
+  "ui": {
+    "source": "provided bench-desktop JSON",
+    "firstScreen": {
+      "domContentLoadedMs": 18,
+      "loadMs": 18,
+      "firstContentfulPaintMs": 96,
+      "sidebarMs": 146,
+      "transcriptMs": 146,
+      "usefulMs": 146
+    },
+    "firstToken": {
+      "firstServerFrameMs": 116,
+      "firstTokenMs": 117,
+      "replyWallMs": 11160,
+      "serverFrames": 212
+    }
+  },
+  "fullSuite": {
+    "attempted": true,
+    "scope": "all",
+    "workers": 8,
+    "completed": false,
+    "elapsedMs": 1047000,
+    "reason": "hung at 0% CPU on host e2e; killed"
+  }
+}
