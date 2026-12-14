@@ -1,7 +1,7 @@
 // DeepSeek Harness support — DeepSeek's `dsh` (github.com/deepseek-ai/deepseek-harness)
 // over ACP stdio (`dsh --profile acp`). The generic protocol runtime lives in
 // acp/core.ts; this file is only the per-harness quirks. Verified against
-// @deepseek-ai/dsh 0.2.1-rc.2 on 2026-10-22:
+// @deepseek-ai/dsh 0.2.1-rc.2 on 2026-10-22 and 0.3.0-rc.2 on 2026-12-14.
 //
 //   - initialize answers protocolVersion 1, authMethods [] (no sign-in step:
 //     the DeepSeek key is read from DEEPSEEK_API_KEY or dsh's own
@@ -24,6 +24,11 @@
 // with the workspace-write sandbox. The session model reviews sandbox escalations.
 // Verified with dsh 0.2.2-rc.2, 0.2.2-rc.5 and 0.2.3-alpha.2 on 2026-11-24.
 //
+// dsh 0.3.0 declares Node.js engines "^24.22.3 || >=26.13.1"; 24.22.3 is the
+// floor Workbench checks before launch. Its desktop app bundles a current
+// runtime (resources/runtime/cli/bin/dsh[.cmd]), which discovery prefers over
+// an older dsh on PATH.
+//
 // Picker ids are `<provider>/<model>` so bot settings, badges and config.json
 // stay readable; resolveTurnModel turns them into dsh's wire pair just before
 // the core selects the model.
@@ -35,23 +40,60 @@ import { parse as parseYaml, stringify } from "yaml";
 import { writeFileAtomicIfChanged } from "../../atomic.ts";
 import { cliVersionProbe } from "../../cli-version-probe.ts";
 import { DATA_DIR } from "../../config.ts";
-import type { ModelCatalog } from "../../contracts.ts";
+import type { ModelCatalog, ProviderSnapshot } from "../../contracts.ts";
 import { harnessHome } from "../../env-path.ts";
 import { killCliTree, resolveCli, spawnCli } from "../../procs.ts";
+import { apiKeyAccount } from "./api-key-account.ts";
 import { createAcpDriver, type AcpSupport } from "./core.ts";
 import { acpVariantOption } from "./config-options.ts";
+import { resolveDeepSeekDefaultCli } from "./deepseek-cli.ts";
 import { watchDeepSeekPromptTokens } from "./deepseek-usage.ts";
 import { DSH_APPROVAL_PLUGIN } from "./dsh-approval-plugin.ts";
-import { semVerAtLeast } from "./version-probe.ts";
+import { probeAcpVersion, semVerAtLeast } from "./version-probe.ts";
 
 export const DEEPSEEK_MODELS: ModelCatalog = {
-  default: "deepseek-official/deepseek-v4-flash",
+  default: "deepseek-official/deepseek-flash",
   options: [
-    { id: "deepseek-official/deepseek-v4-flash", label: "DeepSeek-V4-Flash" },
     { id: "deepseek-official/deepseek-flash", label: "DeepSeek-V4.1-Flash" },
     { id: "deepseek-official/deepseek-v4-pro", label: "DeepSeek-V4-Pro" },
   ],
 };
+
+function legacyDeepSeekCatalog(catalog: ModelCatalog): boolean {
+  return catalog.options.some((option) =>
+    option.label === "DeepSeek-V4-Flash"
+    || (option.id === "deepseek-official/deepseek-v4-flash" && option.provider === "DeepSeek"));
+}
+
+/** A catalog cached by an older build still names the retired V4-Flash default; show the current alias instead. */
+export function migrateDeepSeekSavedCatalog(catalog: ModelCatalog, staleBuild = true): ModelCatalog {
+  if (!staleBuild && !legacyDeepSeekCatalog(catalog)) return catalog;
+  const options: ModelCatalog["options"] = [];
+  let changed = false;
+  for (const original of catalog.options) {
+    let option = original;
+    if (option.id === "deepseek-official/deepseek-v4-flash") {
+      option = { ...option, id: "deepseek-official/deepseek-flash", label: "DeepSeek-V4.1-Flash" };
+    } else if (option.id === "deepseek-official/deepseek-flash" && option.label !== "DeepSeek-V4.1-Flash") {
+      option = { ...option, label: "DeepSeek-V4.1-Flash" };
+    } else if (option.id === "deepseek-official/deepseek-v4-pro" && option.label !== "DeepSeek-V4-Pro") {
+      option = { ...option, label: "DeepSeek-V4-Pro" };
+    }
+    if (option !== original) changed = true;
+    const existing = options.find((row) => row.id === option.id);
+    if (existing) {
+      if (!existing.variants?.length && option.variants?.length) existing.variants = option.variants;
+      changed = true;
+    } else {
+      options.push(option.variants?.length ? { ...option, variants: [...option.variants] } : option);
+    }
+  }
+  const migratedDefault = catalog.default === "deepseek-official/deepseek-v4-flash"
+    ? "deepseek-official/deepseek-flash"
+    : catalog.default;
+  const defaultId = options.some((option) => option.id === migratedDefault) ? migratedDefault : options[0]?.id ?? migratedDefault;
+  return changed || defaultId !== catalog.default ? { default: defaultId, options } : catalog;
+}
 
 /** `provider/model` → dsh's `["provider","model"]`. An id with no provider
  * is handed to dsh as-is so its own error names the problem. */
@@ -357,12 +399,36 @@ function approvalPatch(review: boolean): string {
   return patch;
 }
 
+async function deepseekSnapshot(env: Record<string, string | undefined>, config: { cli: string; fullAuto: boolean }): Promise<ProviderSnapshot> {
+  const configured = (config.cli || "dsh").trim() || "dsh";
+  let version: string | undefined;
+  if (configured !== "dsh") {
+    const probe = await probeAcpVersion(config, env, { displayName: "DeepSeek Harness" });
+    if (!probe.version) {
+      return {
+        state: "unavailable",
+        reason: probe.reason,
+        ...(probe.other ? { notEngineCli: true as const } : {}),
+        ...(probe.busy ? { busy: true as const } : {}),
+      };
+    }
+    version = probe.version;
+  } else {
+    const resolved = await resolveDeepSeekDefaultCli(env);
+    if (!resolved.ok) return { state: "unavailable", reason: resolved.reason, ...(resolved.busy ? { busy: true as const } : {}) };
+    version = resolved.version;
+  }
+  const authenticated = hasDeepSeekKey(env);
+  return { state: "available", version, authenticated, ...apiKeyAccount(env, ["DEEPSEEK_API_KEY"], authenticated) };
+}
+
 export const deepseekSupport: AcpSupport = {
   driverKind: "deepseekAgent",
   displayName: "DeepSeek Harness",
-  // @deepseek-ai/dsh declares engines.node ">=24.9.0"; on older Node it quits before answering.
-  minNodeVersion: "24.9.0",
+  // @deepseek-ai/dsh 0.3 declares engines.node "^24.22.3 || >=26.13.1"; on older Node it quits before answering.
+  minNodeVersion: "24.22.3",
   models: DEEPSEEK_MODELS,
+  migrateSavedCatalog: migrateDeepSeekSavedCatalog,
   defaultCli: "dsh",
   nativeSource: "deepseek.acp",
   loginNote: "DeepSeek Harness has no DeepSeek API key — paste one under Settings → AI → Providers, or set DEEPSEEK_API_KEY",
@@ -380,19 +446,31 @@ export const deepseekSupport: AcpSupport = {
   },
 
   resolveCommand: async (env, { cli }) => {
-    let probe = versionProbes.get(cli);
-    if (!probe) {
-      probe = cliVersionProbe(cli);
-      versionProbes.set(cli, probe);
+    const configured = (cli || "dsh").trim() || "dsh";
+    let command = cli;
+    let version: string | undefined;
+    if (configured === "dsh") {
+      const resolved = await resolveDeepSeekDefaultCli(env);
+      if (!resolved.ok) throw new Error(resolved.reason ?? "DeepSeek Harness CLI is unavailable");
+      command = resolved.command;
+      version = resolved.version;
+    } else {
+      let probe = versionProbes.get(cli);
+      if (!probe) {
+        probe = cliVersionProbe(cli);
+        versionProbes.set(cli, probe);
+      }
+      const result = await probe(env);
+      if ("version" in result) version = result.version;
     }
-    const result = await probe(env);
-    if ("version" in result && semVerAtLeast(result.version, MIN_APPROVAL_VERSION)) {
+    if (version && semVerAtLeast(version, MIN_APPROVAL_VERSION)) {
       clisWithApprovalPatch.add(cli);
-      return { command: cli, ro: [approvalPlugin, reviewPatch, sandboxPatch] };
+      return { command, ro: [approvalPlugin, reviewPatch, sandboxPatch] };
     }
     clisWithApprovalPatch.delete(cli);
-    return { command: cli };
+    return { command };
   },
+  snapshot: (env, config) => deepseekSnapshot(env, config),
   spawnArgs: ({ cli }, turn) => {
     const args = ["--profile", "acp"];
     if (clisWithApprovalPatch.has(cli)) args.push("--patch", approvalPatch(turn.approvalMode === "auto"));
@@ -427,7 +505,16 @@ export const deepseekSupport: AcpSupport = {
   // ("session is already active"), so a turn with new tools needs a new process.
   restartOnMcpChange: true,
   // Refresh only: a fresh profile boot can take long, and startup must not wait on it.
-  resolveModels: (env, config, _instanceId, _fresh, allowEnv) => fetchDeepSeekCatalog(config.cli || "dsh", env, tmpdir(), allowEnv),
+  resolveModels: async (env, config, _instanceId, _fresh, allowEnv) => {
+    const configured = (config.cli || "dsh").trim() || "dsh";
+    let command = config.cli || "dsh";
+    if (configured === "dsh") {
+      const resolved = await resolveDeepSeekDefaultCli(env);
+      if (!resolved.ok) throw new Error(resolved.reason ?? "DeepSeek Harness CLI is unavailable");
+      command = resolved.command;
+    }
+    return fetchDeepSeekCatalog(command, env, tmpdir(), allowEnv);
+  },
   resolveModelsOnCreate: false,
 
   // initialize advertises no auth methods; the key rides in the child env or

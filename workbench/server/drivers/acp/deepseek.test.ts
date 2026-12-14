@@ -21,6 +21,7 @@ import {
   dshHome,
   fetchDeepSeekCatalog,
   hasDeepSeekKey,
+  migrateDeepSeekSavedCatalog,
   parseDeepSeekCatalog,
 } from "./deepseek.ts";
 import { DSH_APPROVAL_PLUGIN } from "./dsh-approval-plugin.ts";
@@ -45,13 +46,45 @@ describe("DeepSeek model ids", () => {
     expect(deepseekPickerId('["a",1]')).toBeNull();
   });
 
-  it("ships the three official models with V4-Flash as default", () => {
-    expect(DEEPSEEK_MODELS.default).toBe("deepseek-official/deepseek-v4-flash");
-    expect(DEEPSEEK_MODELS.options.map((o) => o.id)).toEqual([
-      "deepseek-official/deepseek-v4-flash",
-      "deepseek-official/deepseek-flash",
-      "deepseek-official/deepseek-v4-pro",
+  it("ships the current official models with V4.1 Flash as default", () => {
+    expect(DEEPSEEK_MODELS.default).toBe("deepseek-official/deepseek-flash");
+    expect(DEEPSEEK_MODELS.options).toEqual([
+      { id: "deepseek-official/deepseek-flash", label: "DeepSeek-V4.1-Flash" },
+      { id: "deepseek-official/deepseek-v4-pro", label: "DeepSeek-V4-Pro" },
     ]);
+  });
+
+  it("migrates an old saved catalog away from the retired V4-Flash default", () => {
+    const old = {
+      default: "deepseek-official/deepseek-v4-flash",
+      options: [
+        { id: "deepseek-official/deepseek-v4-flash", label: "DeepSeek-V4-Flash", variants: [{ id: "high", label: "High" }] },
+        { id: "deepseek-official/deepseek-flash", label: "DeepSeek-V4.1-Flash" },
+        { id: "deepseek-official/deepseek-v4-pro", label: "DeepSeek-V4-Pro" },
+      ],
+    };
+    expect(migrateDeepSeekSavedCatalog(old)).toEqual({
+      default: "deepseek-official/deepseek-flash",
+      options: [
+        { id: "deepseek-official/deepseek-flash", label: "DeepSeek-V4.1-Flash", variants: [{ id: "high", label: "High" }] },
+        { id: "deepseek-official/deepseek-v4-pro", label: "DeepSeek-V4-Pro" },
+      ],
+    });
+    expect(migrateDeepSeekSavedCatalog({
+      default: "deepseek-account/deepseek-flash",
+      options: [{ id: "deepseek-account/deepseek-flash", label: "DeepSeek-V4.1-Flash" }],
+    })).toEqual({
+      default: "deepseek-account/deepseek-flash",
+      options: [{ id: "deepseek-account/deepseek-flash", label: "DeepSeek-V4.1-Flash" }],
+    });
+    const currentDynamic = {
+      default: "deepseek-official/deepseek-v4-flash",
+      options: [
+        { id: "deepseek-official/deepseek-v4-flash", label: "deepseek-v4-flash", provider: "DeepSeek API" },
+        { id: "deepseek-official/deepseek-flash", label: "DeepSeek-V4.1-Flash", provider: "DeepSeek API" },
+      ],
+    };
+    expect(migrateDeepSeekSavedCatalog(currentDynamic, false)).toBe(currentDynamic);
   });
 });
 
@@ -331,6 +364,7 @@ describe("DeepSeek ACP support", () => {
   it("selects the model and variants over ACP", () => {
     expect(deepseekSupport.driverKind).toBe("deepseekAgent");
     expect(deepseekSupport.displayName).toBe("DeepSeek Harness");
+    expect(deepseekSupport.minNodeVersion).toBe("24.22.3");
     expect(deepseekSupport.defaultCli).toBe("dsh");
     expect(deepseekSupport.selectModel).toEqual({ configId: "model" });
     expect(deepseekSupport.modelVariants).toBe(true);

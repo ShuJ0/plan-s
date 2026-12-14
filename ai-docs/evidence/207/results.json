@@ -1,0 +1,181 @@
+{
+  "generatedAt": "2026-12-14T13:28:13.414Z",
+  "node": {
+    "running": "v24.22.3",
+    "minimumForDeepSeek": "24.22.3"
+  },
+  "cli": {
+    "resolved": {
+      "ok": true,
+      "command": "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh",
+      "version": "0.3.0-rc.2",
+      "source": "desktop"
+    },
+    "pathDsh": "0.2.2-rc.1",
+    "snapshot": {
+      "state": "available",
+      "version": "0.3.0-rc.2",
+      "authenticated": true
+    }
+  },
+  "catalog": {
+    "cold": {
+      "default": "deepseek-account/deepseek-flash",
+      "options": [
+        {
+          "id": "deepseek-account/deepseek-flash",
+          "label": "deepseek-flash",
+          "provider": "DeepSeek Account",
+          "variants": [
+            "off",
+            "low",
+            "high",
+            "max"
+          ]
+        }
+      ]
+    },
+    "warm": {
+      "default": "deepseek-account/deepseek-flash",
+      "options": [
+        {
+          "id": "deepseek-account/deepseek-flash",
+          "label": "DeepSeek-V4.1-Flash",
+          "provider": "DeepSeek Account",
+          "variants": [
+            "off",
+            "low",
+            "high",
+            "max"
+          ]
+        },
+        {
+          "id": "deepseek-account/deepseek-v4-pro",
+          "label": "DeepSeek-V4-Pro",
+          "provider": "DeepSeek Account",
+          "variants": [
+            "off",
+            "low",
+            "high",
+            "max"
+          ]
+        }
+      ]
+    }
+  },
+  "approvalAndPrompt": {
+    "commandResolved": "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh",
+    "approval": {
+      "spawnArgs": [
+        "--profile",
+        "acp",
+        "--patch",
+        "<dataDir>/engines/dsh/approval-review.patch.yml"
+      ],
+      "patchHasPlugin": true,
+      "initializeProtocolVersion": 1,
+      "sessionIdPresent": true,
+      "configOptionIds": [
+        "model",
+        "reasoning_effort"
+      ],
+      "closeOk": true
+    },
+    "prompt": {
+      "text": "用一句话回答：2+2 等于几？",
+      "reply": "2+2 等于 4。",
+      "stopReason": "end_turn",
+      "durationMs": 394,
+      "notificationCount": 3
+    },
+    "selected": {
+      "requested": "[\"deepseek-account\",\"deepseek-flash\"]",
+      "confirmed": true,
+      "alreadyCurrent": true
+    },
+    "currentValue": "[\"deepseek-account\",\"deepseek-flash\"]"
+  },
+  "fallback188": {
+    "discovered": {
+      "default": "deepseek-account/deepseek-flash",
+      "options": [
+        {
+          "id": "deepseek-account/deepseek-flash",
+          "label": "DeepSeek-V4.1-Flash",
+          "provider": "DeepSeek Account",
+          "variants": [
+            "off",
+            "low",
+            "high",
+            "max"
+          ]
+        },
+        {
+          "id": "deepseek-account/deepseek-v4-pro",
+          "label": "DeepSeek-V4-Pro",
+          "provider": "DeepSeek Account",
+          "variants": [
+            "off",
+            "low",
+            "high",
+            "max"
+          ]
+        }
+      ]
+    },
+    "firstTurn": {
+      "ok": true,
+      "startedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+      "modelFallback": {
+        "from": "deepseek-official/deepseek-v4-flash",
+        "to": "deepseek-account/deepseek-flash",
+        "instanceId": "deepseek-207-188"
+      },
+      "noticeCount": 1,
+      "errorCount": 0,
+      "errors": [],
+      "stopReason": null
+    },
+    "fallbackChange": {
+      "from": "deepseek-official/deepseek-v4-flash",
+      "to": "deepseek-account/deepseek-flash",
+      "instanceId": "deepseek-207-188"
+    },
+    "persisted": true,
+    "storedAfterFallback": "deepseek-account/deepseek-flash",
+    "secondTurn": {
+      "ok": true,
+      "startedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+      "modelFallback": null,
+      "noticeCount": 0,
+      "errorCount": 0,
+      "errors": [],
+      "stopReason": null
+    },
+    "coldStart": {
+      "storedModel": "deepseek-account/deepseek-flash",
+      "turn1": {
+        "ok": true,
+        "startedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+        "modelFallback": null,
+        "noticeCount": 0,
+        "errorCount": 0,
+        "errors": [],
+        "stopReason": null
+      },
+      "turn2": {
+        "ok": true,
+        "startedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+        "modelFallback": null,
+        "noticeCount": 0,
+        "errorCount": 0,
+        "errors": [],
+        "stopReason": null
+      }
+    }
+  },
+  "verification192": {
+    "status": "not-rerun",
+    "reason": "This PR only changes CLI discovery/models/Node floor and did not repackage the macOS app; the execution environment forbids opening or operating the GUI desktop, so the desktop-icon 0-terminal recording was not repeated on dsh 0.3."
+  }
+}

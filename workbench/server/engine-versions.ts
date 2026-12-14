@@ -2,7 +2,8 @@
 // vendors' own builds into tools/standalone, Antigravity's runtime into tools/antigravity-acp). Settings' Install gives
 // these versions and the updater moves older copies up to them, never past them. Each npm version below was installed
 // on 2026-11-07 into a staging prefix, moved into place, and answered `--version` (and, for an ACP engine, `initialize`)
-// from there; OpenCode 1.19.4 sessions, sign-ins and settings were opened by 2.2.5 the same day.
+// from there; OpenCode 1.19.4 sessions, sign-ins and settings were opened by 2.2.5 the same day. DeepSeek Harness
+// 0.3.0-rc.2 was verified on 2026-12-14 against the desktop app's bundled runtime (catalog, approval patch, prompt).
 import { ANTIGRAVITY_RELEASE_VERSION } from "./drivers/antigravity-release.ts";
 import { OPENCODE_STANDALONE } from "./drivers/acp/opencode-release.ts";
 
@@ -32,7 +33,7 @@ export const ENGINE_VERSIONS: Readonly<Record<string, EngineVersionPin>> = {
   piAgent: { target: "1.5.0", minimum: "1.5.0" },
   ompAgent: { target: "18.13.1", minimum: "18.13.1", acp: ["acp"] },
   mistralVibeAgent: { target: "3.1.2", minimum: "3.1.1" },
-  deepseekAgent: { target: "0.2.2-rc.1", minimum: "0.2.1-rc.2", acp: ["--profile", "acp"] },
+  deepseekAgent: { target: "0.3.0-rc.2", minimum: "0.3.0-rc.2", acp: ["--profile", "acp"] },
   opencodeGo: { target: OPENCODE_STANDALONE.version, minimum: "1.19.4", acp: ["acp"], formerNpm: ["opencode-ai"] },
   antigravityAgent: { target: ANTIGRAVITY_RELEASE_VERSION, minimum: ANTIGRAVITY_RELEASE_VERSION },
 };
