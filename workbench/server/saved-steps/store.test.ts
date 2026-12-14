@@ -52,14 +52,15 @@ describe("RecipeStore", () => {
     expect(store.find("b1", `key ${MAX_RECIPES}`)!.id).toBe(`r${MAX_RECIPES}`);
   });
 
-  it("drops a recipe unused for 60 days", () => {
+  it("keeps a recipe unused for 60 days (no automatic deletion; cold is only a shelf filter)", () => {
     store.save("b1", recipe("r1", "open notes", 1_000));
     clock = 1_000 + UNUSED_MS;
     expect(store.find("b1", "open notes")!.id).toBe("r1");
     clock = 1_000 + UNUSED_MS + 1;
-    expect(store.find("b1", "open notes")).toBeUndefined();
+    expect(store.find("b1", "open notes")!.id).toBe("r1");
+    expect(store.list("b1").map((entry) => entry.id)).toEqual(["r1"]);
     store.save("b1", recipe("r2", "open mail", clock));
-    expect(onDisk().recipes.map((r) => r.id)).toEqual(["r2"]);
+    expect(onDisk().recipes.map((r) => r.id).sort()).toEqual(["r1", "r2"]);
   });
 
   it("touch moves lastUsedAt to now", () => {

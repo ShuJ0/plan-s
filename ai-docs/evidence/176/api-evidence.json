@@ -1,0 +1,124 @@
+{
+  "checks": [
+    {
+      "step": "initial shelf",
+      "method": "GET",
+      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods",
+      "status": 200,
+      "body": {
+        "methods": [],
+        "coldCount": 0,
+        "coldAfterMs": 5184000000,
+        "now": 1797276315183
+      }
+    },
+    {
+      "step": "draft rejects category",
+      "method": "POST",
+      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods/draft",
+      "status": 400,
+      "body": {
+        "error": "Send the reply text to save; no category is needed."
+      }
+    },
+    {
+      "step": "bot names the card",
+      "method": "POST",
+      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods/draft",
+      "status": 201,
+      "body": {
+        "draft": {
+          "id": "00425826-63cb-4530-bb2c-108e50b4b968",
+          "name": "weekly-report-checklist",
+          "description": "Saved method weekly-report-checklist",
+          "preview": "---\nname: weekly-report-checklist\ndescription: Use when the person asks for this saved method.\n---\n\n# Weekly report checklist\n\nWeekly report checklist\nRead last week's notes and write five bullets.\n",
+          "handle": "skill:weekly-report-checklist",
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "step": "user confirms only",
+      "method": "POST",
+      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods/draft/00425826-63cb-4530-bb2c-108e50b4b968/confirm",
+      "status": 201,
+      "body": {
+        "skill": {
+          "name": "weekly-report-checklist",
+          "description": "Use when the person asks for this saved method.",
+          "enabled": true,
+          "source": "learn:conversation",
+          "sha256": "622195a9063da6c1208ea79631dc8113eace2e9c63a62bd24736a74cf0d6ef5f",
+          "importedAt": "2026-12-14T19:25:15.193Z",
+          "warnings": [],
+          "skippedFiles": [],
+          "editable": true
+        },
+        "handle": "skill:weekly-report-checklist"
+      }
+    },
+    {
+      "step": "shelf lists saved card",
+      "method": "GET",
+      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods",
+      "status": 200,
+      "body": {
+        "methods": [
+          {
+            "handle": "skill:weekly-report-checklist",
+            "kind": "skill",
+            "name": "weekly-report-checklist",
+            "description": "Use when the person asks for this saved method.",
+            "source": "made",
+            "lastUsedAt": 1797276315193,
+            "cold": false
+          }
+        ],
+        "coldCount": 0,
+        "coldAfterMs": 5184000000,
+        "now": 1797276315205
+      }
+    },
+    {
+      "step": "invoke from shelf without board",
+      "method": "POST",
+      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods/skill%3Aweekly-report-checklist/invoke",
+      "status": 200,
+      "body": {
+        "action": "chat",
+        "text": "/weekly-report-checklist",
+        "method": {
+          "handle": "skill:weekly-report-checklist",
+          "kind": "skill",
+          "name": "weekly-report-checklist",
+          "description": "Use when the person asks for this saved method.",
+          "source": "made",
+          "lastUsedAt": 1797276315207,
+          "cold": false
+        }
+      }
+    },
+    {
+      "step": "cold filter",
+      "method": "GET",
+      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods?cold=1",
+      "status": 200,
+      "body": {
+        "methods": [],
+        "coldCount": 0,
+        "coldAfterMs": 5184000000,
+        "now": 1797276315212
+      }
+    },
+    {
+      "step": "chat-by-name prompt",
+      "method": "GET",
+      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/system-prompt",
+      "status": 200,
+      "body": {
+        "hasMethodShelf": true,
+        "hasSkillLine": true
+      }
+    }
+  ]
+}

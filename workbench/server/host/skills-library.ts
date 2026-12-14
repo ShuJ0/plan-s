@@ -18,7 +18,7 @@ import { nativeSkillListing, nativeSkills, projectSkillListing, projectSkills, p
 import { redactSecretsInText } from "../redact.ts";
 import { readSectionContext } from "../section-context.ts";
 import { LEARN_SOURCE_PREFIX } from "../skill-learn.ts";
-import { librarySkillFilePath, librarySkillOptOuts, listLibrarySkills, readLibrarySkillFile, readSkillLibraryIndex, renameLibrarySkill, skillsLibraryEnabled } from "../skill-library.ts";
+import { librarySkillFilePath, librarySkillOptOuts, listLibrarySkills, readLibrarySkillFile, readSkillLibraryIndex, recordLibrarySkillLastUsed, renameLibrarySkill, skillsLibraryEnabled } from "../skill-library.ts";
 import { findWorkflowSkill, skillBurgerEnabled, workflowSkillsPrompt } from "../skill-burger/store.ts";
 import { librarySkillFiles, ownSkillFiles, type StoredSkillFiles } from "../skill-side-files.ts";
 import {
@@ -33,6 +33,7 @@ import {
   type ShareBot,
 } from "../skill-share.ts";
 import { enabledSkillFiles, listSkills, readSkillFile, resolveBotSkills, type SkillListing } from "../skills.ts";
+import { recordSkillLastUsed } from "../skill-last-used.ts";
 import { skillsSystemPrompt } from "../skills-index.ts";
 import type { BotRecord, Message, Store } from "../store.ts";
 import { claudeUserSkillsEnabled, settingsTurnFields } from "../turn-settings.ts";
@@ -74,6 +75,8 @@ export interface SkillsLibraryHostDeps {
   instanceOf?(instanceId: string): TurnInstance | undefined;
   /** A configured Local VM workspace for the Skills page, without starting or reserving a VM. */
   projectVmWorkspace?(bot: BotRecord, threadId: string): string | undefined;
+  /** The Method shelf prompt, listing the bot's five existing stores by name and how to call each one. */
+  methodsPrompt?(botId: string): string;
 }
 
 /** The engine instance a turn runs on. */
@@ -389,9 +392,10 @@ export function createSkillsLibraryHost(deps: SkillsLibraryHostDeps) {
       const listed = listedImports(bot, available);
       const thread = threadId ?? bot.threadId;
       const project = thread ? projectInUse(bot, thread, cwd, instance, assigned) : [];
-      return skillsSystemPrompt(bot.id, assigned, threadId === undefined ? undefined : conversationStartedAt(threadId)) +
+      return (skillsSystemPrompt(bot.id, assigned, threadId === undefined ? undefined : conversationStartedAt(threadId)) +
         importedSkillsPrompt(listed, available.length - listed.length) + projectSkillsPrompt(project) +
-        (skillsLibraryEnabled(cfg) || !skillBurgerEnabled(cfg) ? "" : workflowSkillsPrompt(bot.id, undefined, new Set(listSkills(bot.id).map((skill) => skill.name)))); // with the library on, saved workflows are every-bot library skills already
+        (skillsLibraryEnabled(cfg) || !skillBurgerEnabled(cfg) ? "" : workflowSkillsPrompt(bot.id, undefined, new Set(listSkills(bot.id).map((skill) => skill.name))))) +
+        (deps.methodsPrompt?.(bot.id) ?? ""); // with the library on, saved workflows are every-bot library skills already
     },
 
     /** The imported skills a turn links into its task folder: the same ones its index lists, so an engine that loads
@@ -436,6 +440,13 @@ export function createSkillsLibraryHost(deps: SkillsLibraryHostDeps) {
       const burgers = !skillBurgerEnabled(cfg) ? [] : mentioned.flatMap((name) => { const found = !files.has(name) && findWorkflowSkill(bot.id, name); return found ? [{ name, found }] : []; });
       for (const { name } of burgers) if (!files.has(name)) files.set(name, librarySkillFilePath(name));
       const expanded = skillCommandTurnText(text, files, typed, ownStart);
+      if (files.size || burgers.length) {
+        const at = Date.now();
+        for (const name of [...files.keys(), ...burgers.map((burger) => burger.name)]) {
+          recordSkillLastUsed(bot.id, name, at);
+          recordLibrarySkillLastUsed(name, at);
+        }
+      }
       return burgers.length ? `${expanded}\n\n${burgers.map(({ name, found }) => `/${name} is a saved Skill Burger: run it with the run_workflow tool (name "${name}"), filling its args from the request, rather than by hand.${burgerInputs(found.workflow)}`).join(" ")}` : expanded;
     },
 

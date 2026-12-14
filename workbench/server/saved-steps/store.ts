@@ -50,6 +50,11 @@ export class RecipeStore {
     return this.read(botId).recipes.find((recipe) => recipe.key === key);
   }
 
+  /** Every stored recipe, newest use first. Read-only: the Method shelf never deletes or expires a recipe. */
+  list(botId: string): Recipe[] {
+    return [...this.read(botId).recipes];
+  }
+
   save(botId: string, recipe: Recipe): void {
     const kept = this.read(botId).recipes.filter((existing) => existing.key !== recipe.key && existing.id !== recipe.id);
     kept.push(recipe);
@@ -88,11 +93,10 @@ export class RecipeStore {
     if (typeof parsed !== "object" || parsed === null) return { recipes: [] };
     const { version, recipes } = parsed as { version?: unknown; recipes?: unknown };
     if (version !== VERSION || !Array.isArray(recipes)) return { recipes: [] };
-    const cutoff = this.now() - UNUSED_MS;
     const valid: Recipe[] = [];
     for (const raw of recipes) {
       const result = recipeSchema.safeParse(raw);
-      if (result.success && result.data.lastUsedAt >= cutoff) valid.push(result.data as Recipe);
+      if (result.success) valid.push(result.data as Recipe);
     }
     return { recipes: valid };
   }
