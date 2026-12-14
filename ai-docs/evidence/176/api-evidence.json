@@ -3,19 +3,19 @@
     {
       "step": "initial shelf",
       "method": "GET",
-      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods",
+      "path": "/api/bots/c3e3970a-cdc2-4b22-a1c0-1c5ab02238a2/methods",
       "status": 200,
       "body": {
         "methods": [],
         "coldCount": 0,
         "coldAfterMs": 5184000000,
-        "now": 1797276315183
+        "now": 1797277323598
       }
     },
     {
       "step": "draft rejects category",
       "method": "POST",
-      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods/draft",
+      "path": "/api/bots/c3e3970a-cdc2-4b22-a1c0-1c5ab02238a2/methods/draft",
       "status": 400,
       "body": {
         "error": "Send the reply text to save; no category is needed."
@@ -24,11 +24,11 @@
     {
       "step": "bot names the card",
       "method": "POST",
-      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods/draft",
+      "path": "/api/bots/c3e3970a-cdc2-4b22-a1c0-1c5ab02238a2/methods/draft",
       "status": 201,
       "body": {
         "draft": {
-          "id": "00425826-63cb-4530-bb2c-108e50b4b968",
+          "id": "6bceb567-87eb-4077-adf6-d0f6e7c72b6c",
           "name": "weekly-report-checklist",
           "description": "Saved method weekly-report-checklist",
           "preview": "---\nname: weekly-report-checklist\ndescription: Use when the person asks for this saved method.\n---\n\n# Weekly report checklist\n\nWeekly report checklist\nRead last week's notes and write five bullets.\n",
@@ -40,7 +40,7 @@
     {
       "step": "user confirms only",
       "method": "POST",
-      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods/draft/00425826-63cb-4530-bb2c-108e50b4b968/confirm",
+      "path": "/api/bots/c3e3970a-cdc2-4b22-a1c0-1c5ab02238a2/methods/draft/6bceb567-87eb-4077-adf6-d0f6e7c72b6c/confirm",
       "status": 201,
       "body": {
         "skill": {
@@ -49,7 +49,7 @@
           "enabled": true,
           "source": "learn:conversation",
           "sha256": "622195a9063da6c1208ea79631dc8113eace2e9c63a62bd24736a74cf0d6ef5f",
-          "importedAt": "2026-12-14T19:25:15.193Z",
+          "importedAt": "2026-12-14T19:42:03.608Z",
           "warnings": [],
           "skippedFiles": [],
           "editable": true
@@ -60,7 +60,7 @@
     {
       "step": "shelf lists saved card",
       "method": "GET",
-      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods",
+      "path": "/api/bots/c3e3970a-cdc2-4b22-a1c0-1c5ab02238a2/methods",
       "status": 200,
       "body": {
         "methods": [
@@ -70,19 +70,19 @@
             "name": "weekly-report-checklist",
             "description": "Use when the person asks for this saved method.",
             "source": "made",
-            "lastUsedAt": 1797276315193,
+            "lastUsedAt": 1797277323608,
             "cold": false
           }
         ],
         "coldCount": 0,
         "coldAfterMs": 5184000000,
-        "now": 1797276315205
+        "now": 1797277323623
       }
     },
     {
       "step": "invoke from shelf without board",
       "method": "POST",
-      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods/skill%3Aweekly-report-checklist/invoke",
+      "path": "/api/bots/c3e3970a-cdc2-4b22-a1c0-1c5ab02238a2/methods/skill%3Aweekly-report-checklist/invoke",
       "status": 200,
       "body": {
         "action": "chat",
@@ -93,7 +93,7 @@
           "name": "weekly-report-checklist",
           "description": "Use when the person asks for this saved method.",
           "source": "made",
-          "lastUsedAt": 1797276315207,
+          "lastUsedAt": 1797277323624,
           "cold": false
         }
       }
@@ -101,19 +101,19 @@
     {
       "step": "cold filter",
       "method": "GET",
-      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/methods?cold=1",
+      "path": "/api/bots/c3e3970a-cdc2-4b22-a1c0-1c5ab02238a2/methods?cold=1",
       "status": 200,
       "body": {
         "methods": [],
         "coldCount": 0,
         "coldAfterMs": 5184000000,
-        "now": 1797276315212
+        "now": 1797277323630
       }
     },
     {
       "step": "chat-by-name prompt",
       "method": "GET",
-      "path": "/api/bots/15965318-11a6-4418-a427-679cd057838d/system-prompt",
+      "path": "/api/bots/c3e3970a-cdc2-4b22-a1c0-1c5ab02238a2/system-prompt",
       "status": 200,
       "body": {
         "hasMethodShelf": true,

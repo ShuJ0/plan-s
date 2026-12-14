@@ -14,10 +14,10 @@
 - `workbench/server/routes/methods.ts`：`GET /api/bots/:id/methods`（含 `?cold=1`）、`POST /api/bots/:id/methods/:handle/invoke`、`POST /api/bots/:id/methods/draft`、`POST /api/bots/:id/methods/draft/:id/(confirm|cancel)`。草稿 body 是 strict schema，只收 `text`（可选 `title`），**传 `category` 直接 400**。
 - `workbench/server/skills.ts` / `workbench/server/skill-last-used.ts` / `workbench/server/skill-library.ts` / `workbench/shared/skill-burger/saved.ts` / `workbench/server/skill-burger/store.ts` / `workbench/server/saved-steps/store.ts` / `workbench/server/pages/store.ts`：给既有记录加可选 `lastUsedAt`，技能/多步技能按 `/name` 调用时回写，published app 从架子打开时回写，saved steps 复用既有 `touch`。`server/skills.ts` 保持在 file-size ratchet 上限内（辅助函数拆到 `server/skill-last-used.ts`）。
 - `workbench/server/saved-steps/store.ts`：去掉 60 天读取时的自动过期过滤（不再自动隐藏/删除旧 recipe），改为只读的 `list()` 供方法架使用；200 条上限与写入时按最近使用裁剪仍保留，方法架自身没有任何删除动作。
-- `workbench/server/host/skills-library.ts` / `workbench/server/index.ts`：`/name` 调用更新上次使用；bot 系统提示的 `skills` 段追加 Method shelf 清单（技能 `/name`、多步技能 `run_workflow`、saved steps 原请求、automation `trigger action=run_now trigger_id`、published app 地址）；`/api/bots/:id/methods*` 路由接线。
+- `workbench/server/host/skills-library.ts` / `workbench/server/index.ts`：`/name` 调用更新上次使用；bot 系统提示的 `skills` 段追加 Method shelf 清单（技能 `/name`、多步技能 `run_workflow`、saved steps 原请求、automation `trigger action=run_now trigger_id`、published app 地址），并只收录该回合引擎实际能看到的技能名，避免与「Also use my Claude Code skills」重复暴露（回归：`server/setup-import.e2e.test.ts` 6 passed）；`/api/bots/:id/methods*` 路由接线。
 - `workbench/src/components/bot-panel/MethodsPage.tsx` + `page-registry.ts` + `pages.tsx` + `DetailsTab.tsx`：Simple/Details「我有什么」新增 Methods / 方法架 入口，进入方法架页。卡片显示类型、来源、上次使用时间、冷标记；「Cold only / 只看冷的」筛选；点卡片通过 invoke 路由调用（聊天方法派发到当前会话，automation 启动运行，published app 打开链接），**不打开画布**；「存成卡」由服务端 bot 规则先起名，展示只读名字 + 预览，用户只有「保存 / 取消」两个按钮，没有分类选择器。
 - `workbench/src/locales/en.json`、`zh.json`：新增 `botPanel.page.methods` 与 `botPanel.methods.*` 中英文案；已通过 #173 `normal-mode-vocabulary` 扫描。
-- 测试：`server/methods.test.ts`（8）、`server/routes/methods.test.ts`（4）、`server/methods-api.test.ts`（1，隔离 HTTP fixture 写 `api-evidence.json`）、`src/components/bot-panel/MethodsPage.dom.test.ts`（4，happy-dom 无头 DOM）、`server/skill-command.test.ts` 新增 1 条上次使用断言（共 20）；更新 `server/saved-steps/store.test.ts` 与 `page-registry.test.ts` 对应断言。
+- 测试：`server/methods.test.ts`（9）、`server/routes/methods.test.ts`（4）、`server/methods-api.test.ts`（1，隔离 HTTP fixture 写 `api-evidence.json`）、`src/components/bot-panel/MethodsPage.dom.test.ts`（4，happy-dom 无头 DOM）、`server/skill-command.test.ts` 新增 1 条上次使用断言（共 20）；更新 `server/saved-steps/store.test.ts` 与 `page-registry.test.ts` 对应断言。
 
 ## 验收逐条
 
@@ -32,7 +32,7 @@
 
 ## 测试与守卫结果
 
-- 新增/相关测试：`server/methods.test.ts` 8 passed、`server/routes/methods.test.ts` 4 passed、`server/methods-api.test.ts` 1 passed、`src/components/bot-panel/MethodsPage.dom.test.ts` 4 passed、`server/skill-command.test.ts` 20 passed；连同既有回归共 **11 files / 213 tests passed**（见 `targeted-tests.txt`）。
+- 新增/相关测试：`server/methods.test.ts` 9 passed、`server/routes/methods.test.ts` 4 passed、`server/methods-api.test.ts` 1 passed、`src/components/bot-panel/MethodsPage.dom.test.ts` 4 passed、`server/skill-command.test.ts` 20 passed；连同既有回归共 **11 files / 214 tests passed**（见 `targeted-tests.txt`）；另复跑 CI 失败项 `server/setup-import.e2e.test.ts` 6 passed。
 - `./node_modules/.bin/tsc -b` 与 `./node_modules/.bin/tsc -p tsconfig.server.json`：通过。
 - `./node_modules/.bin/oxlint --deny-warnings .`：0 warnings / 0 errors（7591 files）。
 - `node scripts/generate-locale.mjs --check`：19 languages valid（13217 English strings）。

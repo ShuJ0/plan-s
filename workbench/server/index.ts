@@ -2617,8 +2617,8 @@ const refusedHandoffs = createRefusedHandoffs({ bots: () => store.bots, hides: (
 const creditMoves: any = null;
 const routineHolds = CLOUD_HOME ? createRoutineHoldsHost({ dataDir: DATA_DIR, store, mcpServers: () => Object.keys(cfg.mcpServers ?? {}).length, log: (line) => console.warn(line),
   appsConnected: async () => composio.configured(cfg) ? Object.values(await composio.connectedServices(cfg)).some((service) => service.connected) : false }) : null;
-let methodsPromptFor: (botId: string) => string = () => "";
-const skillsHost = createSkillsLibraryHost({ store, cfg, appendSkillRequestCard, methodsPrompt: (botId) => methodsPromptFor(botId), engineConfig: (instanceId) => providerConfigs()[instanceId], instanceOf: (instanceId) => { const instance = registry.get(instanceId); return instance ? { instanceId, driverKind: instance.driverKind } : undefined; },
+let methodsPromptFor: (botId: string, onlySkills?: ReadonlySet<string>) => string = () => "";
+const skillsHost = createSkillsLibraryHost({ store, cfg, appendSkillRequestCard, methodsPrompt: (botId, onlySkills) => methodsPromptFor(botId, onlySkills), engineConfig: (instanceId) => providerConfigs()[instanceId], instanceOf: (instanceId) => { const instance = registry.get(instanceId); return instance ? { instanceId, driverKind: instance.driverKind } : undefined; },
   projectVmWorkspace: (bot, threadId) => !CLOUD_HOME && !cloudGuestOpened(threadId) && (chosenPin(store.taskByThread(bot.id, threadId)) ?? bot.computer) === "vm" && (localVmEffectiveMode(cfg) !== "pool" || localVmSeatPool.affinitySeat(threadId) !== null)
     ? localVmTargetForStatus(bot.id, threadId).workspaceDir : undefined });
 const { listBotSkills, readBotSkillFile } = skillsHost;  const lentMcp = createLentMcp({ cfg: () => cfg, keys: mcpKeys, computers: sharedComputers, policy: (servers) => managedPolicy.filterMcp(servers), bot: (id) => store.bot(id), principal: (turn) => (CLOUD_TEAM || !botLending() ? null : sharedComputerPrincipal(turn)), notice: (turn) => (CLOUD_HOME ? cloudLendingRefusalNotice(turn) : null), refusal: (turn) => (CLOUD_HOME ? cloudLendingRefusalForBot(turn) : null), ready: async (turn) => { await lendingMemory?.prime(turn.botId); }, mint: (turn) => mintInternalCapability({ ...turn, kind: "lent", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }), active: (turn) => activeInternalGenerationByThread.get(turn.threadId) === turn.generation, origin: `http://127.0.0.1:${PORT}`, personal: CLOUD_PERSONAL, place: CLOUD_HOME ? "My Cloud" : "this server" }); // Security: a team Cloud lends nothing, so nobody's own computer serves its bots.
@@ -9034,7 +9034,7 @@ const methodShelf = createMethodShelf({
   touchPage: (pageId, at) => { publishedPages.store.touch(pageId, at); },
   runRoutine: (routineId) => routines?.runNow(routineId) ?? null,
 });
-methodsPromptFor = (botId) => methodShelf.prompt(botId);
+methodsPromptFor = (botId, onlySkills) => methodShelf.prompt(botId, onlySkills);
 ROUTES.push(...createMethodRoutes({
   bot: (id) => store.bot(id),
   visibleFor: (auth) => visibleTo(viewerFor(auth)),

@@ -200,7 +200,8 @@ export interface MethodShelf {
   list(botId: string, options?: { coldOnly?: boolean; now?: number }): MethodShelfSnapshot;
   card(botId: string, handle: string, now?: number): MethodCard | null;
   invoke(botId: string, handle: string): { status: number; body: Record<string, unknown> };
-  prompt(botId: string): string;
+  /** `onlySkills` keeps the chat prompt to the skills this turn's engine already sees (no duplicate native/imported skills). */
+  prompt(botId: string, onlySkills?: ReadonlySet<string>): string;
 }
 
 export function createMethodShelf(deps: MethodShelfDeps): MethodShelf {
@@ -243,8 +244,13 @@ export function createMethodShelf(deps: MethodShelfDeps): MethodShelf {
       }
       return { status: 200, body: { ...result, method: built(botId, now).entries.get(handle)?.card ?? null } };
     },
-    prompt(botId) {
-      return built(botId).prompt;
+    prompt(botId, onlySkills) {
+      if (!onlySkills) return built(botId).prompt;
+      return buildMethodShelf({
+        skills: deps.skills(botId).filter((skill) => onlySkills.has(skill.name)),
+        burgers: deps.burgers(), recipes: deps.recipes(botId), routines: deps.routines(botId),
+        runs: deps.runs(), pages: deps.pages(botId), now: clock(),
+      }).prompt;
     },
   };
 }

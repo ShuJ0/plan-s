@@ -76,7 +76,7 @@ export interface SkillsLibraryHostDeps {
   /** A configured Local VM workspace for the Skills page, without starting or reserving a VM. */
   projectVmWorkspace?(bot: BotRecord, threadId: string): string | undefined;
   /** The Method shelf prompt, listing the bot's five existing stores by name and how to call each one. */
-  methodsPrompt?(botId: string): string;
+  methodsPrompt?(botId: string, onlySkills?: ReadonlySet<string>): string;
 }
 
 /** The engine instance a turn runs on. */
@@ -392,10 +392,15 @@ export function createSkillsLibraryHost(deps: SkillsLibraryHostDeps) {
       const listed = listedImports(bot, available);
       const thread = threadId ?? bot.threadId;
       const project = thread ? projectInUse(bot, thread, cwd, instance, assigned) : [];
+      const promptSkills = new Set([
+        ...resolveBotSkills(bot.id, assigned).filter((skill) => skill.enabled).map((skill) => skill.name),
+        ...listed.map((skill) => skill.name),
+        ...project.map((skill) => skill.name),
+      ]);
       return (skillsSystemPrompt(bot.id, assigned, threadId === undefined ? undefined : conversationStartedAt(threadId)) +
         importedSkillsPrompt(listed, available.length - listed.length) + projectSkillsPrompt(project) +
         (skillsLibraryEnabled(cfg) || !skillBurgerEnabled(cfg) ? "" : workflowSkillsPrompt(bot.id, undefined, new Set(listSkills(bot.id).map((skill) => skill.name))))) +
-        (deps.methodsPrompt?.(bot.id) ?? ""); // with the library on, saved workflows are every-bot library skills already
+        (deps.methodsPrompt?.(bot.id, promptSkills) ?? ""); // with the library on, saved workflows are every-bot library skills already
     },
 
     /** The imported skills a turn links into its task folder: the same ones its index lists, so an engine that loads

@@ -139,6 +139,20 @@ describe("the Method shelf reads the five existing stores", () => {
     expect(ranRoutine).toBe("routine-1");
     expect(shelf.invoke("b1", "skill:missing")).toMatchObject({ status: 404 });
   });
+
+  it("keeps the chat prompt to the skills the turn's engine already sees when filtered", () => {
+    const shelf = createMethodShelf({
+      skills: () => sources().skills, burgers: () => sources().burgers, recipes: () => sources().recipes,
+      routines: () => sources().routines, runs: () => sources().runs, pages: () => sources().pages,
+      touchSkill: () => {}, touchBurger: () => {}, touchRecipe: () => {}, touchPage: () => {},
+      runRoutine: () => null, now: () => NOW,
+    });
+    const prompt = shelf.prompt("b1", new Set(["standup"]));
+    expect(prompt).toContain("standup (skill, /standup)");
+    expect(prompt).not.toContain("order-audit");
+    expect(prompt).toContain("invoice-check (multi-step skill");
+    expect(prompt).toContain("trigger_id routine-1");
+  });
 });
 
 describe("saving a card uses the bot's proposed name and no category", () => {
