@@ -1,7 +1,10 @@
+import type { RoutineCronSchedule } from "../../shared/routine-schedule";
+
 /** Joining the room never starts audio automatically. */
 export type CalendarCallSchedule =
   | { type: "once"; at: number }
-  | { type: "daily"; time: string; weekdays: number[] };
+  | { type: "daily"; time: string; weekdays: number[] }
+  | RoutineCronSchedule;
 
 export type CalendarCallAttachmentKind = "file" | "image";
 

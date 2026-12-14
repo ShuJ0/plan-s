@@ -43,6 +43,7 @@ const { initialState } = await import("@/state/store");
 const { EventDetails, EventEditor, RoutineEditor } = await import("./RoutineCalendarPage");
 const { TriggersPage: RoutinesPage } = await import("./TriggersPage");
 const { scheduleLabel } = await import("@/lib/schedule-label");
+const { t } = await import("@/lib/i18n");
 
 afterAll(() => vi.unstubAllGlobals());
 
@@ -295,6 +296,57 @@ describe("routine editor", () => {
 
   it("marks the routine's repeat choice", () => {
     expect(editor(routine)).toMatch(/aria-pressed="true"[^>]*>Every day</);
+  });
+
+  it("shows the local-time-zone hint for legacy daily data", () => {
+    const hint = t("routines.schedule.legacyDailyHint");
+    expect(hint).toContain("local time zone");
+    expect(editor(routine)).toContain(hint);
+    expect(details(routineItem(routine)).html).toContain(hint);
+    expect(scheduleLabel(routine.schedule)).toContain(t("routines.schedule.localTime"));
+  });
+
+  it("writes Daily, Weekdays and Every week as browser-zone cron schedules", () => {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const seedAt = new Date(2026, 11, 14, 12, 0).getTime();
+    const saveEdited = (saved: Routine, repeat?: string) => {
+      fixture.values = [];
+      fixture.api.mockClear();
+      const props = { seed: { kind: "routine" as const, at: seedAt, durationMinutes: 30, botIds: [bot.id], routine: saved }, bots: [bot], onClose: vi.fn(), onSavedCall: vi.fn() };
+      let tree = capture(() => EventEditor(props));
+      if (repeat) { click(buttons(tree).get(repeat)); tree = capture(() => EventEditor(props)); }
+      click(buttons(tree).get("Save"));
+      const [path, init] = fixture.api.mock.calls.at(-1) as unknown as [string, { method: string; body: string }];
+      const body = JSON.parse(init.body) as Record<string, unknown>;
+      return { path, method: init.method, body, schedule: body.schedule };
+    };
+    const daily = saveEdited(routine);
+    expect(daily.path).toBe(`/api/routines/${routine.id}`);
+    expect(daily.schedule).toEqual({ type: "cron", expression: "30 6 * * *", timeZone: zone });
+    expect(saveEdited({ ...routine, schedule: { type: "daily", time: "06:30", weekdays: [1, 2, 3, 4, 5] } }).schedule)
+      .toEqual({ type: "cron", expression: "30 6 * * 1-5", timeZone: zone });
+    expect(saveEdited(routine, "Every week").schedule)
+      .toEqual({ type: "cron", expression: `30 6 * * ${new Date(seedAt).getDay()}`, timeZone: zone });
+  });
+
+  it("creates new routines and calls with browser-zone cron schedules instead of daily", () => {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const at = new Date(2026, 11, 14, 9, 0).getTime();
+    for (const [kind, path] of [["routine", "/api/routines"], ["call", "/api/calendar-calls"]] as const) {
+      fixture.values = [];
+      fixture.api.mockClear();
+      const props = { seed: { kind, at, durationMinutes: 30, botIds: [bot.id], name: "Morning brief", description: "Summarise my inbox." }, bots: [bot], onClose: vi.fn(), onSavedCall: vi.fn() };
+      let tree = capture(() => EventEditor(props));
+      click(buttons(tree).get("Every day"));
+      tree = capture(() => EventEditor(props));
+      click(buttons(tree).get("Save") ?? buttons(tree).get("Schedule call"));
+      const [calledPath, init] = fixture.api.mock.calls.at(-1) as unknown as [string, { method: string; body: string }];
+      expect(calledPath).toBe(path);
+      expect(init.method).toBe("POST");
+      expect(JSON.parse(init.body)).toMatchObject({
+        schedule: { type: "cron", expression: "0 9 * * *", timeZone: zone },
+      });
+    }
   });
 
   it("opens More options for a schedule the basics cannot show", () => {

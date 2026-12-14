@@ -29,7 +29,7 @@ import { pathForFile } from "@/components/ComposerAttachments";
 import { previousResultsThread, ResultsDestination, resultsOfPlace, RoutineAudience } from "@/components/routines/ResultsDestination";
 import { RoutineOptionCheckbox } from "@/components/routines/RoutineOptionCheckbox";
 import { CronScheduleFields, CronSchedulePreview } from "@/components/routines/CronScheduleFields";
-import { cronChoiceFor, cronDraftFor, cronEditorValue, isCronChoice, type CronChoice } from "@/components/routines/cron-editor";
+import { calendarScheduleForEditor, cronChoiceFor, cronDraftFor, cronEditorValue, isCronChoice, localDateForWeekday, simpleCronFor, type CalendarRecurrenceChoice, type CronChoice } from "@/components/routines/cron-editor";
 import { partlyDone, routineRunLabel, routineRunsOn, routineRunText, routineRunTime, routineScheduleState } from "@/lib/routine-display";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { useShowThreads } from "@/lib/thread-preferences";
@@ -84,7 +84,6 @@ const EVENT_DURATION_OPTIONS = Array.from({ length: 240 / CALENDAR_SLOT_MINUTES 
 
 export type EventKind = "routine" | "call";
 export type RoutinesLayout = "day" | "week" | "list";
-type CalendarRecurrenceChoice = "none" | "daily" | "weekdays" | "weekly" | "custom";
 type RecurrenceChoice = CalendarRecurrenceChoice | "interval" | "limit_reset" | CronChoice;
 type IntervalDayChoice = "every-day" | "weekdays" | "custom";
 type IntervalWindowChoice = "all-day" | "custom";
@@ -162,23 +161,11 @@ function recurrenceFor(schedule: RoutineSchedule | CalendarCall["schedule"], at:
   if (schedule.type === "once") return "none";
   if (schedule.type === "limit_reset") return "limit_reset";
   if (schedule.type === "interval") return "interval";
-  if (schedule.type === "cron") return cronChoiceFor(schedule);
+  if (schedule.type === "cron") return simpleCronFor(schedule)?.choice ?? cronChoiceFor(schedule);
   if (schedule.weekdays.length === 7) return "daily";
   if (schedule.weekdays.join(",") === "1,2,3,4,5") return "weekdays";
   if (schedule.weekdays.length === 1 && schedule.weekdays[0] === new Date(at).getDay()) return "weekly";
   return "custom";
-}
-
-function makeCalendarSchedule(choice: CalendarRecurrenceChoice, at: number, weekdays: number[]): CalendarCall["schedule"] {
-  if (choice === "none") return { type: "once", at };
-  const selected = choice === "daily"
-    ? ALL_DAYS
-    : choice === "weekdays"
-      ? WEEKDAYS
-      : choice === "weekly"
-        ? [new Date(at).getDay()]
-        : weekdays;
-  return { type: "daily", time: toLocalTimeInput(at), weekdays: [...selected].sort() };
 }
 
 function makeRoutineSchedule(
@@ -194,7 +181,7 @@ function makeRoutineSchedule(
   },
 ): RoutineScheduleInput {
   if (choice === "interval") return { type: "interval", everyMinutes, ...interval };
-  return makeCalendarSchedule(choice, at, weekdays);
+  return calendarScheduleForEditor(choice, at, weekdays);
 }
 
 function AttachmentChips({
@@ -310,8 +297,11 @@ export function EventEditor({
           ? atLocalTime(seed.at, existingCall.schedule.time)
           : seed.at;
   const schedule = existingRoutine?.schedule ?? existingCall?.schedule ?? { type: "once" as const, at: initialAt };
-  const [date, setDate] = useState(toLocalDateInput(initialAt));
-  const [startTime, setStartTime] = useState(toLocalTimeInput(initialAt));
+  const simpleCron = schedule.type === "cron" ? simpleCronFor(schedule) : null;
+  const [date, setDate] = useState(simpleCron?.choice === "weekly"
+    ? localDateForWeekday(seed.at, simpleCron.weekdays[0] ?? new Date(seed.at).getDay())
+    : toLocalDateInput(initialAt));
+  const [startTime, setStartTime] = useState(simpleCron?.time ?? toLocalTimeInput(initialAt));
   const [durationMinutes, setDurationMinutes] = useState(existingRoutine?.durationMinutes ?? existingCall?.durationMinutes ?? seed.durationMinutes);
   const [timeoutMinutes, setTimeoutMinutes] = useState<number | null>(
     existingRoutine?.timeoutMinutes ?? null,
@@ -325,7 +315,7 @@ export function EventEditor({
   const [limitReset, setLimitReset] = useState<LimitResetChoice>(schedule.type === "limit_reset" ? schedule : { engine: seed.limitReset?.engine ?? "", repeat: "once" });
   const [cronDraft, setCronDraft] = useState(() => cronDraftFor(schedule.type === "cron" ? schedule : undefined, initialAt));
   const [cronChanged, setCronChanged] = useState(false);
-  const [weekdays, setWeekdays] = useState(schedule.type === "daily" ? schedule.weekdays : [new Date(initialAt).getDay()]);
+  const [weekdays, setWeekdays] = useState(schedule.type === "daily" ? schedule.weekdays : simpleCron?.weekdays ?? [new Date(initialAt).getDay()]);
   const [intervalMinutes, setIntervalMinutes] = useState(schedule.type === "interval" ? schedule.everyMinutes : 15);
   const [intervalDays, setIntervalDays] = useState<IntervalDayChoice>(() => intervalDayChoice(schedule));
   const [intervalWeekdays, setIntervalWeekdays] = useState(() => schedule.type === "interval" && schedule.weekdays?.length
@@ -507,8 +497,9 @@ export function EventEditor({
         const response = await editorRequest(existingRoutine ? `/api/routines/${existingRoutine.id}` : "/api/routines", { method: existingRoutine ? "PATCH" : "POST", body: JSON.stringify(input) });
         dispatch({ type: "routinePatched", routine: response.routine });
       } else {
-        if (recurrence === "interval" || recurrence === "limit_reset" || isCronChoice(recurrence)) throw new Error(t("routines.error.callSchedule"));
-        const nextSchedule = makeCalendarSchedule(recurrence, at, weekdays);
+        if (recurrence === "interval" || recurrence === "limit_reset") throw new Error(t("routines.error.callSchedule"));
+        const nextSchedule = isCronChoice(recurrence) ? cron?.schedule : calendarScheduleForEditor(recurrence, at, weekdays);
+        if (!nextSchedule) throw new Error(cron?.error || t("routines.error.invalidSchedule"));
         const input: CalendarCallInput = {
           name,
           description,
@@ -612,16 +603,17 @@ export function EventEditor({
                   <option value="weekdays">{t("routines.repeat.weekdaysOption")}</option>
                   <option value="weekly">{t("routines.schedule.weeklyOn", { day: dayName(new Date(at).getDay()) })}</option>
                   <option value="custom">{t("routines.repeat.selectedWeekdays")}</option>
-                  {kind === "routine" && <><option value="monthly">{t("routines.repeat.monthly")}</option><option value="yearly">{t("routines.repeat.yearly")}</option><option value="cron">{t("routines.repeat.customCron")}</option></>}
+                  <option value="monthly">{t("routines.repeat.monthly")}</option><option value="yearly">{t("routines.repeat.yearly")}</option><option value="cron">{t("routines.repeat.customCron")}</option>
                   {kind === "routine" && <option value="limit_reset">{t("routines.limitReset.option")}</option>}
                 </Select>
               </div>
   );
   const scheduleNote = kind === "routine" && <RoutineScheduleNote />;
+  const legacyDailyHint = schedule.type === "daily" ? <p data-legacy-daily-hint="" className="text-[11px] leading-relaxed text-ink-secondary">{t("routines.schedule.legacyDailyHint")}</p> : null;
   const repeatDetails = (
     <>
               {recurrence === "limit_reset" && kind === "routine" && <LimitResetFields value={limitReset} botEngine={bots.find((bot) => bot.id === (lockedBotId ?? botIds[0]))?.modelSelection?.instanceId} onChange={setLimitReset} />}
-              {isCronChoice(recurrence) && kind === "routine" && cron && <CronScheduleFields choice={recurrence} value={cronDraft} onChange={(draft) => { setCronDraft(draft); setCronChanged(true); }} runs={cron.runs} error={cron.error} />}
+              {isCronChoice(recurrence) && cron && <CronScheduleFields choice={recurrence} value={cronDraft} onChange={(draft) => { setCronDraft(draft); setCronChanged(true); }} runs={cron.runs} error={cron.error} />}
               {recurrence === "custom" && (
                 <div className="flex flex-wrap gap-1.5">
                   {DAY_NAMES.map((label, day) => <button key={label} type="button" onClick={() => setWeekdays((current) => current.includes(day) ? (current.length === 1 ? current : current.filter((value) => value !== day)) : [...current, day].sort())} className={cn("size-8 rounded-full text-[10px] font-semibold", weekdays.includes(day) ? "bg-accent text-white" : "bg-inset text-ink-secondary hover:bg-raised hover:text-ink")}>{dayName(day).charAt(0).toLocaleUpperCase(intlLocale())}</button>)}
@@ -875,6 +867,7 @@ export function EventEditor({
                 {repeatSelect}
                 {scheduleNote}
                 {repeatDetails}
+                {legacyDailyHint}
                 {runLimitControls}
               </div>
             </div>
@@ -898,6 +891,7 @@ export function EventEditor({
                   ))}
                 </div>
                 {!repeatChoices.some(([choice]) => choice === recurrence) && <div className="text-[12px] text-ink-secondary">{t("routines.editor.customRepeat")}</div>}
+                {legacyDailyHint}
               </div>
             </div>
           )}
@@ -978,6 +972,7 @@ export function EventEditor({
                     {repeatSelect}
                     {scheduleNote}
                     {repeatDetails}
+                    {legacyDailyHint}
                     {runLimitControls}
                   </div>
                   {resultsControl}
@@ -1284,6 +1279,7 @@ export function EventDetails({
   const resultsTitle = !resultsThreadId
     ? t("routines.results.main")
     : resultsOwner?.tasks?.find((task) => task.threadId === resultsThreadId)?.title ?? resultsOwner?.name ?? t("routines.results.missing");
+  const drawerSchedule = (routine ?? call)?.schedule;
 
   return (
     <aside aria-label={t("routines.drawer.label")} className="flex h-full w-[min(310px,100vw)] shrink-0 flex-col border-l border-hairline/40 bg-panel">
@@ -1315,10 +1311,11 @@ export function EventDetails({
           </div>
         </DrawerField>
         {isRoomGoal && goalGroupId && <DrawerField label={t("routines.drawer.group")}><div className="text-[13px] text-ink">{goalGroup?.name ?? t("routines.drawer.groupUnavailable")}</div></DrawerField>}
-        {(routine || call) && (
+        {drawerSchedule && (
           <DrawerField label={t("routines.drawer.schedule")}>
-            <div className="text-[13px] text-ink">{scheduleLabel((routine ?? call)!.schedule)}</div>
-            {routine?.schedule.type === "cron" && <div className="mt-2"><CronSchedulePreview schedule={routine.schedule} paused={!routine.enabled} /></div>}
+            <div className="text-[13px] text-ink">{scheduleLabel(drawerSchedule)}</div>
+            {drawerSchedule.type === "daily" && <div className="mt-1.5 text-[11px] leading-relaxed text-ink-secondary">{t("routines.schedule.legacyDailyHint")}</div>}
+            {drawerSchedule.type === "cron" && <div className="mt-2"><CronSchedulePreview schedule={drawerSchedule} paused={routine ? !routine.enabled : false} /></div>}
           </DrawerField>
         )}
         {description && <DrawerField label={isCall ? t("routines.drawer.agenda") : t("routines.drawer.what")}><div className="whitespace-pre-wrap text-[13px] leading-relaxed text-ink">{description}</div></DrawerField>}

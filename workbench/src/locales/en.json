@@ -9179,6 +9179,8 @@
   "routines.schedule.everyWeekday": "Every weekday",
   "routines.schedule.weeklyOn": "Weekly on {day}",
   "routines.schedule.at": "{label} at {time}",
+  "routines.schedule.localTime": "local time",
+  "routines.schedule.legacyDailyHint": "This older daily schedule follows the local time zone of this device. Saving it stores the time zone explicitly.",
   "routines.attachment.remove": "Remove {name}",
   "routines.interval.endAfterFirstRun": "Choose an end date after the first run.",
   "routines.error.invalidSchedule": "Choose a valid schedule.",

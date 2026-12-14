@@ -84,11 +84,13 @@ describe("a new install with an AI working", () => {
   it("lands straight in Workbench's chat: no screens, no test message, the greeting arriving part by part", async () => {
     await show();
     for (const gone of ["Meet Workbench", "Next", "Introducing your Chief of Staff", "Create Chief of Staff", "Hand off any task"]) expect(text()).not.toContain(gone);
+    for (const routineUi of ["New routine", "Create routine", "New automation", "Create automation"]) expect(text()).not.toContain(routineUi);
     expect(host.querySelector("h1, [role=dialog], [data-demo-composer]")).toBeNull();
     expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
     expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "maus", patch: { welcomed: true } });
     expect(introStaged("maus"), "its first messages arrive one at a time").toBe(true);
     expect(f.checks, "nothing is sent to the AI").toEqual([]);
+    expect(f.api.mock.calls.some(([path]) => String(path).includes("/routines"))).toBe(false);
     expect(completed()).toEqual([{ reason: "completed", at: "chat", replay: false }]);
     await act(async () => {});
     expect(saved()).toEqual([{ onboarding: expect.objectContaining({ version: WELCOME_VERSION, hintsSeen: [MET_CHIEF_HINT, ...whatsNew] }) }]);

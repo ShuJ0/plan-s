@@ -41,8 +41,9 @@ afterEach(() => {
 function open() {
   const onClose = vi.fn();
   const onSavedCall = vi.fn();
+  const seedAt = Date.now() + 3_600_000;
   flushSync(() => root.render(createElement(QuickComposer, {
-    seed: { kind: "call", at: Date.now() + 3_600_000, durationMinutes: 30, botIds: [bot.id] },
+    seed: { kind: "call", at: seedAt, durationMinutes: 30, botIds: [bot.id] },
     bots: [bot],
     onClose,
     onMore: vi.fn(),
@@ -50,7 +51,7 @@ function open() {
     onSavedCall,
   })));
   const input = host.querySelector<HTMLInputElement>('input[aria-label]')!;
-  return { input, onClose, onSavedCall };
+  return { input, onClose, onSavedCall, seedAt };
 }
 
 function type(input: HTMLInputElement, value: string) {
@@ -85,11 +86,13 @@ describe("calendar quick composer with an input method", () => {
   });
 
   it("still creates the event on a plain Enter", async () => {
-    const { input, onClose, onSavedCall } = open();
+    const { input, onClose, onSavedCall, seedAt } = open();
     type(input, "Weekly review");
     press(input);
     await vi.waitFor(() => expect(fixture.api).toHaveBeenCalledOnce());
     expect(fixture.api).toHaveBeenCalledWith("/api/calendar-calls", expect.objectContaining({ method: "POST" }));
+    const [, init] = fixture.api.mock.calls[0] as unknown as [string, { body: string }];
+    expect(JSON.parse(init.body).schedule).toEqual({ type: "once", at: seedAt });
     await vi.waitFor(() => expect(onSavedCall).toHaveBeenCalledOnce());
     expect(onClose).toHaveBeenCalledOnce();
   });

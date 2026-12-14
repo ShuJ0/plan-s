@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { setLocale } from "./i18n";
 import { intervalLabel, scheduleLabel, scheduleSentence, whenLabel } from "./schedule-label";
 
 describe("schedule labels", () => {
@@ -43,6 +44,14 @@ describe("schedule labels", () => {
     expect(scheduleSentence({ type: "daily", time: "09:00", weekdays: [0, 1, 2, 3, 4, 5, 6] })).toMatch(/^every day at /);
     expect(scheduleSentence({ type: "daily", time: "09:00", weekdays: [3] })).toMatch(/^weekly on Wed at /);
     expect(scheduleSentence({ type: "once", at: Date.UTC(2026, 8, 5, 12) })).toMatch(/^once on /);
+  });
+
+  it("marks legacy daily schedules as following the machine's local time zone", () => {
+    const legacy = { type: "daily" as const, time: "09:00", weekdays: [0, 1, 2, 3, 4, 5, 6] };
+    expect(scheduleLabel(legacy)).toContain("local time");
+    setLocale("zh");
+    expect(scheduleLabel(legacy)).toContain("按本机时区");
+    setLocale("en");
   });
 
   it("labels a change by time today and by date otherwise", () => {

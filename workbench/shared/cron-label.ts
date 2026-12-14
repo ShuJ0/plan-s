@@ -13,6 +13,20 @@ export type CronPreset =
   | { kind: "weekly"; weekday: number; time: string }
   | { kind: "monthlyNth"; nth: keyof typeof ORDERS; weekday: number; time: string };
 
+/** The five-field cron expression for a familiar preset. */
+export function cronFromPreset(preset: CronPreset): string {
+  const [hour, minute] = preset.time.split(":").map(Number);
+  switch (preset.kind) {
+    case "everyDay": return `${minute} ${hour} * * *`;
+    case "monthlyLastDay": return `${minute} ${hour} L * *`;
+    case "monthlyDay": return `${minute} ${hour} ${preset.day} * *`;
+    case "yearly": return `${minute} ${hour} ${preset.day} ${preset.month + 1} *`;
+    case "weekdays": return `${minute} ${hour} * * 1-5`;
+    case "weekly": return `${minute} ${hour} * * ${preset.weekday}`;
+    case "monthlyNth": return `${minute} ${hour} * * ${preset.weekday}#${preset.nth === "last" ? "L" : preset.nth}`;
+  }
+}
+
 export function cronPreset(expression: string): CronPreset | null {
   const [minute, hour, day, month, weekday] = expression.trim().split(/\s+/);
   if (!/^\d+$/.test(minute ?? "") || !/^\d+$/.test(hour ?? "")) return null;
