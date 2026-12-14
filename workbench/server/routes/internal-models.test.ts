@@ -13,7 +13,7 @@ const engine = (instanceId: string, ids: readonly string[], extra: Partial<MenuE
 const current: ModelSelection = { instanceId: "claude", model: "claude-sonnet-5" };
 const opens = () => null;
 const modelMenu = (input: Omit<Parameters<typeof menuOf>[0], "down"> & { down?: (engine: MenuEngine) => EngineHint | null }) => menuOf({ down: () => null, ...input });
-const notInstalled: EngineHint = { why: "not installed", connect: "install it in Settings → AI → Providers" };
+const notInstalled: EngineHint = { why: "not installed", connect: "install it in Settings → AI → AI services" };
 
 describe("modelMenu", () => {
   it("keeps a 2,000-model catalog to a short list, its current model first, and counts the rest", () => {
@@ -95,10 +95,10 @@ describe("modelMenu", () => {
   it("marks an engine unusable with start_thread's own reason after a few refusals, without checking the rest of a big catalog", () => {
     const grok = engine("grok", Array.from({ length: 500 }, (_, i) => `grok-${i}`));
     const refusal = vi.fn((selection: ModelSelection) => selection.instanceId === "grok" ? "Grok · grok-0 can't run now: it is signed out." : null);
-    const signedOut = (row: MenuEngine) => row.instanceId === "grok" ? { why: "not signed in", connect: "sign in with your Grok account in Settings → AI → Providers" } : null;
+    const signedOut = (row: MenuEngine) => row.instanceId === "grok" ? { why: "not signed in", connect: "sign in with your Grok account in Settings → AI → AI services" } : null;
     const menu = modelMenu({ engines: [grok, engine("claude", ["claude-sonnet-5"])], current, pinned: [], refusal, signedOut });
     expect(menu.engines).toEqual([
-      { instanceId: "grok", name: "Grok", unusable: "Grok · grok-0 can't run now: it is signed out.", connect: "sign in with your Grok account in Settings → AI → Providers" },
+      { instanceId: "grok", name: "Grok", unusable: "Grok · grok-0 can't run now: it is signed out.", connect: "sign in with your Grok account in Settings → AI → AI services" },
       { instanceId: "claude", name: "Claude", models: ["claude-sonnet-5"] },
     ]);
     expect(refusal.mock.calls.filter(([selection]) => selection.instanceId === "grok")).toHaveLength(3);
@@ -124,10 +124,10 @@ describe("modelMenu", () => {
   });
 
   it("names an engine with no models yet and one whose settings can't be read, each with why and how to connect", () => {
-    const signIn: EngineHint = { why: "not signed in", connect: "sign in with your Google account in Settings → AI → Providers" };
+    const signIn: EngineHint = { why: "not signed in", connect: "sign in with your Google account in Settings → AI → AI services" };
     const engines = [engine("claude", ["claude-sonnet-5"]), engine("antigravity", []), engine("kimi", [])];
     const down = (row: MenuEngine) => row.instanceId === "antigravity" ? signIn : row.instanceId === "kimi" ? notInstalled : null;
-    const broken = [{ name: "Mine", hint: { why: "its saved settings can't be read", connect: "fix or remove it in Settings → AI → Providers" } }];
+    const broken = [{ name: "Mine", hint: { why: "its saved settings can't be read", connect: "fix or remove it in Settings → AI → AI services" } }];
     expect(modelMenu({ engines, current, pinned: [], refusal: opens, down, broken }).unavailable).toEqual([
       { engines: ["Antigravity"], ...signIn }, { engines: ["Kimi"], ...notInstalled }, { engines: ["Mine"], ...broken[0]!.hint },
     ]);

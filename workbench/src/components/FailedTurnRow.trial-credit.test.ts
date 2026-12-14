@@ -60,7 +60,7 @@ describe("a turn the trial's Claude credit refused", () => {
 
   it("is told apart by its words alone, whichever engine the turn ran on", () => {
     const html = renderToStaticMarkup(createElement(FailedTurnRow, { tool: stored("used_up"), engine: undefined }));
-    expect(html).toContain("Your trial Claude credit is used up. Sign in with your own Claude or ChatGPT account, or add an API key, to keep your bots working.");
+    expect(html).toContain("Your trial Claude credit is used up. Sign in with your own Claude or ChatGPT account, or add an access key, to keep your bots working.");
     expect(html).toContain("Connect your own AI");
   });
 });

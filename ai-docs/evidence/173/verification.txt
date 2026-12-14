@@ -1,0 +1,32 @@
+# #173 验证记录（2026-12-14，Asia/Shanghai）
+
+环境：workbench/，Node v24.22.3，pnpm 10.33.0。
+
+## 通过项
+
+1) 定向测试（词表唯一来源、Simple Details、画布既有测试、locale 契约、DeepSeek 显示名）
+   ./node_modules/.bin/vitest run src/locales/normal-mode-vocabulary.test.ts src/components/BotSettingsDialog.simple.test.ts src/components/bot-panel/CanvasEntry.dom.test.ts src/components/bot-panel/canvas-copy.test.ts src/components/bot-panel/DetailsTab.test.ts src/locales src/lib/engine-name.test.ts
+   -> Test Files 21 passed (21), Tests 188 passed | 3 todo (191)
+
+2) 普通模式文案扫描（normal-mode-scan.json）
+   25 个 Simple 模式 copy 前缀，en+zh 共检查 8642 条值；禁止清单 21 词，允许清单/产品名不误杀；violations = 0。
+
+3) 类型检查 / lint / locale 校验
+   ./node_modules/.bin/tsc -b && ./node_modules/.bin/tsc -p tsconfig.server.json  -> exit 0
+   ./node_modules/.bin/oxlint --deny-warnings . -> 0 warnings, 0 errors
+   node scripts/generate-locale.mjs --check -> locale catalogs valid (19 languages, 13151 English strings)
+
+4) 全量前端/库/locale 测试（src/components, src/lib, src/locales, shared）
+   ./node_modules/.bin/vitest run src/components src/lib src/locales shared --maxWorkers=6
+   -> Test Files 1137 passed + 2 time-boundary flakes (TriggerCard 2, automations 1; rerun at 00:05 CST passed 57/57); 12608 passed tests; see final-broad-tests.txt
+
+5) 受影响 server 合同测试
+   ./node_modules/.bin/vitest run server/chat-notices.test.ts server/comms.test.ts server/drivers/claude-elicitation.test.ts server/routes/bot-messages.test.ts server/routes/burst.test.ts server/routes/tts.test.ts server/routine-lines.test.ts server/user-errors.test.ts src/lib/approval-request-contract.test.ts src/lib/server-word-contracts.test.ts src/lib/tts/index.test.ts
+   -> Test Files 11 passed (11), Tests 709 passed (709)
+
+## 未执行 / 未验
+
+- verify-onboarding-ui.ts 的实时无头 fixture 扫描：本机执行 ui launch 尝试失败（agent-browser open failed: CDP response channel closed；且本机约束不操作可见桌面/GUI），未取得 UI handle，因此未实跑该脚本；脚本内已挂 normalModeCopyViolations 断言，待 CI/有可用无头 fixture 的环境复跑。
+- 冷跑 3 人：未做（见 cold-run.md）。
+- 未生成截图；以测试文件、scan json、命令输出作为文件证据。
+- 中文包长尾（issue out of scope）未做；en/zh 按唯一来源改动，其余语言包保留既有译文，i18n source-hashes 已刷新。

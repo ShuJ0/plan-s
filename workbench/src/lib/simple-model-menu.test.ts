@@ -148,7 +148,7 @@ describe("Ollama in the Simple model menu", () => {
   });
 
   it("keeps the API key heading for another OpenAI-compatible server", () => {
-    expect(menu([openaiKey]).groups.map((group) => group.label)).toEqual(["OpenAI · API key"]);
+    expect(menu([openaiKey]).groups.map((group) => group.label)).toEqual(["OpenAI · Access key"]);
   });
 });
 
@@ -177,7 +177,7 @@ describe("the Simple model menu", () => {
 
   it("lists every ready provider at once: the current one first, then sign-ins, API keys and local engines", () => {
     const built = menu([codex, openaiKey, pi, claude(), claudeKey]);
-    expect(built.groups.map((group) => group.label)).toEqual(["Claude", "OpenAI", "OpenAI · API key", "Claude · API key", "pi"]);
+    expect(built.groups.map((group) => group.label)).toEqual(["Claude", "OpenAI", "OpenAI · Access key", "Claude · Access key", "pi"]);
     expect(rows(built, 1)).toEqual(["GPT-5.6", "GPT-5.6 mini", "GPT-5.5"]);
     expect(rows(built, 3)).toEqual(["Sonnet 5", "Fable 5.1"]);
   });
@@ -309,7 +309,7 @@ describe("the Simple model menu", () => {
 
   it("says on the current model when the thread follows its bot, and offers no follow row then", () => {
     const built = menu([claude()], { bot: { name: "Pepper", selection: sonnet, follows: true } });
-    expect(built.current!.meta).toBe("Pepper's model");
+    expect(built.current!.meta).toBe("Pepper's AI");
     expect(built.follow).toBe(false);
     expect(menu([claude()]).follow).toBe(false);
   });
@@ -386,7 +386,7 @@ describe("custom ACP engine with a discovered catalog", () => {
   // A customAcp engine (e.g. Devin) ships a discovered catalog whose options are NOT marked
   // `custom`; the menu must list them instead of collapsing to hand-added models only.
   const devin = engine("devin", "customAcp", "Devin", "custom", [
-    { id: "agent-default", label: "Agent default", custom: true },
+    { id: "agent-default", label: "Bot default", custom: true },
     { id: "swe-2-high", label: "SWE-2", variants: [{ id: "medium", label: "Medium" }, { id: "high", label: "High" }, { id: "max", label: "Max" }] },
     { id: "deepseek-v4-1-flash-high", label: "DeepSeek V4.1 Flash" },
   ]);
@@ -395,7 +395,7 @@ describe("custom ACP engine with a discovered catalog", () => {
   it("shows the selected catalog model as current and lists the other models", () => {
     const built = menu([devin], { selection: devinSelection, bot: { name: "Pepper", selection: devinSelection } });
     expect(built.current?.label).toBe("SWE-2");
-    expect(rows(built)).toEqual(["DeepSeek V4.1 Flash", "Agent default"]);
+    expect(rows(built)).toEqual(["DeepSeek V4.1 Flash", "Bot default"]);
   });
 });
 

@@ -104,7 +104,7 @@ describe("what Workbench says first", () => {
   it("as the Chief: who it is, what it does here, and that it is looking around, never by the person's name", () => {
     const said = [
       "Hey! I'm Workbench. I'm new here.",
-      "I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.",
+      "I'm here to be your lead bot. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.",
       "I'm taking a look around to see if there's anything I can pick up for you. I'll follow up in a moment.",
     ];
     expect(introLines({ name: "Workbench", chief: true })).toEqual(said);
@@ -116,14 +116,14 @@ describe("what Workbench says first", () => {
     expect(introLines({ name: "Workbench", chief: false })[0]).toBe("Hi! I'm Workbench, your helper for everything here.");
     expect(introLines({ name: "Workbench", chief: false, person: "Ada" })[0]).toBe("Hi Ada! I'm Workbench, your helper for everything here.");
     const member = introLines({ name: "Workbench", chief: false, team: "Acme" });
-    expect(member[1]).toBe("Ask me how to do anything here. I can set up bots, apps and routines with you. On Acme, I'm here for you and look after your own bots.");
+    expect(member[1]).toBe("Ask me how to do anything here. I can set up bots, apps and automations with you. On Acme, I'm here for you and look after your own bots.");
   });
 
   it("follows up on what it found, never naming the AI it thinks with", () => {
     const none = { apps: [], bots: 0, routines: 0 };
-    expect(followupLine({ ai: "own", ...none })).toBe("I looked around and nothing's waiting on you yet. There's no unfinished work, no other bots or routines, and no apps are connected so far. If you'd like me to keep an eye on your day, I can connect your email and calendar so I can flag what matters each morning. Just say the word, or hand me whatever's on your plate today.");
-    expect(followupLine({ ai: "own", apps: [], bots: 1, routines: 3 })).toContain("You have 1 other bot and 3 routines, and no apps are connected so far.");
-    expect(followupLine({ ai: "own", apps: [], bots: 2, routines: 0 })).toContain("You have 2 other bots and no routines,");
+    expect(followupLine({ ai: "own", ...none })).toBe("I looked around and nothing's waiting on you yet. There's no unfinished work, no other bots or automations, and no apps are connected so far. If you'd like me to keep an eye on your day, I can connect your email and calendar so I can flag what matters each morning. Just say the word, or hand me whatever's on your plate today.");
+    expect(followupLine({ ai: "own", apps: [], bots: 1, routines: 3 })).toContain("You have 1 other bot and 3 automations, and no apps are connected so far.");
+    expect(followupLine({ ai: "own", apps: [], bots: 2, routines: 0 })).toContain("You have 2 other bots and no automations,");
     expect(followupLine({ ai: "own", apps: ["Gmail", "GitHub"], bots: 0, routines: 0 })).toBe("I looked around and nothing's waiting on you yet. I can already use Gmail and GitHub. Hand me whatever's on your plate today, or ask me to set up a bot for something you do every week.");
     expect(followupLine({ ai: "own", apps: ["Gmail", "GitHub", "Slack", "Notion", "Linear"], bots: 0, routines: 0 })).toContain("Gmail, GitHub, Slack, and 2 more");
     expect(followupLine({ ai: "none", ...none })).toBe(t("helperIntro.followup.noAi"));
@@ -143,21 +143,21 @@ describe("in the chat (Simple mode)", () => {
     const first = host.querySelector<HTMLElement>('[data-helper-line="0"]')!;
     expect(first.dataset.chatBubble, "the chat's own Simple bubble").toBe("simple");
     expect(first.className).toContain(SIMPLE_BOT_BUBBLE);
-    expect(chips()).toEqual(["apps", "phone", "cloud"]);
+    expect(chips()).toEqual(["apps", "cloud"]);
     expect(f.calls).not.toContain("/api/phones");
-    expect([...host.querySelectorAll("[data-helper-step]")].map((node) => node.textContent)).toEqual(["Connect email & calendar", "Connect your phone", "Try Cloud"]);
+    expect([...host.querySelectorAll("[data-helper-step]")].map((node) => node.textContent)).toEqual(["Connect email & calendar", "Try Cloud"]);
     expect(f.followups, "only a first run asks for a follow-up").toEqual([]);
   });
 
 
-  it("shows three chips at most, AI first, and one tapped makes room for the next", async () => {
+  it("shows the chips AI first, and one tapped leaves for the next", async () => {
     f.state = { ...f.state, instances: [claude(false)] };
     await show();
     expect(lines()[3]).toBe(t("helperIntro.followup.noAi"));
-    expect(chips()).toEqual(["ai", "apps", "phone"]);
-    await act(async () => { host.querySelector<HTMLElement>('[data-helper-step="phone"]')!.click(); });
-    expect(f.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "toggleAppSettings", section: "phone" }));
     expect(chips()).toEqual(["ai", "apps", "cloud"]);
+    await act(async () => { host.querySelector<HTMLElement>('[data-helper-step="apps"]')!.click(); });
+    expect(f.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "togglePlugins", open: true, surface: "apps" }));
+    expect(chips()).toEqual(["ai", "cloud"]);
   });
 
   it("opens the Connect an AI dialog in place from its chip, not Settings", async () => {
@@ -180,7 +180,7 @@ describe("in the chat (Simple mode)", () => {
     f.local = true;
     f.found = { skills: [{ name: "pdf", source: "claudeCode" }], tools: [] };
     await show();
-    expect(chips()).toEqual(["apps", "import", "phone"]);
+    expect(chips()).toEqual(["apps", "import", "cloud"]);
     expect(chipAction("import")).toEqual({ type: "toggleAppSettings", open: true, section: "import" });
   });
 
@@ -201,7 +201,7 @@ describe("in the chat (Simple mode)", () => {
 
   it("opens the app's own flow for each chip", () => {
     expect(chipAction("apps")).toEqual({ type: "togglePlugins", open: true, surface: "apps" });
-    expect(chipAction("phone")).toMatchObject({ type: "toggleAppSettings", section: "phone" });
+    expect(chipAction("notify")).toMatchObject({ type: "toggleAppSettings", section: "notifications" });
     expect(chipAction("cloud")).toEqual({ type: "openCloudAdd", source: "app_onboarding" });
   });
 
@@ -232,11 +232,11 @@ describe("as a first run lands in the chat", () => {
     await tick(INTRO_TIMING.followup - 1);
     expect(lines()).toHaveLength(3);
     await tick(1);
-    expect(lines()[3], "the server's counts").toContain("You have 2 other bots and no routines");
+    expect(lines()[3], "the server's counts").toContain("You have 2 other bots and no automations");
     expect(host.querySelector("[data-helper-typing]")).toBeNull();
     expect(chips()).toEqual([]);
     await tick(INTRO_TIMING.chips);
-    expect(chips()).toEqual(["apps", "phone", "cloud"]);
+    expect(chips()).toEqual(["apps", "cloud"]);
     await show();
     expect(f.followups, "never asked twice").toHaveLength(1);
   });
@@ -286,7 +286,7 @@ describe("as a first run lands in the chat", () => {
     await show();
     expect(f.followups).toHaveLength(1);
     expect(lines()).toHaveLength(4);
-    expect(chips()).toEqual(["apps", "phone", "cloud"]);
+    expect(chips()).toEqual(["apps", "cloud"]);
   });
 });
 
@@ -298,7 +298,7 @@ describe("in Advanced mode", () => {
     expect(host.textContent).toContain(t("helperIntro.title", { name: "Workbench" }));
     expect(host.textContent).toContain(t("helperIntro.chief"));
     expect(host.querySelector('[data-helper-ask="helperIntro.ask.overview"]')).not.toBeNull();
-    expect(chips()).toEqual(["bots", "apps", "phone", "cloud"]);
+    expect(chips()).toEqual(["bots", "apps", "cloud"]);
     expect(host.querySelector("[data-helper-line]"), "no Simple bubbles").toBeNull();
     expect(f.followups).toEqual([]);
   });
@@ -314,7 +314,6 @@ describe("in Advanced mode", () => {
     expect(setupAction("ai")).toEqual({ type: "toggleAppSettings", open: true, section: "engines" });
     expect(setupAction("bots")).toEqual({ type: "newBot" });
     expect(setupAction("apps")).toEqual({ type: "togglePlugins", open: true, surface: "apps" });
-    expect(setupAction("phone")).toMatchObject({ type: "toggleAppSettings", section: "phone" });
     expect(setupAction("cloud")).toEqual({ type: "openCloudAdd", source: "app_onboarding" });
   });
 });

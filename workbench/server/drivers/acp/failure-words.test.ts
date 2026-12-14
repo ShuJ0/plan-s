@@ -13,7 +13,7 @@ describe("acpRuntimeFailure: an MCP server that failed to connect at session sta
   it("names any other MCP server that could not be set up", () => {
     const error = new Error("mcp-client(github): initial connection or tool synchronization failed");
     expect(acpRuntimeFailure(error, "DeepSeek Harness")).toMatchObject({
-      message: "The \"github\" MCP server couldn't be set up, so DeepSeek Harness couldn't start this reply. Try again, or switch this bot to another AI.",
+      message: "The \"github\" connected service couldn't be set up, so DeepSeek Harness couldn't start this reply. Try again, or switch this bot to another AI.",
       text: { key: "chat.notice.acpMcpServerFailed", params: { server: "github", provider: "DeepSeek Harness" } },
     });
   });

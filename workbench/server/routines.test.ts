@@ -564,7 +564,7 @@ describe("a run left waiting for the person", () => {
     expect(h.manager.listRuns().find((run) => run.threadId === "thread-1")?.status).toBe("running");
     if (overlap === "skip") {
       expect(realRuns(h.manager.listRuns())).toHaveLength(1);
-      expect(h.manager.listRuns().filter((run) => run.skipped)).toMatchObject([{ status: "missed", error: "Skipped because the previous run of this routine is still running", seenAt: day2 }]);
+      expect(h.manager.listRuns().filter((run) => run.skipped)).toMatchObject([{ status: "missed", error: "Skipped because the previous run of this automation is still running", seenAt: day2 }]);
       expect(h.manager.listRoutines()[0]).toMatchObject({ skippedRuns: 1, lastSkippedAt: day2 });
       expect(h.deferred).toEqual([]);
     } else {
@@ -584,10 +584,10 @@ describe("a run left waiting for the person", () => {
     }
 
     const missed = h.manager.listRuns().filter((run) => run.status === "missed");
-    expect(missed).toEqual([expect.objectContaining({ error: "Skipped 23 scheduled runs because the previous run of this routine is still waiting", scheduledFor: monday + minutes(10),
+    expect(missed).toEqual([expect.objectContaining({ error: "Skipped 23 scheduled runs because the previous run of this automation is still waiting", scheduledFor: monday + minutes(10),
       skipped: expect.objectContaining({ count: 23, firstAt: monday + minutes(10), lastAt: monday + minutes(120), told: true }) })]);
     expect(missed[0]).not.toHaveProperty("seenAt");
-    expect(h.failed).toEqual([expect.objectContaining({ id: missed[0]!.id, error: "Skipped 6 scheduled runs because the previous run of this routine is still waiting" })]);
+    expect(h.failed).toEqual([expect.objectContaining({ id: missed[0]!.id, error: "Skipped 6 scheduled runs because the previous run of this automation is still waiting" })]);
     expect(h.manager.listRuns().find((run) => run.threadId === "thread-1")?.status).toBe("waiting");
     expect(h.interruptedTurns).toEqual([]);
     expect(h.started).toHaveLength(1);

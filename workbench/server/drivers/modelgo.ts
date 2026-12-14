@@ -64,7 +64,7 @@ export const ModelgoDriver: ProviderDriver<ModelgoConfig> = {
   install: {
     docsUrl: MODELGO_URL,
     settings: "connections",
-    signInCommand: "Save a ModelGo API key in Settings → AI → Providers, or set MODELGO_API_KEY on the server.",
+    signInCommand: "Save a ModelGo API key in Settings → AI → AI services, or set MODELGO_API_KEY on the server.",
   },
   decodeConfig,
   defaultConfig: () => decodeConfig({}),
@@ -117,8 +117,8 @@ export const ModelgoDriver: ProviderDriver<ModelgoConfig> = {
       requestBody: (model, messages, stream) => ({ model, messages, stream }),
       httpErrorLabel: "ModelGo",
       plainRefusal: chatRefusal,
-      missingKeyError: "Save a ModelGo API key in Settings → AI → Providers, or set MODELGO_API_KEY.",
-      unavailableReason: "No ModelGo API key — open Settings → AI → Providers.",
+      missingKeyError: "Save a ModelGo API key in Settings → AI → AI services, or set MODELGO_API_KEY.",
+      unavailableReason: "No ModelGo API key — open Settings → AI → AI services.",
       serverUnavailable: async () => {
         if (apiKey && !catalog.options.length) await refreshModels();
         return apiKey && !catalog.options.length ? { reason: "ModelGo listed no models for this key. Check the key in the ModelGo console, then check again." } : null;

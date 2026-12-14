@@ -2076,7 +2076,7 @@ describe("ACP turns (fake CLI)", () => {
     const failed = await recorder.until((e) => e.type === "runtime.error") as { message: string; text?: unknown };
     expect(failed.text).toEqual({ key: "chat.notice.acpNodeTooOld",
       params: { provider: SELECT_MODEL_SUPPORT.displayName, needed: "999.0.0", found: expect.stringMatching(/^\d+\.\d+\.\d+$/) } });
-    expect(failed.message).toMatch(/ needs Node\.js 999\.0\.0 or newer, but this computer has Node\.js \d+\.\d+\.\d+\. Update Node\.js/);
+    expect(failed.message).toMatch(/ needs a newer installation component \(999\.0\.0 or newer\), but this computer has \d+\.\d+\.\d+\. Update it from nodejs\.org/);
     expect(await recorder.until((e) => e.type === "turn.completed")).toMatchObject({ ok: false });
   });
 

@@ -204,7 +204,7 @@ export const GUEST_CLAUDE_PERMISSIONS = {
 
 const DRIVER_KIND = "claudeAgent";
 
-const NO_ANTHROPIC_KEY = "No Anthropic API key — open Settings → AI → Providers.";
+const NO_ANTHROPIC_KEY = "No Anthropic API key — open Settings → AI → AI services.";
 
 export interface ClaudeConfig {
   cli: string;

@@ -58,6 +58,12 @@ export function toolkitName(slug: string): string {
   return TOOLKIT_NAMES[slug] ?? slug[0] + slug.slice(1).toLowerCase();
 }
 
+/** Agents-tool actions whose English label is not just the humanized action name. */
+const TEAM_ACTION_LABELS: Record<string, string> = {
+  run_workflow: "Run skill",
+  workflow_edit: "Skill edit",
+};
+
 /** Composio names its tools TOOLKIT_ACTION_WORDS, all upper case. */
 const COMPOSIO_TOOL = /^([A-Z][A-Z0-9]+)_([A-Z0-9_]+)$/;
 
@@ -212,7 +218,7 @@ function researchCallLabel(input: unknown): { label: string; labelKey: string } 
 const ownApp = (app: string): Pick<Described, "app" | "appKey"> => ({ app, ...(Object.hasOwn(APP_KEYS, app) ? { appKey: APP_KEYS[app] } : {}) });
 
 const ownAction = (app: string, action: string, keys: Record<string, string>): Described =>
-  ({ ...ownApp(app), label: humanize(action), ...(Object.hasOwn(keys, action) ? { labelKey: keys[action] } : {}) });
+  ({ ...ownApp(app), label: TEAM_ACTION_LABELS[action] ?? humanize(action), ...(Object.hasOwn(keys, action) ? { labelKey: keys[action] } : {}) });
 
 export function describeTool(name: string, input?: unknown): { app: string | null; label: string } {
   const { app, label } = describedTool(name, input);

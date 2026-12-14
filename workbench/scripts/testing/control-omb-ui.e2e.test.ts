@@ -183,10 +183,10 @@ describe("control-omb ui drives the real renderer", () => {
     const masked = () => evaluate(`${row}.querySelector('[data-key-masked]')?.textContent ?? null`);
     const replace = () => evaluate(`${row}.querySelector('[data-key-replace]').click(); true`);
     const type = async (text: string) => {
-      await click("OpenAI-compatible API key");
+      await click("OpenAI-compatible access key");
       await evaluate(`${input}.select(); true`);
       await ui("press", info.ui, "--keys", "Backspace");
-      if (text) await ui("type", info.ui, "--name", "OpenAI-compatible API key", "--text", text);
+      if (text) await ui("type", info.ui, "--name", "OpenAI-compatible access key", "--text", text);
     };
     const enter = () => ui("press", info.ui, "--keys", "Enter");
     await evaluate(`(() => {
@@ -233,7 +233,7 @@ describe("control-omb ui drives the real renderer", () => {
     await replace();
     await type("not a key at all");
     await enter();
-    await expect.poll(rowText, { timeout: 10_000 }).toContain("That doesn't look like an API key");
+    await expect.poll(rowText, { timeout: 10_000 }).toContain("That doesn't look like an access key");
     expect(await evaluate("window.keySaves")).toBe(1);
     mkdirSync(evidenceDir, { recursive: true });
     await ui("screenshot", info.ui, "--out", join(evidenceDir, "provider-key-refused.png"));
@@ -244,7 +244,7 @@ describe("control-omb ui drives the real renderer", () => {
     await expect.poll(rowText, { timeout: 10_000 }).toContain("Didn't work: Fixture save rejected");
     await expect.poll(() => evaluate(`${input}?.value ?? null`), { timeout: 10_000 }).toBe("fixture-replacement-key");
     await evaluate("window.rejectKeySave = false");
-    await click("OpenAI-compatible API key");
+    await click("OpenAI-compatible access key");
     await enter();
     await expect.poll(() => evaluate(`${input} ?? null`), { timeout: 10_000 }).toBe(null);
     await expect.poll(() => evaluate("window.keyTests.length")).toBe(3);
@@ -280,7 +280,7 @@ describe("control-omb ui drives the real renderer", () => {
     // The picker sets this chat's model only; the bot's own model stays for its other chats.
     const threadModel = async () => (await savedBot()).tasks.find((task: any) => task.threadId === originalBot.threadId).modelSelection.model;
     await ui("click", info.ui, "--name", originalLabel);
-    await expect.poll(async () => (await ui("snapshot", info.ui)).snapshot, { timeout: 10_000 }).toContain("Pepper's model");
+    await expect.poll(async () => (await ui("snapshot", info.ui)).snapshot, { timeout: 10_000 }).toContain("Pepper's AI");
     mkdirSync(evidenceDir, { recursive: true });
     await ui("screenshot", info.ui, "--out", join(evidenceDir, "model-picker.png"));
     await ui("click", info.ui, "--name", nextModel.label);

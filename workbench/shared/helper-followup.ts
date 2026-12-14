@@ -24,14 +24,14 @@ export const FOLLOWUP_APP_NAMES = 3;
 
 export const FOLLOWUP_ENGLISH = {
   "helperIntro.followup.found": "I looked around and nothing's waiting on you yet.",
-  "helperIntro.followup.empty": "There's no unfinished work, no other bots or routines, and no apps are connected so far.",
+  "helperIntro.followup.empty": "There's no unfinished work, no other bots or automations, and no apps are connected so far.",
   "helperIntro.followup.counts": "You have {bots} and {routines}, and no apps are connected so far.",
   "helperIntro.followup.botsNone": "no other bots",
   "helperIntro.followup.botOne": "1 other bot",
   "helperIntro.followup.bots": "{count} other bots",
-  "helperIntro.followup.routinesNone": "no routines",
-  "helperIntro.followup.routineOne": "1 routine",
-  "helperIntro.followup.routines": "{count} routines",
+  "helperIntro.followup.routinesNone": "no automations",
+  "helperIntro.followup.routineOne": "1 automation",
+  "helperIntro.followup.routines": "{count} automations",
   "helperIntro.followup.offer": "If you'd like me to keep an eye on your day, I can connect your email and calendar so I can flag what matters each morning. Just say the word, or hand me whatever's on your plate today.",
   "helperIntro.followup.apps": "I can already use {apps}. Hand me whatever's on your plate today, or ask me to set up a bot for something you do every week.",
   "helperIntro.followup.more": "{count} more",

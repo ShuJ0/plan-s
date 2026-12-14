@@ -96,7 +96,7 @@ describe("BotModelBadge", () => {
     expect(mark).toContain(GEMINI_PATH);
     expect(mark).toContain('aria-label="Model: Gemini 3 (Google Gemini) · Connection: Work gateway"');
     expect(botTooltip({ ...bot("gateway", "google/gemini-3"), title: " Research ", chiefOfStaff: true }, [gateway]))
-      .toBe("Atlas · Research · Chief of Staff · Model: Gemini 3 (Google Gemini) · Connection: Work gateway");
+      .toBe("Atlas · Research · Lead bot · Model: Gemini 3 (Google Gemini) · Connection: Work gateway");
   });
 
   it("draws nothing for an engine that is not installed", () => {

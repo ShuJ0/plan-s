@@ -75,7 +75,7 @@ describe("BotListItem", () => {
     const teammateDot = opening(teammate, "teammate-wait-dot");
     expect(teammateDot).toContain("size-2.5");
     expect(teammateDot).not.toContain("size-4");
-    expect(teammate).toContain('class="min-w-0 overflow-hidden whitespace-nowrap">Waiting on a teammate…</span>');
+    expect(teammate).toContain('class="min-w-0 overflow-hidden whitespace-nowrap">Waiting on another bot…</span>');
     expect(teammate).toContain("truncate text-[13px] leading-[18px] text-ink-secondary");
     expect(teammate).not.toContain("font-semibold text-warning");
 
@@ -239,18 +239,18 @@ describe("BotListItem", () => {
   it("marks the Chief of Staff with one crown after the name, not a line of its own", () => {
     const markup = renderRow(bot({ chiefOfStaff: true, title: "Developer" }));
     expect(markup).toContain('data-testid="chief-crown"');
-    expect(markup).toContain('aria-label="Chief of Staff"');
+    expect(markup).toContain('aria-label="Lead bot"');
     expect(markup.indexOf('data-testid="chief-crown"')).toBeGreaterThan(markup.indexOf(">Atlas<"));
     expect(markup.indexOf('data-testid="bot-role"')).toBeGreaterThan(markup.indexOf('data-testid="chief-crown"'));
     expect(markup).not.toContain("Chief of Staff</span>");
-    expect(markup).toContain('title="Atlas · Developer · Chief of Staff"');
+    expect(markup).toContain('title="Atlas · Developer · Lead bot"');
 
     expect(renderRow(bot())).not.toContain("Chief of Staff");
   });
 
   it("keeps the title in an icons-only row's name and tooltip", () => {
     const icons = renderRow(bot({ chiefOfStaff: true, title: "  Developer " }), "icons");
-    expect(icons).toContain('aria-label="Atlas · Developer · Chief of Staff"');
+    expect(icons).toContain('aria-label="Atlas · Developer · Lead bot"');
     expect(icons).toContain('title="Atlas · Developer"');
     const untitled = renderRow(bot(), "icons");
     expect(untitled).toContain('aria-label="Atlas"');
@@ -348,7 +348,7 @@ describe("BotListItem", () => {
     expect(markup).toContain('data-testid="teammate-wait-dot"');
     expect(markup).not.toContain('data-testid="working-dot"');
     expect(markup).not.toContain("animate-status-pulse");
-    expect(markup).toContain("Waiting on a teammate…");
+    expect(markup).toContain("Waiting on another bot…");
   });
 
   it("marks a bot whose last turn failed with a red dot, kept apart from the orange waiting badge", () => {

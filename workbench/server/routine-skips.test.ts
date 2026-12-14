@@ -24,11 +24,11 @@ describe("occurrences skipped for one cause", () => {
     const make = () => { const row = run(`row-${runs.length}`, "queued"); runs.push(row); return row; };
     const cause = { behind: "blocker", why: "routines.server.part.stillRunning" as const };
     expect(recordSkip(runs, make, cause, 1 * MINUTE, 1 * MINUTE)).toMatchObject({ added: true, tell: false });
-    expect(runs).toEqual([expect.objectContaining({ status: "missed", finishedAt: MINUTE, seenAt: MINUTE, error: "Skipped because the previous run of this routine is still running",
+    expect(runs).toEqual([expect.objectContaining({ status: "missed", finishedAt: MINUTE, seenAt: MINUTE, error: "Skipped because the previous run of this automation is still running",
       errorCode: "routines.server.skippedOne", errorParams: { why: "routines.server.part.stillRunning" }, skipped: { count: 1, firstAt: MINUTE, lastAt: MINUTE, behind: "blocker" } })]);
     for (let minute = 2; minute <= 180; minute += 1) expect(recordSkip(runs, make, cause, minute * MINUTE, minute * MINUTE).added).toBe(false);
     expect(runs).toHaveLength(1);
-    expect(runs[0]).toMatchObject({ finishedAt: 180 * MINUTE, error: "Skipped 180 scheduled runs because the previous run of this routine is still running",
+    expect(runs[0]).toMatchObject({ finishedAt: 180 * MINUTE, error: "Skipped 180 scheduled runs because the previous run of this automation is still running",
       errorCode: "routines.server.skippedMany", errorParams: { count: 180, why: "routines.server.part.stillRunning" }, skipped: { count: 180, firstAt: MINUTE, lastAt: 180 * MINUTE } });
   });
 
@@ -38,7 +38,7 @@ describe("occurrences skipped for one cause", () => {
     recordSkip(runs, make, { behind: "first", why: "routines.server.part.stillRunning" }, 1, 1);
     recordSkip(runs, make, { behind: "no-start:first", why: "routines.server.part.computerNoStart" }, 2, 2);
     expect(runs.map((row) => [row.skipped?.behind, row.error])).toEqual([
-      ["first", "Skipped because the previous run of this routine is still running"],
+      ["first", "Skipped because the previous run of this automation is still running"],
       ["no-start:first", "Skipped because its cloud desktop has not started, so its next tries are spaced out"],
     ]);
   });
@@ -61,7 +61,7 @@ describe("occurrences skipped for one cause", () => {
     const make = () => { const row = run(`row-${runs.length}`, "queued"); runs.push(row); return row; };
     const cause = { behind: "worker", why: "routines.server.part.stillRunning" as const };
     recordSkip(runs, make, cause, 40, 45, { count: 3, scheduledFor: 10 });
-    expect(runs[0]).toMatchObject({ error: "Skipped 4 scheduled runs because the previous run of this routine is still running", skipped: { count: 4, firstAt: 10, lastAt: 40 } });
+    expect(runs[0]).toMatchObject({ error: "Skipped 4 scheduled runs because the previous run of this automation is still running", skipped: { count: 4, firstAt: 10, lastAt: 40 } });
     recordSkip(runs, make, cause, 70, 75, { count: 2, scheduledFor: 50 });
     expect(runs).toHaveLength(1);
     expect(runs[0]!.skipped).toMatchObject({ count: 7, firstAt: 10, lastAt: 70 });

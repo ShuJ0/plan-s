@@ -404,8 +404,8 @@ describe("Google Gemini (Antigravity) accounts share one card", () => {
     for (const view of ["full", "chat"] as const) {
       await render(view);
       if (view === "chat") await click(container.querySelector('[data-simple-engine="antigravity"] button') ?? undefined);
-      const advanced = [...container.querySelectorAll("details > summary")].map((item) => item.textContent).filter((text) => text?.startsWith("CLI path and updates"));
-      expect(advanced).toEqual(["CLI path and updates · Personal", "CLI path and updates · Work"]);
+      const advanced = [...container.querySelectorAll("details > summary")].map((item) => item.textContent).filter((text) => text?.startsWith("Command-line app path and updates"));
+      expect(advanced).toEqual(["Command-line app path and updates · Personal", "Command-line app path and updates · Work"]);
       expect(container.textContent).toContain("/opt/work/agy_acp_server.par");
       expect(container.querySelector('[data-hide-engine="antigravity-work"]')).toBeTruthy();
     }

@@ -26,9 +26,9 @@ const render = (props: ComponentProps<typeof KeyRow>) => renderToStaticMarkup(cr
 describe("an empty key row", () => {
   it("is a calm field with the key's shape, show and hide, one Save and where to get a key", () => {
     const html = render({ id: "anthropic" });
-    expect(html).toContain("Anthropic API key");
-    expect(html).toContain("Claude models, billed per token");
-    expect(html).toMatch(/<input[^>]*type="password"[^>]*placeholder="sk-ant-…"[^>]*aria-label="Anthropic API key"[^>]*value=""/);
+    expect(html).toContain("Anthropic access key");
+    expect(html).toContain("Claude models, billed by usage");
+    expect(html).toMatch(/<input[^>]*type="password"[^>]*placeholder="sk-ant-…"[^>]*aria-label="Anthropic access key"[^>]*value=""/);
     expect(html).toContain('aria-label="Show key"');
     expect(html.match(/data-key-save=/g)).toHaveLength(1);
     expect(html).toMatch(/data-key-save="true"[^>]*disabled=""/);
@@ -44,7 +44,7 @@ describe("a saved key", () => {
     fixture.config = { anthropic: { configured: true, last4: "a1b2" } };
     const html = render({ id: "anthropic" });
     expect(html).toContain("••••••••a1b2");
-    expect(html).toContain("Anthropic API key is saved and ends in a1b2");
+    expect(html).toContain("Anthropic access key is saved and ends in a1b2");
     expect(html).toContain(">Connected<");
     expect(html).toContain("data-key-replace");
     expect(html).toContain("data-key-remove");
@@ -80,7 +80,7 @@ describe("a saved key", () => {
       snapshot: { state: "available", authenticated: false }, models: { default: "m", options: [] } } as unknown as InstanceInfo];
     const html = render({ id: "openai" });
     expect(html).toContain(">Didn&#x27;t work<");
-    expect(html).toContain("Didn&#x27;t work: The provider rejected this key.");
+    expect(html).toContain("Didn&#x27;t work: The AI service rejected this access key.");
     expect(html).toContain("••••••••a1b2");
     expect(html).toContain("data-key-replace");
   });

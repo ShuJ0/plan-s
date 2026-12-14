@@ -86,7 +86,7 @@ describe("every credential has one home on the keys page", () => {
 
   it("names each section plainly and says what each row is for in one line", () => {
     expect(KEY_SECTIONS.map((section) => t(section.titleKey))).toEqual([
-      "AI providers", "Your own model servers", "Voice and calls", "Computers and browser", "Apps and tools", "Helpers and pictures",
+      "AI services", "Your own model servers", "Voice and calls", "Computers and browser", "Apps and tools", "Helpers and pictures",
     ]);
     for (const entry of KEY_CATALOG) {
       const purpose = t(entry.purposeKey);
@@ -105,7 +105,7 @@ describe("every credential has one home on the keys page", () => {
     const config = { openai: { configured: true, last4: "a1b2" } } as ConfigStatus;
     expect(savedState(live, config)).toEqual({ configured: true, last4: "a1b2" });
     expect(t(live.labelKey)).toBe("OpenAI key");
-    expect(t(keyEntry("openai").labelKey)).toBe("OpenAI API key");
+    expect(t(keyEntry("openai").labelKey)).toBe("OpenAI access key");
   });
 
   it("never shows Cloud's included voices on the ElevenLabs Live key row: Live calls need the person's own key", () => {

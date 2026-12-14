@@ -23,7 +23,7 @@ vi.mock("./PhoneSetupFlow", () => ({
 
 const { RichMessageRow, richRowKind } = await import("./RichMessageRow");
 
-const TEXT = "AI sign-in: the person signs in to their AI accounts in Settings → AI → Providers.";
+const TEXT = "AI sign-in: the person signs in to their AI accounts in Settings → AI → AI services.";
 const message = { id: "m1", role: "bot", kind: "text", text: TEXT, settingsCard: { id: "ai-sign-in" } } as unknown as Message;
 const off = { on: false, since: null };
 const state = (tailscale: object = off, extra: Partial<CompanionState> = {}) => ({ enabled: false, keepAwake: false, port: 8810, devices: [], pairing: null, notices: [], routes: { wifi: off, relay: off, https: off, tailscale }, ...extra });

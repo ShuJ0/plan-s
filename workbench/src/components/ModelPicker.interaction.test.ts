@@ -193,7 +193,7 @@ describe("ModelPicker with a signed-out or missing Claude", () => {
     const opened = open(bot("codex", "gpt-5.6"));
     expect(rail(opened)!.props.instances.map((instance) => instance.instanceId)).toEqual(["codex"]);
     expect(opened.html).not.toContain('aria-label="Claude"');
-    expect(opened.html).toContain("Model providers and accounts");
+    expect(opened.html).toContain("AI services and accounts");
   });
 });
 
@@ -202,7 +202,7 @@ describe("the way into API keys", () => {
     fixture.instances = [codex];
     const opened = open(bot("codex", "gpt-5.6"));
     const entry = opened.nodes.find((node) => node.props["data-model-add-api-keys"]);
-    expect(opened.html).toContain("Add API keys");
+    expect(opened.html).toContain("Add access keys");
     (entry!.props.onClick as () => void)();
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "connections" });
   });
@@ -215,14 +215,14 @@ describe("the way into API keys", () => {
     };
     fixture.instances = [codex, openai];
     const opened = open(bot("codex", "gpt-5.6"));
-    expect(opened.html).toContain("Add or change API keys");
-    expect(opened.html).not.toContain(">Add API keys<");
+    expect(opened.html).toContain("Add or change access keys");
+    expect(opened.html).not.toContain(">Add access keys<");
   });
 
   it("ends the rail's API keys group with a way to add one", () => {
     fixture.instances = [codex];
     const opened = open(bot("codex", "gpt-5.6"));
-    expect(opened.html).toContain(">API keys<");
+    expect(opened.html).toContain(">Access keys<");
     const add = rail(opened)!.props as { onAddApiKeys?: () => void };
     add.onAddApiKeys!();
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "connections" });

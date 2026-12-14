@@ -317,7 +317,7 @@ describe("the bot panel in Simple mode", () => {
     const page = panel(bot);
     expect(shown(page)).toEqual({ tab: undefined, page: "routines" });
     expect(has(page, "role", "tablist")).toBe(false);
-    expect(ofType(page, PageHeader)!.props).toMatchObject({ back: "Details", title: "Routines" });
+    expect(ofType(page, PageHeader)!.props).toMatchObject({ back: "Details", title: "Automations" });
     expect(page.html).toContain('id="bot-settings-title"');
     (ofType(page, PageHeader)!.props.onBack as () => void)();
     expect(shown(panel(bot))).toEqual({ tab: "details", page: undefined });
@@ -647,19 +647,32 @@ describe("the avatar editor", () => {
 
 
 describe("the Details tab", () => {
-  it("holds the model, what the bot keeps, the conversations and this conversation's rows, in that order, with no switch or Thinking row", () => {
+  it("starts with what I have, where it works and what it remembers, keeps engine details folded last, and has no switch or Thinking row", () => {
     const rendered = botTab(makeBot());
     expect(ofType(rendered, ModelPicker)!.props).toMatchObject({ bot: expect.objectContaining({ id: "scout" }), threadId: "thread-scout", contained: true });
     expect(ofType(rendered, BotConversations)!.props.bot).toMatchObject({ id: "scout" });
-    const order = ['data-panel-row="model"', 'data-panel-page="memory"', 'data-panel-page="folder"', 'data-panel-card="conversations"', 'data-panel-item="find"', 'data-panel-item="activity"']
+    const order = [
+      'data-panel-card="what-i-have"', 'data-panel-page="skills"', 'data-panel-page="apps"', 'data-panel-page="routines"',
+      'data-panel-card="where-it-works"', 'data-panel-page="where"', 'data-panel-page="folder"',
+      'data-panel-card="what-it-remembers"', 'data-panel-page="memory"',
+      'data-panel-card="conversations"', 'data-panel-item="find"', 'data-panel-item="activity"',
+      'data-panel-card="engine-details"', 'data-panel-row="model"',
+    ]
       .map((marker) => rendered.html.indexOf(marker));
     expect(order.every((index) => index > -1)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(rendered.html).toContain("What I have");
+    expect(rendered.html).toContain("Where it works");
+    expect(rendered.html).toContain("What it remembers");
+    expect(rendered.html).toMatch(/<details[^>]*data-panel-engine-details/);
+    expect(rendered.html).not.toMatch(/<details[^>]*data-panel-engine-details[^>]*\bopen\b/);
+    expect(rendered.html.indexOf('data-panel-card="what-i-have"')).toBeLessThan(rendered.html.indexOf("Which AI"));
     for (const gone of ['data-panel-row="thinking"', 'data-panel-edit="soul"', 'data-panel-row="approval"', 'data-panel-row="goal"', 'data-panel-row="call-mode"',
-      'data-panel-page="apps"']) {
+      'data-panel-row="always-allow"']) {
       expect(rendered.html, gone).not.toContain(gone);
     }
     expect(rendered.html).not.toContain(">Settings<");
+    expect(rendered.html).not.toContain("data-panel-canvas");
     expect(switches(rendered.html)).toBe(0);
   });
 
@@ -898,7 +911,7 @@ describe("the Bot settings page", () => {
     expect(patch).not.toHaveBeenCalled();
   });
 
-  it.each([["auto", "Approve for me", undefined], ["edits", "Auto-accept edits", undefined], ["custom", "Custom", "Change this in Advanced mode"]] as const)(
+  it.each([["auto", "Approve for me", undefined], ["edits", "Auto-accept edits", undefined], ["custom", "Custom", "Change this in More settings"]] as const)(
     "shows a bot in %s mode as a third, selected pill it cannot pick again, beside the two choices", (mode, label, tooltip) => {
       fixture.derived.approvalMode = mode;
       const rendered = settingsPage(makeBot());
@@ -1042,7 +1055,7 @@ describe("the Computer tab", () => {
 
   it("values Where it works with the place chosen, and says where it works right now when that differs", () => {
     expect(rowValue(computer(makeBot({ computer: "cloud" })), "where")).toBe("Cloud desktop");
-    expect(rowValue(computer(makeBot({ computer: "vm" })), "where")).toBe("Private desktop");
+    expect(rowValue(computer(makeBot({ computer: "vm" })), "where")).toBeUndefined();
     const at = (surface: "local" | "browser" | undefined, extra: Partial<Bot> = {}) =>
       computer(makeBot({ ...extra, tasks: [{ threadId: "thread-scout", title: "Main", ...(surface ? { surface } : {}) }] as Bot["tasks"] })).html;
     expect(at("local")).toContain("Right now: This PC");
@@ -1085,13 +1098,23 @@ describe("the Where it works page", () => {
     expect(where(makeBot()).html).not.toContain("Self-hosted VPS");
   });
 
-  it("offers Let it choose, this computer, the bot's browser, the Cloud desktop and the private desktop, with the chosen one checked", () => {
+  it("offers Let it choose, this computer, the bot's browser and the Cloud desktop, with the chosen one checked", () => {
     // The tests run on no platform in particular, so this computer is a PC; a Mac says This Mac.
     expect(choices(where(makeBot()))).toEqual([
       ["auto", "Let it choose", false, true], ["local", "This PC", false, false], ["browser", "Browser", false, false], ["cloud", "Cloud desktop", false, false],
-      ["vm", "Private desktop", false, false],
     ]);
     expect(where(makeBot()).html).toContain('role="radiogroup"');
+  });
+
+  it("offers the private desktop only in Advanced mode", () => {
+    fixture.advanced = true;
+    try {
+      expect(choices(where(makeBot())).map(([value]) => value)).toEqual(["auto", "local", "browser", "cloud", "vm"]);
+      choose(where(makeBot()), "vm");
+      expect(patch).toHaveBeenLastCalledWith({ computer: "vm" });
+    } finally {
+      fixture.advanced = false;
+    }
   });
 
   it("saves each place through the bot patch, and sends nothing for the place already chosen", () => {
@@ -1102,8 +1125,6 @@ describe("the Where it works page", () => {
     expect(patch).toHaveBeenLastCalledWith({ computer: "local" });
     choose(rendered, "browser");
     expect(patch).toHaveBeenLastCalledWith({ computer: "browser", browser: true });
-    choose(rendered, "vm");
-    expect(patch).toHaveBeenLastCalledWith({ computer: "vm" });
     choose(where(makeBot({ computer: "cloud" })), "auto");
     expect(patch).toHaveBeenLastCalledWith({ computer: null });
     patch.mockReset();
@@ -1126,8 +1147,7 @@ describe("the Where it works page", () => {
     fixture.places.cloud = [false, false, "Not offered"];
     fixture.places.vm = [false, false, "Not offered"];
     expect(choices(where(makeBot())).map(([value]) => value)).toEqual(["auto", "local", "browser"]);
-    // A bot already kept on the private desktop still shows it, checked.
-    expect(choices(where(makeBot({ computer: "vm" }))).at(-1)).toEqual(["vm", "Private desktop", true, true]);
+    expect(choices(where(makeBot({ computer: "vm" }))).map(([value]) => value)).toEqual(["auto", "local", "browser"]);
     fixture.places.local = [false, false, "Not offered"];
     fixture.places.browser = [false, false, "Not offered"];
     expect(choices(where(makeBot())).map(([value]) => value)).toEqual(["auto"]);
@@ -1203,10 +1223,10 @@ describe("the drill-in pages", () => {
     fixture.apps = { phase: "loading", apps: [], connectedSlugs: [] };
     expect(body("apps").html).toContain("Checking…");
     fixture.apps = { phase: "unknown", apps: [], connectedSlugs: [] };
-    expect(body("apps").html).toContain("Couldn&#x27;t check your apps just now.");
+    expect(body("apps").html).toContain("Couldn&#x27;t check your connected apps just now.");
     fixture.apps = { phase: "ready", apps: [], connectedSlugs: [] };
     const empty = body("apps");
-    expect(empty.html).toContain("No apps connected yet.");
+    expect(empty.html).toContain("No connected apps yet.");
     click(find(empty, "data-panel-link", "add-app"));
     expect((fixture.dispatch as ReturnType<typeof vi.fn>).mock.calls).toEqual([
       [{ type: "toggleSettings", open: false }],
@@ -1215,14 +1235,15 @@ describe("the drill-in pages", () => {
     fixture.derived.canUseConnectedApps = false;
     fixture.apps = { phase: "ready", connectedSlugs: ["gmail"], apps: [app("gmail", "write")] };
     const cannot = body("apps");
-    expect(cannot.html).toContain("The model Scout runs on can&#x27;t use apps.");
+    expect(cannot.html).toContain("The AI Scout runs on can&#x27;t use connected apps.");
     expect(switches(cannot.html)).toBe(0);
   });
 
-  it("lists the MCP servers under the apps with a switch each, that writes the explicit list like Access", () => {
+  it("lists connected services with a switch each under a plain label in Simple", () => {
     fixture.mcp.servers = [{ name: "dodopayments-remote", enabled: true }, { name: "linear", enabled: true }];
     const rendered = body("apps");
-    expect(rendered.html).toContain("MCP servers");
+    expect(rendered.html).toContain("Connected services");
+    expect(rendered.html).not.toContain("MCP");
     expect(find(rendered, "aria-label", "Scout can use dodopayments-remote").props.checked).toBe(true);
     click(find(rendered, "aria-label", "Scout can use dodopayments-remote"));
     expect(patch).toHaveBeenLastCalledWith({ mcpServers: ["linear"] });
@@ -1237,7 +1258,7 @@ describe("the drill-in pages", () => {
     fixture.mcp.servers = [{ name: "paused", enabled: false }, { name: "linear", enabled: true, offFor: ["scout"] }];
     const rendered = body("apps");
     expect(find(rendered, "aria-label", "Scout can use paused").props).toMatchObject({ checked: false, disabled: true });
-    expect(rendered.html).toContain("Switched off in Apps");
+    expect(rendered.html).toContain("Switched off in Connected apps");
     expect(rendered.html).toContain("Off for Scout, because it doesn&#x27;t start for them.");
     expect(find(rendered, "aria-label", "Scout can use linear").props.disabled).toBe(false);
 
@@ -1247,14 +1268,14 @@ describe("the drill-in pages", () => {
     expect(patch).not.toHaveBeenCalled();
   });
 
-  it("draws no MCP card while loading or when the bot has no server, and says so when the list cannot load", () => {
+  it("draws no Connected services card while loading or when the bot has no server, and says so when the list cannot load", () => {
     fixture.mcp = { servers: null, error: false };
-    expect(body("apps").html).not.toContain("MCP servers");
+    expect(body("apps").html).not.toContain("Connected services");
     fixture.mcp = { servers: [{ name: "theirs", enabled: true, bot: "other" }], error: false };
-    expect(body("apps").html).not.toContain("MCP servers");
+    expect(body("apps").html).not.toContain("Connected services");
     fixture.mcp = { servers: null, error: true };
     const failed = body("apps");
-    expect(failed.html).toContain("Could not refresh MCP servers.");
+    expect(failed.html).toContain("Could not refresh connected services.");
     expect(switches(failed.html)).toBe(0);
   });
 

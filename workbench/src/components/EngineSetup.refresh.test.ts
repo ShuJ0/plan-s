@@ -54,7 +54,7 @@ it("does not claim install success when the returned provider probe is unavailab
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ instances: [engine] }))));
   mount(createElement(EngineSetup, { instance: engine }));
   await act(async () => button("Install Kimi here").click());
-  expect(host.textContent).toContain("installer finished, but the provider is not usable yet");
+  expect(host.textContent).toContain("installer finished, but the AI service is not usable yet");
   expect(host.textContent).not.toContain("Installation verified");
   expect(refreshModels).not.toHaveBeenCalled();
   expect(dispatch).toHaveBeenCalledWith({ type: "instances", instances: [engine] });

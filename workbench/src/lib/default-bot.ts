@@ -66,7 +66,7 @@ export function createChiefPatch(maus: DefaultBotFields, chief: { id: string } |
   return { welcomed: true, ...(maus.sidebarHidden ? { sidebarHidden: false as const } : {}), ...(chief ? {} : { chiefOfStaff: true as const }) };
 }
 
-export type SetupStep = "ai" | "bots" | "apps" | "phone" | "cloud";
+export type SetupStep = "ai" | "bots" | "apps" | "cloud";
 
 /** What Workbench's intro offers to set up in Advanced mode, each optional: only what is still to do, and on a place with
  * bots of the person's own only an AI, which nothing works without. On a Team Cloud the team's admins set those up. */
@@ -75,12 +75,12 @@ export function setupSteps(input: { aiReady: boolean; ownBots: number; onCloud: 
   const fresh = input.ownBots === 0;
   return [
     ...(input.aiReady ? [] : ["ai" as const]),
-    ...(fresh ? ["bots" as const, "apps" as const, "phone" as const] : []),
+    ...(fresh ? ["bots" as const, "apps" as const] : []),
     ...(fresh && !input.onCloud && !input.remote ? ["cloud" as const] : []),
   ];
 }
 
-export type IntroChip = "ai" | "apps" | "import" | "phone" | "notify" | "cloud";
+export type IntroChip = "ai" | "apps" | "import" | "notify" | "cloud";
 
 export interface IntroFacts {
   aiReady: boolean;
@@ -88,9 +88,8 @@ export interface IntroFacts {
   onCloud: boolean;
   team: boolean;
   remote: boolean;
-  /** Known to have a connected app or a paired phone; unknown counts as not yet. */
+  /** Known to have a connected app; unknown counts as not yet. */
   appsConnected?: boolean;
-  phonePaired?: boolean;
   /** This computer has skills or MCP servers from another AI tool to bring in. */
   importFound?: boolean;
   /** Notifications are known to be off here, and one click can turn them on; unknown counts as on. */
@@ -109,7 +108,6 @@ export function introChips(input: IntroFacts): IntroChip[] {
     ...(input.aiReady ? [] : ["ai" as const]),
     ...(fresh && !input.appsConnected ? ["apps" as const] : []),
     ...(fresh && input.importFound ? ["import" as const] : []),
-    ...(fresh && !input.phonePaired ? ["phone" as const] : []),
     ...(fresh && input.notificationsOff ? ["notify" as const] : []),
     ...(fresh && !input.onCloud && !input.remote ? ["cloud" as const] : []),
   ];

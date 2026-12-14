@@ -154,7 +154,7 @@ describe("the X card in Apps", () => {
     await mount({});
     await type("my treg key");
     await submit();
-    expect(text()).toContain("doesn't look like an API key");
+    expect(text()).toContain("doesn't look like an access key");
     expect(server.calls.filter(([method]) => method !== "GET")).toEqual([]);
   });
 

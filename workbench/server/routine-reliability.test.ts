@@ -490,7 +490,7 @@ describe("occurrences that land while an earlier run of the routine is going", (
     expect(rest).toEqual([]);
     expect(running).toMatchObject({ status: "running", threadId: "thread-1" });
     expect(skipped).toMatchObject({ status: "missed", scheduledFor: START + 10 * MINUTE, finishedAt: START + 170 * MINUTE, seenAt: START + 10 * MINUTE,
-      error: "Skipped 33 scheduled runs because the previous run of this routine is still running",
+      error: "Skipped 33 scheduled runs because the previous run of this automation is still running",
       skipped: { count: 33, firstAt: START + 10 * MINUTE, lastAt: START + 170 * MINUTE, behind: running!.id } });
     expect(h.failed).toEqual([]);
     expect(h.changed.filter((run) => run.id === skipped!.id)).toEqual([]);

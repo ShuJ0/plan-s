@@ -170,7 +170,7 @@ describe("AccessSection always-allowed list", () => {
     fixture.mcpError = true;
     fixture.servers = [{ name: "notes", enabled: true }];
     const markup = render(makeBot());
-    expect(markup).toContain("Could not refresh MCP servers.");
+    expect(markup).toContain("Could not refresh connected services.");
     expect(markup).toContain("Retry");
     expect(markup).toContain('role="alert"');
     expect(markup).toContain('disabled="" aria-label="Let this bot use notes"');
@@ -276,7 +276,7 @@ describe("Research (treg) card", () => {
   it("with neither a treg key nor a plan, asks for a treg key, opens API keys, and offers no switch", () => {
     fixture.config = { xResearch: { included: false }, treg: { configured: false } } as Partial<ConfigStatus>;
     const html = render(makeBot());
-    expect(html).toContain("Add your treg key in Settings → AI → Other services to let bots research X, companies, people and more.");
+    expect(html).toContain("Add your treg key in Settings → AI → Voices, computers, apps and images to let bots research X, companies, people and more.");
     expect(html).toMatch(new RegExp(`${SWITCH}[^>]* disabled=""`));
     expect(html).toMatch(new RegExp(`${SWITCH}[^>]*aria-checked="false"`));
     const open = capture(makeBot()).card.find((node) => node.type === "button" && typeof node.props.onClick === "function")!;

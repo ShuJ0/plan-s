@@ -166,11 +166,11 @@ describe("Computer panel tab", () => {
 
     press("Screen", "ArrowRight");
     await settle();
-    expect(selected()).toBe("Routines");
-    expect(tabStops()).toEqual(["Routines"]);
-    expect(document.activeElement).toBe(tab("Routines"));
+    expect(selected()).toBe("Automations");
+    expect(tabStops()).toEqual(["Automations"]);
+    expect(document.activeElement).toBe(tab("Automations"));
 
-    press("Routines", "ArrowLeft");
+    press("Automations", "ArrowLeft");
     await settle();
     expect(selected()).toBe("Screen");
     expect(document.activeElement).toBe(tab("Screen"));
@@ -215,7 +215,7 @@ describe("Computer panel tab", () => {
 
   it("points every selected trigger at its panel and the panel back", async () => {
     await open(makeBot());
-    for (const label of ["Screen", "Routines", "Browser", "Data"]) {
+    for (const label of ["Screen", "Automations", "Browser", "Data"]) {
       flushSync(() => tab(label).click());
       await settle();
       const trigger = tab(label);
@@ -227,7 +227,7 @@ describe("Computer panel tab", () => {
 
   it("puts every selected panel in the tab sequence", async () => {
     await open(makeBot());
-    for (const label of ["Screen", "Routines", "Browser", "Data"]) {
+    for (const label of ["Screen", "Automations", "Browser", "Data"]) {
       flushSync(() => tab(label).click());
       await settle();
       const panel = document.getElementById(tab(label).getAttribute("aria-controls")!);

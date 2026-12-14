@@ -13,7 +13,7 @@ import { ConnectPromises, useKeptOn, ConnectStep, ConnectSteps, HowThisWorks, Op
 
 const SELF_HOSTED = "self-hosted";
 
-/** Bitwarden Secrets Manager in Settings → Vault, under Bitwarden: one row with its state, and a small dialog to connect it. */
+/** Bitwarden Secrets Manager in Settings → Account & keys, under Bitwarden: one row with its state, and a small dialog to connect it. */
 export function BitwardenSecretsConnection({ status, disabled, team, onChange }: {
   status: BitwardenSecretsStatus;
   disabled: boolean;

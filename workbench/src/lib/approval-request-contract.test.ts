@@ -66,8 +66,8 @@ afterEach(() => {
 describe("approval summary from driver event through persisted card to renderer", () => {
   it.each([
     ["github", "", "github asks to continue", "github pede para continuar"],
-    ["", "", "An MCP server asks to continue", "Um servidor MCP pede para continuar"],
-    ["", "External words", "An MCP server: External words", "Um servidor MCP: External words"],
+    ["", "", "A connected app asks to continue", "Um servidor MCP pede para continuar"],
+    ["", "External words", "A connected app: External words", "Um servidor MCP: External words"],
     ["github", "External words", "github: External words", "github: External words"],
   ])("renders and speaks Claude's %s / %s without rewriting provider text", (server, words, english, portuguese) => {
     const event = claudeRequest(server!, words!);
@@ -125,13 +125,13 @@ describe("approval summary from driver event through persisted card to renderer"
     const message = persistedRequest(claudeRequest("", ""));
     message.card!.summaryCode = summaryCode;
     setLocale("pt-br");
-    expectDetails(message, "An MCP server asks to continue");
+    expectDetails(message, "A connected app asks to continue");
   });
 
   it("scrubs coded card params at the persistence boundary too", () => {
     const secret = `sk-${"b".repeat(24)}`;
     const event = claudeRequest("", "External words");
-    event.summary = `An MCP server: ${secret}`;
+    event.summary = `A connected app: ${secret}`;
     event.summaryParams = { message: secret };
     const message = persistedRequest(event);
     expect(JSON.stringify(message)).not.toContain(secret);

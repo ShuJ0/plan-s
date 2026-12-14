@@ -7,8 +7,8 @@ import { modelMenu, type MenuEngine } from "../routes/internal-models.ts";
 import { botPersona } from "../system-prompt.ts";
 import { createEngineHints, engineHint, type EngineHint, type EngineHintInput } from "./engine-hints.ts";
 
-const PROVIDERS = "Settings → AI → Providers";
-const KEYS = "Settings → AI → Other services";
+const PROVIDERS = "Settings → AI → AI services";
+const KEYS = "Settings → AI → Voices, computers, apps and images";
 const notInstalled: ProviderSnapshot = { state: "unavailable", reason: "agy: command not found" };
 const signedOut: ProviderSnapshot = { state: "available", authenticated: false };
 const driver = (kind: string) => BUILT_IN_DRIVERS.find((one) => one.driverKind === kind)!;

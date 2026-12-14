@@ -186,7 +186,7 @@ describe("backupNote", () => {
 
   it("says another sign-in to the main subscription AI is used only while the main one is signed out", () => {
     expect(backupNote(main, engine("codex-sub1", "codex"))).toBe(
-      "Another sign-in to the main AI: used only while the main one is signed out, never at its usage limit (provider terms).");
+      "Another sign-in to the main AI: used only while the main one is signed out, never at its usage limit (AI service terms).");
     expect(backupNote(engine("claude", "claudeAgent"), engine("claude-2", "claudeAgent"))).toMatch(/^Another sign-in/);
     // A key the CLI stored itself is not pay-per-use to the server's limit rule, so the note still applies.
     expect(backupNote(main, engine("codex-stored-key", "codex", { snapshot: { state: "available", account: { method: "api-key" } } }))).toMatch(/^Another sign-in/);

@@ -133,7 +133,7 @@ export interface CreateElevenLabsSessionInput {
  * the key, never ElevenLabs' raw body; `elevenlabsStatus` is ElevenLabs' own status. */
 export async function createElevenLabsLiveSession(input: CreateElevenLabsSessionInput): Promise<LiveElevenLabsSession> {
   const key = input.key.trim();
-  if (!key) throw new LiveSessionError("Add an ElevenLabs API key in Settings → AI → Other services to use Live calls.", 409);
+  if (!key) throw new LiveSessionError("Add an ElevenLabs API key in Settings → AI → Voices, computers, apps and images to use Live calls.", 409);
   const fetchImpl = input.fetchImpl ?? fetch;
   const saved = input.bot.voice?.trim() ?? "";
   const voiceId = VOICE_ID.test(saved) && await allowVoiceOverride(fetchImpl, key, input.endpoint.apiBase, input.endpoint.model) ? saved : "";
@@ -160,7 +160,7 @@ export function elevenLabsErrorMessage(status: number): string {
     case 400:
     case 422: return `ElevenLabs rejected the call settings (HTTP ${status}).`;
     case 401:
-    case 403: return "ElevenLabs rejected the API key, or the key may not use Agents. Check the ElevenLabs key in Settings → AI → Other services.";
+    case 403: return "ElevenLabs rejected the API key, or the key may not use Agents. Check the ElevenLabs key in Settings → AI → Voices, computers, apps and images.";
     case 404: return "ElevenLabs could not find the agent for calls.";
     case 429: return "ElevenLabs is limiting calls on this key right now. Try again in a moment.";
     default: return status >= 500 ? "ElevenLabs had a problem starting the call. Try again in a moment." : `ElevenLabs could not start the call (HTTP ${status}).`;

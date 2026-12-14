@@ -185,7 +185,7 @@ describe("call speech-end note", () => {
 
   it("points a Windows computer with no recognizer a call can use to the Fish Audio key's row, not to the microphone", () => {
     expect(callSpeechEndNote("speech-unavailable")).toBe("call.turns.recognizerMissing");
-    expect(t("call.turns.recognizerMissing")).toContain("Settings → AI → Other services");
+    expect(t("call.turns.recognizerMissing")).toContain("Settings → AI → Voices, computers, apps and images");
     for (const reason of ["speech-language-missing", "speech-unavailable"]) expect(callSpeechEndFix(reason), reason).toBe("fishAudio");
     for (const reason of ["helper-start-failed", "helper-exited", "speech-not-authorized", undefined]) expect(callSpeechEndFix(reason), reason).toBeNull();
     expect(listenKeyId("fish")).toBe("fishAudio");

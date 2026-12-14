@@ -137,11 +137,11 @@ describe("Simple mode's working line", () => {
     expect([...seen].some((line) => ["Thinking it through", "Mulling it over", "Working on it", "Chipping away"].includes(line))).toBe(true);
   });
 
-  it("says Teammates working while the bot waits on its teammates", () => {
+  it("says Other bots working while the bot waits on its teammates", () => {
     mode.advanced = false;
     const waiting = busyBot([ask, intro], false);
     render({ ...waiting, waitingForTeammates: true, tasks: waiting.tasks!.map((task) => ({ ...task, waitingForTeammates: true })) });
-    expect(statusLine()).toBe("Teammates working");
+    expect(statusLine()).toBe("Other bots working");
   });
 });
 

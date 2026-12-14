@@ -61,7 +61,7 @@ async function submit() {
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
 }
 
-describe("Settings → Vault: logins", () => {
+describe("Settings → Account & keys: logins", () => {
   it("lists each login by site, the sign-in hosts it also fills on, username, 2FA, source, who may use it and last use", async () => {
     fixture.api.mockResolvedValueOnce({ logins: [CARD_LOGIN, SHARED_LOGIN, TENANT_LOGIN], onePassword: OFF });
     await render();
@@ -187,10 +187,10 @@ describe("Settings → Vault: logins", () => {
     expect([how.getAttribute("aria-expanded"), long().hidden]).toEqual(["false", true]);
     await act(async () => how.click());
     expect([how.getAttribute("aria-expanded"), long().hidden]).toEqual(["true", false]);
-    expect(long().textContent).toContain("A vault is for every bot unless you choose bots for it.");
+    expect(long().textContent).toContain("An account is for every bot unless you choose bots for it.");
     const field = document.body.querySelector<HTMLInputElement>('input[name="onePasswordToken"]')!;
     expect(field.type).toBe("password");
-    expect(dialog().textContent).toContain("1Password calls it a service account token.");
+    expect(dialog().textContent).toContain("1Password calls it a service account access key.");
     expect(inDialog("Check key").disabled, "nothing to check yet").toBe(true);
     await type("onePasswordToken", "ops_fake-typed-token");
     await act(async () => inDialog("Check key").click());
@@ -293,7 +293,7 @@ describe("Settings → Vault: logins", () => {
     };
     // The wrong kind of key and half a key are caught here, before the server or 1Password is asked.
     await check("eyJhbGciOiJFUzI1NiJ9.fake-connect-token");
-    expect(alert()).toMatch(/^That isn't a service account token: those start with ops_\./u);
+    expect(alert()).toMatch(/^That isn't a service account access key: those start with ops_\./u);
     await check("ops_fake half");
     expect(alert()).toMatch(/^That isn't the whole key\./u);
     expect(fixture.api).toHaveBeenCalledTimes(1);
@@ -374,10 +374,10 @@ describe("Settings → Vault: logins", () => {
     expect([...dialog().querySelectorAll("[data-connect-promises] li")].map((line) => line.textContent)).toEqual([
       "Bots only read. Nothing in Bitwarden is changed.",
       "Bots reach only the projects this machine account can read.",
-      "The access token is kept encrypted on localhost:3000. Remove it any time, here or in Bitwarden.",
+      "The access key is kept encrypted on localhost:3000. Remove it any time, here or in Bitwarden.",
     ]);
     expect([...dialog().querySelectorAll("[data-connect-step]")].map((step) => step.querySelector("span + div span")!.textContent))
-      .toEqual(["Make an access token in Bitwarden", "Paste the access token"]);
+      .toEqual(["Make an access key in Bitwarden", "Paste the access key"]);
     await act(async () => inDialog("Open Bitwarden").click());
     expect(fixture.opened).toEqual(["https://vault.bitwarden.com"]);
     expect(dialog().querySelector("[data-bitwarden-secrets-guide]")!.closest("[hidden]"), "the long explanation waits behind How this works").not.toBeNull();
@@ -408,9 +408,9 @@ describe("Settings → Vault: logins", () => {
     expect([...dialog().querySelectorAll("[data-connect-promises] li")].map((line) => line.textContent)).toEqual([
       "Bots only read. Nothing in Bitwarden is changed.",
       "Bots reach everything this Bitwarden account can see, so use an account made for them.",
-      "The API key and master password are kept encrypted on localhost:3000. Disconnect any time.",
+      "The access key and master password are kept encrypted on localhost:3000. Disconnect any time.",
     ]);
-    expect(dialog().querySelector('[data-connect-step="1"]')!.textContent).toContain("Get the account's API key");
+    expect(dialog().querySelector('[data-connect-step="1"]')!.textContent).toContain("Get the account's access key");
     expect(dialog().querySelector("[data-connect-how] button")!.getAttribute("aria-expanded")).toBe("false");
     expect(dialog().querySelector('input[name="bitwardenServerUrl"]'), "no address field for bitwarden.com").toBeNull();
     await act(async () => {
@@ -451,7 +451,7 @@ describe("Settings → Vault: logins", () => {
     fixture.admin = false;
     await render();
     expect(fixture.api).not.toHaveBeenCalled();
-    expect(host.textContent).toContain("Only an admin of this installation can see and change the Vault.");
+    expect(host.textContent).toContain("Only an admin of this installation can see and change Account & keys.");
   });
 
   it("shows a Team Cloud member only the secrets they gave bots in their own chats, which they can delete and nothing more", async () => {
@@ -472,7 +472,7 @@ describe("Settings → Vault: logins", () => {
   });
 });
 
-describe("Settings → Vault: keys and secrets", () => {
+describe("Settings → Account & keys: keys and secrets", () => {
   const SAVED = { id: "s1", name: "Stripe secret key", source: "card", bots: ["pepper"], createdAt: 1, updatedAt: 1 };
   const LINKED = { id: "1password:v1:i9", name: "Notion token", fields: [], source: "linked", provider: "1password", bots: "all", readOnly: true };
   const listed = (secrets: unknown[] = [SAVED, LINKED]) => ({ logins: [CARD_LOGIN], secrets, onePassword: OFF });
@@ -558,7 +558,7 @@ describe("Settings → Vault: keys and secrets", () => {
     const posts = fixture.api.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === "POST").map(([, init]) => JSON.parse(String((init as RequestInit).body)));
     expect(posts).toEqual([{ name: "STRIPE_SECRET_KEY", value: "sk_test_fake-one", bots: "all" }, { name: "NOTION_TOKEN", value: "fake two", bots: "all" }]);
     expect(host.querySelector<HTMLTextAreaElement>('textarea[name="envText"]')!.value).toBe("");
-    expect(host.querySelector("[data-env-form] [role=status]")!.textContent).toBe("Saved to the Vault: 2.");
+    expect(host.querySelector("[data-env-form] [role=status]")!.textContent).toBe("Saved to account & keys: 2.");
   });
 
   it("sends keys the app uses itself to API keys", async () => {
@@ -570,7 +570,7 @@ describe("Settings → Vault: keys and secrets", () => {
   });
 });
 
-describe("Settings → Vault with My Cloud", () => {
+describe("Settings → Account & keys with My Cloud", () => {
   afterEach(() => { delete (window as { ogb?: unknown }).ogb; });
   const where = (site: string) => host.querySelector(`[data-login-row="${site}"] [data-login-where]`)?.textContent;
 
