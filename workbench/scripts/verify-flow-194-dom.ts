@@ -1,5 +1,5 @@
 #!/usr/bin/env -S node --experimental-strip-types
-// Render the real TurnPresence in happy-dom at the fake-clock points #194 asserts and save the DOM readings.
+// Render the real TurnPresence in happy-dom at the fake-clock points and save the DOM readings.
 //
 //   node --experimental-strip-types scripts/verify-flow-194-dom.ts --out ../ai-docs/evidence/194/dom.json
 import { mkdirSync, writeFileSync } from "node:fs";

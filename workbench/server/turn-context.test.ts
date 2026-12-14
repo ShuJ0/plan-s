@@ -112,7 +112,7 @@ describe("buildTurnContext", () => {
   });
 });
 
-describe("replaying a switched conversation (#194)", () => {
+describe("replaying a switched conversation", () => {
   it("gives the new engine the earlier user/assistant text and leaves tool steps and a half tool call out", () => {
     const thread: Message[] = [
       { id: "u1", role: "user", kind: "text", text: "Make the weekly report", at: 1 },

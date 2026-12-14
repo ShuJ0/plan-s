@@ -1,4 +1,4 @@
-// #194 against the real server and fake engines: stop before switch, busy 409 then retry, the new engine sees the
+// Against the real server and fake engines: stop before switch, busy 409 then retry, the new engine sees the
 // earlier user/assistant text without tool rows, and a cancelled turn keeps its tool row in the chat.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
