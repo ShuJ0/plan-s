@@ -1,0 +1,25 @@
+{
+ "closedWallMs": 1797249043096,
+ "files": [
+  "00-desktop.png",
+  "01-first-screen.png",
+  "02-prompt-typed.png",
+  "03-result.png",
+  "04-turn2-result.png",
+  "bots-after.json",
+  "bots-before.json",
+  "config-before.json",
+  "events-keylines.txt",
+  "marks.tsv",
+  "messages-after.txt",
+  "process-tree.txt",
+  "ps-full.txt",
+  "recording.mov",
+  "run-info.json",
+  "screencapture.log",
+  "screencapture.pid",
+  "server.log",
+  "watcher.log",
+  "watcher.pid"
+ ]
+}

@@ -1,0 +1,3 @@
+{"event": "watch_start", "wallMs": 1797249178355, "iso": "2026-12-14T19:52:58.355Z", "dataDir": "/Users/lume/.workbench", "baseline": {"bot/options": 1}, "maxUserAt": 0, "maxBotTextAt": 0}
+{"event": "user_message", "wallMs": 1797249198382, "iso": "2026-12-14T19:53:18.382Z", "id": "2d6a8f48-58e6-45f8-83f8-b4f27802fdf8", "threadId": "322e43fd-b573-4a3e-88c3-c7c7943478c8", "at": 1797249198368, "preview": "用一句话回答：8+8 等于几？"}
+{"event": "first_bot_text", "wallMs": 1797249204532, "iso": "2026-12-14T19:53:24.532Z", "id": "6cbb3363-f55e-47af-aaa2-536db0f2d8a2", "threadId": "322e43fd-b573-4a3e-88c3-c7c7943478c8", "at": 1797249204515, "length": 10, "preview": "8+8 等于 16。"}

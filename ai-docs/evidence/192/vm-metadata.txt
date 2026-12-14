@@ -1,0 +1,11 @@
+vm=27.2.1 arm64 VirtualMac2,1
+dsh=
+desktopAppAsarSha256=7baf49d15ca5d4b10d2421220488a8c96b1899d3c338a72bb36521dc75fb28fd
+desktopAppVersion=0.1.196
+display=1920x1200 (960x600 pts @2x)
+
+node=v26.15.0
+dsh=0.2.2-rc.5
+engineStatus={"state": "available", "version": "0.2.2-rc.5", "authenticated": true, "account": {"method": "api-key"}}
+dshVersion=0.2.2-rc.5
+

@@ -1,0 +1,24 @@
+# automated checks over committed evidence files
+build-metadata: HEAD=dd23b31a955d0f2cf0197e01c45238640766221c; branch=main; appVersion=0.1.196; appAsarSha256=7baf49d15ca5d4b10d2421220488a8c96b1899d3c338a72bb36521dc75fb28fd; appSize=782M; host=27.2.1 arm64
+[run-1] launch_to_first_result_ms=28653 <=180000: True
+[run-1] first_screen_observed_ms=13895 server_ready_ms=2882 send_to_first_result_ms=6271
+[run-1] replies=['2+2 等于 4。', '3+3 等于 6。']
+[run-1] events: session.started=2 turn.completed.ok=2 modelFallback=1 runtime.notice=1 rpc/unknown/turn.failed=0
+[run-1] bots_before=deepseek-account/deepseek-flash bots_after=deepseek-official/deepseek-v4-flash session_models=['["deepseek-official","deepseek-v4-flash"]']
+[run-1] tree_lines=14 app_root_lines=1 shell_or_devserver_tree_lines=0
+[run-1] recording_mp4_duration_s=54.133021 bytes=10817021
+[run-2] launch_to_first_result_ms=19620 <=180000: True
+[run-2] first_screen_observed_ms=11915 server_ready_ms=3451 send_to_first_result_ms=5030
+[run-2] replies=['6+6 等于 12。', '7+7 等于 14。']
+[run-2] events: session.started=2 turn.completed.ok=2 modelFallback=0 runtime.notice=0 rpc/unknown/turn.failed=0
+[run-2] bots_before=deepseek-official/deepseek-v4-flash bots_after=deepseek-official/deepseek-v4-flash session_models=['["deepseek-official","deepseek-v4-flash"]']
+[run-2] tree_lines=14 app_root_lines=1 shell_or_devserver_tree_lines=0
+[run-2] recording_mp4_duration_s=32.216667 bytes=5562984
+[run-3] launch_to_first_result_ms=21425 <=180000: True
+[run-3] first_screen_observed_ms=12893 server_ready_ms=3103 send_to_first_result_ms=6150
+[run-3] replies=['8+8 等于 16。']
+[run-3] events: session.started=1 turn.completed.ok=1 modelFallback=0 runtime.notice=0 rpc/unknown/turn.failed=0
+[run-3] bots_before=deepseek-official/deepseek-v4-flash bots_after=deepseek-official/deepseek-v4-flash session_models=['["deepseek-official","deepseek-v4-flash"]']
+[run-3] tree_lines=27 app_root_lines=2 shell_or_devserver_tree_lines=0
+[run-3] recording_mp4_duration_s=34.900000 bytes=8791030
+ALL_OK

@@ -1,0 +1,110 @@
+{
+ "run": "run-2",
+ "t0_before_double_click": 1797249139411,
+ "t0_iso": "2026-12-14T19:52:19.411",
+ "marks_ms_from_t0": {
+  "t0_before_double_click": 0,
+  "click_dispatched": 4266,
+  "first_screen": 11915,
+  "first_result": 21833,
+  "turn2_result": 27918
+ },
+ "server_fork_ms": 3064,
+ "server_ready_ms": 3451,
+ "first_screen_observed_ms": 11915,
+ "user_prompts": [
+  {
+   "wallMs": 1797249154001,
+   "from_t0_ms": 14590,
+   "db_at": 1797249153981,
+   "preview": "用一句话回答：6+6 等于几？"
+  },
+  {
+   "wallMs": 1797249163461,
+   "from_t0_ms": 24050,
+   "db_at": 1797249163455,
+   "preview": "用一句话回答：7+7 等于几？"
+  }
+ ],
+ "bot_replies": [
+  {
+   "wallMs": 1797249159031,
+   "from_t0_ms": 19620,
+   "db_at": 1797249159021,
+   "preview": "6+6 等于 12。",
+   "length": 10
+  },
+  {
+   "wallMs": 1797249164336,
+   "from_t0_ms": 24925,
+   "db_at": 1797249164320,
+   "preview": "7+7 等于 14。",
+   "length": 10
+  }
+ ],
+ "launch_to_first_result_ms": 19620,
+ "send_to_first_result_ms": 5030,
+ "perf_lines": [
+  {
+   "ms": 19610,
+   "line": "[2026-12-14T11:52:39.021Z] [out] [perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 1137 ms, session resume 2936 ms, config 0 calls 0 ms, prompt to first update 820 ms, total 4921 ms, ended end_turn"
+  },
+  {
+   "ms": 24910,
+   "line": "[2026-12-14T11:52:44.321Z] [out] [perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 821 ms, total 852 ms, ended end_turn"
+  }
+ ],
+ "error_lines_rpc_unknown": [],
+ "events_in_run_window": [
+  {
+   "eventId": "ev-mxn7qtre-2",
+   "type": "session.started",
+   "createdAt": "2026-12-14T11:52:38.186Z",
+   "model": "[\"deepseek-official\",\"deepseek-v4-flash\"]",
+   "providerInstanceId": "deepseek"
+  },
+  {
+   "eventId": "ev-mxn7quel-7",
+   "type": "turn.completed",
+   "createdAt": "2026-12-14T11:52:39.021Z",
+   "ok": true,
+   "providerInstanceId": "deepseek"
+  },
+  {
+   "eventId": "ev-mxn7qxu6-9",
+   "type": "session.started",
+   "createdAt": "2026-12-14T11:52:43.470Z",
+   "model": "[\"deepseek-official\",\"deepseek-v4-flash\"]",
+   "providerInstanceId": "deepseek"
+  },
+  {
+   "eventId": "ev-mxn7qyht-e",
+   "type": "turn.completed",
+   "createdAt": "2026-12-14T11:52:44.321Z",
+   "ok": true,
+   "providerInstanceId": "deepseek"
+  }
+ ],
+ "events_summary": {
+  "session_started": 2,
+  "turn_completed": 2,
+  "turn_completed_ok": 2,
+  "runtime_notice": 0,
+  "model_fallback": 0,
+  "turn_failed": 0
+ },
+ "model": {
+  "bots_before": {
+   "instanceId": "deepseek",
+   "model": "deepseek-official/deepseek-v4-flash"
+  },
+  "bots_after": {
+   "instanceId": "deepseek",
+   "model": "deepseek-official/deepseek-v4-flash"
+  },
+  "session_models": [
+   "[\"deepseek-official\",\"deepseek-v4-flash\"]"
+  ],
+  "fallbacks": []
+ }
+}

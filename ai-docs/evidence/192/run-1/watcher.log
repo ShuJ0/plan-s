@@ -1,0 +1,5 @@
+{"event": "watch_start", "wallMs": 1797248986807, "iso": "2026-12-14T19:49:46.807Z", "dataDir": "/Users/lume/.workbench", "baseline": {}, "maxUserAt": 0, "maxBotTextAt": 0}
+{"event": "user_message", "wallMs": 1797249012870, "iso": "2026-12-14T19:50:12.870Z", "id": "dc40ed7a-7d10-481c-884e-65b99aaa8fbb", "threadId": "322e43fd-b573-4a3e-88c3-c7c7943478c8", "at": 1797249012861, "preview": "用一句话回答：2+2 等于几？"}
+{"event": "first_bot_text", "wallMs": 1797249019141, "iso": "2026-12-14T19:50:19.141Z", "id": "45c37ed7-b77b-4be2-9444-eec2467cf6e9", "threadId": "322e43fd-b573-4a3e-88c3-c7c7943478c8", "at": 1797249019139, "length": 9, "preview": "2+2 等于 4。"}
+{"event": "user_message", "wallMs": 1797249033581, "iso": "2026-12-14T19:50:33.581Z", "id": "05e55992-924d-43e3-8711-4c75de5905a3", "threadId": "322e43fd-b573-4a3e-88c3-c7c7943478c8", "at": 1797249033544, "preview": "用一句话回答：3+3 等于几？"}
+{"event": "bot_text", "wallMs": 1797249035195, "iso": "2026-12-14T19:50:35.195Z", "id": "7098e6f9-1868-43ab-8bc4-e985df658246", "threadId": "322e43fd-b573-4a3e-88c3-c7c7943478c8", "at": 1797249035186, "length": 9, "preview": "3+3 等于 6。"}
