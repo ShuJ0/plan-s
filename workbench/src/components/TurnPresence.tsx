@@ -4,8 +4,8 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { WorkingTimer } from "@/components/WorkingIndicator";
 import { phraseAt, phraseHoldMs } from "@/lib/live-activity";
-import { quietText, silenceText } from "@/lib/now-steps";
-import { silentSince } from "@/state/turn-status";
+import { quietText, SILENCE_SHOWN_MS, silenceText } from "@/lib/now-steps";
+import { silentSince, subscribeTurnFrames } from "@/state/turn-status";
 import { t } from "@/lib/i18n";
 import { formatElapsed } from "@/lib/working-time";
 import type { StepQuiet } from "../../shared/turn-progress";
@@ -65,18 +65,54 @@ function QuietPart({ quiet }: { quiet: StepQuiet }) {
   return <><Dot /><span data-turn-quiet="" className="text-[12px] text-ink-tertiary">{quietText(quiet, now)}</span></>;
 }
 
-/** "nothing new for 5 min" when the whole turn has gone silent, counted from the last frame this window saw. */
-function SilencePart({ threadId }: { threadId: string }) {
-  const now = useSharedClock(15_000);
-  const text = silenceText(silentSince(threadId), now);
-  return text ? <><Dot /><span data-turn-silent="" className="text-[12px] text-ink-tertiary">{text}</span></> : null;
+/** Turns true exactly 90 s after the last frame, re-arming without a render on every frame before that. */
+function useSilence(threadId: string | undefined): { due: boolean; at: number } {
+  const [state, setState] = useState(() => {
+    const now = Date.now();
+    return { due: threadId ? now - silentSince(threadId) >= SILENCE_SHOWN_MS : false, at: now };
+  });
+  const due = useRef(state.due);
+  due.current = state.due;
+  useEffect(() => {
+    if (!threadId) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const arm = () => {
+      const since = silentSince(threadId);
+      const now = Date.now();
+      const next = now - since >= SILENCE_SHOWN_MS;
+      if (next !== due.current) {
+        due.current = next;
+        setState({ due: next, at: now });
+      }
+      if (timer) clearTimeout(timer);
+      timer = undefined;
+      if (!next) {
+        timer = setTimeout(() => {
+          const at = Date.now();
+          if (at - silentSince(threadId) >= SILENCE_SHOWN_MS) {
+            due.current = true;
+            setState({ due: true, at });
+          }
+        }, Math.max(0, since + SILENCE_SHOWN_MS - now));
+      }
+    };
+    arm();
+    const off = subscribeTurnFrames(threadId, arm);
+    return () => {
+      if (timer) clearTimeout(timer);
+      off();
+    };
+  }, [threadId]);
+  return state;
 }
+
+const SILENCE_ACTION = "rounded-full border border-hairline/40 px-2.5 py-1 text-[12px] text-ink hover:bg-raised";
 
 /** The turn's live status line: "Working · 1m 12s · Running scrape.py · busy, no output yet". The lead word and the
  * timer stay for the whole turn; `phrases` say what is happening now and rotate through their alternates; `size` is how
- * much of the file is written; `quiet` is how a long step is doing. With nothing to say the line is the lead and the timer
- * alone. The part that is live shimmers. `simple` draws Simple mode's quiet line instead: the avatar and one phrase for
- * what is happening now. With a `card`, the line is a button that unfolds it underneath. */
+ * much of the file is written; `quiet` is how a long step is doing. With no phrase yet the line says Thinking, never the
+ * timer alone. The part that is live shimmers. `simple` draws Simple mode's quiet line instead: the avatar and one phrase
+ * for what is happening now. With a `card`, the line is a button that unfolds it underneath. */
 export function TurnPresence({
   avatar,
   visible,
@@ -95,6 +131,8 @@ export function TurnPresence({
   stepCount,
   card,
   cardLabel,
+  onSwitchEngine,
+  onCancel,
   className,
 }: {
   avatar: ReactNode;
@@ -118,11 +156,16 @@ export function TurnPresence({
   stepCount?: number;
   card?: ReactNode;
   cardLabel?: string;
+  /** After 90 s with no frame: stop the turn and switch this conversation to another AI. */
+  onSwitchEngine?: () => void;
+  /** After 90 s with no frame: stop the turn, keeping every message and tool row already produced. */
+  onCancel?: () => void;
   className?: string;
 }) {
   const [mounted, setMounted] = useState(visible);
   const [presencePhase, setPhase] = useState<"think" | "answer" | "out">(answering ? "answer" : "think");
   const [open, setOpen] = useState(false);
+  const [keptSilenceSince, setKeptSilenceSince] = useState<number | null>(null);
   const wasAnswering = useRef(answering);
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -151,6 +194,13 @@ export function TurnPresence({
   // Until the effect below has run, a presence becoming visible enters as a fresh one would, whatever it last left.
   const phaseNow = !mounted && visible ? (answering ? "answer" : "think") : presencePhase;
   const showWorking = phaseNow === "think";
+  const silence = useSilence(threadId);
+  const silenceSince = threadId ? silentSince(threadId) : 0;
+  const silenceShown = showWorking && Boolean(threadId) && silence.due && keptSilenceSince !== silenceSince;
+  const silenceClock = useSharedClock(15_000, silenceShown);
+  const silenceNow = Math.max(silenceClock, silence.at);
+  const silenceLine = silenceShown ? silenceText(silenceSince, silenceNow) : undefined;
+  useEffect(() => { setKeptSilenceSince(null); }, [threadId]);
   const expandable = Boolean(card) && showWorking;
   useEffect(() => {
     if (!expandable) setOpen(false);
@@ -173,9 +223,11 @@ export function TurnPresence({
     ? (stepCount === 1 ? t("chat.activity.stepsOne") : t("chat.activity.stepsMany", { count: stepCount }))
     : null;
   const now = phrases && phrases.length > 0 ? phrases : null;
+  // A working line never shows only a timer: with no step reported yet, it says it is thinking.
+  const livePhrases = now ?? (simple ? null : [t("chat.activity.thinking")]);
   // Shown in the commit that makes it visible, not a frame later: the rows above it take their places once.
   const shown = mounted || visible;
-  const { current, previous } = useRotatingPhrase(now ?? NOTHING, phase ?? now?.[0] ?? "", seed, shown && showWorking && now !== null);
+  const { current, previous } = useRotatingPhrase(livePhrases ?? NOTHING, phase ?? livePhrases?.[0] ?? "", seed, shown && showWorking && livePhrases !== null);
   if (!shown) return null;
   const status = showWorking && simple ? (
     <span id={statusId} className="flex min-w-0 items-baseline gap-x-1.5 text-[14px] leading-[22px] text-ink-tertiary" data-turn-status>
@@ -190,7 +242,7 @@ export function TurnPresence({
     </span>
   ) : showWorking ? (
     <span id={statusId} className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1 leading-none" data-turn-status>
-      {now ? <span className="text-[13px] text-ink-secondary">{lead}</span> : <ShimmerPhrase text={lead} className="text-[13px]" />}
+      {livePhrases ? <span className="text-[13px] text-ink-secondary">{lead}</span> : <ShimmerPhrase text={lead} className="text-[13px]" />}
       {since !== null && (
         <>
           <Dot />
@@ -203,7 +255,7 @@ export function TurnPresence({
           <span data-turn-step-count="" className="text-[12px] tabular-nums text-ink-tertiary">{stepsLabel}</span>
         </>
       )}
-      {now && (
+      {livePhrases && (
         <>
           <Dot />
           {/* One phrase at a time: a fading old phrase sat out of flow and a longer one drew over the size beside it. */}
@@ -223,7 +275,7 @@ export function TurnPresence({
           {quiet && <QuietPart quiet={quiet} />}
         </>
       )}
-      {threadId && !quiet && <SilencePart threadId={threadId} />}
+      {silenceLine && <><Dot /><span data-turn-silent="" className="text-[12px] text-ink-tertiary">{silenceLine}</span></>}
     </span>
   ) : null;
   return (
@@ -256,6 +308,19 @@ export function TurnPresence({
       {expandable && open && (
         <div id={cardId} role="region" aria-label={cardLabel} className="turn-now-card">
           {card}
+        </div>
+      )}
+      {silenceShown && (
+        <div data-turn-silence-actions role="group" aria-label={t("chat.silence.actions")} className={cn("mt-1 flex flex-wrap items-center gap-1.5", simple ? "ps-9" : "ps-11")}>
+          <button type="button" data-silence-action="keep" className={SILENCE_ACTION} onClick={() => setKeptSilenceSince(silenceSince)}>
+            {t("chat.silence.keepWaiting")}
+          </button>
+          <button type="button" data-silence-action="switch" className={SILENCE_ACTION} onClick={() => { setKeptSilenceSince(silenceSince); onSwitchEngine?.(); }}>
+            {t("chat.silence.switchEngine")}
+          </button>
+          <button type="button" data-silence-action="cancel" className={SILENCE_ACTION} onClick={() => { setKeptSilenceSince(silenceSince); onCancel?.(); }}>
+            {t("chat.silence.cancel")}
+          </button>
         </div>
       )}
     </div>

@@ -26,6 +26,7 @@ const MAX_THREADS = 500;
 const threads = new Map<string, TurnLive>();
 const lastFrames = new Map<string, number>();
 const listeners = new Map<string, Set<() => void>>();
+const frameWatchers = new Map<string, Set<() => void>>();
 const toolTurnSeen = new Map<string, Set<string>>();
 /** The turn each thread last started. Kept apart from the turn of the last frame, which a late frame of an earlier turn can change. */
 const lastStartedTurn = new Map<string, string>();
@@ -79,6 +80,7 @@ export function noteTurnEvent(event: RuntimeEvent): void {
   lastFrames.delete(threadId);
   lastFrames.set(threadId, Date.now());
   if (lastFrames.size > MAX_THREADS) lastFrames.delete(lastFrames.keys().next().value!);
+  for (const listener of Array.from(frameWatchers.get(threadId) ?? [])) listener();
   const current = threads.get(threadId);
   const sameTurn = current && (!event.turnId || event.turnId === current.turnId);
   const turnId = event.turnId ?? current?.turnId;
@@ -143,6 +145,17 @@ export function silentSince(threadId: string): number {
   return now;
 }
 
+/** Follows every live frame's arrival time without re-rendering the caller: the silence timer re-arms on each frame. */
+export function subscribeTurnFrames(threadId: string, listener: () => void): () => void {
+  let set = frameWatchers.get(threadId);
+  if (!set) frameWatchers.set(threadId, (set = new Set()));
+  set.add(listener);
+  return () => {
+    set.delete(listener);
+    if (set.size === 0) frameWatchers.delete(threadId);
+  };
+}
+
 function subscribe(threadId: string | null | undefined, listener: () => void): () => void {
   if (!threadId) return () => {};
   let set = listeners.get(threadId);
@@ -166,6 +179,7 @@ export function useTurnLive(threadId: string | null | undefined): TurnLive {
 export function resetTurnLive(): void {
   threads.clear();
   lastFrames.clear();
+  frameWatchers.clear();
   toolTurnSeen.clear();
   lastStartedTurn.clear();
 }

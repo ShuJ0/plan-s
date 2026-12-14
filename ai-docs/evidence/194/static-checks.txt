@@ -1,0 +1,24 @@
+== pnpm lint ==
+
+> @shuj0/workbench@0.1.196 lint /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/670e71f1-3eec-4c64-983a-f7ef616e5dfa/repo/workbench
+> oxlint --deny-warnings .
+
+Found 0 warnings and 0 errors.
+Finished in 124ms on 7602 files with 98 rules using 12 threads.
+== pnpm typecheck ==
+
+> @shuj0/workbench@0.1.196 typecheck /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/670e71f1-3eec-4c64-983a-f7ef616e5dfa/repo/workbench
+> tsc -b && tsc -p tsconfig.server.json
+
+== pnpm i18n:check ==
+uk.json: 36% (4781/13246)
+vi.json: 51% (6759/13246)
+zh-tw.json: 95% (12537/13246)
+zh.json: 95% (12595/13246)
+locale catalogs valid (19 languages, 13246 English strings)
+== pnpm check:layers ==
+
+> @shuj0/workbench@0.1.196 check:layers /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/670e71f1-3eec-4c64-983a-f7ef616e5dfa/repo/workbench
+> node scripts/check-layer-imports.mjs
+
+Layer import boundaries OK (server->src=37/40, server->electron=29/53, src->electron=42/178).

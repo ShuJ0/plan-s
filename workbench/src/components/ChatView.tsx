@@ -50,11 +50,11 @@ import { stopNoticeDue, useStoppedAt } from "@/lib/stop-turn";
 import { THIS_COMPUTER_NOT_READY } from "../../shared/your-computer";
 import { BotAvatar } from "./Avatar";
 import { TurnPresence } from "./TurnPresence";
-import { showToolCallsEnabled } from "@/lib/feature-flags";
-import { stateForBot } from "@/lib/mascot";
+import { showToolCallsEnabled } from "@/lib/feature-flags"; import { stateForBot } from "@/lib/mascot";
 import { flatPreview, peerLine, peerPreview, peerRequest } from "@/lib/peer-message"; import { PeerCompactRow, PeerLabel, PeerMessagesContext, PeerOpenedActions } from "./PeerExchange"; import { earlierAnswers } from "@/lib/check-rounds";
 import { lastRequests } from "@/lib/automation-note"; import { automationNoteRow } from "./AutomationNoteRow"; import { teammateNamed } from "./RoomClusterLabel";
 import { regenerateTarget, showWorkingDots } from "@/lib/turn-tail";
+import { switchEngineFromSilence } from "@/lib/turn-recovery";
 import { lastNonReceipt } from "@/lib/receipts";
 import { useTurnLive } from "@/state/turn-status"; import { isLiveReply, StreamingReplyContext, streamedReply, useHasLiveReply, useLiveRow, useLiveTranscriptLayout } from "@/state/live-reply"; import { useTurnNow } from "./NowCard"; import { useThreadRoutineRun } from "@/state/older-routine-runs";
 import { ChatMarkdown } from "./ChatMarkdown";
@@ -65,8 +65,7 @@ import { SkillBurgerSlot } from "./lazy-views"; import { useFeature } from "@/li
 import { useColorUserBubbles } from "@/lib/user-bubble-preference";
 import { userBubbleStyle } from "@/lib/user-bubble-tone";
 import { DataResultChip } from "./DataResultChip"; import { PublishedPageCard } from "./PublishedPageCard"; import { LazyTemplateChatCard } from "./lazy-overlays"; import { PublishedSiteCards } from "./published-apps/PublishedSiteCards";
-import { ThreadRefText } from "./ThreadRefs"; import { WatchScreenButton } from "./WatchScreenButton";
-import { optionsCardRow } from "./OptionsCardRow";
+import { ThreadRefText } from "./ThreadRefs"; import { WatchScreenButton } from "./WatchScreenButton"; import { optionsCardRow } from "./OptionsCardRow";
 import { MessageBoundary } from "./MessageBoundary";
 import { RichMessageRow, UserLineNote, richRowKind } from "./RichMessageRow"; import { SavedStepsChip } from "./SavedStepsChip";
 import { useResultCardParts, withResultCard } from "./ResultCard"; import { resultCardFor, type ResultCardModel } from "@/lib/result-card";
@@ -1128,8 +1127,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
                 bot={bot}
                 state={toolInFlight ? "working" : "thinking"}
                 size={advanced ? 36 : 28}
-                forward={false}
-                lookAround={1}
+                forward={false} lookAround={1}
                 trackPointer={false}
               />
             }
@@ -1142,6 +1140,8 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
             seed={`${bot.id}:${bot.threadId ?? ""}:${busySince ?? ""}`}
             answering={popping !== null}
             since={busySince}
+            onSwitchEngine={() => void switchEngineFromSilence({ botId: bot.id, threadId: bot.threadId, turnId: live.turnId ?? lastMessage?.turnId, current: bot.modelSelection, fallback: bot.fallback, instances: state.instances, dispatch })}
+            onCancel={() => dispatch({ type: "interrupt", botId: bot.id, threadId: bot.threadId })}
           />{presenceVisible && sharedRun.line}
         </div>
       </div>

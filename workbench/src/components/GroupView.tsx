@@ -575,6 +575,8 @@ export function GroupView({ group, inForkPanel = false, bare = false }: { group:
               seed={`${group.id}:${group.turnStartedAt ?? ""}:${speaker?.id ?? ""}`}
               answering={popping !== null}
               since={speaker ? group.turnStartedAt ?? null : null}
+              onSwitchEngine={() => threadSpeaker && dispatch({ type: "toggleSettings", open: true, section: "model", botId: threadSpeaker.id })}
+              onCancel={() => threadSpeaker && dispatch({ type: "setGroupHold", groupId: group.id, botId: threadSpeaker.id, held: true })}
             />
           )}
           <RoomQueueList group={group} members={members} />

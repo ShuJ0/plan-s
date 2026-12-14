@@ -1,0 +1,112 @@
+
+ RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/670e71f1-3eec-4c64-983a-f7ef616e5dfa/repo/workbench
+
+stderr | src/components/ChatView.live-status.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ src/components/ChatView.live-status.test.ts > Simple mode's working line > is the bot's 28px avatar and one quiet friendly phrase, with the timer and size kept in its tooltip 55ms
+ ✓ src/components/ChatView.live-status.test.ts > Simple mode's working line > keeps today's words while the title is still the opening of the ask 11ms
+ ✓ src/components/ChatView.live-status.test.ts > Simple mode's working line > rotates the work with the usual words over a long turn, and comes back to it 9ms
+ ✓ src/components/ChatView.live-status.test.ts > Simple mode's working line > says Other bots working while the bot waits on its teammates 7ms
+ ✓ src/components/ChatView.live-status.test.ts > the mascot and its status line through a long turn > stays after the bot's words while the engine writes a file, saying what and how much 17ms
+ ✓ src/components/ChatView.live-status.test.ts > the mascot and its status line through a long turn > stays through a long silent tool, keeping the call's own words while it runs 20ms
+ ✓ src/components/ChatView.live-status.test.ts > the mascot and its status line through a long turn > clears when the turn ends, even before busy winds down 18ms
+ ✓ src/components/ChatView.live-status.test.ts > the mascot and its status line through a long turn > hides while the bot waits on the person, and the next turn starts clean 15ms
+ ✓ src/components/ChatView.live-status.test.ts > flow after turn.started > says Thinking within 5 s of turn.started and names the current step when one arrives 7ms
+ ✓ src/components/ChatView.live-status.test.ts > flow after turn.started > shows Keep waiting / Switch AI / Cancel at 90 s, not at 89 s; Keep waiting only closes the prompt 6ms
+ ✓ src/components/ChatView.live-status.test.ts > flow after turn.started > Cancel sends the Stop and leaves the ask and tool row already produced in the chat 6ms
+ ✓ src/components/ChatView.live-status.test.ts > what the bot is doing right now > names the step, says how it is doing, and unfolds the ask's steps with a way into the Activity panel at this run 6ms
+ ✓ src/components/ChatView.live-status.test.ts > what the bot is doing right now > shows a running command's last lines of output in the card, and the time since they came on the line 8ms
+ ✓ src/components/ChatView.live-status.test.ts > what the bot is doing right now > is the same calm line in Simple mode, where the card unfolds too 5ms
+ ✓ src/components/TurnPresence.test.ts > TurnPresence phrases > holds each phrase for its seeded 4 to 6 seconds, then moves on 11ms
+ ✓ src/components/TurnPresence.test.ts > TurnPresence phrases > swaps one phrase for the next and never draws two at once 2ms
+ ✓ src/components/TurnPresence.test.ts > TurnPresence phrases > starts a new step at its plain label 1ms
+ ✓ src/components/TurnPresence.test.ts > TurnPresence phrases > starts a returning phase over, even after a step too short to swap 1ms
+ ✓ src/components/TurnPresence.test.ts > TurnPresence phrases > keeps a single phrase steady 0ms
+ ✓ src/components/TurnPresence.test.ts > TurnPresence phrases > still takes a plain label, as the sidebar-era callers pass 2ms
+ ✓ src/components/TurnPresence.test.ts > the status line > reads Working, the time, what is happening now and how much is written 1ms
+ ✓ src/components/TurnPresence.test.ts > the status line > says Thinking beside the timer when nothing is reported, never the timer alone 1ms
+ ✓ src/components/TurnPresence.test.ts > the status line > fades the first phrase in from nothing, never from the lead 1ms
+ ✓ src/components/TurnPresence.test.ts > a long step's quiet part > follows the step with how it is doing, and counts the time since its last output on its own 1ms
+ ✓ src/components/TurnPresence.test.ts > a long step's quiet part > says it in Simple mode too, after the one phrase 0ms
+ ✓ src/components/TurnPresence.test.ts > the Now card > is one calm line by default; a click unfolds the card under it and another folds it 2ms
+ ✓ src/components/TurnPresence.test.ts > the Now card > folds on Escape and gives focus back to the line 1ms
+ ✓ src/components/TurnPresence.test.ts > the Now card > leaves Escape to whatever else has the focus 1ms
+ ✓ src/components/TurnPresence.test.ts > the Now card > is a plain line with nothing to show, in Simple mode a button as well, and folds when the turn ends 2ms
+ ✓ src/components/TurnPresence.test.ts > thinking shimmer box > pads the phrase and its sheen past ascenders, descenders and arabic marks without moving the layout 0ms
+ ✓ src/components/TurnPresence.test.ts > thinking shimmer box > moves the sheen by transform alone, in steps, so a turn does not redraw the page every display frame 0ms
+ ✓ src/components/TurnPresence.test.ts > thinking shimmer box > keeps the phrase's text to one copy for screen readers, selection and tests 0ms
+ ✓ src/components/TurnPresence.test.ts > TurnPresence arriving > is drawn in the commit that makes it visible, entering, not a frame later 3ms
+ ✓ src/components/TurnPresence.test.ts > after 90 s with no frame > shows exactly Keep waiting / Switch AI / Cancel at 90 s, not at 89 s 2ms
+ ✓ src/components/TurnPresence.test.ts > after 90 s with no frame > shows the Chinese words 继续等 / 换引擎 / 取消 4ms
+ ✓ src/components/TurnPresence.test.ts > after 90 s with no frame > counts 90 s from the last frame, so an event resets the wait 1ms
+ ✓ src/components/TurnPresence.test.ts > after 90 s with no frame > hides the prompt on Keep waiting without stopping or restarting the turn 1ms
+ ✓ src/components/TurnPresence.test.ts > after 90 s with no frame > calls Switch AI and Cancel from their buttons and closes the prompt 2ms
+ ✓ src/locales/normal-mode-vocabulary.test.ts > plan-s v3 vocabulary: Simple mode copy > has no forbidden word in English normal-mode copy 10ms
+ ✓ src/locales/normal-mode-vocabulary.test.ts > plan-s v3 vocabulary: Simple mode copy > has no retired word in Chinese normal-mode copy 6ms
+ ✓ src/locales/normal-mode-vocabulary.test.ts > plan-s v3 vocabulary: Simple mode copy > catches every forbidden word and does not falsely flag the allowed list or product names 1ms
+ ✓ src/locales/normal-mode-vocabulary.test.ts > plan-s v3 vocabulary: Simple mode copy > keeps the six groups and Settings jargon on one term in English and Chinese 0ms
+ ✓ src/locales/everyday-words.test.ts > everyday screens > say what a person knows instead of the app's internal words 12ms
+ ✓ src/locales/everyday-words.test.ts > everyday screens > list only keys and prefixes that exist, and allow only everyday keys that still need it 3ms
+ ✓ src/locales/everyday-words.test.ts > everyday screens > catch each internal word, and let placeholders, commands, MCP servers and Discord or Slack servers through 0ms
+ □ src/locales/everyday-words.test.ts > everyday screens > "This computer" (say this Mac or this PC), still in 29 everyday keys, once the screens that name it are rebuilt
+ □ src/locales/everyday-words.test.ts > everyday screens > "My Cloud" (say the Cloud), still in 17 everyday keys, once the screens that name it are rebuilt
+ □ src/locales/everyday-words.test.ts > everyday screens > "lent" (say shared, or let … use), still in 5 everyday keys, once the screens that name it are rebuilt
+ ✓ server/turn-context.test.ts > buildTurnContext > passes text through untouched on a plain resumed turn 1ms
+ ✓ server/turn-context.test.ts > buildTurnContext > keeps a quoted message's hidden citation payload out of the text a provider reads 0ms
+ ✓ server/turn-context.test.ts > buildTurnContext > replays inline on rewind, exactly like the existing behaviour 0ms
+ ✓ server/turn-context.test.ts > buildTurnContext > replays inline for a fresh engine with prior history — the model-switch fix 0ms
+ ✓ server/turn-context.test.ts > buildTurnContext > instructs an automated post-fold turn to continue (native replay: false) 0ms
+ ✓ server/turn-context.test.ts > buildTurnContext > instructs an automated post-fold turn to continue (native replay: true) 0ms
+ ✓ server/turn-context.test.ts > buildTurnContext > never wraps for native-replay drivers — they get history via SendTurnInput.transcript 0ms
+ ✓ server/turn-context.test.ts > buildTurnContext > does not wrap a fresh engine on an empty thread — nothing to replay 0ms
+ ✓ server/turn-context.test.ts > buildTurnContext > labels a specialist result as continuation after replaying an answered question 0ms
+ ✓ server/turn-context.test.ts > buildTurnContext > replays an out-of-band teammate result before the next user turn 0ms
+ ✓ server/turn-context.test.ts > replaying a switched conversation (#194) > gives the new engine the earlier user/assistant text and leaves tool steps and a half tool call out 0ms
+ ✓ server/turn-context.test.ts > engineIsFresh > is false when the same instance ran the last turn and has a cursor 0ms
+ ✓ server/turn-context.test.ts > engineIsFresh > is true when the same instance ran last but there is no cursor to resume 0ms
+ ✓ server/turn-context.test.ts > engineIsFresh > is true when another instance ran the last turn — even if this one has an older cursor 0ms
+ ✓ server/turn-context.test.ts > engineIsFresh > is true for an instance that has never run this thread 0ms
+ ✓ server/turn-context.test.ts > engineIsFresh > is false on a brand-new bot: the seeded greeting alone is nothing to join 0ms
+ ✓ server/turn-context.test.ts > engineIsFresh > legacy task without lastInstanceId: trusts a lone cursor for this instance, replays otherwise 0ms
+ ✓ server/turn-context.test.ts > buildRecoveryText > replays the active branch and ends in the user's message, once 0ms
+ ✓ server/turn-context.test.ts > buildRecoveryText > does not invite an answer to old history when recovering a continuation 0ms
+ ✓ server/turn-context.test.ts > buildRecoveryText > is undefined when there is nothing to replay 0ms
+ ✓ server/turn-context.test.ts > buildRecoveryText > keeps hidden citation payloads out of the recovered history 0ms
+ ✓ server/turn-context.test.ts > tool history in an inline replay > names each earlier tool call, in order, between the messages it ran between 1ms
+ ✓ server/turn-context.test.ts > tool history in an inline replay > names them in the replay a lost session is recovered with 0ms
+ ✓ server/turn-context.test.ts > tool history in an inline replay > is switched on by OMB_REPLAY_TOOL_HISTORY=1 alone 0ms
+ ✓ server/turn-context.test.ts > tool history in an inline replay > with the setting off, every replay is byte-for-byte what it is without tool history 0ms
+ ✓ server/turn-context.test.ts > tool history in an inline replay > leaves a turn that resumes its session untouched 0ms
+ ✓ server/turn-context.test.ts > tool history in an inline replay > leaves natively replaying drivers untouched: no wrapper, and a text-only transcript 0ms
+ ✓ server/turn-context.test.ts > tool history in an inline replay > leaves the fresh-engine decision untouched 0ms
+ ✓ src/lib/turn-recovery.test.ts > choosing the next AI > prefers the bot's chosen backup, then another ready AI, then another model on the same AI 1ms
+ ✓ src/lib/turn-recovery.test.ts > switch after silence > stops the running turn first, then saves the new AI and patches the bot 1ms
+ ✓ src/lib/turn-recovery.test.ts > switch after silence > stops again and retries when checkedTaskModelSwitch refuses the switch as busy with 409 1ms
+ ✓ src/lib/turn-recovery.test.ts > switch after silence > says why when no other AI is ready 0ms
+ ✓ src/lib/turn-recovery.test.ts > switch after silence > reports a non-busy refusal without retrying 0ms
+ ✓ src/state/turn-status.test.ts > a thread's silence > restarts at every frame, even one that changes nothing on the line 1ms
+ ✓ src/state/turn-status.test.ts > a thread's silence > before any frame, counts from when the window first asked, however often it asks 0ms
+ ✓ src/state/turn-status.test.ts > a thread's live turn > knows nothing before any frame 0ms
+ ✓ src/state/turn-status.test.ts > a thread's live turn > follows a long Write from its first byte to its own chip, then lets the chip's end clear it 0ms
+ ✓ src/state/turn-status.test.ts > a thread's live turn > lets any other chip, a question or the bot's words replace the report 0ms
+ ✓ src/state/turn-status.test.ts > a thread's live turn > ends with the turn, and a newer turn starts it over 0ms
+ ✓ src/state/turn-status.test.ts > a thread's live turn > says it is summarizing earlier messages until the summary is done, and leaves anything newer on the line 0ms
+ ✓ src/state/turn-status.test.ts > a thread's live turn > counts each tool call once per turn and restarts on a new turn 0ms
+ ✓ src/state/turn-status.test.ts > a thread's live turn > keeps the steps of the turn that just ended for a late frame after the next turn started 0ms
+ ✓ src/state/turn-status.test.ts > a thread's live turn > keeps the turn that started last when a late frame of an earlier turn arrived in between 0ms
+ ✓ src/state/turn-status.test.ts > a thread's live turn > counts a late frame of an earlier turn from the steps that turn already had 0ms
+ ✓ src/state/turn-status.test.ts > a thread's live turn > carries what a call works on, how it is doing and its last output, and changes only when one of them does 0ms
+ ✓ src/state/turn-status.test.ts > a thread's live turn > keeps threads apart and returns the same snapshot until something shown changes 0ms
+ ✓ src/lib/now-steps.test.ts > a turn that has gone silent > says nothing before 90 seconds, then counts minutes and hours 1ms
+ ✓ src/lib/now-steps.test.ts > the Now card's steps > lists the current ask's calls in order: done in the past tense, the running one as the line says it 0ms
+ ✓ src/lib/now-steps.test.ts > the Now card's steps > keeps the last few, leaves out notices and team chips, and adds the live call the chat has no row for yet 0ms
+ ✓ src/lib/now-steps.test.ts > the Now card's steps > says a finished step it cannot name in plain past words, and keeps an unknown tool's own label 0ms
+ ✓ src/lib/now-steps.test.ts > the Now card's steps > says whose own app a step used, running or done 0ms
+ ✓ src/lib/now-steps.test.ts > a long step's sign of life > counts the time since its last output, and says what its processes show while it has printed nothing 0ms
+
+ Test Files  8 passed (8)
+      Tests  97 passed | 3 todo (100)
+   Start at  05:40:25
+   Duration  3.45s (transform 1.65s, setup 1.02s, import 1.55s, tests 279ms, environment 138ms)
+
