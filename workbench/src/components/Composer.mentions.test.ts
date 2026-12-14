@@ -85,8 +85,8 @@ describe("a room's @ list", () => {
 
   it("shows each Quill by its role, and sends the picked one's id", () => {
     type(drafts[0]!, "@Qu");
-    expect(options().map((one) => one.textContent)).toEqual([expect.stringContaining("Analyst"), expect.stringContaining("Chief of Staff")]);
-    pick("Quill", "Chief of Staff");
+    expect(options().map((one) => one.textContent)).toEqual([expect.stringContaining("Analyst"), expect.stringContaining("Lead bot")]);
+    pick("Quill", "Lead bot");
     expect(input().value).toBe("@Quill ");
     send();
     expect(sent()).toEqual([expect.objectContaining({ type: "sendGroup", groupId: room.id, text: "@Quill", mentions: [chief.id] })]);
@@ -103,7 +103,7 @@ describe("a room's @ list", () => {
 
   it("keeps the pick with words a failed send hands back", () => {
     type(drafts[0]!, "@Qu");
-    pick("Quill", "Chief of Staff");
+    pick("Quill", "Lead bot");
     send();
     flushSync(() => sent()[0]!.onError());
     expect(input().value).toBe("@Quill ");

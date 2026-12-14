@@ -364,7 +364,7 @@ export function createSecretCards(deps: SecretCardsDeps) {
     "mcp_server's env, headers and oauth.clientSecret");
     if (!redeemed.ok) return redeemed;
     const own = redeemed.pointers.map((id) => vaultStore.secret(id)).find((item) => item?.person);
-    if (own) return { ok: false as const, error: `${own.name} is the person's own, and an MCP server here serves the whole team, so it cannot hold it. Ask a workspace admin to save the key for the team in Settings → Vault, then ask for it again.` };
+    if (own) return { ok: false as const, error: `${own.name} is the person's own, and an MCP server here serves the whole team, so it cannot hold it. Ask a workspace admin to save the key for the team in Settings → Account & keys, then ask for it again.` };
     return { ...redeemed, commit: () => { redeemed.commit(); vaultStore.grantMcpKeys(server, redeemed.pointers); } };
   }
 

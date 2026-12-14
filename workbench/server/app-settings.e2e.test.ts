@@ -154,7 +154,7 @@ it("a Full-access bot adds an AI engine at once with a saved key it never sees, 
   const [listed, refused] = results(await finished("ENGINE-REMOVE"));
   expect(JSON.parse(listed.text).value).toContain(`${engineId}: Gateway at https://gw.example.test/v1`);
   expect(listed.text).not.toContain(routerKey);
-  expect(refused).toMatchObject({ isError: true, text: "Removing an AI engine is changed only by the person, in Settings → AI → Providers. Tell them where in one line; do not try another way." });
+  expect(refused).toMatchObject({ isError: true, text: "Removing an AI engine is changed only by the person, in Settings → AI → AI services. Tell them where in one line; do not try another way." });
   expect(engines()).toHaveLength(1);
 
   const card = (await settingCards(bot.threadId)).find((one) => one.card.appSettingRequest.settingId === "engines");
@@ -181,7 +181,7 @@ it("a key is never taken as a value: set with a value is refused, set without on
 it("an owner-only setting is refused with where to change it", async () => {
   await start("OWNER-ONLY", [step({ action: "set", id: "vault.logins", value: "on" }, true)]);
   expect(results(await finished("OWNER-ONLY"))).toEqual([expect.objectContaining({ isError: true,
-    text: "Vault and logins is changed only by the person, in Settings → Vault. Tell them where in one line; do not try another way." })]);
+    text: "Vault and logins is changed only by the person, in Settings → Account & keys. Tell them where in one line; do not try another way." })]);
 }, 60_000);
 
 const botNow = async () => (await api("GET", "/api/bots")).bots.find((one: any) => one.id === bot.id);

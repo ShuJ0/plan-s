@@ -24,7 +24,7 @@ const audiences: Record<string, Audience> = { "t-ada": memberAudience(ada), "t-b
 const lines: string[] = [];
 const setup = () => ({ dataDir, serverHome: home, audienceOf: (threadId: string) => audiences[threadId] ?? "team", threads: () => [], log: () => {},
   ownAudience: (audience: Audience) => audienceMember(audience) !== null && audience !== memberAudience(carol) });
-const TEAM_CHAT_HINT = "Team chats can't use a personal Claude plan. Add a Claude API key for the team, or chat with this bot privately.";
+const TEAM_CHAT_HINT = "Team chats can't use a personal Claude plan. Add a Claude access key for the team, or chat with this bot privately.";
 const credentials = (token: string) => JSON.stringify({ claudeAiOauth: { accessToken: token } });
 const put = (path: string, text: string, ageMs = 60_000) => {
   mkdirSync(dirname(path), { recursive: true });

@@ -56,7 +56,7 @@ const engine = (instanceId: string): InstanceInfo => ({
   instanceId, displayName: instanceId, driverKind: "customAcp", access: "custom", snapshot: { state: "available" },
   capabilities: { modelVariants: true },
   models: { default: "agent-default", options: [
-    { id: "agent-default", label: "Agent default" },
+    { id: "agent-default", label: "Bot default" },
     { id: "full", label: "Full model", variants: [{ id: "low", label: "Low" }, { id: "max", label: "Max" }] },
     { id: "flash", label: "Flash model", variants: [{ id: "medium", label: "Medium" }, { id: "high", label: "High" }] },
   ] },
@@ -94,7 +94,7 @@ it.each(["zcode", "codebuddy", "qoder", "qodercn"])("offers discovered models in
   const opened = openPicker(selected);
   const pane = opened.nodes.find((entry) => entry.type === SimpleModelMenu) as unknown as ReactElement<ComponentProps<typeof SimpleModelMenu>>;
   const listed = pane.props.menu.groups.flatMap((group) => group.body.kind === "models" ? group.body.rows.map((row) => row.option.id) : []);
-  expect(pane.props.menu.current?.label).toBe("Agent default");
+  expect(pane.props.menu.current?.label).toBe("Bot default");
   expect(listed).toEqual(expect.arrayContaining(["glm-5.3", "glm-5.3-flash"]));
   expect(opened.html).toContain(">GLM-5.3-Flash</span>");
   expect(opened.html).toContain(">GLM-5.3</span>");
@@ -163,7 +163,7 @@ it("keeps an agent's native default label and uses a provider-neutral clear hint
   const row = renderToStaticMarkup(createElement(ModelVariantRow, { bot: selected }));
   expect(row).toContain("Agent decides");
   expect(row).not.toContain("OpenCode");
-  expect(row).toContain("the agent keeps its session or configured setting");
+  expect(row).toContain("the bot keeps its session or configured setting");
   expect(renderPicker(selected).html).toContain("Agent decides");
   expect(renderPicker(selected).html).not.toContain("OpenCode default");
 });

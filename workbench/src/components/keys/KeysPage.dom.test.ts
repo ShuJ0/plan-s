@@ -89,11 +89,11 @@ afterEach(() => {
 });
 
 describe("the keys page", () => {
-  it("groups the keys into plain sections, AI providers open first", () => {
+  it("groups the keys into plain sections, AI services open first", () => {
     page();
     expect([...host.querySelectorAll<HTMLElement>("[data-keys-section]")].map((element) => element.dataset.keysSection))
       .toEqual(["ai", "servers", "voice", "computers", "apps", "helpers"]);
-    expect(section("ai").textContent).toContain("AI providers");
+    expect(section("ai").textContent).toContain("AI services");
     expect(expanded("ai")).toBe("true");
     expect(expanded("voice")).toBe("false");
     expect(rowsShown()).toContain("openai");
@@ -240,14 +240,14 @@ describe("the keys page", () => {
   it("lands the live-call notice's button on the OpenAI row in Voice and calls, focused and lit", async () => {
     render(() => createElement(LiveKeyNeeded, { key: "notice" }), () => createElement(KeysPage, { key: "page" }));
     expect(expanded("voice")).toBe("false");
-    const button = [...host.querySelectorAll("button")].find((candidate) => candidate.textContent === "Open AI › Other services")!;
+    const button = [...host.querySelectorAll("button")].find((candidate) => candidate.textContent === "Open AI › Voices, computers, apps and images")!;
     flushSync(() => button.click());
     expect(fx.dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: true, section: "connections" });
     const live = () => row("liveCalls")!.querySelector<HTMLInputElement>("[data-key-input]")!;
     await vi.waitFor(() => expect(document.activeElement).toBe(live()));
     expect(expanded("voice")).toBe("true");
     expect(row("liveCalls")!.hasAttribute("data-key-highlight")).toBe(true);
-    expect(live().getAttribute("aria-label")).toBe("OpenAI API key");
+    expect(live().getAttribute("aria-label")).toBe("OpenAI access key");
     expect(row("liveCalls")!.textContent).toContain("Live calls use the same key as OpenAI's models");
   });
 
@@ -263,7 +263,7 @@ describe("the keys page", () => {
     page();
     const input = row("openai")!.querySelector<HTMLInputElement>("[data-key-input]")!;
     paste(input, "  sk-ant-api03-abcdefghijklmnop\n");
-    expect(row("openai")!.textContent).toContain("That looks like the Anthropic API key, not this one.");
+    expect(row("openai")!.textContent).toContain("That looks like the Anthropic access key, not this one.");
     expect(input.value).toBe("sk-ant-api03-abcdefghijklmnop");
     expect(fx.api).not.toHaveBeenCalled();
   });
@@ -274,7 +274,7 @@ describe("the keys page", () => {
       : { ok: false, reason: "rejected" });
     page();
     paste(row("openai")!.querySelector<HTMLInputElement>("[data-key-input]")!, "sk-proj-abcdefghijklmnopa1b2");
-    await vi.waitFor(() => expect(row("openai")!.textContent).toContain("Didn't work: The provider rejected this key."));
+    await vi.waitFor(() => expect(row("openai")!.textContent).toContain("Didn't work: The AI service rejected this access key."));
     expect(fx.api.mock.calls.map(([path]) => path)).toEqual(["/api/config", "/api/keys/test"]);
     expect(JSON.parse(fx.api.mock.calls[0]![1].body)).toEqual({ openai: { key: "sk-proj-abcdefghijklmnopa1b2" } });
     const masked = row("openai")!.querySelector("[data-key-masked]")!;
@@ -324,7 +324,7 @@ describe("the OpenAI-compatible key check", () => {
     });
     page();
     flushSync(() => section("servers").querySelector<HTMLButtonElement>("button[aria-expanded]")!.click());
-    const url = row("openaiCompat")!.querySelector<HTMLInputElement>('input[aria-label="OpenAI-compatible base URL"]')!;
+    const url = row("openaiCompat")!.querySelector<HTMLInputElement>('input[aria-label="OpenAI-compatible service address"]')!;
     type(url, "https://api.venice.ai/api/v1");
     flushSync(() => url.dispatchEvent(new FocusEvent("focusout", { bubbles: true })));
     await vi.waitFor(() => expect(row("openaiCompat")!.textContent).toContain("venice-uncensored"));
@@ -390,7 +390,7 @@ describe("the OpenAI-compatible key check", () => {
     fx.api.mockImplementation(async (path: string, init: { body: string }) => (path === "/api/config" ? { ...fx.config, openaiCompat: JSON.parse(init.body).openaiCompat } : {}));
     page();
     flushSync(() => section("servers").querySelector<HTMLButtonElement>("button[aria-expanded]")!.click());
-    const url = row("openaiCompat")!.querySelector<HTMLInputElement>('input[aria-label="OpenAI-compatible base URL"]')!;
+    const url = row("openaiCompat")!.querySelector<HTMLInputElement>('input[aria-label="OpenAI-compatible service address"]')!;
     type(url, "https://api.venice.ai/api/v1");
     flushSync(() => url.dispatchEvent(new FocusEvent("focusout", { bubbles: true })));
     await vi.waitFor(() => expect(fx.api.mock.calls.map(([path]) => path)).toContain("/api/config"));

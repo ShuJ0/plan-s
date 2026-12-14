@@ -1237,7 +1237,7 @@ describe("VPS computer", () => {
   });
 
   it("names the one way on that fits what Auto's VPS check found", () => {
-    const connection = "Check the VPS connection in Settings → AI → Other services.";
+    const connection = "Check the VPS connection in Settings → AI → Voices, computers, apps and images.";
     expect(vpsUnavailableHint({ reachable: true })).toBe("Open Computer and enable Start VPS automatically, or choose Cloud computer to start it manually.");
     expect(vpsUnavailableHint({ reachable: false })).toBe(connection);
     expect(vpsUnavailableHint({ autoStartVps: true, reachable: true })).toBe(connection);

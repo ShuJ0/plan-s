@@ -63,7 +63,7 @@ function render(element: ReturnType<typeof createElement>, { place = server as o
 
 it("shows one calm step while Antigravity is not installed: no red repeat of the card's own sentence", () => {
   render(createElement(EngineSetup, { instance: antigravity({ state: "unavailable", reason: NOT_INSTALLED, missing: true }) }), { place: null });
-  expect(host.textContent).toContain("Install Google Antigravity CLI");
+  expect(host.textContent).toContain("Install Google Antigravity command-line app");
   expect(host.textContent).not.toContain(NOT_INSTALLED);
   expect(host.querySelector("[role=alert]")).toBeNull();
 });
@@ -78,7 +78,7 @@ it("shows only the progress while an install runs, with how much has come down",
 
 it("names an old Antigravity CLI the person installed, and what to do, in quiet words", () => {
   render(createElement(EngineSetup, { instance: antigravity({ state: "unavailable", reason: "old", missing: true, oldCli: { path: "/opt/homebrew/bin/agy", version: "1.2.14" } }) }), { place: null });
-  expect(host.querySelector("[data-antigravity-old-cli]")?.textContent).toBe("The Antigravity CLI at /opt/homebrew/bin/agy is 1.2.14, and 1.5.1 or later is needed. Install Workbench's copy here, or update yours.");
+  expect(host.querySelector("[data-antigravity-old-cli]")?.textContent).toBe("The Antigravity command-line app at /opt/homebrew/bin/agy is 1.2.14, and 1.5.1 or later is needed. Install Workbench's copy here, or update yours.");
   expect(host.querySelector("[role=alert]")).toBeNull();
 });
 

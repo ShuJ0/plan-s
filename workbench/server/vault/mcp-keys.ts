@@ -43,7 +43,7 @@ export interface McpKeysDeps {
 }
 
 const REMOVED: McpKeyOff = { ok: false, reason: "removed", why: "its key is no longer in the Vault." };
-const KEPT: McpKeyOff = { ok: false, reason: "kept", why: "its key in the Vault is kept to other bots. The person can let you use it in Settings → Vault." };
+const KEPT: McpKeyOff = { ok: false, reason: "kept", why: "its key in the Vault is kept to other bots. The person can let you use it in Settings → Account & keys." };
 const UNREAD: McpKeyOff = { ok: false, reason: "unread", why: "its key could not be read from the linked password manager." };
 
 export function createMcpKeys(deps: McpKeysDeps) {

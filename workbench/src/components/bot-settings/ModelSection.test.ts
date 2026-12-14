@@ -58,7 +58,7 @@ describe("a bot's backup models", () => {
     for (const enabled of [true, false]) {
       recovery.enabled = enabled;
       const markup = renderToStaticMarkup(createElement(FallbackChain, { bot: bot([{ instanceId: "codex", model: "gpt-a" }]), onChange: vi.fn() }));
-      expect(markup).toContain("Used in order, with no other setting, when this bot&#x27;s AI is at its usage limit or the provider proves a request never started.");
+      expect(markup).toContain("Used in order, with no other setting, when this bot&#x27;s AI is at its usage limit or the AI service proves a request never started.");
       expect(markup).not.toMatch(/Automatic recovery|inactive/);
     }
     recovery.enabled = true;

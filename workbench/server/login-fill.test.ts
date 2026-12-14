@@ -221,7 +221,7 @@ describe("a login the site refuses is cleared from the page", () => {
     page.answer = () => ({ error: "Incorrect password." });
     const outcome = await fill();
     expect(outcome).toMatchObject({ ok: false, filled: ["username", "password"] });
-    expect(outcome.text).toBe("The site did not accept the login for alice@example.com on example.com. It said: “Incorrect password.”. Check the saved login in Settings → Vault, or call request_sign_in. The password was cleared from the page.");
+    expect(outcome.text).toBe("The site did not accept the login for alice@example.com on example.com. It said: “Incorrect password.”. Check the saved login in Settings → Account & keys, or call request_sign_in. The password was cleared from the page.");
     expect(page.sent).toHaveLength(1);
     expect(page.field("#password").value).toBe("");
     expect(page.field("#email").value).toBe("alice@example.com");
@@ -423,7 +423,7 @@ describe("one-time codes and fields", () => {
   it("counts logins with no username instead of listing blanks, and says they can't be picked by name", async () => {
     const saved = [{ host: "example.com", username: "" }, { host: "example.com", username: "alice" }, { host: "example.com", username: "" }];
     const { page, fill } = setup("https://example.com/login", LOGIN_FORM, saved, { submit: false });
-    const note = "A login with no username can't be chosen by name: ask the person to add its username where it is saved (Settings → Vault, or the password manager it comes from), or call request_sign_in so the person signs in.";
+    const note = "A login with no username can't be chosen by name: ask the person to add its username where it is saved (Settings → Account & keys, or the password manager it comes from), or call request_sign_in so the person signs in.";
     expect((await fill()).text).toBe(`There are 3 saved logins for example.com: alice, 2 with no username saved. ${note} Call fill_login again with the username to use.`);
     expect((await fill("carol")).text).toBe(`No saved login for example.com has the username "carol". The usernames saved there: alice, 2 with no username saved. ${note}`);
     expect(page.typed).toEqual([]);

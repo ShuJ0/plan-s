@@ -16,6 +16,7 @@ const fixture = vi.hoisted(() => ({
   index: 0,
   counting: false,
   effects: [] as Array<{ effect: EffectCallback; deps?: DependencyList }>,
+  advanced: true,
 }));
 vi.mock("react", async (original) => {
   const react = await original<typeof import("react")>();
@@ -33,6 +34,7 @@ vi.mock("react", async (original) => {
     },
   };
 });
+vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => fixture.advanced }));
 vi.mock("@/state/store", () => ({
   api: vi.fn(() => new Promise(() => {})),
   useStore: () => ({
@@ -107,6 +109,7 @@ const bot = (id: string, extra: Partial<Bot> = {}) => ({ id, name: id, hidden: f
 beforeEach(() => {
   vi.stubGlobal("window", {});
   fixture.surface = "apps";
+  fixture.advanced = true;
   fixture.dispatch.mockReset();
   fixture.track.mockReset();
   fixture.effects = [];
@@ -122,6 +125,16 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Apps pop-up", () => {
+  it("keeps hosted app cards in Simple mode while leaving out the MCP chip and server section", () => {
+    fixture.advanced = false;
+    const { html, nodes: tree } = render();
+    expect(html).toContain(">Connected apps</h2>");
+    expect(html).toContain("data-apps-grid");
+    expect(html).not.toContain("data-apps-filter=\"mcp\"");
+    expect(html).not.toContain("MCP inventory");
+    expect(html).toContain("Connect Agentcard");
+    expect(nodes(tree).some((node) => node.props.hostedCards !== undefined)).toBe(true);
+  });
   it("connects each hosted app inside the apps grid without a Composio key or MCP detour", () => {
     fixture.overrides.set(CONFIGURED, false);
     const { html, nodes: tree } = render();
@@ -468,8 +481,8 @@ describe("Apps pop-up", () => {
 
   it("is titled Apps and shows app tiles and the MCP servers section on one view", () => {
     const { html } = render();
-    expect(html).toContain(">Apps</h2>");
-    expect(html).toContain("Connect an app or your own MCP server once. Then choose which bots may use it.");
+    expect(html).toContain(">Connected apps</h2>");
+    expect(html).toContain("Connect an app or your own service once. Then choose which bots may use it.");
     expect(html).toContain("glass-surface");
     expect(html).toContain("@container");
     expect(html).toContain("grid grid-cols-1 items-start gap-x-6 gap-y-1 @xl:grid-cols-2");

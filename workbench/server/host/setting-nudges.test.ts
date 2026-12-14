@@ -18,7 +18,7 @@ afterEach(() => {
 
 const credits = () => failedTurnTool(engineFailure("OpenRouter", "HTTP 402: Payment Required")!.message);
 const signedOut = () => failedTurnTool("Claude is signed out. Sign in again in Settings → AI to keep using it.", { setup: true });
-const spend = () => failedTurnTool(`${SPEND_LIMIT_REFUSAL} of $5.00 — an admin can raise it under Settings → Spending`);
+const spend = () => failedTurnTool(`${SPEND_LIMIT_REFUSAL} of $5.00 — an admin can raise it under Settings → Usage & spending`);
 const OWNER: NudgeTurn = { tools: true, owner: true, model: "openrouter/free" };
 
 function fixture(dataDir = mkdtempSync(join(tmpdir(), "nudges-"))) {

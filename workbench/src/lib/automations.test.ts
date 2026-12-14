@@ -108,7 +108,7 @@ describe("status: Working, Paused, Needs you", () => {
   });
 
   it("does not take a row that only counts skipped occurrences for a failure, or for the latest run", () => {
-    const counted = run("missed", at(0, 9, 5), { error: "Skipped because the previous run of this routine is still running", seenAt: at(0, 9, 5), skipped: { count: 1, firstAt: at(0, 9, 5), lastAt: at(0, 9, 5) } });
+    const counted = run("missed", at(0, 9, 5), { error: "Skipped because the previous run of this automation is still running", seenAt: at(0, 9, 5), skipped: { count: 1, firstAt: at(0, 9, 5), lastAt: at(0, 9, 5) } });
     const withOneFailure = automation([counted, run("failed", at(0, 9), { error: "Provider crashed" }), run("completed", at(-1, 9))]);
     expect(automationStatus(withOneFailure).state).toBe("working");
     expect(statusLine(automation([counted, run("completed", at(0, 9, 2))]), NOW)).toBe("On · last ran today 9:02 AM · next: Monday 9:00 AM");

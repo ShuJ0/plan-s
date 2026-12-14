@@ -32,7 +32,7 @@ vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 const { FailedTurnRow } = await import("./ChatView");
 
 const CREDITS = "Your OpenRouter account is out of credits. Add credits with OpenRouter, then run it again.";
-const SPEND = `${SPEND_LIMIT_REFUSAL} of $5.00 — an admin can raise it under Settings → Spending`;
+const SPEND = `${SPEND_LIMIT_REFUSAL} of $5.00 — an admin can raise it under Settings → Usage & spending`;
 const show = (tool: NonNullable<Message["tool"]>, room = false) =>
   renderToStaticMarkup(createElement(FailedTurnRow, { tool, engine: undefined, onRetry: vi.fn(), botId: "scout", threadId: room ? undefined : "t-scout" }));
 const buttons = (html: string) => (html.match(/<button[^>]*>[\s\S]*?<\/button>/g) ?? []).map((button) => button.replace(/<[^>]+>/g, ""));
@@ -60,11 +60,11 @@ describe("a failed turn one setting fixes", () => {
   });
 
   it("opens Spending for an admin in Advanced mode, and says the way in plain words to anyone else", () => {
-    expect(buttons(show(failedTurnTool(SPEND)))).toEqual(["Open Spending"]);
+    expect(buttons(show(failedTurnTool(SPEND)))).toEqual(["Open Usage &amp; spending"]);
     fixture.advanced = false;
     const simple = show(failedTurnTool(SPEND));
     expect(buttons(simple)).toEqual([]);
-    expect(simple).toContain("Turn on Advanced mode at the bottom of Settings, then raise the spend limit in Settings → Spending.");
+    expect(simple).toContain("Turn on More settings at the bottom of Settings, then raise the spend limit in Settings → Usage &amp; spending.");
     fixture.admin = false;
     const member = show(failedTurnTool(SPEND));
     expect(buttons(member)).toEqual([]);

@@ -50,20 +50,20 @@ it("shows only for a run of two real steps, one layer each, with the ask on top"
     ["Send email", "running"],
   ]);
   expect(host.textContent).toContain("Email the sales sheet to Priya");
-  expect(button("Add Skill Burger")?.disabled).toBe(true);
+  expect(button("Add skill")?.disabled).toBe(true);
 });
 
 it("saves in one click, then Undo takes back the exact copy", async () => {
   fixture.api.mockImplementation(async (_path: string, init?: { method?: string }) => (init?.method === "POST" ? { skill: saved } : { removed: true }));
   await render([ask, app("m1", "GOOGLESHEETS_BATCH_GET"), app("m2", "GMAIL_SEND_EMAIL")]);
-  await act(async () => button("Add Skill Burger")!.click());
+  await act(async () => button("Add skill")!.click());
   expect(fixture.api).toHaveBeenCalledWith("/api/skill-burgers", { method: "POST", body: JSON.stringify({ botId: "scout", threadId: "t1", summary: "Email the sales sheet to Priya" }) });
   expect(burger()?.dataset.skillBurger).toBe("saved");
-  expect(host.textContent).toContain("Skill Burger saved");
+  expect(host.textContent).toContain("Skill saved");
   await act(async () => button("Undo")!.click());
   expect(fixture.api).toHaveBeenLastCalledWith(`/api/skill-burgers/${saved.name}?sha256=${saved.sha256}`, { method: "DELETE" });
   expect(host.textContent).toContain("Removed from your skills.");
-  expect(button("Add Skill Burger")).toBeDefined();
+  expect(button("Add skill")).toBeDefined();
 });
 
 it("edits the summary in place: Escape puts it back, Enter keeps it", async () => {
@@ -173,7 +173,7 @@ it("explains a finished delegation run and saves only what the person kept, unde
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(name, "website");
     name.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  await act(async () => button("Add Skill Burger")!.click());
+  await act(async () => button("Add skill")!.click());
   const body = JSON.parse(fixture.api.mock.calls.find(([path, init]) => path === "/api/skill-burgers" && init?.method === "POST")![1].body);
   expect(body).toMatchObject({ botId: "scout", threadId: "t1", skip: ["s2"], inputs: { site: { name: "website" } } });
 });

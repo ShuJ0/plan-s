@@ -67,7 +67,7 @@ describe("managed engine setup errors", () => {
     const markup = render(engine);
     expect(markup).toContain(reason);
     expect(markup).toContain('role="alert"');
-    expect(markup).toContain("Install Google Antigravity CLI");
+    expect(markup).toContain("Install Google Antigravity command-line app");
     expect(engineStatus(engine)).toBe("Setup required");
     expect(markup).not.toMatch(/CLI not found|Not installed/);
   });
@@ -83,7 +83,7 @@ describe("managed engine setup errors", () => {
     const markup = render(engine);
     expect(engineStatus(engine)).toBe("Sign-in required");
     expect(markup).toContain("Sign in with Google");
-    expect(markup).not.toContain("Install Google Antigravity CLI");
+    expect(markup).not.toContain("Install Google Antigravity command-line app");
   });
 });
 
@@ -98,8 +98,8 @@ describe("engines set up with a key in Settings", () => {
       install: { docsUrl: "https://openrouter.ai/keys", settings: "connections" },
     };
     const markup = renderToStaticMarkup(createElement(StoreProvider, null, createElement(EngineSetup, { instance: engine })));
-    expect(markup).toContain("Other (OpenAI-compatible) needs an API key");
-    expect(markup).toContain("Open AI › Other services");
+    expect(markup).toContain("Other (OpenAI-compatible) needs an access key");
+    expect(markup).toContain("Open AI › Voices, computers, apps and images");
     expect(markup).not.toContain("Open install in Terminal");
     expect(markup).not.toContain("config.json");
   });
@@ -120,9 +120,9 @@ describe("engines set up with a key in Settings", () => {
     });
     const missing = renderToStaticMarkup(createElement(StoreProvider, null, createElement(EngineSetup, { instance: dsh({ state: "unavailable", reason: "dsh not found" }) })));
     expect(missing).toContain("npm install -g @deepseek-ai/dsh");
-    expect(missing).not.toContain("needs an API key");
+    expect(missing).not.toContain("needs an access key");
     const keyless = renderToStaticMarkup(createElement(StoreProvider, null, createElement(EngineSetup, { instance: dsh({ state: "available", authenticated: false, version: "0.2.1" }) })));
-    expect(keyless).toContain("DeepSeek Harness needs an API key");
+    expect(keyless).toContain("DeepSeek needs an access key");
     expect(keyless).toContain('data-key-row="deepseek"');
     expect(keyless).not.toContain("Terminal");
     // No key is saved, so nothing was rejected.
@@ -188,7 +188,7 @@ describe("install from Settings on the server", () => {
     });
     const standalone = render(opencode({ standalone: { version: "1.19.4", downloadBytes: 79_667_571 } }));
     expect(standalone).toContain("Install OpenCode here");
-    expect(standalone).not.toContain("Requires Node.js");
+    expect(standalone).not.toContain("Requires an installation component");
     // No npm on the server, so no npm command to paste into a terminal.
     expect(standalone).not.toContain("npm install -g opencode-ai");
     // Decimal megabytes, as macOS and Windows show file sizes: 79,667,571 bytes is about 80 MB.
@@ -199,7 +199,7 @@ describe("install from Settings on the server", () => {
     expect(withNpm).toContain("npm install -g opencode-ai");
     const neither = render(opencode());
     expect(neither).not.toContain("Install OpenCode here");
-    expect(neither).toContain("Requires Node.js");
+    expect(neither).toContain("Requires an installation component");
   });
 
   it("finishes the app's own signed-out copy in the app, never in a terminal", () => {
@@ -219,7 +219,7 @@ describe("install from Settings on the server", () => {
     const markup = render(appCopy({ state: "available", authenticated: false, version: "1.19.4" }));
     expect(markup).toContain("OpenCode is installed");
     expect(markup).toContain("free models");
-    expect(markup).toContain("Open AI › Other services");
+    expect(markup).toContain("Open AI › Voices, computers, apps and images");
     expect(markup).toContain("Check again");
     for (const line of ["Terminal", "terminal", "one-line installer", "npm install", "Install and sign in on the computer", "Sign in to OpenCode"]) {
       expect(markup).not.toContain(line);
@@ -228,7 +228,7 @@ describe("install from Settings on the server", () => {
     vi.stubGlobal("window", { ogb: { platform: "linux", remoteClient: { active: true } } });
     const remote = renderToStaticMarkup(createElement(StoreProvider, null, createElement(EngineSetup, { instance: appCopy({ state: "available", authenticated: false, version: "1.19.4" }) })));
     expect(remote).toContain("on the computer running Workbench");
-    expect(remote).not.toContain("Open AI › Other services");
+    expect(remote).not.toContain("Open AI › Voices, computers, apps and images");
     // Missing or broken, the app's copy is installed again from here.
     expect(render(appCopy({ state: "unavailable", reason: "`opencode` version check failed." }))).toContain("Install OpenCode here");
   });
@@ -261,7 +261,7 @@ describe("server device-code sign-in", () => {
     };
     const markup = renderToStaticMarkup(createElement(StoreProvider, null, createElement(EngineSetup, { instance: engine })));
     expect(markup).toContain("Continue with ChatGPT");
-    expect(markup).toContain("separate from Workbench Cloud and from paying with an API key");
+    expect(markup).toContain("separate from Workbench Cloud and from paying with an access key");
     expect(markup).not.toContain("codex login");
     expect(markup).not.toContain("Device-code login");
   });
@@ -321,30 +321,30 @@ describe("API-key engine setup", () => {
   it("takes a missing key in place, in the same key row as Settings, not in a config file", () => {
     const html = render(keyEngine("grok", { state: "unavailable", reason: "No xAI API key — open Settings → API keys." }));
     expect(html).toContain("data-engine-setup-api-key");
-    expect(html).toContain("Grok (API) needs an API key");
+    expect(html).toContain("Grok (API) needs an access key");
     expect(html).toContain("Paste it here. It saves and checks itself");
     expect(html).toContain('data-key-row="xai"');
-    expect(html).not.toContain("Open AI › Other services");
+    expect(html).not.toContain("Open AI › Voices, computers, apps and images");
     expect(html).not.toContain("config.json");
   });
 
   it("says so in the key row when the provider rejected the saved key", () => {
     const html = render(keyEngine("grok", { state: "available", authenticated: false, reason: "The provider rejected this key." }));
     expect(html).toContain("data-engine-setup-api-key");
-    expect(html).toContain("Didn&#x27;t work: The provider rejected this key.");
+    expect(html).toContain("Didn&#x27;t work: The AI service rejected this access key.");
     expect(render(keyEngine("grok", { state: "unavailable" }))).not.toContain("rejected");
   });
 
   it("still sends an engine with no key row of its own to Settings → API keys", () => {
     const html = render(keyEngine("openai-compat", { state: "unavailable" }));
-    expect(html).toContain("Open AI › Other services");
+    expect(html).toContain("Open AI › Voices, computers, apps and images");
     expect(html).not.toContain("data-key-row");
   });
 
   it("has no button on a remote client, whose settings hide the keys", () => {
     const html = render(keyEngine("openai-compat", { state: "unavailable" }), { platform: "darwin", remoteClient: { active: true } });
     expect(html).toContain("on the computer running Workbench");
-    expect(html).not.toContain("Open AI › Other services");
+    expect(html).not.toContain("Open AI › Voices, computers, apps and images");
   });
 
   it("leaves CLI engines on their install card", () => {
@@ -363,7 +363,7 @@ describe("Ollama setup", () => {
     };
     const markup = renderToStaticMarkup(createElement(StoreProvider, null, createElement(EngineSetup, { instance: ollama })));
     expect(markup).toContain("Ollama isn&#x27;t running at http://127.0.0.1:11434");
-    expect(markup).not.toContain("API key");
+    expect(markup).not.toContain("access key");
   });
 
   it("says it in the app's own words when the engine names the problem, with the command to run", () => {
@@ -402,7 +402,7 @@ describe("Claude's sign-in card", () => {
     expect(html).toContain("Runs Claude Code on this computer.");
     expect(html).toContain(">Sign in with Terminal</button>");
     expect(html).toContain(">claude auth login</code>");
-    expect(html).toContain("Use an API key instead");
+    expect(html).toContain("Use an access key instead");
     expect(html).not.toContain("<input");
     expect(html).not.toContain("claude /login");
   });

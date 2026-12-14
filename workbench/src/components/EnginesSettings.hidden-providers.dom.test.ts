@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Settings → AI → Providers against a small model of the server: a hidden provider leaves /api/instances (as
+// Settings → AI → AI services against a small model of the server: a hidden provider leaves /api/instances (as
 // withInstanceConfig does) and is listed only by /api/instances/hidden.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -90,7 +90,7 @@ const rowButton = (instanceId: string) => container.querySelector(`[data-simple-
 const moreCount = () => container.querySelector('[data-settings-disclosure="ai-more"]')?.textContent;
 
 describe("Settings → AI: a provider hidden from its own card", () => {
-  it("stays listed under More providers → Hidden, and Unhide brings it back with its row", async () => {
+  it("stays listed under More AI services → Hidden, and Unhide brings it back with its row", async () => {
     await render();
     expect(rows()).toContain("kimi");
     await click(rowButton("kimi"));
@@ -102,7 +102,7 @@ describe("Settings → AI: a provider hidden from its own card", () => {
     expect(rows()).not.toContain("kimi");
     expect(hiddenRows()).toEqual(["kimi"]);
     expect(server.refreshes).toBe(0);
-    expect(moreCount()).toContain("More providers");
+    expect(moreCount()).toContain("More AI services");
     // Only hidden Kimi: the Google AI Studio row is in the main list.
     expect(moreCount()).toMatch(/\D1$/);
     const hiddenRow = container.querySelector('[data-hidden-engine="kimi"]')!;
@@ -118,7 +118,7 @@ describe("Settings → AI: a provider hidden from its own card", () => {
     expect(server.refreshes).toBe(0);
   });
 
-  it("keeps the More providers row while every provider left in it is hidden", async () => {
+  it("keeps the More AI services row while every provider left in it is hidden", async () => {
     server.hidden.add("kimi");
     fixture.state = { ...fixture.state, instances: [codex] };
     await render(false);
@@ -246,7 +246,7 @@ describe("Settings → AI lists every provider the app knows", () => {
   const instance = ([instanceId, driverKind]: [string, string], index: number, snapshot: InstanceInfo["snapshot"]): InstanceInfo => ({
     instanceId, driverKind, displayName: instanceId, snapshot, models: { default: "model", options: [] },
     ...(API_DRIVERS.has(driverKind) ? { access: "api" as const } : { cliDefault: instanceId }),
-    // Half sign in by account (the featured rows), half not (folded under More providers).
+    // Half sign in by account (the featured rows), half not (folded under More AI services).
     ...(index % 2 === 0 ? { authentication: { method: "device-code" as const, signOut: true } } : {}),
   });
 

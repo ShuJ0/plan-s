@@ -11,6 +11,7 @@ const fixture = vi.hoisted(() => ({
   state: { pluginsSurface: "apps", bots: [], instances: [], config: null } as Record<string, unknown>,
 }));
 
+vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => true }));
 vi.mock("@/state/store", () => ({
   api: vi.fn(async (path: string) => {
     if (path === "/api/connectors/catalog") return { cards: fixture.cards, source: "api", configured: true, mode: "managed", setup: "ready" };

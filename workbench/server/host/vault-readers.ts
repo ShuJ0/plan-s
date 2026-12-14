@@ -17,7 +17,7 @@ export function createVaultReaders(deps: VaultReadersDeps) {
     turn(threadId: string): VaultReader {
       return deps.team ? { person: audienceMember(deps.audienceOf(threadId)), team: true } : TEAM_READER;
     },
-    /** Settings → Vault: an admin sees the team's (and on a team their own), anyone else only their own. */
+    /** Settings → Account & keys: an admin sees the team's (and on a team their own), anyone else only their own. */
     viewer(auth: RequestAuth): VaultReader {
       return { person: deps.team && auth.kind === "session" ? deps.personOf(auth) : null, team: auth.scopes.includes("admin") };
     },

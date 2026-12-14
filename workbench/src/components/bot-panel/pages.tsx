@@ -96,7 +96,7 @@ export function AppsPage({ bot, derived }: PageContext) {
         ))}
       </Card>
       {(servers.length > 0 || mcpError) && (
-        <Card label={t("connectors.tab.mcp")}>
+        <Card label={t("botSettings.simple.mcp")}>
           {mcpError && <NoteRow>{t("botAccess.mcpRefreshError")}</NoteRow>}
           {servers.map((server) => (
             <div key={server.name} data-simple-mcp={server.name} className={rowCls}>

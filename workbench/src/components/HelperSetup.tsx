@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AppWindow, Bell, Bot as BotIcon, Cloud, Download, Mail, Smartphone, Sparkles, type LucideIcon } from "lucide-react";
+import { AppWindow, Bell, Bot as BotIcon, Cloud, Download, Mail, Sparkles, type LucideIcon } from "lucide-react";
 
 import { track } from "@/lib/analytics";
 import { INTRO_CHIPS, setupSteps, type IntroChip, type SetupStep } from "@/lib/default-bot";
@@ -17,7 +17,6 @@ const STEPS: Record<SetupStep, { label: LocaleKey; icon: LucideIcon }> = {
   ai: { label: "helperIntro.step.ai", icon: Sparkles },
   bots: { label: "helperIntro.step.bots", icon: BotIcon },
   apps: { label: "helperIntro.step.apps", icon: AppWindow },
-  phone: { label: "helperIntro.step.phone", icon: Smartphone },
   cloud: { label: "helperIntro.step.cloud", icon: Cloud },
 };
 
@@ -27,7 +26,6 @@ export function setupAction(step: SetupStep): Action {
     case "ai": return { type: "toggleAppSettings", open: true, section: "engines" };
     case "bots": return { type: "newBot" };
     case "apps": return { type: "togglePlugins", open: true, surface: "apps" };
-    case "phone": return { type: "toggleAppSettings", open: true, section: "phone" };
     case "cloud": return { type: "openCloudAdd", source: "app_onboarding" };
   }
 }
@@ -74,7 +72,6 @@ const CHIPS: Record<IntroChip, { label: LocaleKey; icon: LucideIcon }> = {
   ai: { label: "helperIntro.chip.ai", icon: Sparkles },
   apps: { label: "helperIntro.chip.mail", icon: Mail },
   import: { label: "helperIntro.chip.skills", icon: Download },
-  phone: { label: "helperIntro.chip.phone", icon: Smartphone },
   notify: { label: "helperIntro.chip.notify", icon: Bell },
   cloud: { label: "helperIntro.chip.cloud", icon: Cloud },
 };
@@ -84,7 +81,6 @@ export function chipAction(chip: Exclude<IntroChip, "ai">): Action {
   switch (chip) {
     case "apps": return { type: "togglePlugins", open: true, surface: "apps" };
     case "import": return { type: "toggleAppSettings", open: true, section: "import" };
-    case "phone": return { type: "toggleAppSettings", open: true, section: "phone" };
     case "notify": return { type: "toggleAppSettings", open: true, section: "notifications" };
     case "cloud": return { type: "openCloudAdd", source: "app_onboarding" };
   }

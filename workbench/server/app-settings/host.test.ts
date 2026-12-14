@@ -131,14 +131,14 @@ describe("reads", () => {
   it("names real places only: find falls back to where a thing is, places lists them all", async () => {
     const { host, turn } = fixture();
     const owner = await host.handle({ action: "get", id: "vault.logins" }, turn);
-    expect(JSON.parse(String(owner.body.text))).toMatchObject({ where: "Settings → Vault", change: "only the person, in Settings → Vault" });
+    expect(JSON.parse(String(owner.body.text))).toMatchObject({ where: "Settings → Account & keys", change: "only the person, in Settings → Account & keys" });
     const none = await host.handle({ action: "find", query: "invoice" }, turn);
     expect(none.body.text).toMatch(/^No setting you can change matches "invoice"\./);
-    expect((await host.handle({ action: "places", query: "spending" }, turn)).body.text).toMatch(/^Settings → Spending$/m);
+    expect((await host.handle({ action: "places", query: "spending" }, turn)).body.text).toMatch(/^Settings → Usage & spending$/m);
     expect((await host.handle({ action: "places", query: "storage" }, turn)).body.text).toMatch(/^Settings → Data.*\(shown in Advanced mode; the switch is at the bottom of Settings\)$/m);
     const every = String((await host.handle({ action: "places" }, turn)).body.text).split("\n");
     expect(every[0]).toMatch(/^Settings opens from/);
-    expect(every).toContain("Settings → AI → Other services");
+    expect(every).toContain("Settings → AI → Voices, computers, apps and images");
     expect(every.join("\n")).not.toMatch(/API keys|Computers\b/);
   });
 
@@ -355,7 +355,7 @@ describe("AI engines", () => {
   it("never removes an engine: the bot is told in one line that the person does that in Settings", async () => {
     const fx = fixture();
     const refused = await fx.set("engines", JSON.stringify({ kind: "remove", instanceId: "openai-compat-gw" }));
-    expect(refused).toMatchObject({ status: 409, body: { error: "Removing an AI engine is changed only by the person, in Settings → AI → Providers. Tell them where in one line; do not try another way." } });
+    expect(refused).toMatchObject({ status: 409, body: { error: "Removing an AI engine is changed only by the person, in Settings → AI → AI services. Tell them where in one line; do not try another way." } });
     expect(fx.engineCalls).toEqual([]);
     expect(fx.cards()).toEqual([]);
   });
@@ -384,7 +384,7 @@ describe("owner-only tier", () => {
   it("explains and refuses with where to change it: logins, lending this computer, the domain, the sidebar picture", async () => {
     const { host, set, turn, cards, saved, routeCalls } = fixture();
     const got = await host.handle({ action: "get", id: "vault.logins" }, turn);
-    expect(JSON.parse(String(got.body.text))).toMatchObject({ tier: "owner-only", change: "only the person, in Settings → Vault" });
+    expect(JSON.parse(String(got.body.text))).toMatchObject({ tier: "owner-only", change: "only the person, in Settings → Account & keys" });
     for (const id of ["vault.logins", "computer.lending", "remote.domain", "appearance.sidebarPicture"]) {
       const refused = await set(id, "on");
       expect(refused.status, id).toBe(403);
@@ -465,7 +465,7 @@ describe("Simple mode: a bot changes settings in the background and never switch
     const found = JSON.parse(String((await fx.host.handle({ action: "find", query: "parallel threads" }, fx.turn)).body.text)) as Array<{ id: string; inSimple?: string }>;
     expect(found.find((hit) => hit.id === "threads.maxConcurrentPerBot")?.inSimple).toBe("set it as usual; never switch modes for it");
     const personOnly = JSON.parse(String((await fx.host.handle({ action: "get", id: "vault.logins" }, fx.turn)).body.text)) as Record<string, unknown>;
-    expect(personOnly).toMatchObject({ change: "only the person, in Settings → Vault" });
+    expect(personOnly).toMatchObject({ change: "only the person, in Settings → Account & keys" });
     expect(personOnly).not.toHaveProperty("inSimple");
     expect((await fx.set("threads.maxConcurrentPerBot", "5")).status).toBe(200);
     expect(fx.cfg.threads?.maxConcurrentPerBot).toBe(5);
@@ -974,7 +974,7 @@ describe("the server's teammateSkills and maxTurnToolCalls", () => {
   it("the owner sets either at once with Undo, from Simple or Advanced alike", async () => {
     const { host, set, saved, cards, turn, cfg } = fixture();
     const got = JSON.parse(String((await host.handle({ action: "get", id: "bots.teammateSkills" }, turn)).body.text));
-    expect(got).toMatchObject({ value: "apply", allowed: "apply, ask or off", where: expect.stringContaining("Settings → You and your bots → Limits → Lead bot can change teammates' skills"), inSimple: "set it as usual; never switch modes for it" });
+    expect(got).toMatchObject({ value: "apply", allowed: "apply, ask or off", where: expect.stringContaining("Settings → You and your bots → Limits → Lead bot can change other bots' skills"), inSimple: "set it as usual; never switch modes for it" });
     const found = JSON.parse(String((await host.handle({ action: "find", query: "lead bot teammates' skills" }, turn)).body.text)) as Array<{ id: string }>;
     expect(found[0]!.id).toBe("bots.teammateSkills");
 

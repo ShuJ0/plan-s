@@ -92,7 +92,7 @@ it.each([
 
 it("installs the CLI for an account that ran the Classic runtime, keeping its path", async () => {
   await show(google({ cli: "agy_acp_server", snapshot: { state: "unavailable", reason: "The Google Antigravity CLI is not installed yet. Install it here." } }));
-  const install = button("Install Google Antigravity CLI");
+  const install = button("Install Google Antigravity command-line app");
   expect(install).toHaveLength(1);
   await act(async () => { install[0]!.click(); });
   expect(fixture.calls.map(({ path, method }) => [method, path])).toEqual([["POST", "/api/instances/antigravity/install"]]);
@@ -100,7 +100,7 @@ it("installs the CLI for an account that ran the Classic runtime, keeping its pa
 
 it("installs the CLI from a fresh home's install button, with no path saved first", async () => {
   await show(google({ snapshot: { state: "unavailable", reason: "The Google Antigravity CLI is not installed yet. Install it here." } }));
-  const install = button("Install Google Antigravity CLI");
+  const install = button("Install Google Antigravity command-line app");
   expect(install).toHaveLength(1);
   await act(async () => { install[0]!.click(); });
   expect(fixture.calls.map(({ path, method }) => [method, path])).toEqual([["POST", "/api/instances/antigravity/install"]]);
@@ -108,7 +108,7 @@ it("installs the CLI from a fresh home's install button, with no path saved firs
 
 it("says the CLI is being installed while the server installs it on its own, and starts no second install", async () => {
   await show(google({ snapshot: { state: "unavailable", installing: true } }));
-  expect(button("Install Google Antigravity CLI")).toHaveLength(0);
+  expect(button("Install Google Antigravity command-line app")).toHaveLength(0);
   const installing = button("Downloading and verifying…");
   expect(installing).toHaveLength(1);
   expect(installing[0]!.disabled).toBe(true);

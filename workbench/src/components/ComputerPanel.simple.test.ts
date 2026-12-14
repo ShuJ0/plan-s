@@ -218,9 +218,9 @@ describe("Computer panel tabs", () => {
 
   it("keeps the Advanced tabs unchanged", () => {
     fixture.advanced = true;
-    expect(tabs(render(makeBot()))).toEqual(["Screen", "Routines", "Browser", "Data"]);
+    expect(tabs(render(makeBot()))).toEqual(["Screen", "Automations", "Browser", "Data"]);
     fixture.config = {};
-    expect(tabs(render(makeBot()))).toEqual(["Screen", "Routines", "Browser", "Data"]);
+    expect(tabs(render(makeBot()))).toEqual(["Screen", "Automations", "Browser", "Data"]);
   });
 
   it("reads a Routines view stored by Advanced as the Computer tab in Simple", () => {
@@ -360,12 +360,12 @@ function browserSwitch(rendered: ReturnType<typeof render>) {
 }
 
 describe("Where the bot works", () => {
-  it("offers six places in a 3-column grid with plain names", () => {
+  it("offers Simple's places in a 3-column grid with plain names, without the private desktop", () => {
     const rendered = render(makeBot());
     const card = rendered.nodes.find((node) => node.props["data-testid"] === "where-works")!;
     expect(rendered.html).toContain("Where Scout works");
     expect(nodes(card.props.children).find((node) => node.props.role === "group")!.props.className).toContain("grid-cols-3");
-    expect(grid(rendered).map((node) => text(node.props.children))).toEqual(["Auto", "Cloud desktop", "Private desktop", "This Mac", "Browser", "Off"]);
+    expect(grid(rendered).map((node) => text(node.props.children))).toEqual(["Auto", "Cloud desktop", "This Mac", "Browser", "Off"]);
     expect(placeLine(rendered)).toBe("Uses the built-in browser, a private desktop on this computer, or this computer's screen, whichever the task needs.");
   });
 
@@ -379,7 +379,7 @@ describe("Where the bot works", () => {
   it("leaves This Mac out on another server's page, where this computer can never be a bot's place", () => {
     fixture.localComputer = { available: false, support: "unsupported", enabled: false, status: "unavailable", reasonCode: "remote-server" };
     const rendered = render(makeBot());
-    expect(grid(rendered).map((node) => text(node.props.children))).toEqual(["Auto", "Cloud desktop", "Private desktop", "Browser", "Off"]);
+    expect(grid(rendered).map((node) => text(node.props.children))).toEqual(["Auto", "Cloud desktop", "Browser", "Off"]);
     expect(placeLine(rendered)).toBe("Uses the built-in browser, or a running private desktop when a task needs one.");
   });
 
@@ -417,7 +417,6 @@ describe("Where the bot works", () => {
     const expected = [
       { computer: null },
       { computer: "cloud" },
-      { computer: "vm" },
       { computer: "local" },
       { computer: "browser", browser: true },
       { computer: "off" },
@@ -431,13 +430,21 @@ describe("Where the bot works", () => {
         const start = makeBot({ computer: patch.computer === "off" ? "cloud" : "off" });
         const rendered = render(start);
         const group = advanced ? null : rendered.nodes.find((node) => node.props.role === "group" && node.props["aria-label"] === "Computer destination")!;
-        const option = (group ? nodes(group.props.children).filter((node) => node.type === "button") : destinations(rendered))[index]!;
+        // Advanced has the private desktop at index 2; Simple offers only these five places.
+        const at = advanced && index >= 2 ? index + 1 : index;
+        const option = (group ? nodes(group.props.children).filter((node) => node.type === "button") : destinations(rendered))[at]!;
         (option.props.onClick as () => void)();
         calls.push((fixture.dispatch as ReturnType<typeof vi.fn>).mock.calls);
       }
       expect(calls[0]).toEqual([[{ type: "updateBot", botId: "scout", patch }]]);
       expect(calls[1]).toEqual(calls[0]);
     }
+    // The private desktop is Advanced only and keeps its Advanced dispatch.
+    fixture.advanced = true;
+    fixture.values = [];
+    fixture.dispatch = vi.fn();
+    (destinations(render(makeBot({ computer: "off" })))[2]!.props.onClick as () => void)();
+    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "scout", patch: { computer: "vm" } });
   });
 
   it("asks before letting an auto-approving bot use this Mac", () => {

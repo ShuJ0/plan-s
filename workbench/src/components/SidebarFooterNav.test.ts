@@ -73,7 +73,7 @@ describe("sidebar footer places", () => {
 
   it("keeps only Apps on Simple mode's rail: Automations and Team map are in its account menu", () => {
     const html = renderToStaticMarkup(createElement(() => SidebarFooterNav({ density: "icons", rail: true })));
-    expect(html).toContain('aria-label="Apps" title="Apps"');
+    expect(html).toContain('aria-label="Connected apps" title="Connected apps"');
     expect(html).toContain('data-tour="tools"');
     expect(html).not.toContain('data-sidebar-nav="automations"');
     expect(html).not.toContain('data-sidebar-nav="team-map"');
@@ -260,7 +260,7 @@ describe("Apps beside the profile", () => {
     function Capture() { tree = SidebarAppsButton(); return tree; }
     const html = renderToStaticMarkup(createElement(Capture));
     expect(html).toMatch(/data-tour="nav-apps" data-sidebar-nav="apps"/);
-    expect(html).toContain('aria-label="Apps"');
+    expect(html).toContain('aria-label="Connected apps"');
     (tree.props.onClick as () => void)();
     expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "togglePlugins", open: true });
   });

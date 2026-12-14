@@ -3,6 +3,7 @@ import { KeyRound, Monitor } from "lucide-react";
 
 import { writeComputerPanelView, type ComputerPanelView } from "@/lib/computer-panel-view";
 import { t } from "@/lib/i18n";
+import { useAdvancedMode } from "@/lib/interface-mode";
 import type { Place } from "@/lib/place";
 import { placeHasIssue, worksOnSimpleLabel } from "@/lib/place-view";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
@@ -56,6 +57,7 @@ function useSignedInCount(bot: Pick<Bot, "id">, enabled: boolean): number | null
 function usePlaceChoices(bot: Bot) {
   const state = useStoreSelector((s) => ({ config: s.config }), sameFields);
   const { capabilities } = useDesktopCapabilities();
+  const advanced = useAdvancedMode();
   const platform = capabilities.host?.platform ?? "other";
   const placeViews = usePlaceViews(bot);
   const current: PlaceChoice = bot.computer ?? "auto";
@@ -71,14 +73,14 @@ function usePlaceChoices(bot: Bot) {
     ...(placeViews.local.policy ? [choice("local")] : []),
     ...(placeViews.browser.policy || current === "browser" ? [choice("browser")] : []),
     ...(placeViews.cloud.policy ? [choice("cloud")] : []),
-    // Offered as in the Screen panel and the composer, so a bot can be kept on the private desktop from here too.
-    ...(placeViews.vm.policy || current === "vm" ? [choice("vm")] : []),
+    // The private desktop belongs to Advanced mode; Simple offers only this computer, the browser and the cloud desktop.
+    ...(advanced && (placeViews.vm.policy || current === "vm") ? [choice("vm")] : []),
     ...(current === "off" ? [{ value: current, label: OFF_LABEL(), disabled: true }] : []),
   ];
   const liveSurface = bot.tasks?.find((task) => task.threadId === bot.threadId)?.surface;
   const usingNow = liveSurface && liveSurface !== current ? placeLabel(liveSurface) : null;
   const currentLabel = options.find((option) => option.value === current)?.label
-    ?? (current === "auto" || current === "off" ? undefined : placeLabel(current));
+    ?? (current === "auto" || current === "off" || (current === "vm" && !advanced) ? undefined : placeLabel(current));
   return { options, current, currentLabel, usingNow };
 }
 
