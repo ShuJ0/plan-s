@@ -77,7 +77,7 @@ const counts = () => ({ ...renders });
 beforeAll(async () => {
   vi.stubGlobal("EventSource", FixtureEventSource);
   vi.stubGlobal("fetch", (path: string) => path.startsWith("/api/bots?")
-    ? json({ bots: [announced("a", "Ada"), announced("b", "Bea")].map((bot) => ({ ...bot, messages: [] })), groups: [] })
+    ? json({ bots: [announced("a", "Ada"), announced("b", "Bea")].map((bot) => ({ ...bot, messages: [{ id: `${bot.id}-seed`, role: "user", kind: "text", text: "seed", at: 0 }] })), groups: [] })
     : json(answers[path.replace(/\?.*$/, "")] ?? {}));
   const container = document.createElement("div");
   document.body.append(container);

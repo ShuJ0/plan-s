@@ -1,0 +1,142 @@
+{
+  "ticket": 171,
+  "environment": {
+    "url": "http://127.0.0.1:21659",
+    "browser": "test browser (env-provided)",
+    "mode": "headless real renderer + fake-engine fixture",
+    "note": "Not a packaged desktop-app cold run; the fixture's scripted Claude engine is used for the timing."
+  },
+  "startedAt": "2026-12-14T15:59:26.564Z",
+  "fixtureSetup": {
+    "browser": false
+  },
+  "routinesBefore": {
+    "count": 0
+  },
+  "initial": {
+    "defaultTasks": 1,
+    "samples": 3,
+    "sampleIds": [
+      "email",
+      "rewrite",
+      "day"
+    ],
+    "textareas": 0,
+    "composers": 0,
+    "routineEditor": false,
+    "bannedMatches": [],
+    "hasAskWhatToType": false,
+    "screenshot": "empty-start.png"
+  },
+  "defaultFill": {
+    "clickToFilledMs": 61,
+    "value": "Turn this week's chats into a one-page summary, now.",
+    "textareas": 1,
+    "sendReady": true,
+    "screenshot": "default-filled.png"
+  },
+  "defaultResult": {
+    "clickToFirstReplyMs": 453,
+    "sendToFirstReplyMs": 321,
+    "replyText": "hello from fake claude",
+    "sentText": "Turn this week's chats into a one-page summary, now.",
+    "routineEditorBeforeReply": false,
+    "screenshot": "first-result.png"
+  },
+  "routinesAfter": {
+    "count": 0,
+    "created": 0
+  },
+  "samples": {
+    "inspected": [
+      {
+        "title": "Write an email",
+        "params": [
+          {
+            "id": "recipient",
+            "value": "my colleague"
+          },
+          {
+            "id": "subject",
+            "value": "moving Friday's check-in to the afternoon"
+          },
+          {
+            "id": "tone",
+            "value": "friendly and clear"
+          }
+        ]
+      },
+      {
+        "title": "Make a message clearer",
+        "params": [
+          {
+            "id": "source",
+            "value": "Let's finish this before Friday, otherwise it may be too late."
+          },
+          {
+            "id": "length",
+            "value": "three sentences or fewer"
+          },
+          {
+            "id": "tone",
+            "value": "natural"
+          }
+        ]
+      },
+      {
+        "title": "Plan a day",
+        "params": [
+          {
+            "id": "day",
+            "value": "tomorrow"
+          },
+          {
+            "id": "items",
+            "value": "reply to emails in the morning and sort the notes in the afternoon"
+          },
+          {
+            "id": "available",
+            "value": "from 10am to 5pm"
+          }
+        ]
+      }
+    ],
+    "editedValue": "Write an email to Lin about moving Friday's check-in to the afternoon. Tone: friendly and clear.",
+    "editorScreenshot": "sample-editor-edited.png",
+    "screenshot": "sample-edited.png"
+  },
+  "console": {
+    "ok": true,
+    "lifecycle": {
+      "effectiveLaunch": {
+        "browserLaunched": true,
+        "engine": "chrome",
+        "launchHash": 1293937252248514300
+      },
+      "launched": false,
+      "relaunchedBrowser": false,
+      "restartedBackground": false,
+      "restoreStatus": "not_configured",
+      "reused": true,
+      "saveStatus": "not_attempted"
+    },
+    "messages": [
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+          },
+          {
+            "type": "string",
+            "value": "font-weight:bold"
+          }
+        ],
+        "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+        "type": "info"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-14T15:59:28.434Z",
+  "ok": true
+}
