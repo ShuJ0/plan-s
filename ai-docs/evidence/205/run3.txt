@@ -1,0 +1,9 @@
+run=3
+date=2026-12-15 02:08:45 +0800
+git_head=13286b463ed955d5936a915efd6d798e1783ebe9
+exit=0
+asar=203f8072dc25a19efd436ef9ccd9f9f5366755ba9df76d8c8a2e20b938a98e19
+asar_bytes=18245818
+pak_exists=yes
+pak_sha256=5dacfe683bbd88ab1c96dfbaa1f375b54821235772cb71dd71273350cdfec867
+pak_bytes=3033

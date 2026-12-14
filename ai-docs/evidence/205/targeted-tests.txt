@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 /Users/shu/.workbench/workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/t-205/workbench
+
+ ✓ scripts/prepare-browser.test.mjs (14 tests) 10ms
+ ✓ scripts/after-pack.test.mjs (11 tests) 275ms
+ ✓ scripts/packaging.test.ts (7 tests) 3ms
+
+ Test Files  3 passed (3)
+      Tests  32 passed (32)
+   Start at  02:09:05
+   Duration  1.08s (transform 262ms, setup 455ms, import 163ms, tests 288ms, environment 0ms)
