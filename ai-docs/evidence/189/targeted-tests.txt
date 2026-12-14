@@ -34,24 +34,33 @@ act(() => {
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
 
- ✓ src/components/app/PageTools.test.ts (17 tests) 445ms
+ ✓ src/components/app/PageTools.test.ts (17 tests) 458ms
+ ✓ src/components/app/AppMessage.test.ts (24 tests) 416ms
 stderr | src/components/ChatView.rows-hold-still.test.ts
 Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
 
- ✓ src/components/ChatView.rows-hold-still.test.ts (5 tests) 408ms
- ✓ src/components/app/AppMessage.test.ts (24 tests) 425ms
+ ✓ src/components/ChatView.rows-hold-still.test.ts (5 tests) 412ms
 stderr | src/components/ChatView.switch.test.ts
 Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
 
- ✓ src/components/ChatView.switch.test.ts (6 tests) 397ms
+ ✓ src/components/ChatView.switch.test.ts (6 tests) 396ms
  ✓ scripts/testing/layer-import-ratchet.test.ts (1 test) 337ms
      ✓ keeps forbidden layer imports at zero and never grows legacy cross-layer counts  337ms
+ ✓ scripts/testing/comment-history.test.ts (1 test) 224ms
 stderr | src/components/ChatView.rows.test.ts
 Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
 
- ✓ src/components/ChatView.rows.test.ts (7 tests) 172ms
+ ✓ src/components/ChatView.rows.test.ts (7 tests) 169ms
  ✓ src/components/ResultCard.dom.test.ts (7 tests) 147ms
- ✓ scripts/testing/file-size-ratchet.test.ts (1 test) 123ms
+ ✓ scripts/testing/file-size-ratchet.test.ts (1 test) 124ms
+stderr | src/components/ChatView.result-card.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ src/components/ChatView.result-card.test.ts (1 test) 84ms
+stderr | src/components/ChatView.unread-divider.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ src/components/ChatView.unread-divider.test.ts (5 tests) 85ms
 stdout | scripts/testing/store-read-ratchet.test.ts > whole-store reads > no file calls useStore() more often than written here
 Fewer useStore() calls than written in scripts/testing/store-read-ratchet.test.ts; lower these numbers (or run node scripts/tighten-ratchets.mjs):
 src/components/ArchivedBotsPanel.tsx: 1 → 0
@@ -97,26 +106,18 @@ src/components/published-apps/PublishedAppsPage.tsx: 1 → 0
 src/components/usage/TraceWaterfall.tsx: 2 → 0
 
  ✓ scripts/testing/store-read-ratchet.test.ts (1 test) 72ms
-stderr | src/components/ChatView.result-card.test.ts
-Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
-
- ✓ src/components/ChatView.result-card.test.ts (1 test) 86ms
-stderr | src/components/ChatView.unread-divider.test.ts
-Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
-
- ✓ src/components/ChatView.unread-divider.test.ts (5 tests) 84ms
 stderr | src/components/ChatView.data-result.test.ts
 Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
 
- ✓ src/components/ChatView.data-result.test.ts (2 tests) 50ms
+ ✓ src/components/ChatView.data-result.test.ts (2 tests) 51ms
  ✓ src/components/ChatView.apps.test.ts (3 tests) 33ms
  ✓ src/locales/normal-mode-vocabulary.test.ts (4 tests) 17ms
  ✓ scripts/testing/index-route-ratchet.test.ts (1 test) 2ms
  ✓ src/lib/result-card.test.ts (7 tests) 2ms
  ✓ scripts/testing/tighten-ratchets.test.ts (3 tests) 2ms
 
- Test Files  17 passed (17)
-      Tests  95 passed (95)
-   Start at  04:32:49
-   Duration  10.59s (transform 2.88s, setup 1.64s, import 4.61s, tests 2.80s, environment 588ms)
+ Test Files  18 passed (18)
+      Tests  96 passed (96)
+   Start at  04:36:16
+   Duration  11.05s (transform 2.93s, setup 1.75s, import 4.68s, tests 3.03s, environment 592ms)
 

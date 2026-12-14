@@ -55,7 +55,7 @@ node --experimental-strip-types scripts/verify-result-card-ui.ts --out ../ai-doc
 ```
 
 - 无头浏览器实测读数：页面卡/文本卡在 1280px 与 360px 均无横向溢出、3 个主操作命中；页面打开/关闭、文本阅读层开/关、方法起草面板取消、再跑一次发起原请求均已执行。表格结果的主体与前 5 行预览、主操作打开（`openDataResult`）、存成方法/再跑一次由 happy-dom DOM 测试与 ChatView 接入测试覆盖（未在无头浏览器中单独造表格 fixture；不把它写成浏览器实测）。
-- 本机 `tsc -b`、`tsc -p tsconfig.server.json`、`oxlint --deny-warnings .`、`generate-locale.mjs --check`、`check-layer-imports.mjs`、`check-skin-contrast.mjs`、`ai-docs/cli.ts check` 均通过；定向测试 17 files / 95 tests passed（见 `targeted-tests.txt`）。
+- 本机 `tsc -b`、`tsc -p tsconfig.server.json`、`oxlint --deny-warnings .`、`generate-locale.mjs --check`、`check-layer-imports.mjs`、`check-skin-contrast.mjs`、`ai-docs/cli.ts check` 均通过；定向测试 18 files / 96 tests passed（见 `targeted-tests.txt`）。
 - `ai-docs/cli.ts check` 的 `design-tokens` 409/411、`comment-policy` 357/357 通过；未新增禁用词/设计违规。
 
 ## 未验项与边界（如实记录）
