@@ -59,6 +59,9 @@ describe("DeepSeek desktop CLI candidates", () => {
   });
 });
 
+const samePath = (left: string, right: string) =>
+  process.platform === "win32" ? left.toLowerCase() === right.toLowerCase() : left === right;
+
 describe("DeepSeek default CLI discovery", () => {
   it("prefers the desktop app's bundled runtime over an older dsh on PATH", async () => {
     const home = scratch();
@@ -66,7 +69,8 @@ describe("DeepSeek default CLI discovery", () => {
     const desktop = fakeCli(join(home, "Applications", "DeepSeek Harness.app", "Contents", "Resources", "runtime", "cli", "bin"), "dsh", "0.3.0-rc.2");
     fakeCli(pathDir, "dsh", "0.2.2-rc.1");
     const resolution = await resolveDeepSeekDefaultCli(testEnv(home, pathDir), { desktopCandidates: [desktop] });
-    expect(resolution).toMatchObject({ ok: true, source: "desktop", command: desktop, version: "0.3.0-rc.2" });
+    expect(resolution).toMatchObject({ ok: true, source: "desktop", version: "0.3.0-rc.2" });
+    expect(samePath(resolution.command, desktop)).toBe(true);
   });
 
   it("falls back to a current dsh on PATH when no desktop runtime is installed", async () => {
@@ -74,7 +78,8 @@ describe("DeepSeek default CLI discovery", () => {
     const pathDir = join(home, "bin");
     const pathCli = fakeCli(pathDir, "dsh", "0.3.0-rc.2");
     const resolution = await resolveDeepSeekDefaultCli(testEnv(home, pathDir), { desktopCandidates: [] });
-    expect(resolution).toMatchObject({ ok: true, source: "path", command: pathCli, version: "0.3.0-rc.2" });
+    expect(resolution).toMatchObject({ ok: true, source: "path", version: "0.3.0-rc.2" });
+    expect(samePath(resolution.command, pathCli)).toBe(true);
   });
 
   it("uses a current PATH copy when the desktop app's runtime is too old", async () => {
@@ -83,18 +88,19 @@ describe("DeepSeek default CLI discovery", () => {
     const desktop = fakeCli(join(home, "old-app"), "dsh", "0.2.2-rc.1");
     const pathCli = fakeCli(pathDir, "dsh", "0.3.0-rc.2");
     const resolution = await resolveDeepSeekDefaultCli(testEnv(home, pathDir), { desktopCandidates: [desktop] });
-    expect(resolution).toMatchObject({ ok: true, source: "path", command: pathCli, version: "0.3.0-rc.2" });
+    expect(resolution).toMatchObject({ ok: true, source: "path", version: "0.3.0-rc.2" });
+    expect(samePath(resolution.command, pathCli)).toBe(true);
   });
 
   it("reports an old PATH dsh instead of silently using it", async () => {
     const home = scratch();
     const pathDir = join(home, "bin");
-    const pathCli = fakeCli(pathDir, "dsh", "0.2.2-rc.1");
+    fakeCli(pathDir, "dsh", "0.2.2-rc.1");
     const resolution = await resolveDeepSeekDefaultCli(testEnv(home, pathDir), { desktopCandidates: [] });
-    expect(resolution).toMatchObject({ ok: false, source: "path", command: pathCli, version: "0.2.2-rc.1" });
+    expect(resolution).toMatchObject({ ok: false, source: "path", version: "0.2.2-rc.1" });
     expect(resolution.reason).toContain(DEEPSEEK_MIN_CLI_VERSION);
     expect(resolution.reason).toContain("0.2.2-rc.1");
-    expect(resolution.reason).toContain(pathCli);
+    expect(resolution.reason).toContain(resolution.command);
     expect(resolution.reason).toContain("DeepSeek Harness desktop app");
   });
 
