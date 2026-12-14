@@ -6,6 +6,8 @@ import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { phraseAt, phraseHoldMs } from "@/lib/live-activity";
+import { setLocale } from "@/lib/i18n";
+import { noteTurnEvent, resetTurnLive } from "@/state/turn-status";
 import { TurnPresence } from "./TurnPresence";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -102,11 +104,11 @@ describe("the status line", () => {
     expect(visibleText(), "the live part shimmers, the lead does not").toEqual(["Writing index.html"]);
   });
 
-  it("is the lead and the timer alone when nothing is reported, and the lead shimmers", () => {
+  it("says Thinking beside the timer when nothing is reported, never the timer alone", () => {
     vi.setSystemTime(100_000);
     render({ label: "Working", since: 88_000 });
-    expect(line()).toBe("Working · 12s");
-    expect(visibleText()).toEqual(["Working"]);
+    expect(line()).toBe("Working · 12s · Thinking");
+    expect(visibleText()).toEqual(["Thinking"]);
     expect(host.querySelector("[data-turn-size]")).toBeNull();
   });
 
@@ -213,8 +215,8 @@ describe("thinking shimmer box", () => {
   });
 
   it("keeps the phrase's text to one copy for screen readers, selection and tests", () => {
-    render({ label: "Running a command", since: null });
-    const phrase = host.querySelector(".thinking-shimmer")!;
+    render({ label: "Running a command", since: null, phrases: ["Running a command"], phase: "step" });
+    const phrase = host.querySelector("[data-turn-now] .thinking-shimmer")!;
     expect(phrase.textContent).toBe("Running a command");
     expect(phrase.querySelector(".thinking-sheen")?.getAttribute("aria-hidden")).toBe("true");
   });
@@ -237,5 +239,81 @@ describe("TurnPresence arriving", () => {
     act(() => root.render(createElement(Probe, { visible: true })));
     expect(atCommit[0]).toBe(true);
     expect(host.querySelector(".turn-mascot-out")).toBeNull();
+  });
+});
+
+describe("after 90 s with no frame", () => {
+  const active = (props: Record<string, unknown> = {}) =>
+    render({ label: "Working", since: 1_000, phrases: ["Running scrape.py"], phase: "step:command:scrape.py", threadId: "thread-1", ...props });
+  const actions = () => Array.from(host.querySelectorAll<HTMLButtonElement>("[data-turn-silence-actions] button")).map((button) => button.textContent);
+  const lastEvent = () => act(() => noteTurnEvent({
+    eventId: "e1", provider: "claudeAgent", threadId: "thread-1", createdAt: new Date().toISOString(), turnId: "turn-1", type: "turn.progress",
+    activity: "command", target: "scrape.py",
+  } as never));
+
+  beforeEach(() => {
+    resetTurnLive();
+    vi.setSystemTime(1_000_000);
+  });
+  afterEach(() => setLocale("en"));
+
+  it("shows exactly Keep waiting / Switch AI / Cancel at 90 s, not at 89 s", () => {
+    lastEvent();
+    active();
+    act(() => void vi.advanceTimersByTime(89_000));
+    expect(actions()).toEqual([]);
+    act(() => void vi.advanceTimersByTime(1_000));
+    expect(actions()).toEqual(["Keep waiting", "Switch AI", "Cancel"]);
+    expect(host.querySelector("[data-turn-silent]")?.textContent).toBe("nothing new for 1 min");
+  });
+
+  it("shows the Chinese words 继续等 / 换引擎 / 取消", () => {
+    setLocale("zh");
+    lastEvent();
+    act(() => void vi.advanceTimersByTime(90_000));
+    expect(actions()).toEqual([]);
+    active();
+    act(() => void vi.advanceTimersByTime(0));
+    expect(actions()).toEqual(["继续等", "换引擎", "取消"]);
+  });
+
+  it("counts 90 s from the last frame, so an event resets the wait", () => {
+    lastEvent();
+    active();
+    act(() => void vi.advanceTimersByTime(80_000));
+    lastEvent();
+    act(() => void vi.advanceTimersByTime(20_000));
+    expect(actions()).toEqual([]);
+    act(() => void vi.advanceTimersByTime(70_000));
+    expect(actions()).toEqual(["Keep waiting", "Switch AI", "Cancel"]);
+  });
+
+  it("hides the prompt on Keep waiting without stopping or restarting the turn", () => {
+    const onSwitchEngine = vi.fn();
+    const onCancel = vi.fn();
+    lastEvent();
+    active({ onSwitchEngine, onCancel });
+    act(() => void vi.advanceTimersByTime(90_000));
+    act(() => void host.querySelector<HTMLButtonElement>('[data-silence-action="keep"]')!.click());
+    expect(actions()).toEqual([]);
+    expect(onSwitchEngine).not.toHaveBeenCalled();
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(host.querySelector("[data-turn-status]")?.textContent).toContain("Running scrape.py");
+  });
+
+  it("calls Switch AI and Cancel from their buttons and closes the prompt", () => {
+    const onSwitchEngine = vi.fn();
+    const onCancel = vi.fn();
+    lastEvent();
+    active({ onSwitchEngine, onCancel });
+    act(() => void vi.advanceTimersByTime(90_000));
+    act(() => void host.querySelector<HTMLButtonElement>('[data-silence-action="switch"]')!.click());
+    expect(onSwitchEngine).toHaveBeenCalledOnce();
+    expect(actions()).toEqual([]);
+    lastEvent();
+    active({ onSwitchEngine, onCancel });
+    act(() => void vi.advanceTimersByTime(90_000));
+    act(() => void host.querySelector<HTMLButtonElement>('[data-silence-action="cancel"]')!.click());
+    expect(onCancel).toHaveBeenCalledOnce();
   });
 });

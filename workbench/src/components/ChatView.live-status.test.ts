@@ -151,7 +151,7 @@ describe("the mascot and its status line through a long turn", () => {
     engine({ type: "item.completed", itemType: "assistant_text", text: intro.text! } as Partial<RuntimeEvent>);
     render(busyBot([ask, intro]));
     expect(mascot(), "the bot said a sentence mid-turn: the mascot must not vanish").not.toBeNull();
-    expect(statusLine()).toBe("Working · 1m 12s");
+    expect(statusLine()).toBe("Working · 1m 12s · Thinking");
 
     engine({ type: "turn.progress", activity: "write", itemId: "toolu_write", bytes: 0 } as Partial<RuntimeEvent>);
     engine({ type: "turn.progress", activity: "write", itemId: "toolu_write", file: "index.html", bytes: 14 * 1024 + 300 } as Partial<RuntimeEvent>);
@@ -179,7 +179,7 @@ describe("the mascot and its status line through a long turn", () => {
 
     engine({ type: "item.completed", itemType: "tool", itemId: "toolu_bash", ok: true } as Partial<RuntimeEvent>);
     render(busyBot([ask, intro, { ...bash, tool: { ...bash.tool!, ok: true } }]));
-    expect(statusLine(), "with nothing reported, the line is its timer and how many steps the turn took").toBe("Working · 11m 12s · 1 step");
+    expect(statusLine(), "with nothing reported, the line says it is thinking beside the timer and step count").toBe("Working · 11m 12s · 1 step · Thinking");
   });
 
   it("clears when the turn ends, even before busy winds down", () => {
@@ -210,10 +210,52 @@ describe("the mascot and its status line through a long turn", () => {
     engine({ type: "turn.completed", ok: true } as Partial<RuntimeEvent>);
     const next: Message = { id: "next", role: "user", kind: "text", at: started + 90_000, text: "Add a chart" };
     render(busyBot([ask, intro, next]));
-    expect(statusLine(), "a new prompt shows the line before the new turn's first frame").toBe("Working · 1m 12s");
+    expect(statusLine(), "a new prompt shows the line before the new turn's first frame").toBe("Working · 1m 12s · Thinking");
     engine({ type: "turn.started", turnId: "t2" } as Partial<RuntimeEvent>);
     engine({ type: "content.delta", turnId: "t2", streamKind: "reasoning_text", delta: "Plan the chart" } as Partial<RuntimeEvent>);
     expect(statusLine()).toBe("Working · 1m 12s · Thinking");
+  });
+});
+
+describe("flow after turn.started", () => {
+  it("says Thinking within 5 s of turn.started and names the current step when one arrives", () => {
+    vi.setSystemTime(started);
+    engine({ type: "turn.started" });
+    render(busyBot([ask]));
+    act(() => void vi.advanceTimersByTime(5_000));
+    expect(statusLine()).toBe("Working · 5s · Thinking");
+    engine({ type: "turn.progress", activity: "command", itemId: "b1", target: "scrape.py", detail: "python3 scrape.py --pages 40" } as Partial<RuntimeEvent>);
+    expect(statusLine()).toBe("Working · 5s · Running scrape.py");
+    expect(host.querySelector("[data-turn-now]")?.getAttribute("title")).toBe("python3 scrape.py --pages 40");
+  });
+
+  it("shows Keep waiting / Switch AI / Cancel at 90 s, not at 89 s; Keep waiting only closes the prompt", () => {
+    vi.setSystemTime(started);
+    engine({ type: "turn.started" });
+    render(busyBot([ask]));
+    const actions = () => [...host.querySelectorAll("[data-turn-silence-actions] button")].map((button) => button.textContent);
+    act(() => void vi.advanceTimersByTime(89_000));
+    expect(actions()).toEqual([]);
+    act(() => void vi.advanceTimersByTime(1_000));
+    expect(actions()).toEqual(["Keep waiting", "Switch AI", "Cancel"]);
+    dispatch.mockClear();
+    act(() => void host.querySelector<HTMLButtonElement>('[data-silence-action="keep"]')!.click());
+    expect(actions()).toEqual([]);
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(mascot()).not.toBeNull();
+  });
+
+  it("Cancel sends the Stop and leaves the ask and tool row already produced in the chat", () => {
+    vi.setSystemTime(started);
+    engine({ type: "turn.started" });
+    const tool: Message = { id: "bash", role: "bot", kind: "activity", at: started + 1_000, turnId: "t1",
+      tool: { name: "Bash", itemId: "b1", step: { activity: "command", target: "scrape.py", detail: "python3 scrape.py" } } };
+    render(busyBot([ask, intro, tool]));
+    act(() => void vi.advanceTimersByTime(90_000));
+    act(() => void host.querySelector<HTMLButtonElement>('[data-silence-action="cancel"]')!.click());
+    expect(dispatch).toHaveBeenCalledWith({ type: "interrupt", botId: "bot", threadId: THREAD });
+    expect(host.textContent).toContain("Build me a sales dashboard");
+    expect(host.textContent).toContain("scrape.py");
   });
 });
 

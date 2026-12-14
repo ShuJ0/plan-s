@@ -112,6 +112,35 @@ describe("buildTurnContext", () => {
   });
 });
 
+describe("replaying a switched conversation", () => {
+  it("gives the new engine the earlier user/assistant text and leaves tool steps and a half tool call out", () => {
+    const thread: Message[] = [
+      { id: "u1", role: "user", kind: "text", text: "Make the weekly report", at: 1 },
+      { id: "t1", role: "bot", kind: "activity", at: 2, tool: { name: "Bash", itemId: "tool-1", ok: true, summary: "pnpm build", step: { activity: "command", target: "pnpm build" } } },
+      { id: "a1", role: "bot", kind: "text", text: "Built the draft.", at: 3 },
+      { id: "t2", role: "bot", kind: "activity", at: 4, tool: { name: "Bash", itemId: "tool-2", summary: "sleep 45" } },
+      { id: "a2", role: "bot", kind: "text", text: "Saved report.html.", at: 5 },
+    ];
+    const history: ReplayEntry[] = thread.filter(isContextMessage).map((m) => ({ id: m.id, role: m.role === "user" ? "user" : "assistant", text: m.text ?? "" }));
+    const selection = selectReplay(history);
+    expect(selection.inline).toEqual([
+      { id: "u1", role: "user", text: "Make the weekly report" },
+      { id: "a1", role: "assistant", text: "Built the draft." },
+      { id: "a2", role: "assistant", text: "Saved report.html." },
+    ]);
+    const fresh = engineIsFresh({ instanceId: "cline", lastInstanceId: "claude", resumeCursors: { claude: "s1" }, transcript: selection.inline });
+    expect(fresh).toBe(true);
+    const out = buildTurnContext({ text: "Now tidy the numbers", transcript: selection.inline, rewound: false, fresh, externallyUpdated: false, replaysNatively: false });
+    expect(out.resume).toBe(false);
+    expect(out.turnText).toContain("User: Make the weekly report");
+    expect(out.turnText).toContain("Assistant: Built the draft.");
+    expect(out.turnText).toContain("Assistant: Saved report.html.");
+    expect(out.turnText).not.toContain("pnpm build");
+    expect(out.turnText).not.toContain("sleep 45");
+    expect(out.turnText).not.toContain("[ran:");
+  });
+});
+
 describe("engineIsFresh", () => {
   const withUser = transcript;
   const greetingOnly = [{ role: "assistant" as const, text: "Hey — I'm Wren. Nice to meet you." }];

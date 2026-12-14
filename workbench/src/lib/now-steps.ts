@@ -80,9 +80,9 @@ export function quietText(quiet: StepQuiet | undefined, now: number): string | u
   return t("chat.liveness.outputHours", { count: Math.floor(minutes / 60) });
 }
 
-export const SILENCE_SHOWN_MS = 2 * 60_000;
+export const SILENCE_SHOWN_MS = 90_000;
 
-/** "nothing new for 5 min" once the whole turn has sent no frame for a while; nothing before that. */
+/** "nothing new for 1 min" once the whole turn has sent no frame for 90 s; nothing before that. */
 export function silenceText(lastFrame: number, now: number): string | undefined {
   const quietMs = now - lastFrame;
   if (quietMs < SILENCE_SHOWN_MS) return undefined;

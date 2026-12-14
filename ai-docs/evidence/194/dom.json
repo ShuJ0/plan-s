@@ -1,0 +1,38 @@
+{
+  "clock": "fake wall clock, started at T",
+  "5s_no_step": {
+    "text": "Working · 5s · Thinking",
+    "actions": []
+  },
+  "5s_no_step_zh": {
+    "text": "工作中 · 5s · 思考中",
+    "actions": []
+  },
+  "5s_with_step": {
+    "text": "Working · 5s · Running scrape.py",
+    "hover": "python3 scrape.py --pages 40"
+  },
+  "89s": {
+    "text": "Working · 1m 29s · Running scrape.py",
+    "actions": [],
+    "silent": null
+  },
+  "90s_en": {
+    "text": "Working · 1m 30s · Running scrape.py · nothing new for 1 min",
+    "actions": [
+      "Keep waiting",
+      "Switch AI",
+      "Cancel"
+    ],
+    "silent": "nothing new for 1 min"
+  },
+  "90s_zh": {
+    "text": "工作中 · 1m 30s · 正在运行 scrape.py · 已 1 分钟没有新动静",
+    "actions": [
+      "继续等",
+      "换引擎",
+      "取消"
+    ],
+    "silent": "已 1 分钟没有新动静"
+  }
+}
