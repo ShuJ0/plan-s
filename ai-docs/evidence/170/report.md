@@ -76,6 +76,7 @@ DOM 单测补充（`WelcomeFlow.test.ts`、`onboarding.test.ts`、`ConfigureAi.t
 - `firstScreenOptions` 排序 + ≤3 + 同 driverKind 去重；空态仅在所有检查明确 unavailable 时出现。
 - 现有 `WelcomeFlow.test.ts` 22 条 + 新增 4 条；总相关测试 68 条通过。
 - 修复脚本过时的设置入口（Advanced 模式 / `Replay` 按钮名 / 重载前清 localStorage），属于测试脚本维护，不改产品行为。
+- e2e 夹具对齐新契约：`launchVerificationServer`、`launchRestartableServer` 及自定义重启夹具在 `/api/health` 后等待 `/api/instances` 的 `provisional:false` 再断言最终引擎状态/默认模型；`boot-readiness` / `engine-status-reads` 在正常启动点等待稳定，同时保留 held probe 时 health 不等待的验证。产品 `/api/instances` 本身仍立即返回 unknown/provisional。此前因此失败的 e2e 测试已本地复跑通过（control-omb、independent-threads、routine-cron/results/same-conversation、digest-control、custom-acp-models、onboarding-model-default、boot-readiness、engine-status-reads、chatgpt-plan-api、create-bot-model、memory-routes、verification-fixture、browser-live-routes、routine-continuity、tool-results、load-working-folder、temporary-tables、attachments-startup、thread-search-short-terms、antigravity-auth-blip、grok-handoff、proactive-routines、copilot-engine）。
 
 ## 4. #169 空态「用访问密钥」处置
 

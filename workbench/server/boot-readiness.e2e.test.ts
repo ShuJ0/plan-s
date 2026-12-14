@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, expect, it } from "vitest";
 import { runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { waitForEnginesSettled } from "./testing/engine-settle.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -54,11 +55,13 @@ async function boot(home: string, knobs: Record<string, string> = {}) {
   };
   const control = (...args: string[]) => runControlOmb([...args, "--url", base]) as Promise<any>;
   const stop = () => waitForExit(child, { signal: "SIGTERM" });
-  return { get, control, stop };
+  const waitSettled = () => waitForEnginesSettled(base, { timeoutMs: 20_000 });
+  return { get, control, stop, waitSettled };
 }
 
 it("makes a first run's starter bot on the engine a new bot gets", async () => {
   const server = await boot(freshHome());
+  await server.waitSettled();
   const { bots } = await server.get("/api/bots?messages=0");
   expect(bots).toHaveLength(1);
   expect(bots[0].modelSelection).toMatchObject({ instanceId: "claude", model: expect.stringMatching(/.+/) });
@@ -67,6 +70,7 @@ it("makes a first run's starter bot on the engine a new bot gets", async () => {
 it("answers on a later start while an engine CLI is still being probed, and runs turns once it has answered", async () => {
   const home = freshHome();
   const first = await boot(home);
+  await first.waitSettled();
   const [starter] = (await first.get("/api/bots?messages=0")).bots;
   const member = (await first.control("new-bot", "--name", "Room member")).bot;
   const room = (await first.control("new-channel", "--name", "Start room", "--members", member.id)).channel;
@@ -110,6 +114,7 @@ it.skipIf(process.platform === "win32")("runs a turn on a later start once its o
   writeFileSync(slowRelease, "");
   const home = freshHome({ slow: { driver: "claudeAgent", displayName: "Slow fixture", config: { cli: slowCli } } });
   const first = await boot(home);
+  await first.waitSettled();
   const [starter] = (await first.get("/api/bots?messages=0")).bots;
   expect(starter.modelSelection.instanceId).toBe("claude");
   await first.stop();
@@ -135,6 +140,7 @@ it.skipIf(process.platform === "win32")("runs a turn on a later start once its o
 it("starts the words a later start restored before a message sent while the engines are read", async () => {
   const home = freshHome();
   const first = await boot(home);
+  await first.waitSettled();
   const [starter] = (await first.get("/api/bots?messages=0")).bots;
   await first.stop();
   // Words still queued for the conversation when the last run stopped.

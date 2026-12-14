@@ -7,6 +7,7 @@ import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { antigravityTokenPath } from "./drivers/antigravity-acp.ts";
 import { waitForExit } from "./testing/cleanup.ts";
+import { waitForEnginesSettled } from "./testing/engine-settle.ts";
 
 const codex = { instanceId: "codex", model: "gpt-fake-default" };
 const antigravity = { instanceId: "antigravity", model: "gemini-3.8-flash" };
@@ -75,6 +76,7 @@ it("a sign-in Google cannot confirm for a moment is not a sign-out", async () =>
     await expect.poll(async () => {
       try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
     }, { timeout: 20_000 }).toBe(true);
+    await waitForEnginesSettled(url, { timeoutMs: 20_000 });
     const instance = async (id: string) => ((await api("GET", "/api/instances?fresh=1")).instances as any[]).find((entry) => entry.instanceId === id);
     await expect.poll(async () => (await instance("codex"))?.models.options.some((option: any) => option.id === codex.model), { timeout: 20_000 }).toBe(true);
     expect((await instance("antigravity"))?.snapshot.authenticated).toBe(true);

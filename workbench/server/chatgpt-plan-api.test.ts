@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { waitForEnginesSettled } from "./testing/engine-settle.ts";
 import { freePortBlock } from "./testing/ports.ts";
 import { excludedWorkspaceAuthPath } from "./workspace-backup-policy.ts";
 
@@ -70,6 +71,7 @@ beforeAll(async () => {
     expect(health.status).toBe(200);
     expect((await health.json() as { pid: number }).pid).toBe(child!.pid);
   }, { timeout: 20_000, interval: 100 });
+  await waitForEnginesSettled(base, { timeoutMs: 15_000 });
 }, 30_000);
 
 afterAll(async () => {

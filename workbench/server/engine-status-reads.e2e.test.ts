@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, expect, it } from "vitest";
 import { runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
+import { waitForEnginesSettled } from "./testing/engine-settle.ts";
 import { freePortBlock } from "./testing/ports.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -56,7 +57,8 @@ async function boot(home: string, knobs: Record<string, string> = {}) {
     return response.json() as Promise<any>;
   };
   const stop = () => waitForExit(child, { signal: "SIGTERM" });
-  return { call, control: (...args: string[]) => runControlOmb([...args, "--url", base]) as Promise<any>, stop, output: () => output };
+  const waitSettled = () => waitForEnginesSettled(base, { timeoutMs: 20_000 });
+  return { call, control: (...args: string[]) => runControlOmb([...args, "--url", base]) as Promise<any>, stop, waitSettled, output: () => output };
 }
 
 const probeCount = (log: string, probe: "version" | "help" | "auth") =>
@@ -74,6 +76,7 @@ it.each(["slow", "empty-once"])("detects a %s CLI across concurrent status reads
     FAKE_CLAUDE_PROBE_LOG: probes,
     ...(mode === "slow" ? { FAKE_CLAUDE_VERSION_DELAY_MS: "9000" } : { FAKE_CLAUDE_EMPTY_VERSION_ONCE: join(home, "empty-version-returned") }),
   });
+  await server.waitSettled();
   const lists = await Promise.all([server.call("GET", "/api/instances"), server.call("GET", "/api/instances"), server.call("GET", "/api/instances")]);
   for (const list of lists) expect(claudeStatus(list)).toMatchObject({ state: "available", authenticated: true, version: expect.stringContaining("Claude Code") });
   expect(probeCount(probes, "version"), probeEvidence(probes, server.output())).toBe(mode === "slow" ? 1 : 2);
@@ -96,7 +99,9 @@ it.each(["slow", "empty-once"])("detects a %s CLI across concurrent status reads
 
 it("probes the engine's CLI once on a later start while the model lists arrive and the engine list is read", async () => {
   const home = freshHome();
-  await (await boot(home)).stop();
+  const first = await boot(home);
+  await first.waitSettled();
+  await first.stop();
 
   const probes = join(home, "probes.log");
   const release = join(home, "release-auth");
@@ -124,6 +129,7 @@ it("probes again after a sign-out, a model refresh, a saved key and a Claude upd
   signIn();
   const probes = join(home, "probes.log");
   const server = await boot(home, { FAKE_CLAUDE_AUTH: "file", FAKE_CLAUDE_PROBE_LOG: probes });
+  await server.waitSettled();
   const engines = () => server.call("GET", "/api/instances");
   // Each step reads the engines first: the read is reused, so the probe after it is the step's own.
   const reused = async () => {
@@ -163,6 +169,7 @@ it("hides and shows a provider without reloading its engine, and a read after a 
   const home = freshHome({ claude2: { driver: "claudeAgent", displayName: "Second fixture", config: { cli: FAKE_CLI } } });
   const probes = join(home, "probes.log");
   const server = await boot(home, { FAKE_CLAUDE_PROBE_LOG: probes });
+  await server.waitSettled();
   const ids = (body: { instances: Array<{ instanceId: string }> }) => body.instances.map((instance) => instance.instanceId);
   const counts = () => ({ version: probeCount(probes, "version"), auth: probeCount(probes, "auth") });
   const patch = (hidden: boolean) => server.call("PATCH", "/api/instances/claude2", { hidden });
@@ -185,6 +192,7 @@ it("hides and shows a provider without reloading its engine, and a read after a 
 
 it("removing a built-in API-key instance disposes its engine though the saved fleet adds it back", async () => {
   const server = await boot(freshHome());
+  await server.waitSettled();
   const ids = (body: { instances: Array<{ instanceId: string }> }) => body.instances.map((instance) => instance.instanceId);
   expect(ids(await server.call("GET", "/api/instances"))).toContain("claudeApi");
   expect(ids(await server.call("DELETE", "/api/instances/claudeApi"))).not.toContain("claudeApi");
