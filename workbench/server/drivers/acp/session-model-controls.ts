@@ -120,6 +120,17 @@ export class SessionModelControls {
   }
 }
 
+export interface ModelPickerSupport {
+  pickerModel?(wire: string): string | null;
+}
+
+export interface SessionModelFallback {
+  /** The picker id still stored as the selection. */
+  from: string;
+  /** The picker id this session actually runs. */
+  to: string;
+}
+
 export interface SessionModelPick {
   turn: SendTurnInput;
   variant: string | undefined;
@@ -132,12 +143,14 @@ export interface SessionModelPick {
   /** Tell the person the session runs another model than the one picked; once per session for each such swap. */
   notice: string | null;
   noticeText?: ServerText;
+  /** The stored picker id and the one the session confirmed, once the model switch lands. */
+  fallback: SessionModelFallback | null;
 }
 
 /** The model this turn asks the live session for, before the setter runs: a legacy id the driver maps
  * onto the session's catalog, or the driver's fallback for a model the session no longer offers. */
 export function pickSessionModel(
-  support: Pick<AcpSupport, "displayName" | "normalizeSessionSelection" | "fallbackModel" | "sessionModelEnv">,
+  support: Pick<AcpSupport, "displayName" | "normalizeSessionSelection" | "fallbackModel" | "pickerModel" | "sessionModelEnv">,
   input: {
     configId: string;
     session: Pick<AcpSession, "sessionConfigResult" | "launchModel" | "fallbackNotice">;
@@ -166,22 +179,25 @@ export function pickSessionModel(
     && !offered.includes(wanted) && catalog.options.some((option) => option.id === wanted || option.id === requested.model));
   let notice: string | null = null;
   let noticeText: ServerText | undefined;
+  let fallback: SessionModelFallback | null = null;
   // A local injected model is never swapped for the account's fallback.
   if (support.fallbackModel && offered.length && !decodeInjectId(requested.model)
       && !staleProcess && (!wanted || !offered.includes(wanted))) {
-    const fallback = support.fallbackModel(session.sessionConfigResult, catalog.default);
-    if (fallback && fallback !== wanted && offered.includes(fallback)) {
-      const noticeKey = wanted ? `${wanted}\n${fallback}` : null;
+    const replacement = support.fallbackModel(session.sessionConfigResult, catalog.default);
+    if (replacement && replacement !== wanted && offered.includes(replacement)) {
+      const noticeKey = wanted ? `${wanted}\n${replacement}` : null;
       if (noticeKey && session.fallbackNotice !== noticeKey) {
         session.fallbackNotice = noticeKey;
-        noticeText = { key: "chat.notice.acpModelFallback", params: { displayName: support.displayName, wanted: wanted!, fallback } };
-        notice = `${support.displayName} no longer offers ${wanted}, so this conversation uses ${fallback}. ` +
+        noticeText = { key: "chat.notice.acpModelFallback", params: { displayName: support.displayName, wanted: wanted!, fallback: replacement } };
+        notice = `${support.displayName} no longer offers ${wanted}, so this conversation uses ${replacement}. ` +
           "Choose another model for this bot to stop seeing this.";
       }
-      turn = { ...turn, model: fallback };
-      reportedModel = fallback;
+      const picker = support.pickerModel?.(replacement) ?? null;
+      if (requested.model && picker) fallback = { from: requested.model, to: picker };
+      turn = { ...turn, model: replacement };
+      reportedModel = replacement;
       variant = undefined;
     }
   }
-  return { turn, variant, reportedModel, accountModels, staleProcess, notice, ...(noticeText ? { noticeText } : {}) };
+  return { turn, variant, reportedModel, accountModels, staleProcess, notice, ...(noticeText ? { noticeText } : {}), fallback };
 }

@@ -747,6 +747,7 @@ const support = (
       if (catalogDefault && offered.includes(catalogDefault)) return catalogDefault;
       return preferredOpenCodeModel(offered, catalogFromOpenCodeSession(sessionConfig)?.current, priceCatalog) || null;
     },
+    pickerModel: (wire) => wire,
     modelVariants: true,
     ownMcpOverHttp: true,
     // OpenCode 1.18.27's build agent lists 13 tools of its own (bash, read, edit, task, skill…); room for a newer CLI's.

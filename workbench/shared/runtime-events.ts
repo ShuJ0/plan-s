@@ -41,6 +41,8 @@ export type RuntimeEvent = RuntimeEventBase &
   (
     | {
         type: "session.started"; sessionId: string | null; model?: string | null;
+        /** The stored picker id and the one this session actually runs, when the engine did not offer the pick. */
+        modelFallback?: { from: string; to: string; instanceId?: string };
         /** the provider refused the turn's resumeCursor and this new session
          * was started from the turn's recoveryText */
         rebuilt?: boolean;

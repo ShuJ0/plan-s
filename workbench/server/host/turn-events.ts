@@ -26,6 +26,7 @@ import { settleRequestCard } from "../host/ask-cards.ts";
 import { signedOutStop } from "../host/limit-takeover.ts";
 import { signInWait } from "../host/sign-in-resume.ts";
 import { landTurnFiles, settleParkedFiles, takeParkedFiles } from "../host/turn-attachments.ts";
+import { persistModelFallback } from "./model-fallback.ts";
 import { clearInternalTurn, isInternalTurn } from "../internal-turns.ts";
 import { mcpToolProblem } from "../mcp-failure.ts";
 import { modelContextWindow } from "../model-context-window.ts";
@@ -428,6 +429,7 @@ export function createTurnEvents(deps: TurnEventsDeps): TurnEvents {
       if (bot && event.sessionId && event.providerInstanceId) {
         store.setResumeCursor(bot.id, event.providerInstanceId, event.sessionId, event.threadId);
       }
+      if (bot && event.modelFallback) persistModelFallback(store, bot.id, event.threadId, event.modelFallback);
       if (typeof event.model === "string" && event.model) sessionModelByThread.set(event.threadId, event.model); if (bot && event.mcpFailed?.length) mcpServersHost.health.engineFailed(bot.id, event.mcpFailed); const reconnecting = event.mcpFailed?.length && (bot ?? speaker) ? retryBrokeredMcp({ botId: bot?.id ?? speaker!.botId, threadId: event.threadId }, event.mcpFailed) : []; if (reconnecting.length) frame.chat.message({ role: "bot", kind: "activity", tool: { name: mcpReconnectLine(reconnecting, threadLanguage(event.threadId)), ok: false } });
     }),
     rowHandler("item.started/tool", (event, frame) => {

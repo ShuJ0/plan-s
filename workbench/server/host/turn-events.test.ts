@@ -40,6 +40,7 @@ function world() {
     group: () => undefined,
     taskByThread: () => task,
     patchTask: vi.fn(() => task),
+    switchTaskModel: vi.fn(() => task),
     setTaskActivity: vi.fn(),
     addTaskUsage: vi.fn(),
     appendMessage: vi.fn((threadId: string, message: Omit<Message, "id" | "at">) => {
@@ -259,6 +260,14 @@ function world() {
 }
 
 describe("the runtime event fold", () => {
+  it("writes a fallback's confirmed model back to the selection the next turn reads", () => {
+    const w = world();
+    const fold = createTurnEvents(w.deps);
+    fold.onEvent(event({ type: "session.started", sessionId: "s", model: "wire",
+      modelFallback: { from: "model", to: "fallback", instanceId: "engine" }, turnId: TURN }));
+    expect(w.store.switchTaskModel).toHaveBeenCalledWith(BOT.id, THREAD, { instanceId: "engine", model: "fallback" }, false, false);
+  });
+
   it("writes a tool row, a reply row, and the turn's terminal state", async () => {
     const w = world();
     const fold = createTurnEvents(w.deps);

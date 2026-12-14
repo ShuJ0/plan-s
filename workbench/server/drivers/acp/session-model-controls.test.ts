@@ -140,6 +140,13 @@ describe("picking the session model before the setter runs", () => {
     expect(picked).toMatchObject({ turn: { model: "two", variant: "max" }, variant: "max", reportedModel: "two-max", staleProcess: false, notice: null });
   });
 
+  it("names the picker id behind a confirmed fallback so the next turn reads it", () => {
+    const session = { sessionConfigResult: modern("one") };
+    const support = { displayName: "Agent", fallbackModel: () => "one", pickerModel: (wire: string) => wire === "one" ? "picker-one" : null };
+    expect(pick(support, "retired", session)).toMatchObject({ fallback: { from: "retired", to: "picker-one" } });
+    expect(pick({ displayName: "Agent", fallbackModel: () => "one" }, "retired", session)).toMatchObject({ fallback: null });
+  });
+
   it("falls back to the driver's pick with one notice per session for a model the session no longer offers", () => {
     const session = { sessionConfigResult: modern("one") };
     const support = { displayName: "Agent", fallbackModel: () => "one" };
