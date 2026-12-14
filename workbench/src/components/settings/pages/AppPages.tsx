@@ -14,7 +14,7 @@ import {
 import { ChromeRailRow } from "../../ChromeRailToggle";
 import { ConnectedWorkspacesSettings } from "../../ConnectedWorkspacesSettings";
 import { LendComputerSwitch } from "../../LendComputerSwitch";
-import { CustomThemesSettings } from "../../CustomThemesSettings";
+import { CustomThemesSettings, ResetLookRow } from "../../CustomThemesSettings";
 import { DiagnosticsRow } from "../../DiagnosticsRow";
 import { NotificationRows } from "../../NotificationSettingsRows";
 import { OpenAtLoginRow } from "../../OpenAtLoginRow";
@@ -37,7 +37,7 @@ import { useOtherPlaces } from "../settings-context";
 const elsewhere = (bridge: unknown, ctx: { desktop: boolean; here: boolean; home: boolean; client: boolean }) => ctx.desktop && !ctx.client && !ctx.here && !ctx.home && !bridge;
 
 export function AppPage() {
-  const { ctx } = useSettingsShell();
+  const { ctx, place, go } = useSettingsShell();
   const dispatch = useStoreDispatch();
   const [about, setAbout] = useState(false);
   const desk = ctx.desktop && !ctx.client;
@@ -56,15 +56,20 @@ export function AppPage() {
         </SettingsRows>
       </SettingsGroup>
     )}
-    {/* Simple keeps language and notifications here, since General is an Advanced page. */}
-    {!ctx.advanced && (
-      <SettingsGroup label={t("settings.app.languageNotifications")} block="typing">
+    {/* Language and notifications stay here in both modes: Advanced adds rows, it never moves them. */}
+    <SettingsGroup label={t("settings.app.languageNotifications")}
+      footnote={ctx.advanced && !ctx.client && <>{t("settings.general.awayEmails")}{" "}<button type="button" className="cursor-pointer text-accent-text hover:underline" onClick={() => go("bots", "about-you")}>{`${place.name} › ${t("settings.page.bots")}`}</button></>}>
+      <div data-settings-block="language" className="contents">
         <SettingsRows selectWidth={208}>
           <LanguageRow simple />
-          <NotificationRows simple />
         </SettingsRows>
-      </SettingsGroup>
-    )}
+      </div>
+      <div data-settings-block="notifications" className="contents">
+        <SettingsRows selectWidth={208}>
+          <NotificationRows simple advanced={ctx.advanced} />
+        </SettingsRows>
+      </div>
+    </SettingsGroup>
     {/* Your computers, in Simple too: where a server is added, and where "Let its bots use this computer" is switched. */}
     {ctx.desktop && (desktop()?.environments
       ? <ConnectedWorkspacesSettings label={t("settings.app.computers")} description={t("settings.app.computersLine")} />
@@ -77,8 +82,14 @@ export function AppPage() {
         {ctx.advanced && <SettingsLinkRow title={t("sidebar.menu.feedback")} external onClick={() => void openExternalLink(FEEDBACK_URL)} />}
         {ctx.advanced && <SettingsLinkRow title={t("sidebar.menu.shortcuts")} onClick={() => { dispatch({ type: "toggleAppSettings", open: false }); dispatch({ type: "toggleShortcuts", open: true }); }} />}
         {ctx.advanced && !ctx.client && <ReplayTourRow />}
-        {desk && (desktop()?.exportDiagnostics ? <DiagnosticsRow simple /> : ctx.advanced && <InertRow title={t("settings.app.diagnostics")}
-          control={<button type="button" className="ui-button" tabIndex={-1}>{t("settings.diagnostics.export")}</button>} />)}
+        {desk && (
+          <AdvancedSection anchor="diagnostics">
+            <div data-settings-block="diagnostics" className="contents">
+              {desktop()?.exportDiagnostics ? <DiagnosticsRow /> : <InertRow title={t("settings.app.diagnostics")}
+                control={<button type="button" className="ui-button" tabIndex={-1}>{t("settings.diagnostics.export")}</button>} />}
+            </div>
+          </AdvancedSection>
+        )}
         <div data-settings-block="about" className="contents">
           <SettingsLinkRow title={t("settings.app.about", { app: productName() })} onClick={() => setAbout(true)} />
         </div>
@@ -115,7 +126,7 @@ function PlacesFromHere() {
             <button type="button" className="ui-button" data-place-switch={other.key} onClick={other.open}>{t("servers.switch")}</button>
           </SettingRow>
         ))}
-        {workspaces.add && <SettingsLinkRow title={t("connect.otherTitle")} leading={<span className="flex size-8 items-center justify-center rounded-full bg-ink/[0.05] text-ink-secondary"><Plus size={18} aria-hidden="true" /></span>}
+        {ctx.advanced && workspaces.add && <SettingsLinkRow title={t("connect.otherTitle")} leading={<span className="flex size-8 items-center justify-center rounded-full bg-ink/[0.05] text-ink-secondary"><Plus size={18} aria-hidden="true" /></span>}
           onClick={() => void workspaces.add?.("address")} data={{ "data-server-connect": "" }} />}
       </SettingsRows>
     </SettingsGroup>
@@ -126,19 +137,14 @@ function PlacesFromHere() {
 }
 
 export function GeneralPage() {
-  const { ctx, place, go } = useSettingsShell();
+  const { ctx } = useSettingsShell();
   return <>
     <AdvancedPagePart anchor="typing"><SettingsGroup label={t("settings.simple.group.typing")} block="typing">
       <SettingsRows selectWidth={208}>
-        <LanguageRow simple />
         <SendKeyRow simple />
         <FollowUpRow simple />
         {desktop()?.talkShortcut ? <TalkShortcutRow /> : elsewhere(desktop()?.talkShortcut, ctx) && ctx.cloud ? <InertRow title={t("settings.search.talk")} control={<span className="text-[13px] leading-5 text-ink-secondary">{t("settings.general.talkOff")}</span>} /> : null}
       </SettingsRows>
-    </SettingsGroup></AdvancedPagePart>
-    <AdvancedPagePart anchor="notifications"><SettingsGroup label={t("notifications.title")} block="notifications"
-      footnote={!ctx.client && <>{t("settings.general.awayEmails")}{" "}<button type="button" className="cursor-pointer text-accent-text hover:underline" onClick={() => go("bots", "about-you")}>{`${place.name} › ${t("settings.page.bots")}`}</button></>}>
-      <SettingsRows><NotificationRows simple advanced /></SettingsRows>
     </SettingsGroup></AdvancedPagePart>
     {ctx.desktop && !ctx.client && (
       <AdvancedPagePart anchor="startup"><SettingsGroup label={t("settings.general.startup")} block="startup">
@@ -168,13 +174,20 @@ export function AppearancePage() {
         <ThemePickerRow open={themes} onToggle={() => setThemes((open) => !open)} />
         {themes && <div data-settings-block="themes" className="p-4"><SkinPicker /></div>}
         <ColorUserBubblesRow simple />
+        {!ctx.advanced && <ResetLookRow />}
         {!ctx.client && <SettingsLinkRow title={t("placeLook.sidebarColor")} value={place.name} badge={<PlaceBadge place={place} size={14} />} onClick={() => go("overview", "sidebar")} data={{ "data-settings-door": "sidebar-color" }} />}
       </SettingsRows>
     </SettingsGroup>
-    <CustomThemesSettings />
+    {ctx.advanced && <CustomThemesSettings />}
     <SettingsGroup label={t("settings.appearance.chat")} block="chat">
       <SettingsRows>
-        {!ctx.client && <ToolCallsRow />}
+        {!ctx.client && (
+          <AdvancedSection anchor="tool-calls">
+            <div data-settings-block="tool-calls" className="contents">
+              <ToolCallsRow />
+            </div>
+          </AdvancedSection>
+        )}
         {ctx.advanced && <ChatWidthRow />}
         {ctx.advanced && <FontRow />}
         <ChatTextSizeRow />

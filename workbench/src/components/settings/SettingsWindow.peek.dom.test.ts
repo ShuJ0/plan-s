@@ -82,6 +82,37 @@ afterEach(() => {
 });
 
 describe("an Advanced setting found from Simple", () => {
+  it("searches This app › Language and Notifications by their anchors and lands on them", async () => {
+    flushSync(() => root.render(createElement(SettingsModal)));
+    search("language");
+    expect(hit("language").textContent).toContain("This browser");
+    flushSync(() => hit("language").click());
+    await vi.waitFor(() => expect(body().getAttribute("data-settings-page-body")).toBe("app"));
+    expect(body().querySelector('[data-settings-block="language"]')?.textContent).toContain("Language");
+    expect(body().querySelectorAll('[data-settings-block="language"]')).toHaveLength(1);
+    search("notifications");
+    flushSync(() => hit("notifications").click());
+    await vi.waitFor(() => expect(body().querySelector('[data-settings-block="notifications"]')).not.toBeNull());
+    expect(body().querySelectorAll('[data-settings-block="notifications"]')).toHaveLength(1);
+    expect(document.querySelector('[data-settings-page="general"]')).toBeNull();
+  });
+
+  it("finds Logs and diagnostics and Tool calls from Simple as Advanced, and reveals their anchors", async () => {
+    Object.assign(window, { ogb: { platform: "darwin", exportDiagnostics: vi.fn(async () => "/tmp/diagnostics.txt"), openLogsFolder: vi.fn(async () => ({ opened: true, folder: "/tmp/logs" })) } });
+    flushSync(() => root.render(createElement(SettingsModal)));
+    search("diagnostics");
+    expect(hit("diagnostics").textContent).toContain("Advanced");
+    flushSync(() => hit("diagnostics").click());
+    await vi.waitFor(() => expect(document.querySelector('[data-settings-peek="diagnostics"]')?.textContent).toContain("Advanced setting"));
+    expect(body().querySelector('[data-settings-block="diagnostics"]')?.textContent).toContain("Logs and diagnostics");
+    search("tool calls");
+    expect(hit("show-tool-calls").textContent).toContain("Advanced");
+    flushSync(() => hit("show-tool-calls").click());
+    await vi.waitFor(() => expect(body().getAttribute("data-settings-page-body")).toBe("appearance"));
+    await vi.waitFor(() => expect(document.querySelector('[data-settings-peek="tool-calls"]')?.textContent).toContain("Advanced setting"));
+    expect(body().querySelector('[data-settings-block="tool-calls"]')?.textContent).toContain("Tool calls");
+  });
+
   it("opens on its page, marked, and Simple mode stays on; clearing the search puts it away", async () => {
     flushSync(() => root.render(createElement(SettingsModal)));
     search("routing");
@@ -125,7 +156,8 @@ describe("an Advanced setting found from Simple", () => {
     flushSync(() => hit("page:general").click());
     await vi.waitFor(() => expect(body().getAttribute("data-settings-page-body")).toBe("general"));
     expect(header().textContent).toContain("Advanced setting");
-    for (const block of ["typing", "notifications"]) expect(body().querySelector(`[data-settings-block="${block}"]`)).not.toBeNull();
+    expect(body().querySelector('[data-settings-block="typing"]')).not.toBeNull();
+    expect(body().querySelector('[data-settings-block="notifications"]')).toBeNull();
     expect(document.querySelector("[data-settings-peek]")).toBeNull();
     expect(fx.setAdvancedMode).not.toHaveBeenCalled();
   });

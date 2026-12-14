@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { productName } from "@/lib/brand";
 import { skillsLibraryEnabled } from "@/lib/feature-flags";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { useConfigWrite } from "@/state/config-write-store";
 import { AdminOnly } from "../../AdminOnly";
 import { AutomaticRecoverySettings } from "../../AutomaticRecoverySettings";
 import { ContinueAfterLimitSetting } from "../../ContinueAfterLimitSetting";
@@ -33,7 +34,7 @@ import { Card, SettingRow, SettingsDisclosureRow, SettingsFoldRow, SettingsGroup
 import { KEY_SECTIONS } from "../../keys/key-catalog";
 import { DesktopKinds } from "../DesktopKinds";
 import { SkillsSection } from "../../SkillsSection";
-const TeammateSkillsSettings = (): null => null;
+import { Select } from "../../Select";
 import { ThreadConcurrencySettings } from "../../ThreadConcurrencySettings";
 import { KeysPage } from "../../keys/KeysPage";
 import { KEYS_ANCHOR_FOR_FOCUS } from "../../keys/key-focus";
@@ -44,6 +45,26 @@ import { versionLine } from "../settings-context";
 import { useSettingsShell } from "../settings-shell";
 import { AdvancedPagePart, AdvancedSection } from "../AdvancedSection";
 import { desktop } from "@/lib/desktop";
+
+function TeammateSkillsSettings() {
+  const config = useStoreSelector((state) => state.config);
+  const value = config?.teammateSkills ?? "apply";
+  const { save, saving, error } = useConfigWrite({ dedupe: true, errorText: () => t("settings.teammateSkills.error") });
+  return (
+    <div data-settings-block="teammate-skills" className="contents">
+      <SettingRow title={t("settings.teammateSkills.title")} subtitle={t("settings.teammateSkills.line")}
+        message={error ? <p role="alert" className="text-danger">{error}</p> : null}>
+        <Select size="sm" variant="field" className="w-full max-w-[240px]" value={value} disabled={saving}
+          aria-label={t("settings.teammateSkills.title")}
+          onChange={(event) => void save({ method: "PATCH", patch: { teammateSkills: event.target.value as "apply" | "ask" | "off" } })}>
+          <option value="apply">{t("settings.teammateSkills.yes")}</option>
+          <option value="ask">{t("settings.teammateSkills.ask")}</option>
+          <option value="off">{t("settings.teammateSkills.no")}</option>
+        </Select>
+      </SettingRow>
+    </div>
+  );
+}
 
 const GROUPED_NOTE = "omb-settings-grouped-note";
 const GROUPED_DAYS = 30;

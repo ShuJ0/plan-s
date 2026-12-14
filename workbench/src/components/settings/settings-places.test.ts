@@ -20,7 +20,9 @@ describe("the places bots cite", () => {
   it("name a row by its page, its section and its own label, and say where Simple mode shows it", () => {
     const place = (id: string) => (SETTINGS_PLACES as readonly SettingsPlace[]).find((one) => one.id === id);
     expect(place("keys")).toMatchObject({ path: "Settings → AI → Voices, computers, apps and images" });
-    expect(place("language")).toMatchObject({ path: "Settings → General → Language", advanced: true, simplePath: "Settings → This app → Language" });
+    expect(place("language")).toMatchObject({ path: "Settings → This app → Language" });
+    expect(place("language")).not.toHaveProperty("advanced");
+    expect(place("notifications")).toMatchObject({ path: "Settings → This app → Notifications" });
     expect(place("apps")?.path).toMatch(/^the Apps panel/);
   });
 });
