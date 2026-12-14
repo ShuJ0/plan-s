@@ -69,6 +69,7 @@ import { ThreadRefText } from "./ThreadRefs"; import { WatchScreenButton } from 
 import { optionsCardRow } from "./OptionsCardRow";
 import { MessageBoundary } from "./MessageBoundary";
 import { RichMessageRow, UserLineNote, richRowKind } from "./RichMessageRow"; import { SavedStepsChip } from "./SavedStepsChip";
+import { useResultCardParts, withResultCard } from "./ResultCard"; import { resultCardFor, type ResultCardModel } from "@/lib/result-card";
 import { Composer } from "./Composer";
 import { ChatErrorBanner, ChatNotice } from "./ChatErrorBanner";
 import { ThreadContextWarning } from "./ContextWarning";
@@ -273,7 +274,7 @@ const Bubble = memo(function Bubble({
   onRegenerate,
   replyTarget,
   onReply,
-  forked = false, earlierRound,
+  forked = false, earlierRound, resultModel,
 }: {
   message: Message;
   /** A conversation was forked from this message. */
@@ -294,6 +295,7 @@ const Bubble = memo(function Bubble({
   onRegenerate?: () => void;
   replyTarget?: Message;
   onReply: (message: Message) => void;
+  resultModel?: ResultCardModel;
 }) {
   const { botId, threadId, botName, voiceId, tts, localVoice, playbackRate, bots, mentionPeers, mentionPerson, focus, dispatch, onBranch, bubbleStyle, conversational, simple, canReact, openedAt, speakerViewer, phone } = useChatRows();
   const message = useLiveRow(threadId, row);
@@ -312,6 +314,7 @@ const Bubble = memo(function Bubble({
   const speaking = speech.messageId === message.id && speech.status !== "idle";
   const rawText = peer ? peer.body : botLineText(message);
   const text = user ? rawText : stripLeakedSystemHarnessMessages(rawText);
+  const resultParts = useResultCardParts({ botId, threadId, message, model: resultModel, dispatch });
   const botMenu = useBotMessageMenu({
     text,
     botId, threadId,
@@ -391,7 +394,7 @@ const Bubble = memo(function Bubble({
     </MessageActions>
   );
 
-  return (
+  const content = (
     <div {...{ [MESSAGE_ROW]: "" }} data-look={user ? "message-user" : "message-bot"} className={cn("group flex w-full flex-col", user ? cn(entering && "animate-msg-in", "items-end") : "items-start", simple && join?.above && SIMPLE_STACKED)}>
       {message.relay ? <RelayLabel message={message} /> : peer && <PeerLabel peer={peer} bots={bots} />}
       {speaker && <div className="mb-0.5 px-1 text-right text-[13px] [overflow-wrap:anywhere] font-semibold text-ink-secondary">{speaker}</div>}
@@ -541,6 +544,7 @@ const Bubble = memo(function Bubble({
       {forks.length > 1 && <VersionSwitch versions={forks} index={versionIndex} onSwitch={switchTo} />}
     </div>
   );
+  return resultParts ? resultParts.frame(content) : content;
 });
 
 const MessagesList = memo(function MessagesList({
@@ -684,7 +688,7 @@ const MessagesList = memo(function MessagesList({
               if (!user && isPureLeakedSystemHarnessMessage(m.text) && !m.attachments?.length) return null;
               return teammateNamed(m, botId, bots, (
                 <Bubble
-                  message={m}
+                  message={m} resultModel={m.role === "bot" && m.kind === "text" ? resultCardFor(transcript, botId, m.id) : undefined}
                   emerging={m.id === emergingId}
                   eagerAttachments={m.id === newestMessageId || m.id === newestUserMessageId}
                   joinAbove={layout?.joins[i]?.above}
@@ -710,7 +714,7 @@ const MessagesList = memo(function MessagesList({
             {newDay && <DaySeparator at={m.at} today={today} simple={simple} />}
             {divider}
             {m.automation && !(m.kind === "widget" && m.automation.copyOf && prev?.automation?.runId === m.automation.runId) && <AutomationCaption message={m} line={m.automation} botId={botId} />}{m.inbox && <InboxCaption message={m} />}
-            {isLiveReply(m) ? <StreamingReplyContext value>{row}</StreamingReplyContext> : row}{m.role === "bot" && m.kind === "text" && <PublishedSiteCards message={m} />}{m.inbox?.answers && <InboxAnswers message={m} />}{m.inbox && <InboxCardSlot threadId={threadId} messageId={m.id} />}{m.savedSteps && <SavedStepsChip botId={botId} message={m} />}
+            {isLiveReply(m) ? <StreamingReplyContext value>{row}</StreamingReplyContext> : withResultCard({ botId, threadId, message: m, transcript: transcript, children: row })}{m.role === "bot" && m.kind === "text" && <PublishedSiteCards message={m} />}{m.inbox?.answers && <InboxAnswers message={m} />}{m.inbox && <InboxCardSlot threadId={threadId} messageId={m.id} />}{m.savedSteps && <SavedStepsChip botId={botId} message={m} />}
           </div>
         );
       })}

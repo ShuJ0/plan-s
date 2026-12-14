@@ -1,0 +1,27 @@
+## oxlint
+Found 0 warnings and 0 errors.
+Finished in 124ms on 7598 files with 98 rules using 12 threads.
+## tsc -b
+## tsc -p tsconfig.server.json
+## i18n check
+zh.json: 95% (12590/13241)
+locale catalogs valid (19 languages, 13241 English strings)
+## layer imports
+Layer import boundaries OK (server->src=37/40, server->electron=29/53, src->electron=42/178).
+## contrast
+✓ halloween off-switch outline: 4.72:1
+✓ diwali off-switch outline: 4.81:1
+✓ aurora off-switch outline: 4.85:1
+## ai-docs check
+ok    design-tokens          current=409   baseline=409/411      42.73ms  
+        workbench/src/App.tsx:360  [design/palette-class] Tailwind palette class: "absolute inset-0 z-30 bg-black/50 md:hidden"
+        workbench/src/components/AboutDialog.tsx:54  [design/palette-class] Tailwind palette class: "fixed inset-0 z-50 flex items-center justify-center bg-black"
+        workbench/src/components/AccessKeyPanel.tsx:102  [design/palette-class] Tailwind palette class: "ui-button flex items-center gap-1.5 rounded-lg bg-accent px-"
+        workbench/src/components/AppGrantPrompt.tsx:198  [design/palette-class] Tailwind palette class: "absolute inset-0 z-10 flex items-center justify-center bg-bl"
+        ... 405 more
+ok    skill-contract         current=0     baseline=0/0          0.68ms  10 skills
+ok    docs-rot               current=0     baseline=0/0          7.52ms  37 documents
+ok    issue-target           current=0     baseline=0/0          6.95ms  https://github.com/ShuJ0/plan-s.git
+ok    directive-registry     current=0     baseline=0/0          2.25ms  42 directives registered
+
+10 checks, 0 failing, 1359.6ms

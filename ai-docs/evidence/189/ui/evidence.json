@@ -1,0 +1,319 @@
+{
+  "ticket": 189,
+  "environment": {
+    "url": "http://127.0.0.1:20654",
+    "browser": "pinned test Chrome (env-provided)",
+    "mode": "headless real renderer + fake-engine fixture",
+    "note": "Not a packaged desktop-app cold run; the fixture's scripted Claude engine produced the page and text results."
+  },
+  "startedAt": "2026-12-14T20:50:10.332Z",
+  "fixtureSetup": {
+    "browser": false
+  },
+  "desktop1280": {
+    "measure": {
+      "innerWidth": 1280,
+      "innerHeight": 900,
+      "documentScrollWidth": 1280,
+      "bodyScrollWidth": 1280,
+      "horizontalOverflow": false,
+      "cardBanned": [],
+      "portLike": 0
+    },
+    "cards": [
+      {
+        "kind": "page",
+        "name": "Weekly summary",
+        "summary": "Made a page: Weekly summary",
+        "text": "Weekly summary\n\nMade a page: Weekly summary\n\nOpen\nSave as method\nRun again\nMore",
+        "rect": {
+          "left": 300,
+          "right": 1004,
+          "top": 221,
+          "bottom": 460
+        },
+        "width": 704,
+        "fitsViewport": true,
+        "overflowX": false,
+        "primary": [
+          {
+            "action": "open",
+            "label": "Open",
+            "rect": {
+              "left": 317,
+              "right": 395,
+              "top": 421,
+              "bottom": 449
+            },
+            "hit": true
+          },
+          {
+            "action": "save-method",
+            "label": "Save as method",
+            "rect": {
+              "left": 401,
+              "right": 546,
+              "top": 421,
+              "bottom": 449
+            },
+            "hit": true
+          },
+          {
+            "action": "run-again",
+            "label": "Run again",
+            "rect": {
+              "left": 552,
+              "right": 660,
+              "top": 421,
+              "bottom": 449
+            },
+            "hit": true
+          }
+        ],
+        "moreVisible": false,
+        "footerCount": 0
+      },
+      {
+        "kind": "text",
+        "name": "Key points",
+        "summary": "Decide by Friday. Send the recap.",
+        "text": "Key points\n\nDecide by Friday. Send the recap.\n\nKey points\nDecide by Friday.\nSend the recap.\n\n4:50 AM\nOpen\nSave as method\nRun again\nMore",
+        "rect": {
+          "left": 300,
+          "right": 1004,
+          "top": 576,
+          "bottom": 783
+        },
+        "width": 704,
+        "fitsViewport": true,
+        "overflowX": false,
+        "primary": [
+          {
+            "action": "open",
+            "label": "Open",
+            "rect": {
+              "left": 317,
+              "right": 395,
+              "top": 744,
+              "bottom": 772
+            },
+            "hit": true
+          },
+          {
+            "action": "save-method",
+            "label": "Save as method",
+            "rect": {
+              "left": 401,
+              "right": 546,
+              "top": 744,
+              "bottom": 772
+            },
+            "hit": true
+          },
+          {
+            "action": "run-again",
+            "label": "Run again",
+            "rect": {
+              "left": 552,
+              "right": 660,
+              "top": 744,
+              "bottom": 772
+            },
+            "hit": true
+          }
+        ],
+        "moreVisible": false,
+        "footerCount": 0
+      }
+    ],
+    "screenshot": "desktop-1280.png"
+  },
+  "pageOpen": {
+    "pane": true,
+    "label": "Close"
+  },
+  "moreMenu": {
+    "present": true,
+    "label": "Save as one file",
+    "hit": true,
+    "fits": true
+  },
+  "methodDraft": {
+    "name": "weekly-summary",
+    "buttons": [
+      "Cancel",
+      "Save"
+    ],
+    "selects": 0,
+    "inputs": 0,
+    "note": "The bot named it"
+  },
+  "textReader": {
+    "open": true,
+    "fits": true,
+    "text": "Key points\n\nDecide by Friday. Send the recap.\n\nClose\nKey points\nDecide by Friday.\nSend the recap."
+  },
+  "mobile360": {
+    "measure": {
+      "innerWidth": 360,
+      "innerHeight": 800,
+      "documentScrollWidth": 360,
+      "bodyScrollWidth": 360,
+      "horizontalOverflow": false,
+      "cardBanned": [],
+      "portLike": 0
+    },
+    "cards": [
+      {
+        "kind": "page",
+        "name": "Weekly summary",
+        "summary": "Made a page: Weekly summary",
+        "text": "Weekly summary\n\nMade a page: Weekly summary\n\nOpen\nSave as method\nRun again\nMore",
+        "rect": {
+          "left": 16,
+          "right": 344,
+          "top": 243,
+          "bottom": 536
+        },
+        "width": 328,
+        "fitsViewport": true,
+        "overflowX": false,
+        "primary": [
+          {
+            "action": "open",
+            "label": "Open",
+            "rect": {
+              "left": 33,
+              "right": 111,
+              "top": 463,
+              "bottom": 491
+            },
+            "hit": true
+          },
+          {
+            "action": "save-method",
+            "label": "Save as method",
+            "rect": {
+              "left": 117,
+              "right": 262,
+              "top": 463,
+              "bottom": 491
+            },
+            "hit": true
+          },
+          {
+            "action": "run-again",
+            "label": "Run again",
+            "rect": {
+              "left": 33,
+              "right": 140,
+              "top": 497,
+              "bottom": 525
+            },
+            "hit": true
+          }
+        ],
+        "moreVisible": false,
+        "footerCount": 0
+      },
+      {
+        "kind": "text",
+        "name": "Key points",
+        "summary": "Decide by Friday. Send the recap.",
+        "text": "Key points\n\nDecide by Friday. Send the recap.\n\nKey points\nDecide by Friday.\nSend the recap.\n\n4:50 AM\nOpen\nSave as method\nRun again\nMore",
+        "rect": {
+          "left": 16,
+          "right": 344,
+          "top": 487,
+          "bottom": 728
+        },
+        "width": 328,
+        "fitsViewport": true,
+        "overflowX": false,
+        "primary": [
+          {
+            "action": "open",
+            "label": "Open",
+            "rect": {
+              "left": 33,
+              "right": 111,
+              "top": 655,
+              "bottom": 683
+            },
+            "hit": true
+          },
+          {
+            "action": "save-method",
+            "label": "Save as method",
+            "rect": {
+              "left": 117,
+              "right": 262,
+              "top": 655,
+              "bottom": 683
+            },
+            "hit": true
+          },
+          {
+            "action": "run-again",
+            "label": "Run again",
+            "rect": {
+              "left": 33,
+              "right": 140,
+              "top": 689,
+              "bottom": 717
+            },
+            "hit": true
+          }
+        ],
+        "moreVisible": false,
+        "footerCount": 0
+      }
+    ],
+    "screenshot": "mobile-360.png"
+  },
+  "mobileReader": {
+    "left": 12,
+    "right": 348,
+    "width": 336,
+    "fits": true
+  },
+  "rerun": {
+    "beforeUsers": 2,
+    "afterUsers": 3,
+    "lastUserText": "Write the key points"
+  },
+  "console": {
+    "ok": true,
+    "lifecycle": {
+      "effectiveLaunch": {
+        "browserLaunched": true,
+        "engine": "chrome",
+        "launchHash": 783106114941273500
+      },
+      "launched": false,
+      "relaunchedBrowser": false,
+      "restartedBackground": false,
+      "restoreStatus": "not_configured",
+      "reused": true,
+      "saveStatus": "not_attempted"
+    },
+    "messages": [
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+          },
+          {
+            "type": "string",
+            "value": "font-weight:bold"
+          }
+        ],
+        "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+        "type": "info"
+      }
+    ]
+  },
+  "finishedAt": "2026-12-14T20:50:12.512Z",
+  "ok": true
+}
