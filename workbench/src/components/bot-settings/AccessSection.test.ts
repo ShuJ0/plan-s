@@ -170,7 +170,7 @@ describe("AccessSection always-allowed list", () => {
     fixture.mcpError = true;
     fixture.servers = [{ name: "notes", enabled: true }];
     const markup = render(makeBot());
-    expect(markup).toContain("Could not refresh MCP servers.");
+    expect(markup).toContain("Could not refresh connected services.");
     expect(markup).toContain("Retry");
     expect(markup).toContain('role="alert"');
     expect(markup).toContain('disabled="" aria-label="Let this bot use notes"');
