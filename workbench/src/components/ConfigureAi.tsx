@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Download, KeyRound, Sparkles, X } from "lucide-react";
 import { ConnectAi } from "@/components/onboarding/ConnectAi";
 import { useWelcomeAi } from "@/components/onboarding/welcome-ai";
-import { openKeySettings } from "@/components/keys/key-focus";
+import { AccessKeyPanel } from "@/components/AccessKeyPanel";
 import { ConnectAiPlaceContext, useDialogOpened } from "@/lib/connect-ai-events";
 import { t } from "@/lib/i18n";
 import { aiWorks } from "@/lib/onboarding";
 import { noUsableEngine } from "@/lib/engine-availability";
-import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
+import { sameFields, useStoreSelector } from "@/state/store-select";
 import type { AppState, InstanceInfo } from "@/state/store";
 
 /** What the chat reads to decide whether its setup card stands: the card shows while no engine can answer, and stays
@@ -63,9 +63,9 @@ export function ConfigureAiCard({ onOpen }: { onOpen: () => void }) {
  * that message is answered, which is when the card can leave. */
 export function ConfigureAiPanel({ onClose, onVerified }: { onClose: () => void; onVerified: (instance: InstanceInfo) => void }) {
   const state = useStoreSelector((s) => ({ instances: s.instances }), sameFields);
-  const dispatch = useStoreDispatch();
   const [chosen, setChosen] = useState<string | null>(null);
   const [showWays, setShowWays] = useState(false);
+  const [showKey, setShowKey] = useState(false);
   const tested = useWelcomeAi(state.instances, true, chosen, "chat");
   const verified = useRef(false);
   useDialogOpened("chat");
@@ -78,10 +78,7 @@ export function ConfigureAiPanel({ onClose, onVerified }: { onClose: () => void;
 
   const installed = state.instances.some((instance) => instance.snapshot.state === "available");
   const listWays = showWays || installed;
-  const useKey = () => {
-    dispatch(openKeySettings());
-    onClose();
-  };
+  const useKey = () => setShowKey(true);
 
   return (
     <ConnectAiPlaceContext.Provider value="chat">
@@ -112,7 +109,11 @@ export function ConfigureAiPanel({ onClose, onVerified }: { onClose: () => void;
           <div className="ui-modal-divider shrink-0" />
           <div className="min-h-0 overflow-y-auto p-4 [scrollbar-width:thin]">
             <p data-configure-ai-intro className="text-[13px] leading-relaxed text-ink-secondary">{t("configureAi.panel.intro")}</p>
-            {!listWays ? (
+            {showKey ? (
+              <div className="mt-4">
+                <AccessKeyPanel onBack={() => setShowKey(false)} onAdded={() => { setShowKey(false); setShowWays(true); }} />
+              </div>
+            ) : !listWays ? (
               <div data-configure-ai-empty className="mt-4 flex flex-col gap-2">
                 <button
                   type="button"

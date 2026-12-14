@@ -174,6 +174,50 @@ describe("whose sign-in it is", () => {
 });
 
 describe("the engine list", () => {
+  it("answers the list at once with unknown/provisional while the start-up read is still probing, then settles", async () => {
+    let open!: () => void;
+    const probe = new Promise<void>((resolve) => { open = resolve; });
+    const tricky = makeFakeDriver({ holdSnapshot: probe });
+    const registry = new ProviderRegistry([tricky.driver]);
+    await registry.load({ a: { driver: "fake" } });
+    const broadcasts: Array<Record<string, unknown>> = [];
+    const served = await serve({
+      registry,
+      describeInstances: async () => registry.describe({ known: true }),
+      broadcast: (payload) => broadcasts.push(payload),
+    } as Partial<InstanceServiceDeps>);
+    let ended = false;
+    const read = registry.readAtStart().then((result) => { ended = true; return result; });
+    const started = Date.now();
+    const first = await served.call("GET", "/api/instances");
+    expect(Date.now() - started).toBeLessThan(300);
+    expect(first).toMatchObject({ provisional: true, instances: [{ instanceId: "a", snapshot: { state: "unknown" } }] });
+    expect(ended).toBe(false);
+    expect(first.instances[0].snapshot).not.toHaveProperty("authenticated");
+    open();
+    const settled = await read;
+    expect(tricky.probes).toHaveLength(1);
+    const after = await served.call("GET", "/api/instances");
+    expect(settled.changed).toBe(true);
+    expect(after).toMatchObject({ provisional: false });
+    expect(after.instances[0].snapshot).toMatchObject({ state: "available" });
+  });
+
+  it("never invents authenticated:false when an engine is unavailable or signed-out state is not known", async () => {
+    const { call } = await serve({
+      describeInstances: async () => [
+        { instanceId: "museCode", driverKind: "museCode", displayName: "Muse Code", snapshot: { state: "unavailable", reason: "Muse Code isn't installed on this computer." }, models: { default: "", options: [] } },
+        { instanceId: "claude", driverKind: "claudeAgent", displayName: "Claude", snapshot: { state: "available" }, models: { default: "m", options: [] } },
+        { instanceId: "codex", driverKind: "codex", displayName: "ChatGPT plan", snapshot: { state: "available", authenticated: false }, models: { default: "m", options: [] } },
+      ],
+    });
+    const body = await call("GET", "/api/instances");
+    const byId = Object.fromEntries(body.instances.map((instance: { instanceId: string }) => [instance.instanceId, instance]));
+    expect(byId.museCode.snapshot).not.toHaveProperty("authenticated");
+    expect(byId.claude.snapshot).not.toHaveProperty("authenticated");
+    expect(byId.codex.snapshot).toEqual({ state: "available", authenticated: false });
+  });
+
   it("answers again from the last status read, and reads every engine again when asked for fresh", async () => {
     const { call, probesAfterList, fake } = await serve();
     expect(await probesAfterList()).toBe(1);

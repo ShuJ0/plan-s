@@ -402,7 +402,9 @@ export class ProviderRegistry {
       this.unread = null;
       this.seeds.clear();
     }
-    const changed = [...seeded].some(([id, seed]) => JSON.stringify(snapshotFrom(this.lastSnapshots.get(id))) !== JSON.stringify(seed));
+    // Every engine whose answer differs from what the list showed before (a seed, or nothing: unknown): a fresh store
+    // had no seeds at all and still must tell the page that its provisional list settled.
+    const changed = live.some((id) => JSON.stringify(snapshotFrom(this.lastSnapshots.get(id))) !== JSON.stringify(seeded.get(id)));
     return { engines: await this.describeWith(async (instance) => this.lastSnapshots.get(instance.instanceId) ?? this.read(instance)), changed };
   }
 
@@ -579,8 +581,13 @@ export class ProviderRegistry {
    * and `changed` runs when that read differs. One older than `maxAgeMs` is not reused: its engine is read first. */
   describe(options: { known?: boolean; reuse?: { ms: number; maxAgeMs?: number; changed(): void } } = {}) {
     return this.describeWith((instance) => {
-      const seed = options.known && this.unread?.has(instance.instanceId) ? this.seeds.get(instance.instanceId) : undefined;
-      if (seed) return Promise.resolve(seed);
+      if (options.known && this.unread?.has(instance.instanceId)) {
+        const seed = this.seeds.get(instance.instanceId);
+        if (seed) return Promise.resolve(seed);
+        // Not probed yet in the start-up read: answer now, never wait for the CLI. The readAtStart owns the background
+        // probe and broadcasts once it lands (`changed` below).
+        return Promise.resolve({ state: "unknown" } satisfies ProviderSnapshot);
+      }
       const last = options.reuse && this.readsOf.get(instance);
       if (!options.reuse || !last || last.generation !== this.snapshotGeneration) return this.read(instance);
       // A check that can wait does not run during a turn of this engine or while the machine is pressed: the last answer

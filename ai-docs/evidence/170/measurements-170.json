@@ -1,0 +1,784 @@
+{
+  "bundled-dist-server": {
+    "runs": [
+      {
+        "run": 1,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 451,
+        "firstJsonMs": 57,
+        "listFromSpawnMs": 508,
+        "probeCompleteFromSpawnMs": 790,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 5
+      },
+      {
+        "run": 2,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 444,
+        "firstJsonMs": 53,
+        "listFromSpawnMs": 497,
+        "probeCompleteFromSpawnMs": 671,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 3
+      },
+      {
+        "run": 3,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 457,
+        "firstJsonMs": 49,
+        "listFromSpawnMs": 506,
+        "probeCompleteFromSpawnMs": 676,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 3
+      },
+      {
+        "run": 4,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 449,
+        "firstJsonMs": 52,
+        "listFromSpawnMs": 501,
+        "probeCompleteFromSpawnMs": 647,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 2
+      },
+      {
+        "run": 5,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 454,
+        "firstJsonMs": 52,
+        "listFromSpawnMs": 506,
+        "probeCompleteFromSpawnMs": 664,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 2
+      },
+      {
+        "run": 6,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 451,
+        "firstJsonMs": 53,
+        "listFromSpawnMs": 504,
+        "probeCompleteFromSpawnMs": 676,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 3
+      },
+      {
+        "run": 7,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 444,
+        "firstJsonMs": 56,
+        "listFromSpawnMs": 500,
+        "probeCompleteFromSpawnMs": 670,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 3
+      },
+      {
+        "run": 8,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 445,
+        "firstJsonMs": 52,
+        "listFromSpawnMs": 497,
+        "probeCompleteFromSpawnMs": 641,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 2
+      },
+      {
+        "run": 9,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 457,
+        "firstJsonMs": 54,
+        "listFromSpawnMs": 511,
+        "probeCompleteFromSpawnMs": 680,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 3
+      },
+      {
+        "run": 10,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 461,
+        "firstJsonMs": 51,
+        "listFromSpawnMs": 512,
+        "probeCompleteFromSpawnMs": 681,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 3
+      }
+    ],
+    "summary": {
+      "runs": 10,
+      "instances": [
+        33
+      ],
+      "apiFirstJsonMs": {
+        "n": 10,
+        "min": 49,
+        "p50": 52,
+        "p95": 57,
+        "max": 57,
+        "values": [
+          57,
+          53,
+          49,
+          52,
+          52,
+          53,
+          56,
+          52,
+          54,
+          51
+        ]
+      },
+      "readyFromSpawnMs": {
+        "n": 10,
+        "min": 444,
+        "p50": 451,
+        "p95": 461,
+        "max": 461,
+        "values": [
+          451,
+          444,
+          457,
+          449,
+          454,
+          451,
+          444,
+          445,
+          457,
+          461
+        ]
+      },
+      "listFromSpawnMs": {
+        "n": 10,
+        "min": 497,
+        "p50": 504,
+        "p95": 512,
+        "max": 512,
+        "values": [
+          508,
+          497,
+          506,
+          501,
+          506,
+          504,
+          500,
+          497,
+          511,
+          512
+        ]
+      },
+      "probeCompleteFromSpawnMs": {
+        "n": 10,
+        "min": 641,
+        "p50": 671,
+        "p95": 790,
+        "max": 790,
+        "values": [
+          790,
+          671,
+          676,
+          647,
+          664,
+          676,
+          670,
+          641,
+          680,
+          681
+        ]
+      },
+      "firstProvisional": [
+        true
+      ],
+      "firstStates": {
+        "available": 1,
+        "unavailable": 21,
+        "unknown": 11
+      },
+      "finalStates": {
+        "available": 2,
+        "unavailable": 31
+      },
+      "finalAuthFalse": [
+        "grokBuild"
+      ]
+    }
+  },
+  "source-dev-server": {
+    "runs": [
+      {
+        "run": 1,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 1352,
+        "firstJsonMs": 53,
+        "listFromSpawnMs": 1405,
+        "probeCompleteFromSpawnMs": 1557,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 2
+      },
+      {
+        "run": 2,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 1121,
+        "firstJsonMs": 49,
+        "listFromSpawnMs": 1170,
+        "probeCompleteFromSpawnMs": 1320,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 2
+      },
+      {
+        "run": 3,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 1051,
+        "firstJsonMs": 59,
+        "listFromSpawnMs": 1110,
+        "probeCompleteFromSpawnMs": 1280,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 3
+      },
+      {
+        "run": 4,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 1063,
+        "firstJsonMs": 50,
+        "listFromSpawnMs": 1113,
+        "probeCompleteFromSpawnMs": 1281,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 3
+      },
+      {
+        "run": 5,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 1063,
+        "firstJsonMs": 57,
+        "listFromSpawnMs": 1120,
+        "probeCompleteFromSpawnMs": 1268,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 2
+      },
+      {
+        "run": 6,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 1064,
+        "firstJsonMs": 53,
+        "listFromSpawnMs": 1117,
+        "probeCompleteFromSpawnMs": 1291,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 3
+      },
+      {
+        "run": 7,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 1056,
+        "firstJsonMs": 55,
+        "listFromSpawnMs": 1111,
+        "probeCompleteFromSpawnMs": 1291,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 3
+      },
+      {
+        "run": 8,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 1067,
+        "firstJsonMs": 50,
+        "listFromSpawnMs": 1117,
+        "probeCompleteFromSpawnMs": 1281,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 2
+      },
+      {
+        "run": 9,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 1053,
+        "firstJsonMs": 58,
+        "listFromSpawnMs": 1111,
+        "probeCompleteFromSpawnMs": 1277,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 3
+      },
+      {
+        "run": 10,
+        "status": 200,
+        "statusFileBefore": false,
+        "readyFromSpawnMs": 1039,
+        "firstJsonMs": 51,
+        "listFromSpawnMs": 1090,
+        "probeCompleteFromSpawnMs": 1256,
+        "firstTopLevelKeys": [
+          "instances",
+          "provisional",
+          "claudeSignIn"
+        ],
+        "firstProvisional": true,
+        "firstStates": {
+          "available": 1,
+          "unavailable": 21,
+          "unknown": 11
+        },
+        "finalProvisional": false,
+        "finalStates": {
+          "available": 2,
+          "unavailable": 31
+        },
+        "finalAuthFalse": [
+          "grokBuild"
+        ],
+        "polls": 3
+      }
+    ],
+    "summary": {
+      "runs": 10,
+      "instances": [
+        33
+      ],
+      "apiFirstJsonMs": {
+        "n": 10,
+        "min": 49,
+        "p50": 53,
+        "p95": 59,
+        "max": 59,
+        "values": [
+          53,
+          49,
+          59,
+          50,
+          57,
+          53,
+          55,
+          50,
+          58,
+          51
+        ]
+      },
+      "readyFromSpawnMs": {
+        "n": 10,
+        "min": 1039,
+        "p50": 1063,
+        "p95": 1352,
+        "max": 1352,
+        "values": [
+          1352,
+          1121,
+          1051,
+          1063,
+          1063,
+          1064,
+          1056,
+          1067,
+          1053,
+          1039
+        ]
+      },
+      "listFromSpawnMs": {
+        "n": 10,
+        "min": 1090,
+        "p50": 1113,
+        "p95": 1405,
+        "max": 1405,
+        "values": [
+          1405,
+          1170,
+          1110,
+          1113,
+          1120,
+          1117,
+          1111,
+          1117,
+          1111,
+          1090
+        ]
+      },
+      "probeCompleteFromSpawnMs": {
+        "n": 10,
+        "min": 1256,
+        "p50": 1281,
+        "p95": 1557,
+        "max": 1557,
+        "values": [
+          1557,
+          1320,
+          1280,
+          1281,
+          1268,
+          1291,
+          1291,
+          1281,
+          1277,
+          1256
+        ]
+      },
+      "firstProvisional": [
+        true
+      ],
+      "firstStates": {
+        "available": 1,
+        "unavailable": 21,
+        "unknown": 11
+      },
+      "finalStates": {
+        "available": 2,
+        "unavailable": 31
+      },
+      "finalAuthFalse": [
+        "grokBuild"
+      ]
+    }
+  }
+}

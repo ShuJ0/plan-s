@@ -21,7 +21,7 @@ const POLL_MAX_MS = 30_000;
 const POLL_STALLS = 3;
 const POLL_TIMEOUT_MS = 10_000;
 export const PILL = "ui-button ui-button-pill ui-button-lg ui-button-primary w-[288px] max-w-full";
-const QUIET_PILL = "ui-button ui-button-pill ui-button-lg w-[288px] max-w-full";
+export const QUIET_PILL = "ui-button ui-button-pill ui-button-lg w-[288px] max-w-full";
 
 type Slot =
   | { kind: "start" }

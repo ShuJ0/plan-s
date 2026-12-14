@@ -3,6 +3,9 @@ import {
   aiChoices,
   firstAis,
   aiWorks,
+  engineDisplayState,
+  firstScreenIsEmpty,
+  firstScreenOptions,
   cloudSignInDue,
   noEnginesDue,
   workedEarlier,
@@ -337,5 +340,40 @@ describe("the no-AI setup page", () => {
     expect(workedEarlier(row({ state: "available" }, "grok"), worked)).toBe(true);
     expect(noEnginesDue({ connected: false, instances: [row({ state: "unavailable", busy: true }, "grok")] }, worked)).toBe(false);
     expect(workedEarlier(row({ state: "unavailable", busy: true }, "grok"), worked)).toBe(false);
+  });
+});
+
+describe("the first screen's five engine states", () => {
+  type TestEngine = { instanceId: string; driverKind: string; access?: string; snapshot: { state: string; authenticated?: boolean; busy?: true; unverified?: true; freeFallback?: boolean } };
+  const engine = (instanceId: string, driverKind: string, snapshot: Record<string, unknown>, access?: string): TestEngine =>
+    ({ instanceId, driverKind, access, snapshot: snapshot as TestEngine["snapshot"] });
+  it("classifies usable, confirming, signed out and can't start; missing authenticated never means signed out", () => {
+    expect(engineDisplayState(engine("a", "claudeAgent", { state: "available", authenticated: true }))).toBe("usable");
+    expect(engineDisplayState(engine("a", "claudeAgent", { state: "available" }))).toBe("confirming");
+    expect(engineDisplayState(engine("a", "claudeAgent", { state: "unknown" }))).toBe("confirming");
+    expect(engineDisplayState(engine("a", "claudeAgent", { state: "unavailable", busy: true }))).toBe("confirming");
+    expect(engineDisplayState(engine("a", "claudeAgent", { state: "available", unverified: true }))).toBe("confirming");
+    expect(engineDisplayState(engine("a", "claudeAgent", { state: "available", authenticated: false }))).toBe("signed-out");
+    expect(engineDisplayState(engine("a", "claudeAgent", { state: "unavailable", reason: "boom" }))).toBe("failed");
+    expect(engineDisplayState(engine("custom", "openai-compat", { state: "available" }, "custom"))).toBe("usable");
+  });
+  it("orders by state and ranks within a state, keeps three engines and one per kind", () => {
+    const broken = engine("broken", "grokAgent", { state: "unavailable", reason: "boom" });
+    const signedOut = engine("signed", "claudeAgent", { state: "available", authenticated: false });
+    const confirming = engine("checking", "kimiAgent", { state: "unknown" });
+    const custom = engine("custom", "openai-compat", { state: "available", authenticated: true }, "custom");
+    expect(firstScreenOptions([broken, signedOut, confirming, custom]).map((entry) => entry.instanceId))
+      .toEqual(["custom", "checking", "signed"]);
+    expect(firstScreenOptions([engine("c1", "claudeAgent", { state: "available", authenticated: true }),
+      engine("c2", "claudeAgent", { state: "available", authenticated: true }),
+      engine("codex", "codex", { state: "available", authenticated: true })]).map((entry) => entry.instanceId))
+      .toEqual(["c1", "codex"]);
+  });
+  it("shows the empty state only once every check says unavailable, never while confirming", () => {
+    expect(firstScreenIsEmpty([engine("a", "claudeAgent", { state: "unavailable" }), engine("b", "codex", { state: "unavailable" })])).toBe(true);
+    expect(firstScreenIsEmpty([engine("a", "claudeAgent", { state: "unknown" })])).toBe(false);
+    expect(firstScreenIsEmpty([engine("a", "claudeAgent", { state: "unavailable", busy: true })])).toBe(false);
+    expect(firstScreenIsEmpty([engine("a", "claudeAgent", { state: "available", authenticated: false })])).toBe(false);
+    expect(firstScreenIsEmpty([])).toBe(false);
   });
 });

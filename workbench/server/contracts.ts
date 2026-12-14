@@ -405,7 +405,8 @@ export interface ProviderSnapshot {
    * ranks last for a new bot's default and never counts as "an AI already works" in the welcome. */
   freeFallback?: boolean;
   authenticationUnavailableReason?: string;
-  state: "available" | "unavailable";
+  /** `unknown`: the start-up read has not probed this engine yet; its state is not known, never "signed out". */
+  state: "available" | "unavailable" | "unknown";
   reason?: string;
   authenticated?: boolean;
   /** The CLI path runs another program: it answered --version as something other than this engine's own CLI. */

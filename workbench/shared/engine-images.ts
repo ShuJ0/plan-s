@@ -6,7 +6,7 @@ export interface EngineImageFacts {
   driverKind: string;
   access?: "subscription" | "custom" | "api";
   snapshot?: {
-    state?: "available" | "unavailable";
+    state?: "available" | "unavailable" | "unknown";
     authenticated?: boolean;
     /** The in-app "Continue with ChatGPT" plan sign-in, not Codex's own login. */
     chatgptPlan?: boolean;

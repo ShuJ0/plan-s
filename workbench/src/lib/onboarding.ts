@@ -164,6 +164,49 @@ export function aiChoices<Instance extends AiChoice>(instances: readonly Instanc
 
 export type FirstAiKind = "claude" | "chatgpt" | "opencode";
 
+/** The five states the first screen renders: usable / confirming / installed but signed out / can't start / none
+ * (the last is the whole list, `firstScreenIsEmpty`). Missing `authenticated` is still confirming, never signed out. */
+export type EngineDisplayState = "usable" | "confirming" | "signed-out" | "failed";
+
+interface DisplayableInstance extends RankableAi {
+  instanceId: string;
+  access?: string;
+  snapshot: { state: string; authenticated?: boolean; busy?: true; unverified?: true; freeFallback?: boolean };
+}
+
+export function engineDisplayState(instance: DisplayableInstance): EngineDisplayState {
+  const snapshot = instance.snapshot;
+  if (snapshot.state === "unknown" || snapshot.busy === true || snapshot.unverified === true) return "confirming";
+  if (snapshot.state === "available") {
+    if (instance.access === "custom" || snapshot.authenticated === true) return "usable";
+    return snapshot.authenticated === false ? "signed-out" : "confirming";
+  }
+  return "failed";
+}
+
+const DISPLAY_ORDER: Record<EngineDisplayState, number> = { usable: 0, confirming: 1, "signed-out": 2, failed: 3 };
+
+/** Up to three engines to show on the first screen: usable first, then confirming, signed out, and ones that can't
+ * start. One entry per driver kind, the best ranked first within a state. */
+export function firstScreenOptions<Instance extends DisplayableInstance>(instances: readonly Instance[], limit = 3): Instance[] {
+  const ranked = rankAis(instances).map((instance, index) => ({ instance, index, state: engineDisplayState(instance) }));
+  ranked.sort((a, b) => DISPLAY_ORDER[a.state] - DISPLAY_ORDER[b.state] || a.index - b.index);
+  const seen = new Set<string>();
+  const options: Instance[] = [];
+  for (const { instance } of ranked) {
+    if (seen.has(instance.driverKind)) continue;
+    seen.add(instance.driverKind);
+    options.push(instance);
+    if (options.length >= limit) break;
+  }
+  return options;
+}
+
+/** No engine is installed or usable yet: only checks that answered "unavailable" (never an unfinished one, never unknown). */
+export function firstScreenIsEmpty(instances: readonly DisplayableInstance[]): boolean {
+  return instances.length > 0 && instances.every((instance) => instance.snapshot.state === "unavailable" && instance.snapshot.busy !== true);
+}
+
 interface FirstAi extends AiChoice {
   authentication?: { method?: string };
   snapshot?: { freeFallback?: boolean; authenticationUnavailableReason?: string };

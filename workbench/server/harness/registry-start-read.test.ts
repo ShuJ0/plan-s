@@ -154,6 +154,23 @@ describe("the start-up read", () => {
     expect(probes()).toEqual({ fake: 2 });
   });
 
+  it("answers the list with unknown at once on a fresh store without a status file, then settles and marks the change", async () => {
+    const probe = gate();
+    const { registry, probes } = await engines({ fake: { holdSnapshot: probe.promise } });
+    let ended = false;
+    const read = registry.readAtStart().then((result) => { ended = true; return result; });
+    const [listed] = await registry.describe({ known: true });
+    expect(listed.snapshot).toEqual({ state: "unknown" });
+    expect(probes()).toEqual({ fake: 1 });
+    expect(ended).toBe(false);
+    expect(registry.provisional([listed])).toBe(true);
+    probe.open();
+    const { engines: described, changed } = await read;
+    expect(changed).toBe(true);
+    expect(described[0].snapshot).toEqual(AVAILABLE);
+    expect(registry.provisional(described)).toBe(false);
+  });
+
   it("probes once more, warm, an engine the last run saw available that a cold probe found unavailable", async () => {
     const file = statusFile();
     const options: FakeDriverOptions = {};
