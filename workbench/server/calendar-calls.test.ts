@@ -182,6 +182,27 @@ describe("CalendarCallManager", () => {
     });
   });
 
+  it("accepts explicit-zone cron calls, rejects cron without a zone, and still loads old daily calls", () => {
+    const file = tempFile();
+    const now = Date.parse("2026-12-13T00:00:00Z");
+    const calls = manager(file, now);
+    const cron = { type: "cron" as const, expression: "0 9 * * *", timeZone: "Asia/Shanghai" };
+    const created = calls.create(input({ schedule: cron }));
+    expect(created.schedule).toEqual(cron);
+    expect(created.nextRunAt).toBe(Date.parse("2026-12-13T01:00:00Z"));
+    expect(manager(file, now).get(created.id)).toMatchObject({ schedule: cron, nextRunAt: created.nextRunAt });
+    expect(() => calls.create(input({
+      schedule: { type: "cron", expression: "0 9 * * *" } as unknown as CalendarCallInput["schedule"],
+    }))).toThrow(/valid call schedule|IANA timezone/);
+    const legacy = calls.create(input({
+      name: "Legacy daily",
+      schedule: { type: "daily", time: "09:00", weekdays: [1, 2, 3, 4, 5] },
+    }));
+    expect(manager(file, now).get(legacy.id)).toMatchObject({
+      schedule: { type: "daily", time: "09:00", weekdays: [1, 2, 3, 4, 5] },
+    });
+  });
+
   it("deletes a call durably and reports missing entries", () => {
     const file = tempFile();
     const calls = manager(file);

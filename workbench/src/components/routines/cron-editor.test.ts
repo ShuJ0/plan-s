@@ -2,13 +2,35 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { CronScheduleFields, CronSchedulePreview } from "./CronScheduleFields";
-import { cronChoiceFor, cronDraftFor, cronEditorValue } from "./cron-editor";
+import { cronChoiceFor, cronDraftFor, cronEditorValue, cronScheduleForSimpleChoice, simpleCronFor } from "./cron-editor";
 import type { RoutineCronSchedule } from "../../../shared/routine-schedule";
 
 const after = Date.parse("2026-01-10T12:00:00Z");
 const schedule: RoutineCronSchedule = { type: "cron", expression: "0 9 L * *", timeZone: "America/New_York" };
 
 describe("cron routine editor", () => {
+  it("writes browser-zone cron schedules for daily, weekdays, weekly and selected days", () => {
+    expect(cronScheduleForSimpleChoice("daily", "09:00", [], "Asia/Shanghai"))
+      .toEqual({ type: "cron", expression: "0 9 * * *", timeZone: "Asia/Shanghai" });
+    expect(cronScheduleForSimpleChoice("weekdays", "09:30", [], "Asia/Shanghai"))
+      .toEqual({ type: "cron", expression: "30 9 * * 1-5", timeZone: "Asia/Shanghai" });
+    expect(cronScheduleForSimpleChoice("weekly", "17:45", [5], "Asia/Shanghai"))
+      .toEqual({ type: "cron", expression: "45 17 * * 5", timeZone: "Asia/Shanghai" });
+    expect(cronScheduleForSimpleChoice("custom", "08:05", [5, 1, 3], "Asia/Shanghai"))
+      .toEqual({ type: "cron", expression: "5 8 * * 1,3,5", timeZone: "Asia/Shanghai" });
+  });
+
+  it("reopens a browser-zone cron in its simple repeat controls and keeps other zones in cron fields", () => {
+    const zone = "Asia/Shanghai";
+    const schedule = (expression: string) => ({ type: "cron" as const, expression, timeZone: zone });
+    expect(simpleCronFor(schedule("0 9 * * *"), zone)).toEqual({ choice: "daily", time: "09:00", weekdays: [0, 1, 2, 3, 4, 5, 6] });
+    expect(simpleCronFor(schedule("30 9 * * 1-5"), zone)).toEqual({ choice: "weekdays", time: "09:30", weekdays: [1, 2, 3, 4, 5] });
+    expect(simpleCronFor(schedule("45 17 * * 5"), zone)).toEqual({ choice: "weekly", time: "17:45", weekdays: [5] });
+    expect(simpleCronFor(schedule("5 8 * * 1,3,5"), zone)).toEqual({ choice: "custom", time: "08:05", weekdays: [1, 3, 5] });
+    expect(simpleCronFor(schedule("0 9 * * *"), "UTC")).toBeNull();
+    expect(simpleCronFor({ ...schedule("0 9 * * *"), timeZone: "UTC" }, zone)).toBeNull();
+  });
+
   it("opens monthly and yearly presets in their saved zone, not the viewer's", () => {
     expect(cronChoiceFor(schedule)).toBe("monthly");
     expect(cronDraftFor(schedule, after)).toMatchObject({ day: "L", time: "09:00", timeZone: "America/New_York" });
@@ -40,7 +62,7 @@ describe("cron routine editor", () => {
 
   it("reports invalid expressions, impossible dates, empty times and invalid zones inline", () => {
     const draft = cronDraftFor(schedule, after);
-    for (const patch of [{ expression: "not cron" }, { expression: "0 9 31 2 *" }, { timeZone: "Not/AZone" }]) {
+    for (const patch of [{ expression: "not cron" }, { expression: "0 9 31 2 *" }, { timeZone: "Not/AZone" }, { timeZone: "" }]) {
       const result = cronEditorValue("cron", { ...draft, ...patch }, after);
       expect(result.schedule).toBeNull();
       expect(result.runs).toEqual([]);

@@ -293,6 +293,21 @@ export function projectCalls(calls: CalendarCall[], from: number, to: number): C
       }
       continue;
     }
+    if (call.schedule.type === "cron") {
+      if (call.nextRunAt == null) continue;
+      for (let day = startOfDay(Math.max(from, call.nextRunAt)); day < to; day = addDays(day, 1)) {
+        const after = Math.max(day, from, call.createdAt, call.nextRunAt) - 1;
+        const upcoming = nextCronRuns(call.schedule, after, MAX_CRON_PROJECTIONS_PER_DAY);
+        if (!upcoming.length || upcoming[0]! >= to) break;
+        day = startOfDay(upcoming[0]!);
+        const end = Math.min(to, addDays(day, 1));
+        for (const at of upcoming) {
+          if (at >= end) break;
+          items.push({ id: `call-${call.id}-${at}`, at, durationMinutes: call.durationMinutes, call });
+        }
+      }
+      continue;
+    }
     for (let day = startOfDay(from); day < to; day = addDays(day, 1)) {
       if (!call.schedule.weekdays.includes(new Date(day).getDay())) continue;
       const at = atLocalTime(day, call.schedule.time);

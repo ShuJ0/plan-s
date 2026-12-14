@@ -8836,6 +8836,8 @@
   "routines.schedule.everyWeekday": "每个工作日",
   "routines.schedule.weeklyOn": "每周{day}",
   "routines.schedule.at": "{label} {time}",
+  "routines.schedule.localTime": "按本机时区",
+  "routines.schedule.legacyDailyHint": "此旧版每日时间安排按本机时区运行；保存后会写入明确的时区。",
   "routines.attachment.remove": "移除 {name}",
   "routines.interval.endAfterFirstRun": "请选择首次运行之后的结束日期。",
   "routines.error.invalidSchedule": "请选择有效的时间安排。",

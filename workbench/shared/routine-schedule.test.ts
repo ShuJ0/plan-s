@@ -75,6 +75,10 @@ describe("cron date calculator", () => {
     expect(() => normalizeCronSchedule(schedule("0 9 1 * *", timeZone))).toThrow(/IANA timezone/);
   });
 
+  it("rejects a cron schedule with no timeZone property", () => {
+    expect(() => normalizeCronSchedule({ type: "cron", expression: "0 9 * * *" })).toThrow(/IANA timezone/);
+  });
+
   it("rejects impossible or exhausted schedules instead of recording a permanently idle routine", () => {
     expect(() => normalizeCronSchedule(schedule("0 9 31 2 *"))).toThrow(/no future runs/);
     expect(() => normalizeCronSchedule(schedule("0 9 31 4 *"))).toThrow(/no future runs/);

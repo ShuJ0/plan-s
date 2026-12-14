@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { z } from "zod";
 
+import { normalizeCronSchedule, type RoutineCronSchedule } from "../shared/routine-schedule.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { DATA_DIR } from "./config.ts";
 import { startDueTimer, type DueTimer } from "./due-timer.ts";
@@ -10,7 +11,8 @@ import { nextOccurrence } from "./routines.ts";
 
 export type CalendarCallSchedule =
   | { type: "once"; at: number }
-  | { type: "daily"; time: string; weekdays: number[] };
+  | { type: "daily"; time: string; weekdays: number[] }
+  | RoutineCronSchedule;
 
 export type CalendarCallAttachmentKind = "file" | "image";
 
@@ -70,6 +72,11 @@ const scheduleSchema = z.discriminatedUnion("type", [
     time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
     weekdays: z.array(z.number().int().min(0).max(6)).min(1).max(7),
   }),
+  z.object({
+    type: z.literal("cron"),
+    expression: z.string().max(256),
+    timeZone: z.string().max(128),
+  }).strict(),
 ]);
 const attachmentSchema = z.object({
   id: z.string().trim().min(1).max(200),
@@ -97,9 +104,9 @@ const fileSchema = z.object({
 });
 
 function cloneSchedule(schedule: CalendarCallSchedule): CalendarCallSchedule {
-  return schedule.type === "once"
-    ? { type: "once", at: schedule.at }
-    : { type: "daily", time: schedule.time, weekdays: [...schedule.weekdays] };
+  if (schedule.type === "once") return { type: "once", at: schedule.at };
+  if (schedule.type === "cron") return { ...schedule };
+  return { type: "daily", time: schedule.time, weekdays: [...schedule.weekdays] };
 }
 
 function sameRoster(left: readonly string[], right: readonly string[]): boolean {
@@ -121,6 +128,13 @@ function cleanSchedule(value: CalendarCallSchedule): CalendarCallSchedule {
   const parsed = scheduleSchema.safeParse(value);
   if (!parsed.success) throw new Error("Choose a valid call schedule");
   if (parsed.data.type === "once") return { type: "once", at: parsed.data.at };
+  if (parsed.data.type === "cron") {
+    try {
+      return normalizeCronSchedule(parsed.data);
+    } catch (error) {
+      throw new Error(error instanceof Error ? error.message : "Choose a valid call schedule");
+    }
+  }
   const weekdays = [...new Set(parsed.data.weekdays)].sort((a, b) => a - b);
   if (!weekdays.length) throw new Error("Choose at least one day");
   return { type: "daily", time: parsed.data.time, weekdays };

@@ -95,6 +95,7 @@ export function AutomationsCalendar({ botFilter, department = "all", selectedAut
       } else {
         const call = calls.find((candidate) => candidate.id === dragged.id);
         if (!call) return;
+        if (call.schedule.type === "cron") throw new Error(t("automations.calendar.cronMove"));
         if (call.schedule.type === "daily" && !window.confirm(t("automations.calendar.moveSeries"))) return;
         const response = await api(`/api/calendar-calls/${call.id}`, { method: "PATCH", body: JSON.stringify({ schedule: scheduleAt(call.schedule, dragged.at, nextAt) }) });
         upsertCall(response.call);

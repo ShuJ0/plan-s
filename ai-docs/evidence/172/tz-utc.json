@@ -1,0 +1,15 @@
+{
+  "tz": "UTC",
+  "localHour": 0,
+  "nextRunAt": "2026-12-13T01:00:00.000Z",
+  "runs": [
+    "2026-12-13T01:00:00.000Z",
+    "2026-12-14T01:00:00.000Z",
+    "2026-12-15T01:00:00.000Z"
+  ],
+  "legacyDailyNextRunAt": "2026-12-13T09:00:00.000Z",
+  "missingZone": {
+    "status": 400,
+    "message": "Choose an IANA timezone such as America/New_York, Asia/Kolkata, or UTC"
+  }
+}

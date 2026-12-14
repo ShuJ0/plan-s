@@ -68,15 +68,15 @@ export const CalendarEventCard = memo(function CalendarEventCard({
   useEffect(() => setPreviewDuration(item.durationMinutes), [item.durationMinutes]);
   const status = run?.status, attention = status === "failed" || status === "missed" || status === "waiting" || (item.kind === "routine" && !run && item.needsYou === true);
   const statusLabel = run ? routineRunLabel(run) : undefined;
-  const canMove = isCall || Boolean(routine && !run && !paused && routine.schedule.type !== "cron");
   const schedule = isCall ? item.call.schedule : routine?.schedule;
+  const canMove = isCall ? schedule?.type !== "cron" : Boolean(routine && !run && !paused && routine.schedule.type !== "cron");
   const recurring = Boolean(schedule && schedule.type !== "once");
   const intervalCadence = schedule?.type === "interval" ? intervalLabel(schedule.everyMinutes) : null;
   const height = Math.max(16, (previewDuration / 60) * HOUR_HEIGHT);
   const fit = cardLayout(height);
   const who = isCall ? t(ownerBots.length === 1 ? "routines.botCountOne" : "routines.botCountMany", { count: ownerBots.length }) : room ? room.name : primary?.name;
   const details = [name, niceTime(item.at), who, intervalCadence, paused ? (routine && routineHeldNote(routine)) ?? t("routines.pausedSchedule") : statusLabel].filter(Boolean).join(" · ");
-  const cronHint = routine?.schedule.type === "cron" ? t("routines.event.cronMoveHint") : "";
+  const cronHint = schedule?.type === "cron" ? t("routines.event.cronMoveHint") : "";
 
   const beginResize = (event: ReactPointerEvent<HTMLDivElement>) => {
     event.preventDefault();

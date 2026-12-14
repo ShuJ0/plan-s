@@ -80,7 +80,7 @@ export function scheduleLabel(schedule: RoutineSchedule | { type: "once"; at: nu
       : days.length === 1
         ? t("routines.schedule.weeklyOn", { day: dayName(days[0]!) })
         : days.map(dayName).join(", ");
-  return t("routines.schedule.at", { label, time: niceTime(atLocalTime(Date.now(), schedule.time)) });
+  return `${t("routines.schedule.at", { label, time: niceTime(atLocalTime(Date.now(), schedule.time)) })} · ${t("routines.schedule.localTime")}`;
 }
 
 export function scheduleSentence(schedule: RoutineSchedule): string {
@@ -102,14 +102,14 @@ export function scheduleSentence(schedule: RoutineSchedule): string {
   const timeStr = niceTime(atLocalTime(Date.now(), schedule.time));
 
   if (days.length === 7) {
-    return `every day at ${timeStr}`;
+    return `every day at ${timeStr} (${t("routines.schedule.localTime")})`;
   }
   if (days.join(",") === "1,2,3,4,5") {
-    return `every weekday at ${timeStr}`;
+    return `every weekday at ${timeStr} (${t("routines.schedule.localTime")})`;
   }
   if (days.length === 1) {
-    return `weekly on ${DAY_NAMES[days[0]!]} at ${timeStr}`;
+    return `weekly on ${DAY_NAMES[days[0]!]} at ${timeStr} (${t("routines.schedule.localTime")})`;
   }
 
-  return `${days.map((day) => DAY_NAMES[day]).join(", ")} at ${timeStr}`;
+  return `${days.map((day) => DAY_NAMES[day]).join(", ")} at ${timeStr} (${t("routines.schedule.localTime")})`;
 }
