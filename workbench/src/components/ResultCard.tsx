@@ -160,13 +160,13 @@ export function useResultCardParts({ botId, threadId, message, model, dispatch }
         <section
           data-result-card={model.kind}
           data-result-message={message.id}
-          className="w-full min-w-0 max-w-[min(var(--chat-prose-max),var(--chat-card-pct))] overflow-hidden rounded-2xl border border-hairline/50 bg-panel text-start shadow-sm"
+          className="w-full min-w-0 max-w-[var(--chat-prose-max)] overflow-hidden rounded-2xl border border-hairline/50 bg-panel text-start shadow-sm"
         >
           <header className="min-w-0 px-4 pb-2 pt-3.5">
             <div data-result-name className="break-words text-[15px] font-semibold leading-5 text-ink [overflow-wrap:anywhere]">{name}</div>
             <p data-result-summary className="mt-1 break-words text-[13px] leading-[18px] text-ink-secondary [overflow-wrap:anywhere]">{summary}</p>
           </header>
-          <div data-result-body className="min-w-0 px-4 pb-3">
+          <div data-result-body className={cn("min-w-0 pb-3", model.kind === "text" ? "px-2" : "px-4")}>
             <ResultCardEmbedContext value={embed}>{children}</ResultCardEmbedContext>
             {model.kind === "table" && model.dataKind !== "chart" && tablePage && tablePage.columns?.length > 0 && (
               <div data-result-table className="max-w-full overflow-x-auto border-t border-hairline/40">

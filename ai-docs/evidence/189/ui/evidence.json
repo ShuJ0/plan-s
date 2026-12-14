@@ -1,12 +1,12 @@
 {
   "ticket": 189,
   "environment": {
-    "url": "http://127.0.0.1:22235",
+    "url": "http://127.0.0.1:20654",
     "browser": "pinned test Chrome (env-provided)",
     "mode": "headless real renderer + fake-engine fixture",
     "note": "Not a packaged desktop-app cold run; the fixture's scripted Claude engine produced the page and text results."
   },
-  "startedAt": "2026-12-14T20:32:44.060Z",
+  "startedAt": "2026-12-14T20:50:10.332Z",
   "fixtureSetup": {
     "browser": false
   },
@@ -77,7 +77,7 @@
         "kind": "text",
         "name": "Key points",
         "summary": "Decide by Friday. Send the recap.",
-        "text": "Key points\n\nDecide by Friday. Send the recap.\n\nKey points\nDecide by Friday.\nSend the recap.\n\n4:32 AM\nOpen\nSave as method\nRun again\nMore",
+        "text": "Key points\n\nDecide by Friday. Send the recap.\n\nKey points\nDecide by Friday.\nSend the recap.\n\n4:50 AM\nOpen\nSave as method\nRun again\nMore",
         "rect": {
           "left": 300,
           "right": 1004,
@@ -171,11 +171,11 @@
         "text": "Weekly summary\n\nMade a page: Weekly summary\n\nOpen\nSave as method\nRun again\nMore",
         "rect": {
           "left": 16,
-          "right": 305,
+          "right": 344,
           "top": 243,
           "bottom": 536
         },
-        "width": 289,
+        "width": 328,
         "fitsViewport": true,
         "overflowX": false,
         "primary": [
@@ -220,14 +220,14 @@
         "kind": "text",
         "name": "Key points",
         "summary": "Decide by Friday. Send the recap.",
-        "text": "Key points\n\nDecide by Friday. Send the recap.\n\nKey points\nDecide by Friday.\nSend the recap.\n\n4:32 AM\nOpen\nSave as method\nRun again\nMore",
+        "text": "Key points\n\nDecide by Friday. Send the recap.\n\nKey points\nDecide by Friday.\nSend the recap.\n\n4:50 AM\nOpen\nSave as method\nRun again\nMore",
         "rect": {
           "left": 16,
-          "right": 305,
-          "top": 443,
+          "right": 344,
+          "top": 487,
           "bottom": 728
         },
-        "width": 289,
+        "width": 328,
         "fitsViewport": true,
         "overflowX": false,
         "primary": [
@@ -314,6 +314,6 @@
       }
     ]
   },
-  "finishedAt": "2026-12-14T20:32:46.263Z",
+  "finishedAt": "2026-12-14T20:50:12.512Z",
   "ok": true
 }
