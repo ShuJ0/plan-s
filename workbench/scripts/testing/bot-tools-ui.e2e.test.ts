@@ -159,6 +159,8 @@ describe("bot setup and tools in the real renderer", () => {
     // Add the server where every app is added, from the panel's Connect another app.
     await openApps(created[0].name);
     await evaluate("document.querySelector('[data-panel-link=\"add-app\"]').click(); true");
+    // MCP servers are an Advanced-mode surface; turn on More settings for this Apps panel step.
+    await evaluate("localStorage.setItem('omb-advanced-mode','1'); window.dispatchEvent(new StorageEvent('storage',{key:'omb-advanced-mode',storageArea:localStorage})); true");
     await click("MCP servers");
     // The registry loads on mount; Add MCP server is disabled until it finishes.
     await expect.poll(() => evaluate("[...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Add MCP server')?.disabled"), { timeout: 10_000 }).toBe(false);
@@ -187,6 +189,7 @@ describe("bot setup and tools in the real renderer", () => {
     await click("Turn fixture on");
     await expect.poll(registry, { timeout: 10_000 }).toMatchObject([{ name: "fixture", enabled: true }]);
     await press("Escape");
+    await evaluate("localStorage.setItem('omb-advanced-mode','0'); window.dispatchEvent(new StorageEvent('storage',{key:'omb-advanced-mode',storageArea:localStorage})); true");
     const useFixture = `${created[0].name} can use fixture`;
     const fixtureSwitch = () => evaluate(`document.querySelector(${JSON.stringify(`[aria-label="${useFixture}"]`)})?.getAttribute('aria-checked') ?? null`);
     await openApps(created[0].name);
