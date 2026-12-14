@@ -20,7 +20,7 @@ const NORMAL_MODE_COPY_PREFIXES = [
 ];
 
 // These two labels are rendered only inside the Advanced-only MCP server panel (hidden in Simple mode).
-const ADVANCED_ONLY_KEYS = new Set(["apps.filter.mcp", "apps.mcp.add"]);
+const ADVANCED_ONLY_KEYS = new Set(["apps.filter.mcp", "apps.mcp.add", "connectors.tab.mcp"]);
 const inNormalScope = (key: string) => NORMAL_MODE_COPY_PREFIXES.some((prefix) => key.startsWith(prefix)) && !ADVANCED_ONLY_KEYS.has(key);
 
 describe("plan-s v3 vocabulary: Simple mode copy", () => {

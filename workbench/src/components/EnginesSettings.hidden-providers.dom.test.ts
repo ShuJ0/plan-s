@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Settings → AI → Providers against a small model of the server: a hidden provider leaves /api/instances (as
+// Settings → AI → AI services against a small model of the server: a hidden provider leaves /api/instances (as
 // withInstanceConfig does) and is listed only by /api/instances/hidden.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";

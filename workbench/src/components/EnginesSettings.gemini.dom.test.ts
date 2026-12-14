@@ -54,7 +54,7 @@ const type = async (input: HTMLInputElement, value: string) => {
   });
 };
 
-describe("Settings → AI → Providers: Google AI Studio (#6352)", () => {
+describe("Settings → AI → AI services: Google AI Studio (#6352)", () => {
   it("offers Google AI Studio and adds its key as a Gemini server", async () => {
     await render();
     expect(studio()?.textContent).toContain("Google AI Studio");
@@ -117,7 +117,7 @@ describe("Settings → AI → Providers: Google AI Studio (#6352)", () => {
   });
 });
 
-describe("Settings → AI → Providers: ModelGo sits in the main list, among its first three rows", () => {
+describe("Settings → AI → AI services: ModelGo sits in the main list, among its first three rows", () => {
   const provider = (instanceId: string, driverKind: string, snapshot: InstanceInfo["snapshot"] = { state: "unavailable", reason: "No API key" }) => ({
     instanceId, driverKind, displayName: instanceId === "modelgo" ? "ModelGo" : instanceId, access: "api", snapshot, models: { default: "model", options: [] },
   } as unknown as InstanceInfo);
@@ -160,7 +160,7 @@ describe("Settings → AI → Providers: ModelGo sits in the main list, among it
   });
 });
 
-describe("Settings → AI → Providers: ModelGo stands directly above Grok Build, within the first three rows", () => {
+describe("Settings → AI → AI services: ModelGo stands directly above Grok Build, within the first three rows", () => {
   // The rows a fresh install lists first, in the server's order: sign-in agents lead the Simple list, Droid has no sign-in.
   const agent = (instanceId: string, driverKind: string, signIn = true) => ({
     instanceId, driverKind, displayName: instanceId, access: "subscription", cliDefault: instanceId, snapshot: { state: "unavailable", reason: "Not installed" },

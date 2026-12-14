@@ -97,7 +97,7 @@ export const CHAT_NOTICE = {
   "chat.notice.acpNoReason": "{provider} stopped without saying why.",
   "chat.notice.acpNodeTooOld": "{provider} needs a newer installation component ({needed} or newer), but this computer has {found}. Update it from nodejs.org, then send your message again.",
   "chat.notice.acpMcpAppsFailed": "Connected apps couldn't be set up, so {provider} couldn't start this reply. Try again, or switch this bot to another AI.",
-  "chat.notice.acpMcpServerFailed": "The \"{server}\" connected services couldn't be set up, so {provider} couldn't start this reply. Try again, or switch this bot to another AI.",
+  "chat.notice.acpMcpServerFailed": "The \"{server}\" connected service couldn't be set up, so {provider} couldn't start this reply. Try again, or switch this bot to another AI.",
   "chat.notice.stop.refusal": "{provider} refused to go on with this request (stop reason: {reason}). Try again, reword the request, or switch this bot to another AI.",
   "chat.notice.stop.refusalGeneric": "The AI refused to go on with this request (stop reason: {reason}). Try again, reword the request, or switch this bot to another AI.",
   "chat.notice.stop.maxTokens": "{provider}'s reply reached its maximum length before it finished (stop reason: {reason}). Ask it to continue, or ask for a shorter answer.",

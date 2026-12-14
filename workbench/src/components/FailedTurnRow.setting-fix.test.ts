@@ -32,7 +32,7 @@ vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 const { FailedTurnRow } = await import("./ChatView");
 
 const CREDITS = "Your OpenRouter account is out of credits. Add credits with OpenRouter, then run it again.";
-const SPEND = `${SPEND_LIMIT_REFUSAL} of $5.00 — an admin can raise it under Settings → Spending`;
+const SPEND = `${SPEND_LIMIT_REFUSAL} of $5.00 — an admin can raise it under Settings → Usage & spending`;
 const show = (tool: NonNullable<Message["tool"]>, room = false) =>
   renderToStaticMarkup(createElement(FailedTurnRow, { tool, engine: undefined, onRetry: vi.fn(), botId: "scout", threadId: room ? undefined : "t-scout" }));
 const buttons = (html: string) => (html.match(/<button[^>]*>[\s\S]*?<\/button>/g) ?? []).map((button) => button.replace(/<[^>]+>/g, ""));

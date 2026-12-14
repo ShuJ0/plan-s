@@ -1239,60 +1239,44 @@ describe("the drill-in pages", () => {
     expect(switches(cannot.html)).toBe(0);
   });
 
-  it("hides app connections in Simple, and lists them under Connected apps in Advanced with a switch each", () => {
-    fixture.advanced = false;
+  it("lists connected services with a switch each under a plain label in Simple", () => {
     fixture.mcp.servers = [{ name: "dodopayments-remote", enabled: true }, { name: "linear", enabled: true }];
-    expect(body("apps").html).not.toContain("Connected services");
-    fixture.advanced = true;
-    try {
-      const rendered = body("apps");
-      expect(rendered.html).toContain("Connected services");
-      expect(find(rendered, "aria-label", "Scout can use dodopayments-remote").props.checked).toBe(true);
-      click(find(rendered, "aria-label", "Scout can use dodopayments-remote"));
-      expect(patch).toHaveBeenLastCalledWith({ mcpServers: ["linear"] });
+    const rendered = body("apps");
+    expect(rendered.html).toContain("Connected services");
+    expect(rendered.html).not.toContain("MCP");
+    expect(find(rendered, "aria-label", "Scout can use dodopayments-remote").props.checked).toBe(true);
+    click(find(rendered, "aria-label", "Scout can use dodopayments-remote"));
+    expect(patch).toHaveBeenLastCalledWith({ mcpServers: ["linear"] });
 
-      const narrowed = body("apps", makeBot({ mcpServers: ["linear"] }));
-      expect(find(narrowed, "aria-label", "Scout can use dodopayments-remote").props.checked).toBe(false);
-      click(find(narrowed, "aria-label", "Scout can use dodopayments-remote"));
-      expect(patch).toHaveBeenLastCalledWith({ mcpServers: ["linear", "dodopayments-remote"] });
-    } finally {
-      fixture.advanced = false;
-    }
+    const narrowed = body("apps", makeBot({ mcpServers: ["linear"] }));
+    expect(find(narrowed, "aria-label", "Scout can use dodopayments-remote").props.checked).toBe(false);
+    click(find(narrowed, "aria-label", "Scout can use dodopayments-remote"));
+    expect(patch).toHaveBeenLastCalledWith({ mcpServers: ["linear", "dodopayments-remote"] });
   });
 
   it("shows a server that is off everywhere or for this bot as a disabled switch with why, and ignores it while busy", () => {
-    fixture.advanced = true;
-    try {
-      fixture.mcp.servers = [{ name: "paused", enabled: false }, { name: "linear", enabled: true, offFor: ["scout"] }];
-      const rendered = body("apps");
-      expect(find(rendered, "aria-label", "Scout can use paused").props).toMatchObject({ checked: false, disabled: true });
-      expect(rendered.html).toContain("Switched off in Apps");
-      expect(rendered.html).toContain("Off for Scout, because it doesn&#x27;t start for them.");
-      expect(find(rendered, "aria-label", "Scout can use linear").props.disabled).toBe(false);
+    fixture.mcp.servers = [{ name: "paused", enabled: false }, { name: "linear", enabled: true, offFor: ["scout"] }];
+    const rendered = body("apps");
+    expect(find(rendered, "aria-label", "Scout can use paused").props).toMatchObject({ checked: false, disabled: true });
+    expect(rendered.html).toContain("Switched off in Connected apps");
+    expect(rendered.html).toContain("Off for Scout, because it doesn&#x27;t start for them.");
+    expect(find(rendered, "aria-label", "Scout can use linear").props.disabled).toBe(false);
 
-      const busy = body("apps", makeBot({ busy: true }));
-      expect(find(busy, "aria-label", "Scout can use linear").props.disabled).toBe(true);
-      click(find(busy, "aria-label", "Scout can use linear"));
-      expect(patch).not.toHaveBeenCalled();
-    } finally {
-      fixture.advanced = false;
-    }
+    const busy = body("apps", makeBot({ busy: true }));
+    expect(find(busy, "aria-label", "Scout can use linear").props.disabled).toBe(true);
+    click(find(busy, "aria-label", "Scout can use linear"));
+    expect(patch).not.toHaveBeenCalled();
   });
 
-  it("draws no Connected services card while loading or when the bot has no server, and says so in Advanced when the list cannot load", () => {
+  it("draws no Connected services card while loading or when the bot has no server, and says so when the list cannot load", () => {
     fixture.mcp = { servers: null, error: false };
     expect(body("apps").html).not.toContain("Connected services");
     fixture.mcp = { servers: [{ name: "theirs", enabled: true, bot: "other" }], error: false };
     expect(body("apps").html).not.toContain("Connected services");
-    fixture.advanced = true;
     fixture.mcp = { servers: null, error: true };
-    try {
-      const failed = body("apps");
-      expect(failed.html).toContain("Could not refresh MCP servers.");
-      expect(switches(failed.html)).toBe(0);
-    } finally {
-      fixture.advanced = false;
-    }
+    const failed = body("apps");
+    expect(failed.html).toContain("Could not refresh connected services.");
+    expect(switches(failed.html)).toBe(0);
   });
 
   it("lists routines with switches, adds one locked to this bot, and says to ask in chat; no logs page, no schedules link", () => {

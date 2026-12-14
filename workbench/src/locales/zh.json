@@ -6502,9 +6502,9 @@
   "botSetup.help": "它会问几个问题，并协助你完成设置。",
   "botAccess.nextTurn": "这个机器人正在工作。新增的访问权限从它的下一轮开始生效；移除的访问权限可能更早停止。",
   "botAccess.mcpDescription": "控制要提供哪些服务器给这个机器人。个别工具的审批取决于模型提供方与审批模式。",
-  "botAccess.mcpRefreshError": "无法刷新 MCP 服务器。",
+  "botAccess.mcpRefreshError": "无法刷新连接的服务。",
   "botAccess.mcpEmpty": "尚未添加任何 MCP 服务器。",
-  "botAccess.mcpDisabled": "已在「Apps → MCP servers」中关闭——请先在那里测试并打开。",
+  "botAccess.mcpDisabled": "已在「连接的应用」中关闭。请先在那里测试并开启。",
   "botAccess.mcpAllow": "允许这个机器人使用 {name}",
   "botAccess.mcpAdd": "添加 MCP 服务器…",
   "botAccess.mcpUseAll": "使用所有已激活的服务器",
@@ -10199,7 +10199,7 @@
   "chat.notice.acpNoReason": "{provider} 停止了，没有说明原因。",
   "chat.notice.acpNodeTooOld": "{provider} 需要更新的安装组件（{needed} 或更高版本），但这台电脑上是 {found}。请从 nodejs.org 更新后再发送消息。",
   "chat.notice.acpMcpAppsFailed": "已连接的应用无法完成设置，{provider} 无法开始这条回复。请重试，或把这个bot切换到另一个 AI。",
-  "chat.notice.acpMcpServerFailed": "「{server}」连接的应用无法完成设置，{provider} 无法开始这条回复。请重试，或把这个bot切换到另一个 AI。",
+  "chat.notice.acpMcpServerFailed": "连接的服务「{server}」未能完成设置，因此 {provider} 无法开始这次回复。请重试，或把这个 bot 切换到其他 AI。",
   "chat.notice.stop.refusal": "{provider} 拒绝继续处理这个请求（停止原因：{reason}）。请重试、换个说法，或把这个bot切换到别的 AI。",
   "chat.notice.stop.refusalGeneric": "AI 拒绝继续处理这个请求（停止原因：{reason}）。请重试、换个说法，或把这个bot切换到别的 AI。",
   "chat.notice.stop.maxTokens": "{provider} 的回复在写完之前就达到了最大长度（停止原因：{reason}）。请让它继续，或要求它给出更短的答案。",
@@ -10469,7 +10469,7 @@
   "chat.notice.computerSystemUnsupported": "在这个系统上bot无法使用这台电脑——请为这个bot另选一个工作位置",
   "chat.notice.computerAiUnsupported": "这个bot的 AI 无法使用这台电脑——请为这个bot另选一个 AI，或为它另选一个工作位置",
   "serverError.engine.signedOut": "{name} 已退出登录。",
-  "serverError.engine.ownSignIn": "这里的 {name} 使用每个人自己的 Claude 订阅。请在「设置 → AI」中用你自己的 Claude 账号登录，或请管理员连接 Claude API 密钥。",
+  "serverError.engine.ownSignIn": "{name} 在此处使用每个人自己的 Claude 订阅运行。请在「设置 → AI」中用自己的 Claude 账户登录，或请管理员连接 Claude 访问密钥。",
   "attach.loadingName": "正在载入 {name}",
   "serverError.mcp.personalHeadersShared": "个人的 MCP 请求头取值不能保存在共享配置里。请在你的个人连接中保存密钥。",
   "serverError.mcp.testSignInFirst": "请先登录团队，再测试你自己的连接。",
@@ -12497,5 +12497,7 @@
   "claudeSignIn.inApp.description": "在运行 {app} 的电脑上运行 Claude Code。用你自己的 Claude 方案或访问密钥登录。",
   "claudeSignIn.inApp.descriptionCloud": "在 Cloud 上运行 Claude Code。用你自己的 Claude 方案或访问密钥登录。",
   "claudeSignIn.token": "已使用环境中的访问密钥登录。这种登录方式无法查看方案用量。",
-  "engines.defaultName.deepseek": "DeepSeek"
+  "engines.defaultName.deepseek": "DeepSeek",
+  "serverError.engine.ownSignInShared": "群组聊天不能使用个人 Claude 方案。请为团队添加 Claude 访问密钥，或私下与这个 bot 聊天。",
+  "botSettings.simple.mcp": "连接的服务"
 }

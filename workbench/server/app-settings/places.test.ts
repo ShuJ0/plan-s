@@ -12,7 +12,7 @@ const ARROW = " → ";
 
 describe("places", () => {
   it("name a place by its path, with when only Advanced mode or one kind of place shows it", () => {
-    expect(placePath("keys")).toBe("Settings → AI → Other services");
+    expect(placePath("keys")).toBe("Settings → AI → Voices, computers, apps and images");
     expect(placePath("language")).toBe("Settings → General → Language (in Simple mode it is at Settings → This app → Language)");
     expect(placePath("send-key")).toBe("Settings → General → Send messages with (shown in Advanced mode; the switch is at the bottom of Settings)");
     expect(placesList()).not.toContain("appearance.advanced");
@@ -20,7 +20,7 @@ describe("places", () => {
   });
 
   it("find a place by the person's words", () => {
-    expect(findPlaces("api key")[0]).toBe("Settings → AI → Other services");
+    expect(findPlaces("api key")[0]).toBe("Settings → AI → Voices, computers, apps and images");
     expect(findPlaces("connect gmail")[0]).toMatch(/^the Apps panel/);
     expect(findPlaces("zz")).toEqual([]);
   });

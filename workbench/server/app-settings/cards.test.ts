@@ -60,14 +60,14 @@ describe("app_settings show_card", () => {
     expect(answer.status).toBe(200);
     expect(messages).toEqual([{ id: "m1", threadId: "t-kiwi", role: "bot", kind: "text", text: SETTINGS_CARDS["ai-sign-in"].text, settingsCard: { id: "ai-sign-in" } }]);
     expect(answer.body).toEqual({ text: "Card shown: AI sign-in. Only the user can change it; you cannot, and you never see what the card shows. " + SETTINGS_CARDS["ai-sign-in"].guide });
-    expect(SETTINGS_CARDS["ai-sign-in"].text).toContain("Settings → AI → Providers");
+    expect(SETTINGS_CARDS["ai-sign-in"].text).toContain("Settings → AI → AI services");
     expect(String(answer.body.text)).not.toContain("on or off");
   });
 
   it("in a room, where no control is drawn, posts nothing and tells the bot where the person finds it", async () => {
     const { show, messages } = fixture({ group: true });
     const answer = await show("ai-sign-in");
-    expect(answer).toEqual({ status: 200, body: { text: "No card shown: a settings control is not drawn in a room. Tell the user in one line to open Settings → AI → Providers in Workbench on the computer itself, or to ask you in your own chat, where you can show it." } });
+    expect(answer).toEqual({ status: 200, body: { text: "No card shown: a settings control is not drawn in a room. Tell the user in one line to open Settings → AI → AI services in Workbench on the computer itself, or to ask you in your own chat, where you can show it." } });
     expect(messages).toEqual([]);
   });
 

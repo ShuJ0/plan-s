@@ -53,7 +53,7 @@ export function assertWithinBudget(
   const state = spendState(cfg, dataDir, now, isEntitled);
   if (!state?.exceeded) return;
   throw Object.assign(
-    new Error(`${SPEND_LIMIT_REFUSAL} of $${usd(state.monthlyUsd)} — an admin can raise it under Settings → Spending`),
+    new Error(`${SPEND_LIMIT_REFUSAL} of $${usd(state.monthlyUsd)} — an admin can raise it under Settings → Usage & spending`),
     // When the month rolls over and work may start again: a Bot API caller is told it as Retry-After.
     { status: 409, code: "spend_cap", resetsAt: periodEnd("month", now) },
   );
@@ -117,6 +117,6 @@ export function resetSpendAlertsForTests(): void {
 export function spendAlertText(alert: SpendAlert, state: SpendState): { title: string; body: string } {
   const spent = `$${state.spentUsd.toFixed(2)} of $${usd(state.monthlyUsd)} spent this month (${state.month})`;
   return alert === "cap"
-    ? { title: "Monthly spend limit reached", body: `${spent}. New turns are refused until an admin raises the limit under Settings → Spending.` }
+    ? { title: "Monthly spend limit reached", body: `${spent}. New turns are refused until an admin raises the limit under Settings → Usage & spending.` }
     : { title: `Spend is at ${state.percent}% of the monthly limit`, body: `${spent}. New turns stop when the limit is reached.` };
 }

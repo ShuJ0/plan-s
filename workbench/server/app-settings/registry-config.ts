@@ -102,7 +102,7 @@ export function configEntries(deps: Pick<RegistryDeps, "cfg" | "saveConfig" | "b
       says: ({ enabled, windowMinutes }) => (enabled ? `Keep prompt caches warm for ${windowMinutes ?? DEFAULT_WINDOW_MINUTES} minutes after each turn (spends tokens)` : "Stop keeping prompt caches warm"),
     }),
     section({
-      id: "bots.teammateSkills", label: "Lead bot can change teammates' skills",
+      id: "bots.teammateSkills", label: "Lead bot can change other bots' skills",
       help: "Whether a lead bot (Chief of Staff) may turn its teammates' skills on or off: apply (as the bot's approval level allows, the default), ask (always ask the person first on a card, at every approval level) or off (never).",
       where: "teammate-skills", synonyms: ["lead bot", "chief", "chief of staff", "teammates' skills", "teammate skills", "approve skill changes", "other bots' skills"],
       value: z.enum(TEAMMATE_SKILLS_MODES), allowed: "apply, ask or off",

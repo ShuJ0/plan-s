@@ -289,7 +289,7 @@ describe("a computer asleep, or a server down, across due times", () => {
     await h.tickAt(START + HOUR);
     await h.tickAt(START + 4 * HOUR + 10 * MINUTE);
     expect(h.started).toEqual(["thread-1"]);
-    expect(h.runs()[1]).toMatchObject({ status: "missed", skipped: { count: 3, firstAt: START + 2 * HOUR, lastAt: START + 4 * HOUR }, error: "Skipped 3 scheduled runs because the previous run of this routine is still running" });
+    expect(h.runs()[1]).toMatchObject({ status: "missed", skipped: { count: 3, firstAt: START + 2 * HOUR, lastAt: START + 4 * HOUR }, error: "Skipped 3 scheduled runs because the previous run of this automation is still running" });
     expect(h.routine().skippedRuns).toBe(3);
     expect(h.report()).toMatchObject({ oldestUnconfirmed: null, lastConfirmed: { dueAt: START + 4 * HOUR, startedAt: null, state: "skipped" } });
   });

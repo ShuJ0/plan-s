@@ -47,11 +47,11 @@ export const TREG_TOP_UP_URL = "https://treg.to";
 
 /** Every sentence a bot or the Settings page can be shown about X research. */
 export const X_MESSAGES = {
-  noKey: "Research isn't set up on this server. Add a treg key in Settings → AI → Other services, or use a paid Workbench Cloud plan.",
+  noKey: "Research isn't set up on this server. Add a treg key in Settings → AI → Voices, computers, apps and images, or use a paid Workbench Cloud plan.",
   botOff: "Research is off for this bot. Turn it on in this bot's settings under Access.",
   keyChanged: "The research key changed while this request ran, so it stopped before using the old one. Try again.",
   badKey: "Sign in to Workbench Cloud again in Settings to use X research.",
-  ownBadKey: "treg rejected your key. Check it in Settings → AI → Other services.",
+  ownBadKey: "treg rejected your key. Check it in Settings → AI → Voices, computers, apps and images.",
   /** A Cloud home's relay token is the Admin's to replace; the person has no sign-in to redo there. */
   homeBadKey: "X research isn't connected on this Cloud right now. It comes with your plan, so there is nothing to sign in to: try again later, and tell Workbench support if it keeps happening.",
   noPlan: "X research comes with Workbench Cloud plans, and this account's plan isn't active.",
