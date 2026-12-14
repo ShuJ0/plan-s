@@ -1,0 +1,92 @@
+{
+  "ticket": "193",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "darwin",
+    "arch": "arm64",
+    "date": "2026-12-14T18:48:44.263Z",
+    "baseline": "7c8313a80e71a2a007e087215b7ffa0424589f8b",
+    "dshHomeSource": "~/.dsh",
+    "openaiUrl": "https://api.deepseek.com/v1",
+    "openaiModel": "deepseek-flash"
+  },
+  "engines": [
+    {
+      "engine": "codex",
+      "label": "Codex",
+      "instanceId": "codex",
+      "requiredRounds": 1,
+      "attemptedRounds": 0,
+      "passedRounds": 0,
+      "status": "blocked",
+      "blocker": {
+        "code": "engine_unavailable",
+        "message": "`codex` CLI not found",
+        "engineSnapshot": {
+          "state": "unavailable",
+          "reason": "`codex` CLI not found"
+        }
+      },
+      "checkpoints": {
+        "session": {
+          "pass": 0,
+          "fail": 0,
+          "medianMs": null,
+          "maxMs": null
+        },
+        "first_output": {
+          "pass": 0,
+          "fail": 0,
+          "medianMs": null,
+          "maxMs": null
+        },
+        "tool_call": {
+          "pass": 0,
+          "fail": 0,
+          "medianMs": null,
+          "maxMs": null
+        },
+        "persist": {
+          "pass": 0,
+          "fail": 0,
+          "medianMs": null,
+          "maxMs": null
+        }
+      },
+      "rounds": [
+        {
+          "engine": "codex",
+          "round": 1,
+          "status": "blocked",
+          "wallTimeMs": null,
+          "coldStartMs": null,
+          "checkpoints": [],
+          "failure": null,
+          "lastEvent": null,
+          "timeline": [],
+          "turn": {},
+          "file": {
+            "present": false,
+            "content": null,
+            "bytes": null
+          },
+          "message": {
+            "persisted": false,
+            "text": null,
+            "at": null
+          },
+          "blocker": {
+            "code": "engine_unavailable",
+            "message": "`codex` CLI not found",
+            "engineSnapshot": {
+              "state": "unavailable",
+              "reason": "`codex` CLI not found"
+            }
+          },
+          "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine codex --rounds 1 --out /tmp/193-codex-rerun.json"
+        }
+      ],
+      "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine codex --rounds 1 --out /tmp/193-codex-rerun.json"
+    }
+  ]
+}

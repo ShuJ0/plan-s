@@ -1,0 +1,192 @@
+{
+  "ticket": "193",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "darwin",
+    "arch": "arm64",
+    "date": "2026-12-14T18:48:45.897Z",
+    "baseline": "7c8313a80e71a2a007e087215b7ffa0424589f8b",
+    "dshHomeSource": "~/.dsh",
+    "openaiUrl": "https://api.deepseek.com/v1",
+    "openaiModel": "deepseek-flash"
+  },
+  "engines": [
+    {
+      "engine": "openai-compat",
+      "label": "OpenAI-compatible",
+      "instanceId": "openaiCompat",
+      "requiredRounds": 1,
+      "attemptedRounds": 1,
+      "passedRounds": 0,
+      "status": "fail",
+      "blocker": null,
+      "checkpoints": {
+        "session": {
+          "pass": 1,
+          "fail": 0,
+          "medianMs": 86,
+          "maxMs": 86
+        },
+        "first_output": {
+          "pass": 0,
+          "fail": 1,
+          "medianMs": null,
+          "maxMs": null
+        },
+        "tool_call": {
+          "pass": 0,
+          "fail": 1,
+          "medianMs": null,
+          "maxMs": null
+        },
+        "persist": {
+          "pass": 0,
+          "fail": 1,
+          "medianMs": null,
+          "maxMs": null
+        }
+      },
+      "rounds": [
+        {
+          "engine": "openai-compat",
+          "round": 1,
+          "status": "fail",
+          "wallTimeMs": 417,
+          "coldStartMs": 987,
+          "checkpoints": [
+            {
+              "id": "session",
+              "label": "起手（session 建立）",
+              "pass": true,
+              "msFromSend": 86,
+              "detail": "session.started (session.started)"
+            },
+            {
+              "id": "first_output",
+              "label": "首字（首个 token/工具调用）",
+              "pass": false,
+              "msFromSend": null,
+              "detail": "no assistant content.delta or tool item.started event"
+            },
+            {
+              "id": "tool_call",
+              "label": "中途工具调用（至少 1 次）",
+              "pass": false,
+              "msFromSend": null,
+              "detail": "no successful item.completed tool event (started: 0, completed: 0)"
+            },
+            {
+              "id": "persist",
+              "label": "收尾落盘（结果文件 + 消息）",
+              "pass": false,
+              "msFromSend": null,
+              "detail": "message not persisted; result file missing"
+            }
+          ],
+          "failure": {
+            "checkpoint": "first_output",
+            "errorCode": "auth_401",
+            "errorMessage": "upstream HTTP 401: Authentication Fails, Your api key: ****trol is invalid (request_id: 5665d093-fbb7-4134-bb74-45142ed45216) (authentication_error)",
+            "lastEvent": {
+              "kind": "runtime",
+              "receivedAt": 1797274125784,
+              "event": {
+                "receivedAt": 1797274125784,
+                "type": "turn.completed",
+                "ok": false,
+                "stopReason": "error"
+              }
+            }
+          },
+          "lastEvent": {
+            "kind": "runtime",
+            "receivedAt": 1797274125784,
+            "frame": {
+              "kind": "runtime",
+              "event": {
+                "eventId": "ev-mxnmlyuj-3",
+                "provider": "openai-compat",
+                "threadId": "ee2a6617-f6a7-4836-9a2a-da63331cdb9c",
+                "turnId": "d0b75709-95bf-4ac0-9172-73349c72bedc",
+                "createdAt": "2026-12-14T18:48:45.739Z",
+                "type": "turn.completed",
+                "ok": false,
+                "stopReason": "error",
+                "cost": null,
+                "providerInstanceId": "openaiCompat"
+              },
+              "seq": 29,
+              "turnCompleted": {
+                "ok": false,
+                "stopReason": "error"
+              }
+            }
+          },
+          "timeline": [
+            {
+              "at": 1797274125381,
+              "kind": "message",
+              "role": "user",
+              "messageKind": "text",
+              "text": "Use the checkpoint tool write_checkpoint_result to write the result file containing exactly CHECKPOI…"
+            },
+            {
+              "at": 1797274125453,
+              "kind": "runtime",
+              "type": "turn.started"
+            },
+            {
+              "at": 1797274125453,
+              "kind": "runtime",
+              "type": "session.started"
+            },
+            {
+              "at": 1797274125784,
+              "kind": "runtime",
+              "type": "runtime.error",
+              "message": "upstream HTTP 401: Authentication Fails, Your api key: ****trol is invalid (request_id: 5665d093-fbb7-4134-bb74-45142ed45216) (authentication_error)"
+            },
+            {
+              "at": 1797274125784,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274125784,
+              "kind": "runtime",
+              "type": "turn.completed",
+              "ok": false,
+              "stopReason": "error"
+            },
+            {
+              "at": 1797274125784,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "digest",
+              "text": "[digest] · turn failed: upstream HTTP 401: Authentication Fails, Your api key: ****trol is invalid (…"
+            }
+          ],
+          "turn": {
+            "requestedModel": "deepseek-flash",
+            "usedModel": "deepseek-flash",
+            "sessionId": null
+          },
+          "file": {
+            "present": false,
+            "content": null,
+            "bytes": null
+          },
+          "message": {
+            "persisted": false,
+            "text": null,
+            "at": null
+          },
+          "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine openai-compat --rounds 1 --key-file \"$OMB_193_OPENAI_KEY_FILE\" --openai-url https://api.deepseek.com/v1 --openai-model deepseek-flash --out /tmp/193-openai-compat-rerun.json"
+        }
+      ],
+      "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine openai-compat --rounds 1 --key-file \"$OMB_193_OPENAI_KEY_FILE\" --openai-url https://api.deepseek.com/v1 --openai-model deepseek-flash --out /tmp/193-openai-compat-rerun.json"
+    }
+  ]
+}

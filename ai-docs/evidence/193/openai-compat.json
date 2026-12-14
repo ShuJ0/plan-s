@@ -1,0 +1,237 @@
+{
+  "ticket": "193",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "darwin",
+    "arch": "arm64",
+    "date": "2026-12-14T18:48:41.719Z",
+    "baseline": "7c8313a80e71a2a007e087215b7ffa0424589f8b",
+    "dshHomeSource": "~/.dsh",
+    "openaiUrl": "https://api.deepseek.com/v1",
+    "openaiModel": "deepseek-flash"
+  },
+  "engines": [
+    {
+      "engine": "openai-compat",
+      "label": "OpenAI-compatible",
+      "instanceId": "openaiCompat",
+      "requiredRounds": 1,
+      "attemptedRounds": 1,
+      "passedRounds": 1,
+      "status": "pass",
+      "blocker": null,
+      "checkpoints": {
+        "session": {
+          "pass": 1,
+          "fail": 0,
+          "medianMs": 86,
+          "maxMs": 86
+        },
+        "first_output": {
+          "pass": 1,
+          "fail": 0,
+          "medianMs": 766,
+          "maxMs": 766
+        },
+        "tool_call": {
+          "pass": 1,
+          "fail": 0,
+          "medianMs": 774,
+          "maxMs": 774
+        },
+        "persist": {
+          "pass": 1,
+          "fail": 0,
+          "medianMs": 1245,
+          "maxMs": 1245
+        }
+      },
+      "rounds": [
+        {
+          "engine": "openai-compat",
+          "round": 1,
+          "status": "pass",
+          "wallTimeMs": 1293,
+          "coldStartMs": 991,
+          "checkpoints": [
+            {
+              "id": "session",
+              "label": "起手（session 建立）",
+              "pass": true,
+              "msFromSend": 86,
+              "detail": "session.started (session.started)"
+            },
+            {
+              "id": "first_output",
+              "label": "首字（首个 token/工具调用）",
+              "pass": true,
+              "msFromSend": 766,
+              "detail": "observed via item.started:tool"
+            },
+            {
+              "id": "tool_call",
+              "label": "中途工具调用（至少 1 次）",
+              "pass": true,
+              "msFromSend": 774,
+              "detail": "successful tool call(s): 1; started: 1"
+            },
+            {
+              "id": "persist",
+              "label": "收尾落盘（结果文件 + 消息）",
+              "pass": true,
+              "msFromSend": 1245,
+              "detail": "message persisted (15 chars, token matched); result file matched (13 chars)"
+            }
+          ],
+          "failure": null,
+          "lastEvent": {
+            "kind": "runtime",
+            "receivedAt": 1797274121603,
+            "frame": {
+              "kind": "runtime",
+              "event": {
+                "eventId": "ev-mxnmlvmr-10",
+                "provider": "openai-compat",
+                "threadId": "d34562cf-f14b-4f60-8cd0-d887432b7730",
+                "turnId": "b1f894e0-a696-4620-a7f5-7f1ee1d52446",
+                "createdAt": "2026-12-14T18:48:41.571Z",
+                "type": "turn.completed",
+                "ok": true,
+                "stopReason": null,
+                "cost": null,
+                "usage": {
+                  "input": 47475,
+                  "output": 75,
+                  "cachedInput": 24448
+                },
+                "providerInstanceId": "openaiCompat"
+              },
+              "seq": 38
+            }
+          },
+          "timeline": [
+            {
+              "at": 1797274120325,
+              "kind": "message",
+              "role": "user",
+              "messageKind": "text",
+              "text": "Use the checkpoint tool write_checkpoint_result to write the result file containing exactly CHECKPOI…"
+            },
+            {
+              "at": 1797274120396,
+              "kind": "runtime",
+              "type": "turn.started"
+            },
+            {
+              "at": 1797274120396,
+              "kind": "runtime",
+              "type": "session.started"
+            },
+            {
+              "at": 1797274120907,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "The user"
+            },
+            {
+              "at": 1797274120964,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": " asks to write checkpoint result file with exactly CHECKPOINT_OK, then reply exa…"
+            },
+            {
+              "at": 1797274121018,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": " CHECKPOINT_DONE."
+            },
+            {
+              "at": 1797274121076,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274121076,
+              "kind": "runtime",
+              "type": "item.started",
+              "itemType": "tool",
+              "title": "checkpoint_write_checkpoint_result"
+            },
+            {
+              "at": 1797274121076,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274121084,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "tool",
+              "ok": true
+            },
+            {
+              "at": 1797274121566,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274121566,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274121566,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "assistant_text"
+            },
+            {
+              "at": 1797274121566,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "text",
+              "text": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274121603,
+              "kind": "runtime",
+              "type": "turn.completed",
+              "ok": true,
+              "stopReason": null
+            },
+            {
+              "at": 1797274121603,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "digest",
+              "text": "[digest] · tools: checkpoint_write_checkpoint_result ×1 (from tool previews) · reply: CHECKPOINT_DON…"
+            }
+          ],
+          "turn": {
+            "requestedModel": "deepseek-flash",
+            "usedModel": "deepseek-flash",
+            "sessionId": null,
+            "messageId": "c48150ee-24c0-437e-97f1-e848665408cc",
+            "replyMatchedToken": true
+          },
+          "file": {
+            "present": true,
+            "content": "CHECKPOINT_OK",
+            "bytes": 13
+          },
+          "message": {
+            "persisted": true,
+            "text": "CHECKPOINT_DONE",
+            "at": 1797274121555,
+            "turnSucceeded": true
+          },
+          "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine openai-compat --rounds 1 --key-file \"$OMB_193_OPENAI_KEY_FILE\" --openai-url https://api.deepseek.com/v1 --openai-model deepseek-flash --out /tmp/193-openai-compat-rerun.json"
+        }
+      ],
+      "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine openai-compat --rounds 1 --key-file \"$OMB_193_OPENAI_KEY_FILE\" --openai-url https://api.deepseek.com/v1 --openai-model deepseek-flash --out /tmp/193-openai-compat-rerun.json"
+    }
+  ]
+}
