@@ -1,0 +1,45 @@
+{
+  "mode": "invalid",
+  "startedAt": "2026-12-14T13:09:53.574Z",
+  "totalWallMs": 704,
+  "steps": [
+    {
+      "step": 1,
+      "action": "click the setup card",
+      "ms": 31
+    },
+    {
+      "step": 2,
+      "action": "click Use an access key",
+      "ms": 13
+    },
+    {
+      "step": 3,
+      "action": "enter access key",
+      "ms": 20
+    },
+    {
+      "step": 4,
+      "action": "click Connect",
+      "ms": 16
+    }
+  ],
+  "keyLength": 33,
+  "errorText": "That access key was rejected. Check it and try again.",
+  "probe": {
+    "keyTest": {
+      "http": 200,
+      "models": null,
+      "ok": false,
+      "reason": "rejected",
+      "status": 401
+    }
+  },
+  "beforeInstanceCount": 28,
+  "afterInstanceCount": 28,
+  "addedIds": [],
+  "anyOpenAiCompatAdded": false,
+  "cardStillVisible": true,
+  "panelStillVisible": true,
+  "screenshot": "invalid-result.png"
+}

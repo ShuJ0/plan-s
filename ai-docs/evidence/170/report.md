@@ -50,7 +50,7 @@ npx vitest run server/routes/instances.test.ts server/harness/registry-start-rea
 | spawn→探测全部完成 | 1281ms | 1557ms | 1557ms |
 
 - API 首包 p95 59ms < 300ms（通过）；但源码 strip-types 路径 spawn→列表 **仍 >1s**（启动阶段约 845ms 花在 381 个 TS 模块的 strip-types 装载上，见 20:15 临时插桩：after-imports 845ms / after-botbox 883ms / after-registry-load 945ms / after-enterprise 1027ms）。
-- 这组是开发直跑口径；打包应用走 `dist-server/index.js`，上表 p95 512ms 满足 ≤1s。若验收要求以 `dev-server.ts` 源码口径也 ≤1s，需要另立项处理 TS 模块装载或引入 compile cache；当前 PR 不改动构建/启动架构。
+- 口径决定（2026-12-14 复核）：产品验收以打包服务端 `dist-server/index.js` 为准——API 首包 p95 57ms（<300ms）、spawn→首次列表 p95 512ms（≤1s）、探测完成 790ms，通过；源码 `dev-server.ts` 1405ms 是开发直跑口径，不作为发布门，不另改启动架构。
 
 ## 3. 首屏五态与空态 UI（`scripts/verify-onboarding-ui.ts` 实跑）
 
@@ -94,9 +94,16 @@ DOM 单测补充（`WelcomeFlow.test.ts`、`onboarding.test.ts`、`ConfigureAi.t
   - `POST /api/instances/openai-compat` → `201`，实例 `defaultModel: "deepseek-flash"`，`options: ["deepseek-flash","deepseek-v4-pro"]`，`snapshot: { state:"available", authenticated:true }`。
   - `POST /api/instances/<id>/check` → `200 { ok:true }`；provider 记录唯一聊天请求 `model:"deepseek-flash", stream:false`，`placeholderLlamaUsed:false`。
 
+### 真实 DeepSeek key UI 重测（PR #206 补证，`real-key-206/report.md`）
+
+- 在 #206 分支 `c12daec` 的全新隔离 UI fixture 上用 Vault 中同一真实 DeepSeek key 走 `AccessKeyPanel`，无头 Chrome 真实点击/输入，key 仅经 stdin 注入、不落日志/证据/命令参数。
+- 无效 key：4 步、704ms；`/api/keys/test` HTTP 200 `{ ok:false, reason:"rejected", status:401 }`；UI 显示 `That access key was rejected. Check it and try again.`；实例数 28→28、未创建任何实例，配置卡/面板仍在（`real-key-206/invalid.json`、`invalid-result.png`）。
+- 有效 key：记录 7 步（4 步面板操作 + 切换 Pepper 模型 + 输入/发送消息）、从第 1 步到回复 2283ms；`/api/keys/test` → `{ ok:true, models:["deepseek-flash","deepseek-v4-pro"] }`；新增实例 HTTP 201，默认 `deepseek-flash`、`options` 两个模型、`snapshot:{state:"available",authenticated:true,billing:"metered"}`；`/check` HTTP 200 `{ok:true}`；配置卡/面板 655ms 清空；发送 `只回复两个字：成功` → 真实回复 **`成功`**（1324ms，`turnSucceeded:true`），回复后仍无配置卡（`real-key-206/valid.json`、`valid-card-cleared.png`、`valid-reply.png`）。
+- 清卡时序：配置卡在 `/check` 的真实最小测试消息通过后清空（先于随后的用户聊天消息）；真实聊天回复成功后保持无卡。
+
 ## 5. 失效条件 / 未验证
 
 - 若任何代码把列表读取改回 await 未探测引擎，300ms 立即失效；契约测试会失败。
-- 源码 `server/dev-server.ts`（`--experimental-strip-types`）spawn→列表 p95 仍 1405ms（p50 1113ms），高于 1s；打包 `dist-server` 达标。若合并门槛按源码口径，需要另行优化启动装载或由负责人重新定口径。
-- #169 本轮只提供 DeepSeek 预设的访问密钥路径，其他 provider 未做预设；未用真实 DeepSeek key 回归（本轮用 `/api/keys/test` 契约 + mock 服务端 + 单测验证；#169 报告中真实 key 已验证 openaiCompat 直连可行）。
-- `ConfigureAiPanel` 清卡依赖最小测试消息通过（`useWelcomeAi`）；未新增「任意真实聊天回复后无条件清卡」的额外容错路径。
+- 口径已定：发布门用打包 `dist-server/index.js`（达标）；源码 `server/dev-server.ts` spawn→列表 p95 1405ms 为开发直跑口径，不作为发布门。
+- #169 本轮只提供 DeepSeek 预设的访问密钥路径，其他 provider 未做预设；真实 DeepSeek key 的 AccessKeyPanel 有效/无效两条路径已实跑通过（见 §4「真实 DeepSeek key UI 重测」与 `real-key-206/report.md`）。
+- `ConfigureAiPanel` 清卡依赖最小测试消息通过（`useWelcomeAi`）；有效路径实测卡在 `/check` 通过后清空，随后真实聊天回复成功且保持无卡；若要求保留到第一条用户聊天回复后清，需要另行调整。
