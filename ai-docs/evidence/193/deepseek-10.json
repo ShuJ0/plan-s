@@ -1,0 +1,2004 @@
+{
+  "ticket": "193",
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "darwin",
+    "arch": "arm64",
+    "date": "2026-12-14T18:48:36.543Z",
+    "baseline": "7c8313a80e71a2a007e087215b7ffa0424589f8b",
+    "dshHomeSource": "~/.dsh",
+    "openaiUrl": "https://api.deepseek.com/v1",
+    "openaiModel": "deepseek-flash"
+  },
+  "engines": [
+    {
+      "engine": "deepseek",
+      "label": "DeepSeek ACP",
+      "instanceId": "deepseek",
+      "requiredRounds": 10,
+      "attemptedRounds": 10,
+      "passedRounds": 10,
+      "status": "pass",
+      "blocker": null,
+      "checkpoints": {
+        "session": {
+          "pass": 10,
+          "fail": 0,
+          "medianMs": 1050,
+          "maxMs": 1096
+        },
+        "first_output": {
+          "pass": 10,
+          "fail": 0,
+          "medianMs": 1706,
+          "maxMs": 1902
+        },
+        "tool_call": {
+          "pass": 10,
+          "fail": 0,
+          "medianMs": 1708,
+          "maxMs": 1905
+        },
+        "persist": {
+          "pass": 10,
+          "fail": 0,
+          "medianMs": 2143,
+          "maxMs": 2444
+        }
+      },
+      "rounds": [
+        {
+          "engine": "deepseek",
+          "round": 1,
+          "status": "pass",
+          "wallTimeMs": 2221,
+          "coldStartMs": 991,
+          "checkpoints": [
+            {
+              "id": "session",
+              "label": "起手（session 建立）",
+              "pass": true,
+              "msFromSend": 1085,
+              "detail": "session.started (session.started)"
+            },
+            {
+              "id": "first_output",
+              "label": "首字（首个 token/工具调用）",
+              "pass": true,
+              "msFromSend": 1858,
+              "detail": "observed via item.started:tool"
+            },
+            {
+              "id": "tool_call",
+              "label": "中途工具调用（至少 1 次）",
+              "pass": true,
+              "msFromSend": 1860,
+              "detail": "successful tool call(s): 1; started: 1"
+            },
+            {
+              "id": "persist",
+              "label": "收尾落盘（结果文件 + 消息）",
+              "pass": true,
+              "msFromSend": 2204,
+              "detail": "message persisted (15 chars, token matched); result file matched (13 chars)"
+            }
+          ],
+          "failure": null,
+          "lastEvent": {
+            "kind": "runtime",
+            "receivedAt": 1797274086211,
+            "frame": {
+              "kind": "runtime",
+              "event": {
+                "eventId": "ev-mxnml4c2-d",
+                "provider": "deepseekAgent",
+                "threadId": "22c61c2f-88c6-41e6-959b-a401fc0b1434",
+                "turnId": "2f387220-7559-4ca4-836d-f8e739b64d27",
+                "createdAt": "2026-12-14T18:48:06.194Z",
+                "type": "turn.completed",
+                "ok": true,
+                "stopReason": null,
+                "cost": null,
+                "providerInstanceId": "deepseek"
+              },
+              "seq": 46
+            }
+          },
+          "timeline": [
+            {
+              "at": 1797274084006,
+              "kind": "message",
+              "role": "user",
+              "messageKind": "text",
+              "text": "Use the checkpoint tool write_checkpoint_result to write the result file containing exactly CHECKPOI…"
+            },
+            {
+              "at": 1797274084254,
+              "kind": "runtime",
+              "type": "turn.started"
+            },
+            {
+              "at": 1797274085070,
+              "kind": "runtime",
+              "type": "session.model-variants"
+            },
+            {
+              "at": 1797274085075,
+              "kind": "runtime",
+              "type": "runtime.notice",
+              "message": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this."
+            },
+            {
+              "at": 1797274085075,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274085075,
+              "kind": "runtime",
+              "type": "session.started"
+            },
+            {
+              "at": 1797274085848,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "The user asks to use the checkpoint tool write_checkpoint_result to write result…"
+            },
+            {
+              "at": 1797274085848,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274085848,
+              "kind": "runtime",
+              "type": "item.started",
+              "itemType": "tool",
+              "title": "mcp__checkpoint__write_checkpoint_result"
+            },
+            {
+              "at": 1797274085848,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274085848,
+              "kind": "runtime",
+              "type": "turn.progress"
+            },
+            {
+              "at": 1797274085850,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "tool",
+              "ok": true
+            },
+            {
+              "at": 1797274086185,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274086185,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274086211,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274086211,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "assistant_text"
+            },
+            {
+              "at": 1797274086211,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "text",
+              "text": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274086211,
+              "kind": "runtime",
+              "type": "turn.completed",
+              "ok": true,
+              "stopReason": null
+            },
+            {
+              "at": 1797274086211,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "digest",
+              "text": "[digest] · tools: mcp__checkpoint__write_checkpoint_result ×1 (from tool previews) · reply: CHECKPOI…"
+            }
+          ],
+          "turn": {
+            "requestedModel": "deepseek-official/deepseek-flash",
+            "usedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+            "fallbackNotice": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this.",
+            "sessionId": "258ac3e9-39e0-4e74-9b2a-1337db8c1e8b",
+            "messageId": "e33e3709-2b31-48af-9f3b-a5a2c8749955",
+            "replyMatchedToken": true
+          },
+          "file": {
+            "present": true,
+            "content": "CHECKPOINT_OK",
+            "bytes": 13
+          },
+          "message": {
+            "persisted": true,
+            "text": "CHECKPOINT_DONE",
+            "at": 1797274086194,
+            "turnSucceeded": true
+          },
+          "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine deepseek --rounds 1 --dsh-home \"/Users/shu/.dsh\" --out /tmp/193-deepseek-rerun.json"
+        },
+        {
+          "engine": "deepseek",
+          "round": 2,
+          "status": "pass",
+          "wallTimeMs": 2106,
+          "coldStartMs": 986,
+          "checkpoints": [
+            {
+              "id": "session",
+              "label": "起手（session 建立）",
+              "pass": true,
+              "msFromSend": 1045,
+              "detail": "session.started (session.started)"
+            },
+            {
+              "id": "first_output",
+              "label": "首字（首个 token/工具调用）",
+              "pass": true,
+              "msFromSend": 1668,
+              "detail": "observed via item.started:tool"
+            },
+            {
+              "id": "tool_call",
+              "label": "中途工具调用（至少 1 次）",
+              "pass": true,
+              "msFromSend": 1673,
+              "detail": "successful tool call(s): 1; started: 1"
+            },
+            {
+              "id": "persist",
+              "label": "收尾落盘（结果文件 + 消息）",
+              "pass": true,
+              "msFromSend": 2088,
+              "detail": "message persisted (15 chars, token matched); result file matched (13 chars)"
+            }
+          ],
+          "failure": null,
+          "lastEvent": {
+            "kind": "runtime",
+            "receivedAt": 1797274089528,
+            "frame": {
+              "kind": "runtime",
+              "event": {
+                "eventId": "ev-mxnml6w8-d",
+                "provider": "deepseekAgent",
+                "threadId": "8c42f721-851e-4e4c-88d2-a4b8c932756f",
+                "turnId": "c2351a10-6b57-4777-bcfc-560ddb9d28fe",
+                "createdAt": "2026-12-14T18:48:09.512Z",
+                "type": "turn.completed",
+                "ok": true,
+                "stopReason": null,
+                "cost": null,
+                "providerInstanceId": "deepseek"
+              },
+              "seq": 46
+            }
+          },
+          "timeline": [
+            {
+              "at": 1797274087437,
+              "kind": "message",
+              "role": "user",
+              "messageKind": "text",
+              "text": "Use the checkpoint tool write_checkpoint_result to write the result file containing exactly CHECKPOI…"
+            },
+            {
+              "at": 1797274087628,
+              "kind": "runtime",
+              "type": "turn.started"
+            },
+            {
+              "at": 1797274088461,
+              "kind": "runtime",
+              "type": "session.model-variants"
+            },
+            {
+              "at": 1797274088467,
+              "kind": "runtime",
+              "type": "runtime.notice",
+              "message": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this."
+            },
+            {
+              "at": 1797274088467,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274088467,
+              "kind": "runtime",
+              "type": "session.started"
+            },
+            {
+              "at": 1797274089090,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "The task is simple: use checkpoint tool to write \"CHECKPOINT_OK\" to result file,…"
+            },
+            {
+              "at": 1797274089090,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274089090,
+              "kind": "runtime",
+              "type": "item.started",
+              "itemType": "tool",
+              "title": "mcp__checkpoint__write_checkpoint_result"
+            },
+            {
+              "at": 1797274089090,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274089090,
+              "kind": "runtime",
+              "type": "turn.progress"
+            },
+            {
+              "at": 1797274089095,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "tool",
+              "ok": true
+            },
+            {
+              "at": 1797274089500,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274089500,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274089528,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274089528,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "assistant_text"
+            },
+            {
+              "at": 1797274089528,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "text",
+              "text": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274089528,
+              "kind": "runtime",
+              "type": "turn.completed",
+              "ok": true,
+              "stopReason": null
+            },
+            {
+              "at": 1797274089528,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "digest",
+              "text": "[digest] · tools: mcp__checkpoint__write_checkpoint_result ×1 (from tool previews) · reply: CHECKPOI…"
+            }
+          ],
+          "turn": {
+            "requestedModel": "deepseek-official/deepseek-flash",
+            "usedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+            "fallbackNotice": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this.",
+            "sessionId": "5d7ee2b3-81f5-4db7-9484-983a8aa67a40",
+            "messageId": "134b4186-4fbc-41a0-a7b6-5ab88038d24c",
+            "replyMatchedToken": true
+          },
+          "file": {
+            "present": true,
+            "content": "CHECKPOINT_OK",
+            "bytes": 13
+          },
+          "message": {
+            "persisted": true,
+            "text": "CHECKPOINT_DONE",
+            "at": 1797274089510,
+            "turnSucceeded": true
+          },
+          "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine deepseek --rounds 1 --dsh-home \"/Users/shu/.dsh\" --out /tmp/193-deepseek-rerun.json"
+        },
+        {
+          "engine": "deepseek",
+          "round": 3,
+          "status": "pass",
+          "wallTimeMs": 1910,
+          "coldStartMs": 984,
+          "checkpoints": [
+            {
+              "id": "session",
+              "label": "起手（session 建立）",
+              "pass": true,
+              "msFromSend": 1047,
+              "detail": "session.started (session.started)"
+            },
+            {
+              "id": "first_output",
+              "label": "首字（首个 token/工具调用）",
+              "pass": true,
+              "msFromSend": 1528,
+              "detail": "observed via item.started:tool"
+            },
+            {
+              "id": "tool_call",
+              "label": "中途工具调用（至少 1 次）",
+              "pass": true,
+              "msFromSend": 1529,
+              "detail": "successful tool call(s): 1; started: 1"
+            },
+            {
+              "id": "persist",
+              "label": "收尾落盘（结果文件 + 消息）",
+              "pass": true,
+              "msFromSend": 1889,
+              "detail": "message persisted (15 chars, token matched); result file matched (13 chars)"
+            }
+          ],
+          "failure": null,
+          "lastEvent": {
+            "kind": "runtime",
+            "receivedAt": 1797274092662,
+            "frame": {
+              "kind": "runtime",
+              "event": {
+                "eventId": "ev-mxnml9b7-d",
+                "provider": "deepseekAgent",
+                "threadId": "301e3335-7b89-4ba9-8c35-42344d0791c8",
+                "turnId": "f361cef6-7b73-4d40-99c5-720a51bc4bb9",
+                "createdAt": "2026-12-14T18:48:12.643Z",
+                "type": "turn.completed",
+                "ok": true,
+                "stopReason": null,
+                "cost": null,
+                "providerInstanceId": "deepseek"
+              },
+              "seq": 46
+            }
+          },
+          "timeline": [
+            {
+              "at": 1797274090769,
+              "kind": "message",
+              "role": "user",
+              "messageKind": "text",
+              "text": "Use the checkpoint tool write_checkpoint_result to write the result file containing exactly CHECKPOI…"
+            },
+            {
+              "at": 1797274090957,
+              "kind": "runtime",
+              "type": "turn.started"
+            },
+            {
+              "at": 1797274091794,
+              "kind": "runtime",
+              "type": "session.model-variants"
+            },
+            {
+              "at": 1797274091799,
+              "kind": "runtime",
+              "type": "runtime.notice",
+              "message": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this."
+            },
+            {
+              "at": 1797274091799,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274091799,
+              "kind": "runtime",
+              "type": "session.started"
+            },
+            {
+              "at": 1797274092280,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "The task is simple: write the checkpoint result file containing exactly CHECKPOI…"
+            },
+            {
+              "at": 1797274092280,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274092280,
+              "kind": "runtime",
+              "type": "item.started",
+              "itemType": "tool",
+              "title": "mcp__checkpoint__write_checkpoint_result"
+            },
+            {
+              "at": 1797274092280,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274092280,
+              "kind": "runtime",
+              "type": "turn.progress"
+            },
+            {
+              "at": 1797274092281,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "tool",
+              "ok": true
+            },
+            {
+              "at": 1797274092633,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274092633,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274092662,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274092662,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "assistant_text"
+            },
+            {
+              "at": 1797274092662,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "text",
+              "text": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274092662,
+              "kind": "runtime",
+              "type": "turn.completed",
+              "ok": true,
+              "stopReason": null
+            },
+            {
+              "at": 1797274092662,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "digest",
+              "text": "[digest] · tools: mcp__checkpoint__write_checkpoint_result ×1 (from tool previews) · reply: CHECKPOI…"
+            }
+          ],
+          "turn": {
+            "requestedModel": "deepseek-official/deepseek-flash",
+            "usedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+            "fallbackNotice": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this.",
+            "sessionId": "f5e269b3-b67d-4b8b-b88a-4cf2a571583e",
+            "messageId": "d2aee3d9-6094-4554-bff3-bdf1e057ba5e",
+            "replyMatchedToken": true
+          },
+          "file": {
+            "present": true,
+            "content": "CHECKPOINT_OK",
+            "bytes": 13
+          },
+          "message": {
+            "persisted": true,
+            "text": "CHECKPOINT_DONE",
+            "at": 1797274092641,
+            "turnSucceeded": true
+          },
+          "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine deepseek --rounds 1 --dsh-home \"/Users/shu/.dsh\" --out /tmp/193-deepseek-rerun.json"
+        },
+        {
+          "engine": "deepseek",
+          "round": 4,
+          "status": "pass",
+          "wallTimeMs": 2190,
+          "coldStartMs": 981,
+          "checkpoints": [
+            {
+              "id": "session",
+              "label": "起手（session 建立）",
+              "pass": true,
+              "msFromSend": 1096,
+              "detail": "session.started (session.started)"
+            },
+            {
+              "id": "first_output",
+              "label": "首字（首个 token/工具调用）",
+              "pass": true,
+              "msFromSend": 1719,
+              "detail": "observed via item.started:tool"
+            },
+            {
+              "id": "tool_call",
+              "label": "中途工具调用（至少 1 次）",
+              "pass": true,
+              "msFromSend": 1720,
+              "detail": "successful tool call(s): 1; started: 1"
+            },
+            {
+              "id": "persist",
+              "label": "收尾落盘（结果文件 + 消息）",
+              "pass": true,
+              "msFromSend": 2171,
+              "detail": "message persisted (15 chars, token matched); result file matched (13 chars)"
+            }
+          ],
+          "failure": null,
+          "lastEvent": {
+            "kind": "runtime",
+            "receivedAt": 1797274095980,
+            "frame": {
+              "kind": "runtime",
+              "event": {
+                "eventId": "ev-mxnmlbvf-d",
+                "provider": "deepseekAgent",
+                "threadId": "c0b6d59f-bfb0-4177-a551-e793cf40e1ba",
+                "turnId": "53778711-5770-40fa-a0d6-c04b0f298f18",
+                "createdAt": "2026-12-14T18:48:15.963Z",
+                "type": "turn.completed",
+                "ok": true,
+                "stopReason": null,
+                "cost": null,
+                "providerInstanceId": "deepseek"
+              },
+              "seq": 46
+            }
+          },
+          "timeline": [
+            {
+              "at": 1797274093807,
+              "kind": "message",
+              "role": "user",
+              "messageKind": "text",
+              "text": "Use the checkpoint tool write_checkpoint_result to write the result file containing exactly CHECKPOI…"
+            },
+            {
+              "at": 1797274093914,
+              "kind": "runtime",
+              "type": "turn.started"
+            },
+            {
+              "at": 1797274094880,
+              "kind": "runtime",
+              "type": "session.model-variants"
+            },
+            {
+              "at": 1797274094886,
+              "kind": "runtime",
+              "type": "runtime.notice",
+              "message": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this."
+            },
+            {
+              "at": 1797274094886,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274094886,
+              "kind": "runtime",
+              "type": "session.started"
+            },
+            {
+              "at": 1797274095509,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "The user wants me to use the checkpoint tool to write \"CHECKPOINT_OK\" to the res…"
+            },
+            {
+              "at": 1797274095509,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274095509,
+              "kind": "runtime",
+              "type": "item.started",
+              "itemType": "tool",
+              "title": "mcp__checkpoint__write_checkpoint_result"
+            },
+            {
+              "at": 1797274095509,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274095509,
+              "kind": "runtime",
+              "type": "turn.progress"
+            },
+            {
+              "at": 1797274095510,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "tool",
+              "ok": true
+            },
+            {
+              "at": 1797274095952,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274095952,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274095980,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274095980,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "assistant_text"
+            },
+            {
+              "at": 1797274095980,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "text",
+              "text": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274095980,
+              "kind": "runtime",
+              "type": "turn.completed",
+              "ok": true,
+              "stopReason": null
+            },
+            {
+              "at": 1797274095980,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "digest",
+              "text": "[digest] · tools: mcp__checkpoint__write_checkpoint_result ×1 (from tool previews) · reply: CHECKPOI…"
+            }
+          ],
+          "turn": {
+            "requestedModel": "deepseek-official/deepseek-flash",
+            "usedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+            "fallbackNotice": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this.",
+            "sessionId": "03ceb971-5a24-49d5-bb00-e863e3e414d2",
+            "messageId": "9eb703f3-9836-42b2-a692-ff55ae1d0e24",
+            "replyMatchedToken": true
+          },
+          "file": {
+            "present": true,
+            "content": "CHECKPOINT_OK",
+            "bytes": 13
+          },
+          "message": {
+            "persisted": true,
+            "text": "CHECKPOINT_DONE",
+            "at": 1797274095961,
+            "turnSucceeded": true
+          },
+          "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine deepseek --rounds 1 --dsh-home \"/Users/shu/.dsh\" --out /tmp/193-deepseek-rerun.json"
+        },
+        {
+          "engine": "deepseek",
+          "round": 5,
+          "status": "pass",
+          "wallTimeMs": 2097,
+          "coldStartMs": 982,
+          "checkpoints": [
+            {
+              "id": "session",
+              "label": "起手（session 建立）",
+              "pass": true,
+              "msFromSend": 1016,
+              "detail": "session.started (session.started)"
+            },
+            {
+              "id": "first_output",
+              "label": "首字（首个 token/工具调用）",
+              "pass": true,
+              "msFromSend": 1578,
+              "detail": "observed via item.started:tool"
+            },
+            {
+              "id": "tool_call",
+              "label": "中途工具调用（至少 1 次）",
+              "pass": true,
+              "msFromSend": 1581,
+              "detail": "successful tool call(s): 1; started: 1"
+            },
+            {
+              "id": "persist",
+              "label": "收尾落盘（结果文件 + 消息）",
+              "pass": true,
+              "msFromSend": 2076,
+              "detail": "message persisted (15 chars, token matched); result file matched (13 chars)"
+            }
+          ],
+          "failure": null,
+          "lastEvent": {
+            "kind": "runtime",
+            "receivedAt": 1797274099303,
+            "frame": {
+              "kind": "runtime",
+              "event": {
+                "eventId": "ev-mxnmlefo-d",
+                "provider": "deepseekAgent",
+                "threadId": "3c41d77d-3908-4cea-ad85-aa8f2f5800de",
+                "turnId": "3d78ce9c-85f3-4e8e-83ff-35254627b42f",
+                "createdAt": "2026-12-14T18:48:19.284Z",
+                "type": "turn.completed",
+                "ok": true,
+                "stopReason": null,
+                "cost": null,
+                "providerInstanceId": "deepseek"
+              },
+              "seq": 46
+            }
+          },
+          "timeline": [
+            {
+              "at": 1797274097219,
+              "kind": "message",
+              "role": "user",
+              "messageKind": "text",
+              "text": "Use the checkpoint tool write_checkpoint_result to write the result file containing exactly CHECKPOI…"
+            },
+            {
+              "at": 1797274097406,
+              "kind": "runtime",
+              "type": "turn.started"
+            },
+            {
+              "at": 1797274098213,
+              "kind": "runtime",
+              "type": "session.model-variants"
+            },
+            {
+              "at": 1797274098222,
+              "kind": "runtime",
+              "type": "runtime.notice",
+              "message": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this."
+            },
+            {
+              "at": 1797274098222,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274098222,
+              "kind": "runtime",
+              "type": "session.started"
+            },
+            {
+              "at": 1797274098784,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "The user asks to use the checkpoint tool write_checkpoint_result to write exactl…"
+            },
+            {
+              "at": 1797274098784,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274098784,
+              "kind": "runtime",
+              "type": "item.started",
+              "itemType": "tool",
+              "title": "mcp__checkpoint__write_checkpoint_result"
+            },
+            {
+              "at": 1797274098784,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274098784,
+              "kind": "runtime",
+              "type": "turn.progress"
+            },
+            {
+              "at": 1797274098787,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "tool",
+              "ok": true
+            },
+            {
+              "at": 1797274099274,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274099274,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274099303,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274099303,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "assistant_text"
+            },
+            {
+              "at": 1797274099303,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "text",
+              "text": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274099303,
+              "kind": "runtime",
+              "type": "turn.completed",
+              "ok": true,
+              "stopReason": null
+            },
+            {
+              "at": 1797274099303,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "digest",
+              "text": "[digest] · tools: mcp__checkpoint__write_checkpoint_result ×1 (from tool previews) · reply: CHECKPOI…"
+            }
+          ],
+          "turn": {
+            "requestedModel": "deepseek-official/deepseek-flash",
+            "usedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+            "fallbackNotice": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this.",
+            "sessionId": "6e8b5372-7740-4a08-a33b-16ebfc1e768e",
+            "messageId": "356d0ed8-cd88-431a-9c56-851ae5f4f128",
+            "replyMatchedToken": true
+          },
+          "file": {
+            "present": true,
+            "content": "CHECKPOINT_OK",
+            "bytes": 13
+          },
+          "message": {
+            "persisted": true,
+            "text": "CHECKPOINT_DONE",
+            "at": 1797274099282,
+            "turnSucceeded": true
+          },
+          "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine deepseek --rounds 1 --dsh-home \"/Users/shu/.dsh\" --out /tmp/193-deepseek-rerun.json"
+        },
+        {
+          "engine": "deepseek",
+          "round": 6,
+          "status": "pass",
+          "wallTimeMs": 2342,
+          "coldStartMs": 982,
+          "checkpoints": [
+            {
+              "id": "session",
+              "label": "起手（session 建立）",
+              "pass": true,
+              "msFromSend": 1055,
+              "detail": "session.started (session.started)"
+            },
+            {
+              "id": "first_output",
+              "label": "首字（首个 token/工具调用）",
+              "pass": true,
+              "msFromSend": 1693,
+              "detail": "observed via item.started:tool"
+            },
+            {
+              "id": "tool_call",
+              "label": "中途工具调用（至少 1 次）",
+              "pass": true,
+              "msFromSend": 1696,
+              "detail": "successful tool call(s): 1; started: 1"
+            },
+            {
+              "id": "persist",
+              "label": "收尾落盘（结果文件 + 消息）",
+              "pass": true,
+              "msFromSend": 2311,
+              "detail": "message persisted (15 chars, token matched); result file matched (13 chars)"
+            }
+          ],
+          "failure": null,
+          "lastEvent": {
+            "kind": "runtime",
+            "receivedAt": 1797274102866,
+            "frame": {
+              "kind": "runtime",
+              "event": {
+                "eventId": "ev-mxnmlh6c-d",
+                "provider": "deepseekAgent",
+                "threadId": "70837f61-4589-4d53-bcf8-7ef9bf87b9ad",
+                "turnId": "ccad0721-c5dd-446d-909a-f6d246eda74e",
+                "createdAt": "2026-12-14T18:48:22.836Z",
+                "type": "turn.completed",
+                "ok": true,
+                "stopReason": null,
+                "cost": null,
+                "providerInstanceId": "deepseek"
+              },
+              "seq": 46
+            }
+          },
+          "timeline": [
+            {
+              "at": 1797274100540,
+              "kind": "message",
+              "role": "user",
+              "messageKind": "text",
+              "text": "Use the checkpoint tool write_checkpoint_result to write the result file containing exactly CHECKPOI…"
+            },
+            {
+              "at": 1797274100726,
+              "kind": "runtime",
+              "type": "turn.started"
+            },
+            {
+              "at": 1797274101574,
+              "kind": "runtime",
+              "type": "session.model-variants"
+            },
+            {
+              "at": 1797274101579,
+              "kind": "runtime",
+              "type": "runtime.notice",
+              "message": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this."
+            },
+            {
+              "at": 1797274101579,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274101579,
+              "kind": "runtime",
+              "type": "session.started"
+            },
+            {
+              "at": 1797274102217,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "The task is simple: write CHECKPOINT_OK to result file using checkpoint tool, th…"
+            },
+            {
+              "at": 1797274102217,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274102217,
+              "kind": "runtime",
+              "type": "item.started",
+              "itemType": "tool",
+              "title": "mcp__checkpoint__write_checkpoint_result"
+            },
+            {
+              "at": 1797274102217,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274102217,
+              "kind": "runtime",
+              "type": "turn.progress"
+            },
+            {
+              "at": 1797274102220,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "tool",
+              "ok": true
+            },
+            {
+              "at": 1797274102822,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274102822,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274102866,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274102866,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "assistant_text"
+            },
+            {
+              "at": 1797274102866,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "text",
+              "text": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274102866,
+              "kind": "runtime",
+              "type": "turn.completed",
+              "ok": true,
+              "stopReason": null
+            },
+            {
+              "at": 1797274102866,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "digest",
+              "text": "[digest] · tools: mcp__checkpoint__write_checkpoint_result ×1 (from tool previews) · reply: CHECKPOI…"
+            }
+          ],
+          "turn": {
+            "requestedModel": "deepseek-official/deepseek-flash",
+            "usedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+            "fallbackNotice": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this.",
+            "sessionId": "d2eada60-9f49-46d8-8709-37fe35f2cd11",
+            "messageId": "669041b2-5355-4d3b-b2bb-cd3b676c46b7",
+            "replyMatchedToken": true
+          },
+          "file": {
+            "present": true,
+            "content": "CHECKPOINT_OK",
+            "bytes": 13
+          },
+          "message": {
+            "persisted": true,
+            "text": "CHECKPOINT_DONE",
+            "at": 1797274102835,
+            "turnSucceeded": true
+          },
+          "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine deepseek --rounds 1 --dsh-home \"/Users/shu/.dsh\" --out /tmp/193-deepseek-rerun.json"
+        },
+        {
+          "engine": "deepseek",
+          "round": 7,
+          "status": "pass",
+          "wallTimeMs": 2474,
+          "coldStartMs": 981,
+          "checkpoints": [
+            {
+              "id": "session",
+              "label": "起手（session 建立）",
+              "pass": true,
+              "msFromSend": 964,
+              "detail": "session.started (session.started)"
+            },
+            {
+              "id": "first_output",
+              "label": "首字（首个 token/工具调用）",
+              "pass": true,
+              "msFromSend": 1902,
+              "detail": "observed via item.started:tool"
+            },
+            {
+              "id": "tool_call",
+              "label": "中途工具调用（至少 1 次）",
+              "pass": true,
+              "msFromSend": 1905,
+              "detail": "successful tool call(s): 1; started: 1"
+            },
+            {
+              "id": "persist",
+              "label": "收尾落盘（结果文件 + 消息）",
+              "pass": true,
+              "msFromSend": 2444,
+              "detail": "message persisted (15 chars, token matched); result file matched (13 chars)"
+            }
+          ],
+          "failure": null,
+          "lastEvent": {
+            "kind": "runtime",
+            "receivedAt": 1797274106475,
+            "frame": {
+              "kind": "runtime",
+              "event": {
+                "eventId": "ev-mxnmljym-d",
+                "provider": "deepseekAgent",
+                "threadId": "491be51f-6a40-4044-b962-451ae1b2a6d2",
+                "turnId": "9ccbb14f-3826-445b-8e8e-d9f020b57311",
+                "createdAt": "2026-12-14T18:48:26.446Z",
+                "type": "turn.completed",
+                "ok": true,
+                "stopReason": null,
+                "cost": null,
+                "providerInstanceId": "deepseek"
+              },
+              "seq": 46
+            }
+          },
+          "timeline": [
+            {
+              "at": 1797274104015,
+              "kind": "message",
+              "role": "user",
+              "messageKind": "text",
+              "text": "Use the checkpoint tool write_checkpoint_result to write the result file containing exactly CHECKPOI…"
+            },
+            {
+              "at": 1797274104193,
+              "kind": "runtime",
+              "type": "turn.started"
+            },
+            {
+              "at": 1797274104959,
+              "kind": "runtime",
+              "type": "session.model-variants"
+            },
+            {
+              "at": 1797274104965,
+              "kind": "runtime",
+              "type": "runtime.notice",
+              "message": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this."
+            },
+            {
+              "at": 1797274104965,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274104965,
+              "kind": "runtime",
+              "type": "session.started"
+            },
+            {
+              "at": 1797274105903,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "The user wants me to write \"CHECKPOINT_OK\" using the checkpoint tool, then reply…"
+            },
+            {
+              "at": 1797274105903,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274105903,
+              "kind": "runtime",
+              "type": "item.started",
+              "itemType": "tool",
+              "title": "mcp__checkpoint__write_checkpoint_result"
+            },
+            {
+              "at": 1797274105903,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274105903,
+              "kind": "runtime",
+              "type": "turn.progress"
+            },
+            {
+              "at": 1797274105906,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "tool",
+              "ok": true
+            },
+            {
+              "at": 1797274106434,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274106434,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274106475,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274106475,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "assistant_text"
+            },
+            {
+              "at": 1797274106475,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "text",
+              "text": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274106475,
+              "kind": "runtime",
+              "type": "turn.completed",
+              "ok": true,
+              "stopReason": null
+            },
+            {
+              "at": 1797274106475,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "digest",
+              "text": "[digest] · tools: mcp__checkpoint__write_checkpoint_result ×1 (from tool previews) · reply: CHECKPOI…"
+            }
+          ],
+          "turn": {
+            "requestedModel": "deepseek-official/deepseek-flash",
+            "usedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+            "fallbackNotice": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this.",
+            "sessionId": "39dc08e1-8d1a-422a-9230-73f87e2ab8c2",
+            "messageId": "a3a258e4-ad55-4f9d-a22c-1d8ff5d04dfa",
+            "replyMatchedToken": true
+          },
+          "file": {
+            "present": true,
+            "content": "CHECKPOINT_OK",
+            "bytes": 13
+          },
+          "message": {
+            "persisted": true,
+            "text": "CHECKPOINT_DONE",
+            "at": 1797274106445,
+            "turnSucceeded": true
+          },
+          "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine deepseek --rounds 1 --dsh-home \"/Users/shu/.dsh\" --out /tmp/193-deepseek-rerun.json"
+        },
+        {
+          "engine": "deepseek",
+          "round": 8,
+          "status": "pass",
+          "wallTimeMs": 2136,
+          "coldStartMs": 983,
+          "checkpoints": [
+            {
+              "id": "session",
+              "label": "起手（session 建立）",
+              "pass": true,
+              "msFromSend": 999,
+              "detail": "session.started (session.started)"
+            },
+            {
+              "id": "first_output",
+              "label": "首字（首个 token/工具调用）",
+              "pass": true,
+              "msFromSend": 1774,
+              "detail": "observed via item.started:tool"
+            },
+            {
+              "id": "tool_call",
+              "label": "中途工具调用（至少 1 次）",
+              "pass": true,
+              "msFromSend": 1777,
+              "detail": "successful tool call(s): 1; started: 1"
+            },
+            {
+              "id": "persist",
+              "label": "收尾落盘（结果文件 + 消息）",
+              "pass": true,
+              "msFromSend": 2115,
+              "detail": "message persisted (15 chars, token matched); result file matched (13 chars)"
+            }
+          ],
+          "failure": null,
+          "lastEvent": {
+            "kind": "runtime",
+            "receivedAt": 1797274109744,
+            "frame": {
+              "kind": "runtime",
+              "event": {
+                "eventId": "ev-mxnmlmhn-d",
+                "provider": "deepseekAgent",
+                "threadId": "5beff138-e74c-4866-8731-a2ae445d57df",
+                "turnId": "57f843a7-773b-4481-a153-f8cb0dd176b2",
+                "createdAt": "2026-12-14T18:48:29.723Z",
+                "type": "turn.completed",
+                "ok": true,
+                "stopReason": null,
+                "cost": null,
+                "providerInstanceId": "deepseek"
+              },
+              "seq": 46
+            }
+          },
+          "timeline": [
+            {
+              "at": 1797274107622,
+              "kind": "message",
+              "role": "user",
+              "messageKind": "text",
+              "text": "Use the checkpoint tool write_checkpoint_result to write the result file containing exactly CHECKPOI…"
+            },
+            {
+              "at": 1797274107723,
+              "kind": "runtime",
+              "type": "turn.started"
+            },
+            {
+              "at": 1797274108601,
+              "kind": "runtime",
+              "type": "session.model-variants"
+            },
+            {
+              "at": 1797274108607,
+              "kind": "runtime",
+              "type": "runtime.notice",
+              "message": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this."
+            },
+            {
+              "at": 1797274108607,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274108607,
+              "kind": "runtime",
+              "type": "session.started"
+            },
+            {
+              "at": 1797274109382,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "The user asks me to use the checkpoint tool to write \"CHECKPOINT_OK\" and then re…"
+            },
+            {
+              "at": 1797274109382,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274109382,
+              "kind": "runtime",
+              "type": "item.started",
+              "itemType": "tool",
+              "title": "mcp__checkpoint__write_checkpoint_result"
+            },
+            {
+              "at": 1797274109382,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274109382,
+              "kind": "runtime",
+              "type": "turn.progress"
+            },
+            {
+              "at": 1797274109385,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "tool",
+              "ok": true
+            },
+            {
+              "at": 1797274109712,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274109712,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274109744,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274109744,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "assistant_text"
+            },
+            {
+              "at": 1797274109744,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "text",
+              "text": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274109744,
+              "kind": "runtime",
+              "type": "turn.completed",
+              "ok": true,
+              "stopReason": null
+            },
+            {
+              "at": 1797274109745,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "digest",
+              "text": "[digest] · tools: mcp__checkpoint__write_checkpoint_result ×1 (from tool previews) · reply: CHECKPOI…"
+            }
+          ],
+          "turn": {
+            "requestedModel": "deepseek-official/deepseek-flash",
+            "usedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+            "fallbackNotice": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this.",
+            "sessionId": "c756c302-0cc8-44ce-8502-be8dc4b87f2e",
+            "messageId": "4ff4821d-0f95-478e-bd93-acefbeeb30b9",
+            "replyMatchedToken": true
+          },
+          "file": {
+            "present": true,
+            "content": "CHECKPOINT_OK",
+            "bytes": 13
+          },
+          "message": {
+            "persisted": true,
+            "text": "CHECKPOINT_DONE",
+            "at": 1797274109723,
+            "turnSucceeded": true
+          },
+          "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine deepseek --rounds 1 --dsh-home \"/Users/shu/.dsh\" --out /tmp/193-deepseek-rerun.json"
+        },
+        {
+          "engine": "deepseek",
+          "round": 9,
+          "status": "pass",
+          "wallTimeMs": 1958,
+          "coldStartMs": 983,
+          "checkpoints": [
+            {
+              "id": "session",
+              "label": "起手（session 建立）",
+              "pass": true,
+              "msFromSend": 1052,
+              "detail": "session.started (session.started)"
+            },
+            {
+              "id": "first_output",
+              "label": "首字（首个 token/工具调用）",
+              "pass": true,
+              "msFromSend": 1673,
+              "detail": "observed via item.started:tool"
+            },
+            {
+              "id": "tool_call",
+              "label": "中途工具调用（至少 1 次）",
+              "pass": true,
+              "msFromSend": 1676,
+              "detail": "successful tool call(s): 1; started: 1"
+            },
+            {
+              "id": "persist",
+              "label": "收尾落盘（结果文件 + 消息）",
+              "pass": true,
+              "msFromSend": 1938,
+              "detail": "message persisted (15 chars, token matched); result file matched (13 chars)"
+            }
+          ],
+          "failure": null,
+          "lastEvent": {
+            "kind": "runtime",
+            "receivedAt": 1797274112921,
+            "frame": {
+              "kind": "runtime",
+              "event": {
+                "eventId": "ev-mxnmloxz-d",
+                "provider": "deepseekAgent",
+                "threadId": "369e78fd-da57-4d2a-82a8-00089635bd44",
+                "turnId": "4989077b-f8f7-44f7-8959-90a7918baeee",
+                "createdAt": "2026-12-14T18:48:32.903Z",
+                "type": "turn.completed",
+                "ok": true,
+                "stopReason": null,
+                "cost": null,
+                "providerInstanceId": "deepseek"
+              },
+              "seq": 46
+            }
+          },
+          "timeline": [
+            {
+              "at": 1797274110978,
+              "kind": "message",
+              "role": "user",
+              "messageKind": "text",
+              "text": "Use the checkpoint tool write_checkpoint_result to write the result file containing exactly CHECKPOI…"
+            },
+            {
+              "at": 1797274111171,
+              "kind": "runtime",
+              "type": "turn.started"
+            },
+            {
+              "at": 1797274112009,
+              "kind": "runtime",
+              "type": "session.model-variants"
+            },
+            {
+              "at": 1797274112015,
+              "kind": "runtime",
+              "type": "runtime.notice",
+              "message": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this."
+            },
+            {
+              "at": 1797274112015,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274112015,
+              "kind": "runtime",
+              "type": "session.started"
+            },
+            {
+              "at": 1797274112635,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "The user asks to write checkpoint result containing exactly CHECKPOINT_OK, then …"
+            },
+            {
+              "at": 1797274112636,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274112636,
+              "kind": "runtime",
+              "type": "item.started",
+              "itemType": "tool",
+              "title": "mcp__checkpoint__write_checkpoint_result"
+            },
+            {
+              "at": 1797274112636,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274112636,
+              "kind": "runtime",
+              "type": "turn.progress"
+            },
+            {
+              "at": 1797274112639,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "tool",
+              "ok": true
+            },
+            {
+              "at": 1797274112893,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274112893,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274112921,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274112921,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "assistant_text"
+            },
+            {
+              "at": 1797274112921,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "text",
+              "text": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274112921,
+              "kind": "runtime",
+              "type": "turn.completed",
+              "ok": true,
+              "stopReason": null
+            },
+            {
+              "at": 1797274112921,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "digest",
+              "text": "[digest] · tools: mcp__checkpoint__write_checkpoint_result ×1 (from tool previews) · reply: CHECKPOI…"
+            }
+          ],
+          "turn": {
+            "requestedModel": "deepseek-official/deepseek-flash",
+            "usedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+            "fallbackNotice": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this.",
+            "sessionId": "598b2789-0a5b-400e-9a74-7706ba3d4a87",
+            "messageId": "60eeacde-32ed-4a85-a900-9f3734254f55",
+            "replyMatchedToken": true
+          },
+          "file": {
+            "present": true,
+            "content": "CHECKPOINT_OK",
+            "bytes": 13
+          },
+          "message": {
+            "persisted": true,
+            "text": "CHECKPOINT_DONE",
+            "at": 1797274112901,
+            "turnSucceeded": true
+          },
+          "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine deepseek --rounds 1 --dsh-home \"/Users/shu/.dsh\" --out /tmp/193-deepseek-rerun.json"
+        },
+        {
+          "engine": "deepseek",
+          "round": 10,
+          "status": "pass",
+          "wallTimeMs": 2287,
+          "coldStartMs": 985,
+          "checkpoints": [
+            {
+              "id": "session",
+              "label": "起手（session 建立）",
+              "pass": true,
+              "msFromSend": 1056,
+              "detail": "session.started (session.started)"
+            },
+            {
+              "id": "first_output",
+              "label": "首字（首个 token/工具调用）",
+              "pass": true,
+              "msFromSend": 1769,
+              "detail": "observed via item.started:tool"
+            },
+            {
+              "id": "tool_call",
+              "label": "中途工具调用（至少 1 次）",
+              "pass": true,
+              "msFromSend": 1771,
+              "detail": "successful tool call(s): 1; started: 1"
+            },
+            {
+              "id": "persist",
+              "label": "收尾落盘（结果文件 + 消息）",
+              "pass": true,
+              "msFromSend": 2257,
+              "detail": "message persisted (15 chars, token matched); result file matched (13 chars)"
+            }
+          ],
+          "failure": null,
+          "lastEvent": {
+            "kind": "runtime",
+            "receivedAt": 1797274116429,
+            "frame": {
+              "kind": "runtime",
+              "event": {
+                "eventId": "ev-mxnmlrn4-d",
+                "provider": "deepseekAgent",
+                "threadId": "88492483-5cc3-4468-842d-7bca4361d450",
+                "turnId": "25091963-1a05-4063-a795-e9c87c87182f",
+                "createdAt": "2026-12-14T18:48:36.400Z",
+                "type": "turn.completed",
+                "ok": true,
+                "stopReason": null,
+                "cost": null,
+                "providerInstanceId": "deepseek"
+              },
+              "seq": 46
+            }
+          },
+          "timeline": [
+            {
+              "at": 1797274114157,
+              "kind": "message",
+              "role": "user",
+              "messageKind": "text",
+              "text": "Use the checkpoint tool write_checkpoint_result to write the result file containing exactly CHECKPOI…"
+            },
+            {
+              "at": 1797274114346,
+              "kind": "runtime",
+              "type": "turn.started"
+            },
+            {
+              "at": 1797274115191,
+              "kind": "runtime",
+              "type": "session.model-variants"
+            },
+            {
+              "at": 1797274115198,
+              "kind": "runtime",
+              "type": "runtime.notice",
+              "message": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this."
+            },
+            {
+              "at": 1797274115198,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274115198,
+              "kind": "runtime",
+              "type": "session.started"
+            },
+            {
+              "at": 1797274115911,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "The instruction is simple: use checkpoint tool write_checkpoint_result with exac…"
+            },
+            {
+              "at": 1797274115911,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274115911,
+              "kind": "runtime",
+              "type": "item.started",
+              "itemType": "tool",
+              "title": "mcp__checkpoint__write_checkpoint_result"
+            },
+            {
+              "at": 1797274115911,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "activity",
+              "text": ""
+            },
+            {
+              "at": 1797274115911,
+              "kind": "runtime",
+              "type": "turn.progress"
+            },
+            {
+              "at": 1797274115913,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "tool",
+              "ok": true
+            },
+            {
+              "at": 1797274116386,
+              "kind": "runtime",
+              "type": "content.delta",
+              "delta": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274116386,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274116428,
+              "kind": "runtime",
+              "type": "thread.token-usage.updated"
+            },
+            {
+              "at": 1797274116429,
+              "kind": "runtime",
+              "type": "item.completed",
+              "itemType": "assistant_text"
+            },
+            {
+              "at": 1797274116429,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "text",
+              "text": "CHECKPOINT_DONE"
+            },
+            {
+              "at": 1797274116429,
+              "kind": "runtime",
+              "type": "turn.completed",
+              "ok": true,
+              "stopReason": null
+            },
+            {
+              "at": 1797274116429,
+              "kind": "message",
+              "role": "bot",
+              "messageKind": "digest",
+              "text": "[digest] · tools: mcp__checkpoint__write_checkpoint_result ×1 (from tool previews) · reply: CHECKPOI…"
+            }
+          ],
+          "turn": {
+            "requestedModel": "deepseek-official/deepseek-flash",
+            "usedModel": "[\"deepseek-account\",\"deepseek-flash\"]",
+            "fallbackNotice": "DeepSeek Harness no longer offers [\"deepseek-official\",\"deepseek-flash\"], so this conversation uses [\"deepseek-account\",\"deepseek-flash\"]. Choose another model for this bot to stop seeing this.",
+            "sessionId": "9974c55e-3895-4690-a424-c2cbcc79f52f",
+            "messageId": "c84d92d8-6967-415c-b696-f74e283450cb",
+            "replyMatchedToken": true
+          },
+          "file": {
+            "present": true,
+            "content": "CHECKPOINT_OK",
+            "bytes": 13
+          },
+          "message": {
+            "persisted": true,
+            "text": "CHECKPOINT_DONE",
+            "at": 1797274116399,
+            "turnSucceeded": true
+          },
+          "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine deepseek --rounds 1 --dsh-home \"/Users/shu/.dsh\" --out /tmp/193-deepseek-rerun.json"
+        }
+      ],
+      "rerunCommand": "cd workbench node --experimental-strip-types scripts/verify-engine-checkpoints.ts --engine deepseek --rounds 1 --dsh-home \"/Users/shu/.dsh\" --out /tmp/193-deepseek-rerun.json"
+    }
+  ]
+}

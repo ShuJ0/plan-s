@@ -1,0 +1,43 @@
+
+ RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/d6ec28fc-7d3e-43ce-a5d8-77ccfb0b837f/repo/workbench
+
+stdout | server/drivers/acp/deepseek.test.ts > DeepSeek Harness after a provider was added in dsh since its process started > sends the wire pair for the picker id and reports it on session.started
+[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 47 ms, session new 0 ms, config 0 calls 0 ms, prompt to first update 0 ms, total 97 ms, ended end_turn
+
+stdout | server/drivers/acp/deepseek.test.ts > DeepSeek Harness after a provider was added in dsh since its process started > never swaps a catalog model for another one: fails the stale process and retries on a fresh one
+[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 44 ms, session new 0 ms, config 0 calls 0 ms, prompt to first update 1 ms, total 94 ms, ended end_turn
+
+stdout | server/drivers/acp/deepseek.test.ts > DeepSeek Harness after a provider was added in dsh since its process started > never swaps a catalog model for another one: fails the stale process and retries on a fresh one
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, config 1 call 0 ms, no prompt, total 51 ms, ended rpc_error
+
+stdout | server/drivers/acp/deepseek.test.ts > DeepSeek Harness after a provider was added in dsh since its process started > never swaps a catalog model for another one: fails the stale process and retries on a fresh one
+[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 45 ms, session new 0 ms, config 1 call 0 ms, prompt to first update 0 ms, total 93 ms, ended end_turn
+
+stdout | server/drivers/acp/deepseek.test.ts > DeepSeek Harness when a turn's tools change > resumes the session in a fresh process instead of the one where it is still open
+[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 45 ms, session new 0 ms, config 0 calls 0 ms, prompt to first update 0 ms, total 97 ms, ended end_turn
+
+stdout | server/drivers/acp/deepseek.test.ts > DeepSeek Harness when a turn's tools change > resumes the session in a fresh process instead of the one where it is still open
+[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 45 ms, session resume 0 ms, config 0 calls 0 ms, prompt to first update 1 ms, total 93 ms, ended end_turn
+
+stdout | server/drivers/acp/deepseek.test.ts > DeepSeek Harness when the account stops offering the saved model > saves the fallback picker id and never sends the retired option again, across two cold starts
+[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 45 ms, session new 0 ms, config 0 calls 0 ms, prompt to first update 0 ms, total 93 ms, ended end_turn
+
+stdout | server/drivers/acp/deepseek.test.ts > DeepSeek Harness when the account stops offering the saved model > saves the fallback picker id and never sends the retired option again, across two cold starts
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 0 ms, total 47 ms, ended end_turn
+
+stdout | server/drivers/acp/deepseek.test.ts > DeepSeek Harness when the account stops offering the saved model > saves the fallback picker id and never sends the retired option again, across two cold starts
+[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 44 ms, session new 0 ms, config 0 calls 0 ms, prompt to first update 0 ms, total 91 ms, ended end_turn
+
+stdout | server/drivers/acp/deepseek.test.ts > DeepSeek Harness when the account stops offering the saved model > saves the fallback picker id and never sends the retired option again, across two cold starts
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1 ms, total 47 ms, ended end_turn
+
+ ✓ server/drivers/acp/deepseek.test.ts (70 tests) 3153ms
+     ✓ rejects within the timeout when dsh never answers  306ms
+ ✓ server/drivers/openai-compat.test.ts (63 tests) 231ms
+ ✓ scripts/testing/engine-checkpoints.test.ts (10 tests) 3ms
+
+ Test Files  3 passed (3)
+      Tests  143 passed (143)
+   Start at  02:48:51
+   Duration  4.69s (transform 732ms, setup 449ms, import 677ms, tests 3.39s, environment 0ms)
+

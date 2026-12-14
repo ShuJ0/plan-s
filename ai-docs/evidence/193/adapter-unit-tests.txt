@@ -1,0 +1,8 @@
+# focused checkpoint + DeepSeek ACP + OpenAI-compatible tests
+command: cd workbench && ./node_modules/.bin/vitest run scripts/testing/engine-checkpoints.test.ts server/drivers/acp/deepseek.test.ts server/drivers/openai-compat.test.ts --maxWorkers=4
+result: 3 files passed, 143 tests passed (10 checkpoint reducer + 70 DeepSeek ACP + 63 OpenAI-compatible)
+
+# Codex adapter tests (ambient shell proxy variables removed; they are not part of CI's environment)
+command: cd workbench && env -u NO_PROXY -u no_proxy -u HTTPS_PROXY -u https_proxy -u HTTP_PROXY -u http_proxy -u NODE_USE_ENV_PROXY ./node_modules/.bin/vitest run server/drivers/codex.test.ts --maxWorkers=2
+result: 1 file passed, 355 tests passed
+note: with this session's ambient NO_PROXY=https://... environment present, 2 proxy-env assertions in codex.test.ts fail (they assert the generated NO_PROXY string). Unrelated to #193; no Codex adapter code changed.
