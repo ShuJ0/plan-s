@@ -1,0 +1,19 @@
+$ ./node_modules/.bin/vitest run server/app-settings --maxWorkers=4
+
+ RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/0d354967-2d10-4e7f-a846-6ca49ea4fec3/plan-s/workbench
+
+ ✓ server/app-settings.e2e.test.ts (12 tests) 5876ms
+   ✓ a Full-access owner turn finds a safe setting, applies it with an applied card, and Undo restores the earlier value  357ms
+   ✓ a Full-access bot adds an AI engine at once with a saved key it never sees, Undo removes it, and removing one is left to the person  469ms
+   ✓ a window preference changes only while the app window's stream is open: refused with none, applied once one connects, refused after it closes, applied again on reconnect  813ms
+   ✓ a theme turn reads the guide, saves and wears a theme with a picture from its own folder, and only the person's windows hear of it  605ms
+ ✓ server/app-settings/places.test.ts (5 tests) 144ms
+ ✓ server/app-settings/host.test.ts (71 tests) 86ms
+ ✓ server/app-settings/picture-file.test.ts (7 tests) 12ms
+ ✓ server/app-settings/cards.test.ts (9 tests) 4ms
+
+ Test Files  5 passed (5)
+      Tests  104 passed (104)
+   Start at  01:33:42
+   Duration  8.46s (transform 1.17s, setup 591ms, import 1.47s, tests 6.12s, environment 0ms)
+

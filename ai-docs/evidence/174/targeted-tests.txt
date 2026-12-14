@@ -1,0 +1,71 @@
+$ ./node_modules/.bin/vitest run src/components/settings src/components/SettingsModal.search.test.ts src/components/SettingsModal.keys.dom.test.ts src/App.settings-links.test.ts src/locales src/components/UsageSection.bars.test.ts src/components/UsageSection.model-colors.test.ts src/components/UsageSection.botnames.test.ts src/components/ServerList.test.ts src/components/ConnectedWorkspacesSettings.test.ts server/app-settings/places.test.ts --maxWorkers=4
+ RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/0d354967-2d10-4e7f-a846-6ca49ea4fec3/plan-s/workbench
+ ✓ src/locales/vocabulary.test.ts (5 tests) 2180ms
+     ✓ hard-coded strings in src, server, electron and shared use the same words  2071ms
+ ✓ src/components/SettingsModal.connections.test.ts (10 tests) 1392ms
+     ✓ points OpenCode users at `opencode auth login` for other providers  1349ms
+ ✓ src/components/settings/StoragePage.dom.test.ts (7 tests) 2317ms
+     ✓ an owner or admin of a Cloud home: Storage is in the list, and opens on how full it is and its largest bots  1475ms
+ ✓ src/locales/server-lines.test.ts (8 tests) 711ms
+     ✓ every server line has German words, and the server uses each one  661ms
+ ✓ src/components/settings/SettingsWindow.peek.dom.test.ts (8 tests) 359ms
+ ✓ src/components/settings/settings-b1.test.ts (6 tests) 239ms
+ ✓ src/components/SettingsModal.i18n.test.ts (3 tests) 199ms
+ ✓ src/components/SettingsModal.keys.dom.test.ts (5 tests) 181ms
+ ✓ src/components/settings/place-switch.dom.test.ts (3 tests) 158ms
+ ✓ server/app-settings/places.test.ts (5 tests) 146ms
+ ✓ src/components/settings/settings-requests.dom.test.ts (2 tests) 125ms
+ ✓ src/locales/sent-keys.test.ts (2 tests) 80ms
+ ✓ src/locales/data-keys.test.ts (1 test) 77ms
+ ✓ src/locales/settings-words.test.ts (19 tests) 59ms
+ ✓ src/locales/trial-days.test.ts (3 tests) 44ms
+ ✓ src/components/ServerList.test.ts (6 tests) 44ms
+ ✓ src/locales/credential-store-words.test.ts (1 test) 42ms
+ ✓ src/locales/native-keys.test.ts (4 tests) 44ms
+ ✓ src/components/SettingsModal.search.test.ts (5 tests) 41ms
+ ✓ src/components/settings/SettingsWindow.test.ts (13 tests) 37ms
+ ✓ src/components/SettingsModal.decisionModel.test.ts (2 tests) 32ms
+ ✓ src/components/settings/StorageView.dom.test.ts (10 tests) 30ms
+ ✓ src/components/ConnectedWorkspacesSettings.test.ts (12 tests) 30ms
+stderr | src/App.settings-links.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+ ✓ src/App.settings-links.test.ts (1 test) 21ms
+stderr | unknown test
+- /src/components/onboarding/SignInPill.tsx
+- /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/0d354967-2d10-4e7f-a846-6ca49ea4fec3/plan-s/workbench/src/components/onboarding/FirstAiScreen.tsx
+- /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/0d354967-2d10-4e7f-a846-6ca49ea4fec3/plan-s/workbench/src/components/onboarding/WelcomeFlow.tsx
+- /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/0d354967-2d10-4e7f-a846-6ca49ea4fec3/plan-s/workbench/src/components/lazy-overlays.tsx
+- /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/0d354967-2d10-4e7f-a846-6ca49ea4fec3/plan-s/workbench/src/App.tsx
+- /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/0d354967-2d10-4e7f-a846-6ca49ea4fec3/plan-s/workbench/src/App.settings-links.test.ts
+    at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/0d354967-2d10-4e7f-a846-6ca49ea4fec3/plan-s/workbench/src/components/onboarding/FirstAiScreen.tsx:15:1
+    at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/0d354967-2d10-4e7f-a846-6ca49ea4fec3/plan-s/workbench/src/components/onboarding/WelcomeFlow.tsx:12:1 {
+      at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/0d354967-2d10-4e7f-a846-6ca49ea4fec3/plan-s/workbench/src/components/onboarding/FirstAiScreen.tsx:15:1
+      at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/0d354967-2d10-4e7f-a846-6ca49ea4fec3/plan-s/workbench/src/components/onboarding/WelcomeFlow.tsx:12:1
+}
+ ✓ src/locales/normal-mode-vocabulary.test.ts (4 tests) 17ms
+ ✓ src/locales/everyday-words.test.ts (6 tests | 3 todo) 16ms
+ ✓ src/components/settings/pages/AppPages.lend.dom.test.ts (3 tests) 16ms
+ ✓ src/components/settings/settings-index.test.ts (84 tests) 16ms
+ ✓ src/components/UsageSection.bars.test.ts (5 tests) 14ms
+ ✓ src/components/settings/SettingsPageHeader.test.ts (6 tests) 13ms
+ ✓ src/components/settings/SettingsUnreachable.dom.test.ts (2 tests) 12ms
+ ✓ src/locales/words.test.ts (3 tests) 11ms
+ ✓ src/components/settings/SignOutConfirm.dom.test.ts (2 tests) 11ms
+ ✓ src/components/UsageSection.botnames.test.ts (3 tests) 9ms
+ ✓ src/components/UsageSection.model-colors.test.ts (2 tests) 7ms
+ ✓ src/components/SettingsCard.dom.test.ts (2 tests) 7ms
+ ✓ src/components/settings/closed-scale.test.ts (70 tests) 7ms
+ ✓ src/components/SettingsPrimitives.test.ts (2 tests) 5ms
+ ✓ src/locales/departments.test.ts (2 tests) 6ms
+ ✓ src/components/SettingsModal.updates.test.ts (2 tests) 4ms
+ ✓ src/locales/welcome-words.test.ts (1 test) 3ms
+ ✓ src/locales/command-words.test.ts (2 tests) 3ms
+ ✓ src/components/settings/settings-places.test.ts (3 tests) 3ms
+ ✓ src/components/settings/settings-pages-preload.test.ts (1 test) 2ms
+ ✓ src/components/settings/account-summary.test.ts (1 test) 2ms
+ ✓ src/locales/screen-words.test.ts (1 test) 1ms
+ ✓ src/locales/vm-confirm.test.ts (1 test) 1ms
+ Test Files  47 passed (47)
+      Tests  346 passed | 3 todo (349)
+   Start at  01:33:08
+   Duration  21.75s (transform 3.76s, setup 3.76s, import 5.58s, tests 8.77s, environment 1.09s)

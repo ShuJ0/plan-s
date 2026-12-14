@@ -43,11 +43,21 @@ beforeEach(() => {
 });
 afterEach(async () => { await act(async () => root?.unmount()); root = null; host.remove(); document.body.innerHTML = ""; });
 
-async function mount() {
+async function mount(extra: Partial<typeof props> & { advanced?: boolean } = {}) {
   root = createRoot(host);
-  await act(async () => { root!.render(createElement(ServerList, props)); });
+  await act(async () => { root!.render(createElement(ServerList, { ...props, ...extra })); });
   await act(async () => { await Promise.resolve(); });
 }
+
+it("keeps Connect to another computer in Advanced and hides it in Simple", async () => {
+  await mount({ advanced: false });
+  expect(host.querySelector("[data-server-connect]")).toBeNull();
+  expect(row("vps")).toBeTruthy();
+  await act(async () => root?.unmount());
+  root = null;
+  await mount({ advanced: true });
+  expect(host.querySelector("[data-server-connect]")).toBeTruthy();
+});
 
 it("each saved server says how it is reached and how it is doing, with one thing to do when it needs the person", async () => {
   await mount();

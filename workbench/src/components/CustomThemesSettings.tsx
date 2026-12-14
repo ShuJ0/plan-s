@@ -86,6 +86,16 @@ function ThemeEditor({ id, act, onClose, onDelete }: { id: string; act: Act; onC
 
 const SHOWN_CHANGES = 6;
 
+/** Puts the app's look back to its default. Simple mode keeps this row without the custom-theme tools. */
+export function ResetLookRow({ onReset }: { onReset?: () => void } = {}) {
+  const keys = isMacPlatform() ? "⌘⌥⇧R" : "Ctrl+Alt+Shift+R";
+  return (
+    <SettingRow title={t("settings.customThemes.reset")} subtitle={t("settings.customThemes.resetHint", { keys })}>
+      <button type="button" className="ui-button" onClick={() => { resetLook(); onReset?.(); }}>{t("settings.customThemes.reset")}</button>
+    </SettingRow>
+  );
+}
+
 function changeText(item: ThemeHistoryItem): string {
   const name = item.name ?? "";
   switch (item.kind) {
@@ -171,8 +181,6 @@ export function CustomThemesSettings() {
         {t("common.undo")}
       </button></>);
   });
-  const keys = isMacPlatform() ? "⌘⌥⇧R" : "Ctrl+Alt+Shift+R";
-
   return (<>
     <SettingsGroup label={t("settings.customThemes.title")} block="custom-themes" description={t("settings.customThemes.description")}
       actions={<>
@@ -199,9 +207,7 @@ export function CustomThemesSettings() {
               </SettingRow>
             )
         ))}
-        <SettingRow title={t("settings.customThemes.reset")} subtitle={t("settings.customThemes.resetHint", { keys })}>
-          <button type="button" className="ui-button" onClick={() => { resetLook(); void refresh(); }}>{t("settings.customThemes.reset")}</button>
-        </SettingRow>
+        <ResetLookRow onReset={() => void refresh()} />
       </SettingsRows>
     </SettingsGroup>
     <LookHistory items={history} act={act} />

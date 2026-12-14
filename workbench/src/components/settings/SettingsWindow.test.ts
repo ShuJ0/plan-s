@@ -72,13 +72,18 @@ describe("the Settings window", () => {
     expect(render("appearance")).toContain("Workbench on this device");
   });
 
-  it("keeps the rows a Simple person needs: language and notifications on This app", () => {
-    fixture.advanced = false;
-    const app = render("app");
-    expect(app).toContain('data-settings-block="typing"');
-    expect(app).toContain("Updates, language, notifications and help.");
-    fixture.advanced = true;
-    expect(render("app")).not.toContain('data-settings-block="typing"');
+  it("keeps language and notifications on This app in one fixed place in both modes, never on General", () => {
+    for (const advanced of [false, true]) {
+      fixture.advanced = advanced;
+      const app = render("app");
+      expect(app).toContain('data-settings-block="language"');
+      expect(app).toContain('data-settings-block="notifications"');
+      expect(app).toContain("Updates, language, notifications and help.");
+      const general = render("general");
+      expect(general).not.toContain('data-settings-block="language"');
+      expect(general).not.toContain('data-settings-block="notifications"');
+      expect(general).not.toContain("App language");
+    }
   });
 
   it("lands a link to a page Simple doesn't list there, marked as an Advanced setting, and stays in Simple", () => {
@@ -174,4 +179,3 @@ describe("the outer menu", () => {
     expect(rows.find((item) => item.key === "support")?.separatorBefore).toBe(true);
   });
 });
-

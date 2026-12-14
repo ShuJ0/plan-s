@@ -54,8 +54,8 @@ describe("the pages", () => {
     expect(resolveSettingsTarget("import", simple)).toEqual({ page: "overview" });
     expect(resolveSettingsTarget("decisionModel", simple)).toEqual({ page: "ai", anchor: "routing", advanced: true });
     expect(resolveSettingsTarget("phone", simple)).toEqual({ page: "overview" });
-    expect(resolveSettingsTarget("notifications", simple), "the notifications status, where each mode shows it").toEqual({ page: "app", anchor: "notification-status" });
-    expect(resolveSettingsTarget("notifications", fullContext())).toEqual({ page: "general", anchor: "notification-status" });
+    expect(resolveSettingsTarget("notifications", simple), "notifications stay on This app in both modes").toEqual({ page: "app", anchor: "notification-status" });
+    expect(resolveSettingsTarget("notifications", fullContext())).toEqual({ page: "app", anchor: "notification-status" });
     expect(needsAdvanced({ page: "general" }, fullContext())).toBe(false);
   });
 
@@ -147,7 +147,10 @@ describe("search", () => {
   });
 
   it.each(["spending", "cost", "tokens"])("puts Spending first for “%s”", (query) => expect(first(query)?.page).toBe("usage"));
-  it.each(["notifications", "sounds"])("puts General › Notifications first for “%s”", (query) => expect(first(query)?.anchor).toBe("notifications"));
+  it.each(["notifications", "sounds"])("puts This app › Notifications first for “%s”", (query) => {
+    expect(first(query)?.page).toBe("app");
+    expect(first(query)?.anchor).toBe("notifications");
+  });
   it.each(["password", "login"])("puts Vault first for “%s”", (query) => expect(first(query)?.page).toBe("vault"));
   it.each(["dark mode", "night mode"])("puts Light or dark first for “%s”", (query) => expect(first(query)?.id).toBe("light-dark"));
 
@@ -187,9 +190,34 @@ describe("search", () => {
       expect(SETTINGS_PAGES.some((page) => page.id === entry.page), entry.id).toBe(true);
     }
   });
+
+  it("finds every page and every row by its label, with its anchor", () => {
+    const contexts = [
+      fullContext(),
+      fullContext({ desktop: false, here: false, cloud: true, admin: true, environments: false }),
+      fullContext({ desktop: false, here: false, cloud: true, team: true, admin: true, environments: false }),
+      fullContext({ desktop: true, here: false, cloud: false }),
+      fullContext({ skills: true }),
+      fullContext({ storage: true }),
+      fullContext({ installations: true }),
+    ];
+    const search = (query: string, ctx: SettingsContext) =>
+      searchSettings(query, ctx, (entry) => t(entry.labelKey), (page) => t(page.labelKey));
+    for (const page of SETTINGS_PAGES) {
+      const ctx = contexts.find((candidate) => page.when(candidate));
+      expect(ctx, `a context where ${page.id} shows`).toBeTruthy();
+      expect(search(t(page.labelKey), ctx!).some((hit) => hit.entry.page === page.id && !hit.entry.jump), page.id).toBe(true);
+    }
+    expect(search("overview", fullContext()).some((hit) => hit.entry.id === "page:overview")).toBe(true);
+    expect(search("this app", fullContext()).some((hit) => hit.entry.id === "page:app")).toBe(true);
+    for (const entry of SETTINGS_INDEX) {
+      const matches = contexts.flatMap((ctx) => search(t(entry.labelKey), ctx).filter((hit) => hit.entry.id === entry.id));
+      expect(matches.length, `search finds ${entry.id} by its label`).toBeGreaterThan(0);
+      expect(matches[0]!.entry.anchor, entry.id).toBe(entry.anchor);
+    }
+  });
 });
 
 it("the boot-light page list names every Settings page and no other", () => {
   expect([...SETTINGS_PAGE_IDS].sort()).toEqual(SETTINGS_PAGES.map((page) => page.id).sort());
 });
-

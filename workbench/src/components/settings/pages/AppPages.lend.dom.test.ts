@@ -9,7 +9,7 @@ import { setLocale } from "@/lib/i18n";
 let advanced = false;
 vi.mock("../settings-shell", () => ({ useSettingsShell: () => ({
   ctx: { desktop: true, advanced, client: false, home: false, here: true, cloud: false },
-  place: { kind: "server", name: "hetzner-1", color: null, named: true }, go: vi.fn(),
+  page: "app", anchor: null, place: { kind: "server", name: "hetzner-1", color: null, named: true }, go: vi.fn(),
 }) }));
 vi.mock("../settings-context", () => ({ useOtherPlaces: () => [], versionLine: () => "Workbench 0.1.178" }));
 vi.mock("../inert", () => ({ useSwitchToComputer: () => ({ name: "This computer" }), InertRow: ({ title }: { title: string }) => createElement("div", { "data-inert": title }) }));

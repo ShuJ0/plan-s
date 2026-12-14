@@ -10,9 +10,10 @@ vi.mock("react", async original => ({ ...await original<typeof import("react")>(
   useEffect: (effect: EffectCallback) => { f.effects.push(effect); },
 }));
 const config = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
+const mode = vi.hoisted(() => ({ advanced: true }));
 vi.mock("@/state/store", () => ({ useStore: () => ({ state: { config: config.value }, dispatch: () => {} }) }));
 // This computer's environments are an Advanced section.
-vi.mock("@/lib/interface-mode", async original => ({ ...await original<typeof import("@/lib/interface-mode")>(), useAdvancedMode: () => true }));
+vi.mock("@/lib/interface-mode", async original => ({ ...await original<typeof import("@/lib/interface-mode")>(), useAdvancedMode: () => mode.advanced }));
 import { ConnectedWorkspacesSettings } from "./ConnectedWorkspacesSettings";
 
 type Node = ReactElement<{ children?: ReactNode; onClick?: () => void; "aria-label"?: string;
@@ -44,7 +45,7 @@ beforeEach(() => {
   f.values = []; f.index = 0; f.effects = [];
   stub(); setLocale("en");
 });
-afterEach(() => { vi.unstubAllGlobals(); setLocale("en"); config.value = {}; });
+afterEach(() => { vi.unstubAllGlobals(); setLocale("en"); config.value = {}; mode.advanced = true; });
 
 const LOCAL_ENV = { id: "env-1", kind: "local", name: "Work", dataDir: "/home/me/.openmausbot-work", missing: false };
 const GONE_ENV = { id: "env-2", kind: "local", name: "Old", dataDir: "/home/me/.openmausbot-old", missing: true };
@@ -71,6 +72,17 @@ it("lists the servers, then local environments (Advanced) with their folders, ma
   expect(html).toContain("/home/me/.openmausbot-work");
   expect(html.match(/ · missing/g)).toHaveLength(1);
   expect(html).toContain("bots.example.test · HTTPS");
+});
+
+it("Simple keeps the places and lending, but no Connect to another computer or New environment", async () => {
+  mode.advanced = false;
+  await stubEnvironments(); await mount();
+  const { html } = render();
+  expect(html).toContain("bots.example.test");
+  expect(html).toContain('aria-label="Switch to VPS"');
+  expect(html).not.toContain("Connect to another computer");
+  expect(html).not.toContain("New environment");
+  expect(html).not.toContain("Environments on this computer");
 });
 
 it("hides local environments and the create form in a dev build", async () => {
