@@ -1,0 +1,43 @@
+{
+  "bad": {
+    "status": 401,
+    "ok": false,
+    "reason": "rejected"
+  },
+  "good": {
+    "status": 200,
+    "ok": true,
+    "models": [
+      "deepseek-flash",
+      "deepseek-v4-pro"
+    ]
+  },
+  "added": {
+    "status": 201,
+    "instanceId": "openai-compat-9555c252-552f-4d42-aa05-4d8c955a347d",
+    "defaultModel": "deepseek-flash",
+    "options": [
+      "deepseek-flash",
+      "deepseek-v4-pro"
+    ],
+    "snapshot": {
+      "state": "available",
+      "authenticated": true,
+      "version": null,
+      "billing": "metered"
+    }
+  },
+  "check": {
+    "status": 200,
+    "ok": true
+  },
+  "providerRequests": [
+    {
+      "path": "/v1/chat/completions",
+      "authOk": true,
+      "model": "deepseek-flash",
+      "stream": false
+    }
+  ],
+  "placeholderLlamaUsed": false
+}

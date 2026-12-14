@@ -332,3 +332,56 @@ describe("a hosted place's admin", () => {
     expect(f.checks).toEqual([]);
   });
 });
+
+describe("the first screen's five engine states", () => {
+  const unknown = { ...claude(false), instanceId: "checking", driverKind: "kimiAgent", displayName: "Kimi", snapshot: { state: "unknown" } } as unknown as InstanceInfo;
+  const broken = { ...claude(false), instanceId: "broken", driverKind: "grokAgent", displayName: "Grok", snapshot: { state: "unavailable", reason: "boom" } } as unknown as InstanceInfo;
+
+  it("shows one sentence and two paths when nothing is installed, without the three brand logos or a free offer", async () => {
+    f.state = { ...f.state, instances: [claude(false)] };
+    await show();
+    expect(host.querySelector("[data-first-empty]")).not.toBeNull();
+    expect(text()).toContain("We don't provide models. Use an account you already have.");
+    expect(button("Install one")).toBeDefined();
+    expect(button("Use an access key")).toBeDefined();
+    expect(button("Sign in with Claude")).toBeUndefined();
+    expect(button("Install Claude")).toBeUndefined();
+    expect(text()).not.toMatch(/free/i);
+    expect(host.querySelector("[data-first-ais]")).toBeNull();
+  });
+
+  it("sorts usable, confirming and signed out first, keeps three options, and never shows missing auth as signed out", async () => {
+    f.state = { ...f.state, instances: [broken, signIn(), unknown, freeOpenCode] };
+    await show();
+    const rows = [...host.querySelectorAll("[data-first-option]")];
+    expect(rows.map((row) => row.getAttribute("data-first-state"))).toEqual(["usable", "confirming", "signed-out"]);
+    expect(rows[0]!.textContent).toContain("Ready");
+    expect(rows[1]!.textContent).toContain("Checking…");
+    expect(rows[2]!.textContent).toContain("Sign in required");
+
+    f.state = { ...f.state, instances: [{ ...claude(false), snapshot: { state: "available" } }] };
+    await show();
+    const row = host.querySelector("[data-first-option]")!;
+    expect(row.getAttribute("data-first-state")).toBe("confirming");
+    expect(row.textContent).toContain("Checking…");
+    expect(row.textContent).not.toContain("Sign in required");
+  });
+
+  it("shows an engine that can't start as such, never as ready, and offers another", async () => {
+    f.state = { ...f.state, instances: [freeOpenCode, broken] };
+    await show();
+    const row = host.querySelector('[data-first-option="broken"]');
+    expect(row?.getAttribute("data-first-state")).toBe("failed");
+    expect(row?.textContent).toContain("Can't start");
+    expect(row?.textContent).not.toContain("Ready");
+    expect([...host.querySelectorAll("[data-first-option] button")].length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("opens the direct access-key panel from the empty state", async () => {
+    f.state = { ...f.state, instances: [claude(false)] };
+    await show();
+    await press("Use an access key");
+    expect(host.querySelector("[data-access-key-dialog]")).not.toBeNull();
+    expect(text()).toContain("DeepSeek");
+  });
+});

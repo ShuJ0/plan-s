@@ -150,7 +150,7 @@ export interface WireInstance {
   displayName: string;
   readOnly?: boolean;
   snapshot: {
-    state: "available" | "unavailable";
+    state: "available" | "unavailable" | "unknown";
     /** Why it can't be used, in plain words. */
     reason?: string;
     authenticated?: boolean;
@@ -163,6 +163,8 @@ export interface WireInstance {
 /** GET /api/instances. */
 export interface InstancesResponse {
   instances: WireInstance[];
+  /** True while the start-up read has not probed every engine yet (unknown snapshots or last run's status). */
+  provisional?: boolean;
 }
 
 /** GET /api/auth/session for a caller on this computer with no session. */

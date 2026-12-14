@@ -10,6 +10,7 @@ import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 import { EXIT, HeadlessError } from "../server/headless/args.ts";
 import { runHeadlessCommand } from "../server/headless/main.ts";
 import { removeTempDir, waitForExit } from "../server/testing/cleanup.ts";
+import { waitForEnginesSettled } from "../server/testing/engine-settle.ts";
 import { hostTimeout } from "../server/testing/host-timeout.ts";
 import { freePortBlock } from "../server/testing/ports.ts";
 import type { handleToolCall, request } from "./mcp-server.ts";
@@ -448,6 +449,9 @@ export async function launchVerificationServer(
       if (Date.now() >= deadline) throw new Error(`verification server did not become ready; see ${logPath}${logTail()}`);
       await new Promise((resolve) => setTimeout(resolve, 150));
     }
+    // Tests read final engine states and defaults as soon as launch returns; give the background start-up read its
+    // brief window to settle (the product list endpoint itself still answers immediately).
+    await waitForEnginesSettled(url, { signal, timeoutMs: Math.max(1, deadline - Date.now()) });
   } catch (error) {
     await waitForExit(child, { signal: "SIGTERM" });
     await removeTempDir(dataDir);

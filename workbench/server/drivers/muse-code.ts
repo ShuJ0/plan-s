@@ -759,7 +759,7 @@ export const MuseCodeDriver: ProviderDriver<MuseConfig> = {
         version ??= await probeVersion();
         if (version === null) {
           version = undefined;
-          return { state: "unavailable", reason: "Muse Code isn't installed on this computer.", authenticated: false };
+          return { state: "unavailable", reason: "Muse Code isn't installed on this computer." };
         }
         if (!signedIn()) {
           return { state: "unavailable", reason: "Sign in to Muse Code: run `muse login` in a terminal.", authenticated: false, version };

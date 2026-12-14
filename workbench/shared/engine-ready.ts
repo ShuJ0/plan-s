@@ -9,7 +9,7 @@ export interface EngineReadiness {
   driverKind: string;
   access?: string;
   snapshot: {
-    state: "available" | "unavailable";
+    state: "available" | "unavailable" | "unknown";
     authenticated?: boolean;
     /** Found installed, but its checks could not finish: its sign-in is not known yet. */
     unverified?: true;

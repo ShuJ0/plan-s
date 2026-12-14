@@ -2,10 +2,11 @@
 // The handle gate refuses live-app URLs and stopped fixtures. All profile,
 // bot and onboarding writes below stay inside that launch's disposable home.
 import assert from "node:assert/strict";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { runControlOmb } from "./control-omb.ts";
+import { agentBrowser, sessionEnv } from "./testing/control-omb-ui.ts";
 import { TOUR_STEPS } from "../src/lib/guided-tour.ts";
 
 const handle = process.argv[2];
@@ -36,11 +37,17 @@ const evidence = resolve(".omb-scratch/verify-evidence/onboarding");
 mkdirSync(evidence, { recursive: true });
 const screenshot = (name: string) => ui("screenshot", "--out", resolve(evidence, `${name}.png`));
 const openSettings = async () => {
-  await click("Onboarding fixture");
+  // Replay app tour lives in Advanced mode's app page (shown as This browser in the browser fixture) and the profile
+  // menu leading to Settings only exists there; turn it on without losing the current page.
+  await evaluate("localStorage.setItem('omb-advanced-mode','1'); window.dispatchEvent(new StorageEvent('storage',{key:'omb-advanced-mode',storageArea:localStorage})); true");
+  await delay(300);
+  if ((await snapshot()).includes("Onboarding fixture")) await click("Onboarding fixture");
   await click("Settings");
-  // Simple Settings keeps the replay with the version, on Updates; it reopens on the page it was left on.
-  await delay(400);
-  if (!(await snapshot()).includes("Replay app tour")) await click("Updates");
+  await textVisible("Close settings");
+  await delay(200);
+  if (!(await snapshot()).includes("Replay app tour")) {
+    await evaluate("[...document.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith('This browser'))?.click(); true");
+  }
   await textVisible("Replay app tour");
 };
 const holdConfigWrite = () => evaluate(`(() => {
@@ -111,7 +118,7 @@ console.log("PASS connected default selected automatically; first message succee
 // The app tour still runs from Settings. Complete every live-interface step and verify its server record. A missing
 // optional browser tab may skip itself, but every required anchor must work.
 await openSettings();
-await click("Replay app tour");
+await click("Replay");
 for (const step of TOUR_STEPS) {
   if ((await config()).onboarding.hintsSeen.includes(step.id)) continue;
   await poll(() => evaluate("Boolean(document.querySelector('[data-tour-card] button'))"), true, step.id);
@@ -126,7 +133,7 @@ assert.equal(await evaluate("document.querySelectorAll('[data-welcome], [data-to
 console.log("PASS full app tour from Settings, saved progress, reload stays dismissed");
 
 await openSettings();
-await click("Replay app tour");
+await click("Replay");
 await textVisible("This is where you talk to your bots");
 await holdConfigWrite();
 await click("Next");
@@ -154,12 +161,103 @@ await evaluate(`(() => {
   };
   return true;
 })()`);
-await click("Replay app tour");
+await click("Replay");
 await textVisible("Couldn't save your progress");
-await click("Replay app tour");
+await click("Replay");
 await textVisible("This is where you talk to your bots");
 await click("Skip tour");
 await poll(async () => (await config()).onboarding.hintsSeen.filter((id: string) => id.startsWith("tour.")).length, TOUR_STEPS.length, "legacy replay saved");
 console.log("PASS legacy-install replay and failed replay retry");
 await screenshot("complete");
+
+// The first screen's five engine states and the empty state's one sentence + two paths.
+// Make the fixture's only available AI fail to start, then reload into the first-run screen.
+const prepared = await evaluate(`(async () => {
+  const patch = await fetch('/api/instances/claude', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cli: '/nonexistent/omb-verify-missing-claude' }) });
+  if (!patch.ok) return { ok: false, step: 'patch', status: patch.status, body: await patch.text() };
+  const cfg = await fetch('/api/config', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ onboarding: { completedAt: '', version: 0 } }) });
+  return { ok: cfg.ok, step: 'config', status: cfg.status };
+})()`);
+assert.equal(prepared.ok, true, `preparing the empty first screen: ${JSON.stringify(prepared)}`);
+await evaluate("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('omb-advanced-mode', '0'); setTimeout(() => { location.search = '?onboarding=1'; }, 0); true");
+await poll(async () => Boolean(await evaluate("Boolean(document.querySelector('[data-first-option]'))")), true, "first screen options");
+
+const fixtureEngine = (instanceId: string, driverKind: string, displayName: string, snapshot: Record<string, unknown>, extra: Record<string, unknown> = {}) => ({
+  instanceId, driverKind, displayName, snapshot, access: "subscription", install: { docsUrl: "https://example.test" },
+  models: { default: snapshot.state === "available" ? "fixture-model" : "", options: snapshot.state === "available" ? [{ id: "fixture-model", label: "Fixture" }] : [] },
+  ...extra,
+});
+const usable = fixtureEngine("free-usable", "opencodeGo", "OpenCode", { state: "available", authenticated: true, freeFallback: true });
+const confirming = fixtureEngine("checking", "kimiAgent", "Kimi", { state: "unknown" });
+const signedOut = fixtureEngine("signed", "claudeAgent", "Claude", { state: "available", authenticated: false }, { authentication: { method: "paste-code" } });
+const failed = fixtureEngine("broken", "grokAgent", "Grok", { state: "unavailable", reason: "boom" });
+const noEngine = (id: string, kind: string, name: string) => fixtureEngine(id, kind, name, { state: "unavailable", reason: "missing" });
+
+await evaluate(`(() => {
+  const original = window.fetch.bind(window);
+  window.__fakeInstances = ${JSON.stringify([usable, confirming, signedOut, failed])};
+  window.fetch = (input, init) => {
+    if (String(input).split("?")[0].endsWith("/api/instances")) {
+      return Promise.resolve(Response.json({ instances: window.__fakeInstances, provisional: false, claudeSignIn: "in-app" }));
+    }
+    return original(input, init);
+  };
+  window.dispatchEvent(new Event("focus"));
+  return true;
+})()`);
+await textVisible("Checking…");
+const statesA = await evaluate("[...document.querySelectorAll('[data-first-option]')].map((node) => ({ id: node.dataset.firstOption, state: node.dataset.firstState, text: node.textContent }))");
+assert.deepEqual(statesA.map((row: { state: string }) => row.state), ["usable", "confirming", "signed-out"], JSON.stringify(statesA));
+assert.ok(statesA[1].text.includes("Checking…"));
+assert.ok(statesA[2].text.includes("Sign in required"));
+await screenshot("first-states-usable-confirming-signed-out");
+
+await evaluate(`window.__fakeInstances = ${JSON.stringify([usable, confirming, failed])}; document.querySelector('[data-sign-in="confirming"]').click(); true`);
+await textVisible("Can't start");
+const statesB = await evaluate("[...document.querySelectorAll('[data-first-option]')].map((node) => ({ id: node.dataset.firstOption, state: node.dataset.firstState, text: node.textContent }))");
+assert.deepEqual(statesB.map((row: { state: string }) => row.state), ["usable", "confirming", "failed"], JSON.stringify(statesB));
+assert.ok(statesB[2].text.includes("Can't start") && !statesB[2].text.includes("Ready"));
+await screenshot("first-states-usable-confirming-failed");
+
+await evaluate(`window.__fakeInstances = ${JSON.stringify([noEngine("a", "claudeAgent", "Claude"), noEngine("b", "codex", "ChatGPT")])}; document.querySelector('[data-sign-in="confirming"]').click(); true`);
+await textVisible("We don't provide models. Use an account you already have.");
+const emptyState = await evaluate(`(() => {
+  const box = document.querySelector('[data-first-empty]');
+  if (!box) return null;
+  return {
+    text: box.textContent,
+    buttons: [...box.querySelectorAll('button')].map((node) => node.textContent.trim()),
+    brands: document.querySelectorAll('[data-first-ais] button').length,
+  };
+})()`);
+assert.ok(emptyState, "empty state is shown with no engine installed");
+assert.ok(emptyState.text.includes("We don't provide models. Use an account you already have."));
+assert.ok(emptyState.buttons.includes("Install one") && emptyState.buttons.includes("Use an access key"));
+assert.equal(emptyState.buttons.join(" ").includes("free"), false, "no free offer in the empty state");
+assert.equal(emptyState.brands, 0, "no three-brand sign-in pills in the empty state");
+await screenshot("first-empty");
+await evaluate("document.querySelector('[data-first-key]').click(); true");
+await textVisible("DeepSeek");
+assert.ok((await snapshot()).includes("Use an access key"), "the access-key path opens its own panel");
+await delay(500);
+await screenshot("first-empty-access-key");
+await evaluate("document.querySelector('[data-access-key-dialog] [aria-label=Close]')?.click(); true");
+
+// 360px: the empty state and the access-key panel fit without horizontal overflow.
+const uiHandle = JSON.parse(readFileSync(handle, "utf8")) as { binary: string; home: string; session: string; chrome: string | null };
+await agentBrowser(uiHandle.binary, sessionEnv(uiHandle), ["set", "viewport", "360", "800"]);
+await delay(400);
+const emptyOverflow = await evaluate("(() => ({ width: window.innerWidth, scroll: document.documentElement.scrollWidth, body: document.body.scrollWidth }))()");
+assert.ok(emptyOverflow.width <= 360 && emptyOverflow.scroll <= emptyOverflow.width && emptyOverflow.body <= emptyOverflow.width,
+  `empty state overflows at 360px: ${JSON.stringify(emptyOverflow)}`);
+await screenshot("first-empty-360");
+await evaluate("document.querySelector('[data-first-key]').click(); true");
+await delay(500);
+const panelOverflow = await evaluate("(() => ({ width: window.innerWidth, scroll: document.documentElement.scrollWidth, body: document.body.scrollWidth }))()");
+assert.ok(panelOverflow.width <= 360 && panelOverflow.scroll <= panelOverflow.width && panelOverflow.body <= panelOverflow.width,
+  `access-key panel overflows at 360px: ${JSON.stringify(panelOverflow)}`);
+await screenshot("first-empty-access-key-360");
+assert.equal(await evaluate("Boolean(document.querySelector('[data-access-key-panel]'))"), true);
+console.log("PASS first screen five states, the empty state's one line + two paths, and 360px with no overflow");
+
 console.log(JSON.stringify({ ok: true, evidence, config: (await config()).onboarding }));

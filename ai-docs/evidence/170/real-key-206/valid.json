@@ -1,0 +1,112 @@
+{
+  "mode": "valid",
+  "startedAt": "2026-12-14T13:12:41.087Z",
+  "totalWallMs": 2283,
+  "steps": [
+    {
+      "step": 1,
+      "action": "click the setup card",
+      "ms": 30
+    },
+    {
+      "step": 2,
+      "action": "click Use an access key",
+      "ms": 10
+    },
+    {
+      "step": 3,
+      "action": "enter access key",
+      "ms": 13
+    },
+    {
+      "step": 4,
+      "action": "click Connect",
+      "ms": 11
+    },
+    {
+      "step": 5,
+      "action": "set bot Pepper model to deepseek-flash",
+      "ms": 9
+    },
+    {
+      "step": 6,
+      "action": "type message in \"Message Pepper\"",
+      "ms": 37
+    },
+    {
+      "step": 7,
+      "action": "press Enter to send",
+      "ms": 24
+    }
+  ],
+  "keyLength": 35,
+  "fixtureSetup": "claude CLI pointed to a missing path so no usable engine remained; page reloaded; card shown (not counted in steps)",
+  "probe": {
+    "add": {
+      "defaultModel": "deepseek-flash",
+      "http": 201,
+      "instanceId": "openai-compat-f97a5b6c-2cd3-4a3d-993b-a6d3596b5e93",
+      "options": [
+        "deepseek-flash",
+        "deepseek-v4-pro"
+      ],
+      "snapshot": {
+        "authenticated": true,
+        "state": "available"
+      }
+    },
+    "check": {
+      "http": 200,
+      "ok": true
+    },
+    "keyTest": {
+      "http": 200,
+      "models": [
+        "deepseek-flash",
+        "deepseek-v4-pro"
+      ],
+      "ok": true,
+      "reason": null,
+      "status": null
+    }
+  },
+  "addedInstance": {
+    "instanceId": "openai-compat-f97a5b6c-2cd3-4a3d-993b-a6d3596b5e93",
+    "displayName": "DeepSeek",
+    "driverKind": "openai-compat",
+    "url": "https://api.deepseek.com/v1",
+    "modelsDefault": "deepseek-flash",
+    "modelsOptions": [
+      "deepseek-flash",
+      "deepseek-v4-pro"
+    ],
+    "snapshot": {
+      "state": "available",
+      "authenticated": true,
+      "billing": "metered"
+    }
+  },
+  "modelSwitch": "api-bot-model-selection",
+  "botAfter": {
+    "id": "04eab70c-9c1b-4d4a-bcbe-078947a43c60",
+    "name": "Pepper",
+    "modelSelection": {
+      "instanceId": "openai-compat-f97a5b6c-2cd3-4a3d-993b-a6d3596b5e93",
+      "model": "deepseek-flash"
+    },
+    "threadId": "381da74e-0497-4f55-8476-0cabf99bcd9f"
+  },
+  "cardClearedMs": 655,
+  "cardStillAbsentAfterReply": true,
+  "sentMessage": "只回复两个字：成功",
+  "reply": {
+    "text": "成功",
+    "at": 1797253962948,
+    "turnSucceeded": true
+  },
+  "replyWallFromSendMs": 1324,
+  "screenshots": [
+    "valid-card-cleared.png",
+    "valid-reply.png"
+  ]
+}

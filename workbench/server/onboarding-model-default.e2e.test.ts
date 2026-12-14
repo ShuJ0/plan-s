@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { waitForExit } from "./testing/cleanup.ts";
+import { waitForEnginesSettled } from "./testing/engine-settle.ts";
 
 const EMPTY = { instanceId: "", model: "" };
 const DEFAULT = { instanceId: "claude", model: "claude-sonnet-5-5" };
@@ -66,6 +67,7 @@ async function withUnselectedStarter(check: (fixture: Fixture) => Promise<void>)
     await expect.poll(async () => {
       try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
     }, { timeout: 20_000 }).toBe(true);
+    await waitForEnginesSettled(url, { timeoutMs: 20_000 });
   };
   try {
     await check({ api, request, saved, restart,

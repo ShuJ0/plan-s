@@ -93,6 +93,17 @@ describe("the setup panel", () => {
     expect(host.querySelector("[data-connect-ai]")).not.toBeNull();
   });
 
+  it("opens the direct access-key panel from Use an access key, and goes back to the two paths", async () => {
+    f.instances = [engine(false, false)];
+    await act(async () => root.render(createElement(ConfigureAiPanel, { onClose: vi.fn(), onVerified: vi.fn() })));
+    await act(async () => host.querySelector<HTMLButtonElement>("[data-configure-ai-key]")!.click());
+    expect(host.querySelector("[data-access-key-panel]")).not.toBeNull();
+    const back = [...host.querySelectorAll<HTMLButtonElement>("[data-access-key-panel] button")].find((node) => node.textContent?.trim() === "Back");
+    expect(back).toBeDefined();
+    await act(async () => back!.click());
+    expect(host.querySelector("[data-configure-ai-empty]")).not.toBeNull();
+  });
+
   it("hands over once the engine answered one tiny test message", async () => {
     const onVerified = vi.fn();
     f.instances = [engine(true, true)];

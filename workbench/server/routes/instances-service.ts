@@ -33,7 +33,7 @@ import { instanceConfigs, persistableInstanceConfigs, saveConfig, withInstanceCl
 import { addEndpoint, addEndpointSchema, changeEndpointAddress, endpointBaseUrl, endpointModelsReadable, isAddedEndpoint, localServerAlreadyAdded, withEndpointUrls } from "../openai-compat-endpoints.ts";
 import { CustomHeaderValidationError, mergeCustomHeadersPatch } from "../drivers/openai-compat-headers.ts";
 import { findOllama, probeOllama } from "../drivers/ollama.ts";
-import type { InstanceConfigMap, ModelSelection, ProviderInstance } from "../contracts.ts";
+import type { InstanceConfigMap, ModelSelection, ProviderInstance, ProviderSnapshot } from "../contracts.ts";
 import { removeAntigravityProfile } from "../drivers/antigravity-acp.ts";
 import { antigravityInstallRunning, antigravityInstallStep } from "../drivers/antigravity-runtime.ts";
 import { BUILT_IN_DRIVERS } from "../drivers/builtIn.ts";
@@ -58,7 +58,8 @@ import { PASS, type RouteContext } from "./table.ts";
 export interface InstanceServiceDeps {
   store: Pick<Store, "bots" | "tasks">;
   cfg: AppConfig;
-  registry: Pick<ProviderRegistry, "get" | "refreshModels" | "installRuntime" | "cliTarget" | "forgetSnapshots" | "onWrongCli">;
+  registry: Pick<ProviderRegistry, "get" | "refreshModels" | "installRuntime" | "cliTarget" | "forgetSnapshots" | "onWrongCli">
+    & { provisional?: ProviderRegistry["provisional"] };
   sessions: Pick<SessionRegistry, "isLive">;
   providerAuthSessions: Pick<ProviderAuthSessions, "status" | "start" | "revokeOwner" | "signOut" | "complete" | "cancel">;
   hostedModels: boolean;
@@ -124,6 +125,13 @@ export function createInstanceService(deps: InstanceServiceDeps): InstanceServic
   const detectModels = deps.endpointModelsReadable ?? endpointModelsReadable;
   const describeInstances = async () => hostedModels ? deps.describeInstances()
     : withEndpointUrls(withCodexEndpointInfo(withClaudeBedrockInfo(withClaudeEndpointInfo(await deps.describeInstances(), cfg.instances ?? {}), cfg.instances ?? {}), cfg.instances ?? {}), cfg.instances ?? {});
+  /** Whether the list still has engines the start-up read has not probed, or was answered from the last run's status. */
+  const provisionalOf = (described: unknown): boolean => {
+    const rows = Array.isArray(described) ? described as ReadonlyArray<{ snapshot?: ProviderSnapshot }> : [];
+    if (rows.some((instance) => instance.snapshot?.state === "unknown")) return true;
+    const snapshots = rows.flatMap((instance) => instance.snapshot ? [{ snapshot: instance.snapshot }] : []);
+    return deps.registry.provisional?.(snapshots) ?? false;
+  };
   /** Bots, their backups and threads, the new-bot default, or a turn running on it: a provider in use can't go away. */
   const providerInUse = (instanceId: string): boolean => cfg.defaultModelSelection?.instanceId === instanceId || store.bots.some((bot) =>
     bot.modelSelection.instanceId === instanceId || bot.fallback?.some(candidate => candidate.instanceId === instanceId) || store.tasks(bot.id).some((task) => task.modelSelection?.instanceId === instanceId)) ||
@@ -166,13 +174,17 @@ export function createInstanceService(deps: InstanceServiceDeps): InstanceServic
     }
     if (kind === "list") {
       // A member reads what picking a model and steering a turn need; a rescan and a fresh read stay the admin's.
-      if (auth.kind === "session" && !auth.scopes.includes("admin")) return json(res, 200, { instances: memberInstances(await withOwnStatus(await describeInstances(), { auth }, deps.ownSignIns)), claudeSignIn: claudeSignIn(ctx) });
+      if (auth.kind === "session" && !auth.scopes.includes("admin")) {
+        const described = await withOwnStatus(await describeInstances(), { auth }, deps.ownSignIns);
+        return json(res, 200, { instances: memberInstances(described), provisional: provisionalOf(described), claudeSignIn: claudeSignIn(ctx) });
+      }
       // Rescan PATH: Windows never pushes PATH changes into a live process, so a CLI installed since launch stays invisible.
       resetPathCache();
       if (url.searchParams.get("fresh") === "1") registry.forgetSnapshots();
       // Whatever this download brings shows on the next open; the answer does not wait for it.
       void modelManifest().refreshOnDemand().catch(() => {});
-      return json(res, 200, { instances: await withOwnStatus(await describeInstances(), { auth }, deps.ownSignIns), claudeSignIn: claudeSignIn(ctx) });
+      const described = await withOwnStatus(await describeInstances(), { auth }, deps.ownSignIns);
+      return json(res, 200, { instances: described, provisional: provisionalOf(described), claudeSignIn: claudeSignIn(ctx) });
     }
   };
 

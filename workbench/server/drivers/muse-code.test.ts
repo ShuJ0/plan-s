@@ -27,6 +27,18 @@ describe("Muse Code driver", () => {
     expect(MuseCodeDriver.models.default).toBe("muse-wonder-1.0");
   });
 
+  it("reports an absent CLI as unavailable without claiming the person is signed out", async () => {
+    const instance = await MuseCodeDriver.create({ instanceId: "museCode", displayName: "Muse Code", enabled: true,
+      environment: {}, config: MuseCodeDriver.decodeConfig({ cli: join(tmpdir(), `omb-missing-muse-${process.pid}`) }) });
+    try {
+      const snapshot = await instance.snapshot();
+      expect(snapshot).toEqual({ state: "unavailable", reason: "Muse Code isn't installed on this computer." });
+      expect(snapshot).not.toHaveProperty("authenticated");
+    } finally {
+      await instance.dispose();
+    }
+  });
+
   it("builds the picker from the account's own model list", () => {
     // Muse Code 1.4.9 without a sessionId: isActive marks a session's model, so it is false on every row.
     const listed = museCatalog({ models: [
