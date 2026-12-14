@@ -1,4 +1,4 @@
-import { AppWindow, BookOpen, ChevronRight, Monitor, Sparkles, Zap } from "lucide-react";
+import { AppWindow, BookMarked, BookOpen, ChevronRight, Monitor, Sparkles, Zap } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -63,6 +63,7 @@ export function DetailsTab({ bot, onOpen }: {
         <NavRow data-panel-page="skills" icon={BookOpen} title={t("botSettings.simple.skills")} onClick={() => onOpen("skills")} />
         <NavRow data-panel-page="apps" icon={AppWindow} title={t("botPanel.appsRow")} onClick={() => onOpen("apps")} />
         <NavRow data-panel-page="routines" icon={Zap} title={t("botSettings.simple.routines")} onClick={() => onOpen("routines")} />
+        <NavRow data-panel-page="methods" icon={BookMarked} title={t("botPanel.page.methods")} onClick={() => onOpen("methods")} />
       </section>
 
       <section data-panel-card="where-it-works">

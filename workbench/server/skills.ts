@@ -62,7 +62,7 @@ export interface SkillManifestEntry {
   appliedStageId?: string;
   storageRevision?: string;
   package?: SkillPackageStamp;
-  /** This bot's copy of a skill on all of the person's bots (skills-for-all-bots.ts); `adopted`: it had the same one before. */ allBots?: SharedSkillMark;
+  /** This bot's copy of a skill on all of the person's bots (skills-for-all-bots.ts); `adopted`: it had the same one before. */ allBots?: SharedSkillMark; /** Method shelf last-used time. */ lastUsedAt?: number;
 }
 export interface SharedSkillMark { store: string; sha256: string; adopted?: true }
 
@@ -96,7 +96,7 @@ export const skillManifestEntrySchema = z.object({
   storageRevision: z.string().regex(/^[a-f0-9]{64}$/).optional(),
   package: z.object({ installId: z.string().regex(/^[a-f0-9]{32}$/), key: z.string().min(1).max(64), release: z.string().min(1).max(40),
     r: z.string().regex(/^[a-f0-9]{64}$/), w: z.string().regex(/^[a-f0-9]{64}$/), via: z.literal("preset").optional() }).optional(),
-  allBots: z.object({ store: z.string().max(64), sha256: z.string().max(200), adopted: z.literal(true).optional() }).optional(),
+  allBots: z.object({ store: z.string().max(64), sha256: z.string().max(200), adopted: z.literal(true).optional() }).optional(), lastUsedAt: z.number().finite().optional(),
 });
 const skillManifestSchema = z.record(z.string(), skillManifestEntrySchema);
 
@@ -455,7 +455,7 @@ export interface SkillListing {
   files?: string[];
   github?: GitHubSkillOrigin;
   /** On all of the person's bots: this is the bot's copy, its switch the bot's own. */
-  allBots?: true;
+  allBots?: true; lastUsedAt?: number;
 }
 
 function skillContentMatches(botId: string, name: string, entry: SkillManifestEntry): boolean {

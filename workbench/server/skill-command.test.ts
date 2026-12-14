@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 import type { AppConfig } from "./config.ts";
 import { createSkillsLibraryHost } from "./host/skills-library.ts";
-import { applyStagedSkillWrite, enabledSkillFile, installSkill, setSkillEnabled, stageSkillWrite } from "./skills.ts";
+import { applyStagedSkillWrite, enabledSkillFile, installSkill, listSkills, setSkillEnabled, stageSkillWrite } from "./skills.ts";
 import { librarySkillFilePath } from "./skill-library.ts";
 import { shareLearnedSkill } from "./skill-share.ts";
 import type { BotRecord, Store } from "./store.ts";
@@ -58,6 +58,17 @@ describe("parseSkillCommand", () => {
       expect(offersSkillCommand(name)).toBe(false);
     }
     expect(offersSkillCommand("standup")).toBe(true);
+  });
+});
+
+describe("Method shelf last-used bookkeeping", () => {
+  it("records the last-used time when a skill is called by /name in chat", () => {
+    const bot = botWith("shelf-use");
+    const before = Date.now();
+    expect(expand(bot, "/shelf-use do it", undefined, true)).toContain("ran your shelf-use skill");
+    const listed = listSkills(bot).find((skill) => skill.name === "shelf-use");
+    expect(listed?.lastUsedAt).toBeGreaterThanOrEqual(before);
+    expect(listed?.lastUsedAt).toBeLessThanOrEqual(Date.now());
   });
 });
 

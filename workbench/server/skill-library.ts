@@ -161,6 +161,8 @@ export interface SkillLibraryEntry {
   github?: GitHubSkillOrigin;
   /** Replaced descriptions, oldest first, with when each was replaced, so a running conversation keeps its prompt. */
   descriptionHistory?: Array<{ description: string; until: number }>;
+  /** Last time a bot called this skill, for the Method shelf. */
+  lastUsedAt?: number;
 }
 
 /** Pruned by age, never by count: providers keep a prompt cache an hour at most. */
@@ -188,6 +190,7 @@ export interface LibrarySkillListing {
   skippedFiles: string[];
   files?: string[];
   github?: GitHubSkillOrigin;
+  lastUsedAt?: number;
 }
 
 const skillLibraryEntrySchema = z.object({
@@ -214,6 +217,7 @@ const skillLibraryEntrySchema = z.object({
   ...skillFolderRecordSchema,
   github: githubSkillOriginSchema.optional(),
   descriptionHistory: z.array(z.object({ description: z.string(), until: z.number() })).optional(),
+  lastUsedAt: z.number().finite().optional(),
 });
 const skillLibraryIndexSchema = z.record(z.string(), skillLibraryEntrySchema);
 
@@ -308,7 +312,19 @@ function librarySkillListing(root: string, entry: SkillLibraryEntry): LibrarySki
     skippedFiles: entry.skippedFiles,
     ...(entry.files ? { files: entry.files } : {}),
     ...(entry.github ? { github: entry.github } : {}),
+    ...(entry.lastUsedAt !== undefined ? { lastUsedAt: entry.lastUsedAt } : {}),
   };
+}
+
+/** Records that a library skill (including a saved Skill Burger) was called. Does not create or delete anything. */
+export function recordLibrarySkillLastUsed(name: string, at = Date.now(), root: string = skillsLibraryRoot()): boolean {
+  if (!isSkillName(name)) return false;
+  const index = readSkillLibraryIndex(root);
+  const entry = index[name];
+  if (!entry) return false;
+  index[name] = { ...entry, lastUsedAt: at };
+  writeSkillLibraryIndex(root, index);
+  return true;
 }
 
 const libraryOptOutSchema = z.array(z.string());

@@ -23,6 +23,8 @@ export interface PublishedPageRecord {
   signature?: string;
   /** The upload's answer was lost: the page may be public, and stays listed so it can be unpublished. */
   uncertain?: boolean;
+  /** Last time this app was opened from the Method shelf; falls back to updatedAt for older records. */
+  lastUsedAt?: number;
 }
 
 const MAX_RECORDS = 5_000, MAX_CARDS = 50;
@@ -76,6 +78,7 @@ export class PublishedPagesStore {
     const cards = [...(existing?.cards ?? []), ...(input.earlierCards ?? []), ...(input.card ? [input.card] : [])].slice(-MAX_CARDS);
     const record: PublishedPageRecord = { pageId: input.pageId, url: input.url, title: input.title, botId: input.botId, source: input.source, cards,
       createdAt: existing?.createdAt ?? now, updatedAt: now,
+      ...(existing?.lastUsedAt !== undefined ? { lastUsedAt: existing.lastUsedAt } : {}),
       ...(input.visibility === "owner" ? { visibility: "owner" as const } : {}),
       ...(input.live ? { live: true as const, ...(input.signature ? { signature: input.signature } : {}) } : {}), ...(input.uncertain ? { uncertain: true } : {}) };
     this.records = [...this.records.filter((each) => each.pageId !== input.pageId), record].slice(-MAX_RECORDS);
@@ -89,6 +92,14 @@ export class PublishedPagesStore {
     this.records = this.records.filter((record) => record.pageId !== pageId);
     this.save();
     return existing;
+  }
+
+  touch(pageId: string, at = Date.now()): PublishedPageRecord | null {
+    const existing = this.get(pageId);
+    if (!existing) return null;
+    this.records = this.records.map((record) => record.pageId === pageId ? { ...record, lastUsedAt: at } : record);
+    this.save();
+    return { ...existing, lastUsedAt: at };
   }
 }
 
@@ -114,6 +125,10 @@ export class PagesStore {
 
   list(): readonly PublishedPageRecord[] {
     return [...this.publicPages.list(), ...this.ownerPages.list()];
+  }
+
+  touch(pageId: string, at = Date.now()): PublishedPageRecord | null {
+    return this.publicPages.get(pageId) ? this.publicPages.touch(pageId, at) : this.ownerPages.touch(pageId, at);
   }
 
   /** Records an owner-only publish; every other publish is a public page. */

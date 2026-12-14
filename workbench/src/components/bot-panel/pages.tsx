@@ -29,6 +29,7 @@ import { useOpenComputer, WherePage } from "./ComputerTab";
 import { SettingsPage } from "./SettingsPage";
 import { MemoryText } from "./MemoryText";
 import { LendingReviewNotice } from "../bot-settings/MemorySection";
+import { MethodsPage } from "./MethodsPage";
 import { useTeamMemoryEntries } from "../conversation-share/conversation-share";
 import type { SimplePageId } from "./page-registry";
 import { BotSwitch, buttonCls, Card, ItemRow, LinkRow, NoteRow, RadioRow, RowIcon, rowCls, RowText, SwitchRow, TextRow, TrashButton } from "./rows";
@@ -449,6 +450,8 @@ export function PageBody({ page, onOpen, editingInstructions, onEditInstructions
       return <MemoryPage {...context} />;
     case "skills":
       return <SkillsPage {...context} />;
+    case "methods":
+      return <MethodsPage bot={context.bot} />;
     case "folder":
       return <FolderPage {...context} />;
     case "browser":

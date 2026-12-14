@@ -308,7 +308,7 @@ import {
 import * as tts from "./tts/index.ts";
 
 import { createDecider, deciderReady, describeDecider } from "./decider/index.ts";  import { createExtractor, describeHelpers } from "./extractor/index.ts";
-import { createStopLineRoutes } from "./routes/stop-line.ts"; import { createSuggestedReplyRoutes } from "./routes/suggested-reply.ts"; import { createSideQuestionRoutes } from "./routes/side-question.ts"; import { sideActor, sideConversations } from "./side-conversations.ts"; import { lightModelFor } from "./suggested-reply/light-model.ts"; import { createSkillBurgerRoutes } from "./skill-burger/routes.ts"; import { migrateBotBurgers, skillBurgerEnabled } from "./skill-burger/store.ts"; import { createSkillBurgerRuns } from "./skill-burger/runs.ts"; import { createBurgerDesk } from "./skill-burger/desk.ts"; import { decideRoomResponder } from "./decider/room-routing.ts"; import { roomRoutingInput } from "./host/room-routing-input.ts";
+import { createStopLineRoutes } from "./routes/stop-line.ts"; import { createSuggestedReplyRoutes } from "./routes/suggested-reply.ts"; import { createSideQuestionRoutes } from "./routes/side-question.ts"; import { sideActor, sideConversations } from "./side-conversations.ts"; import { lightModelFor } from "./suggested-reply/light-model.ts"; import { createSkillBurgerRoutes } from "./skill-burger/routes.ts"; import { migrateBotBurgers, listWorkflowSkills, skillBurgerEnabled } from "./skill-burger/store.ts"; import { createSkillBurgerRuns } from "./skill-burger/runs.ts"; import { createBurgerDesk } from "./skill-burger/desk.ts"; import { decideRoomResponder } from "./decider/room-routing.ts"; import { roomRoutingInput } from "./host/room-routing-input.ts";
 import { autoRoomDefault, roomTurnMembers } from "./room-routing-members.ts";
 import { liveHistoryFrom, LiveSessionError, type LiveBot, type LiveHistoryMessage } from "./live-call.ts";
 import { localLiveCodex } from "./live-codex.ts"; import { LiveCallController, LiveCallSignedOutError } from "./live-call-controller.ts"; import { liveSessionWiring } from "./live-session-wiring.ts";
@@ -332,6 +332,7 @@ import { endMemoryTurn, flushAllMemoryJournals, journalTurnWrite, type MemoryJou
 import { canCoordinateAcrossDepartments } from "../shared/departments.ts"; import { createCrossDepartmentGroup, ensureDepartmentDefaultGroup, ensureTeamDefaultGroup, syncExistingDefaultGroups, type DefaultGroupsDeps } from "./default-groups.ts"; import { audienceOf, configureDepartmentAccess, mayManageDepartment, mayOpenDepartmentGroup } from "./department-access.ts";
 import { NETWORK_CONNECTORS_FILE, NetworkConnectorStore, NetworkLinks, setNetworkLinks } from "./network-connectors.ts"; import { networkConnectorScript } from "./network-connector-script.ts"; import { createNetworkConnectorRoutes } from "./routes/network-connectors.ts"; import { departmentPeopleNow, readDepartmentCoordination, readDepartmentMeta, sectionContextKey, sectionContextSystemPrompt, readSectionContext, writeSectionContext, readDepartmentDefaults } from "./section-context.ts";
 import { applyStagedSkillWrite, applySkillWriteWithReceipt, getStagedSkillWrite, installOrgSkill, installSkill, listSkills, listStagedSkillWrites, readSkillFile, removeSkill, rejectStagedSkillWrite, setSkillEnabled, skillPackageStamps, stageSkillWrite, undoSkillWrite } from "./skills.ts";
+import { recordSkillLastUsed } from "./skill-last-used.ts";
 
 import { ensureTaskWorkspaceWithSkills, harnessSkillLinks } from "./skill-task-links.ts"; import { changedWords, createLendingLifts, handedInSince } from "./host/lending-lifts.ts"; import { deviceWord } from "./lent-computers.ts"; import { turnTypingSession } from "./sending-sessions.ts";
 import { previousSkillVersion, skillCardCopy, skillRequestReferences } from "./skill-request-card.ts";  import { personRuleSkillTexts } from "./skills-index.ts";
@@ -411,7 +412,7 @@ import { AGENTS_NODE_FLAG, SPAWNED_PROXIES } from "./proxy-paths.ts";
 import { agentsProxyLaunch, agentsToolBridgeEnv, turnEngine } from "./agents-bridge-switch.ts"; import { serverTurnedOff } from "./drivers/agents-tool-groups.ts"; import { availableToolGroups, toolsOffPart } from "./tool-groups.ts"; import { agentsServerEnv, botDrivenConversation, type RoomSkillsClaim, type TurnKind } from "./agents-turn.ts";
 import { harnessMcpTokenEnv } from "./harness-mcp-token.ts";
 import { vpsComputerTools } from "./vps-computer-rpc.ts";
-import { loadBundledSkills, loadUserSkills, mergeSkills, skillsLibraryEnabled, recoverLibrarySkillRename, skillsLibraryRoot } from "./skill-library.ts"; import { skillRenameRecoveryPending } from "./skill-rename-recovery.ts"; import { restoreChatGptPlanSignIn } from "./chatgpt-plan-migration.ts";
+import { loadBundledSkills, loadUserSkills, mergeSkills, recordLibrarySkillLastUsed, skillsLibraryEnabled, recoverLibrarySkillRename, skillsLibraryRoot } from "./skill-library.ts"; import { skillRenameRecoveryPending } from "./skill-rename-recovery.ts"; import { restoreChatGptPlanSignIn } from "./chatgpt-plan-migration.ts";
 import { runSkillsLibraryBootSweep, runSkillsLibraryRollbackSweep } from "./skills-library-migration.ts";
 import type { PackageImportDeps } from "./package-import.ts";
 import { createPresetStore } from "./presets.ts"; import { createShareWiring } from "./host/share.ts";
@@ -484,6 +485,7 @@ import { createBotComputerConsoleRoutes } from "./routes/bot-computer-console.ts
 import { createHostedSlackRoutes } from "./routes/hosted-slack.ts";
 import { createBotPresetRoutes } from "./routes/bot-presets.ts"; import { createWorkspaceBannerRoutes, workspaceBannerStore, workspaceBannerSummary } from "./routes/workspace-banner.ts";
 import { createBotMemoryRoutes } from "./routes/bot-memory.ts"; import { createBotLibraryRoutes } from "./routes/bot-library.ts";
+import { createMethodRoutes } from "./routes/methods.ts"; import { createMethodDraft, confirmMethodDraft, cancelMethodDraft, createMethodShelf } from "./methods.ts";
 import { createCalendarCallRoutes } from "./routes/calendar-calls.ts";
 import { createBotCreateRoutes, createBotCreateService } from "./routes/bots-create.ts"; import { privateUntilShared } from "./new-bot-sharing.ts"; import { memberDeleteRefusal } from "./host/member-bots.ts";
 
@@ -2615,7 +2617,8 @@ const refusedHandoffs = createRefusedHandoffs({ bots: () => store.bots, hides: (
 const creditMoves: any = null;
 const routineHolds = CLOUD_HOME ? createRoutineHoldsHost({ dataDir: DATA_DIR, store, mcpServers: () => Object.keys(cfg.mcpServers ?? {}).length, log: (line) => console.warn(line),
   appsConnected: async () => composio.configured(cfg) ? Object.values(await composio.connectedServices(cfg)).some((service) => service.connected) : false }) : null;
-const skillsHost = createSkillsLibraryHost({ store, cfg, appendSkillRequestCard, engineConfig: (instanceId) => providerConfigs()[instanceId], instanceOf: (instanceId) => { const instance = registry.get(instanceId); return instance ? { instanceId, driverKind: instance.driverKind } : undefined; },
+let methodsPromptFor: (botId: string, onlySkills?: ReadonlySet<string>) => string = () => "";
+const skillsHost = createSkillsLibraryHost({ store, cfg, appendSkillRequestCard, methodsPrompt: (botId, onlySkills) => methodsPromptFor(botId, onlySkills), engineConfig: (instanceId) => providerConfigs()[instanceId], instanceOf: (instanceId) => { const instance = registry.get(instanceId); return instance ? { instanceId, driverKind: instance.driverKind } : undefined; },
   projectVmWorkspace: (bot, threadId) => !CLOUD_HOME && !cloudGuestOpened(threadId) && (chosenPin(store.taskByThread(bot.id, threadId)) ?? bot.computer) === "vm" && (localVmEffectiveMode(cfg) !== "pool" || localVmSeatPool.affinitySeat(threadId) !== null)
     ? localVmTargetForStatus(bot.id, threadId).workspaceDir : undefined });
 const { listBotSkills, readBotSkillFile } = skillsHost;  const lentMcp = createLentMcp({ cfg: () => cfg, keys: mcpKeys, computers: sharedComputers, policy: (servers) => managedPolicy.filterMcp(servers), bot: (id) => store.bot(id), principal: (turn) => (CLOUD_TEAM || !botLending() ? null : sharedComputerPrincipal(turn)), notice: (turn) => (CLOUD_HOME ? cloudLendingRefusalNotice(turn) : null), refusal: (turn) => (CLOUD_HOME ? cloudLendingRefusalForBot(turn) : null), ready: async (turn) => { await lendingMemory?.prime(turn.botId); }, mint: (turn) => mintInternalCapability({ ...turn, kind: "lent", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }), active: (turn) => activeInternalGenerationByThread.get(turn.threadId) === turn.generation, origin: `http://127.0.0.1:${PORT}`, personal: CLOUD_PERSONAL, place: CLOUD_HOME ? "My Cloud" : "this server" }); // Security: a team Cloud lends nothing, so nobody's own computer serves its bots.
@@ -9018,6 +9021,30 @@ const roomReactionNotes = createRoomReactionNotes({ store }), { react } = create
   answerCard: (input) => respondToCard({ ...input, via: "reaction" }), withdraw: personReplies.withdraw,
 });
 const publishedPages = createPublishedPages({ dataDir: DATA_DIR, cloudHome: CLOUD_HOME, selfHosted: !CLOUD_HOME && !HOSTED_WORKSPACE && utilityParentPort === undefined, patch: (threadId, messageId, text, publishedPage) => void store.patchMessage(threadId, messageId, { text, publishedPage }), liveRoots: (botId, threadId) => liveRoots(threadId, botId), pageOrigin: () => publicUrl() ?? `http://127.0.0.1:${PORT}`, sessionLive: (id) => sessions.isLive(id), paused: () => workspaceMaintenance.active || moveFreeze.frozen(), apps: { chat: chatApps, store } }); ROUTES.push(...createReactionRoutes({ react, reactorFor, cloudGuestSendRefusal }), ...publishedPages.routes, ...createBotLibraryRoutes({ bot: (id) => store.bot(id), visibleFor: (auth) => visibleTo(viewerFor(auth)), pages: () => publishedPages.store.list() }), ...savedSteps.routes, ...createPlacesElsewhereRoutes({ elsewhere: placesElsewhere, owner: (auth) => !sharedMembership() && !HOSTED_WORKSPACE && (auth.kind === "loopback" || ownHome.owner(auth) || (CLOUD_PERSONAL && cloudOwnerSession(auth))) }));
+const methodShelf = createMethodShelf({
+  skills: (botId) => { const bot = store.bot(botId); return bot ? listBotSkills(bot, bot.threadId, false) : []; },
+  burgers: () => listWorkflowSkills(),
+  recipes: (botId) => savedSteps.recipes.list(botId),
+  routines: (botId) => routines?.listRoutines().filter((routine) => routine.botId === botId) ?? [],
+  runs: () => routines?.listRuns() ?? [],
+  pages: (botId) => publishedPages.store.list().filter((page) => page.botId === botId),
+  touchSkill: (botId, name, at) => { recordSkillLastUsed(botId, name, at); },
+  touchBurger: (name, at) => { recordLibrarySkillLastUsed(name, at); },
+  touchRecipe: (botId, recipeId) => { savedSteps.recipes.touch(botId, recipeId); },
+  touchPage: (pageId, at) => { publishedPages.store.touch(pageId, at); },
+  runRoutine: (routineId) => routines?.runNow(routineId) ?? null,
+});
+methodsPromptFor = (botId, onlySkills) => methodShelf.prompt(botId, onlySkills);
+ROUTES.push(...createMethodRoutes({
+  bot: (id) => store.bot(id),
+  visibleFor: (auth) => visibleTo(viewerFor(auth)),
+  shelf: methodShelf,
+  draft: {
+    create: (botId, input) => createMethodDraft(botId, input, { existingNames: (id) => { const bot = store.bot(id); return new Set([...(bot ? listBotSkills(bot, bot.threadId, false).map((skill) => skill.name) : []), ...listWorkflowSkills().map((saved) => saved.name)]); } }),
+    confirm: (botId, id) => confirmMethodDraft(botId, id),
+    cancel: (botId, id) => cancelMethodDraft(botId, id),
+  },
+}));
 // `let` slots are read per request.
 /** The memory layer a bot's journal and notes live in, cleared with its conversations. */
 const memoryLayerRecords = { journalFile, forget: forgetBotMemoryJournal };

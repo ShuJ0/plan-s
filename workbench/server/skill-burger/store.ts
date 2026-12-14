@@ -60,8 +60,8 @@ function readAt(place: BurgerPlace, name: string, root: string): { workflow: Wor
   return workflow && entry ? { workflow, sha256: revision(entry.sha256, workflow), instructionSha256: entry.sha256, botId: place.botId } : null;
 }
 
-const listed = (name: string, workflow: Workflow, sha256: string, savedAt: string, botId: string | undefined): SavedWorkflow => ({
-  name, summary: workflow.summary, sha256, savedAt, ...(botId ? { botId } : {}),
+const listed = (name: string, workflow: Workflow, sha256: string, savedAt: string, botId: string | undefined, lastUsedAt?: number): SavedWorkflow => ({
+  name, summary: workflow.summary, sha256, savedAt, ...(botId ? { botId } : {}), ...(lastUsedAt !== undefined ? { lastUsedAt } : {}),
   layers: workflow.steps.map((step) => { const on = caseOf(step); return { id: step.id, kind: step.kind, label: step.label, ...(step.kind === "app" ? { app: step.app } : {}), ...(step.kind === "decide" ? { cases: step.cases } : {}), ...(on ? { on } : {}) }; }),
   args: Object.keys(workflow.args),
 });
@@ -95,7 +95,7 @@ export function listWorkflowSkills(root: string = skillsLibraryRoot()): SavedWor
     .filter((skill) => skill.enabled && skill.tags?.includes(WORKFLOW_TAG))
     .flatMap((skill) => {
       const found = readAt(GLOBAL, skill.name, root);
-      return found ? [listed(skill.name, found.workflow, found.sha256, index[skill.name]!.importedAt, found.botId)] : [];
+      return found ? [listed(skill.name, found.workflow, found.sha256, index[skill.name]!.importedAt, found.botId, index[skill.name]!.lastUsedAt)] : [];
     })
     .sort((a, b) => b.savedAt.localeCompare(a.savedAt));
 }
