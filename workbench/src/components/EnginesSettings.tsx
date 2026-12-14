@@ -482,7 +482,7 @@ function ProviderRow({ instance, ready, open, onToggle, compact, children }: {
     <div data-simple-engine={instance.instanceId} className={cn("flex items-center gap-3 px-4", compact && !ready && !status.tone ? "min-h-11 py-1.5" : "min-h-16 py-3")}>
       <SettingsMark><InstanceProviderMark instance={instance} size={18} subtle /></SettingsMark>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-[14px] leading-5 text-ink">{accountGroupOf(instance) === "antigravity" ? accountGroupTitle("antigravity") : instance.displayName}</span>
+        <span className="truncate text-[14px] leading-5 text-ink">{accountGroupOf(instance) === "antigravity" ? accountGroupTitle("antigravity") : engineDisplayName(instance)}</span>
         {!(compact && !ready && !status.tone) && <span className="truncate text-[13px] leading-[18px] text-ink-secondary"><StatusDot tone={status.tone} />{status.text}</span>}
       </span>
       <button type="button" aria-expanded={open} className="ui-button ml-3 shrink-0" onClick={onToggle}>

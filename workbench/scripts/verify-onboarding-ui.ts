@@ -8,6 +8,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { runControlOmb } from "./control-omb.ts";
 import { agentBrowser, sessionEnv } from "./testing/control-omb-ui.ts";
 import { TOUR_STEPS } from "../src/lib/guided-tour.ts";
+import { normalModeCopyViolations } from "../src/lib/normal-mode-vocabulary.ts";
 
 const handle = process.argv[2];
 if (!handle) throw new Error("Usage: node --experimental-strip-types scripts/verify-onboarding-ui.ts /path/to/fixture/ui.json");
@@ -81,6 +82,10 @@ await textVisible(`Hey! I'm ${first.name}. I'm new here.`);
 await textVisible("I looked around");
 await screenshot("chat");
 const snap = await snapshot();
+// plan-s v3 vocabulary: Simple mode visible text carries none of the retired words (product names and {placeholders} allowed).
+const simpleText = await evaluate("document.body.innerText");
+assert.deepEqual(normalModeCopyViolations(String(simpleText)), [], "Simple mode visible copy");
+assert.deepEqual(normalModeCopyViolations(snap), [], "Simple mode snapshot copy");
 for (const gone of ["Meet Workbench", "Introducing your Chief of Staff", "Create Chief of Staff"]) assert.equal(snap.includes(gone), false, gone);
 assert.equal(await evaluate("document.querySelectorAll('[data-welcome]').length"), 0, "no welcome screen");
 const met = await evaluate("fetch('/api/bots').then(r => r.json()).then(data => data.bots.find(bot => bot.defaultBot && !bot.hidden))");

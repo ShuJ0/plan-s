@@ -51,7 +51,7 @@ describe("RoutineRunCard", () => {
     expect(markup).toContain("Completed");
     expect(markup).toContain("The brief is ready with three follow-ups.");
     expect(markup).toContain("Open run");
-    expect(markup).toContain('aria-label="Morning brief routine run: Completed"');
+    expect(markup).toContain('aria-label="Morning brief automation run: Completed"');
   });
 
   it("keeps a long dated report available behind a collapsed disclosure", () => {
@@ -86,7 +86,7 @@ describe("RoutineRunCard", () => {
 
     expect(markup).toContain("Deferred: target busy");
     expect(markup).not.toContain("Queued");
-    expect(markup).toContain('aria-label="Morning brief routine run: Deferred: target busy"');
+    expect(markup).toContain('aria-label="Morning brief automation run: Deferred: target busy"');
   });
 
   it("keeps the plain queued label when no deferral was recorded", () => {

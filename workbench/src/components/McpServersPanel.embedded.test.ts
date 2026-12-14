@@ -65,10 +65,10 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("Your MCP servers inside the Apps pop-up", () => {
-  it("lists each server with Test, Edit and an on/off switch, plus one Add MCP server", () => {
+  it("lists each server with Test, Edit and an on/off switch, plus one Add connected service", () => {
     const html = render(true);
     expect(html).toContain("Your MCP servers");
-    expect(html).toContain("Add MCP server");
+    expect(html).toContain("Add connected service");
     expect(html.match(/role="switch"/g)?.length).toBeGreaterThanOrEqual(3); // two servers + the Claude Code switch
     expect(html).toMatch(/aria-label="Turn notes off" type="button" role="switch" aria-checked="true"/);
     expect(html).toMatch(/aria-label="Turn docs on" type="button" role="switch" aria-checked="false"/);

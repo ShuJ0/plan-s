@@ -5,6 +5,7 @@ import { appSwitchPatch } from "@/lib/bot-app-access";
 import { skillsLibraryEnabled } from "@/lib/feature-flags";
 import { useFeature } from "@/lib/use-feature";
 import { t } from "@/lib/i18n";
+import { useAdvancedMode } from "@/lib/interface-mode";
 import { mcpServersForBot, mcpServersOfBot, mcpSwitch, useMcpServers } from "@/lib/mcp-servers";
 import { fetchMemoryOverview, markMemoryReviewed, MEMORY_INDEX, saveMemoryDoc, saveThreadNotes, type LendingReview } from "@/lib/memory";
 import { openExternalLink } from "@/lib/app-links";
@@ -52,6 +53,7 @@ function errorText(error: unknown, fallback: string): string {
 
 export function AppsPage({ bot, derived }: PageContext) {
   const dispatch = useStoreDispatch();
+  const advanced = useAdvancedMode();
   const apps = useBotApps(bot);
   const { servers: allServers, error: mcpError } = useMcpServers();
   const { patch, canUseConnectedApps } = derived;
@@ -95,7 +97,7 @@ export function AppsPage({ bot, derived }: PageContext) {
           </div>
         ))}
       </Card>
-      {(servers.length > 0 || mcpError) && (
+      {advanced && (servers.length > 0 || mcpError) && (
         <Card label={t("connectors.tab.mcp")}>
           {mcpError && <NoteRow>{t("botAccess.mcpRefreshError")}</NoteRow>}
           {servers.map((server) => (

@@ -38,7 +38,7 @@ it("offers a new chat under a summarized or engine-compacted chat, and the butto
   for (const message of [summary, engine]) {
     const onNewChat = vi.fn();
     const hint = render(message, onNewChat);
-    expect(hint?.textContent).toContain("Start a new chat to save tokens.");
+    expect(hint?.textContent).toContain("Start a new chat to save context.");
     const button = hint?.querySelector("button");
     expect(button?.textContent).toBe("New chat");
     flushSync(() => button?.click());

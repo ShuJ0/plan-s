@@ -249,7 +249,7 @@ describe("routine drawer", () => {
     const controls = buttons(tree);
     click(controls.get("Run now"));
     expect(fixture.dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "runRoutine", routineId: routine.id }));
-    click(controls.get("Pause routine"));
+    click(controls.get("Pause automation"));
     expect(fixture.api).toHaveBeenCalledWith(`/api/routines/${routine.id}`, { method: "PATCH", body: JSON.stringify({ enabled: false }) });
   });
 
@@ -258,7 +258,7 @@ describe("routine drawer", () => {
     fixture.state = { ...fixture.state!, routines: [pausedRoutine] };
     const { tree, html } = details(routineItem(pausedRoutine));
     expect(html).toContain("Paused");
-    click(buttons(tree).get("Resume routine"));
+    click(buttons(tree).get("Resume automation"));
     expect(fixture.api).toHaveBeenCalledWith(`/api/routines/${routine.id}`, { method: "PATCH", body: JSON.stringify({ enabled: true }) });
   });
 
@@ -280,11 +280,11 @@ describe("routine editor", () => {
     seed: { kind: "routine", at: Date.now() + 3_600_000, durationMinutes: 30, botIds: [bot.id], routine: routineToEdit },
     bots: [bot], onClose: vi.fn(), onSavedCall: vi.fn(),
   }));
-  const hidden = ['<select aria-label="Repeat"', "Routine safety limit", "Runs the whole job on the bot&#x27;s cloud desktop", "Add attachment", "Post results to", "Routine type"];
+  const hidden = ['<select aria-label="Repeat"', "Automation safety limit", "Runs the whole job on the bot&#x27;s cloud desktop", "Add attachment", "Post results to", "Automation type"];
 
   it("keeps Simple mode to the basics with everything else behind More options", () => {
     const html = editor();
-    for (const text of ["New routine", 'placeholder="What should happen?"', "Who does it", "When", "Once", "Every day", "Weekdays", "Every week", "More options"]) {
+    for (const text of ["New automation", 'placeholder="What should happen?"', "Who does it", "When", "Once", "Every day", "Weekdays", "Every week", "More options"]) {
       expect(html, text).toContain(text);
     }
     expect(html).toContain('aria-expanded="false"');
@@ -300,7 +300,7 @@ describe("routine editor", () => {
   it("opens More options for a schedule the basics cannot show", () => {
     const html = editor(cronRoutine);
     expect(html).toContain('aria-expanded="true"');
-    for (const text of hidden.filter((text) => text !== "Routine type")) expect(html, text).toContain(text);
+    for (const text of hidden.filter((text) => text !== "Automation type")) expect(html, text).toContain(text);
     expect(html).not.toMatch(/aria-pressed="true"/);
   });
 
@@ -363,14 +363,14 @@ describe("routine editor", () => {
     expect(JSON.parse(off.body)).toMatchObject({ continuity: false });
   });
 
-  it("offers Keep one conversation per routine for a repeating routine, off unless the routine has it", () => {
-    expect(editor(routine)).toMatch(/<input type="checkbox" aria-label="Keep one conversation per routine"(?![^>]*checked)[^>]*>/);
-    expect(editor({ ...routine, sameConversation: true })).toMatch(/<input type="checkbox" aria-label="Keep one conversation per routine"[^>]*checked[^>]*>/);
+  it("offers Keep one conversation per automation for a repeating routine, off unless the routine has it", () => {
+    expect(editor(routine)).toMatch(/<input type="checkbox" aria-label="Keep one conversation per automation"(?![^>]*checked)[^>]*>/);
+    expect(editor({ ...routine, sameConversation: true })).toMatch(/<input type="checkbox" aria-label="Keep one conversation per automation"[^>]*checked[^>]*>/);
     expect(editor(routine)).toContain("Each run continues in the same thread as the previous run instead of starting a new conversation");
   });
 
   it("hides the conversation switch for a new routine that runs once", () => {
-    expect(editor()).not.toContain("Keep one conversation per routine");
+    expect(editor()).not.toContain("Keep one conversation per automation");
   });
 
   it.each([
@@ -379,7 +379,7 @@ describe("routine editor", () => {
     { type: "limit_reset", engine: "test", repeat: "every_reset", at: null },
   ] as const)("omits the hidden conversation setting when editing a $type routine", (schedule) => {
     const saved: Routine = { ...routine, schedule, ...(schedule.type === "once" ? { sameConversation: true } : {}) };
-    expect(editor(saved)).not.toContain("Keep one conversation per routine");
+    expect(editor(saved)).not.toContain("Keep one conversation per automation");
     fixture.values = [];
     const props = { seed: { kind: "routine" as const, at: Date.now() + 3_600_000, durationMinutes: 30, botIds: [bot.id], routine: saved }, bots: [bot], onClose: vi.fn(), onSavedCall: vi.fn() };
     click(buttons(capture(() => EventEditor(props))).get("Save"));
@@ -422,14 +422,14 @@ describe("routine editor", () => {
     expect(JSON.parse((fixture.api.mock.calls.at(-1) as unknown as [string, { body: string }])[1].body)).toMatchObject({ useLentComputer: true });
   });
 
-  it("saves the Keep one conversation per routine switch with the routine", () => {
+  it("saves the Keep one conversation per automation switch with the routine", () => {
     const props = {
       seed: { kind: "routine" as const, at: Date.now() + 3_600_000, durationMinutes: 30, botIds: [bot.id], routine },
       bots: [bot], onClose: vi.fn(), onSavedCall: vi.fn(),
     };
     fixture.values = [];
     let tree = capture(() => EventEditor(props));
-    const toggle = () => tree.find((node) => named("RoutineOptionCheckbox")(node) && node.props.label === "Keep one conversation per routine")!;
+    const toggle = () => tree.find((node) => named("RoutineOptionCheckbox")(node) && node.props.label === "Keep one conversation per automation")!;
     (toggle().props.onChange as (checked: boolean) => void)(true);
     tree = capture(() => EventEditor(props));
     expect(toggle().props.checked).toBe(true);
@@ -476,7 +476,7 @@ describe("routine editor", () => {
   it("leaves the Advanced editor as it was", () => {
     fixture.advanced = true;
     const html = editor();
-    for (const text of ['placeholder="Add title"', '<select aria-label="Repeat"', "Assign a bot", "Runs the whole job on the bot&#x27;s cloud desktop", "Post results to", "Routine type", "New event"]) {
+    for (const text of ['placeholder="Add title"', '<select aria-label="Repeat"', "Assign a bot", "Runs the whole job on the bot&#x27;s cloud desktop", "Post results to", "Automation type", "New event"]) {
       expect(html, text).toContain(text);
     }
     expect(html).not.toContain("More options");

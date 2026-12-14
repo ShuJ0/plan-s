@@ -130,15 +130,15 @@ it("says each account has its own Google account on the sign-in card, on either 
   }
 });
 
-it("describes and labels the install as Google's Antigravity CLI, whatever the account's path names", () => {
+it("describes and labels the install as Google's Antigravity command-line app, whatever the account's path names", () => {
   vi.stubGlobal("ogb", { platform: "linux", remoteClient: { active: false } });
   const store = { state: { config: {} }, dispatch: vi.fn(), refreshInstances: vi.fn(async () => {}), refreshModels: vi.fn(async () => {}) } as unknown as ReturnType<typeof useStore>;
-  const missing = { state: "unavailable" as const, reason: "The Antigravity CLI is not installed yet." };
+  const missing = { state: "unavailable" as const, reason: "The Antigravity command-line app is not installed yet." };
   const render = (cli: string | undefined) => flushSync(() => root.render(createElement(BotEditorStore, { value: store, children: createElement(EngineSetup, { instance: { ...antigravity, cli, snapshot: missing } }) })));
   for (const cli of [undefined, "agy", "antigravity", "agy_acp_server"]) {
     render(cli);
-    expect(host.textContent).toContain("installs Google's Antigravity CLI");
-    expect(host.textContent).toContain("Install Google Antigravity CLI");
+    expect(host.textContent).toContain("installs Google's Antigravity command-line app");
+    expect(host.textContent).toContain("Install Google Antigravity command-line app");
     expect(host.textContent).not.toContain("Classic runtime");
   }
 });

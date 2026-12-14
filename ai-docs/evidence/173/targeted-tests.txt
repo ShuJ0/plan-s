@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/1121b182-ed5c-4f9e-81d0-cfc203b72c16/674e4237-8a87-46f6-be14-292940f589c7/plan-s-173/workbench
+
+········································································································································································---····················
+
+ Test Files  21 passed (21)
+      Tests  188 passed | 3 todo (191)
+   Start at  23:51:19
+   Duration  10.32s (transform 1.79s, setup 2.03s, import 3.45s, tests 3.59s, environment 113ms)
+

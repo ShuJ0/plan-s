@@ -60,11 +60,11 @@ describe("a failed turn one setting fixes", () => {
   });
 
   it("opens Spending for an admin in Advanced mode, and says the way in plain words to anyone else", () => {
-    expect(buttons(show(failedTurnTool(SPEND)))).toEqual(["Open Spending"]);
+    expect(buttons(show(failedTurnTool(SPEND)))).toEqual(["Open Usage &amp; spending"]);
     fixture.advanced = false;
     const simple = show(failedTurnTool(SPEND));
     expect(buttons(simple)).toEqual([]);
-    expect(simple).toContain("Turn on Advanced mode at the bottom of Settings, then raise the spend limit in Settings → Spending.");
+    expect(simple).toContain("Turn on More settings at the bottom of Settings, then raise the spend limit in Settings → Usage &amp; spending.");
     fixture.admin = false;
     const member = show(failedTurnTool(SPEND));
     expect(buttons(member)).toEqual([]);

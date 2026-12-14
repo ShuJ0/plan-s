@@ -1,0 +1,25 @@
+# Broad local test record
+
+Command:
+  cd workbench
+  ./node_modules/.bin/vitest run src/components/ src/lib/ src/locales/ shared/ --maxWorkers=6
+
+Result at 2026-12-15 00:00 CST (log /tmp/vtest-final-broad2.log):
+  Test Files  2 failed | 1137 passed | 1 skipped (1140)
+  Tests       3 failed | 12608 passed | 1 skipped | 3 todo (12615)
+  Duration    396.41s
+
+The 3 failures were time-of-day assertions, not code/copy regressions:
+  - src/components/TriggerCard.test.ts (2): expected "Last ran today" for a run at Date.now() - 60_000.
+  - src/components/automations/automations.test.ts (1): expected "Today ✓" for a run at now - 60_000.
+The full run crossed local midnight (2026-12-14 23:59 -> 2026-12-15 00:00 CST), so now - 60_000 fell on the previous day.
+Rerun at 2026-12-15 00:05:50 CST, no source change:
+  ./node_modules/.bin/vitest run src/components/TriggerCard.test.ts src/components/automations/automations.test.ts
+  -> Test Files 2 passed (2), Tests 57 passed (57)
+
+Affected server contract tests (run at 23:50 CST):
+  ./node_modules/.bin/vitest run server/chat-notices.test.ts server/comms.test.ts server/drivers/claude-elicitation.test.ts server/routes/bot-messages.test.ts server/routes/burst.test.ts server/routes/tts.test.ts server/routine-lines.test.ts server/user-errors.test.ts src/lib/approval-request-contract.test.ts src/lib/server-word-contracts.test.ts src/lib/tts/index.test.ts
+  -> Test Files 11 passed (11), Tests 709 passed (709)
+
+Targeted acceptance run (see targeted-tests.txt):
+  -> Test Files 21 passed (21), Tests 188 passed | 3 todo (191)

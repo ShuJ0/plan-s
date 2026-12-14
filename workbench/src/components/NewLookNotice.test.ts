@@ -90,8 +90,8 @@ describe("the word that Advanced mode is back", () => {
     localStorage.setItem(ADVANCED_BACK_KEY, "due");
     await show(true);
     expect(dialog()?.hasAttribute("data-advanced-back")).toBe(true);
-    expect(host.querySelector("h2")?.textContent).toBe("Advanced mode is back");
-    expect(host.textContent).toContain("This device is on Advanced mode again. Turn it off any time in Settings → Advanced mode.");
+    expect(host.querySelector("h2")?.textContent).toBe("More settings is back");
+    expect(host.textContent).toContain("This device is on More settings again. Turn it off any time in Settings → More settings.");
     expect(host.querySelector('[role="switch"]')).toBeNull();
     expect(document.activeElement).toBe(host.querySelector("h2"));
   });

@@ -53,7 +53,7 @@ describe("Settings → Engines → ChatGPT accounts", () => {
     const keyed = fixture.instances[0]!;
     keyed.snapshot.account = { method: "api-key" };
     const html = renderToStaticMarkup(createElement(EnginesSettings));
-    expect(html).toContain("Uses an API key");
+    expect(html).toContain("Uses an access key");
     expect(html).not.toContain(">Signed in<");
     expect(accountActions("chatgpt", keyed).signOut).toBe(false);
   });
@@ -249,11 +249,11 @@ describe("Settings → Engines → setup cards", () => {
     const companyOnly = renderToStaticMarkup(createElement(EnginesSettings));
     for (const driver of ["claudeAgent", "codex", "openai-compat"]) expect(companyOnly).toContain(`Company ${driver}`);
     expect(companyOnly).toContain("managed by your organization");
-    for (const control of ["Set CLI", "CLI path and updates", "Sign out of ChatGPT", "Update Claude", "fixture login", "Add another Claude account", "Add another ChatGPT account"]) expect(companyOnly).not.toContain(control);
+    for (const control of ["Set command-line app", "Command-line app path and updates", "Sign out of ChatGPT", "Update Claude", "fixture login", "Add another Claude account", "Add another ChatGPT account"]) expect(companyOnly).not.toContain(control);
     fixture.instances.push({ instanceId: "personal", displayName: "Personal Claude", driverKind: "claudeAgent", cliDefault: "claude",
       snapshot: { state: "available" }, models: { default: "sonnet", options: [] } });
     const withPersonal = renderToStaticMarkup(createElement(EnginesSettings));
-    expect(withPersonal).toContain("Set CLI"); expect(withPersonal).toContain("CLI path and updates"); expect(withPersonal).toContain("Update Claude");
+    expect(withPersonal).toContain("Set command-line app"); expect(withPersonal).toContain("Command-line app path and updates"); expect(withPersonal).toContain("Update Claude");
   });
 
   it("preserves one-click server installs and updates inside engine cards", () => {
@@ -308,7 +308,7 @@ describe("Settings → Engines → setup cards", () => {
     const html = renderToStaticMarkup(createElement(EnginesSettings));
     expect(html).toMatch(/data-account="agy"[\s\S]*<button[^>]*>Sign in<\/button>/);
     expect(html).toContain("Sign-in required");
-    expect(html).toContain("CLI path and updates");
+    expect(html).toContain("Command-line app path and updates");
     fixture.instances[0].access = "custom";
     const custom = renderToStaticMarkup(createElement(EnginesSettings));
     expect(custom).not.toContain("Sign in with Google");
@@ -325,7 +325,7 @@ describe("Settings → Engines → setup cards", () => {
     });
     fixture.instances = [openai({ state: "unavailable", reason: "No API key" })];
     const before = renderToStaticMarkup(createElement(EnginesSettings));
-    expect(before).toContain("OpenAI needs an API key");
+    expect(before).toContain("OpenAI needs an access key");
     expect(before).toContain('data-key-row="openai"');
     expect(before).toContain('placeholder="sk-…"');
     expect(before).not.toContain("data-key-replace");
@@ -335,10 +335,10 @@ describe("Settings → Engines → setup cards", () => {
     const saved = renderToStaticMarkup(createElement(EnginesSettings));
     expect(saved).toContain('data-engine-card="openai"');
     expect(saved).toContain('data-engine-setup-api-key="configured"');
-    expect(saved).toContain("OpenAI uses your API key");
+    expect(saved).toContain("OpenAI uses your access key");
     expect(saved).toContain("••••••••a1b2");
     expect(saved).toContain("data-key-replace");
-    expect(saved).not.toContain("OpenAI needs an API key");
+    expect(saved).not.toContain("OpenAI needs an access key");
 
     vi.stubGlobal("window", { ogb: { remoteClient: { active: true } } });
     const remote = renderToStaticMarkup(createElement(EnginesSettings));
@@ -444,7 +444,7 @@ describe("Settings → Engines → Claude accounts", () => {
   it("names an API key instead of a person and never signs it out", () => {
     const keyed = claude("claude-work", "Work", true);
     keyed.snapshot.account = { method: "api-key" };
-    expect(renderClaude(keyed)).toContain("Uses an API key");
+    expect(renderClaude(keyed)).toContain("Uses an access key");
     expect(accountActions("claude", keyed).signOut).toBe(false);
   });
 
@@ -503,17 +503,17 @@ describe("Settings → AI in Simple mode", () => {
       engine("kimi", "kimiAgent", false),
     ];
     const html = simple();
-    expect(html).toContain(">Providers</h3>");
+    expect(html).toContain(">AI services</h3>");
     expect(rows(html)).toEqual(["claude", "codex", "google-ai-studio"]);
     expect(html).toMatch(/data-simple-engine="claude"[\s\S]*?>Manage<\/button>/);
     expect(html).toMatch(/data-simple-engine="codex"[\s\S]*?>Set up<\/button>/);
-    expect(html).not.toContain("Model providers and accounts");
+    expect(html).not.toContain("AI services and accounts");
   });
 
-  it("folds every other provider under More providers, in the same card, with the count", () => {
+  it("folds every other provider under More AI services, in the same card, with the count", () => {
     fixture.instances = [engine("claude", "claudeAgent", true), engine("kimi", "kimiAgent", false), engine("mistral", "mistral", false)];
     // Kimi and Mistral; the Google AI Studio row (a Gemini key) is in the main list.
-    expect(simple()).toMatch(/aria-expanded="false"[^>]*>[\s\S]*?More providers[\s\S]*?>2</);
+    expect(simple()).toMatch(/aria-expanded="false"[^>]*>[\s\S]*?More AI services[\s\S]*?>2</);
     expect(simple()).not.toContain('data-simple-engine="kimi"');
     expect(simple(true)).toContain('data-simple-engine="kimi"');
   });

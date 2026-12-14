@@ -97,11 +97,11 @@ describe("trace helpers", () => {
   it("names the groupings that are not a person in plain words", () => {
     expect(usageGroupLabel("user", { key: "owner", label: "This computer" })).toBe("This computer");
     expect(usageGroupLabel("user", { key: "bot", label: "Bot to bot" })).toBe("Bot to bot");
-    expect(usageGroupLabel("user", { key: "routine:r1", label: "Routine: Morning digest" })).toBe("Routine: Morning digest");
+    expect(usageGroupLabel("user", { key: "routine:r1", label: "Morning digest" })).toBe("Automations: Morning digest");
     expect(usageGroupLabel("user", { key: "user:ada@example.test", label: "ada@example.test" })).toBe("ada@example.test");
-    expect(usageGroupLabel("routine", { key: "manual", label: "Not from a routine" })).toBe("Not from a routine");
-    expect(usageGroupLabel("routine", { key: "routine:private", label: "Private routine" })).toBe("Private routine");
-    expect(usageGroupLabel("user", { key: "routine:private", label: "Private routine" })).toBe("Private routine");
+    expect(usageGroupLabel("routine", { key: "manual", label: "Not started by an automation" })).toBe("Not started by an automation");
+    expect(usageGroupLabel("routine", { key: "routine:private", label: "Private automation" })).toBe("Private automation");
+    expect(usageGroupLabel("user", { key: "routine:private", label: "Private automation" })).toBe("Private automation");
     expect(usageGroupLabel("bot", { key: "bot:private", label: "Private bot" })).toBe("Private bot");
   });
 

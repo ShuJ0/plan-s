@@ -109,8 +109,8 @@ describe("claudeElicitations", () => {
 
   it.each([
     ["github", "", "chat.notice.elicitationContinue", { server: "github" }, "github asks to continue"],
-    ["", "", "chat.notice.elicitationContinueGeneric", undefined, "An MCP server asks to continue"],
-    ["", "External words", "chat.notice.elicitationMessageGeneric", { message: "External words" }, "An MCP server: External words"],
+    ["", "", "chat.notice.elicitationContinueGeneric", undefined, "A connected app asks to continue"],
+    ["", "External words", "chat.notice.elicitationMessageGeneric", { message: "External words" }, "A connected app: External words"],
   ])("codes the app-owned confirmation words for %s / %s", (server, message, key, params, summary) => {
     const { elicit, events } = harness();
     elicit.frame(ask("confirmation", { mcp_server_name: server, message }));
@@ -121,7 +121,7 @@ describe("claudeElicitations", () => {
   it.each([false, true])("keeps the generic server out of raw params in URL notices (%s)", async (withUrl) => {
     const { elicit, events } = harness();
     elicit.frame(ask("url", { mcp_server_name: "", mode: "url", url: withUrl ? "https://example.com" : "http://example.com" }));
-    expect(events[0].message).toBe(`An MCP server asked you to open a link to continue${withUrl ? ": https://example.com" : ""}. Workbench can't open it from here, so the request was declined. Open the link yourself, then ask the bot to try again.`);
+    expect(events[0].message).toBe(`A connected app asked you to open a link to continue${withUrl ? ": https://example.com" : ""}. Workbench can't open it from here, so the request was declined. Open the link yourself, then ask the bot to try again.`);
     expect(events[0].text).toEqual({ key: `chat.notice.elicitationUrlDeclinedGeneric${withUrl ? "WithUrl" : ""}`, params: withUrl ? { url: "https://example.com" } : {} });
   });
 
@@ -131,7 +131,7 @@ describe("claudeElicitations", () => {
         const { elicit, events } = harness();
         elicit.frame(ask("form", { display_name: server, mcp_server_name: "", message,
           requested_schema: { properties: Object.fromEntries(Array.from({ length: fields }, (_, i) => [`field${i}`, { type: "array", items: { type: "string" } }])) } }));
-        expect(events[0].message).toBe(`${server || "An MCP server"} asked you to fill in ${fields === 1 ? "a field" : `${fields} fields`}${message ? ` ("${message}")` : ""}. Workbench can't show that form yet, so the request was declined.`);
+        expect(events[0].message).toBe(`${server || "A connected app"} asked you to fill in ${fields === 1 ? "a field" : `${fields} fields`}${message ? ` ("${message}")` : ""}. Workbench can't show that form yet, so the request was declined.`);
         expect(events[0].text).toEqual({ key: `chat.notice.elicitationFormDeclined${server ? "" : "Generic"}${fields === 1 ? "One" : "Many"}${message ? "Message" : ""}`, params: {
           ...(server ? { server } : {}), ...(fields === 1 ? {} : { fields }), ...(message ? { message } : {}),
         } });

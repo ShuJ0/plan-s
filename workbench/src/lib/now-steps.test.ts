@@ -51,7 +51,7 @@ describe("the Now card's steps", () => {
   it("says a finished step it cannot name in plain past words, and keeps an unknown tool's own label", () => {
     expect(stepLabel({ name: "Bash", ok: true }, "done")).toBe("Ran a command");
     expect(stepLabel({ name: "Grep", ok: true }, "done")).toBe("Searched files");
-    expect(stepLabel({ name: "mcp__agents__ask_bot", ok: true }, "done")).toBe("Asking a teammate");
+    expect(stepLabel({ name: "mcp__agents__ask_bot", ok: true }, "done")).toBe("Asking another bot");
   });
 
   it("says whose own app a step used, running or done", () => {

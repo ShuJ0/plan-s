@@ -35,7 +35,7 @@ describe("Settings → Connections", () => {
   it("points OpenCode users at `opencode auth login` for other providers", async () => {
     const { SettingsModal } = await import("./SettingsModal");
     const html = renderToStaticMarkup(createElement(SettingsModal));
-    expect(html).toContain("More providers for OpenCode bots");
+    expect(html).toContain("More AI services for OpenCode bots");
     expect(html).toContain('<code class="font-mono">opencode auth login</code>');
   });
 
@@ -45,7 +45,7 @@ describe("Settings → Connections", () => {
     const opencode = html.indexOf('data-api-key-row="opencodeGo"');
     expect(opencode).toBeGreaterThan(0);
     expect(html.indexOf("data-opencode-provider-keys")).toBeGreaterThan(opencode);
-    expect(html).toContain("Keys for other OpenCode providers");
+    expect(html).toContain("Keys for other OpenCode AI services");
   });
 
   it("sends nobody on a Cloud to a terminal, only to the keys for other providers", async () => {
@@ -61,9 +61,9 @@ describe("Settings → Connections", () => {
     });
     const { SettingsModal } = await import("./SettingsModal");
     const html = renderToStaticMarkup(createElement(SettingsModal));
-    expect(html).toContain("OpenCode API key");
+    expect(html).toContain("OpenCode access key");
     expect(html).not.toContain("opencode auth login");
-    expect(html).not.toContain("More providers for OpenCode bots");
-    expect(html).toContain("Keys for other OpenCode providers");
+    expect(html).not.toContain("More AI services for OpenCode bots");
+    expect(html).toContain("Keys for other OpenCode AI services");
   });
 });

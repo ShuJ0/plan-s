@@ -226,7 +226,7 @@ describe("the Devices row", () => {
   it("offers Connect your phone wherever a phone can pair, and not where it can't", () => {
     const open = vi.fn();
     const row = connectPhoneItem({ kind: "paired", count: 12, connected: true }, open)!;
-    expect([row.key, row.label]).toEqual(["connect-phone", "Connect your phone"]);
+    expect([row.key, row.label]).toEqual(["connect-phone", "Connect a messaging app"]);
     row.onSelect();
     expect(open).toHaveBeenCalledOnce();
     expect(connectPhoneItem({ kind: "none" }, open)).not.toBeNull();

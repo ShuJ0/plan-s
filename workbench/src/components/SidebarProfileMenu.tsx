@@ -34,7 +34,6 @@ import {
 import { accountMenuItems, AccountsSheet, useAccounts } from "./AccountMenu";
 import { accountLine, useAccountSummary } from "./settings/account-summary";
 type PhonePlaceState = any;
-const usePhonePlaceState = (_open: boolean): PhonePlaceState => ({ kind: "none", connected: false });
 import { useSettingsPlace } from "./settings/settings-place";
 type AccountMoveKind = any;
 const AccountMoveStatus = (_p: any): null => null;
@@ -73,7 +72,6 @@ import { profileForSession, readSessionState, type SessionState } from "@/lib/se
 type CloudPhoneDestination = any;
 type PhoneDestination = any;
 const phonePairingSettingsAction = (): Extract<Action, { type: "toggleAppSettings" }> => ({ type: "toggleAppSettings", open: true, section: "phone" });
-const phonePairNowAction = (): Extract<Action, { type: "toggleAppSettings" }> => ({ type: "toggleAppSettings", open: true, section: "phone" });
 
 export function profileInitials(profile?: { name?: string; email?: string }): string {
   const name = profile?.name?.trim();
@@ -639,11 +637,10 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
   const hasTeam = teamName !== null;
   const dispatch = useStoreDispatch();
   const simple = account !== undefined;
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [, setMenuOpen] = useState(false);
   const advancedMode = useAdvancedMode(), skillBurger = useFeature("skillBurger"), promotions = useFeature("promotions");
   const teamRole = null, invite = useTeamInviteLink();
   const automationsNeedYou = useAutomationsNeedYou();
-  const phoneState = usePhonePlaceState(menuOpen);
   const place = useSettingsPlace();
   const summary = useAccountSummary();
   const update = useUpdateEntry(cloudHome);
@@ -670,8 +667,9 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
   const createTeam = createTeamAction({ team: hasTeam, account: news.account, canAddCloud: news.cloudBridge, branded: news.branded, organization: news.organization, promotions, remote });
 
   const items = profileMenuItems({
-    phone: remote ? null : phoneDevicesItem(phoneState, place.name, () => openSettings("phone")),
-    connectPhone: remote ? null : connectPhoneItem(phoneState, () => dispatch(phonePairNowAction())),
+    // Phone pairing has no server side in this build; its menu entry is gone.
+    phone: null,
+    connectPhone: null,
     update: update?.item ?? null,
     updateTop: simpleUpdateTop(update),
     move: move.items,

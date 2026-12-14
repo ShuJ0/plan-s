@@ -57,7 +57,7 @@ describe("fixed runtime notices", () => {
   it.each([1, 2, 7])("preserves Codex's exact plural and six-name cap for %s tools", (count) => {
     const tools = Array.from({ length: count }, (_, i) => `app.TOOL_${i}`);
     const named = tools.slice(0, 6).join(", ") + (count > 6 ? ` and ${count - 6} more` : "");
-    const english = `Codex could not run ${count === 1 ? "the tool" : "the tools"} ${named} ("unsupported call"): the AI provider sent the call back without the tool's app name, so it never reached the tool. Pick a model for this bot whose provider handles tool calls fully.`;
+    const english = `Codex could not run ${count === 1 ? "the tool" : "the tools"} ${named} ("unsupported call"): the AI service sent the call back without the tool's app name, so it never reached the tool. Pick a model for this bot whose AI service handles tool calls fully.`;
     const failed = unsupportedCallsFailure(tools);
     expect(failed.message).toBe(english);
     expect(unsupportedCallsNotice(tools)).toBe(english);

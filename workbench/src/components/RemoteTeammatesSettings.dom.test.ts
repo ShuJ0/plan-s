@@ -60,20 +60,20 @@ async function input(label: string, value: string) {
 
 it("adds a teammate on another server and lists it without its key", async () => {
   await render();
-  expect(container.textContent).toContain("Teammates on other servers");
-  expect(container.textContent).toContain("No teammates on other servers yet.");
+  expect(container.textContent).toContain("Bots on other servers");
+  expect(container.textContent).toContain("No bots on other servers yet.");
   await click("Add");
-  expect(button("Add teammate")!.disabled).toBe(true);
+  expect(button("Add bot")!.disabled).toBe(true);
   await input("Name", "Sales desk");
   await input("Address", "https://bots.example.com");
   await input("Bot id (if the address has none)", "sales-bot");
-  await input("Bot API key", "bak_fixture_key_0123456789");
-  await click("Add teammate");
+  await input("Bot access key", "bak_fixture_key_0123456789");
+  await click("Add bot");
   expect(fixture.calls.at(-1)).toEqual({ path: "/api/remote-teammates", method: "POST",
     body: { name: "Sales desk", address: "https://bots.example.com", botId: "sales-bot", key: "bak_fixture_key_0123456789" } });
   expect(container.textContent).toContain("Sales desk was added.");
   expect(container.textContent).toContain("sales-bot · https://bots.example.com");
-  expect(container.textContent).not.toContain("No teammates on other servers yet.");
+  expect(container.textContent).not.toContain("No bots on other servers yet.");
   expect(container.innerHTML).not.toContain("bak_fixture_key");
 });
 
@@ -83,8 +83,8 @@ it("shows the server's reason when it refuses a new teammate, and keeps the form
   await click("Add");
   await input("Name", "Sales desk");
   await input("Address", "https://bots.example.com");
-  await input("Bot API key", "bak_fixture_key_0123456789");
-  await click("Add teammate");
+  await input("Bot access key", "bak_fixture_key_0123456789");
+  await click("Add bot");
   expect(container.querySelector('[role="alert"]')!.textContent).toBe("that bot is already a teammate");
   expect(container.querySelector('input[aria-label="Name"]')).toBeTruthy();
 });
@@ -97,7 +97,7 @@ it("tests a saved teammate and says in words whether its key still works", async
   expect(container.querySelector('[role="status"]')!.textContent).toBe("Connected: the other server takes this key.");
   fixture.check = { ok: false, problem: "wrong_key", status: 401 };
   await click("Test");
-  expect(container.querySelector('[role="alert"]')!.textContent).toBe("That server doesn't take this key. Remove this teammate and add it again with a new key.");
+  expect(container.querySelector('[role="alert"]')!.textContent).toBe("That server doesn't take this key. Remove this bot and add it again with a new key.");
   fixture.check = { ok: false, problem: "constructor" };
   await click("Test");
   expect(container.querySelector('[role="alert"]')!.textContent).toBe("That address didn't answer like a Bot API.");
@@ -108,8 +108,8 @@ it("removes a teammate only after asking, and drops the note that it was added",
   await click("Add");
   await input("Name", "Sales desk");
   await input("Address", "https://bots.example.com");
-  await input("Bot API key", "bak_fixture_key_0123456789");
-  await click("Add teammate");
+  await input("Bot access key", "bak_fixture_key_0123456789");
+  await click("Add bot");
   expect(container.textContent).toContain("Sales desk was added.");
   await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="Remove Sales desk"]')!.click());
   expect(fixture.calls.some((call) => call.method === "DELETE")).toBe(false);
@@ -118,7 +118,7 @@ it("removes a teammate only after asking, and drops the note that it was added",
   await act(async () => confirm.click());
   expect(fixture.calls.at(-1)).toEqual({ path: "/api/remote-teammates/22222222-2222-4222-8222-222222222222", method: "DELETE" });
   expect(container.textContent).not.toContain("Sales desk");
-  expect(container.textContent).toContain("No teammates on other servers yet.");
+  expect(container.textContent).toContain("No bots on other servers yet.");
 });
 
 it("loads the list again on Try again after it could not be read", async () => {
@@ -142,8 +142,8 @@ it("keeps the form open while a teammate is being added, so its answer can't clo
   await click("Add");
   await input("Name", "Sales desk");
   await input("Address", "https://bots.example.com");
-  await input("Bot API key", "bak_fixture_key_0123456789");
-  await click("Add teammate");
+  await input("Bot access key", "bak_fixture_key_0123456789");
+  await click("Add bot");
   expect(button("Close")!.disabled).toBe(true);
   await act(async () => { release(); await fixture.addGate; });
   expect(container.textContent).toContain("Sales desk was added.");
@@ -153,8 +153,8 @@ it("keeps the form open while a teammate is being added, so its answer can't clo
   await click("Add");
   await input("Name", "Sales desk");
   await input("Address", "https://bots.example.com");
-  await input("Bot API key", "bak_fixture_key_0123456789");
-  await click("Add teammate");
+  await input("Bot access key", "bak_fixture_key_0123456789");
+  await click("Add bot");
   expect(button("Close")!.disabled).toBe(false);
   await click("Close");
   expect(container.querySelector('input[aria-label="Name"]')).toBeNull();

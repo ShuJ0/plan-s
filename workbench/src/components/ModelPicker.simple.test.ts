@@ -208,9 +208,9 @@ describe("the model picker in Simple mode", () => {
     fixture.instances = [codex, grok, cursor, openaiKey, claudeKey, local, claude()];
     const opened = open(bot());
     expect(list(opened).groups.map((entry) => entry.label))
-      .toEqual(["Claude", "OpenAI", "Grok", "Cursor", "OpenAI · API key", "Claude · API key", "pi"]);
+      .toEqual(["Claude", "OpenAI", "Grok", "Cursor", "OpenAI · Access key", "Claude · Access key", "pi"]);
     const html = menu(opened.html);
-    for (const name of ["OpenAI", "Grok", "Cursor", "OpenAI · API key", "Claude · API key", "pi"]) expect(html).toContain(`>${name}</span>`);
+    for (const name of ["OpenAI", "Grok", "Cursor", "OpenAI · Access key", "Claude · Access key", "pi"]) expect(html).toContain(`>${name}</span>`);
     expect(html).not.toContain("data-simple-key");
     expect(html).not.toContain("(API key)");
     expect(labels(opened, "codex")).toEqual(["GPT-5.6"]);
@@ -333,7 +333,7 @@ describe("the model picker in Simple mode", () => {
     expect(list(opened).current).toMatchObject({ label: "qwen3 (Ollama)", warning: false });
     expect(group(opened, "claude")!.body).toMatchObject({ kind: "models", rows: [], signInForOwn: true });
     const html = menu(opened.html);
-    expect(html).toContain("Sign in for Claude&#x27;s own models");
+    expect(html).toContain("Sign in for Claude&#x27;s own AI");
     expect(html).not.toContain(">Opus 5.5<");
 
     pane(opened)!.props.onSetUp(instance("claude"), false);
@@ -354,7 +354,7 @@ describe("the model picker in Simple mode", () => {
     expect(bottom).toContain('role="group" aria-labelledby=');
     expect(bottom).toMatch(/data-simple-effort="true"[^>]*class="[^"]*rounded-full bg-ink\/\[0.05\] p-\[3px\]/);
     expect(bottom).toContain('title="High thinking. Higher is slower but more careful."');
-    expect(bottom).toMatch(/data-effort-auto="true" aria-pressed="false"[^>]*title="The model decides how hard to think."[^>]*>Auto<\/button>/);
+    expect(bottom).toMatch(/data-effort-auto="true" aria-pressed="false"[^>]*title="The AI decides how hard to think."[^>]*>Auto<\/button>/);
     thinking(opened).onReset();
     expect(fixture.dispatch).toHaveBeenLastCalledWith({
       type: "setModel", botId: "scout", threadId: "thread-scout",
@@ -689,7 +689,7 @@ describe("the model picker in Simple mode", () => {
     fixture.instances = [];
     const opened = open(bot());
     expect(list(opened).current).toMatchObject({ label: "claude-opus-5-5", meta: "Unavailable", warning: true });
-    expect(menu(opened.html)).toContain("No model providers are available.");
+    expect(menu(opened.html)).toContain("No AI services are available.");
     expect(menu(opened.html)).toContain("Manage AI accounts");
   });
 
@@ -701,7 +701,7 @@ describe("the model picker in Simple mode", () => {
     fixture.instances = [claude(), plan];
     const opened = open(bot());
     const html = region(menu(opened.html), 'data-simple-provider="chatgpt"', "data-simple-effort-band");
-    expect(html).toContain("No models to show here yet.");
+    expect(html).toContain("No AI to show here yet.");
     expect(html).toContain(">Check again</span>");
     pane(opened)!.props.onCheckAgain(plan);
     await vi.waitFor(() => expect(fixture.refreshModels).toHaveBeenCalledWith("chatgpt"));
@@ -912,7 +912,7 @@ describe("a thread's picker and its bot's model", () => {
   it("says on the current model that a thread follows its bot, with no follow row to click", () => {
     const opened = open(scout(null));
     expect(list(opened).follow).toBe(false);
-    expect(list(opened).current!.meta).toBe("Scout's model");
+    expect(list(opened).current!.meta).toBe("Scout's AI");
     expect(menu(opened.html)).not.toContain("data-follow-bot-model");
     expect(render(scout(null)).nodes.find((node) => node.props["data-tour"] === "model")!.props.title).toContain("Uses Scout's model");
   });
@@ -1005,11 +1005,11 @@ describe("every capability of the picker stays reachable", () => {
     const fullHtml = menu(full.html);
     const behind = {
       "the full picker opens in place, with a way back": pane(full) === undefined && fullHtml.includes("data-model-back"),
-      "engine rail with API keys": full.nodes.some((node) => node.type === ModelEngineRail) && fullHtml.includes(">API keys<"),
+      "engine rail with access keys": full.nodes.some((node) => node.type === ModelEngineRail) && fullHtml.includes(">Access keys<"),
       "engine status and refresh": fullHtml.includes("Sign-in required") && fullHtml.includes("data-model-refresh"),
       "the account select": fullHtml.includes('<option value="claude-work" selected="">Work</option>'),
       "install and sign-in help": full.nodes.some((node) => node.type === EngineSetup),
-      "providers and accounts, and API keys": fullHtml.includes("Model providers and accounts") && fullHtml.includes("data-model-add-api-keys"),
+      "AI services and accounts, and access keys": fullHtml.includes("AI services and accounts") && fullHtml.includes("data-model-add-api-keys"),
     };
     expect(missingFrom(behind)).toEqual([]);
 
@@ -1027,7 +1027,7 @@ describe("every capability of the picker stays reachable", () => {
     try {
       const html = menu(open(forBot).html);
       expect(html).toContain("Sonnet 5.5");
-      for (const hostOnly of ["data-simple-manage", "Model providers and accounts", "data-model-add-api-keys"]) {
+      for (const hostOnly of ["data-simple-manage", "AI services and accounts", "data-model-add-api-keys"]) {
         expect(html, hostOnly).not.toContain(hostOnly);
       }
       // Nothing follows the thinking levels, so no divider hangs under them.
@@ -1088,7 +1088,7 @@ describe("every capability of the picker stays reachable", () => {
     const checks = {
       "chip shows account, model and effort": chipHtml.includes("data-model-account") && chipHtml.includes("data-model-effort"),
       "use the bot's model, checked while following": opened.nodes.some((node) => node.type === FollowBotModelRow),
-      "engine rail with Cloud, API keys and Local, and a way to add keys": html.includes(">Cloud<") && html.includes(">API keys<") && html.includes(">Local<") && html.includes("data-rail-add-api-key"),
+      "engine rail with Cloud, access keys and Local, and a way to add keys": html.includes(">Cloud<") && html.includes(">Access keys<") && html.includes(">Local<") && html.includes("data-rail-add-api-key"),
       "a managed engine stays on the rail, dimmed": html.includes("Managed by Acme") && html.includes("opacity-40"),
       "engine name, refresh and version": html.includes("data-model-refresh") && html.includes("2.1.300"),
       "the Claude account select": html.includes('aria-label="Account"'),
@@ -1096,7 +1096,7 @@ describe("every capability of the picker stays reachable", () => {
       "suggested models, the default and the bot's model tagged": html.includes(">Suggested<") && html.includes("(bot&#x27;s model)"),
       "effort select": html.includes('aria-label="Reasoning effort"'),
       "local models": html.includes("data-model-local-entry") && html.includes("1 available"),
-      "providers and accounts, and API keys": html.includes("Model providers and accounts") && html.includes("data-model-add-api-keys"),
+      "AI services and accounts, and access keys": html.includes("AI services and accounts") && html.includes("data-model-add-api-keys"),
     };
     expect(missingFrom(checks)).toEqual([]);
   });

@@ -35,7 +35,7 @@ describe("Try asking", () => {
     await show(bot());
     const asks = [...host.querySelectorAll<HTMLButtonElement>("[data-panel-ask]")];
     expect(host.textContent).toContain("Try asking");
-    expect(asks.map((ask) => ask.textContent)).toEqual(["What are my bots up to?", "Set up a bot for my inbox", "Make me a morning routine", "How do I connect my email?"]);
+    expect(asks.map((ask) => ask.textContent)).toEqual(["What are my bots up to?", "Set up a bot for my inbox", "Set up a morning automation", "How do I connect my email?"]);
     await act(async () => { asks[1]!.click(); });
     expect(f.dispatch).toHaveBeenCalledWith({ type: "send", botId: "maus", text: "Set up a bot for my inbox", threadId: "t" });
   });

@@ -70,27 +70,27 @@ describe("AutomaticRecoverySettings", () => {
     expect(view.engine).toBeUndefined();
     expect(view.model).toBeUndefined();
     expect(view.save).toBeUndefined();
-    expect(view.html).toContain("If a provider fails before it starts, try a backup once.");
+    expect(view.html).toContain("If an AI service fails before it starts, try a backup once.");
     expect(view.html).toContain("Learn more");
     expect(view.html).not.toContain("Channels are not included");
     expect(view.html).toContain('aria-describedby="automatic-recovery-help"');
     // Learn more (the fourth piece of state) opens the rest under the row.
     fixture.values[3] = true;
     const more = render().html;
-    expect(more).toContain("If an ACP model provider (such as Qwen or OpenCode) fails before starting, try a backup once. Work that may have already run is not replayed.");
-    expect(more).toContain("direct bot threads, including Chief and work handed on");
+    expect(more).toContain("If an ACP AI service (such as Qwen or OpenCode) fails before starting, try a backup once. Work that may have already run is not replayed.");
+    expect(more).toContain("direct bot threads, including lead bot and work handed on");
     expect(more).toContain("Channels are not included");
     expect(more).toContain("Only this thread switches; bot defaults stay unchanged.");
-    expect(more).toContain("Permissions stay unchanged; some provider switches need confirmation.");
-    expect(more).toContain("can incur charges from its provider");
+    expect(more).toContain("Permissions stay unchanged; some AI service switches need confirmation.");
+    expect(more).toContain("can incur charges from its AI service");
     expect(more).toContain("Bots with backups of their own (Model → Backup models for this bot) use those instead, whether or not this is on.");
   });
 
   it("saves as soon as a ready backup is chosen, keeps the draft through broadcasts and a failed save, and saves once at a time", async () => {
     click(render().toggle);
     expect(fixture.api).not.toHaveBeenCalled();
-    expect(render().html).toContain('aria-label="Backup provider"');
-    expect(render().html).toContain("Choose a backup provider and model to turn this on.");
+    expect(render().html).toContain('aria-label="Backup AI service"');
+    expect(render().html).toContain("Choose a backup AI service and model to turn this on.");
     choose(render().engine, "backup");
     expect(fixture.api).not.toHaveBeenCalled();
     let reject!: (cause: Error) => void;
