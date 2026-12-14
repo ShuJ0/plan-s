@@ -814,6 +814,9 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
 
   const [editingId, setEditingId] = useState<string | null>(null);
   useEffect(() => setEditingId(null), [bot.id, bot.threadId]);
+  const [emptyStartOpen, setEmptyStartOpen] = useState(false);
+  useEffect(() => setEmptyStartOpen(false), [bot.id, bot.threadId]);
+  const emptyChat = windowedMessages.length === 0 && !bot.busy;
   const startEdit = useCallback((id: string) => setEditingId(id), []);
   const cancelEdit = useCallback(() => setEditingId(null), []);
   const submitEdit = useCallback(
@@ -1073,7 +1076,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
           ) : hiddenCount > 0 || bot.hasMore ? (
             <div ref={topSentinelRef} className="h-2 w-full pointer-events-none" aria-hidden="true" />
           ) : null}
-          {windowedMessages.length === 0 && !bot.busy && <EmptyChat bot={bot} />}
+          {emptyChat && !emptyStartOpen && <EmptyChat bot={bot} onStart={() => setEmptyStartOpen(true)} />}
           <ChatRowsContext.Provider value={rows}><TeamMemorySavesContext value={savesToTeamMemory(bot, Boolean(team))}><LiveToolsContext value={liveTools}><ChatBusyContext value={busy}><PagePaneContext value={pagePane}>
             <MessagesList
               messages={windowedMessages} drawFrom={drawFrom}
@@ -1147,7 +1150,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
       {showJumpToLatest && <div className="relative"><JumpToLatestButton onClick={jumpToLatest} className="pointer-events-auto bottom-2" /></div>}
       {atLatest && <BotExchangeLine />}
       <LiveCallBar bot={bot} /><CallOverlay bot={bot} />
-      <Composer
+      {(!emptyChat || emptyStartOpen) && <Composer
         key={bot.threadId}
         bot={profile}
         replyTo={replyTo}
@@ -1158,7 +1161,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
         onEditLast={lastTypedMessage && !lastTypedMessageHasAttachments && !bot.busy && !lastTypedMessage.id.startsWith("optimistic-")
           ? () => setEditingId(lastTypedMessage.id)
           : undefined}
-      />
+      />}
       <CitationSelectionToolbar
         key={`${bot.id}:${bot.threadId}`}
         viewportRef={scrollRef}

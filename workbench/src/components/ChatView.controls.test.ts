@@ -60,7 +60,8 @@ afterAll(() => vi.unstubAllGlobals());
 
 const bot: Bot = {
   id: "bot", threadId: "selected", name: "Pepper", title: "", description: "", color: "green",
-  notifications: true, unread: false, busy: true, messages: [],
+  notifications: true, unread: false, busy: true,
+  messages: [{ id: "hello", role: "user", kind: "text", text: "hello", at: 1 }], activeLeafId: "hello",
   modelSelection: { instanceId: "test", model: "profile-default" },
   tasks: [{ threadId: "selected", title: "Selected", createdAt: 1, busy: false, activity: "idle",
     modelSelection: { instanceId: "test", model: "thread-model" }, approvalMode: "ask" }],
