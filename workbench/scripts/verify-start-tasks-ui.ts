@@ -1,5 +1,5 @@
 #!/usr/bin/env -S node --experimental-strip-types
-// Verify #171's empty-conversation start in the real Workbench renderer against the disposable fake-engine fixture:
+// Verify the empty-conversation start in the real Workbench renderer against the disposable fake-engine fixture:
 // one default once task, three editable samples, no blank message box, one click fills the whole default sentence,
 // sending works and reaches a first reply, and the first-task path creates no routine and shows no routine editor.
 //
