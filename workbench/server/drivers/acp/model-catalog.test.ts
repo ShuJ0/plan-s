@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import type { ModelCatalog } from "../../contracts.ts";
-import { readStartupModelCacheEntry } from "../../startup-model-catalog.ts";
+import { readStartupModelCacheEntry, writeStartupModelCache } from "../../startup-model-catalog.ts";
 import { acpDiscoveryProblem, AcpDiscoveryTimeoutError, discoverAcpModels } from "./custom-model-catalog.ts";
 import { acpModelCatalog } from "./model-catalog.ts";
 
@@ -66,5 +66,25 @@ describe("ACP model catalog reads", () => {
     await catalog.refresh(true);
     expect(catalog.models.options).toHaveLength(MODELS.length + 1);
     expect(catalog.unreadable).toBeUndefined();
+  });
+
+  it("rewrites a catalog saved by an earlier build before it stands in", () => {
+    const instanceId = `catalog-old-${Math.random().toString(36).slice(2)}`;
+    writeStartupModelCache(instanceId, {
+      default: "deepseek-official/deepseek-v4-flash",
+      options: [{ id: "deepseek-official/deepseek-v4-flash", label: "DeepSeek-V4-Flash" }],
+    }, { build: "older-build" });
+    const catalog = acpModelCatalog({
+      instanceId, fixed: FIXED, startFromSaved: true,
+      resolve: () => Promise.reject(new Error("not called")),
+      migrateSaved: (saved) => ({
+        default: "deepseek-official/deepseek-flash",
+        options: saved.options.map((option) => ({ ...option, id: "deepseek-official/deepseek-flash", label: "DeepSeek-V4.1-Flash" })),
+      }),
+    });
+    expect(catalog.models).toEqual({
+      default: "deepseek-official/deepseek-flash",
+      options: [{ id: "deepseek-official/deepseek-flash", label: "DeepSeek-V4.1-Flash" }],
+    });
   });
 });

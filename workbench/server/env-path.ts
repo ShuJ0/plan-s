@@ -74,6 +74,8 @@ function windowsKnownDirs(): string[] {
     join(home, "go", "bin"),
     join(programFiles, "Docker", "Docker", "resources", "bin"), // Docker Desktop installer
     join(programFiles, "RedHat", "Podman"), // Podman installer, also run by Podman Desktop
+    join(localAppData, "Programs", "DeepSeek Harness", "resources", "runtime", "cli", "bin"),
+    join(programFiles, "DeepSeek Harness", "resources", "runtime", "cli", "bin"),
   ];
 }
 

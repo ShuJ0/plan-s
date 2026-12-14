@@ -60,6 +60,7 @@ describe("the version table", () => {
       const installs = Boolean(npmPackageOf(driver.install) || driver.install?.standalone || driver.install?.managed);
       if (installs) expect(ENGINE_VERSIONS[driver.driverKind], driver.driverKind).toBeDefined();
     }
+    expect(ENGINE_VERSIONS.deepseekAgent).toMatchObject({ target: "0.3.0-rc.2", minimum: "0.3.0-rc.2" });
     for (const [kind, pin] of Object.entries(ENGINE_VERSIONS)) {
       expect(BUILT_IN_DRIVERS.some((driver) => driver.driverKind === kind), kind).toBe(true);
       if (pin.target !== LATEST) expect(isNewerVersion(pin.minimum, pin.target), kind).toBe(false);

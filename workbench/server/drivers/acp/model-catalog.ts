@@ -1,4 +1,5 @@
 import type { ModelCatalog, ModelListProblem } from "../../contracts.ts";
+import { buildStamp } from "../../environment.ts";
 import { readStartupModelCacheEntry, unconfirmedModelCatalog, writeStartupModelCache } from "../../startup-model-catalog.ts";
 import { discoveryCutShort } from "./custom-model-catalog.ts";
 
@@ -20,11 +21,16 @@ export function acpModelCatalog(input: {
   fixed: ModelCatalog;
   startFromSaved: boolean;
   resolve?: (fresh: boolean) => ModelCatalog | Promise<ModelCatalog>;
+  /** Rewrites a catalog saved by an earlier build before it stands in for a new read. */
+  migrateSaved?: (catalog: ModelCatalog, staleBuild: boolean) => ModelCatalog;
   /** Names why a read failed; without it a failure is "failed". */
   explain?: (error: unknown) => ModelListProblem;
 }): AcpModelCatalog {
   const { instanceId, resolve } = input;
-  const saved = resolve ? readStartupModelCacheEntry(instanceId) : null;
+  const savedEntry = resolve ? readStartupModelCacheEntry(instanceId) : null;
+  const saved = savedEntry && input.migrateSaved
+    ? { ...savedEntry, catalog: input.migrateSaved(savedEntry.catalog, savedEntry.build !== buildStamp()) }
+    : savedEntry;
   let models = input.startFromSaved ? saved?.catalog ?? input.fixed : input.fixed;
   // A previous run's checkedAt only lets the file stand in. This process confirms the ids when its own read returns them.
   let readFromEngine = false;
