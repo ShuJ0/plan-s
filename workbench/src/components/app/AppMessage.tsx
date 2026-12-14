@@ -19,6 +19,7 @@ import { useViewerEmail } from "@/lib/default-bot";
 import { closePage, onPageOpened, openPage, openPageFor } from "@/lib/open-page";
 import { useSaveAsApp } from "./SaveAsApp";
 import { PAGE_HEIGHT, PAGE_PREVIEW_HEIGHT, PageFullScreen, PageNotes, PagePaneContext, PageToolbar, usePagePin, usePagePoint, usePageSave, usePageShare, usePageVersion } from "./PageTools";
+import { ResultCardEmbedContext } from "../result-card-context";
 
 const WIDTH = "max-w-[760px]";
 const CARD_WIDTH = "max-w-[560px]";
@@ -131,7 +132,10 @@ function AppRow({ botId, botName, threadId, groupId, message, payload, pool, roo
   const canCite = Boolean(canWrite && (!room || (page && groupId)));
   const frame = useRef<AppFrameHandle | null>(null);
   const wide = useRef<AppFrameHandle | null>(null);
-  const [fullScreen, setFullScreen] = useState(false);
+  const resultEmbed = useContext(ResultCardEmbedContext);
+  const [ownFullScreen, setOwnFullScreen] = useState(false);
+  const fullScreen = resultEmbed ? resultEmbed.open : ownFullScreen;
+  const setFullScreen = resultEmbed ? resultEmbed.setOpen : setOwnFullScreen;
   // A page is a compact card where it has somewhere to open: the chat's page pane, or over the window in a room.
   const paneSlot = useContext(PagePaneContext);
   const pane = page && !room ? paneSlot : null;
@@ -356,11 +360,11 @@ function AppRow({ botId, botName, threadId, groupId, message, payload, pool, roo
       className={cn("w-full text-start", compact ? CARD_WIDTH : WIDTH)}
     >
       {compact ? (
-        <div className={APP_SURFACE}>
+        <div className={resultEmbed ? "w-full overflow-hidden bg-composer" : APP_SURFACE}>
           <div className="group/page relative">
             {reopen}
             {body}
-            <PageCardFooter
+            {!resultEmbed && <PageCardFooter
               title={payload.title}
               detail={version.last > 0 ? `${kind} · ${t("chat.preview.version", { n: version.rev + 1 })}` : kind}
               updated={version.flash}
@@ -383,7 +387,7 @@ function AppRow({ botId, botName, threadId, groupId, message, payload, pool, roo
                   {t("chat.preview.save")}
                 </button>
               </> } : {})}
-            />
+            />}
             {room && current && !point.pointing && (
               <button type="button" data-page-open onClick={tools.fullScreen.toggle} aria-pressed={fullScreen}
                 aria-label={t(fullScreen ? "chat.preview.closePage" : "chat.preview.openPage")}

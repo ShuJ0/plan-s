@@ -1,0 +1,122 @@
+
+ RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5166af91-fe44-4aa5-837e-57f1636dbdac/repo/workbench
+
+DOMException [NotSupportedError]: Failed to load external stylesheet "http://fonts.example/app.css". CSS file loading is disabled.
+    at HTMLLinkElement.#loadStyleSheet (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5166af91-fe44-4aa5-837e-57f1636dbdac/repo/workbench/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/html-link-element/HTMLLinkElement.js:380:31)
+    at HTMLLinkElement.[connectedToDocument] (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5166af91-fe44-4aa5-837e-57f1636dbdac/repo/workbench/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/html-link-element/HTMLLinkElement.js:213:41)
+    at HTMLLinkElement.[connectedToNode] (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5166af91-fe44-4aa5-837e-57f1636dbdac/repo/workbench/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:801:53)
+    at HTMLBodyElement.[appendChild] (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5166af91-fe44-4aa5-837e-57f1636dbdac/repo/workbench/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/node/Node.js:421:45)
+    at HTMLBodyElement.[appendChild] (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5166af91-fe44-4aa5-837e-57f1636dbdac/repo/workbench/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/nodes/element/Element.js:1102:62)
+    at HTMLParser.parseEndOfStartTag (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5166af91-fe44-4aa5-837e-57f1636dbdac/repo/workbench/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/html-parser/HTMLParser.js:489:53)
+    at HTMLParser.parse (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5166af91-fe44-4aa5-837e-57f1636dbdac/repo/workbench/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/html-parser/HTMLParser.js:213:34)
+    at DOMParser.parseFromString (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5166af91-fe44-4aa5-837e-57f1636dbdac/repo/workbench/node_modules/.pnpm/happy-dom@21.0.4/node_modules/happy-dom/lib/dom-parser/DOMParser.js:27:68)
+    at externalDependencies (/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5166af91-fe44-4aa5-837e-57f1636dbdac/repo/workbench/src/components/app/PageTools.tsx:128:31)
+    at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5166af91-fe44-4aa5-837e-57f1636dbdac/repo/workbench/src/components/app/PageTools.test.ts:370:12
+stderr | src/components/app/PageTools.test.ts > pointed chips > carry the person's note on a part, trimmed and clipped, and keep it when the same part is picked again
+An update to PointedChips inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to PointedChips inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/components/app/PageTools.test.ts (17 tests) 445ms
+stderr | src/components/ChatView.rows-hold-still.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ src/components/ChatView.rows-hold-still.test.ts (5 tests) 408ms
+ ✓ src/components/app/AppMessage.test.ts (24 tests) 425ms
+stderr | src/components/ChatView.switch.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ src/components/ChatView.switch.test.ts (6 tests) 397ms
+ ✓ scripts/testing/layer-import-ratchet.test.ts (1 test) 337ms
+     ✓ keeps forbidden layer imports at zero and never grows legacy cross-layer counts  337ms
+stderr | src/components/ChatView.rows.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ src/components/ChatView.rows.test.ts (7 tests) 172ms
+ ✓ src/components/ResultCard.dom.test.ts (7 tests) 147ms
+ ✓ scripts/testing/file-size-ratchet.test.ts (1 test) 123ms
+stdout | scripts/testing/store-read-ratchet.test.ts > whole-store reads > no file calls useStore() more often than written here
+Fewer useStore() calls than written in scripts/testing/store-read-ratchet.test.ts; lower these numbers (or run node scripts/tighten-ratchets.mjs):
+src/components/ArchivedBotsPanel.tsx: 1 → 0
+src/components/AwakeBotsPicker.tsx: 2 → 0
+src/components/BrowserProfilesManager.tsx: 1 → 0
+src/components/ClaudeCodeSwitches.tsx: 2 → 0
+src/components/CommandAllowlistDialog.tsx: 1 → 0
+src/components/CompanyModels.tsx: 1 → 0
+src/components/ComputerPanel.tsx: 1 → 0
+src/components/ComputerSharingSettings.tsx: 1 → 0
+src/components/ConversationTurnLimit.tsx: 1 → 0
+src/components/FilePreviewPanel.tsx: 1 → 0
+src/components/FilesView.tsx: 2 → 0
+src/components/HelperIntro.tsx: 1 → 0
+src/components/HelperSetup.tsx: 3 → 0
+src/components/ManageMembersPanel.tsx: 1 → 0
+src/components/MausBotWelcome.tsx: 3 → 0
+src/components/MemberApps.tsx: 1 → 0
+src/components/NotificationsPanel.tsx: 3 → 0
+src/components/OllamaServer.tsx: 1 → 0
+src/components/RoutineCalendarPage.tsx: 3 → 0
+src/components/SimpleHelperIntro.tsx: 1 → 0
+src/components/TeamDialog.tsx: 1 → 0
+src/components/UsageCaps.tsx: 1 → 0
+src/components/UsageSection.tsx: 4 → 0
+src/components/VoiceEveryReplySetting.tsx: 1 → 0
+src/components/VoiceHearingSetting.tsx: 1 → 0
+src/components/VoiceSetupDialog.tsx: 1 → 0
+src/components/WebPanelPage.tsx: 2 → 0
+src/components/WebhookTrigger.tsx: 1 → 0
+src/components/browser/PasskeyNotice.tsx: 1 → 0
+src/components/conversation-share/ConversationShareDialogs.tsx: 1 → 0
+src/components/data/DataPanel.tsx: 1 → 0
+src/components/data/InlineDataChart.tsx: 1 → 0
+src/components/keys/KeyPanels.tsx: 3 → 0
+src/components/keys/KeyRow.tsx: 2 → 0
+src/components/onboarding/ConnectAi.tsx: 1 → 0
+src/components/onboarding/FirstConversationTour.tsx: 1 → 0
+src/components/onboarding/GuidedTour.tsx: 1 → 0
+src/components/onboarding/WelcomeGate.tsx: 1 → 0
+src/components/published-apps/AppPreviewPanel.tsx: 1 → 0
+src/components/published-apps/PublishedAppsPage.tsx: 1 → 0
+src/components/usage/TraceWaterfall.tsx: 2 → 0
+
+ ✓ scripts/testing/store-read-ratchet.test.ts (1 test) 72ms
+stderr | src/components/ChatView.result-card.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ src/components/ChatView.result-card.test.ts (1 test) 86ms
+stderr | src/components/ChatView.unread-divider.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ src/components/ChatView.unread-divider.test.ts (5 tests) 84ms
+stderr | src/components/ChatView.data-result.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+ ✓ src/components/ChatView.data-result.test.ts (2 tests) 50ms
+ ✓ src/components/ChatView.apps.test.ts (3 tests) 33ms
+ ✓ src/locales/normal-mode-vocabulary.test.ts (4 tests) 17ms
+ ✓ scripts/testing/index-route-ratchet.test.ts (1 test) 2ms
+ ✓ src/lib/result-card.test.ts (7 tests) 2ms
+ ✓ scripts/testing/tighten-ratchets.test.ts (3 tests) 2ms
+
+ Test Files  17 passed (17)
+      Tests  95 passed (95)
+   Start at  04:32:49
+   Duration  10.59s (transform 2.88s, setup 1.64s, import 4.61s, tests 2.80s, environment 588ms)
+
