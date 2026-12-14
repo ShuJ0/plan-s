@@ -1,0 +1,14 @@
+[2026-12-14T11:53:05.757Z] fork /Users/lume/Desktop/Workbench.app/Contents/Resources/server/desktop-entry.mjs port=8799
+[2026-12-14T11:53:05.778Z] spawned pid=7422
+[2026-12-14T11:53:05.783Z] computer control: standalone
+[2026-12-14T11:53:06.032Z] [out] bot box: off (not-cloud)
+[2026-12-14T11:53:06.162Z] [out] openmausbot webhook receiver on http://127.0.0.1:8800
+[2026-12-14T11:53:06.182Z] [out] openmausbot open-source edition
+[2026-12-14T11:53:06.182Z] [out] brand: default
+[2026-12-14T11:53:06.184Z] [out] openmausbot server on http://127.0.0.1:8799
+[2026-12-14T11:53:06.210Z] server ready pid=7422 port=8799
+[2026-12-14T11:53:06.515Z] [out] browser: Chrome for Testing 158 (installed by agent-browser)
+[2026-12-14T11:53:16.501Z] [err] [model-manifest] could not refresh the model list (it did not answer in time); keeping the current one
+[2026-12-14T11:53:18.369Z] [out] [omb-turn] bot=63a8970e-7a7d-4cfb-b60e-4a438648c858 text="用一句话回答：8+8 等于几？" images=0 depth=0 card=false
+[2026-12-14T11:53:24.516Z] [out] [perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 1250 ms, session new 3613 ms, config 0 calls 0 ms, prompt to first update 1058 ms, total 6053 ms, ended end_turn
+[2026-12-14T11:53:24.523Z] [err] title generation: model-unavailable

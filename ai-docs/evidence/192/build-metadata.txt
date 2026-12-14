@@ -1,0 +1,6 @@
+HEAD=dd23b31a955d0f2cf0197e01c45238640766221c
+branch=main
+appVersion=0.1.196
+appAsarSha256=7baf49d15ca5d4b10d2421220488a8c96b1899d3c338a72bb36521dc75fb28fd
+appSize=782M
+host=27.2.1 arm64

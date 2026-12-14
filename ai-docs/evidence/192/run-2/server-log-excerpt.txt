@@ -1,0 +1,14 @@
+[2026-12-14T11:52:22.475Z] fork /Users/lume/Desktop/Workbench.app/Contents/Resources/server/desktop-entry.mjs port=8799
+[2026-12-14T11:52:22.494Z] spawned pid=6790
+[2026-12-14T11:52:22.498Z] computer control: standalone
+[2026-12-14T11:52:22.699Z] [out] bot box: off (not-cloud)
+[2026-12-14T11:52:22.816Z] [out] openmausbot webhook receiver on http://127.0.0.1:8800
+[2026-12-14T11:52:22.834Z] [out] openmausbot open-source edition
+[2026-12-14T11:52:22.834Z] [out] brand: default
+[2026-12-14T11:52:22.835Z] [out] openmausbot server on http://127.0.0.1:8799
+[2026-12-14T11:52:22.862Z] server ready pid=6790 port=8799
+[2026-12-14T11:52:23.071Z] [out] browser: Chrome for Testing 158 (installed by agent-browser)
+[2026-12-14T11:52:33.986Z] [out] [omb-turn] bot=63a8970e-7a7d-4cfb-b60e-4a438648c858 text="用一句话回答：6+6 等于几？" images=0 depth=0 card=false
+[2026-12-14T11:52:39.021Z] [out] [perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 1137 ms, session resume 2936 ms, config 0 calls 0 ms, prompt to first update 820 ms, total 4921 ms, ended end_turn
+[2026-12-14T11:52:43.456Z] [out] [omb-turn] bot=63a8970e-7a7d-4cfb-b60e-4a438648c858 text="用一句话回答：7+7 等于几？" images=0 depth=0 card=false
+[2026-12-14T11:52:44.321Z] [out] [perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 821 ms, total 852 ms, ended end_turn

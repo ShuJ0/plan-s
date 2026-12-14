@@ -1,0 +1,12 @@
+{
+ "run": "run-2",
+ "ui_actions": [
+  "双击桌面图标 Workbench.app（两次点击间隔 90 ms，屏幕像素 1786,152@2x）",
+  "点 macOS 系统权限弹窗「Deny」",
+  "点消息输入框，输入「用一句话回答：6+6 等于几？」，按 Enter",
+  "点消息输入框，输入「用一句话回答：7+7 等于几？」，按 Enter"
+ ],
+ "provider_model_selections": 0,
+ "terminal_commands_during_run": 0,
+ "note": "setup (profile seed, app install, recording, watcher) happened before t0; during the run only mouse/keyboard GUI actions above; screenshots/recording are harness observation, not user terminal commands."
+}

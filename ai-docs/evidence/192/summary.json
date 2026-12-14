@@ -1,0 +1,71 @@
+{
+ "run-1": {
+  "launch_to_first_result_ms": 28653,
+  "send_to_first_result_ms": 6271,
+  "server_ready_ms": 2882,
+  "first_screen_observed_ms": 13895,
+  "events_summary": {
+   "session_started": 2,
+   "turn_completed": 2,
+   "turn_completed_ok": 2,
+   "runtime_notice": 1,
+   "model_fallback": 1,
+   "turn_failed": 0
+  },
+  "bots_before": {
+   "instanceId": "deepseek",
+   "model": "deepseek-account/deepseek-flash"
+  },
+  "bots_after": {
+   "instanceId": "deepseek",
+   "model": "deepseek-official/deepseek-v4-flash"
+  },
+  "rpc_unknown_error_lines": 0
+ },
+ "run-2": {
+  "launch_to_first_result_ms": 19620,
+  "send_to_first_result_ms": 5030,
+  "server_ready_ms": 3451,
+  "first_screen_observed_ms": 11915,
+  "events_summary": {
+   "session_started": 2,
+   "turn_completed": 2,
+   "turn_completed_ok": 2,
+   "runtime_notice": 0,
+   "model_fallback": 0,
+   "turn_failed": 0
+  },
+  "bots_before": {
+   "instanceId": "deepseek",
+   "model": "deepseek-official/deepseek-v4-flash"
+  },
+  "bots_after": {
+   "instanceId": "deepseek",
+   "model": "deepseek-official/deepseek-v4-flash"
+  },
+  "rpc_unknown_error_lines": 0
+ },
+ "run-3": {
+  "launch_to_first_result_ms": 21425,
+  "send_to_first_result_ms": 6150,
+  "server_ready_ms": 3103,
+  "first_screen_observed_ms": 12893,
+  "events_summary": {
+   "session_started": 1,
+   "turn_completed": 1,
+   "turn_completed_ok": 1,
+   "runtime_notice": 0,
+   "model_fallback": 0,
+   "turn_failed": 0
+  },
+  "bots_before": {
+   "instanceId": "deepseek",
+   "model": "deepseek-official/deepseek-v4-flash"
+  },
+  "bots_after": {
+   "instanceId": "deepseek",
+   "model": "deepseek-official/deepseek-v4-flash"
+  },
+  "rpc_unknown_error_lines": 0
+ }
+}

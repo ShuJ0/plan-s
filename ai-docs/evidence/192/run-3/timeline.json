@@ -1,0 +1,78 @@
+{
+ "run": "run-3",
+ "t0_before_double_click": 1797249183107,
+ "t0_iso": "2026-12-14T19:53:03.107",
+ "marks_ms_from_t0": {
+  "t0_before_double_click": 0,
+  "click_dispatched": 4425,
+  "first_screen": 12893,
+  "first_result": 27741
+ },
+ "server_fork_ms": 2650,
+ "server_ready_ms": 3103,
+ "first_screen_observed_ms": 12893,
+ "user_prompts": [
+  {
+   "wallMs": 1797249198382,
+   "from_t0_ms": 15275,
+   "db_at": 1797249198368,
+   "preview": "用一句话回答：8+8 等于几？"
+  }
+ ],
+ "bot_replies": [
+  {
+   "wallMs": 1797249204532,
+   "from_t0_ms": 21425,
+   "db_at": 1797249204515,
+   "preview": "8+8 等于 16。",
+   "length": 10
+  }
+ ],
+ "launch_to_first_result_ms": 21425,
+ "send_to_first_result_ms": 6150,
+ "perf_lines": [
+  {
+   "ms": 21409,
+   "line": "[2026-12-14T11:53:24.516Z] [out] [perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 1250 ms, session new 3613 ms, config 0 calls 0 ms, prompt to first update 1058 ms, total 6053 ms, ended end_turn"
+  }
+ ],
+ "error_lines_rpc_unknown": [],
+ "events_in_run_window": [
+  {
+   "eventId": "ev-mxn7rslp-2",
+   "type": "session.started",
+   "createdAt": "2026-12-14T11:53:23.341Z",
+   "model": "[\"deepseek-official\",\"deepseek-v4-flash\"]",
+   "providerInstanceId": "deepseek"
+  },
+  {
+   "eventId": "ev-mxn7rtic-8",
+   "type": "turn.completed",
+   "createdAt": "2026-12-14T11:53:24.516Z",
+   "ok": true,
+   "providerInstanceId": "deepseek"
+  }
+ ],
+ "events_summary": {
+  "session_started": 1,
+  "turn_completed": 1,
+  "turn_completed_ok": 1,
+  "runtime_notice": 0,
+  "model_fallback": 0,
+  "turn_failed": 0
+ },
+ "model": {
+  "bots_before": {
+   "instanceId": "deepseek",
+   "model": "deepseek-official/deepseek-v4-flash"
+  },
+  "bots_after": {
+   "instanceId": "deepseek",
+   "model": "deepseek-official/deepseek-v4-flash"
+  },
+  "session_models": [
+   "[\"deepseek-official\",\"deepseek-v4-flash\"]"
+  ],
+  "fallbacks": []
+ }
+}

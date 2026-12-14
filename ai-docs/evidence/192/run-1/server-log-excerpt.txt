@@ -1,0 +1,15 @@
+[2026-12-14T11:49:52.967Z] fork /Users/lume/Desktop/Workbench.app/Contents/Resources/server/desktop-entry.mjs port=8799
+[2026-12-14T11:49:52.985Z] spawned pid=5435
+[2026-12-14T11:49:52.989Z] computer control: standalone
+[2026-12-14T11:49:53.197Z] [out] bot box: off (not-cloud)
+[2026-12-14T11:49:53.324Z] [out] openmausbot webhook receiver on http://127.0.0.1:8800
+[2026-12-14T11:49:53.342Z] [out] openmausbot open-source edition
+[2026-12-14T11:49:53.342Z] [out] brand: default
+[2026-12-14T11:49:53.344Z] [out] openmausbot server on http://127.0.0.1:8799
+[2026-12-14T11:49:53.370Z] server ready pid=5435 port=8799
+[2026-12-14T11:49:53.658Z] [out] browser: Chrome for Testing 158 (installed by agent-browser)
+[2026-12-14T11:50:12.861Z] [out] [omb-turn] bot=63a8970e-7a7d-4cfb-b60e-4a438648c858 text="用一句话回答：2+2 等于几？" images=0 depth=0 card=false
+[2026-12-14T11:50:19.143Z] [out] [perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 936 ms, session new 4545 ms, config 0 calls 0 ms, prompt to first update 680 ms, total 6203 ms, ended end_turn
+[2026-12-14T11:50:19.150Z] [err] title generation: model-unavailable
+[2026-12-14T11:50:33.544Z] [out] [omb-turn] bot=63a8970e-7a7d-4cfb-b60e-4a438648c858 text="用一句话回答：3+3 等于几？" images=0 depth=0 card=false
+[2026-12-14T11:50:35.186Z] [out] [perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1616 ms, total 1627 ms, ended end_turn
