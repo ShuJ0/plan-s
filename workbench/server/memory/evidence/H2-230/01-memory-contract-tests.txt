@@ -1,0 +1,49 @@
+$ cd workbench && node_modules/.bin/vitest run server/memory/ --reporter=verbose
+
+ RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/6c10bc6f-e206-4344-845c-13578e29aa41/plan-s/workbench
+
+ ✓ server/memory/tools.test.ts > memory tool contracts > exposes only the five Hindsight tools and no legacy names or old_text parameter 2ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > remember writes bot, thread, log and user scopes with redaction and strict metadata 12ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > remember in a team room rejects a user bank; member private chat writes user-<person> 2ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > recall and reflect enforce tag_groups, prefer_observations and query_timestamp on every bank 3ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > session_search recalls only allowed chat tags and reads long text from the messages store 5ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > dual-layer team reads query own layer and base bot bank with the same tag_groups and never a user bank in a room 4ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > makes zero calls when memoryEnabled is false 0ms
+ ✓ server/memory/policy.test.ts > bank mapping > only builds mem-<memoryId> and user-<personKey> banks 1ms
+ ✓ server/memory/policy.test.ts > bank mapping > mirrors layer/memoryIds/profileFor for personal, team, room, member and share conversations 1ms
+ ✓ server/memory/policy.test.ts > bank mapping > produces no banks at all when memory is disabled 0ms
+ ✓ server/memory/policy.test.ts > tag and observation-scope matrix > matches the five v4 data kinds exactly 0ms
+ ✓ server/memory/policy.test.ts > tag and observation-scope matrix > rejects untagged, shared and malformed scopes 0ms
+ ✓ server/memory/policy.test.ts > tag_groups > builds the v4 example tree for a turn reading bot, thread and two chat threads 0ms
+ ✓ server/memory/policy.test.ts > tag_groups > excludes logs by default and includes only requested log days 0ms
+ ✓ server/memory/policy.test.ts > tag_groups > never emits an unfiltered or permissive leaf 0ms
+ ✓ server/memory/policy.test.ts > allowed chat threads > keeps team/room/member visibility and drops outside-driven threads 0ms
+ ✓ server/memory/policy.test.ts > allowed chat threads > lets a member read their own threads and team, not another member's, and excludes confined 0ms
+ ✓ server/memory/policy.test.ts > allowed chat threads > always includes the current thread and never duplicates candidates 0ms
+ ✓ server/memory/expiry.test.ts > expires_at parsing and index > accepts real calendar dates and keeps invalid text with a warning 1ms
+ ✓ server/memory/expiry.test.ts > expires_at parsing and index > is visible on the expiry date and expired from the next day 0ms
+ ✓ server/memory/expiry.test.ts > expires_at parsing and index > keeps the raw value in metadata and indexes only the three allowed columns 0ms
+ ✓ server/memory/expiry.test.ts > expiry sweep and restore > remember keeps invalid dates with a warning and retains the fact 10ms
+ ✓ server/memory/expiry.test.ts > expiry sweep and restore > keeps the expiry day visible, invalidates next day with derived cleanup/page refresh, and restores 8ms
+ ✓ server/memory/forget.test.ts > memory_forget > deletes documents, invalidates facts, cleans observations and page, blocks relearning and never leaks the term 19ms
+ ✓ server/memory/forget.test.ts > memory_forget > filters suppressed terms out of recall, reflect and page outputs including observations 4ms
+ ✓ server/memory/forget.test.ts > memory_forget > filters suppressed terms from page and user-document reads 3ms
+ ✓ server/memory/negative.test.ts > negative guarantees > cross-bank and cross-tag leakage equals zero for recall, reflect and session_search 14ms
+ ✓ server/memory/negative.test.ts > negative guarantees > unauthorized tool calls and forbidden wire shapes equal zero 5ms
+ ✓ server/memory/negative.test.ts > negative guarantees > new adapter modules import no legacy memory path 1ms
+ ✓ server/memory/chat.test.ts > chat documents > uses deterministic per-message ids and strict chat tags/metadata 2ms
+ ✓ server/memory/chat.test.ts > chat documents > retains one document per message with deterministic id and never a whole-thread document 8ms
+ ✓ server/memory/chat.test.ts > chat documents > skips redelivered messages, including after a ledger restart, without any retain call 3ms
+ ✓ server/memory/chat.test.ts > chat documents > redacts secrets, blocks suppressed content, and makes no calls when memory is off 1ms
+ ✓ server/memory/http-client.test.ts > HTTP-only client > sends baseUrl + bearer and never leaks or bypasses scopes 11ms
+ ✓ server/memory/http-client.test.ts > HTTP-only client > supports strict scoped logs and exposes no Python bridge 2ms
+ ✓ server/memory/http-client.test.ts > suppressed policy storage > persists only terms and keeps them out of missions and log text 2ms
+ ✓ server/memory/http-client.test.ts > server/memory source guard > contains no legacy memory tool names or sessions API usage 0ms
+
+ Test Files  7 passed (7)
+      Tests  37 passed (37)
+   Start at  22:22:04
+   Duration  1.35s (transform 311ms, setup 754ms, import 70ms, tests 132ms, environment 0ms)
+
+
+[exit code: 0]

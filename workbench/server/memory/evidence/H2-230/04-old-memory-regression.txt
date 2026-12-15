@@ -1,0 +1,18 @@
+$ cd workbench && node_modules/.bin/vitest run server/memory-append-forgotten.test.ts server/memory-capture-calls.test.ts server/memory-dream-timeout.test.ts server/memory-entries.test.ts server/memory-entry-continuations.test.ts server/memory-fact-checks.test.ts server/memory-forget-details.test.ts server/memory-forget.test.ts server/memory-freeze-restart.test.ts server/memory-journal.test.ts server/memory-move.test.ts server/memory-routes.test.ts server/memory-store.opener.test.ts server/memory-store.test.ts server/memory-task-rules.test.ts server/memory-topic-corrections.test.ts server/memory-upkeep-lifecycle.test.ts server/memory-upkeep-writes.test.ts server/memory-upkeep.test.ts  server/recall.test.ts server/thread-notes.test.ts server/audience.test.ts --reporter=dot
+
+ RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/6c10bc6f-e206-4344-845c-13578e29aa41/plan-s/workbench
+
+····························································································stderr | server/memory-journal.test.ts > journalMemoryWrite / readMemoryJournal > never throws when the journal cannot be written
+memory-journal: could not append for journal-bot-17161-9: EISDIR: illegal operation on a directory, open '/var/folders/jk/_s_vpjs129g19x_lz_55nrxr0000gn/T/omb-test-home-SbQoOk/.workbench/memory-journal/journal-bot-17161-9.ndjson'
+
+······stderr | server/memory-journal.test.ts > turn boundary > hands back the write's own result when the journal cannot read the file
+memory-journal: could not read memory/log/2026-10-13.md for bad/id: invalid bot id
+
+······························································································································································································································
+
+ Test Files  22 passed (22)
+      Tests  320 passed (320)
+   Start at  22:22:18
+   Duration  13.59s (transform 1.28s, setup 1.82s, import 1.46s, tests 8.96s, environment 1ms)
+
+[exit code: 0]

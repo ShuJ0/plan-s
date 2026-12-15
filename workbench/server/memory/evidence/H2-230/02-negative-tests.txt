@@ -1,0 +1,15 @@
+$ cd workbench && node_modules/.bin/vitest run server/memory/negative.test.ts --reporter=verbose
+
+ RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/6c10bc6f-e206-4344-845c-13578e29aa41/plan-s/workbench
+
+ ✓ server/memory/negative.test.ts > negative guarantees > cross-bank and cross-tag leakage equals zero for recall, reflect and session_search 14ms
+ ✓ server/memory/negative.test.ts > negative guarantees > unauthorized tool calls and forbidden wire shapes equal zero 5ms
+ ✓ server/memory/negative.test.ts > negative guarantees > new adapter modules import no legacy memory path 0ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  22:22:05
+   Duration  423ms (transform 265ms, setup 315ms, import 23ms, tests 20ms, environment 0ms)
+
+
+[exit code: 0]
