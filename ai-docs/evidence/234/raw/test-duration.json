@@ -1,0 +1,42 @@
+{
+  "memory_suite": {
+    "before_main_c352d416": {
+      "files": 12,
+      "tests": 57,
+      "vitest_duration_s": 2.24,
+      "shell_real_s": 2.44
+    },
+    "after_h6": {
+      "files": 13,
+      "tests": 64,
+      "vitest_duration_s": 2.7,
+      "shell_real_s": 2.9
+    },
+    "delta_vitest_s": 0.46
+  },
+  "focused_batch": {
+    "files": [
+      "server/memory",
+      "server/message-db.test.ts",
+      "server/message-search-unicode.test.ts",
+      "server/message-search-worker.test.ts",
+      "server/system-prompt.test.ts",
+      "server/shared-user-profile.e2e.test.ts",
+      "server/bot-api.e2e.test.ts",
+      "server/routes/table.inventory.test.ts"
+    ],
+    "before_main_c352d416": {
+      "files": 19,
+      "tests": 197,
+      "vitest_duration_s": 30.31,
+      "shell_real_s": 30.55
+    },
+    "after_h6": {
+      "files": 20,
+      "tests": 199,
+      "vitest_duration_s": 29.98
+    },
+    "delta_vitest_s": -0.33
+  },
+  "note": "Same machine, same commands; after adds runtime.test.ts (6 tests) and one policy guard test."
+}

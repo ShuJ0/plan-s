@@ -1,0 +1,343 @@
+{
+  "termPresentInDetails": true,
+  "botFact": "（合成测试 #234）项目代号琥珀鲸，核心成员是阿澈。",
+  "safeFact": "（合成测试 #234）安全事实：阿澈喜欢青柠茶。",
+  "userFact": "（合成测试 #234）用户说最喜欢琥珀鲸项目。",
+  "remembered": {
+    "r1": {
+      "ok": true,
+      "bank": "mem-h6-s5",
+      "documentId": "bot:3718c6592dd30b53",
+      "tags": [
+        "scope:bot"
+      ],
+      "observationScopes": [
+        [
+          "scope:bot"
+        ]
+      ],
+      "metadata": {
+        "botId": "h6-s5",
+        "threadId": "t-s5",
+        "kind": "fact",
+        "source": "memory_remember",
+        "scope": "everywhere"
+      },
+      "response": {
+        "success": true,
+        "bank_id": "mem-h6-s5",
+        "items_count": 1,
+        "async": false,
+        "operation_id": null,
+        "operation_ids": null,
+        "usage": {
+          "input_tokens": 3658,
+          "output_tokens": 108,
+          "total_tokens": 3766,
+          "cached_tokens": 3456,
+          "thoughts_tokens": 102
+        }
+      }
+    },
+    "r2": {
+      "ok": true,
+      "bank": "mem-h6-s5",
+      "documentId": "bot:32a15d8393515a00",
+      "tags": [
+        "scope:bot"
+      ],
+      "observationScopes": [
+        [
+          "scope:bot"
+        ]
+      ],
+      "metadata": {
+        "botId": "h6-s5",
+        "threadId": "t-s5",
+        "kind": "fact",
+        "source": "memory_remember",
+        "scope": "everywhere"
+      },
+      "response": {
+        "success": true,
+        "bank_id": "mem-h6-s5",
+        "items_count": 1,
+        "async": false,
+        "operation_id": null,
+        "operation_ids": null,
+        "usage": {
+          "input_tokens": 3654,
+          "output_tokens": 113,
+          "total_tokens": 3767,
+          "cached_tokens": 3456,
+          "thoughts_tokens": 343
+        }
+      }
+    },
+    "rSafe": {
+      "ok": true,
+      "bank": "mem-h6-s5",
+      "documentId": "bot:49f704af4638689f",
+      "tags": [
+        "scope:bot"
+      ],
+      "observationScopes": [
+        [
+          "scope:bot"
+        ]
+      ],
+      "metadata": {
+        "botId": "h6-s5",
+        "threadId": "t-s5",
+        "kind": "fact",
+        "source": "memory_remember",
+        "scope": "everywhere"
+      },
+      "response": {
+        "success": true,
+        "bank_id": "mem-h6-s5",
+        "items_count": 1,
+        "async": false,
+        "operation_id": null,
+        "operation_ids": null,
+        "usage": {
+          "input_tokens": 3657,
+          "output_tokens": 93,
+          "total_tokens": 3750,
+          "cached_tokens": 3456,
+          "thoughts_tokens": 71
+        }
+      }
+    },
+    "userRemembered": {
+      "ok": true,
+      "bank": "user-p_O30rWcJbr-wqgNAZDY_c_r",
+      "documentId": "user:fact:b3d5dcc2530cc381",
+      "tags": [
+        "scope:user"
+      ],
+      "observationScopes": [
+        [
+          "scope:user"
+        ]
+      ],
+      "metadata": {
+        "botId": "h6-s5",
+        "threadId": "t-s5",
+        "kind": "fact",
+        "source": "memory_remember",
+        "scope": "user"
+      },
+      "response": {
+        "success": true,
+        "bank_id": "user-p_O30rWcJbr-wqgNAZDY_c_r",
+        "items_count": 1,
+        "async": false,
+        "operation_id": null,
+        "operation_ids": null,
+        "usage": {
+          "input_tokens": 3655,
+          "output_tokens": 84,
+          "total_tokens": 3739,
+          "cached_tokens": 3456,
+          "thoughts_tokens": 79
+        }
+      }
+    },
+    "userSafeRemembered": {
+      "ok": true,
+      "bank": "user-p_O30rWcJbr-wqgNAZDY_c_r",
+      "documentId": "user:fact:1f1762c34b4e110d",
+      "tags": [
+        "scope:user"
+      ],
+      "observationScopes": [
+        [
+          "scope:user"
+        ]
+      ],
+      "metadata": {
+        "botId": "h6-s5",
+        "threadId": "t-s5",
+        "kind": "fact",
+        "source": "memory_remember",
+        "scope": "user"
+      },
+      "response": {
+        "success": true,
+        "bank_id": "user-p_O30rWcJbr-wqgNAZDY_c_r",
+        "items_count": 1,
+        "async": false,
+        "operation_id": null,
+        "operation_ids": null,
+        "usage": {
+          "input_tokens": 3656,
+          "output_tokens": 109,
+          "total_tokens": 3765,
+          "cached_tokens": 3456,
+          "thoughts_tokens": 26
+        }
+      }
+    }
+  },
+  "botObs": {
+    "id": "82b6a203-f7f7-4398-a2b0-a8fe74e68495",
+    "text": "琥珀鲸项目的评审安排在2026年12月16日（周三）进行。",
+    "context": "",
+    "date": "2026-12-16T00:00:00+00:00",
+    "fact_type": "observation",
+    "document_id": null,
+    "mentioned_at": "2026-12-17T10:00:00+00:00",
+    "occurred_start": "2026-12-16T00:00:00+00:00",
+    "occurred_end": "2026-12-16T00:00:00+00:00",
+    "entities": "",
+    "chunk_id": null,
+    "proof_count": 1,
+    "tags": [
+      "scope:bot"
+    ],
+    "metadata": {},
+    "consolidated_at": null,
+    "consolidation_failed_at": null,
+    "state": "valid",
+    "invalidation_reason": null,
+    "invalidated_at": null,
+    "edited_at": null,
+    "updated_at": "2026-12-15T20:59:04.550015+00:00",
+    "source_memory_ids": [
+      "bf0531ff-8443-429b-b77b-76f05d7b5e37"
+    ]
+  },
+  "safeObs": {
+    "id": "38468d9c-82bd-4157-87b0-30dfc529a5ba",
+    "text": "阿澈喜欢青柠茶。",
+    "context": "",
+    "date": "2026-12-17T10:00:00+00:00",
+    "fact_type": "observation",
+    "document_id": null,
+    "mentioned_at": "2026-12-17T10:00:00+00:00",
+    "occurred_start": null,
+    "occurred_end": null,
+    "entities": "",
+    "chunk_id": null,
+    "proof_count": 1,
+    "tags": [
+      "scope:bot"
+    ],
+    "metadata": {},
+    "consolidated_at": null,
+    "consolidation_failed_at": null,
+    "state": "valid",
+    "invalidation_reason": null,
+    "invalidated_at": null,
+    "edited_at": null,
+    "updated_at": "2026-12-15T20:59:05.259978+00:00",
+    "source_memory_ids": [
+      "eacc0465-556e-4eeb-a6a0-8f38cb6f6608"
+    ]
+  },
+  "pageBeforeLen": 1612,
+  "beforeRecallCount": 6,
+  "forget": {
+    "ok": true,
+    "deletedDocuments": [
+      {
+        "bank": "mem-h6-s5",
+        "documentId": "bot:32a15d8393515a00"
+      },
+      {
+        "bank": "mem-h6-s5",
+        "documentId": "bot:3718c6592dd30b53"
+      },
+      {
+        "bank": "user-p_O30rWcJbr-wqgNAZDY_c_r",
+        "documentId": "user:fact:b3d5dcc2530cc381"
+      }
+    ],
+    "invalidatedMemories": [],
+    "refreshedBanks": [
+      "mem-h6-s5",
+      "user-p_O30rWcJbr-wqgNAZDY_c_r"
+    ],
+    "verified": true
+  },
+  "factAfter": {
+    "state": "deleted",
+    "missing": true
+  },
+  "botDocAfter": {
+    "exists": false
+  },
+  "derived": {
+    "liveMention": false,
+    "userLive": false,
+    "pageHas": false,
+    "recallHas": false,
+    "autoHas": false,
+    "promptHas": false,
+    "pageLen": 1802
+  },
+  "reRemember": {
+    "ok": false,
+    "blocked": true,
+    "error": "content is blocked by the forget policy"
+  },
+  "chatBlocked": {
+    "retained": 0,
+    "skipped": 0,
+    "blocked": [
+      "m-block"
+    ],
+    "documentIds": []
+  },
+  "reRememberFreshBlocked": {
+    "ok": false,
+    "blocked": true,
+    "error": "content is blocked by the forget policy"
+  },
+  "suppressedStored": true,
+  "runtimeLogHasTerm": false,
+  "missionHasTerm": true,
+  "roundtripRows": [
+    {
+      "source": "mem-h6-s5",
+      "target": "mem-h6-s5-rt",
+      "file": "mem-h6-s5-roundtrip.zip",
+      "bytes": 9768,
+      "sha256": "811247d5a1e454a242b28b06918a1cc06809c62c16df5dc6934afa065c9f6762",
+      "sourceDocuments": 1,
+      "targetDocuments": 1,
+      "sourceMemories": 2,
+      "targetMemories": 2,
+      "sourceRecall": [
+        "阿澈喜欢青柠茶。"
+      ],
+      "targetRecall": [
+        "阿澈喜欢青柠茶。"
+      ],
+      "recallEqual": true,
+      "sourceHasTerm": false,
+      "targetHasTerm": false
+    },
+    {
+      "source": "user-p_O30rWcJbr-wqgNAZDY_c_r",
+      "target": "user-p_O30rWcJbr-wqgNAZDY_c_r-rt",
+      "file": "user-p_O30rWcJbr-wqgNAZDY_c_r-roundtrip.zip",
+      "bytes": 4502,
+      "sha256": "27bb5db80019e34ef8a358acbf0206589427304ee18c2a8d435289ba4da7104f",
+      "sourceDocuments": 1,
+      "targetDocuments": 1,
+      "sourceMemories": 2,
+      "targetMemories": 2,
+      "sourceRecall": [
+        "用户偏好晚上不看工作消息。"
+      ],
+      "targetRecall": [
+        "用户偏好晚上不看工作消息。"
+      ],
+      "recallEqual": true,
+      "sourceHasTerm": false,
+      "targetHasTerm": false
+    }
+  ]
+}

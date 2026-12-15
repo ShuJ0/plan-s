@@ -1,0 +1,41 @@
+{
+  "health": {
+    "status": 200,
+    "ms": 2,
+    "body": {
+      "status": "healthy",
+      "database": "connected",
+      "db_acquire_ms": 0.4,
+      "db_pool_waiting": 0,
+      "db_pool_in_use": 0,
+      "db_pool_max": 100,
+      "db_pool_idle": 5
+    },
+    "text": "{\"status\":\"healthy\",\"database\":\"connected\",\"db_acquire_ms\":0.4,\"db_pool_waiting\":0,\"db_pool_in_use\":0,\"db_pool_max\":100,\"db_pool_idle\":5}"
+  },
+  "version": {
+    "status": 200,
+    "ms": 1,
+    "body": {
+      "api_version": "1.3.2",
+      "features": {
+        "observations": true,
+        "mcp": true,
+        "worker": true,
+        "bank_config_api": true,
+        "bank_llm_health": true,
+        "file_upload_api": true,
+        "document_export_api": true,
+        "document_import_api": true,
+        "knowledge_banks": true,
+        "audit_log": false,
+        "llm_trace": true,
+        "store_document_text": true
+      }
+    },
+    "text": "{\"api_version\":\"1.3.2\",\"features\":{\"observations\":true,\"mcp\":true,\"worker\":true,\"bank_config_api\":true,\"bank_llm_health\":true,\"file_upload_api\":true,\"document_export_api\":true,\"document_import_api\":true,\"knowledge_banks\":true,\"audit_log\":false,\"llm_trace\":true,\"store_document_text\":true}}"
+  },
+  "baseUrl": "http://127.0.0.1:60519",
+  "bearerTokenSent": true,
+  "pg0StartOutput": "Setting up PostgreSQL 18.7.0...\nExtracting bundled PostgreSQL 18.7.0...\nPostgreSQL 18.7.0 extracted successfully.\nInstalling pgvector 0.8.5...\npgvector 0.8.5 installed successfully!\nStarting PostgreSQL on port 60520...\nCreating user 'hindsight'...\nDO\nCreating database 'hindsight'...\nGRANT\n\nPostgreSQL is running!\n  Instance: h6234\n  PID:      29873\n  Port:     60520\n  Username: hindsight\n  Password: hindsight\n  Database: hindsight\n  Data dir: /var/folders/jk/_s_vpjs129g19x_lz_55nrxr0000gn/T/omb-234-e2e-1VEhmL/home/.pg0/instances/h6234/data\n\nConnection URI: postgresql://hindsight:hindsight@127.0.0.1:60520/hindsight\n\nUse 'pg0 stop --name h6234' to stop the server."
+}

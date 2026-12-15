@@ -1,0 +1,154 @@
+{
+  "ranAt": "2026-12-15T21:00:34.596Z",
+  "commit": "8b5b5abdd0248c25c1607d7bbcd0c3cdf8628ceb",
+  "mock": false,
+  "engine": "DeepSeek Harness dsh via Workbench deepseekAgent ACP driver (real DeepSeek model call)",
+  "model": "deepseek-account/deepseek-flash",
+  "message": "请只回复 OK 两个字",
+  "isolation": "temporary HOME/DSH_HOME/OMB_DATA_DIR + isolated Hindsight/pg0; real credentials copied in, never printed; cleaned after",
+  "modes": [
+    {
+      "mode": "baseline",
+      "runs": [
+        {
+          "run": 1,
+          "wallMs": 1567,
+          "promptToFirstUpdateMs": 581,
+          "totalMs": 1454,
+          "replyText": "OK",
+          "memoryLogCount": 3,
+          "memoryLogsSample": [
+            "[memory] op=inject decision=skipped reason=unconfigured",
+            "[memory] op=auto_recall decision=skipped reason=unconfigured",
+            "[memory] op=chat_retain decision=skipped reason=unconfigured"
+          ]
+        },
+        {
+          "run": 2,
+          "wallMs": 1035,
+          "promptToFirstUpdateMs": 398,
+          "totalMs": 517,
+          "replyText": "OK",
+          "memoryLogCount": 3,
+          "memoryLogsSample": [
+            "[memory] op=inject decision=skipped reason=unconfigured",
+            "[memory] op=auto_recall decision=skipped reason=unconfigured",
+            "[memory] op=chat_retain decision=skipped reason=unconfigured"
+          ]
+        },
+        {
+          "run": 3,
+          "wallMs": 530,
+          "promptToFirstUpdateMs": 304,
+          "totalMs": 433,
+          "replyText": "OK",
+          "memoryLogCount": 3,
+          "memoryLogsSample": [
+            "[memory] op=inject decision=skipped reason=unconfigured",
+            "[memory] op=auto_recall decision=skipped reason=unconfigured",
+            "[memory] op=chat_retain decision=skipped reason=unconfigured"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "healthy",
+      "runs": [
+        {
+          "run": 1,
+          "wallMs": 2065,
+          "promptToFirstUpdateMs": 723,
+          "totalMs": 1534,
+          "replyText": "OK",
+          "memoryLogCount": 2,
+          "memoryLogsSample": [
+            "[memory] op=inject decision=ok banks=1 about=1 sections=1",
+            "[memory] op=auto_recall decision=ok ms=28 banks=2 notes=2 conversations=0 failures=0"
+          ]
+        },
+        {
+          "run": 2,
+          "wallMs": 1026,
+          "promptToFirstUpdateMs": 482,
+          "totalMs": 580,
+          "replyText": "OK",
+          "memoryLogCount": 4,
+          "memoryLogsSample": [
+            "[memory] op=inject decision=ok banks=1 about=1 sections=1",
+            "[memory] op=auto_recall decision=ok ms=45 banks=2 notes=2 conversations=0 failures=0",
+            "[memory] chat_retain chat retain: bank=mem-c80f4136-6d75-47d8-8dd3-d9eddbc2cd4d retained=2 skipped=0 blocked=0",
+            "[memory] op=chat_retain decision=ok ms=529 retained=2 skipped=0 blocked=0"
+          ]
+        },
+        {
+          "run": 3,
+          "wallMs": 520,
+          "promptToFirstUpdateMs": 321,
+          "totalMs": 423,
+          "replyText": "OK",
+          "memoryLogCount": 4,
+          "memoryLogsSample": [
+            "[memory] op=inject decision=ok banks=1 about=1 sections=1",
+            "[memory] op=auto_recall decision=ok ms=43 banks=2 notes=2 conversations=0 failures=0",
+            "[memory] chat_retain chat retain: bank=mem-c80f4136-6d75-47d8-8dd3-d9eddbc2cd4d retained=2 skipped=0 blocked=0",
+            "[memory] op=chat_retain decision=ok ms=500 retained=2 skipped=0 blocked=0"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "dead",
+      "runs": [
+        {
+          "run": 1,
+          "wallMs": 1558,
+          "promptToFirstUpdateMs": 518,
+          "totalMs": 1341,
+          "replyText": "OK",
+          "memoryLogCount": 8,
+          "memoryLogsSample": [
+            "[memory] op=inject_page decision=error bank=mem-0650a55a-3600-466a-998c-f19defb02841 error=fetch failed",
+            "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
+            "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
+            "[memory] op=inject decision=empty banks=1 about=1",
+            "[memory] op=auto_recall decision=bank_error bank=mem-0650a55a-3600-466a-998c-f19defb02841 error=fetch failed",
+            "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed"
+          ]
+        },
+        {
+          "run": 2,
+          "wallMs": 1031,
+          "promptToFirstUpdateMs": 452,
+          "totalMs": 573,
+          "replyText": "OK",
+          "memoryLogCount": 8,
+          "memoryLogsSample": [
+            "[memory] op=inject_page decision=error bank=mem-0650a55a-3600-466a-998c-f19defb02841 error=fetch failed",
+            "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
+            "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
+            "[memory] op=inject decision=empty banks=1 about=1",
+            "[memory] op=auto_recall decision=bank_error bank=mem-0650a55a-3600-466a-998c-f19defb02841 error=fetch failed",
+            "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed"
+          ]
+        },
+        {
+          "run": 3,
+          "wallMs": 1025,
+          "promptToFirstUpdateMs": 398,
+          "totalMs": 522,
+          "replyText": "OK",
+          "memoryLogCount": 8,
+          "memoryLogsSample": [
+            "[memory] op=inject_page decision=error bank=mem-0650a55a-3600-466a-998c-f19defb02841 error=fetch failed",
+            "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
+            "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
+            "[memory] op=inject decision=empty banks=1 about=1",
+            "[memory] op=auto_recall decision=bank_error bank=mem-0650a55a-3600-466a-998c-f19defb02841 error=fetch failed",
+            "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed"
+          ]
+        }
+      ]
+    }
+  ],
+  "error": null
+}

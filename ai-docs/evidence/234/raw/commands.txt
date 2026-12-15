@@ -1,0 +1,42 @@
+# H6 #234 evidence commands (implementation commit 8b5b5abdd0248c25c1607d7bbcd0c3cdf8628ceb; comment-only follow-up d7fd7f42b78484851d56e5b9e80aa5b15c7db5ed)
+# All data is synthetic and marked 合成测试 #234; no live ~/.workbench or real user memory was read or written.
+
+# 1) Real Hindsight 1.3.2 + real DeepSeek gateway + scenarios 1-6, isolation/team/dual-layer/disabled/degradation + 200-call perf:
+cd workbench
+HINDSIGHT_API_BIN=<H4>/.venv-hindsight/bin/hindsight-api HINDSIGHT_HF_HOME=<H4>/.hf-cache \
+  node --experimental-strip-types ../ai-docs/evidence/234/run-h6-e2e.ts --out ../ai-docs/evidence/234/raw
+# -> 11/11 scenario groups PASS, 107/107 assertions true (raw/summary.json, raw/tests.json, raw/tests.txt)
+
+# 2) Real DeepSeek chat turn probe (baseline / healthy Hindsight / dead helper):
+HINDSIGHT_API_BIN=<H4>/.venv-hindsight/bin/hindsight-api HINDSIGHT_HF_HOME=<H4>/.hf-cache \
+  node --experimental-strip-types ai-docs/evidence/234/run-h6-chat-perf.ts ai-docs/evidence/234/raw/chat-perf.json
+
+# 3) Same-fixture old file-engine auto-recall baseline (pre-H5 main@85fc47b1):
+#    worktree /tmp/omb-234-base at 85fc47b1 + node_modules symlink; fixture copy from raw/perf-fixture
+OMB_DATA_DIR=/tmp/omb-234-fixture node --experimental-strip-types ai-docs/evidence/233/perf-baseline.ts \
+  /tmp/omb-234-base/workbench ai-docs/evidence/234/raw/perf-before-autorecall.json 200
+
+# 4) Focused unit/e2e batch + tests:
+cd workbench
+node_modules/.bin/vitest run server/memory server/message-db.test.ts server/message-search-unicode.test.ts \
+  server/message-search-worker.test.ts server/system-prompt.test.ts server/shared-user-profile.e2e.test.ts \
+  server/bot-api.e2e.test.ts server/routes/table.inventory.test.ts --reporter=verbose
+# -> 20 files / 199 tests passed, 29.98s (raw/unit-tests.txt)
+
+# 5) Typecheck / lint / docs check:
+node_modules/.bin/tsc -p tsconfig.server.json --noEmit
+node_modules/.bin/tsc -b --pretty false
+node_modules/.bin/oxlint --deny-warnings .
+cd .. && node ai-docs/cli.ts check
+# -> all exit 0; raw/typecheck-server.txt, raw/typecheck-build.txt, raw/lint.txt, raw/ai-docs-check.txt
+
+# 6) Test duration before H6 (worktree /tmp/omb-234-before at c352d416):
+cd /tmp/omb-234-before/workbench
+/usr/bin/time -p node_modules/.bin/vitest run server/memory --reporter=dot
+/usr/bin/time -p node_modules/.bin/vitest run server/memory server/message-db.test.ts server/message-search-unicode.test.ts \
+  server/message-search-worker.test.ts server/system-prompt.test.ts server/shared-user-profile.e2e.test.ts \
+  server/bot-api.e2e.test.ts server/routes/table.inventory.test.ts --reporter=dot
+
+# 7) Net code ledger:
+git diff --numstat c352d416..HEAD -- workbench/server
+# -> raw/numstat.txt; production 12 files +199/-212 net -13; tests 6 files +255/-131 net +124; total +454/-343 net +111.

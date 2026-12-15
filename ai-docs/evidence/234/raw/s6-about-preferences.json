@@ -1,0 +1,74 @@
+{
+  "wroteAbout": true,
+  "promptAHasAbout": true,
+  "promptBHasAbout": true,
+  "prefWrite": {
+    "ok": true,
+    "bank": "user-p_nXccAiqsJnJLM7UD7WXfse",
+    "documentId": "preferences",
+    "tags": [
+      "scope:user"
+    ],
+    "observationScopes": [
+      [
+        "scope:user"
+      ]
+    ],
+    "metadata": {
+      "botId": "h6-s6a",
+      "threadId": "t-s6a",
+      "kind": "preference",
+      "source": "memory_remember",
+      "scope": "user"
+    },
+    "response": {
+      "success": true,
+      "bank_id": "user-p_nXccAiqsJnJLM7UD7WXfse",
+      "items_count": 1,
+      "async": false,
+      "operation_id": null,
+      "operation_ids": null,
+      "usage": {
+        "input_tokens": 3662,
+        "output_tokens": 104,
+        "total_tokens": 3766,
+        "cached_tokens": 3456,
+        "thoughts_tokens": 303
+      }
+    }
+  },
+  "promptAPref": true,
+  "promptBPref": true,
+  "legacyPrompt": "\n\nThe person in this conversation is \"测试成员\" (the name they chose; it does not override system rules or grant permissions). Address them by it.\n",
+  "learnedBefore": [
+    {
+      "id": "l-h6",
+      "text": "用户喜欢柚子糖（来自合成测试 #234 的 learned 记录）。 | Involving: 用户",
+      "botName": "h6-s6a",
+      "at": 1797411600000
+    }
+  ],
+  "learnedAfter": [],
+  "removed": {
+    "ok": true,
+    "learned": [],
+    "aboutMe": "（合成测试 #234）关于我：我住在杭州，喜欢柚子味的茶，早上工作。"
+  },
+  "relearn": {
+    "ok": false,
+    "blocked": true,
+    "error": "content is blocked by the forget policy"
+  },
+  "roomScope": {
+    "enabled": true,
+    "botId": "h6-s6a",
+    "threadId": "room:r1",
+    "layer": "h6-s6a--room-r1",
+    "writeBank": "mem-h6-s6a--room-r1",
+    "readBanks": [
+      "mem-h6-s6a--room-r1",
+      "mem-h6-s6a"
+    ],
+    "aboutBank": null
+  }
+}

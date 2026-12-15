@@ -1,0 +1,19 @@
+{
+  "baseline": "same H3 synthetic fixture as #233; old in-process FTS baseline recorded in #233 raw/perf-before-autorecall.json",
+  "calls": 200,
+  "nonEmpty": 200,
+  "nulls": 0,
+  "p50Ms": 58.97,
+  "p95Ms": 60.15,
+  "p99Ms": 61.77,
+  "maxMs": 62.66,
+  "meanMs": 59.11,
+  "timeoutBudgetMs": 2500,
+  "httpCallsDelta": 400,
+  "errorsDelta": 0,
+  "timeoutsDelta": 0,
+  "errorRate": 0,
+  "timeoutRate": 0,
+  "fixtureBanks": 4,
+  "fixtureAllOk": true
+}
