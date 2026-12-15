@@ -1,11 +1,12 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, isAbsolute, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
+import { runControlOmb } from "../scripts/control-omb.ts";
 import { waitForExit } from "./testing/cleanup.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 // Deliberate opt-in: never discover the user's CLI; the supplied binary runs against synthetic config and an owned loopback API.
 const cli = process.env.OMB_OPENCODE_E2E_CLI;
@@ -49,7 +50,58 @@ test("persists per-conversation OpenCode efforts and sends them through ACP afte
   await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
   const address = upstream.address();
   if (!address || typeof address === "string") throw new Error("Fixture provider address missing");
-  const fixture = await launchVerificationServer().catch(async (error) => {
+  let isolatedEnv: NodeJS.ProcessEnv = {};
+  const fixture = await launchConfiguredVerificationServer({
+    env: {},
+    beforeStart: (prepared) => {
+      const { dataDir } = prepared;
+      const nativeDir = join(dataDir, "opencode-fixture");
+      mkdirSync(nativeDir);
+      const baseURL = `http://127.0.0.1:${address.port}/v1`;
+      const nativeModel = {
+        id: "reasoning-fixture", name: "Reasoning fixture", reasoning: true, attachment: false, tool_call: true,
+        temperature: false, release_date: "2026-09-02", last_updated: "2026-09-02",
+        modalities: { input: ["text"], output: ["text"] }, limit: { context: 100_000, output: 1_000 },
+        cost: { input: 0, output: 0 }, provider: { npm: "@ai-sdk/openai" },
+        reasoning_options: [{ type: "effort", values: ["minimal", "low", "medium", "high", "xhigh"] }],
+      };
+      const modelsPath = join(nativeDir, "models.json");
+      writeFileSync(modelsPath, JSON.stringify({ fixture: { id: "fixture", name: "Fixture", env: [], npm: "@ai-sdk/openai", api: baseURL, models: { "reasoning-fixture": nativeModel } } }));
+      const configPath = join(nativeDir, "config.json");
+      writeFileSync(configPath, JSON.stringify({
+        model: "fixture/reasoning-fixture", small_model: "fixture/reasoning-fixture", enabled_providers: ["fixture"],
+        provider: { fixture: { npm: "@ai-sdk/openai", options: { apiKey: "synthetic-fixture-key", baseURL } } },
+        autoupdate: false, share: "disabled",
+      }));
+      const wrapper = join(nativeDir, "opencode.mjs");
+      writeFileSync(wrapper, [
+        "#!/usr/bin/env node",
+        'import { spawn } from "node:child_process";',
+        `const env = { ...process.env, OPENCODE_CONFIG: ${JSON.stringify(configPath)}, OPENCODE_MODELS_PATH: ${JSON.stringify(modelsPath)}, OPENCODE_DISABLE_MODELS_FETCH: "true", OPENCODE_DISABLE_AUTOUPDATE: "true", OPENCODE_DISABLE_PROJECT_CONFIG: "true", OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER: "true" };`,
+        `const child = spawn(${JSON.stringify(cli)}, [...process.argv.slice(2), "--pure"], { env, stdio: "inherit" });`,
+        'for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => child.kill(signal));',
+        'child.on("exit", code => process.exit(code ?? 1));',
+        'child.on("error", error => { console.error(error.message); process.exit(1); });',
+      ].join("\n"), { mode: 0o700 });
+      // The shared launcher installs only Claude: seed this fixture's optional instance before the single boot.
+      editVerificationConfig(prepared, (ombConfig) => {
+        ombConfig.instances.opencodeGo = { driver: "opencodeGo", displayName: "OpenCode fixture", config: { cli: wrapper } };
+      });
+      isolatedEnv = {
+        HOME: dataDir, USERPROFILE: dataDir, OMB_DATA_DIR: dataDir,
+        APPDATA: join(dataDir, "AppData", "Roaming"), LOCALAPPDATA: join(dataDir, "AppData", "Local"),
+        XDG_CONFIG_HOME: join(dataDir, ".config"), XDG_CACHE_HOME: join(dataDir, ".cache"),
+        XDG_DATA_HOME: join(dataDir, ".local", "share"), HERMES_HOME: join(dataDir, ".hermes"),
+        TEMP: join(dataDir, "tmp"), TMP: join(dataDir, "tmp"), TMPDIR: join(dataDir, "tmp"),
+        OMB_PORT: new URL(prepared.url).port, OMB_WEBHOOK_PORT: String(Number(new URL(prepared.url).port) + 1),
+        PATH: dirname(process.execPath), FAKE_CLAUDE_MODE: "happy",
+      };
+      for (const key of ["SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG", "LC_ALL", "TZ"]) {
+        if (process.env[key]) isolatedEnv[key] = process.env[key];
+      }
+      prepared.env = isolatedEnv;
+    },
+  }).catch(async (error) => {
     upstream.closeAllConnections();
     await new Promise<void>((resolve) => upstream.close(() => resolve()));
     throw error;
@@ -71,18 +123,6 @@ test("persists per-conversation OpenCode efforts and sends them through ACP afte
     evidence.push({ command: args, result });
     return result;
   };
-  const isolatedEnv: NodeJS.ProcessEnv = {
-    HOME: dataDir, USERPROFILE: dataDir, OMB_DATA_DIR: dataDir,
-    APPDATA: join(dataDir, "AppData", "Roaming"), LOCALAPPDATA: join(dataDir, "AppData", "Local"),
-    XDG_CONFIG_HOME: join(dataDir, ".config"), XDG_CACHE_HOME: join(dataDir, ".cache"),
-    XDG_DATA_HOME: join(dataDir, ".local", "share"), HERMES_HOME: join(dataDir, ".hermes"),
-    TEMP: join(dataDir, "tmp"), TMP: join(dataDir, "tmp"), TMPDIR: join(dataDir, "tmp"),
-    OMB_PORT: new URL(url).port, OMB_WEBHOOK_PORT: String(Number(new URL(url).port) + 1),
-    PATH: dirname(process.execPath), FAKE_CLAUDE_MODE: "happy",
-  };
-  for (const key of ["SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG", "LC_ALL", "TZ"]) {
-    if (process.env[key]) isolatedEnv[key] = process.env[key];
-  }
   const restart = async () => {
     await waitForExit(restarted ?? fixture.child, { signal: "SIGTERM" });
     const log = openSync(logPath, "a", 0o600);
@@ -96,41 +136,6 @@ test("persists per-conversation OpenCode efforts and sends them through ACP afte
     }, { timeout: 20_000 }).toBe(true);
   };
   try {
-    const nativeDir = join(dataDir, "opencode-fixture");
-    mkdirSync(nativeDir);
-    const baseURL = `http://127.0.0.1:${address.port}/v1`;
-    const nativeModel = {
-      id: "reasoning-fixture", name: "Reasoning fixture", reasoning: true, attachment: false, tool_call: true,
-      temperature: false, release_date: "2026-09-02", last_updated: "2026-09-02",
-      modalities: { input: ["text"], output: ["text"] }, limit: { context: 100_000, output: 1_000 },
-      cost: { input: 0, output: 0 }, provider: { npm: "@ai-sdk/openai" },
-      reasoning_options: [{ type: "effort", values: ["minimal", "low", "medium", "high", "xhigh"] }],
-    };
-    const modelsPath = join(nativeDir, "models.json");
-    writeFileSync(modelsPath, JSON.stringify({ fixture: { id: "fixture", name: "Fixture", env: [], npm: "@ai-sdk/openai", api: baseURL, models: { "reasoning-fixture": nativeModel } } }));
-    const configPath = join(nativeDir, "config.json");
-    writeFileSync(configPath, JSON.stringify({
-      model: "fixture/reasoning-fixture", small_model: "fixture/reasoning-fixture", enabled_providers: ["fixture"],
-      provider: { fixture: { npm: "@ai-sdk/openai", options: { apiKey: "synthetic-fixture-key", baseURL } } },
-      autoupdate: false, share: "disabled",
-    }));
-    const wrapper = join(nativeDir, "opencode.mjs");
-    writeFileSync(wrapper, [
-      "#!/usr/bin/env node",
-      'import { spawn } from "node:child_process";',
-      `const env = { ...process.env, OPENCODE_CONFIG: ${JSON.stringify(configPath)}, OPENCODE_MODELS_PATH: ${JSON.stringify(modelsPath)}, OPENCODE_DISABLE_MODELS_FETCH: "true", OPENCODE_DISABLE_AUTOUPDATE: "true", OPENCODE_DISABLE_PROJECT_CONFIG: "true", OPENCODE_EXPERIMENTAL_DISABLE_FILEWATCHER: "true" };`,
-      `const child = spawn(${JSON.stringify(cli)}, [...process.argv.slice(2), "--pure"], { env, stdio: "inherit" });`,
-      'for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => child.kill(signal));',
-      'child.on("exit", code => process.exit(code ?? 1));',
-      'child.on("error", error => { console.error(error.message); process.exit(1); });',
-    ].join("\n"), { mode: 0o700 });
-    // The shared launcher installs only Claude: seed this fixture's optional instance while stopped.
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const ombConfigPath = join(dataDir, "config.json");
-    const ombConfig = JSON.parse(readFileSync(ombConfigPath, "utf8"));
-    ombConfig.instances.opencodeGo = { driver: "opencodeGo", displayName: "OpenCode fixture", config: { cli: wrapper } };
-    writeFileSync(ombConfigPath, JSON.stringify(ombConfig));
-    await restart();
     const instances = (await api("GET", "/api/instances")).instances;
     const instance = instances.find((entry: any) => entry.instanceId === "opencodeGo");
     expect(instance.capabilities.modelVariants).toBe(true);

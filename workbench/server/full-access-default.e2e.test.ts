@@ -1,18 +1,35 @@
 // Real server, repository-owned fake engines only.
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { waitForExit } from "./testing/cleanup.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 it("starts new bots and threads at Full access on each engine family, and keeps a person's Ask", async () => {
-  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, undefined, ["codex"]);
+  const fixture = await launchConfiguredVerificationServer({
+    env: {},
+    extraProviders: ["codex"],
+    beforeStart: (prepared) => {
+      const dataDir = prepared.dataDir;
+      const codexDump = join(dataDir, "codex-dump.json");
+      const droidDump = join(dataDir, "droid-dump.json");
+      editVerificationConfig(prepared, (config) => {
+        config.instances.codex.environment = { FAKE_CODEX_DUMP: codexDump };
+        config.instances.droid = {
+          driver: "droidAgent", displayName: "Droid fixture",
+          config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
+          environment: { FACTORY_API_KEY: "fixture-only", FAKE_ACP_MODE: "permission", FAKE_ACP_DUMP: droidDump },
+        };
+      });
+    },
+  });
   const { dataDir, url, logPath } = fixture.info;
   const codexDump = join(dataDir, "codex-dump.json");
   const droidDump = join(dataDir, "droid-dump.json");
-  let server: ChildProcess | undefined;
+  let server: ChildProcess | undefined = fixture.child;
   const api = async (method: string, path: string, body?: unknown, status = 200) => {
     const response = await fetch(url + path, {
       method, headers: { "content-type": "application/json", origin: url },
@@ -40,19 +57,6 @@ it("starts new bots and threads at Full access on each engine family, and keeps 
   const openCard = async (threadId: string) => ((await api("GET", `/api/threads/${threadId}/messages?limit=50`)).messages as any[])
     .find((message) => message.card?.requestId && !message.card.answered)?.card;
   try {
-    // Add the other engine families to the launcher's own temporary config
-    // while it is stopped. Never the person's CLIs or home.
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.codex.environment = { FAKE_CODEX_DUMP: codexDump };
-    config.instances.droid = {
-      driver: "droidAgent", displayName: "Droid fixture",
-      config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
-      environment: { FACTORY_API_KEY: "fixture-only", FAKE_ACP_MODE: "permission", FAKE_ACP_DUMP: droidDump },
-    };
-    writeFileSync(configPath, JSON.stringify(config));
-    await start();
     const instances = (await api("GET", "/api/instances")).instances as any[];
     const model = (instanceId: string) => ({ instanceId, model: instances.find((item) => item.instanceId === instanceId).models.default });
 

@@ -3,9 +3,10 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { waitForEnginesSettled } from "./testing/engine-settle.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 type Selection = { instanceId: string; model: string; variant?: string };
 type Receipt = { method: string; sessionId?: string; marker?: string; model?: string; variant?: string; configId?: string; value?: string };
@@ -13,10 +14,22 @@ const engineId = "custom-model-fixture";
 const selection = (model: string, variant?: string): Selection => ({ instanceId: engineId, model, ...(variant ? { variant } : {}) });
 
 it("discovers custom ACP models and preserves independent bot and thread choices through native RPC and restart", async () => {
-  const fixture = await launchVerificationServer();
+  const fixture = await launchConfiguredVerificationServer({
+    env: {},
+    beforeStart: (prepared) => {
+      const dataDir = prepared.dataDir;
+      const nativeDir = join(dataDir, "custom-acp-models");
+      mkdirSync(nativeDir);
+      const fakeCli = fileURLToPath(new URL("./testing/fake-custom-acp-models.ts", import.meta.url));
+      editVerificationConfig(prepared, (config) => {
+        config.instances[engineId] = { driver: "customAcp", displayName: "Custom model fixture",
+          config: { cli: `${JSON.stringify(process.execPath)} --experimental-strip-types ${JSON.stringify(fakeCli)}` },
+          environment: { FAKE_CUSTOM_ACP_DIRECTORY: nativeDir } };
+      });
+    },
+  });
   const { dataDir, url, logPath } = fixture.info;
   const nativeDir = join(dataDir, "custom-acp-models");
-  mkdirSync(nativeDir);
   const receipts = (): Receipt[] => {
     const path = join(nativeDir, "receipts.jsonl");
     return existsSync(path) ? readFileSync(path, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
@@ -51,15 +64,6 @@ it("discovers custom ACP models and preserves independent bot and thread choices
     await waitForEnginesSettled(url, { timeoutMs: 25_000 });
   };
   try {
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    const fakeCli = fileURLToPath(new URL("./testing/fake-custom-acp-models.ts", import.meta.url));
-    config.instances[engineId] = { driver: "customAcp", displayName: "Custom model fixture",
-      config: { cli: `${JSON.stringify(process.execPath)} --experimental-strip-types ${JSON.stringify(fakeCli)}` },
-      environment: { FAKE_CUSTOM_ACP_DIRECTORY: nativeDir } };
-    writeFileSync(configPath, JSON.stringify(config));
-    await restart();
     const refreshed = await api("POST", `/api/instances/${engineId}/refresh-models`, {});
     const engine = refreshed.instances.find((entry: any) => entry.instanceId === engineId);
     expect(engine.snapshot.state).toBe("available");

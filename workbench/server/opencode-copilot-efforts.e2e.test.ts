@@ -1,11 +1,10 @@
-import { execFileSync, spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, isAbsolute, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
-import { waitForExit } from "./testing/cleanup.ts";
+import { runControlOmb } from "../scripts/control-omb.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 // Deliberate opt-in: never discover the user's CLI. The supplied OpenCode 2 binary reaches only an owned loopback
 // stand-in for the Copilot API, through a synthetic credential imported into the disposable home.
@@ -80,14 +79,67 @@ test("offers Copilot models' efforts through OpenCode 2 and sends each turn's ch
   await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
   const address = upstream.address();
   if (!address || typeof address === "string") throw new Error("Fixture provider address missing");
-  const fixture = await launchVerificationServer().catch(async (error) => {
+  const fixture = await launchConfiguredVerificationServer({
+    env: {},
+    beforeStart: (prepared) => {
+      const dataDir = prepared.dataDir;
+      const url = prepared.url;
+      const isolatedEnv: NodeJS.ProcessEnv = {
+        HOME: dataDir, USERPROFILE: dataDir, OMB_DATA_DIR: dataDir,
+        APPDATA: join(dataDir, "AppData", "Roaming"), LOCALAPPDATA: join(dataDir, "AppData", "Local"),
+        XDG_CONFIG_HOME: join(dataDir, ".config"), XDG_CACHE_HOME: join(dataDir, ".cache"),
+        XDG_DATA_HOME: join(dataDir, ".local", "share"), XDG_STATE_HOME: join(dataDir, ".local", "state"),
+        HERMES_HOME: join(dataDir, ".hermes"),
+        TEMP: join(dataDir, "tmp"), TMP: join(dataDir, "tmp"), TMPDIR: join(dataDir, "tmp"),
+        OMB_PORT: new URL(url).port, OMB_WEBHOOK_PORT: String(Number(new URL(url).port) + 1),
+        PATH: dirname(process.execPath), FAKE_CLAUDE_MODE: "happy",
+      };
+      for (const key of ["SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG", "LC_ALL", "TZ"]) {
+        if (process.env[key]) isolatedEnv[key] = process.env[key];
+      }
+      const nativeDir = join(dataDir, "opencode-fixture");
+      mkdirSync(nativeDir);
+      const modelsPath = join(nativeDir, "models.json");
+      writeFileSync(modelsPath, JSON.stringify({ "github-copilot": {
+        id: "github-copilot", name: "GitHub Copilot", env: [], npm: "@ai-sdk/github-copilot", api: "https://api.githubcopilot.com", models: {},
+      } }));
+      const openCodeEnv = {
+        OPENCODE_MODELS_PATH: modelsPath, OPENCODE_DISABLE_MODELS_FETCH: "true", OPENCODE_DISABLE_FREE_MODELS: "true",
+        OPENCODE_DISABLE_AUTOUPDATE: "true", OPENCODE_DISABLE_PROJECT_CONFIG: "true", OPENCODE_DISABLE_FILEWATCHER: "true",
+      };
+      // OpenCode 2.1.4 reads the Copilot base URL from the credential's apiEndpoint.
+      const credentialPath = join(nativeDir, "credential.json");
+      writeFileSync(credentialPath, JSON.stringify([{
+        id: "cred_fixturecopilot0001", integrationID: "github-copilot", label: "fixture", active: true,
+        value: { type: "oauth", methodID: "device", refresh: "fixture-not-a-token", access: "fixture-not-a-token", expires: 0,
+          metadata: { apiEndpoint: `http://127.0.0.1:${address.port}` } },
+      }]));
+      execFileSync(cli!, ["auth", "import", "--standalone", credentialPath], {
+        cwd: nativeDir, env: { ...isolatedEnv, ...openCodeEnv }, stdio: "ignore", timeout: 60_000,
+      });
+      const wrapper = join(nativeDir, "opencode.mjs");
+      writeFileSync(wrapper, [
+        "#!/usr/bin/env node",
+        'import { spawn } from "node:child_process";',
+        `const env = { ...process.env, ...${JSON.stringify(openCodeEnv)} };`,
+        `const child = spawn(${JSON.stringify(cli)}, process.argv.slice(2), { env, stdio: "inherit" });`,
+        'for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => child.kill(signal));',
+        'child.on("exit", code => process.exit(code ?? 1));',
+        'child.on("error", error => { console.error(error.message); process.exit(1); });',
+      ].join("\n"), { mode: 0o700 });
+      // The shared launcher installs only Claude: seed this fixture's optional instance before the single boot.
+      editVerificationConfig(prepared, (ombConfig) => {
+        ombConfig.instances.opencodeGo = { driver: "opencodeGo", displayName: "OpenCode fixture", config: { cli: wrapper } };
+      });
+      prepared.env = isolatedEnv;
+    },
+  }).catch(async (error) => {
     upstream.closeAllConnections();
     await new Promise<void>((resolve) => upstream.close(() => resolve()));
     throw error;
   });
   const { dataDir, url, logPath } = fixture.info;
   const evidence: unknown[] = [{ fixture: fixture.info, provider: "synthetic loopback Copilot API", cli }];
-  let restarted: ChildProcess | undefined;
   const api = async (method: string, path: string, body?: unknown, status = 200) => {
     const response = await fetch(`${url}${path}`, {
       method, headers: { "content-type": "application/json", origin: url },
@@ -102,66 +154,7 @@ test("offers Copilot models' efforts through OpenCode 2 and sends each turn's ch
     evidence.push({ command: args, result });
     return result;
   };
-  const isolatedEnv: NodeJS.ProcessEnv = {
-    HOME: dataDir, USERPROFILE: dataDir, OMB_DATA_DIR: dataDir,
-    APPDATA: join(dataDir, "AppData", "Roaming"), LOCALAPPDATA: join(dataDir, "AppData", "Local"),
-    XDG_CONFIG_HOME: join(dataDir, ".config"), XDG_CACHE_HOME: join(dataDir, ".cache"),
-    XDG_DATA_HOME: join(dataDir, ".local", "share"), XDG_STATE_HOME: join(dataDir, ".local", "state"),
-    HERMES_HOME: join(dataDir, ".hermes"),
-    TEMP: join(dataDir, "tmp"), TMP: join(dataDir, "tmp"), TMPDIR: join(dataDir, "tmp"),
-    OMB_PORT: new URL(url).port, OMB_WEBHOOK_PORT: String(Number(new URL(url).port) + 1),
-    PATH: dirname(process.execPath), FAKE_CLAUDE_MODE: "happy",
-  };
-  for (const key of ["SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG", "LC_ALL", "TZ"]) {
-    if (process.env[key]) isolatedEnv[key] = process.env[key];
-  }
   try {
-    const nativeDir = join(dataDir, "opencode-fixture");
-    mkdirSync(nativeDir);
-    const modelsPath = join(nativeDir, "models.json");
-    writeFileSync(modelsPath, JSON.stringify({ "github-copilot": {
-      id: "github-copilot", name: "GitHub Copilot", env: [], npm: "@ai-sdk/github-copilot", api: "https://api.githubcopilot.com", models: {},
-    } }));
-    const openCodeEnv = {
-      OPENCODE_MODELS_PATH: modelsPath, OPENCODE_DISABLE_MODELS_FETCH: "true", OPENCODE_DISABLE_FREE_MODELS: "true",
-      OPENCODE_DISABLE_AUTOUPDATE: "true", OPENCODE_DISABLE_PROJECT_CONFIG: "true", OPENCODE_DISABLE_FILEWATCHER: "true",
-    };
-    // OpenCode 2.1.4 reads the Copilot base URL from the credential's apiEndpoint.
-    const credentialPath = join(nativeDir, "credential.json");
-    writeFileSync(credentialPath, JSON.stringify([{
-      id: "cred_fixturecopilot0001", integrationID: "github-copilot", label: "fixture", active: true,
-      value: { type: "oauth", methodID: "device", refresh: "fixture-not-a-token", access: "fixture-not-a-token", expires: 0,
-        metadata: { apiEndpoint: `http://127.0.0.1:${address.port}` } },
-    }]));
-    execFileSync(cli!, ["auth", "import", "--standalone", credentialPath], {
-      cwd: nativeDir, env: { ...isolatedEnv, ...openCodeEnv }, stdio: "ignore", timeout: 60_000,
-    });
-    const wrapper = join(nativeDir, "opencode.mjs");
-    writeFileSync(wrapper, [
-      "#!/usr/bin/env node",
-      'import { spawn } from "node:child_process";',
-      `const env = { ...process.env, ...${JSON.stringify(openCodeEnv)} };`,
-      `const child = spawn(${JSON.stringify(cli)}, process.argv.slice(2), { env, stdio: "inherit" });`,
-      'for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => child.kill(signal));',
-      'child.on("exit", code => process.exit(code ?? 1));',
-      'child.on("error", error => { console.error(error.message); process.exit(1); });',
-    ].join("\n"), { mode: 0o700 });
-    // The shared launcher installs only Claude: seed this fixture's optional instance while stopped.
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const ombConfigPath = join(dataDir, "config.json");
-    const ombConfig = JSON.parse(readFileSync(ombConfigPath, "utf8"));
-    ombConfig.instances.opencodeGo = { driver: "opencodeGo", displayName: "OpenCode fixture", config: { cli: wrapper } };
-    writeFileSync(ombConfigPath, JSON.stringify(ombConfig));
-    const log = openSync(logPath, "a", 0o600);
-    restarted = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
-      cwd: fileURLToPath(new URL("..", import.meta.url)), env: isolatedEnv, stdio: ["ignore", log, log],
-    });
-    closeSync(log);
-    await expect.poll(async () => {
-      try { return (await fetch(`${url}/api/bots`, { signal: AbortSignal.timeout(2_000) })).ok; }
-      catch { return false; }
-    }, { timeout: 20_000 }).toBe(true);
-
     const gpt = "github-copilot/gpt-fixture";
     const claude = "github-copilot/claude-fixture";
     const plain = "github-copilot/plain-fixture";
@@ -201,7 +194,6 @@ test("offers Copilot models' efforts through OpenCode 2 and sends each turn's ch
   } finally {
     const evidencePath = `${logPath}.opencode-copilot-efforts.json`;
     writeFileSync(evidencePath, JSON.stringify({ evidence, receipts }, null, 2));
-    await waitForExit(restarted, { signal: "SIGTERM" });
     await fixture.close();
     upstream.closeAllConnections();
     await new Promise<void>((resolve) => upstream.close(() => resolve()));

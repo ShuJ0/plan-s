@@ -1,11 +1,11 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { closeSync, openSync } from "node:fs";
 import { createServer } from "node:http";
-import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { waitForExit } from "./testing/cleanup.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 it("retains a custom API's selected reasoning level and sends it after restart", async () => {
   const rows: Array<Record<string, unknown>> = [{ id: "fixture/future", reasoning_efforts: ["low", "high", "xhigh", "max"] }];
@@ -29,7 +29,17 @@ it("retains a custom API's selected reasoning level and sends it after restart",
   await new Promise<void>((resolve) => provider.listen(0, "127.0.0.1", resolve));
   const address = provider.address();
   if (!address || typeof address === "string") throw new Error("fixture did not bind TCP");
-  const fixture = await launchVerificationServer().catch(async (error: unknown) => {
+  const fixture = await launchConfiguredVerificationServer({
+    env: {},
+    beforeStart: (prepared) => {
+      editVerificationConfig(prepared, (config) => {
+        config.instances.compatFixture = {
+          driver: "openai-compat", displayName: "Compatible fixture",
+          config: { url: "http://127.0.0.1:" + address.port + "/v1", key: "fixture-key", tools: false },
+        };
+      });
+    },
+  }).catch(async (error: unknown) => {
     provider.closeAllConnections();
     await new Promise<void>((resolve) => provider.close(() => resolve()));
     throw error;
@@ -59,15 +69,6 @@ it("retains a custom API's selected reasoning level and sends it after restart",
     }, { timeout: 25_000 }).toBe(true);
   };
   try {
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.compatFixture = {
-      driver: "openai-compat", displayName: "Compatible fixture",
-      config: { url: "http://127.0.0.1:" + address.port + "/v1", key: "fixture-key", tools: false },
-    };
-    writeFileSync(configPath, JSON.stringify(config));
-    await restart();
     const refreshed = await api("POST", "/api/instances/compatFixture/refresh-models", {});
     const engine = refreshed.instances.find((entry: any) => entry.instanceId === "compatFixture");
     expect(engine.capabilities.modelVariants).toBe(true);

@@ -1,0 +1,37 @@
+Measuring server boots locally (macOS arm64, Node 24.22.3)
+
+Method used for both commits:
+- Base commit d83ed42f in a separate worktree, with a temporary local-only
+  NODE_OPTIONS="--import file:///tmp/omb-boot-marker.mjs" marker in
+  verificationServerEnvironment that appends one line whenever a child process
+  starts server/index.ts. The marker patch is not committed.
+- Branch head: the same marker patch on the branch worktree (and also
+  OMB_FIXTURE_LAUNCH_LOG for the new helper's starts).
+
+Before (d83ed42f):
+  server/acp-context-reports.e2e.test.ts
+    Duration 10.33s (tests 9.23s); boot-marker lines = 6 (3 tests x 2 boots)
+  server/automatic-recovery.e2e.test.ts
+    Duration 58.55s (tests 57.59s); boot-marker lines = 38 (19 tests x 2 boots)
+  server/limit-reset.e2e.test.ts
+    Duration 128.79s (tests 127.95s); launchVerificationServer log = 14 initial
+    starts + 14 manual initial respawns in the test helper (14 tests each
+    stopped the default server and spawned the configured server again)
+
+After (3a4bf95):
+  server/acp-context-reports.e2e.test.ts
+    Duration 7.23s (tests 6.13s); boot-marker lines = 3; OMB_FIXTURE_LAUNCH_LOG lines = 3
+  server/automatic-recovery.e2e.test.ts
+    Duration 42.98s (tests 42.01s); boot-marker lines = 19
+  server/limit-reset.e2e.test.ts
+    Duration 120.74s (tests 119.88s); OMB_FIXTURE_LAUNCH_LOG lines = 14
+    (one start per test; the one intentional mid-test restart stays manual)
+
+Assertion audit (existing tests, excluding the new verification-fixture.test.ts):
+  git diff d83ed42f..HEAD -- 'workbench/server/*.test.ts' \
+    ':(exclude)workbench/server/testing/verification-fixture.test.ts' \
+    | grep -E '^[+-].*expect\(' | grep -v 'expect\.poll' | wc -l
+  -> 0
+  Removed expect.poll lines: 15, all health/readiness waits or one codex-model
+  wait moved into the shared fixture start/readiness loop; semantic assertions
+  are unchanged.

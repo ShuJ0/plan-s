@@ -1,7 +1,7 @@
 // The pieces of control-omb both the CLI entry and `ui` share: the verb syntax, the
 // fixture a recipe launches, and the errors it reports. Nothing here loads the entry.
 import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, copyFileSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, copyFileSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -124,6 +124,30 @@ export interface VerificationServer {
   fixtureDumpPath: string;
   child: ChildProcess;
   close(): Promise<void>;
+}
+
+/** A prepared (not yet booted) verification fixture: the disposable home config and child environment exist, and a
+ * test may edit them before the single server start. */
+export interface PreparedVerificationServer {
+  info: { url: string; pid?: number; dataDir: string; logPath: string };
+  fixtureDumpPath: string;
+  dataDir: string;
+  logPath: string;
+  url: string;
+  port: number;
+  configPath: string;
+  /** The server's environment; edit before start() to add test-only knobs. */
+  env: NodeJS.ProcessEnv;
+  /** The complete node argv; edit before start() (the server entry stays last). */
+  args: string[];
+  /** Adds a node --import preload before the server entry. */
+  addImport(href: string): void;
+  /** Wait for the background engine read to settle before start() resolves. Defaults to true. */
+  waitForEngines: boolean;
+  /** Boots this fixture once. A second call throws. */
+  start(): Promise<VerificationServer>;
+  /** Deletes the disposable fixture when start() will not be called. */
+  abort(): Promise<void>;
 }
 
 /** A temporary home in `dataDir`, the fake engine's knobs from `parentEnv`, node
@@ -301,8 +325,8 @@ export function verificationServerArgs(childEnv: NodeJS.ProcessEnv): string[] {
   ];
 }
 
-/** Start one foreground-owned, fake-engine server with no access to user data. */
-export async function launchVerificationServer(
+/** Prepare one foreground-owned, fake-engine fixture with no access to user data. */
+export async function prepareVerificationServer(
   parentEnv: NodeJS.ProcessEnv = process.env,
   signal?: AbortSignal,
   localVm?: { binDir: string; host: string; sshKey: string; staticDir: string },
@@ -317,7 +341,7 @@ export async function launchVerificationServer(
   boatFixtureApi?: string,
   /** Programmatic web UI qualification against the fixture's static server. */
   staticDir?: string,
-): Promise<VerificationServer> {
+): Promise<PreparedVerificationServer> {
   if (boatFixtureApi) {
     if (!/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(boatFixtureApi)) {
       throw new ControlOmbError("Boat verification requires an explicit loopback HTTP provider");
@@ -398,7 +422,6 @@ export async function launchVerificationServer(
     },
   }, null, 2));
 
-  const log = openSync(logPath, "a", 0o600);
   const childEnv = verificationServerEnvironment(parentEnv, dataDir, port);
   // Opt-in live Local VM fixture: keep the temporary home and fake engine,
   // granting only the explicitly selected machine connection and static UI.
@@ -415,86 +438,145 @@ export async function launchVerificationServer(
   });
   if (boatFixtureApi) childEnv.OMB_BOAT_API = boatFixtureApi;
   if (staticDir) childEnv.OMB_STATIC_DIR = staticDir;
-  const child = spawn(process.execPath, verificationServerArgs(childEnv), {
-    cwd: ROOT,
-    env: childEnv,
-    stdio: ["ignore", log, log],
-  });
-  closeSync(log);
-
-  // A CI runner's temporary folder goes with the runner, so a failed start carries the end of the server's log.
-  const logTail = () => {
-    try {
-      return `\n${readFileSync(logPath, "utf8").slice(-2_000)}`;
-    } catch {
-      return "";
-    }
+  const info: PreparedVerificationServer["info"] = { url, dataDir, logPath };
+  const childArgs = verificationServerArgs(childEnv);
+  let started = false;
+  let cleaned = false;
+  const removeFixture = async () => {
+    if (cleaned) return;
+    cleaned = true;
+    await removeTempDir(dataDir);
   };
-  const deadline = Date.now() + hostTimeout(20_000);
-  try {
-    for (;;) {
-      if (signal?.aborted) throw new ControlOmbError("verification launch cancelled");
-      if (child.exitCode !== null || child.signalCode !== null) {
-        throw new Error(`verification server exited before it was ready; see ${logPath}${logTail()}`);
+
+  const prepared: PreparedVerificationServer = {
+    info,
+    fixtureDumpPath,
+    dataDir,
+    logPath,
+    url,
+    port,
+    configPath: join(dataDir, "config.json"),
+    env: childEnv,
+    args: childArgs,
+    waitForEngines: true,
+    addImport(href: string) {
+      const entry = prepared.args.length - 1;
+      prepared.args.splice(entry, 0, "--import", href);
+    },
+    async start(): Promise<VerificationServer> {
+      if (started) throw new Error(`verification fixture already started; see ${logPath}`);
+      started = true;
+      const log = openSync(logPath, "a", 0o600);
+      const child = spawn(process.execPath, prepared.args, {
+        cwd: ROOT,
+        env: prepared.env,
+        stdio: ["ignore", log, log],
+      });
+      closeSync(log);
+      info.pid = child.pid;
+      // A test-run log of server boots, used to measure fixture launch dedup without instrumenting every test file.
+      if (process.env.OMB_FIXTURE_LAUNCH_LOG) {
+        appendFileSync(process.env.OMB_FIXTURE_LAUNCH_LOG, `${Date.now()}\t${dataDir}\t${child.pid}\n`);
       }
+
+      // A CI runner's temporary folder goes with the runner, so a failed start carries the end of the server's log.
+      const logTail = () => {
+        try {
+          return `\n${readFileSync(logPath, "utf8").slice(-2_000)}`;
+        } catch {
+          return "";
+        }
+      };
+      const deadline = Date.now() + hostTimeout(20_000);
       try {
-        const timeout = AbortSignal.timeout(1_000);
-        const response = await fetch(`${url}/api/health`, {
+        for (;;) {
+          if (signal?.aborted) throw new ControlOmbError("verification launch cancelled");
+          if (child.exitCode !== null || child.signalCode !== null) {
+            throw new Error(`verification server exited before it was ready; see ${logPath}${logTail()}`);
+          }
+          try {
+            const timeout = AbortSignal.timeout(1_000);
+            const response = await fetch(`${url}/api/health`, {
+              signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+            });
+            const body = response.ok ? await response.json() as { app?: string } : null;
+            if (body?.app === "openmausbot") break;
+          } catch {
+          }
+          if (Date.now() >= deadline) throw new Error(`verification server did not become ready; see ${logPath}${logTail()}`);
+          await new Promise((resolve) => setTimeout(resolve, 150));
+        }
+        if (prepared.waitForEngines) {
+          // Tests read final engine states and defaults as soon as launch returns; give the background start-up read its
+          // brief window to settle (the product list endpoint itself still answers immediately).
+          await waitForEnginesSettled(url, { signal, timeoutMs: Math.max(1, deadline - Date.now()) });
+        }
+      } catch (error) {
+        await waitForExit(child, { signal: "SIGTERM" });
+        await removeFixture();
+        throw error;
+      }
+
+      // Pinned: the random starter name shares a pool with names e2e suites plan.
+      try {
+        // First-run filesystem work can exceed a second on Windows.
+        const timeout = AbortSignal.timeout(Math.max(1, deadline - Date.now()));
+        const list = await fetch(`${url}/api/bots`, {
+          headers: { origin: url },
           signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
         });
-        const body = response.ok ? await response.json() as { app?: string } : null;
-        if (body?.app === "openmausbot") break;
-      } catch {
+        const body = list.ok ? await list.json() as { bots?: Array<{ id: string }> } : null;
+        const seeded = body?.bots;
+        if (!Array.isArray(seeded) || seeded.length !== 1) {
+          throw new Error(`verification fixture did not seed exactly one starter bot; see ${logPath}`);
+        }
+        const renameTimeout = AbortSignal.timeout(Math.max(1, deadline - Date.now()));
+        const rename = await fetch(`${url}/api/bots/${seeded[0].id}/profile`, {
+          method: "PATCH",
+          headers: { "content-type": "application/json", origin: url },
+          body: JSON.stringify({ name: FIXTURE_STARTER_BOT_NAME }),
+          signal: signal ? AbortSignal.any([signal, renameTimeout]) : renameTimeout,
+        });
+        if (!rename.ok) throw new Error(`verification starter rename failed (${rename.status}); see ${logPath}`);
+      } catch (error) {
+        await waitForExit(child, { signal: "SIGTERM" });
+        await removeFixture();
+        throw error;
       }
-      if (Date.now() >= deadline) throw new Error(`verification server did not become ready; see ${logPath}${logTail()}`);
-      await new Promise((resolve) => setTimeout(resolve, 150));
-    }
-    // Tests read final engine states and defaults as soon as launch returns; give the background start-up read its
-    // brief window to settle (the product list endpoint itself still answers immediately).
-    await waitForEnginesSettled(url, { signal, timeoutMs: Math.max(1, deadline - Date.now()) });
-  } catch (error) {
-    await waitForExit(child, { signal: "SIGTERM" });
-    await removeTempDir(dataDir);
-    throw error;
-  }
 
-  // Pinned: the random starter name shares a pool with names e2e suites plan.
-  try {
-    // First-run filesystem work can exceed a second on Windows.
-    const timeout = AbortSignal.timeout(Math.max(1, deadline - Date.now()));
-    const list = await fetch(`${url}/api/bots`, {
-      headers: { origin: url },
-      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-    });
-    const body = list.ok ? await list.json() as { bots?: Array<{ id: string }> } : null;
-    const seeded = body?.bots;
-    if (!Array.isArray(seeded) || seeded.length !== 1) {
-      throw new Error(`verification fixture did not seed exactly one starter bot; see ${logPath}`);
-    }
-    const renameTimeout = AbortSignal.timeout(Math.max(1, deadline - Date.now()));
-    const rename = await fetch(`${url}/api/bots/${seeded[0].id}/profile`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json", origin: url },
-      body: JSON.stringify({ name: FIXTURE_STARTER_BOT_NAME }),
-      signal: signal ? AbortSignal.any([signal, renameTimeout]) : renameTimeout,
-    });
-    if (!rename.ok) throw new Error(`verification starter rename failed (${rename.status}); see ${logPath}`);
-  } catch (error) {
-    await waitForExit(child, { signal: "SIGTERM" });
-    await removeTempDir(dataDir);
-    throw error;
-  }
-
-  let closed = false;
-  return {
-    info: { url, pid: child.pid!, dataDir, logPath },
-    fixtureDumpPath,
-    child,
-    async close() {
-      if (closed) return;
-      closed = true;
-      await waitForExit(child, { signal: "SIGTERM" });
-      await removeTempDir(dataDir);
+      let closed = false;
+      return {
+        info: { url, pid: child.pid!, dataDir, logPath },
+        fixtureDumpPath,
+        child,
+        async close() {
+          if (closed) return;
+          closed = true;
+          await waitForExit(child, { signal: "SIGTERM" });
+          await removeFixture();
+        },
+      };
+    },
+    async abort() {
+      if (started) throw new Error("a started verification fixture is closed with close(), not abort()");
+      await removeFixture();
     },
   };
+  return prepared;
+}
+
+/** Start one foreground-owned, fake-engine server with no access to user data. */
+export async function launchVerificationServer(
+  parentEnv: NodeJS.ProcessEnv = process.env,
+  signal?: AbortSignal,
+  localVm?: { binDir: string; host: string; sshKey: string; staticDir: string },
+  browser?: { binaryPath: string; executablePath: string },
+  enterprise?: { dir: string; licenseKey: string },
+  room?: { scripted: boolean },
+  extraProviders: Array<"codex" | "cline" | "copilot" | "customAcp" | "opencode" | "kimi" | "omp"> = [],
+  boatFixtureApi?: string,
+  staticDir?: string,
+): Promise<VerificationServer> {
+  const fixture = await prepareVerificationServer(parentEnv, signal, localVm, browser, enterprise, room, extraProviders, boatFixtureApi, staticDir);
+  return fixture.start();
 }
