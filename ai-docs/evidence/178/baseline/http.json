@@ -1,0 +1,500 @@
+{
+  "schemaVersion": 1,
+  "source": "top 50 client-called HTTP endpoints matched to the assembled route table",
+  "ordering": "rank order from server/routes/http-contract.json top50",
+  "normalization": [
+    "data folder path -> <data-dir>",
+    "appPort/webhookPort and loopback port numbers -> <port>/<webhook-port>",
+    "pid -> <pid>",
+    "ISO timestamp -> <iso-time>",
+    "process platform -> <platform>, local-computer commands object -> <platform-commands>"
+  ],
+  "caseCount": 50,
+  "cases": [
+    {
+      "endpoint": "/api/bots/:p",
+      "method": "PATCH",
+      "path": "/api/bots/bot-1",
+      "requestBody": {},
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"bot\":{\"id\":\"bot-1\",\"threadId\":\"thread-1\",\"name\":\"Workbench\",\"title\":\"\",\"description\":\"\",\"soul\":\"\",\"soulHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"notifications\":true,\"color\":\"chrome\",\"unread\":false,\"modelSelection\":{\"instanceId\":\"\",\"model\":\"\"},\"createdAt\":1767225600000,\"chiefOfStaff\":true,\"hidden\":false,\"defaultBot\":{},\"approvalMode\":\"full\",\"busy\":false,\"activity\":\"idle\",\"waitingForTeammates\":false,\"mainThreadId\":\"thread-1\",\"avatarUrl\":null,\"tasks\":[{\"threadId\":\"thread-1\",\"title\":\"Main\",\"createdAt\":1767225600000,\"updatedAt\":1767225600000,\"unread\":false,\"busy\":false,\"activity\":\"idle\",\"modelSelection\":{\"instanceId\":\"\",\"model\":\"\"},\"followsBotModel\":true,\"waitingForTeammates\":false}]}}",
+      "bodySha256": "59e11b20d68558df7151958ab0cd7a25227746ef671484ea57856174359bed22"
+    },
+    {
+      "endpoint": "/api/instances/:p",
+      "method": "PATCH",
+      "path": "/api/instances/probe",
+      "requestBody": {},
+      "status": 400,
+      "contentType": "application/json",
+      "body": "{\"error\":\"Supply a valid CLI path, account name, configuration directory, boolean tools setting or a reply wait of 1 to 60 minutes.\",\"errorKey\":\"serverError.instance.settingsInvalid\"}",
+      "bodySha256": "5e6a24429bebf1f0bae399831aca09f239f569b0eb4d41774caa47382c5d1289"
+    },
+    {
+      "endpoint": "/api/bots/:p/profile",
+      "method": "PATCH",
+      "path": "/api/bots/bot-1/profile",
+      "requestBody": {},
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"bot\":{\"id\":\"bot-1\",\"threadId\":\"thread-1\",\"name\":\"Workbench\",\"title\":\"\",\"description\":\"\",\"soul\":\"\",\"soulHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"notifications\":true,\"color\":\"chrome\",\"unread\":false,\"modelSelection\":{\"instanceId\":\"\",\"model\":\"\"},\"createdAt\":1767225600000,\"chiefOfStaff\":true,\"hidden\":false,\"defaultBot\":{},\"approvalMode\":\"full\",\"busy\":false,\"activity\":\"idle\",\"waitingForTeammates\":false,\"mainThreadId\":\"thread-1\",\"avatarUrl\":null,\"tasks\":[{\"threadId\":\"thread-1\",\"title\":\"Main\",\"createdAt\":1767225600000,\"updatedAt\":1767225600000,\"unread\":false,\"busy\":false,\"activity\":\"idle\",\"modelSelection\":{\"instanceId\":\"\",\"model\":\"\"},\"followsBotModel\":true,\"waitingForTeammates\":false}]}}",
+      "bodySha256": "59e11b20d68558df7151958ab0cd7a25227746ef671484ea57856174359bed22"
+    },
+    {
+      "endpoint": "/api/mcp/servers/:p",
+      "method": "PATCH",
+      "path": "/api/mcp/servers/probe",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"MCP server \\\"probe\\\" not found. It may have been removed: check Apps → MCP servers.\"}",
+      "bodySha256": "a4f75e7f3dc322e7e60332e4ad72194cba1b1a1de5fd74d3ea9d999706560ecc"
+    },
+    {
+      "endpoint": "/api/routines/:p",
+      "method": "PATCH",
+      "path": "/api/routines/routine-1",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"no such routine\"}",
+      "bodySha256": "00239aa870554dd10800de963623392e9361b9178a43096209e4a3d86da3a650"
+    },
+    {
+      "endpoint": "/api/auth/sessions",
+      "method": "GET",
+      "path": "/api/auth/sessions",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"sessions\":[],\"current\":null}",
+      "bodySha256": "ffdde2001084e64c184a31702029096169cabfd0c6563b5b7e401402ac145a2d"
+    },
+    {
+      "endpoint": "/api/bots/:p/messages",
+      "method": "POST",
+      "path": "/api/bots/bot-1/messages",
+      "requestBody": {},
+      "status": 400,
+      "contentType": "application/json",
+      "body": "{\"error\":\"text required\"}",
+      "bodySha256": "bf5e15278fe18676d6df479d9849ff4f29527540799ca27c38fbc0d14af86cf6"
+    },
+    {
+      "endpoint": "/api/bots/:p/tasks/:p",
+      "method": "PATCH",
+      "path": "/api/bots/bot-1/tasks/task-1",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"no such task\"}",
+      "bodySha256": "dcb6d4165ec30137e571d8a6d374d9609ea64b1df078479192f524c42cf9e6bf"
+    },
+    {
+      "endpoint": "/api/groups/:p",
+      "method": "PATCH",
+      "path": "/api/groups/group-1",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"no such room\"}",
+      "bodySha256": "88d0603498d7ad46e0460146b220d11b081118ba1902f3bf7f2a80a2673db114"
+    },
+    {
+      "endpoint": "/api/bots/:p/active-branch",
+      "method": "POST",
+      "path": "/api/bots/bot-1/active-branch",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"no such message\"}",
+      "bodySha256": "10e53e132bbb54960554a1f666ad38c6a87279bcd21b8d2c133aa8b07a5b2868"
+    },
+    {
+      "endpoint": "/api/bots/:p/computer/provision",
+      "method": "POST",
+      "path": "/api/bots/bot-1/computer/provision",
+      "requestBody": {},
+      "status": 409,
+      "contentType": "application/json",
+      "body": "{\"error\":\"Choose Cloud computer before changing or opening this cloud computer. Auto only checks existing computer state.\"}",
+      "bodySha256": "5ed3ed2768d3c6a915bf668aa7d2c052bb88222dc311e470ca57deebe4232aae"
+    },
+    {
+      "endpoint": "/api/bots/:p/interrupt",
+      "method": "POST",
+      "path": "/api/bots/bot-1/interrupt",
+      "requestBody": {},
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"ok\":true}",
+      "bodySha256": "4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+    },
+    {
+      "endpoint": "/api/bots/:p/local-computer",
+      "method": "GET",
+      "path": "/api/bots/bot-1/local-computer",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"platform\":\"<platform>\",\"runtime\":null,\"available\":[],\"daemonUp\":false,\"image\":false,\"imageMatches\":false,\"managed\":false,\"container\":\"missing\",\"network\":\"unknown\",\"security\":\"unknown\",\"persistence\":\"unknown\",\"desktopReady\":false,\"desktop_error\":null,\"create_supported\":true,\"resumable\":false,\"ready\":false,\"problem\":\"Install a supported container runtime first\",\"image_ref\":\"localhost/openmausbot/cua-local-vm:driver-0.58.1-v10\",\"image_id\":null,\"base_image_ref\":\"docker.io/trycua/xfce-cua@sha256:274eb636f5cf3fc58f705916ee72b7a701270b3877369d08533a385c5325be9b\",\"driver_version\":\"0.58.1\",\"container_name\":\"openmausbot-computer\",\"target_key\":\"shared\",\"workspace_path\":\"<data-dir>/vm-home\",\"workspace_guest_path\":\"/home/cua/workspace\",\"viewer_port\":6080,\"viewer_url\":\"http://127.0.0.1:6080/vnc.html\",\"backend\":\"container\",\"idleStoppable\":false,\"stop_reason\":null,\"commands\":\"<platform-commands>\",\"idle_timeout_ms\":28800000,\"mode\":\"shared\",\"max_instances\":2}",
+      "bodySha256": "cdd36974287b4f3215acf72aae9fb8ea0c114e6ae82a02f719b64406b556a4a8"
+    },
+    {
+      "endpoint": "/api/bots/:p/skills",
+      "method": "GET",
+      "path": "/api/bots/bot-1/skills",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"skills\":[],\"staged\":[]}",
+      "bodySha256": "e96bfa51df9728545a60a6969654e28af953e55ebbdbcda19a06d2fa1107531a"
+    },
+    {
+      "endpoint": "/api/bots/:p/skills/:p",
+      "method": "PATCH",
+      "path": "/api/bots/bot-1/skills/probe",
+      "requestBody": {},
+      "status": 400,
+      "contentType": "application/json",
+      "body": "{\"error\":\"enabled must be true or false\"}",
+      "bodySha256": "a6b7a88fb0b8516b8dd88f782c7e360886422abc5fb9303ca9c7f2343028dfeb"
+    },
+    {
+      "endpoint": "/api/bots/:p/skills/:p:p",
+      "method": "DELETE",
+      "path": "/api/bots/bot-1/skills/probe",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"no imported skill named \\\"probe\\\"\"}",
+      "bodySha256": "3c1bcb5eb962f5170e8c8298da43aece1c31f2355920287d61b79f3af435ad77"
+    },
+    {
+      "endpoint": "/api/connectors",
+      "method": "GET",
+      "path": "/api/connectors",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"configured\":false,\"credentialStore\":\"ok\",\"services\":{}}",
+      "bodySha256": "63207d73da5f0af5cd4986d7723658346ae5edcaa750bebcf17d2392b49f9dfc"
+    },
+    {
+      "endpoint": "/api/connectors/:p/authorize",
+      "method": "POST",
+      "path": "/api/connectors/probe/authorize",
+      "requestBody": {},
+      "status": 500,
+      "contentType": "application/json",
+      "body": "{\"error\":\"The connected-apps service is unavailable\"}",
+      "bodySha256": "4cc2cbad9c0f8ab7fd73276e3fa4dea9dac5b63bd4ea9fec032b19c4321cf53c"
+    },
+    {
+      "endpoint": "/api/email",
+      "method": "GET",
+      "path": "/api/email",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"state\":\"signed-out\",\"accounts\":[]}",
+      "bodySha256": "161de439d0d1c3480a6cd0e68559898e1c996a80035925b74996e1c0bab30157"
+    },
+    {
+      "endpoint": "/api/instances/:p",
+      "method": "DELETE",
+      "path": "/api/instances/probe",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"unknown instance\"}",
+      "bodySha256": "d9d7708766b4a1ae18ce704f76062fd4455b9ad1dd267587b2ad90fd0e1fcace"
+    },
+    {
+      "endpoint": "/api/instances/:p/install",
+      "method": "POST",
+      "path": "/api/instances/probe/install",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"Installing this engine from Settings is not available on this server. Use the install command on the machine running Workbench.\"}",
+      "bodySha256": "9a26216f1e397189cc5844ec7ab41324da9b3bef6e49b10711b29640d8f70e45"
+    },
+    {
+      "endpoint": "/api/instances/openai-compat",
+      "method": "POST",
+      "path": "/api/instances/openai-compat",
+      "requestBody": {},
+      "status": 400,
+      "contentType": "application/json",
+      "body": "{\"error\":\"Enter a display name (up to 80 characters), a base URL and an API key.\"}",
+      "bodySha256": "f16837ca33bef91981c3556c29a2881d902c4d11e2d6e24f47fc784c80098bee"
+    },
+    {
+      "endpoint": "/api/keys/test",
+      "method": "POST",
+      "path": "/api/keys/test",
+      "requestBody": {},
+      "status": 400,
+      "contentType": "application/json",
+      "body": "{\"error\":\"provider must be one of anthropic, openai, openrouter, openaiCompat, xai, mistral, cerebras, groq, greenference, modelgo, meta\"}",
+      "bodySha256": "3081f8cf3fce31f343e6665e59c861d381f2d6484342d23125c111a8492e7209"
+    },
+    {
+      "endpoint": "/api/mcp/servers",
+      "method": "GET",
+      "path": "/api/mcp/servers",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"servers\":[]}",
+      "bodySha256": "c942d9ddbaf0a866c828a904b734915c84ec8b1137b04a698325500b40a2f238"
+    },
+    {
+      "endpoint": "/api/routines",
+      "method": "GET",
+      "path": "/api/routines",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"routines\":[],\"runs\":[],\"runLimits\":{\"runMinutes\":180,\"goalMinutes\":720}}",
+      "bodySha256": "8f130917d15ecad81a28c3ff6b5cffcf3a51e2deff8da46321a60e660b41c493"
+    },
+    {
+      "endpoint": "/api/search",
+      "method": "GET",
+      "path": "/api/search?q=probe",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"hits\":[]}",
+      "bodySha256": "723b75472cdd38d74a085a0d3839783a6009cf0b0ca8e7fbdbd6948c5aff0222"
+    },
+    {
+      "endpoint": "/api/settings/custom-domain",
+      "method": "GET",
+      "path": "/api/settings/custom-domain",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"customDomain\":null,\"publicUrl\":null,\"fallbackUrl\":null,\"supported\":true,\"appPort\":<port>,\"webhookPort\":<webhook-port>,\"serverIpv4\":null}",
+      "bodySha256": "f3c123e2bccb1d1cfd7ee2d82b47a5fad900fb9ae111662ed9bec0badcce558d"
+    },
+    {
+      "endpoint": "/api/team/connection-scopes",
+      "method": "PUT",
+      "path": "/api/team/connection-scopes",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"Only a team's Cloud has connections for each person.\"}",
+      "bodySha256": "678045ee0bd52500d3861fbe2ff566675d51f92434d8287df17d14d0d0757a5f"
+    },
+    {
+      "endpoint": "/api/threads/:p/respond",
+      "method": "POST",
+      "path": "/api/threads/thread-1/respond",
+      "requestBody": {},
+      "status": 400,
+      "contentType": "application/json",
+      "body": "{\"error\":\"behavior must be allow, deny, or answer\"}",
+      "bodySha256": "6a6a644627a4cd25d1528eb794a1fa6838d24a182f4c73a962239a0de040c99a"
+    },
+    {
+      "endpoint": "/api/auth/pairing",
+      "method": "GET",
+      "path": "/api/auth/pairing",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"pairings\":[],\"publicUrl\":null}",
+      "bodySha256": "090db204d8655fcfc977b3d24bc85de4bd289299f901985a33ed900e3dd5bdbe"
+    },
+    {
+      "endpoint": "/api/auth/pairing/:p",
+      "method": "DELETE",
+      "path": "/api/auth/pairing/pair-1",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"no such pairing code\"}",
+      "bodySha256": "5f02220a02d8a413d559ad98e2d342ae15915a9af562a414eb2a6dc008cd884d"
+    },
+    {
+      "endpoint": "/api/auth/session",
+      "method": "GET",
+      "path": "/api/auth/session",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"kind\":\"loopback\",\"scopes\":[\"admin\",\"client\"],\"environmentId\":\"00000000-0000-4000-8000-000000000178\"}",
+      "bodySha256": "186970c1e18d1c3b0cea7293ce23255fed409da3bbd6ecf69152d9a8f9a9934d"
+    },
+    {
+      "endpoint": "/api/bots",
+      "method": "GET",
+      "path": "/api/bots?messages=0",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"bots\":[{\"id\":\"bot-1\",\"threadId\":\"thread-1\",\"name\":\"Workbench\",\"title\":\"\",\"description\":\"\",\"soul\":\"\",\"soulHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"notifications\":true,\"color\":\"chrome\",\"unread\":false,\"modelSelection\":{\"instanceId\":\"\",\"model\":\"\"},\"createdAt\":1767225600000,\"chiefOfStaff\":true,\"hidden\":false,\"defaultBot\":{},\"approvalMode\":\"full\",\"busy\":false,\"activity\":\"idle\",\"waitingForTeammates\":false,\"mainThreadId\":\"thread-1\",\"avatarUrl\":null,\"tasks\":[{\"threadId\":\"thread-1\",\"title\":\"Main\",\"createdAt\":1767225600000,\"updatedAt\":1767225600000,\"unread\":false,\"busy\":false,\"activity\":\"idle\",\"modelSelection\":{\"instanceId\":\"\",\"model\":\"\"},\"followsBotModel\":true,\"waitingForTeammates\":false}],\"messages\":[],\"hasMore\":false,\"activeLeafId\":null}],\"botQueuedMessages\":{},\"sections\":[],\"departmentMeta\":{\"members\":{},\"coordination\":{\"enabled\":false,\"mode\":\"all\"}},\"groups\":[],\"computerControl\":{\"bot-1\":{\"held\":false,\"helpReason\":null}},\"together\":{\"newBot\":true}}",
+      "bodySha256": "39aa1c145351423d0aebde47a6c7744fd0ea02fc57ec65bb9310d07059b674a9"
+    },
+    {
+      "endpoint": "/api/bots/:p/computer/control",
+      "method": "POST",
+      "path": "/api/bots/bot-1/computer/control",
+      "requestBody": {},
+      "status": 400,
+      "contentType": "application/json",
+      "body": "{\"error\":\"action must be take, release, or check\"}",
+      "bodySha256": "c6fa1d9f0187ddf46a2eb77f5c0f22d3fbfa9d5b235fff20c7fbf6cf4728464b"
+    },
+    {
+      "endpoint": "/api/bots/:p/history",
+      "method": "GET",
+      "path": "/api/bots/bot-1/history?limit=100",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"rows\":[],\"revision\":\"feb0f37e01e5527b7769c0024cf783f6e2380d29210182be932b48b087f5a886\"}",
+      "bodySha256": "92eac44af010f07b8b2e9f3e7e4dbdd71a90fa550bf9abb5a575cec5bb24aba4"
+    },
+    {
+      "endpoint": "/api/bots/:p/history/rollback",
+      "method": "POST",
+      "path": "/api/bots/bot-1/history/rollback",
+      "requestBody": {},
+      "status": 409,
+      "contentType": "application/json",
+      "body": "{\"error\":\"This bot's profile changed; reload history before undoing\"}",
+      "bodySha256": "a9ff1dac9fe4ca20fcce6281b01665f3b8f3097a41d3122e47686a7bd526e176"
+    },
+    {
+      "endpoint": "/api/bots/:p/methods/draft",
+      "method": "POST",
+      "path": "/api/bots/bot-1/methods/draft",
+      "requestBody": {},
+      "status": 400,
+      "contentType": "application/json",
+      "body": "{\"error\":\"Send the reply text to save; no category is needed.\"}",
+      "bodySha256": "a01429b82940ca29a86efd00ce47f291664af38bbd8684af7983a0007f504f9a"
+    },
+    {
+      "endpoint": "/api/bots/:p/methods/draft/:p/cancel",
+      "method": "POST",
+      "path": "/api/bots/bot-1/methods/draft/draft-1/cancel",
+      "requestBody": {},
+      "status": 400,
+      "contentType": "application/json",
+      "body": "{\"error\":\"Invalid draft id.\"}",
+      "bodySha256": "ce02c0813e6954c2fdd131f482c582d6f9fedeac936c9c8b5ed95b8eb5a43100"
+    },
+    {
+      "endpoint": "/api/bots/:p/methods/draft/:p/confirm",
+      "method": "POST",
+      "path": "/api/bots/bot-1/methods/draft/draft-1/confirm",
+      "requestBody": {},
+      "status": 400,
+      "contentType": "application/json",
+      "body": "{\"error\":\"Invalid draft id.\"}",
+      "bodySha256": "ce02c0813e6954c2fdd131f482c582d6f9fedeac936c9c8b5ed95b8eb5a43100"
+    },
+    {
+      "endpoint": "/api/bots/:p/tasks/:p/title",
+      "method": "POST",
+      "path": "/api/bots/bot-1/tasks/task-1/title",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"no such task\"}",
+      "bodySha256": "dcb6d4165ec30137e571d8a6d374d9609ea64b1df078479192f524c42cf9e6bf"
+    },
+    {
+      "endpoint": "/api/browser-sites",
+      "method": "GET",
+      "path": "/api/browser-sites?bot=bot-1",
+      "status": 409,
+      "contentType": "application/json",
+      "body": "{\"error\":\"agent-browser is not installed on this machine yet\"}",
+      "bodySha256": "0e7809bd91f2a626437aeea38ea54bcd8ff70be706298386d992b26880c412e0"
+    },
+    {
+      "endpoint": "/api/calendar-calls/:p",
+      "method": "PATCH",
+      "path": "/api/calendar-calls/call-1",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"no such scheduled call\"}",
+      "bodySha256": "81946199b38fab4ece218ae218d8f1faf452b36c2d800d82ee00f1186e437ce5"
+    },
+    {
+      "endpoint": "/api/connectors/:p/accounts/:p",
+      "method": "DELETE",
+      "path": "/api/connectors/probe/accounts/acc-1",
+      "requestBody": {},
+      "status": 500,
+      "contentType": "application/json",
+      "body": "{\"error\":\"The connected-apps service is unavailable\"}",
+      "bodySha256": "4cc2cbad9c0f8ab7fd73276e3fa4dea9dac5b63bd4ea9fec032b19c4321cf53c"
+    },
+    {
+      "endpoint": "/api/connectors/suggestions",
+      "method": "GET",
+      "path": "/api/connectors/suggestions",
+      "status": 200,
+      "contentType": "application/json",
+      "body": "{\"cards\":[],\"pick\":\"available\"}",
+      "bodySha256": "8eaeb923a9edbda1dd09f224fecb1f07845d723d700fc3735ad5f7cd4d2a1ba6"
+    },
+    {
+      "endpoint": "/api/groups/:p/tasks/:p",
+      "method": "PATCH",
+      "path": "/api/groups/group-1/tasks/task-1",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"no such channel\"}",
+      "bodySha256": "56d6f4029236089e38a1242943f06ce77345eb5abe0f8da0c4872284be6bdd07"
+    },
+    {
+      "endpoint": "/api/groups/:p/tasks/:p",
+      "method": "POST",
+      "path": "/api/groups/group-1/tasks/task-1",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"no such channel\"}",
+      "bodySha256": "56d6f4029236089e38a1242943f06ce77345eb5abe0f8da0c4872284be6bdd07"
+    },
+    {
+      "endpoint": "/api/instances/:p/refresh-models",
+      "method": "POST",
+      "path": "/api/instances/probe/refresh-models",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"unknown instance\"}",
+      "bodySha256": "d9d7708766b4a1ae18ce704f76062fd4455b9ad1dd267587b2ad90fd0e1fcace"
+    },
+    {
+      "endpoint": "/api/mcp/servers",
+      "method": "POST",
+      "path": "/api/mcp/servers",
+      "requestBody": {},
+      "status": 400,
+      "contentType": "application/json",
+      "body": "{\"error\":\"Use 1–32 lowercase letters, numbers, underscores, or hyphens, starting with a letter.\"}",
+      "bodySha256": "3794be5b385ddde39e8b80e7780e976b2979df0b6baad78adb7546d33d4e5568"
+    },
+    {
+      "endpoint": "/api/mcp/servers/:p",
+      "method": "DELETE",
+      "path": "/api/mcp/servers/probe",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"MCP server \\\"probe\\\" not found. It may have been removed: check Apps → MCP servers.\"}",
+      "bodySha256": "a4f75e7f3dc322e7e60332e4ad72194cba1b1a1de5fd74d3ea9d999706560ecc"
+    },
+    {
+      "endpoint": "/api/mcp/servers/:p",
+      "method": "PUT",
+      "path": "/api/mcp/servers/probe",
+      "requestBody": {},
+      "status": 404,
+      "contentType": "application/json",
+      "body": "{\"error\":\"MCP server \\\"probe\\\" not found. It may have been removed: check Apps → MCP servers.\"}",
+      "bodySha256": "a4f75e7f3dc322e7e60332e4ad72194cba1b1a1de5fd74d3ea9d999706560ecc"
+    }
+  ]
+}

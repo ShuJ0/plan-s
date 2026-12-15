@@ -1,0 +1,717 @@
+{
+  "schemaVersion": 1,
+  "source": "shared/wire.ts",
+  "sha256": "8374b936efa4beb2fe32563ecc367950f00b6a395b3a99370922e78820ee564b",
+  "lineCount": 1025,
+  "exports": [
+    {
+      "name": "SHARED_CHAT_TITLE",
+      "kind": "const",
+      "line": 40,
+      "declarationSha256": "9da89795527e2013810fac3040273ed0791497df1565bd2b07987e4e9737047a"
+    },
+    {
+      "name": "MAIN_THREAD_TITLE",
+      "kind": "const",
+      "line": 42,
+      "declarationSha256": "96879338f9606974b5e88891075d5414c497f60552e3f54115ff73e94df4cb70"
+    },
+    {
+      "name": "LiveCallRecord",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveCallState",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveCallStatus",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveClient",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveCodexProgressFrame",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveElevenLabsSession",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveElevenLabsTransport",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveEndReason",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveFishRelayCommand",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveFishRelayEvent",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveFishSessionToken",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveFishTransport",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveGeminiSession",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveGeminiTransport",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveHistoryLimits",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveKeySource",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveProvider",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveSettings",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "LiveSpokenLine",
+      "kind": "reexport-type",
+      "line": 44,
+      "declarationSha256": "169ebeaa46e62fd00a467377fd5e14c1283e27f4953fb2a6fe392550f68f566c",
+      "target": "./live-call-wire.ts"
+    },
+    {
+      "name": "ForkOrigin",
+      "kind": "reexport-type",
+      "line": 45,
+      "declarationSha256": "d327e0fc0cb0f4cb74ae4ea4cde1b74cd7d56c7397c130fc67d95e9ebc8ab76e",
+      "target": "./task-provenance.ts"
+    },
+    {
+      "name": "TaskClosedBy",
+      "kind": "reexport-type",
+      "line": 45,
+      "declarationSha256": "d327e0fc0cb0f4cb74ae4ea4cde1b74cd7d56c7397c130fc67d95e9ebc8ab76e",
+      "target": "./task-provenance.ts"
+    },
+    {
+      "name": "TaskOpenedBy",
+      "kind": "reexport-type",
+      "line": 45,
+      "declarationSha256": "d327e0fc0cb0f4cb74ae4ea4cde1b74cd7d56c7397c130fc67d95e9ebc8ab76e",
+      "target": "./task-provenance.ts"
+    },
+    {
+      "name": "DefaultGroupKind",
+      "kind": "reexport-type",
+      "line": 45,
+      "declarationSha256": "804e0b38692f9e0e3c623256541f03b7ebd3ac1ddd430dd0805968c6433607fe",
+      "target": "./departments.ts"
+    },
+    {
+      "name": "DepartmentCoordination",
+      "kind": "reexport-type",
+      "line": 45,
+      "declarationSha256": "804e0b38692f9e0e3c623256541f03b7ebd3ac1ddd430dd0805968c6433607fe",
+      "target": "./departments.ts"
+    },
+    {
+      "name": "DepartmentCoordinationMode",
+      "kind": "reexport-type",
+      "line": 45,
+      "declarationSha256": "804e0b38692f9e0e3c623256541f03b7ebd3ac1ddd430dd0805968c6433607fe",
+      "target": "./departments.ts"
+    },
+    {
+      "name": "DepartmentMetaSnapshot",
+      "kind": "reexport-type",
+      "line": 45,
+      "declarationSha256": "804e0b38692f9e0e3c623256541f03b7ebd3ac1ddd430dd0805968c6433607fe",
+      "target": "./departments.ts"
+    },
+    {
+      "name": "DepartmentPerson",
+      "kind": "reexport-type",
+      "line": 45,
+      "declarationSha256": "804e0b38692f9e0e3c623256541f03b7ebd3ac1ddd430dd0805968c6433607fe",
+      "target": "./departments.ts"
+    },
+    {
+      "name": "AuthPairResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "AuthSessionResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "BotCreateResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "BotsResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "BotUpdateResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "CompanionE2EDescriptor",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "CompanionEndpointsSnapshot",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "InstancesResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "LoopbackSessionResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "PairedDevice",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "PairedSession",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "PairRequest",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "PairResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "RoomCreateResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "RoomTaskCreateResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "RoomTaskUpdateResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "RoomUpdateResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "SearchHit",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "SearchResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "SignedInSessionResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "TaskResponse",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "WireComputerControl",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "WireInstance",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "WireMessagePage",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "WireModelOption",
+      "kind": "reexport-type",
+      "line": 46,
+      "declarationSha256": "5edf200aa8be096800bc5b142e43e1cfac8038a0a0091aa161d1453db5995a53",
+      "target": "./responses.ts"
+    },
+    {
+      "name": "EFFORT_LEVELS",
+      "kind": "const",
+      "line": 50,
+      "declarationSha256": "51e2161e73a47bac786aefd874ef5593c121b08e85bb40d5bfe560ee82efe511"
+    },
+    {
+      "name": "EffortLevel",
+      "kind": "type",
+      "line": 51,
+      "declarationSha256": "3738d6325becdaaa2f69cd3924162601d006ff4d4876ff1344de4e3a25c94114"
+    },
+    {
+      "name": "isEffortLevel",
+      "kind": "function",
+      "line": 53,
+      "declarationSha256": "1e417c6d199962f9f9b9d1f116e5be7b80379f21ca8aab8e66a4fd870e51727a"
+    },
+    {
+      "name": "ModelSelection",
+      "kind": "interface",
+      "line": 58,
+      "declarationSha256": "c4e2eb5202a7b2249b0ce65c7a78f487b65c6c57c5991270164a6a246de63a8a"
+    },
+    {
+      "name": "CloudBackend",
+      "kind": "type",
+      "line": 68,
+      "declarationSha256": "874ce4b48bcb4d77729ecfb10dab1d667ccd1e1f51e4d583cbfb498071084c46"
+    },
+    {
+      "name": "Surface",
+      "kind": "type",
+      "line": 71,
+      "declarationSha256": "d650c226f1b16b41d2182730d870aa3786e65236cfb56e07781e59559aa38fb7"
+    },
+    {
+      "name": "MAUS_COLOR_NAMES",
+      "kind": "const",
+      "line": 73,
+      "declarationSha256": "fe409d551eb1e8135c05b6212eb80a4a441907abf4f8dcacfefbfc8267bfa151"
+    },
+    {
+      "name": "MausColor",
+      "kind": "type",
+      "line": 77,
+      "declarationSha256": "62a3e66c967997b850c84fde9da704e14355c40148dcad03a99704f5ddffb036"
+    },
+    {
+      "name": "isMausColor",
+      "kind": "function",
+      "line": 79,
+      "declarationSha256": "3e17ad493cf5e190d3566a109ad6f6654c54600d96ef6245aee27db6ad8fd49a"
+    },
+    {
+      "name": "MausExpression",
+      "kind": "type",
+      "line": 84,
+      "declarationSha256": "a1d0ef06191ff2fe901311c2eefa3f51129a7d91f26544bc90281c27fdeddadb"
+    },
+    {
+      "name": "BotActivity",
+      "kind": "type",
+      "line": 90,
+      "declarationSha256": "486c884ab5f30fb11ae716f048047aa3f6400b588746f2d418435dfea0f474c5"
+    },
+    {
+      "name": "TaskUsage",
+      "kind": "interface",
+      "line": 93,
+      "declarationSha256": "2b1e409c7bf0f3084564e1fec40b95b1ee5ef6fc1017f931d1964cb10ab32d10"
+    },
+    {
+      "name": "GroupThreadUsage",
+      "kind": "interface",
+      "line": 108,
+      "declarationSha256": "afc0b423e436e8cd1d8f6e7f299cf6f8e618e3d45832ecb4992f7d63f5a25765"
+    },
+    {
+      "name": "BotMovedTo",
+      "kind": "interface",
+      "line": 112,
+      "declarationSha256": "92f3ed981ec3b427ddd5a931b9e999f0e3d0004e55c931e8d8fbc64b313fcec4"
+    },
+    {
+      "name": "WireTask",
+      "kind": "interface",
+      "line": 119,
+      "declarationSha256": "39a3da13a7664b0ad0035b75b1b69dad2b8985f6dd270dbc5e6d76efb1e482a8"
+    },
+    {
+      "name": "CacheKeepWarmStatus",
+      "kind": "interface",
+      "line": 197,
+      "declarationSha256": "20affe70c88978a45f30d89ccc5ea108efdb261fb87a8831770bfae228d6e1e4"
+    },
+    {
+      "name": "BotProject",
+      "kind": "interface",
+      "line": 206,
+      "declarationSha256": "61db4302b029d796ca70233f9b3b2c29c7f73e32f5cdc93bda6caac74f496d25"
+    },
+    {
+      "name": "InstalledPlaybook",
+      "kind": "interface",
+      "line": 214,
+      "declarationSha256": "7953e328e2409a9a702768c639484fc508a135067669ca041b3bcd55de8bf859"
+    },
+    {
+      "name": "InstalledPackageMetadata",
+      "kind": "interface",
+      "line": 224,
+      "declarationSha256": "97fc35e53f8659467a4af7426a6c7ff088c90f36ddde9ed36e117ef0d3abd9f7"
+    },
+    {
+      "name": "ConnectorToolGrant",
+      "kind": "interface",
+      "line": 249,
+      "declarationSha256": "8780115c716997d95ce7895b66ef1082d02ee990e594739e4c5dda40e6446477"
+    },
+    {
+      "name": "CONNECTOR_SLUG_PATTERN",
+      "kind": "const",
+      "line": 254,
+      "declarationSha256": "8b4771c7bea78b516bfa2c2ad068a0129983496fb2405a57548d237e9b2994b7"
+    },
+    {
+      "name": "CONNECTOR_TOOL_NAME_PATTERN",
+      "kind": "const",
+      "line": 256,
+      "declarationSha256": "b46e7c431155503cb9d8751a2a1c0245fb2b9a5346f4e396cc9df058956d5170"
+    },
+    {
+      "name": "helperModelAllowed",
+      "kind": "const",
+      "line": 259,
+      "declarationSha256": "6faa278b87fcf196ab287bf1615fac05cad2333e7459c4f25bb2f86e49328fc8"
+    },
+    {
+      "name": "WireBot",
+      "kind": "interface",
+      "line": 263,
+      "declarationSha256": "3d41e64359317759bc7314150d4d6b64abb865048f9cbba0f301c19d51c56cdb"
+    },
+    {
+      "name": "BotVisibility",
+      "kind": "type",
+      "line": 408,
+      "declarationSha256": "5e06c28b6dcef042ed4f0f52cd2a5200ac2e1782953af5558e2a837c38d5d09e"
+    },
+    {
+      "name": "ResolvedSender",
+      "kind": "interface",
+      "line": 415,
+      "declarationSha256": "34c63530dfb90cccd208e1240301c9455c8e6d63c2b3212e42e981d2c4138038"
+    },
+    {
+      "name": "CardAnswerer",
+      "kind": "type",
+      "line": 423,
+      "declarationSha256": "2d8ea4d2a82afc9942bc6af57d4a4f712ee42d7edd694ed50b4dd9d5a545f15f"
+    },
+    {
+      "name": "EXCERPT_SUMMARY_HEADER",
+      "kind": "const",
+      "line": 436,
+      "declarationSha256": "d47656deb8b616eea88167bc84d56d89b1c515a4a5743993d2e6ed4969c72e1b"
+    },
+    {
+      "name": "WireMessage",
+      "kind": "interface",
+      "line": 439,
+      "declarationSha256": "8c9c9fc8abc4e3d1888dc5f3ac553611801703de8cfdc7c33190e5d8a8f23847"
+    },
+    {
+      "name": "movesThreadToTop",
+      "kind": "const",
+      "line": 606,
+      "declarationSha256": "caabb195b8f5280199919f2cd8d3008f0e29c85fad6c74bc7ac4e370b0d663c2"
+    },
+    {
+      "name": "orderedThreadList",
+      "kind": "function",
+      "line": 609,
+      "declarationSha256": "2a09cf13a4d5e5c04c560ef38a3395ae1dd7956c2c9f083ff5d680be46973caa"
+    },
+    {
+      "name": "isSnoozed",
+      "kind": "const",
+      "line": 623,
+      "declarationSha256": "6265e905d8803fc291c27d9b6190b503cdfbead0075fe8132763f31192f60526"
+    },
+    {
+      "name": "nextOpenThread",
+      "kind": "function",
+      "line": 629,
+      "declarationSha256": "348cbf91939150c987b9a510f18eff4e1da884737a556d05a354ec03e972b43f"
+    },
+    {
+      "name": "OptionCardData",
+      "kind": "interface",
+      "line": 636,
+      "declarationSha256": "73b7daf5f90129fcc814761032c7a1eefaec9addc8572cb1b7b102789658f059"
+    },
+    {
+      "name": "QuotaSwitchCardData",
+      "kind": "interface",
+      "line": 709,
+      "declarationSha256": "8cd6239914aeaa0a194d35d4767ca2371cb3539e0a4d67dedfa0961b7eef66fd"
+    },
+    {
+      "name": "SecretRequestCardData",
+      "kind": "interface",
+      "line": 715,
+      "declarationSha256": "c1fa93d9315f274e64d6aa16db5a3c3a6b6e49d6f3971f6a51d15abd8d85efaf"
+    },
+    {
+      "name": "HandoffNeed",
+      "kind": "type",
+      "line": 754,
+      "declarationSha256": "9ac82631a89aa085edb1ed8d4e816ea09fcad0668fb58972ed9657069ce98e94"
+    },
+    {
+      "name": "HandoffCardFields",
+      "kind": "interface",
+      "line": 757,
+      "declarationSha256": "c9529bdca30ecf1766dd31930832cfeb78a793103353c5bba57ac69452c9b977"
+    },
+    {
+      "name": "SignInRequestCardData",
+      "kind": "interface",
+      "line": 773,
+      "declarationSha256": "6972e657d562840ec1d5d6a8db72d32236fd50fbc4409ffad87e10de1880431f"
+    },
+    {
+      "name": "ComputerHelpRef",
+      "kind": "interface",
+      "line": 803,
+      "declarationSha256": "d7f08d22ebc4003284198c00fa6c658d2039e5b21769dfd6fd39cbc7f93c0893"
+    },
+    {
+      "name": "GroupDefaultResponder",
+      "kind": "type",
+      "line": 816,
+      "declarationSha256": "b24c2cfba4f0d0885f9f1a557adb03d84b6654c7782fa15e65bd811571e925cc"
+    },
+    {
+      "name": "GroupTask",
+      "kind": "interface",
+      "line": 823,
+      "declarationSha256": "63467d548b01230ffb8c5c224a24e86fd9601fb3ba9bf1631749d95da193718d"
+    },
+    {
+      "name": "WireGroup",
+      "kind": "interface",
+      "line": 852,
+      "declarationSha256": "db136e66f658fcf8029ef26c21963c6cb48d1db05457b00ceedbdbc161d009ec"
+    },
+    {
+      "name": "RoomQueueEntry",
+      "kind": "interface",
+      "line": 912,
+      "declarationSha256": "6f99336943e933ec4979d862982f94f4be6ff76e8da4c829d85260a4a0c7adaf"
+    },
+    {
+      "name": "RoomHold",
+      "kind": "interface",
+      "line": 926,
+      "declarationSha256": "09ec0f9b92a35d15aaf197896cadbfe3ed2999b6b930d217a582a5700953a7fd"
+    },
+    {
+      "name": "RoomHeldMessage",
+      "kind": "interface",
+      "line": 932,
+      "declarationSha256": "4e6d5a5a005ab78a85bd0a88bc7b83fbcb0eda4c280ec25915f1b7a70dff2266"
+    },
+    {
+      "name": "SteerQueueReason",
+      "kind": "type",
+      "line": 939,
+      "declarationSha256": "ad3baf0494c903922961b2d7d3957b0848a29cef82df76dd344aa1809c5c5806"
+    },
+    {
+      "name": "BotQueuedMessages",
+      "kind": "type",
+      "line": 942,
+      "declarationSha256": "50e929052f482a684523c75b992d0f09c3342492b7055c5d5b1cc13a9911f291"
+    },
+    {
+      "name": "SkillsLibrarySkillWire",
+      "kind": "interface",
+      "line": 947,
+      "declarationSha256": "2a06f18e56294c08e99fa92fbe085b0bd80083f97b57b95c6d8632c5e356fd2e"
+    },
+    {
+      "name": "BotAssignedSkillsWire",
+      "kind": "interface",
+      "line": 964,
+      "declarationSha256": "386bad0599f341bd46833a15f698f20497d1ccd5e6009d95344efe917cee1bf5"
+    },
+    {
+      "name": "ServerFrame",
+      "kind": "type",
+      "line": 968,
+      "declarationSha256": "31e17c3e59a5ff66444a64810244ed03ec0b470d7e9f4dc473e3da0af2bee31f"
+    },
+    {
+      "name": "* from ./effort-levels.ts",
+      "kind": "reexport-all",
+      "line": 1017,
+      "declarationSha256": "607da99a4ea14bdbcad3e3745166227466efcfcff3184b1f0402e38a7275caeb",
+      "target": "./effort-levels.ts"
+    },
+    {
+      "name": "VOICE_PLAYBACK_RATES",
+      "kind": "reexport",
+      "line": 1018,
+      "declarationSha256": "f0cf985523c75b1e5c547a5207d697787fce9cf9b9f68d2a023bddc58957d871",
+      "target": "./voice-playback.ts"
+    },
+    {
+      "name": "VoicePlaybackRate",
+      "kind": "reexport-type",
+      "line": 1019,
+      "declarationSha256": "52576694ab53fec15fae5e71976dd2d5fb2167c72bf965007b12d906245069e0",
+      "target": "./voice-playback.ts"
+    },
+    {
+      "name": "EventFeedMessage",
+      "kind": "interface",
+      "line": 1022,
+      "declarationSha256": "2a674fbcfe5a63001f33f3ed02225e1ab030ef11e9ed9728a0b073b3c1c143cf"
+    }
+  ]
+}

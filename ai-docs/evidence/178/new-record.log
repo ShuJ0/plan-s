@@ -1,0 +1,31 @@
+{
+  "recorded": true,
+  "out": "/Users/shu/.workbench/task-workspaces/1121b182-ed5c-4f9e-81d0-cfc203b72c16/8f8d58dd-6597-44e8-bad7-0baf526e9f21/plan-s-178/ai-docs/evidence/178/new",
+  "coverage": {
+    "bridge": {
+      "contractEntries": 158,
+      "goldenEntries": 158,
+      "covered": 158,
+      "ratio": 1
+    },
+    "http": {
+      "top50Entries": 50,
+      "goldenCases": 50,
+      "covered": 50,
+      "ratio": 1
+    },
+    "contractCoverage": {
+      "covered": 208,
+      "total": 208,
+      "ratio": 1,
+      "required": 0.9,
+      "pass": true
+    },
+    "wire": {
+      "sourceSha256": "8374b936efa4beb2fe32563ecc367950f00b6a395b3a99370922e78820ee564b",
+      "frozenExports": 109,
+      "runtimeCases": 56,
+      "goldenCaseCount": 56
+    }
+  }
+}

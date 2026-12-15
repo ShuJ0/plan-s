@@ -1,0 +1,3226 @@
+{
+  "schemaVersion": 1,
+  "contract": "electron/bridge-contract.json",
+  "releases": [
+    "0.1.135",
+    "0.1.136"
+  ],
+  "entryCount": 158,
+  "entries": [
+    {
+      "path": "alwaysOnHome",
+      "kind": "namespace",
+      "keys": [
+        "set",
+        "state"
+      ]
+    },
+    {
+      "path": "alwaysOnHome.set",
+      "kind": "function",
+      "input": [
+        true
+      ],
+      "result": {
+        "args": [
+          true
+        ],
+        "channel": "always-on-home:set",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            true
+          ],
+          "channel": "always-on-home:set",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "alwaysOnHome.state",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "always-on-home:state",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "always-on-home:state",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "androidDevice",
+      "kind": "namespace",
+      "keys": [
+        "frame",
+        "input",
+        "status"
+      ]
+    },
+    {
+      "path": "androidDevice.frame",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [
+          "probe-1"
+        ],
+        "channel": "android-device:frame",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "probe-1"
+          ],
+          "channel": "android-device:frame",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "androidDevice.input",
+      "kind": "function",
+      "input": [
+        "serial-1",
+        {
+          "type": "tap",
+          "x": 1,
+          "y": 2
+        }
+      ],
+      "result": {
+        "$type": "undefined"
+      },
+      "ipc": [
+        {
+          "args": [
+            "serial-1",
+            {
+              "type": "tap",
+              "x": 1,
+              "y": 2
+            }
+          ],
+          "channel": "android-device:input",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "androidDevice.status",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "android-device:status",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "android-device:status",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "app",
+      "kind": "namespace",
+      "keys": [
+        "ownPage",
+        "version"
+      ]
+    },
+    {
+      "path": "app.ownPage",
+      "kind": "value",
+      "value": true
+    },
+    {
+      "path": "app.version",
+      "kind": "value",
+      "value": "0.1.196"
+    },
+    {
+      "path": "applySkin",
+      "kind": "function",
+      "input": [
+        "midnight"
+      ],
+      "result": {
+        "args": [
+          "midnight"
+        ],
+        "channel": "desktop:skin",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "midnight"
+          ],
+          "channel": "desktop:skin",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "approvals",
+      "kind": "namespace",
+      "keys": [
+        "setMode"
+      ]
+    },
+    {
+      "path": "approvals.setMode",
+      "kind": "function",
+      "input": [
+        "bot-1",
+        "full",
+        {
+          "requestId": "req-1"
+        }
+      ],
+      "result": {
+        "args": [
+          "bot-1",
+          "full",
+          {
+            "requestId": "req-1"
+          }
+        ],
+        "channel": "approvals:set-trusted-mode",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "bot-1",
+            "full",
+            {
+              "requestId": "req-1"
+            }
+          ],
+          "channel": "approvals:set-trusted-mode",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "beginScreenPreviewIntent",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": true,
+      "ipc": [
+        {
+          "args": [],
+          "channel": "screen:preview-intent",
+          "op": "sendSync"
+        }
+      ]
+    },
+    {
+      "path": "callActive",
+      "kind": "function",
+      "input": [
+        true
+      ],
+      "result": {
+        "$type": "undefined"
+      },
+      "ipc": [
+        {
+          "args": [
+            true
+          ],
+          "channel": "call:active",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companion",
+      "kind": "namespace",
+      "keys": [
+        "browserControl",
+        "cloudDesktop",
+        "dismissNotice",
+        "keepAwake",
+        "pairing",
+        "refreshTailscale",
+        "renewPairing",
+        "revoke",
+        "routes",
+        "setRoute",
+        "setTailscale",
+        "setTailscaleComputers",
+        "start",
+        "state",
+        "stop"
+      ]
+    },
+    {
+      "path": "companion.browserControl",
+      "kind": "function",
+      "input": [
+        "device-1",
+        true
+      ],
+      "result": {
+        "args": [
+          "device-1",
+          true
+        ],
+        "channel": "companion:browser-control",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "device-1",
+            true
+          ],
+          "channel": "companion:browser-control",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companion.cloudDesktop",
+      "kind": "function",
+      "input": [
+        "device-1",
+        true
+      ],
+      "result": {
+        "args": [
+          "device-1",
+          true
+        ],
+        "channel": "companion:cloud-desktop",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "device-1",
+            true
+          ],
+          "channel": "companion:cloud-desktop",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companion.keepAwake",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [
+          "probe-1"
+        ],
+        "channel": "companion:keep-awake",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "probe-1"
+          ],
+          "channel": "companion:keep-awake",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companion.pairing",
+      "kind": "function",
+      "input": [
+        true,
+        "token-1"
+      ],
+      "result": {
+        "args": [
+          true,
+          "token-1"
+        ],
+        "channel": "companion:pairing",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            true,
+            "token-1"
+          ],
+          "channel": "companion:pairing",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companion.refreshTailscale",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "companion:refresh-tailscale",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "companion:refresh-tailscale",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companion.revoke",
+      "kind": "function",
+      "input": [
+        "device-1"
+      ],
+      "result": {
+        "args": [
+          "device-1"
+        ],
+        "channel": "companion:revoke",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "device-1"
+          ],
+          "channel": "companion:revoke",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companion.start",
+      "kind": "function",
+      "input": [
+        [
+          "route-a",
+          "route-b"
+        ]
+      ],
+      "result": {
+        "args": [
+          [
+            "route-a",
+            "route-b"
+          ]
+        ],
+        "channel": "companion:start",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            [
+              "route-a",
+              "route-b"
+            ]
+          ],
+          "channel": "companion:start",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companion.state",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "companion:state",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "companion:state",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companion.stop",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "companion:stop",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "companion:stop",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companionAccount",
+      "kind": "namespace",
+      "keys": [
+        "prepare",
+        "requestCode",
+        "retry",
+        "signOut",
+        "state",
+        "verifyCode"
+      ]
+    },
+    {
+      "path": "companionAccount.prepare",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "companion-account:prepare",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "companion-account:prepare",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companionAccount.requestCode",
+      "kind": "function",
+      "input": [
+        "user@example.test"
+      ],
+      "result": {
+        "args": [
+          "user@example.test"
+        ],
+        "channel": "companion-account:request-code",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "user@example.test"
+          ],
+          "channel": "companion-account:request-code",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companionAccount.retry",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "companion-account:retry",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "companion-account:retry",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companionAccount.signOut",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "companion-account:sign-out",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "companion-account:sign-out",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companionAccount.state",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "companion-account:state",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "companion-account:state",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "companionAccount.verifyCode",
+      "kind": "function",
+      "input": [
+        "user@example.test",
+        "123456"
+      ],
+      "result": {
+        "args": [
+          "user@example.test",
+          "123456"
+        ],
+        "channel": "companion-account:verify-code",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "user@example.test",
+            "123456"
+          ],
+          "channel": "companion-account:verify-code",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "computerSharing",
+      "kind": "namespace",
+      "keys": [
+        "activity",
+        "allow",
+        "chooseFolder",
+        "pause",
+        "resume",
+        "revoke",
+        "save",
+        "servers",
+        "state"
+      ]
+    },
+    {
+      "path": "computerSharing.activity",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [
+          "probe-1"
+        ],
+        "channel": "sharing:activity",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "probe-1"
+          ],
+          "channel": "sharing:activity",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "computerSharing.allow",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [
+          "probe-1"
+        ],
+        "channel": "sharing:allow",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "probe-1"
+          ],
+          "channel": "sharing:allow",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "computerSharing.chooseFolder",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "sharing:folder",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "sharing:folder",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "computerSharing.pause",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "sharing:pause",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "sharing:pause",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "computerSharing.resume",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "sharing:resume",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "sharing:resume",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "computerSharing.revoke",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [
+          "probe-1"
+        ],
+        "channel": "sharing:revoke",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "probe-1"
+          ],
+          "channel": "sharing:revoke",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "computerSharing.save",
+      "kind": "function",
+      "input": [
+        "computer-1",
+        {
+          "mode": "read"
+        }
+      ],
+      "result": {
+        "args": [
+          "computer-1",
+          {
+            "mode": "read"
+          }
+        ],
+        "channel": "sharing:save",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "computer-1",
+            {
+              "mode": "read"
+            }
+          ],
+          "channel": "sharing:save",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "computerSharing.servers",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "sharing:servers",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "sharing:servers",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "computerSharing.state",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [
+          "probe-1"
+        ],
+        "channel": "sharing:state",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "probe-1"
+          ],
+          "channel": "sharing:state",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "confirm",
+      "kind": "function",
+      "input": [
+        "Probe dialog"
+      ],
+      "result": {
+        "args": [
+          "Probe dialog"
+        ],
+        "channel": "dialog:confirm",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "Probe dialog"
+          ],
+          "channel": "dialog:confirm",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "copyText",
+      "kind": "function",
+      "input": [
+        "probe text"
+      ],
+      "result": {
+        "args": [
+          "probe text"
+        ],
+        "channel": "clipboard:write-text",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "probe text"
+          ],
+          "channel": "clipboard:write-text",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "desktopAnalytics",
+      "kind": "namespace",
+      "keys": [
+        "enabled",
+        "id",
+        "set"
+      ]
+    },
+    {
+      "path": "desktopAnalytics.enabled",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": true,
+      "ipc": [
+        {
+          "args": [],
+          "channel": "desktop-analytics:read",
+          "op": "sendSync"
+        }
+      ]
+    },
+    {
+      "path": "desktopAnalytics.id",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": "probe-install-id",
+      "ipc": [
+        {
+          "args": [],
+          "channel": "desktop-analytics:id",
+          "op": "sendSync"
+        }
+      ]
+    },
+    {
+      "path": "desktopAnalytics.set",
+      "kind": "function",
+      "input": [
+        true
+      ],
+      "result": {
+        "args": [
+          true
+        ],
+        "channel": "desktop-analytics:set",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            true
+          ],
+          "channel": "desktop-analytics:set",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "desktopLanguage",
+      "kind": "namespace",
+      "keys": [
+        "choice",
+        "onChange",
+        "set",
+        "shown"
+      ]
+    },
+    {
+      "path": "desktopLanguage.choice",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": "en",
+      "ipc": [
+        {
+          "args": [],
+          "channel": "desktop-language:read",
+          "op": "sendSync"
+        }
+      ]
+    },
+    {
+      "path": "desktopLanguage.onChange",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          "zh-CN"
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": []
+    },
+    {
+      "path": "desktopLanguage.set",
+      "kind": "function",
+      "input": [
+        "zh-CN"
+      ],
+      "result": {
+        "args": [
+          "zh-CN"
+        ],
+        "channel": "desktop-language:set",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "zh-CN"
+          ],
+          "channel": "desktop-language:set",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "desktopNotices",
+      "kind": "namespace",
+      "keys": [
+        "seen",
+        "shown",
+        "state"
+      ]
+    },
+    {
+      "path": "desktopNotices.seen",
+      "kind": "function",
+      "input": [
+        "notice-1"
+      ],
+      "result": {
+        "args": [
+          "notice-1"
+        ],
+        "channel": "desktop-notices:seen",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "notice-1"
+          ],
+          "channel": "desktop-notices:seen",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "desktopNotices.shown",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": false,
+      "ipc": []
+    },
+    {
+      "path": "desktopNotices.state",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "desktop-notices:state",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "desktop-notices:state",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "desktopProfile",
+      "kind": "namespace",
+      "keys": [
+        "systemName"
+      ]
+    },
+    {
+      "path": "desktopProfile.systemName",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "desktop-profile:system-name",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "desktop-profile:system-name",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "desktopViewer",
+      "kind": "namespace",
+      "keys": [
+        "close",
+        "currentState",
+        "onState",
+        "open"
+      ]
+    },
+    {
+      "path": "desktopViewer.close",
+      "kind": "function",
+      "input": [
+        "viewer-1"
+      ],
+      "result": {
+        "args": [
+          "viewer-1"
+        ],
+        "channel": "desktop-viewer:close",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "viewer-1"
+          ],
+          "channel": "desktop-viewer:close",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "desktopViewer.currentState",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "desktop-viewer:state-now",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "desktop-viewer:state-now",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "desktopViewer.onState",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          {
+            "state": "open",
+            "viewerId": "viewer-1"
+          }
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": [
+        {
+          "channel": "desktop-viewer:state",
+          "op": "on"
+        },
+        {
+          "channel": "desktop-viewer:state",
+          "op": "removeListener"
+        }
+      ]
+    },
+    {
+      "path": "desktopViewer.open",
+      "kind": "function",
+      "input": [
+        "viewer-1",
+        "title-1",
+        "https://example.test"
+      ],
+      "result": {
+        "args": [
+          "viewer-1",
+          "title-1",
+          "https://example.test"
+        ],
+        "channel": "desktop-viewer:open",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "viewer-1",
+            "title-1",
+            "https://example.test"
+          ],
+          "channel": "desktop-viewer:open",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "desktopWorkspace",
+      "kind": "namespace",
+      "keys": [
+        "close",
+        "layout",
+        "onState",
+        "open",
+        "setInteractive"
+      ]
+    },
+    {
+      "path": "desktopWorkspace.close",
+      "kind": "function",
+      "input": [
+        "workspace-1"
+      ],
+      "result": {
+        "args": [
+          "workspace-1"
+        ],
+        "channel": "desktop-workspace:close",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "workspace-1"
+          ],
+          "channel": "desktop-workspace:close",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "desktopWorkspace.layout",
+      "kind": "function",
+      "input": [
+        "workspace-1",
+        {
+          "x": 1
+        }
+      ],
+      "result": {
+        "args": [
+          "workspace-1"
+        ],
+        "channel": "desktop-workspace:layout",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "workspace-1"
+          ],
+          "channel": "desktop-workspace:layout",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "desktopWorkspace.onState",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          {
+            "open": true,
+            "workspaceId": "workspace-1"
+          }
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": [
+        {
+          "channel": "desktop-workspace:state",
+          "op": "on"
+        },
+        {
+          "channel": "desktop-workspace:state",
+          "op": "removeListener"
+        }
+      ]
+    },
+    {
+      "path": "desktopWorkspace.open",
+      "kind": "function",
+      "input": [
+        "workspace-1"
+      ],
+      "result": {
+        "args": [
+          "workspace-1"
+        ],
+        "channel": "desktop-workspace:open",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "workspace-1"
+          ],
+          "channel": "desktop-workspace:open",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "desktopWorkspace.setInteractive",
+      "kind": "function",
+      "input": [
+        "workspace-1",
+        true
+      ],
+      "result": {
+        "args": [
+          "workspace-1"
+        ],
+        "channel": "desktop-workspace:set-interactive",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "workspace-1"
+          ],
+          "channel": "desktop-workspace:set-interactive",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "environments",
+      "kind": "namespace",
+      "keys": [
+        "addFromLink",
+        "create",
+        "forget",
+        "newBotThere",
+        "onOpenSettings",
+        "onStatus",
+        "pickDir",
+        "retry",
+        "state",
+        "status",
+        "switch"
+      ]
+    },
+    {
+      "path": "environments.addFromLink",
+      "kind": "function",
+      "input": [
+        "https://example.test",
+        "probe-link"
+      ],
+      "result": {
+        "args": [
+          "https://example.test",
+          "probe-link"
+        ],
+        "channel": "environments:add-from-link",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "https://example.test",
+            "probe-link"
+          ],
+          "channel": "environments:add-from-link",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "environments.create",
+      "kind": "function",
+      "input": [
+        "probe-place",
+        "/tmp/probe-data"
+      ],
+      "result": {
+        "args": [
+          "probe-place",
+          "/tmp/probe-data"
+        ],
+        "channel": "environments:create",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "probe-place",
+            "/tmp/probe-data"
+          ],
+          "channel": "environments:create",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "environments.forget",
+      "kind": "function",
+      "input": [
+        "place-1",
+        true
+      ],
+      "result": {
+        "args": [
+          "place-1",
+          true
+        ],
+        "channel": "environments:forget",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "place-1",
+            true
+          ],
+          "channel": "environments:forget",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "environments.onOpenSettings",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          "computer-1"
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": [
+        {
+          "channel": "workspaces:open-settings",
+          "op": "on"
+        },
+        {
+          "channel": "workspaces:open-settings",
+          "op": "removeListener"
+        }
+      ]
+    },
+    {
+      "path": "environments.onStatus",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        []
+      ],
+      "unsubscribed": true,
+      "ipc": [
+        {
+          "channel": "environments:status-changed",
+          "op": "on"
+        },
+        {
+          "channel": "environments:status-changed",
+          "op": "removeListener"
+        }
+      ]
+    },
+    {
+      "path": "environments.pickDir",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "environments:pick-dir",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "environments:pick-dir",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "environments.retry",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [
+          "probe-1"
+        ],
+        "channel": "environments:retry",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "probe-1"
+          ],
+          "channel": "environments:retry",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "environments.state",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "environments:state",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "environments:state",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "environments.status",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "environments:status",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "environments:status",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "environments.switch",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [
+          "probe-1"
+        ],
+        "channel": "environments:switch",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "probe-1"
+          ],
+          "channel": "environments:switch",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "exportDiagnostics",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "desktop:export-diagnostics",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "desktop:export-diagnostics",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "getCapabilities",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "desktop:capabilities",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "desktop:capabilities",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "getPathForFile",
+      "kind": "function",
+      "input": [
+        {
+          "name": "probe.txt"
+        }
+      ],
+      "result": "/probe/folder/probe.txt",
+      "ipc": []
+    },
+    {
+      "path": "localControl",
+      "kind": "namespace",
+      "keys": [
+        "disable",
+        "enable",
+        "retry",
+        "status"
+      ]
+    },
+    {
+      "path": "localControl.disable",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "args": [],
+        "channel": "cua:linux-disable",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "cua:linux-disable",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "localControl.enable",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "args": [],
+        "channel": "cua:linux-enable",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "cua:linux-enable",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "localControl.retry",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "args": [],
+        "channel": "cua:linux-retry",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "cua:linux-retry",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "localControl.status",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "args": [],
+        "channel": "cua:linux-status",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "cua:linux-status",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "onCapabilitiesChanged",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          {
+            "desktop": true
+          }
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": [
+        {
+          "channel": "desktop:capabilities-changed",
+          "op": "on"
+        },
+        {
+          "channel": "desktop:capabilities-changed",
+          "op": "removeListener"
+        }
+      ]
+    },
+    {
+      "path": "onChatLink",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          "/threads/thread-1"
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": []
+    },
+    {
+      "path": "onOpenAppSettings",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [],
+      "unsubscribed": true,
+      "ipc": []
+    },
+    {
+      "path": "onPackageInstall",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          "https://example.test/package.wb"
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": []
+    },
+    {
+      "path": "onSpeechEnd",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          {
+            "reason": "stopped"
+          }
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": [
+        {
+          "channel": "speech:end",
+          "op": "on"
+        },
+        {
+          "channel": "speech:end",
+          "op": "removeListener"
+        }
+      ]
+    },
+    {
+      "path": "onSpeechTranscript",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          {
+            "text": "probe"
+          }
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": [
+        {
+          "channel": "speech:transcript",
+          "op": "on"
+        },
+        {
+          "channel": "speech:transcript",
+          "op": "removeListener"
+        }
+      ]
+    },
+    {
+      "path": "openAtLogin",
+      "kind": "namespace",
+      "keys": [
+        "set",
+        "state"
+      ]
+    },
+    {
+      "path": "openAtLogin.set",
+      "kind": "function",
+      "input": [
+        true
+      ],
+      "result": {
+        "args": [
+          true
+        ],
+        "channel": "open-at-login:set",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            true
+          ],
+          "channel": "open-at-login:set",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "openAtLogin.state",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "open-at-login:state",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "open-at-login:state",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "openExternal",
+      "kind": "function",
+      "input": [
+        "https://example.test"
+      ],
+      "result": {
+        "args": [
+          "https://example.test"
+        ],
+        "channel": "desktop:open-external",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "https://example.test"
+          ],
+          "channel": "desktop:open-external",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "openFolder",
+      "kind": "function",
+      "input": [
+        "/probe/folder"
+      ],
+      "result": {
+        "args": [
+          "/probe/folder"
+        ],
+        "channel": "desktop:open-folder",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "/probe/folder"
+          ],
+          "channel": "desktop:open-folder",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "openHtmlInBrowser",
+      "kind": "function",
+      "input": [
+        "<html><body>probe</body></html>",
+        "probe"
+      ],
+      "result": {
+        "args": [
+          "<html><body>probe</body></html>",
+          "probe"
+        ],
+        "channel": "desktop:open-html",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "<html><body>probe</body></html>",
+            "probe"
+          ],
+          "channel": "desktop:open-html",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "openInstallTerminal",
+      "kind": "function",
+      "input": [
+        "bot-1"
+      ],
+      "result": {
+        "args": [
+          "bot-1"
+        ],
+        "channel": "engine:open-terminal",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "bot-1"
+          ],
+          "channel": "engine:open-terminal",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "openLogsFolder",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "args": [],
+        "channel": "desktop:open-logs",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "desktop:open-logs",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "permOpenSettings",
+      "kind": "function",
+      "input": [
+        "microphone"
+      ],
+      "result": {
+        "args": [
+          "microphone"
+        ],
+        "channel": "perm:open-settings",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "microphone"
+          ],
+          "channel": "perm:open-settings",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "permRequestMic",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "perm:request-mic",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "perm:request-mic",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "permStatus",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "perm:status",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "perm:status",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "pickFolder",
+      "kind": "function",
+      "input": [
+        "probe"
+      ],
+      "result": {
+        "args": [
+          "probe"
+        ],
+        "channel": "desktop:pick-folder",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "probe"
+          ],
+          "channel": "desktop:pick-folder",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "platform",
+      "kind": "value",
+      "value": "<platform>"
+    },
+    {
+      "path": "rail",
+      "kind": "namespace",
+      "keys": [
+        "act",
+        "drawsFrame",
+        "expand",
+        "onAct",
+        "onFramed",
+        "onSkin",
+        "onState",
+        "onUnread",
+        "openComputer",
+        "setHidden",
+        "setUnread",
+        "state"
+      ]
+    },
+    {
+      "path": "rail.drawsFrame",
+      "kind": "function",
+      "input": [
+        true
+      ],
+      "result": {
+        "args": [
+          true
+        ],
+        "channel": "rail:draws-frame",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            true
+          ],
+          "channel": "rail:draws-frame",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "rail.expand",
+      "kind": "function",
+      "input": [
+        true
+      ],
+      "result": {
+        "args": [
+          true
+        ],
+        "channel": "rail:expand",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            true
+          ],
+          "channel": "rail:expand",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "rail.onFramed",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          true
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": [
+        {
+          "channel": "rail:framed",
+          "op": "on"
+        },
+        {
+          "channel": "rail:framed",
+          "op": "removeListener"
+        }
+      ]
+    },
+    {
+      "path": "rail.onSkin",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          "midnight"
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": [
+        {
+          "channel": "rail:skin",
+          "op": "on"
+        },
+        {
+          "channel": "rail:skin",
+          "op": "removeListener"
+        }
+      ]
+    },
+    {
+      "path": "rail.onState",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          {
+            "available": true,
+            "hidden": false
+          }
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": [
+        {
+          "channel": "rail:state",
+          "op": "on"
+        },
+        {
+          "channel": "rail:state",
+          "op": "removeListener"
+        }
+      ]
+    },
+    {
+      "path": "rail.setHidden",
+      "kind": "function",
+      "input": [
+        true
+      ],
+      "result": {
+        "available": false,
+        "hidden": false
+      },
+      "ipc": [
+        {
+          "args": [
+            true
+          ],
+          "channel": "rail:hide",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "rail.state",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "available": false,
+        "hidden": false
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "rail:offer",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "relaunch",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "desktop:relaunch",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "desktop:relaunch",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "remoteClient",
+      "kind": "namespace",
+      "keys": [
+        "active",
+        "disconnect",
+        "pair",
+        "state"
+      ]
+    },
+    {
+      "path": "remoteClient.active",
+      "kind": "value",
+      "value": false
+    },
+    {
+      "path": "remoteClient.disconnect",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "desktop-remote:disconnect",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "desktop-remote:disconnect",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "remoteClient.pair",
+      "kind": "function",
+      "input": [
+        "https://example.test",
+        "123456"
+      ],
+      "result": {
+        "args": [
+          "https://example.test",
+          "123456"
+        ],
+        "channel": "desktop-remote:pair",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "https://example.test",
+            "123456"
+          ],
+          "channel": "desktop-remote:pair",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "remoteClient.state",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "desktop-remote:state",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "desktop-remote:state",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "revealInFolder",
+      "kind": "function",
+      "input": [
+        "/probe/folder/file.txt"
+      ],
+      "result": {
+        "args": [
+          "/probe/folder/file.txt"
+        ],
+        "channel": "desktop:reveal-file",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "/probe/folder/file.txt"
+          ],
+          "channel": "desktop:reveal-file",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "routines",
+      "kind": "namespace",
+      "keys": [
+        "keepAwake",
+        "wakeState"
+      ]
+    },
+    {
+      "path": "routines.keepAwake",
+      "kind": "function",
+      "input": [
+        true
+      ],
+      "result": {
+        "args": [
+          true
+        ],
+        "channel": "routines:keep-awake",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            true
+          ],
+          "channel": "routines:keep-awake",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "routines.wakeState",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "routines:wake-state",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "routines:wake-state",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "saveFile",
+      "kind": "function",
+      "input": [
+        {
+          "data": "probe",
+          "name": "probe.txt"
+        }
+      ],
+      "result": {
+        "args": [
+          {
+            "data": "probe",
+            "name": "probe.txt"
+          }
+        ],
+        "channel": "desktop:save-file",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            {
+              "data": "probe",
+              "name": "probe.txt"
+            }
+          ],
+          "channel": "desktop:save-file",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "screenFrame",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "screen:frame",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "screen:frame",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "setCredential",
+      "kind": "function",
+      "input": [
+        "openai",
+        "key-1",
+        "probe-secret"
+      ],
+      "result": {
+        "args": [
+          "openai",
+          "key-1",
+          "probe-secret"
+        ],
+        "channel": "credential:set",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "openai",
+            "key-1",
+            "probe-secret"
+          ],
+          "channel": "credential:set",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "setUnreadCount",
+      "kind": "function",
+      "input": [
+        3
+      ],
+      "result": {
+        "$type": "undefined"
+      },
+      "ipc": [
+        {
+          "args": [
+            3
+          ],
+          "channel": "desktop:unread-count",
+          "op": "send"
+        }
+      ]
+    },
+    {
+      "path": "speechFinish",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "speech:finish",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "speech:finish",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "speechStart",
+      "kind": "function",
+      "input": [
+        {
+          "language": "en"
+        }
+      ],
+      "result": {
+        "args": [
+          {
+            "language": "en"
+          }
+        ],
+        "channel": "speech:start",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            {
+              "language": "en"
+            }
+          ],
+          "channel": "speech:start",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "speechStop",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "speech:stop",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "speech:stop",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "talkShortcut",
+      "kind": "namespace",
+      "keys": [
+        "set",
+        "state"
+      ]
+    },
+    {
+      "path": "talkShortcut.set",
+      "kind": "function",
+      "input": [
+        {
+          "enabled": true,
+          "key": "Command+Shift+Space"
+        }
+      ],
+      "result": {
+        "args": [
+          {
+            "enabled": true,
+            "key": "Command+Shift+Space"
+          }
+        ],
+        "channel": "talk-shortcut:set",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            {
+              "enabled": true,
+              "key": "Command+Shift+Space"
+            }
+          ],
+          "channel": "talk-shortcut:set",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "talkShortcut.state",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "talk-shortcut:state",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "talk-shortcut:state",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "updater",
+      "kind": "namespace",
+      "keys": [
+        "check",
+        "install",
+        "onState",
+        "seen",
+        "setAutomatic"
+      ]
+    },
+    {
+      "path": "updater.check",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "args": [],
+        "channel": "update:check",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "update:check",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "updater.install",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "args": [],
+        "channel": "update:install",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "update:install",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "updater.onState",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          {
+            "args": [],
+            "channel": "update:get-state",
+            "ok": true
+          }
+        ],
+        [
+          {
+            "status": "idle"
+          }
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": [
+        {
+          "args": [],
+          "channel": "update:get-state",
+          "op": "invoke"
+        },
+        {
+          "channel": "update:state",
+          "op": "on"
+        },
+        {
+          "channel": "update:state",
+          "op": "removeListener"
+        }
+      ]
+    },
+    {
+      "path": "updater.seen",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "args": [],
+        "channel": "update:seen",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "update:seen",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "updater.setAutomatic",
+      "kind": "function",
+      "input": [
+        true
+      ],
+      "result": {
+        "args": [
+          true
+        ],
+        "channel": "update:set-automatic",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            true
+          ],
+          "channel": "update:set-automatic",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "windowControls",
+      "kind": "namespace",
+      "keys": [
+        "close",
+        "minimize",
+        "onMaximizedChanged",
+        "state",
+        "toggleMaximize"
+      ]
+    },
+    {
+      "path": "windowControls.close",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "window:close",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "window:close",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "windowControls.minimize",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "window:minimize",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "window:minimize",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "windowControls.onMaximizedChanged",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        [
+          true
+        ]
+      ],
+      "unsubscribed": true,
+      "ipc": [
+        {
+          "channel": "window:maximized-changed",
+          "op": "on"
+        },
+        {
+          "channel": "window:maximized-changed",
+          "op": "removeListener"
+        }
+      ]
+    },
+    {
+      "path": "windowControls.state",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "window:state",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "window:state",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "windowControls.toggleMaximize",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "window:toggle-maximize",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "window:toggle-maximize",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "windowFrame",
+      "kind": "namespace",
+      "keys": [
+        "set",
+        "state"
+      ]
+    },
+    {
+      "path": "windowFrame.set",
+      "kind": "function",
+      "input": [
+        true
+      ],
+      "result": {
+        "args": [
+          true
+        ],
+        "channel": "window-frame:set",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            true
+          ],
+          "channel": "window-frame:set",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "windowFrame.state",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "window-frame:state",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "window-frame:state",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "workspaces",
+      "kind": "namespace",
+      "keys": [
+        "add",
+        "color",
+        "line",
+        "local",
+        "look",
+        "menu",
+        "onChanged",
+        "onNewLocal",
+        "open",
+        "places",
+        "probe",
+        "recolor",
+        "rename",
+        "settingsMenu",
+        "settingsPlaces",
+        "state",
+        "tailscalePeers",
+        "thisComputer"
+      ]
+    },
+    {
+      "path": "workspaces.color",
+      "kind": "function",
+      "input": [
+        "blue"
+      ],
+      "result": {
+        "args": [
+          "blue"
+        ],
+        "channel": "workspaces:color",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "blue"
+          ],
+          "channel": "workspaces:color",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "workspaces.line",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "workspaces:line",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "workspaces:line",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "workspaces.look",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "workspaces:look",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "workspaces:look",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "workspaces.menu",
+      "kind": "function",
+      "input": [
+        {
+          "from": "howto"
+        }
+      ],
+      "result": {
+        "args": [
+          "howto"
+        ],
+        "channel": "workspaces:menu",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "howto"
+          ],
+          "channel": "workspaces:menu",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "workspaces.onChanged",
+      "kind": "function",
+      "input": [],
+      "result": {
+        "$type": "function"
+      },
+      "events": [
+        []
+      ],
+      "unsubscribed": true,
+      "ipc": [
+        {
+          "channel": "workspaces:changed",
+          "op": "on"
+        },
+        {
+          "channel": "workspaces:changed",
+          "op": "removeListener"
+        }
+      ]
+    },
+    {
+      "path": "workspaces.recolor",
+      "kind": "function",
+      "input": [
+        "place-1",
+        "blue"
+      ],
+      "result": {
+        "args": [
+          "place-1",
+          "blue"
+        ],
+        "channel": "workspaces:recolor",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [
+            "place-1",
+            "blue"
+          ],
+          "channel": "workspaces:recolor",
+          "op": "invoke"
+        }
+      ]
+    },
+    {
+      "path": "workspaces.state",
+      "kind": "function",
+      "input": [
+        "probe-1",
+        "probe-2",
+        "probe-3"
+      ],
+      "result": {
+        "args": [],
+        "channel": "workspaces:state",
+        "ok": true
+      },
+      "ipc": [
+        {
+          "args": [],
+          "channel": "workspaces:state",
+          "op": "invoke"
+        }
+      ]
+    }
+  ]
+}

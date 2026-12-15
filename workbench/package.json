@@ -28,6 +28,7 @@
     "check:contrast": "node scripts/check-skin-contrast.mjs",
     "check:layers": "node scripts/check-layer-imports.mjs",
     "dev:doctor": "node scripts/doctor.mjs",
+    "contract:golden": "node --experimental-strip-types scripts/contract-golden.ts",
     "i18n:check": "node scripts/generate-locale.mjs --check",
     "dev": "vite",
     "omb": "node --experimental-strip-types server/openmausbot.ts",
