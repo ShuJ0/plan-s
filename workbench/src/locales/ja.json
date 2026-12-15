@@ -10892,7 +10892,6 @@
   "server.outside.conversationFromOutside": "外部からの作業がこの会話に入ったため、このボットはこの会話ではシェルなしで動作します。すべての機能を使うには、新しい会話を始めてください。",
   "server.outside.engineRefusal": "このボットの AI は、その方法では実行できません。{why}",
   "server.outside.engineRefusalOldConversation": "この会話は Cloud があなた専用になる前のもので、このボットの AI はこの会話では動作できません。新しい会話を始めてください。",
-  "server.memory.movedNote": "このメモは、ボットが以前保管していた場所からここに移動したため、ここでは元に戻せません。",
   "server.email.sent": "{address} から {count} 件の宛先に送信しました",
   "serverError.secret.mailboxAlreadyConnected": "このメールボックスはすでに接続されています",
   "serverError.secret.emailAndPassword": "メールアドレスとそのパスワードを入力してください。",

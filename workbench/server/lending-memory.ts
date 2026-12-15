@@ -129,22 +129,9 @@ export interface HarnessSkillLinks {
 /** MEMORY.md and memory/**: the only entries the harness writes for the owner (trustedWrite), named relative to the workspace. */
 export const isMemoryEntry = (name: string) => name === "MEMORY.md" || name === "memory" || name.startsWith("memory/");
 
-export function workspaceMemoryFiles(workspace: string): Record<string, string> {
-  clock = Date.now();
-  const files: Record<string, string> = {};
-  const add = (name: string, file: string) => {
-    const described = describe(file);
-    if (described !== undefined) files[name] = described;
-  };
-  add("MEMORY.md", join(workspace, "MEMORY.md"));
-  add("memory", join(workspace, "memory"));
-  for (const name of [...listing(join(workspace, "memory"), Infinity)?.names ?? []].sort()) if (name !== "log" && name !== "threads") add(`memory/${name}`, join(workspace, "memory", name));
-  for (const folder of ["log", "threads"]) {
-    add(`memory/${folder}`, join(workspace, "memory", folder));
-    for (const name of [...listing(join(workspace, "memory", folder), Infinity)?.names ?? []].sort()) add(`memory/${folder}/${name}`, join(workspace, "memory", folder, name));
-  }
-  for (const folder of ["memory", "memory/log", "memory/threads"]) if (files[folder]?.startsWith("other:")) delete files[folder];
-  return files;
+export function workspaceMemoryFiles(_workspace: string): Record<string, string> {
+  // Legacy MEMORY.md and memory/** are frozen read-only and omitted from snapshots; Hindsight owns memory now.
+  return {};
 }
 
 export function memoryFiles(workspace: string, workingFolders: readonly string[] = [], alsoAbove: readonly string[] = [], skillLinks?: HarnessSkillLinks): Record<string, string> {

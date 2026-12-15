@@ -1,0 +1,198 @@
+{
+  "retained": {
+    "retained": 2,
+    "skipped": 0,
+    "blocked": [],
+    "documentIds": [
+      "chat:t-1:m-user-233",
+      "chat:t-1:m-bot-233"
+    ],
+    "response": {
+      "success": true,
+      "bank_id": "mem-scout",
+      "items_count": 2,
+      "async": false,
+      "operation_id": null,
+      "operation_ids": null,
+      "usage": {
+        "input_tokens": 7298,
+        "output_tokens": 99,
+        "total_tokens": 7397,
+        "cached_tokens": 6912,
+        "thoughts_tokens": 113
+      }
+    }
+  },
+  "chatDoc": {
+    "id": "chat:t-1:m-user-233",
+    "bank_id": "mem-scout",
+    "original_text": "（合成测试 #233）记住：我最喜欢喝的茶是乌龙茶，尤其是清香型。",
+    "content_hash": "46e4ea1830ede1df0af2d398cf5c3294717109853d549132a987b8ca6d2f3893",
+    "created_at": "2026-12-15T18:45:44.499946+00:00",
+    "updated_at": "2026-12-15T18:45:44.499946+00:00",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "world": 1,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [
+      "chat:t-1",
+      "scope:chat"
+    ],
+    "document_metadata": {
+      "at": "2026-12-16T09:55:00.000Z",
+      "role": "user",
+      "botId": "scout",
+      "turnId": "turn-233",
+      "threadId": "t-1",
+      "messageId": "m-user-233"
+    },
+    "retain_params": {
+      "metadata": {
+        "at": "2026-12-16T09:55:00.000Z",
+        "role": "user",
+        "botId": "scout",
+        "turnId": "turn-233",
+        "threadId": "t-1",
+        "messageId": "m-user-233"
+      },
+      "event_date": "2026-12-16T09:55:00+00:00",
+      "observation_scopes": [
+        [
+          "scope:chat",
+          "chat:*"
+        ]
+      ]
+    },
+    "observation_scopes": [
+      [
+        "scope:chat",
+        "chat:*"
+      ]
+    ],
+    "attachments": null
+  },
+  "chatFacts": {
+    "items": [
+      {
+        "id": "d60f6450-e92d-4cd4-b8fd-0eda6d079b84",
+        "text": "用户表示自己最喜欢喝的茶是乌龙茶，尤其是清香型。 | When: 不适用 | Where: 不适用 | Involving: 用户 | 不适用",
+        "context": "",
+        "date": "2026-12-16T09:55:00+00:00",
+        "fact_type": "world",
+        "document_id": "chat:t-1:m-user-233",
+        "mentioned_at": "2026-12-16T09:55:00+00:00",
+        "occurred_start": null,
+        "occurred_end": null,
+        "entities": "乌龙茶, 清香型, 用户",
+        "chunk_id": "mem-scout_chat:t-1:m-user-233_0",
+        "proof_count": 1,
+        "tags": [
+          "chat:t-1",
+          "scope:chat"
+        ],
+        "metadata": {
+          "at": "2026-12-16T09:55:00.000Z",
+          "role": "user",
+          "botId": "scout",
+          "turnId": "turn-233",
+          "threadId": "t-1",
+          "messageId": "m-user-233"
+        },
+        "consolidated_at": null,
+        "consolidation_failed_at": null,
+        "state": "valid",
+        "invalidation_reason": null,
+        "invalidated_at": null,
+        "edited_at": null,
+        "updated_at": "2026-12-15T18:45:44.499946+00:00",
+        "source_memory_ids": []
+      }
+    ],
+    "total": 1,
+    "limit": 20,
+    "offset": 0
+  },
+  "chatFactDetails": [
+    {
+      "id": "d60f6450-e92d-4cd4-b8fd-0eda6d079b84",
+      "text": "用户表示自己最喜欢喝的茶是乌龙茶，尤其是清香型。 | When: 不适用 | Where: 不适用 | Involving: 用户 | 不适用",
+      "context": "",
+      "date": "2026-12-16T09:55:00+00:00",
+      "type": "world",
+      "mentioned_at": "2026-12-16T09:55:00+00:00",
+      "occurred_start": null,
+      "occurred_end": null,
+      "entities": [
+        "乌龙茶",
+        "清香型",
+        "用户"
+      ],
+      "document_id": "chat:t-1:m-user-233",
+      "chunk_id": "mem-scout_chat:t-1:m-user-233_0",
+      "tags": [
+        "chat:t-1",
+        "scope:chat"
+      ],
+      "metadata": {
+        "at": "2026-12-16T09:55:00.000Z",
+        "role": "user",
+        "botId": "scout",
+        "turnId": "turn-233",
+        "threadId": "t-1",
+        "messageId": "m-user-233"
+      },
+      "observation_scopes": [
+        [
+          "scope:chat",
+          "chat:*"
+        ]
+      ],
+      "state": "valid",
+      "invalidation_reason": null,
+      "invalidated_at": null,
+      "edited_at": null,
+      "consolidated_at": null,
+      "consolidation_failed_at": null
+    }
+  ],
+  "search": {
+    "ok": true,
+    "kind": "hits",
+    "hits": [
+      {
+        "bank": "mem-scout",
+        "id": "d60f6450-e92d-4cd4-b8fd-0eda6d079b84",
+        "threadId": "t-1",
+        "messageId": "m-user-233",
+        "documentId": "chat:t-1:m-user-233",
+        "role": "user",
+        "at": "2026-12-16T09:55:00.000Z",
+        "snippet": "用户表示自己最喜欢喝的茶是乌龙茶，尤其是清香型。 | When: 不适用 | Where: 不适用 | Involving: 用户 | 不适用",
+        "type": "world"
+      }
+    ],
+    "count": 1
+  },
+  "read": {
+    "ok": true,
+    "kind": "message",
+    "hits": [],
+    "count": 1,
+    "threadId": "t-1",
+    "messageId": "m-user-233",
+    "text": "（合成测试 #233）记住：我最喜欢喝的茶是乌龙茶，尤其是清香型。",
+    "role": "user",
+    "at": "1797415200000"
+  },
+  "duplicate": {
+    "retained": 0,
+    "skipped": 2,
+    "blocked": [],
+    "documentIds": []
+  },
+  "ledgerBefore": 2,
+  "httpBeforeDuplicate": 57,
+  "httpAfterDuplicate": 57
+}

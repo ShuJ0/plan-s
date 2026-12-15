@@ -1,0 +1,770 @@
+{
+  "expRemember": {
+    "ok": true,
+    "bank": "mem-scout",
+    "documentId": "bot:bb1fe9b7defe6df2",
+    "tags": [
+      "scope:bot"
+    ],
+    "observationScopes": [
+      [
+        "scope:bot"
+      ]
+    ],
+    "metadata": {
+      "botId": "scout",
+      "threadId": "t-1",
+      "kind": "fact",
+      "source": "memory_remember",
+      "expires_at": "2026-12-16",
+      "scope": "everywhere"
+    },
+    "expiresAt": {
+      "raw": "2026-12-16",
+      "valid": true,
+      "date": "2026-12-16"
+    },
+    "response": {
+      "success": true,
+      "bank_id": "mem-scout",
+      "items_count": 1,
+      "async": false,
+      "operation_id": null,
+      "operation_ids": null,
+      "usage": {
+        "input_tokens": 3638,
+        "output_tokens": 156,
+        "total_tokens": 3794,
+        "cached_tokens": 3456,
+        "thoughts_tokens": 236
+      }
+    }
+  },
+  "expDetail": {
+    "id": "6f4a36f9-c246-41c6-acd5-baf31cc8400c",
+    "text": "临时事实：2026年12月17日（周四）上午9点开会。 | When: 2026年12月17日（周四）上午9点 | Where: 未说明 | Involving: 未说明 | 合成测试 #233 中的临时事实，标注有效期至2026年12月16日",
+    "context": "",
+    "date": "2026-12-17T09:00:00+00:00",
+    "type": "world",
+    "mentioned_at": "2026-12-16T10:00:00+00:00",
+    "occurred_start": "2026-12-17T09:00:00+00:00",
+    "occurred_end": "2026-12-17T09:00:00+00:00",
+    "entities": [
+      "Scout",
+      "会议",
+      "合成测试 #233"
+    ],
+    "document_id": "bot:bb1fe9b7defe6df2",
+    "chunk_id": "mem-scout_bot:bb1fe9b7defe6df2_0",
+    "tags": [
+      "scope:bot"
+    ],
+    "metadata": {
+      "kind": "fact",
+      "botId": "scout",
+      "scope": "everywhere",
+      "source": "memory_remember",
+      "threadId": "t-1",
+      "expires_at": "2026-12-16"
+    },
+    "observation_scopes": [
+      [
+        "scope:bot"
+      ]
+    ],
+    "state": "valid",
+    "invalidation_reason": null,
+    "invalidated_at": null,
+    "edited_at": null,
+    "consolidated_at": null,
+    "consolidation_failed_at": null
+  },
+  "expDayRecall": {
+    "ok": true,
+    "results": [
+      {
+        "bank": "mem-scout",
+        "id": "6f4a36f9-c246-41c6-acd5-baf31cc8400c",
+        "text": "临时事实：2026年12月17日（周四）上午9点开会。 | When: 2026年12月17日（周四）上午9点 | Where: 未说明 | Involving: 未说明 | 合成测试 #233 中的临时事实，标注有效期至2026年12月16日",
+        "type": "world",
+        "documentId": "bot:bb1fe9b7defe6df2",
+        "metadata": {
+          "kind": "fact",
+          "botId": "scout",
+          "scope": "everywhere",
+          "source": "memory_remember",
+          "threadId": "t-1",
+          "expires_at": "2026-12-16"
+        },
+        "mentionedAt": "2026-12-16T10:00:00+00:00",
+        "occurredStart": "2026-12-17T09:00:00+00:00",
+        "occurredEnd": "2026-12-17T09:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "9cc1cebc-d1fd-4a68-9edf-8ed7c33a124a",
+        "text": "合成测试 #231 带有续行内容。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-10T00:00:00+00:00",
+        "occurredStart": "2026-12-10T00:00:00+00:00",
+        "occurredEnd": "2026-12-10T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "e9a1b055-fc98-49cb-b393-6006547ac9c2",
+        "text": "（合成测试 #231）线程笔记一，时间为 2026-12-12。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-12T00:00:00+00:00",
+        "occurredStart": "2026-12-12T00:00:00+00:00",
+        "occurredEnd": "2026-12-12T00:00:00+00:00",
+        "tags": [
+          "scope:thread",
+          "tnote:t-1"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "794f5601-2839-464b-ab1d-e52acaa9ba7c",
+        "text": "合成测试 #231 的第一段主题事实记录于 2026-12-12。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-12T00:00:00+00:00",
+        "occurredStart": "2026-12-12T00:00:00+00:00",
+        "occurredEnd": "2026-12-12T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "0f843a45-0dab-471d-801c-97c5288a6a1d",
+        "text": "合成测试 #231 的项目使用本地记忆。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-11T00:00:00+00:00",
+        "occurredStart": "2026-12-11T00:00:00+00:00",
+        "occurredEnd": "2026-12-11T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "9ff9550a-8294-4515-8b8a-5c1e77cbb54d",
+        "text": "合成测试 #231 的主事实是偏好乌龙茶。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-10T00:00:00+00:00",
+        "occurredStart": "2026-12-10T00:00:00+00:00",
+        "occurredEnd": "2026-12-10T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "a8db925d-de92-4fcd-8505-78159048e7c1",
+        "text": "合成测试 #231 的旧事项已归档。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-11-01T00:00:00+00:00",
+        "occurredStart": "2026-11-01T00:00:00+00:00",
+        "occurredEnd": "2026-11-01T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "df6bdb9d-4bdf-4fcb-8f1e-5958fc2ae3b8",
+        "text": "合成测试 #231 的第二段没有日期。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-15T12:00:00+00:00",
+        "occurredStart": "2026-12-15T12:00:00+00:00",
+        "occurredEnd": "2026-12-15T12:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "4f717e1f-beee-4596-abfa-009b8b9a07fa",
+        "text": "合成测试 #231 的手写备注没有日期。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-15T12:00:00+00:00",
+        "occurredStart": "2026-12-15T12:00:00+00:00",
+        "occurredEnd": "2026-12-15T12:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "5ef70d62-1f67-4025-bbc6-ff58df5e4dfd",
+        "text": "用户最喜欢喝的茶是乌龙茶，尤其是清香型。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-16T09:55:00+00:00",
+        "tags": [
+          "chat:t-1",
+          "scope:chat"
+        ]
+      },
+      {
+        "bank": "user-owner",
+        "id": "d9b907cd-3caa-4e77-9efb-4ef0cad2ebbf",
+        "text": "用户偏好回答尽量简短，先给出结论。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-16T10:00:00+00:00",
+        "tags": [
+          "scope:user"
+        ]
+      },
+      {
+        "bank": "user-owner",
+        "id": "9d214566-638b-4645-a783-ee488f760fa8",
+        "text": "（合成测试 #231）记录到一条学到的偏好，时间为 2025-12-12。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2025-12-12T00:40:00+00:00",
+        "occurredStart": "2025-12-12T00:40:00+00:00",
+        "occurredEnd": "2025-12-12T00:40:00+00:00",
+        "tags": [
+          "scope:user"
+        ]
+      },
+      {
+        "bank": "user-owner",
+        "id": "31817891-81d7-481f-87f4-55bccc8647b4",
+        "text": "（合成测试 #231）有一条“关于我第一行”的记录，日期为 2026-12-01。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-01T00:00:00+00:00",
+        "occurredStart": "2026-12-01T00:00:00+00:00",
+        "occurredEnd": "2026-12-01T00:00:00+00:00",
+        "tags": [
+          "scope:user"
+        ]
+      }
+    ],
+    "count": 13
+  },
+  "sweep": {
+    "today": "2026-12-17",
+    "invalidated": [
+      {
+        "bank": "mem-scout",
+        "memoryId": "6f4a36f9-c246-41c6-acd5-baf31cc8400c",
+        "documentId": "bot:bb1fe9b7defe6df2",
+        "expires_at": "2026-12-16"
+      }
+    ],
+    "warnings": [],
+    "refreshedBanks": [
+      "mem-scout"
+    ]
+  },
+  "afterExpiryDetail": {
+    "id": "6f4a36f9-c246-41c6-acd5-baf31cc8400c",
+    "text": "临时事实：2026年12月17日（周四）上午9点开会。 | When: 2026年12月17日（周四）上午9点 | Where: 未说明 | Involving: 未说明 | 合成测试 #233 中的临时事实，标注有效期至2026年12月16日",
+    "context": "",
+    "date": "2026-12-17T09:00:00+00:00",
+    "type": "world",
+    "mentioned_at": "2026-12-16T10:00:00+00:00",
+    "occurred_start": "2026-12-17T09:00:00+00:00",
+    "occurred_end": "2026-12-17T09:00:00+00:00",
+    "entities": [],
+    "document_id": "bot:bb1fe9b7defe6df2",
+    "chunk_id": "mem-scout_bot:bb1fe9b7defe6df2_0",
+    "tags": [
+      "scope:bot"
+    ],
+    "metadata": {
+      "kind": "fact",
+      "botId": "scout",
+      "scope": "everywhere",
+      "source": "memory_remember",
+      "threadId": "t-1",
+      "expires_at": "2026-12-16"
+    },
+    "observation_scopes": [
+      [
+        "scope:bot"
+      ]
+    ],
+    "state": "invalidated",
+    "invalidation_reason": "expires_at",
+    "invalidated_at": "2026-12-15T18:45:48.288651+00:00",
+    "edited_at": null,
+    "consolidated_at": null,
+    "consolidation_failed_at": null
+  },
+  "expiredRecall": {
+    "ok": true,
+    "results": [
+      {
+        "bank": "mem-scout",
+        "id": "9cc1cebc-d1fd-4a68-9edf-8ed7c33a124a",
+        "text": "合成测试 #231 带有续行内容。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-10T00:00:00+00:00",
+        "occurredStart": "2026-12-10T00:00:00+00:00",
+        "occurredEnd": "2026-12-10T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "e9a1b055-fc98-49cb-b393-6006547ac9c2",
+        "text": "（合成测试 #231）线程笔记一，时间为 2026-12-12。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-12T00:00:00+00:00",
+        "occurredStart": "2026-12-12T00:00:00+00:00",
+        "occurredEnd": "2026-12-12T00:00:00+00:00",
+        "tags": [
+          "scope:thread",
+          "tnote:t-1"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "794f5601-2839-464b-ab1d-e52acaa9ba7c",
+        "text": "合成测试 #231 的第一段主题事实记录于 2026-12-12。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-12T00:00:00+00:00",
+        "occurredStart": "2026-12-12T00:00:00+00:00",
+        "occurredEnd": "2026-12-12T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "0f843a45-0dab-471d-801c-97c5288a6a1d",
+        "text": "合成测试 #231 的项目使用本地记忆。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-11T00:00:00+00:00",
+        "occurredStart": "2026-12-11T00:00:00+00:00",
+        "occurredEnd": "2026-12-11T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "9ff9550a-8294-4515-8b8a-5c1e77cbb54d",
+        "text": "合成测试 #231 的主事实是偏好乌龙茶。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-10T00:00:00+00:00",
+        "occurredStart": "2026-12-10T00:00:00+00:00",
+        "occurredEnd": "2026-12-10T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "a8db925d-de92-4fcd-8505-78159048e7c1",
+        "text": "合成测试 #231 的旧事项已归档。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-11-01T00:00:00+00:00",
+        "occurredStart": "2026-11-01T00:00:00+00:00",
+        "occurredEnd": "2026-11-01T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "df6bdb9d-4bdf-4fcb-8f1e-5958fc2ae3b8",
+        "text": "合成测试 #231 的第二段没有日期。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-15T12:00:00+00:00",
+        "occurredStart": "2026-12-15T12:00:00+00:00",
+        "occurredEnd": "2026-12-15T12:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "4f717e1f-beee-4596-abfa-009b8b9a07fa",
+        "text": "合成测试 #231 的手写备注没有日期。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-15T12:00:00+00:00",
+        "occurredStart": "2026-12-15T12:00:00+00:00",
+        "occurredEnd": "2026-12-15T12:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "5ef70d62-1f67-4025-bbc6-ff58df5e4dfd",
+        "text": "用户最喜欢喝的茶是乌龙茶，尤其是清香型。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-16T09:55:00+00:00",
+        "tags": [
+          "chat:t-1",
+          "scope:chat"
+        ]
+      },
+      {
+        "bank": "user-owner",
+        "id": "d9b907cd-3caa-4e77-9efb-4ef0cad2ebbf",
+        "text": "用户偏好回答尽量简短，先给出结论。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-16T10:00:00+00:00",
+        "tags": [
+          "scope:user"
+        ]
+      },
+      {
+        "bank": "user-owner",
+        "id": "9d214566-638b-4645-a783-ee488f760fa8",
+        "text": "（合成测试 #231）记录到一条学到的偏好，时间为 2025-12-12。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2025-12-12T00:40:00+00:00",
+        "occurredStart": "2025-12-12T00:40:00+00:00",
+        "occurredEnd": "2025-12-12T00:40:00+00:00",
+        "tags": [
+          "scope:user"
+        ]
+      },
+      {
+        "bank": "user-owner",
+        "id": "31817891-81d7-481f-87f4-55bccc8647b4",
+        "text": "（合成测试 #231）有一条“关于我第一行”的记录，日期为 2026-12-01。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-01T00:00:00+00:00",
+        "occurredStart": "2026-12-01T00:00:00+00:00",
+        "occurredEnd": "2026-12-01T00:00:00+00:00",
+        "tags": [
+          "scope:user"
+        ]
+      }
+    ],
+    "count": 12
+  },
+  "restore": {
+    "restored": true,
+    "bank": "mem-scout",
+    "memoryId": "6f4a36f9-c246-41c6-acd5-baf31cc8400c",
+    "refreshed": {
+      "clearedObservations": [
+        "6f4a36f9-c246-41c6-acd5-baf31cc8400c"
+      ],
+      "consolidation": {
+        "operation_id": "b3a97dfa-4e66-4ac1-8652-c8edfce93bc4",
+        "deduplicated": true
+      },
+      "refreshedPages": [
+        "kp-ba28bd0610234b5db6057e896c7e2703"
+      ]
+    }
+  },
+  "restoredDetail": {
+    "id": "6f4a36f9-c246-41c6-acd5-baf31cc8400c",
+    "text": "临时事实：2026年12月17日（周四）上午9点开会。 | When: 2026年12月17日（周四）上午9点 | Where: 未说明 | Involving: 未说明 | 合成测试 #233 中的临时事实，标注有效期至2026年12月16日",
+    "context": "",
+    "date": "2026-12-17T09:00:00+00:00",
+    "type": "world",
+    "mentioned_at": "2026-12-16T10:00:00+00:00",
+    "occurred_start": "2026-12-17T09:00:00+00:00",
+    "occurred_end": "2026-12-17T09:00:00+00:00",
+    "entities": [],
+    "document_id": "bot:bb1fe9b7defe6df2",
+    "chunk_id": "mem-scout_bot:bb1fe9b7defe6df2_0",
+    "tags": [
+      "scope:bot"
+    ],
+    "metadata": {
+      "kind": "fact",
+      "botId": "scout",
+      "scope": "everywhere",
+      "source": "memory_remember",
+      "threadId": "t-1",
+      "expires_at": "2026-12-16"
+    },
+    "observation_scopes": [
+      [
+        "scope:bot"
+      ]
+    ],
+    "state": "valid",
+    "invalidation_reason": null,
+    "invalidated_at": null,
+    "edited_at": null,
+    "consolidated_at": null,
+    "consolidation_failed_at": null
+  },
+  "restoredRecall": {
+    "ok": true,
+    "results": [
+      {
+        "bank": "mem-scout",
+        "id": "6f4a36f9-c246-41c6-acd5-baf31cc8400c",
+        "text": "临时事实：2026年12月17日（周四）上午9点开会。 | When: 2026年12月17日（周四）上午9点 | Where: 未说明 | Involving: 未说明 | 合成测试 #233 中的临时事实，标注有效期至2026年12月16日",
+        "type": "world",
+        "documentId": "bot:bb1fe9b7defe6df2",
+        "metadata": {
+          "kind": "fact",
+          "botId": "scout",
+          "scope": "everywhere",
+          "source": "memory_remember",
+          "threadId": "t-1",
+          "expires_at": "2026-12-16"
+        },
+        "mentionedAt": "2026-12-16T10:00:00+00:00",
+        "occurredStart": "2026-12-17T09:00:00+00:00",
+        "occurredEnd": "2026-12-17T09:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "9cc1cebc-d1fd-4a68-9edf-8ed7c33a124a",
+        "text": "合成测试 #231 带有续行内容。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-10T00:00:00+00:00",
+        "occurredStart": "2026-12-10T00:00:00+00:00",
+        "occurredEnd": "2026-12-10T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "e9a1b055-fc98-49cb-b393-6006547ac9c2",
+        "text": "（合成测试 #231）线程笔记一，时间为 2026-12-12。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-12T00:00:00+00:00",
+        "occurredStart": "2026-12-12T00:00:00+00:00",
+        "occurredEnd": "2026-12-12T00:00:00+00:00",
+        "tags": [
+          "scope:thread",
+          "tnote:t-1"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "794f5601-2839-464b-ab1d-e52acaa9ba7c",
+        "text": "合成测试 #231 的第一段主题事实记录于 2026-12-12。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-12T00:00:00+00:00",
+        "occurredStart": "2026-12-12T00:00:00+00:00",
+        "occurredEnd": "2026-12-12T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "0f843a45-0dab-471d-801c-97c5288a6a1d",
+        "text": "合成测试 #231 的项目使用本地记忆。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-11T00:00:00+00:00",
+        "occurredStart": "2026-12-11T00:00:00+00:00",
+        "occurredEnd": "2026-12-11T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "9ff9550a-8294-4515-8b8a-5c1e77cbb54d",
+        "text": "合成测试 #231 的主事实是偏好乌龙茶。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-10T00:00:00+00:00",
+        "occurredStart": "2026-12-10T00:00:00+00:00",
+        "occurredEnd": "2026-12-10T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "a8db925d-de92-4fcd-8505-78159048e7c1",
+        "text": "合成测试 #231 的旧事项已归档。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-11-01T00:00:00+00:00",
+        "occurredStart": "2026-11-01T00:00:00+00:00",
+        "occurredEnd": "2026-11-01T00:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "df6bdb9d-4bdf-4fcb-8f1e-5958fc2ae3b8",
+        "text": "合成测试 #231 的第二段没有日期。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-15T12:00:00+00:00",
+        "occurredStart": "2026-12-15T12:00:00+00:00",
+        "occurredEnd": "2026-12-15T12:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "4f717e1f-beee-4596-abfa-009b8b9a07fa",
+        "text": "合成测试 #231 的手写备注没有日期。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-15T12:00:00+00:00",
+        "occurredStart": "2026-12-15T12:00:00+00:00",
+        "occurredEnd": "2026-12-15T12:00:00+00:00",
+        "tags": [
+          "scope:bot"
+        ]
+      },
+      {
+        "bank": "mem-scout",
+        "id": "5ef70d62-1f67-4025-bbc6-ff58df5e4dfd",
+        "text": "用户最喜欢喝的茶是乌龙茶，尤其是清香型。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-16T09:55:00+00:00",
+        "tags": [
+          "chat:t-1",
+          "scope:chat"
+        ]
+      },
+      {
+        "bank": "user-owner",
+        "id": "d9b907cd-3caa-4e77-9efb-4ef0cad2ebbf",
+        "text": "用户偏好回答尽量简短，先给出结论。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-16T10:00:00+00:00",
+        "tags": [
+          "scope:user"
+        ]
+      },
+      {
+        "bank": "user-owner",
+        "id": "9d214566-638b-4645-a783-ee488f760fa8",
+        "text": "（合成测试 #231）记录到一条学到的偏好，时间为 2025-12-12。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2025-12-12T00:40:00+00:00",
+        "occurredStart": "2025-12-12T00:40:00+00:00",
+        "occurredEnd": "2025-12-12T00:40:00+00:00",
+        "tags": [
+          "scope:user"
+        ]
+      },
+      {
+        "bank": "user-owner",
+        "id": "31817891-81d7-481f-87f4-55bccc8647b4",
+        "text": "（合成测试 #231）有一条“关于我第一行”的记录，日期为 2026-12-01。",
+        "type": "observation",
+        "metadata": {},
+        "mentionedAt": "2026-12-01T00:00:00+00:00",
+        "occurredStart": "2026-12-01T00:00:00+00:00",
+        "occurredEnd": "2026-12-01T00:00:00+00:00",
+        "tags": [
+          "scope:user"
+        ]
+      }
+    ],
+    "count": 13
+  },
+  "invalidExp": {
+    "ok": true,
+    "bank": "mem-scout",
+    "documentId": "bot:299eab7d3de4820e",
+    "tags": [
+      "scope:bot"
+    ],
+    "observationScopes": [
+      [
+        "scope:bot"
+      ]
+    ],
+    "metadata": {
+      "botId": "scout",
+      "threadId": "t-1",
+      "kind": "fact",
+      "source": "memory_remember",
+      "expires_at": "2026-02-31",
+      "scope": "everywhere"
+    },
+    "expiresAt": {
+      "raw": "2026-02-31",
+      "valid": false,
+      "warning": "expires_at is not a real calendar date; kept as written and not scheduled"
+    },
+    "warning": "expires_at is not a real calendar date; kept as written and not scheduled",
+    "response": {
+      "success": true,
+      "bank_id": "mem-scout",
+      "items_count": 1,
+      "async": false,
+      "operation_id": null,
+      "operation_ids": null,
+      "usage": {
+        "input_tokens": 3638,
+        "output_tokens": 171,
+        "total_tokens": 3809,
+        "cached_tokens": 3456,
+        "thoughts_tokens": 330
+      }
+    }
+  },
+  "invalidSweep": {
+    "today": "2026-12-17",
+    "invalidated": [
+      {
+        "bank": "mem-scout",
+        "memoryId": "6f4a36f9-c246-41c6-acd5-baf31cc8400c",
+        "documentId": "bot:bb1fe9b7defe6df2",
+        "expires_at": "2026-12-16"
+      }
+    ],
+    "warnings": [
+      {
+        "bank": "mem-scout",
+        "memoryId": "06423e40-1067-4da0-98ee-88025cb8b962",
+        "raw": "2026-02-31",
+        "warning": "expires_at is not a real calendar date; kept as written and not scheduled"
+      }
+    ],
+    "refreshedBanks": [
+      "mem-scout"
+    ]
+  }
+}

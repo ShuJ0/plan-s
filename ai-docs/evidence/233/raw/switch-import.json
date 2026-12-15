@@ -1,0 +1,844 @@
+{
+  "version": 1,
+  "label": "synthetic-233-switch",
+  "generatedAt": "2026-12-16T02:00:00.000Z",
+  "manifestSha256": "35632dc6d0b7bc9077b485c2bda411f106869d4944cde87a115cb56b88146a7c",
+  "manifestSummary": {
+    "banks": 4,
+    "documents": 9,
+    "facts": 13,
+    "memoryMdLines": 8,
+    "topics": 1,
+    "logs": 1,
+    "threadNotes": 1,
+    "archiveDocs": 1,
+    "aboutMe": 2,
+    "learned": 1,
+    "removed": 1,
+    "forgotten": 1,
+    "excludedFiles": 5,
+    "skippedFiles": 1
+  },
+  "suppressed": {
+    "file": "suppressed.json",
+    "sha256": "4ecc9dc8b7ce1556f3b5ffaa86c4e9083dc5c446dd7cbea0e5f8fa4fe980c117",
+    "count": 1
+  },
+  "banks": [
+    {
+      "bank": "mem-scout",
+      "archiveFile": "archives/mem-scout.zip",
+      "archiveSha256": "0738acd60ce127fc0fea688bde7141c5854fdf78cda23ef4012028c9090cb9d8",
+      "archiveBytes": 3285,
+      "expectedDocuments": 5,
+      "expectedFacts": 9,
+      "first": {
+        "submitStatus": 202,
+        "operationId": "b9045f69-350f-40ff-92ac-4902e95b82e0",
+        "status": "completed",
+        "operationType": "import_documents",
+        "resultMetadata": {
+          "facts_imported": 9,
+          "documents_skipped": 0,
+          "documents_imported": 5,
+          "observations_skipped": 0,
+          "skipped_document_ids": [],
+          "observations_imported": 0,
+          "remapped_document_ids": {},
+          "mental_models_imported": 0,
+          "knowledge_pages_imported": 0
+        },
+        "errorMessage": null,
+        "elapsedMs": 522,
+        "polls": 3,
+        "countsMatch": true,
+        "expected": {
+          "documentsImported": 5,
+          "factsImported": 9,
+          "documentsSkipped": 0
+        },
+        "actual": {
+          "documentsImported": 5,
+          "factsImported": 9,
+          "documentsSkipped": 0
+        }
+      },
+      "verification": {
+        "bank": "mem-scout",
+        "ok": true,
+        "expectedDocuments": 5,
+        "actualDocuments": 5,
+        "expectedFacts": 9,
+        "actualFacts": 9,
+        "checks": {
+          "documents": {
+            "expected": 5,
+            "actual": 5,
+            "mismatches": 0
+          },
+          "originalTextHash": {
+            "checked": 5,
+            "mismatches": 0
+          },
+          "factsCount": {
+            "checked": 5,
+            "mismatches": 0
+          },
+          "tags": {
+            "checked": 9,
+            "mismatches": 0
+          },
+          "observationScopes": {
+            "checked": 9,
+            "mismatches": 0
+          },
+          "metadata": {
+            "checked": 9,
+            "mismatches": 0
+          },
+          "dates": {
+            "checked": 9,
+            "mismatches": 0
+          },
+          "factType": {
+            "checked": 9,
+            "mismatches": 0
+          },
+          "factStateValid": {
+            "checked": 9,
+            "mismatches": 0
+          },
+          "documentTags": {
+            "checked": 5,
+            "mismatches": 0
+          },
+          "documentMetadataNull": {
+            "checked": 5,
+            "mismatches": 0
+          },
+          "documentCreatedAt": {
+            "checked": 5,
+            "mismatches": 0
+          }
+        },
+        "differences": [],
+        "totalDifferences": 0
+      },
+      "second": {
+        "submitStatus": 202,
+        "operationId": "2816f4f9-58d5-42f6-9e20-64bdd7af8af2",
+        "status": "completed",
+        "operationType": "import_documents",
+        "resultMetadata": {
+          "facts_imported": 0,
+          "documents_skipped": 5,
+          "documents_imported": 0,
+          "observations_skipped": 0,
+          "skipped_document_ids": [
+            "memory-md",
+            "archive",
+            "log:2026-12-13",
+            "thread:t-1",
+            "topic:travel.md"
+          ],
+          "observations_imported": 0,
+          "remapped_document_ids": {},
+          "mental_models_imported": 0,
+          "knowledge_pages_imported": 0
+        },
+        "errorMessage": null,
+        "elapsedMs": 516,
+        "polls": 3,
+        "expected": {
+          "documentsImported": 0,
+          "factsImported": 0,
+          "documentsSkipped": 5
+        },
+        "actual": {
+          "documentsImported": 0,
+          "factsImported": 0,
+          "documentsSkipped": 5
+        },
+        "countsMatch": true
+      },
+      "verificationAfterReimport": {
+        "bank": "mem-scout",
+        "ok": true,
+        "expectedDocuments": 5,
+        "actualDocuments": 5,
+        "expectedFacts": 9,
+        "actualFacts": 9,
+        "checks": {
+          "documents": {
+            "expected": 5,
+            "actual": 5,
+            "mismatches": 0
+          },
+          "originalTextHash": {
+            "checked": 5,
+            "mismatches": 0
+          },
+          "factsCount": {
+            "checked": 5,
+            "mismatches": 0
+          },
+          "tags": {
+            "checked": 9,
+            "mismatches": 0
+          },
+          "observationScopes": {
+            "checked": 9,
+            "mismatches": 0
+          },
+          "metadata": {
+            "checked": 9,
+            "mismatches": 0
+          },
+          "dates": {
+            "checked": 9,
+            "mismatches": 0
+          },
+          "factType": {
+            "checked": 9,
+            "mismatches": 0
+          },
+          "factStateValid": {
+            "checked": 9,
+            "mismatches": 0
+          },
+          "documentTags": {
+            "checked": 5,
+            "mismatches": 0
+          },
+          "documentMetadataNull": {
+            "checked": 5,
+            "mismatches": 0
+          },
+          "documentCreatedAt": {
+            "checked": 5,
+            "mismatches": 0
+          }
+        },
+        "differences": [],
+        "totalDifferences": 0
+      },
+      "idempotent": true,
+      "timings": {
+        "firstImportMs": 522,
+        "firstVerifyMs": 37,
+        "secondImportMs": 516,
+        "secondVerifyMs": 54
+      }
+    },
+    {
+      "bank": "mem-scout--room-r1",
+      "archiveFile": "archives/mem-scout--room-r1.zip",
+      "archiveSha256": "58da00186117bfd7374efb67be71acc87a73887b5e1cadfa2a1664f0c995a7ed",
+      "archiveBytes": 769,
+      "expectedDocuments": 1,
+      "expectedFacts": 1,
+      "first": {
+        "submitStatus": 202,
+        "operationId": "0347b32a-7e9f-48e7-be40-896b5f36db77",
+        "status": "completed",
+        "operationType": "import_documents",
+        "resultMetadata": {
+          "facts_imported": 1,
+          "documents_skipped": 0,
+          "documents_imported": 1,
+          "observations_skipped": 0,
+          "skipped_document_ids": [],
+          "observations_imported": 0,
+          "remapped_document_ids": {},
+          "mental_models_imported": 0,
+          "knowledge_pages_imported": 0
+        },
+        "errorMessage": null,
+        "elapsedMs": 525,
+        "polls": 3,
+        "countsMatch": true,
+        "expected": {
+          "documentsImported": 1,
+          "factsImported": 1,
+          "documentsSkipped": 0
+        },
+        "actual": {
+          "documentsImported": 1,
+          "factsImported": 1,
+          "documentsSkipped": 0
+        }
+      },
+      "verification": {
+        "bank": "mem-scout--room-r1",
+        "ok": true,
+        "expectedDocuments": 1,
+        "actualDocuments": 1,
+        "expectedFacts": 1,
+        "actualFacts": 1,
+        "checks": {
+          "documents": {
+            "expected": 1,
+            "actual": 1,
+            "mismatches": 0
+          },
+          "originalTextHash": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "factsCount": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "tags": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "observationScopes": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "metadata": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "dates": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "factType": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "factStateValid": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "documentTags": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "documentMetadataNull": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "documentCreatedAt": {
+            "checked": 1,
+            "mismatches": 0
+          }
+        },
+        "differences": [],
+        "totalDifferences": 0
+      },
+      "second": {
+        "submitStatus": 202,
+        "operationId": "9b319b2e-c67f-4428-82e9-815065adfdbf",
+        "status": "completed",
+        "operationType": "import_documents",
+        "resultMetadata": {
+          "facts_imported": 0,
+          "documents_skipped": 1,
+          "documents_imported": 0,
+          "observations_skipped": 0,
+          "skipped_document_ids": [
+            "memory-md"
+          ],
+          "observations_imported": 0,
+          "remapped_document_ids": {},
+          "mental_models_imported": 0,
+          "knowledge_pages_imported": 0
+        },
+        "errorMessage": null,
+        "elapsedMs": 260,
+        "polls": 2,
+        "expected": {
+          "documentsImported": 0,
+          "factsImported": 0,
+          "documentsSkipped": 1
+        },
+        "actual": {
+          "documentsImported": 0,
+          "factsImported": 0,
+          "documentsSkipped": 1
+        },
+        "countsMatch": true
+      },
+      "verificationAfterReimport": {
+        "bank": "mem-scout--room-r1",
+        "ok": true,
+        "expectedDocuments": 1,
+        "actualDocuments": 1,
+        "expectedFacts": 1,
+        "actualFacts": 1,
+        "checks": {
+          "documents": {
+            "expected": 1,
+            "actual": 1,
+            "mismatches": 0
+          },
+          "originalTextHash": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "factsCount": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "tags": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "observationScopes": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "metadata": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "dates": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "factType": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "factStateValid": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "documentTags": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "documentMetadataNull": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "documentCreatedAt": {
+            "checked": 1,
+            "mismatches": 0
+          }
+        },
+        "differences": [],
+        "totalDifferences": 0
+      },
+      "idempotent": true,
+      "timings": {
+        "firstImportMs": 525,
+        "firstVerifyMs": 16,
+        "secondImportMs": 260,
+        "secondVerifyMs": 13
+      }
+    },
+    {
+      "bank": "user-owner",
+      "archiveFile": "archives/user-owner.zip",
+      "archiveSha256": "b24e3ff69645e05227aa10d700bafb8a0083a1947e17c1e39e62896e5a43cc99",
+      "archiveBytes": 1298,
+      "expectedDocuments": 2,
+      "expectedFacts": 2,
+      "first": {
+        "submitStatus": 202,
+        "operationId": "06eaf529-d80c-4fc4-9f0d-3940bf0bb3df",
+        "status": "completed",
+        "operationType": "import_documents",
+        "resultMetadata": {
+          "facts_imported": 2,
+          "documents_skipped": 0,
+          "documents_imported": 2,
+          "observations_skipped": 0,
+          "skipped_document_ids": [],
+          "observations_imported": 0,
+          "remapped_document_ids": {},
+          "mental_models_imported": 0,
+          "knowledge_pages_imported": 0
+        },
+        "errorMessage": null,
+        "elapsedMs": 785,
+        "polls": 4,
+        "countsMatch": true,
+        "expected": {
+          "documentsImported": 2,
+          "factsImported": 2,
+          "documentsSkipped": 0
+        },
+        "actual": {
+          "documentsImported": 2,
+          "factsImported": 2,
+          "documentsSkipped": 0
+        }
+      },
+      "verification": {
+        "bank": "user-owner",
+        "ok": true,
+        "expectedDocuments": 2,
+        "actualDocuments": 2,
+        "expectedFacts": 2,
+        "actualFacts": 2,
+        "checks": {
+          "documents": {
+            "expected": 2,
+            "actual": 2,
+            "mismatches": 0
+          },
+          "originalTextHash": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "factsCount": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "tags": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "observationScopes": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "metadata": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "dates": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "factType": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "factStateValid": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "documentTags": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "documentMetadataNull": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "documentCreatedAt": {
+            "checked": 2,
+            "mismatches": 0
+          }
+        },
+        "differences": [],
+        "totalDifferences": 0
+      },
+      "second": {
+        "submitStatus": 202,
+        "operationId": "a82127cf-7281-4480-92ec-16d497d656b5",
+        "status": "completed",
+        "operationType": "import_documents",
+        "resultMetadata": {
+          "facts_imported": 0,
+          "documents_skipped": 2,
+          "documents_imported": 0,
+          "observations_skipped": 0,
+          "skipped_document_ids": [
+            "about-me",
+            "learned:learn-1"
+          ],
+          "observations_imported": 0,
+          "remapped_document_ids": {},
+          "mental_models_imported": 0,
+          "knowledge_pages_imported": 0
+        },
+        "errorMessage": null,
+        "elapsedMs": 520,
+        "polls": 3,
+        "expected": {
+          "documentsImported": 0,
+          "factsImported": 0,
+          "documentsSkipped": 2
+        },
+        "actual": {
+          "documentsImported": 0,
+          "factsImported": 0,
+          "documentsSkipped": 2
+        },
+        "countsMatch": true
+      },
+      "verificationAfterReimport": {
+        "bank": "user-owner",
+        "ok": true,
+        "expectedDocuments": 2,
+        "actualDocuments": 2,
+        "expectedFacts": 2,
+        "actualFacts": 2,
+        "checks": {
+          "documents": {
+            "expected": 2,
+            "actual": 2,
+            "mismatches": 0
+          },
+          "originalTextHash": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "factsCount": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "tags": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "observationScopes": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "metadata": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "dates": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "factType": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "factStateValid": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "documentTags": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "documentMetadataNull": {
+            "checked": 2,
+            "mismatches": 0
+          },
+          "documentCreatedAt": {
+            "checked": 2,
+            "mismatches": 0
+          }
+        },
+        "differences": [],
+        "totalDifferences": 0
+      },
+      "idempotent": true,
+      "timings": {
+        "firstImportMs": 785,
+        "firstVerifyMs": 22,
+        "secondImportMs": 520,
+        "secondVerifyMs": 24
+      }
+    },
+    {
+      "bank": "user-p_aaaaaaaaaaaaaaaaaaaaaa",
+      "archiveFile": "archives/user-p_aaaaaaaaaaaaaaaaaaaaaa.zip",
+      "archiveSha256": "536b98d50ee81b6e717f59f02a834542a781b8ee7874ee7906943f98804c5339",
+      "archiveBytes": 754,
+      "expectedDocuments": 1,
+      "expectedFacts": 1,
+      "first": {
+        "submitStatus": 202,
+        "operationId": "889019e2-0ccd-4fc3-bf66-5d097a8c6d92",
+        "status": "completed",
+        "operationType": "import_documents",
+        "resultMetadata": {
+          "facts_imported": 1,
+          "documents_skipped": 0,
+          "documents_imported": 1,
+          "observations_skipped": 0,
+          "skipped_document_ids": [],
+          "observations_imported": 0,
+          "remapped_document_ids": {},
+          "mental_models_imported": 0,
+          "knowledge_pages_imported": 0
+        },
+        "errorMessage": null,
+        "elapsedMs": 528,
+        "polls": 3,
+        "countsMatch": true,
+        "expected": {
+          "documentsImported": 1,
+          "factsImported": 1,
+          "documentsSkipped": 0
+        },
+        "actual": {
+          "documentsImported": 1,
+          "factsImported": 1,
+          "documentsSkipped": 0
+        }
+      },
+      "verification": {
+        "bank": "user-p_aaaaaaaaaaaaaaaaaaaaaa",
+        "ok": true,
+        "expectedDocuments": 1,
+        "actualDocuments": 1,
+        "expectedFacts": 1,
+        "actualFacts": 1,
+        "checks": {
+          "documents": {
+            "expected": 1,
+            "actual": 1,
+            "mismatches": 0
+          },
+          "originalTextHash": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "factsCount": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "tags": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "observationScopes": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "metadata": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "dates": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "factType": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "factStateValid": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "documentTags": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "documentMetadataNull": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "documentCreatedAt": {
+            "checked": 1,
+            "mismatches": 0
+          }
+        },
+        "differences": [],
+        "totalDifferences": 0
+      },
+      "second": {
+        "submitStatus": 202,
+        "operationId": "b00e3bef-ff09-44a7-9725-0fe4015edd3b",
+        "status": "completed",
+        "operationType": "import_documents",
+        "resultMetadata": {
+          "facts_imported": 0,
+          "documents_skipped": 1,
+          "documents_imported": 0,
+          "observations_skipped": 0,
+          "skipped_document_ids": [
+            "about-me"
+          ],
+          "observations_imported": 0,
+          "remapped_document_ids": {},
+          "mental_models_imported": 0,
+          "knowledge_pages_imported": 0
+        },
+        "errorMessage": null,
+        "elapsedMs": 259,
+        "polls": 2,
+        "expected": {
+          "documentsImported": 0,
+          "factsImported": 0,
+          "documentsSkipped": 1
+        },
+        "actual": {
+          "documentsImported": 0,
+          "factsImported": 0,
+          "documentsSkipped": 1
+        },
+        "countsMatch": true
+      },
+      "verificationAfterReimport": {
+        "bank": "user-p_aaaaaaaaaaaaaaaaaaaaaa",
+        "ok": true,
+        "expectedDocuments": 1,
+        "actualDocuments": 1,
+        "expectedFacts": 1,
+        "actualFacts": 1,
+        "checks": {
+          "documents": {
+            "expected": 1,
+            "actual": 1,
+            "mismatches": 0
+          },
+          "originalTextHash": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "factsCount": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "tags": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "observationScopes": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "metadata": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "dates": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "factType": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "factStateValid": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "documentTags": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "documentMetadataNull": {
+            "checked": 1,
+            "mismatches": 0
+          },
+          "documentCreatedAt": {
+            "checked": 1,
+            "mismatches": 0
+          }
+        },
+        "differences": [],
+        "totalDifferences": 0
+      },
+      "idempotent": true,
+      "timings": {
+        "firstImportMs": 528,
+        "firstVerifyMs": 7,
+        "secondImportMs": 259,
+        "secondVerifyMs": 10
+      }
+    }
+  ],
+  "allOk": true,
+  "timings": {
+    "dryRunMs": 3,
+    "importMs": 4099,
+    "totalMs": 4102
+  }
+}

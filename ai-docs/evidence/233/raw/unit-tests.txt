@@ -1,0 +1,318 @@
+
+ RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench
+
+········(node:17611) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+·····stderr | server/org-library.test.ts > adding from the shelf > removes a team the app stopped adding halfway, so it can be added again whole
+[org-library] removed a team that was only partly added when Workbench stopped; it can be added again from the shelf
+
+·stderr | server/org-library.test.ts > adding from the shelf > removes a team the app stopped adding just before its leader was set
+[org-library] removed a team that was only partly added when Workbench stopped; it can be added again from the shelf
+
+··············stderr | server/org-library.test.ts > presets from the shelf > adopts a presets package from its preset rows after its index is lost, and a withdrawal still reaches bots made from it
+[org-library] state.json could not be read; rebuilding it from your bots, rooms and routines
+
+·····stderr | server/org-library.test.ts > a newer release of an added team > puts a skill back when its new text can't be written, and finishes the update with the next catalog
+[org-library] could not finish updating Sales desk: skill pricing-policy could not be updated: disk full
+
+·············stderr | server/store.test.ts > Store > finishes bot erasure if the room registry cannot persist, then repairs it on restart
+store: room cleanup will retry on restart Error: fixture write failure
+    at Store.<anonymous> (/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.test.ts:149:76)
+    at Store.saveGroups (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+spy@4.1.11/node_modules/@vitest/spy/dist/index.js:332:34)
+    at Store.deleteBot (/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.ts:1348:18)
+    at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.test.ts:151:18
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+
+·················································································································stderr | server/store.test.ts > Store change stream > group writes emit group events; a listener that throws never breaks the write
+store: change listener threw Error: bad listener
+    at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.test.ts:2139:13
+    at Store.emit (/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.ts:756:9)
+    at Store.createGroup (/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.ts:809:10)
+    at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.test.ts:2141:21
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+store: change listener threw Error: bad listener
+    at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.test.ts:2139:13
+    at Store.emit (/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.ts:756:9)
+    at Store.patchGroup (/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.ts:844:10)
+    at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.test.ts:2142:11
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+store: change listener threw Error: bad listener
+    at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.test.ts:2139:13
+    at Store.emit (/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.ts:756:9)
+    at Store.deleteThreadRecord (/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.ts:861:10)
+    at Store.deleteGroup (/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.ts:871:12)
+    at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.test.ts:2145:11
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+store: change listener threw Error: bad listener
+    at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.test.ts:2139:13
+    at Store.emit (/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.ts:756:9)
+    at Store.deleteGroup (/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.ts:873:10)
+    at /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench/server/store.test.ts:2145:11
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20
+    at new Promise (<anonymous>)
+    at runWithCancel (file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)
+    at file:///Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/8319af5d-7131-485f-9b78-ae7b3598f16b/plan-s/workbench/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20
+
+····························stderr | server/store.test.ts > soul > setSoul still returns the updated record when the mirror write fails
+[bot-folder] could not write SOUL.md mirror for 0898a569-0794-4755-b755-88ff5c419201: EEXIST: file already exists, mkdir '/var/folders/jk/_s_vpjs129g19x_lz_55nrxr0000gn/T/omb-test-home-0BQt0m/.workbench/bots/0898a569-0794-4755-b755-88ff5c419201'
+[bot-folder] could not write SOUL.md mirror for 0898a569-0794-4755-b755-88ff5c419201: EEXIST: file already exists, mkdir '/var/folders/jk/_s_vpjs129g19x_lz_55nrxr0000gn/T/omb-test-home-0BQt0m/.workbench/bots/0898a569-0794-4755-b755-88ff5c419201'
+
+················(node:17613) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+·································stderr | server/routes/bot-patch.test.ts > PATCH /api/bots/:id alwaysAllow > stores the list once each, and refuses a list over the limit instead of cutting it
+bot 14b136c6-34a5-48ad-af06-bf5e2562382b: alwaysAllow loosened by unknown through the local API with no paired session
+
+·····stderr | server/routes/bot-patch.test.ts > PATCH /api/bots/:id connectorScopes > refuses a local-API widening while another bot works in a room, and still allows narrowing
+bot b85d535e-4d01-4b9c-8bc5-d8cef00279af: connectorScopes loosened by unknown through the local API with no paired session
+
+stderr | server/routes/bot-patch.test.ts > PATCH /api/bots/:id connectorScopes > refuses a local-API widening when another bot starts working while the computer change is stopping this one
+bot d5f54320-8f3e-475a-a258-57bbf56e997c: connectorScopes loosened by unknown through the local API with no paired session
+
+········stderr | server/routes/bot-patch.test.ts > PATCH /api/bots/:id fallback > checks a backup's reasoning as a model choice is checked, saves what that check returns, and passes plain rows as before
+bot 50800db2-281e-42e0-8afc-61a3fb31eabd: fallback loosened by unknown through the local API with no paired session
+
+···stderr | server/routes/bot-patch.test.ts > PATCH /api/bots/:id fallback > refuses a new backup that cannot take over the bot's workspace
+bot 01f20f80-ae0a-4a06-9f46-b732459295e4: fallback loosened by unknown through the local API with no paired session
+
+stderr | server/routes/bot-patch.test.ts > PATCH /api/bots/:id fallback > keeps an already-saved incompatible backup editable
+bot f6a0ae36-d3b0-4bef-9704-b5732129efb8: fallback loosened by unknown through the local API with no paired session
+
+··············stdout | server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > prints each bridged profile beside its unbridged twin, and what the two bridge tools cost
+agents proxy tools/list with the tool bridge on, UTF-8 bytes of the serialized result
+
+  bridged  tools  unbridged  tools  saved  profile
+    17319     18      61992     60    72%  default
+    18074     19      63220     62    71%  voice
+    17359     18      64257     62    73%  shared
+    18114     19      65485     64    72%  shared+voice
+    20301     19      65541     62    69%  skills
+    21056     20      66769     64    68%  skills+voice
+    20341     19      67806     64    70%  skills+shared
+    21096     20      69034     66    69%  skills+shared+voice
+    17202     18      53458     53    68%  non-chief
+    17957     19      54686     55    67%  voice+non-chief
+    17242     18      55723     55    69%  shared+non-chief
+    17997     19      56951     57    68%  shared+voice+non-chief
+    19796     19      56619     55    65%  skills+non-chief
+    20551     20      57847     57    64%  skills+voice+non-chief
+    19836     19      58884     57    66%  skills+shared+non-chief
+    20591     20      60112     59    66%  skills+shared+voice+non-chief
+    21112     20      68790     66    69%  skills+shared+voice+cloud-home
+    20607     20      59868     59    66%  skills+shared+voice+non-chief+cloud-home
+    21157     20      72873     70    71%  skills+shared+voice+x
+    21157     20      72873     70    71%  skills+shared+voice+x+team
+    21185     20      75191     72    72%  skills+shared+voice+x+team+images
+    17319     18      61992     60    72%  default+legacy-switches
+    17371     18      62643     62    72%  default+mausbot
+    21148     20      69685     68    70%  skills+shared+voice+mausbot
+    16111     17      60784     59    73%  default+no-computer-pick
+    16009     17      56177     51    72%  default+room
+    15892     17      47643     44    67%  non-chief+room
+    17347     18      64310     62    73%  default+images
+    22448     21      77115     74    71%  skills+shared+voice+x+team+images+hosting
+    18582     19      63916     62    71%  default+hosting
+    22464     21      79040     75    72%  skills+shared+voice+x+team+images+hosting+video
+    17335     18      63917     61    73%  default+video
+    21194     20      74962     73    72%  skills+shared+voice+x+team+board
+    16046     17      58266     54    72%  default+room+board
+    15501     16      57363     56    73%  default+tools-off
+    19913     19      65153     62    69%  skills+teammates-off
+
+the two bridge tools (whole definition | input schema alone); find_tool's description grows with the names it lists:
+    1386    185  find_tool  (skills+shared+voice+x+team+images+hosting+video)
+     715    350  use_tool  (skills+shared+voice+x+team+images+hosting+video)
+    1075    185  find_tool  (non-chief)
+     715    350  use_tool  (non-chief)
+
+······························································stdout | server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > prints per-tool and total UTF-8 bytes
+agents proxy tools/list, UTF-8 bytes of the serialized result
+
+total per profile:
+   61992  60 tools  default
+   63220  62 tools  voice
+   64257  62 tools  shared
+   65485  64 tools  shared+voice
+   65541  62 tools  skills
+   66769  64 tools  skills+voice
+   67806  64 tools  skills+shared
+   69034  66 tools  skills+shared+voice
+   53458  53 tools  non-chief
+   54686  55 tools  voice+non-chief
+   55723  55 tools  shared+non-chief
+   56951  57 tools  shared+voice+non-chief
+   56619  55 tools  skills+non-chief
+   57847  57 tools  skills+voice+non-chief
+   58884  57 tools  skills+shared+non-chief
+   60112  59 tools  skills+shared+voice+non-chief
+   68790  66 tools  skills+shared+voice+cloud-home
+   59868  59 tools  skills+shared+voice+non-chief+cloud-home
+   72873  70 tools  skills+shared+voice+x
+   72873  70 tools  skills+shared+voice+x+team
+   75191  72 tools  skills+shared+voice+x+team+images
+   61992  60 tools  default+legacy-switches
+   62643  62 tools  default+mausbot
+   69685  68 tools  skills+shared+voice+mausbot
+   60784  59 tools  default+no-computer-pick
+   56177  51 tools  default+room
+   47643  44 tools  non-chief+room
+   64310  62 tools  default+images
+   77115  74 tools  skills+shared+voice+x+team+images+hosting
+   63916  62 tools  default+hosting
+   79040  75 tools  skills+shared+voice+x+team+images+hosting+video
+   63917  61 tools  default+video
+   74962  73 tools  skills+shared+voice+x+team+board
+   58266  54 tools  default+room+board
+   57363  56 tools  default+tools-off
+   65153  62 tools  skills+teammates-off
+
+per tool (skills+shared+voice+x+team+images+hosting+video | skills+shared+voice+non-chief); every other profile is a by-name subset with identical tool bytes:
+    5607   5607  trigger
+    2968   2580  skill_manage
+    2455   2455  show_html
+    2400   2400  coordinate_bots
+    2274   2274  app_settings
+    2245      -  propose_team_setup
+    2103      -  x_search
+    2092   2092  show_widget
+    2044   2044  start_thread
+    1978   1978  mcp_server
+    1924      -  generate_video
+    1769   1769  shared_computer
+    1768      -  manage_room
+    1578   1152  propose_profile
+    1518   1518  trigger_info
+    1490   1490  request_credential
+    1448      -  generate_image
+    1389   1224  propose_model
+    1308      -  create_bot
+    1243      -  publish_app
+    1230   1230  post_to_room
+    1207   1207  select_computer
+    1177   1177  attach_file
+    1070   1070  assignment_status
+    1066   1066  publish_page
+    1061      -  retry_thread
+    1046   1046  wait_until
+     980    980  request_sign_in
+     948    948  propose_team_memory
+     939    939  workflow_edit
+     935    935  vm_exec
+     868      -  edit_image
+     862      -  propose_bot_deletion
+     853    853  burst
+     844    844  post_to_thread
+     824    824  tool_result_read
+     795    795  list_threads
+     791    791  fill_login
+     784    784  memory_remember
+     746      -  research_call
+     737    737  send_voice_note
+     723    723  share
+     712    712  close_thread
+     703    703  run_workflow
+     679      -  check_app_hosting
+     673    673  usage_limits
+     668      -  research_search
+     664    664  show_draft
+     622    622  decide
+     621    621  session_search
+     614    614  chat_folders
+     590    590  report_bug
+     579    579  skills_list
+     573    573  what_changed
+     565    565  extract
+     551    551  set_main_thread
+     541    541  list_rooms
+     505    505  rename_thread
+     505    505  list_models
+     497    497  delete_trigger
+     494    494  list_shared_computers
+     489    489  generate_speech
+     464    464  list_room_targets
+     459    459  check_back
+     458    458  message_person
+     445      -  list_team_setup
+     437    437  memory_recall
+     437    437  memory_forget
+     404    404  list_bots
+     401    401  memory_reflect
+     381    381  unpublish_page
+     339    339  list_waits
+     318      -  research_endpoint
+     247      -  list_team_library
+     232    232  cancel_wait
+
+················································(node:17773) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 exit listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+············································································································································································stdout | server/config.test.ts > legacy feature flag migration > carries a legacy skillRecorder opt-in over to skillAuthoring once, at startup
+[config] features.skillRecorder renamed to features.skillAuthoring (true)
+
+stdout | server/config.test.ts > legacy feature flag migration > keeps a legacy opt-out off and removes the old key
+[config] features.skillRecorder renamed to features.skillAuthoring (false)
+
+stdout | server/config.test.ts > legacy feature flag migration > lets an explicit skillAuthoring value win over the legacy key
+[config] features.skillRecorder renamed to features.skillAuthoring (false)
+
+stdout | server/config.test.ts > legacy feature flag migration > treats a non-boolean legacy value as off and a null features block as absent
+[config] features.skillRecorder renamed to features.skillAuthoring (false)
+
+stderr | server/config.test.ts > legacy feature flag migration > does not create a config file or throw on a fresh or unreadable install
+[config] could not rename features.skillRecorder: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+
+················································································stderr | server/config.test.ts > customMcpServers > skips reserved names — a custom entry can never shadow a built-in
+mcpServers."ogb" skipped — That name is reserved by Workbench. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+mcpServers."computer" skipped — That name is reserved by Workbench. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+mcpServers."agents" skipped — That name is reserved by Workbench. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+
+stderr | server/config.test.ts > customMcpServers > skips names that could not survive every driver's namespace
+mcpServers."Bad.Name" skipped — Use 1–32 lowercase letters, numbers, underscores, or hyphens, starting with a letter. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+mcpServers."1leading-digit" skipped — Use 1–32 lowercase letters, numbers, underscores, or hyphens, starting with a letter. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+mcpServers."way-too-long-name-way-too-long-name-x" skipped — Use 1–32 lowercase letters, numbers, underscores, or hyphens, starting with a letter. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+
+stderr | server/config.test.ts > customMcpServers > skips malformed entries without dropping the valid ones
+mcpServers."broken" skipped — Invalid input: expected string, received undefined Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+mcpServers."alsoBad" skipped — Use 1–32 lowercase letters, numbers, underscores, or hyphens, starting with a letter. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+
+·······························stderr | server/config.test.ts > customMcpServers with url entries > passes remote servers through in the engines' shape, next to commands
+mcpServers."broken" skipped — Use a full address, like https://example.com/mcp. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+
+·························································································································································································································································································································stderr | server/drivers/own-mcp-session-budget.test.ts > which sessions share a budget > reaches each own server by URL: the agents share in its settings header, each harness server's in its own header
+[mcp] notes: not relayed by Workbench, so not fitted to the session's tool budget (8000 bytes set aside each)
+
+stderr | server/drivers/own-mcp-session-budget.test.ts > which sessions share a budget > reaches each own server as a stdio proxy too, with OMB_OWN_MCP_HTTP=0
+[mcp] notes: not relayed by Workbench, so not fitted to the session's tool budget (8000 bytes set aside each)
+
+·············································································································stdout | server/memory/policy-performance.test.ts > policy performance and purity > keeps the full turn policy computation pure, lightweight and network-free
+policy microbench: iterations=10000 elapsed_ms=8.24 us_per_iteration=0.82 network_calls=0
+
+stdout | server/memory/policy-performance.test.ts > policy performance and purity > is imported only by the 2a wiring modules, and no deleted legacy memory module remains imported
+runtime import guard: files_scanned=1841 memory_adapter_importers=9
+
+····························································································································································································································································································································································································································
+
+ Test Files  54 passed (54)
+      Tests  1493 passed (1493)
+   Start at  02:47:42
+   Duration  48.85s (transform 4.56s, setup 4.27s, import 5.50s, tests 35.82s, environment 113ms)
+

@@ -1,0 +1,2 @@
+$ ./node_modules/.bin/tsc -p tsconfig.server.json --noEmit && ./node_modules/.bin/tsc -b --pretty false
+[exit code: 0]

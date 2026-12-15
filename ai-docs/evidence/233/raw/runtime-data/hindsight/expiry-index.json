@@ -1,0 +1,12 @@
+[
+  {
+    "bank": "mem-scout",
+    "document_id": "bot:bb1fe9b7defe6df2",
+    "expires_at": "2026-12-16"
+  },
+  {
+    "bank": "mem-scout",
+    "document_id": "memory-md",
+    "expires_at": "2026-12-20"
+  }
+]

@@ -3225,7 +3225,6 @@
   "server.outside.conversationFromOutside": "Arbeit von außerhalb ist in diese Unterhaltung gelangt. Deshalb arbeitet dieser Bot darin ohne Shell. Beginne eine neue Unterhaltung, um ihn vollständig zu nutzen.",
   "server.outside.engineRefusal": "Die KI dieses Bots kann so nicht arbeiten. {why}",
   "server.outside.engineRefusalOldConversation": "Diese Unterhaltung stammt aus der Zeit, bevor die Cloud nur dir gehörte, und die KI dieses Bots kann darin nicht arbeiten. Beginne eine neue Unterhaltung.",
-  "server.memory.movedNote": "Diese Notiz wurde von dort hierher verschoben, wo der Bot sie zuvor aufbewahrte. Deshalb kann sie hier nicht zurückgesetzt werden.",
   "server.email.sent": "Von {address} an {count} Empfänger gesendet",
   "server.botApi.engineRefusal": "Diese Unterhaltung kam über die Bot-API, und die KI dieses Bots kann darin nicht arbeiten. Beginne eine neue Unterhaltung.",
   "server.botApi.confinedWhy": "Dieser Aufruf kam über die Bot-API, deshalb kann der Bot nur mit dem antworten, was er bereits weiß.",

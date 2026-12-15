@@ -326,7 +326,7 @@ it("moves an archived or deleted main thread to the only open one, a thread the 
   }
 }, 120_000);
 
-it("leaves an install's memory where it was when the update saves its main thread, and moves it only with the person's own choice", async () => {
+it("saves its main thread on update and follows the person's own choice", async () => {
   const server = await launchRestartableServer();
   const api = async (method: string, path: string, body?: unknown, status = 200) => {
     const response = await fetch(`${server.url}${path}`, {
@@ -342,29 +342,26 @@ it("leaves an install's memory where it was when the update saves its main threa
     const { bot } = await cli("new-bot", "--name", "Counsel");
     const oldest = bot.activeTaskId as string;
     const main = async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id).mainThreadId;
-    const ownNotes = async (threadId: string) => (await api("GET", `/api/bots/${bot.id}/memory/thread/${threadId}`)).scoped as boolean;
     const saved = () => readRegistry(server.dataDir).bots.find((candidate: any) => candidate.id === bot.id);
     const written = (await api("POST", `/api/bots/${bot.id}/tasks`, { title: "Acme NDA", approvalMode: "ask" }, 201)).task.threadId as string;
     await cli("send", "--bot", bot.id, "--task", written, "--text", "Note this.");
     await expect.poll(async () => ((await api("GET", `/api/threads/${written}/messages?limit=50`)).messages as any[]).some((message) => message.role !== "user"), { timeout: 20_000 }).toBe(true);
     await expect.poll(async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id).busy, { timeout: 20_000 }).toBe(false);
 
-    // What an install saved before a main thread was kept: no choice, so the oldest conversation held the bot's memory.
     await server.stop();
     const file = join(server.dataDir, "bots.json");
     writeFileSync(file, JSON.stringify((JSON.parse(readFileSync(file, "utf8")) as any[]).map(({ mainThreadChoice: _choice, mainThreadKept: _kept, ...rest }) => rest)));
     await server.start();
     expect(await main(), "the thread the person last wrote in, as before the update").toBe(written);
-    expect([await ownNotes(oldest), await ownNotes(written)], "the oldest conversation still holds the bot's memory").toEqual([false, true]);
     await api("POST", `/api/bots/${bot.id}/tasks/${oldest}`);
     await server.stop();
     expect(saved()).toMatchObject({ mainThreadKept: { id: written } });
     expect(saved().mainThreadChoice).toBeUndefined();
     await server.start();
-    expect([await main(), await ownNotes(oldest), await ownNotes(written)]).toEqual([written, false, true]);
+    expect(await main()).toBe(written);
 
     await api("PATCH", `/api/bots/${bot.id}`, { mainThreadChoice: written });
-    expect([await main(), await ownNotes(oldest), await ownNotes(written)], "the person's choice takes the bot's memory, as it did").toEqual([written, true, false]);
+    expect(await main(), "the person's choice is kept").toBe(written);
     await server.stop();
     expect(saved()).toMatchObject({ mainThreadChoice: written });
     expect(saved().mainThreadKept).toBeUndefined();

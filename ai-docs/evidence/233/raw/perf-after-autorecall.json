@@ -1,0 +1,10 @@
+{
+  "calls": 200,
+  "nonEmpty": 200,
+  "p50Ms": 100.71,
+  "p95Ms": 103.08,
+  "p99Ms": 115.99,
+  "maxMs": 119.85,
+  "meanMs": 101.22,
+  "timeoutBudgetMs": 2500
+}

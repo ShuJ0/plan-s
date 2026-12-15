@@ -1,0 +1,768 @@
+{
+  "version": 1,
+  "kind": "workbench-legacy-memory-migration-manifest",
+  "generatedAt": "2026-12-16T02:00:00.000Z",
+  "label": "synthetic-233-switch",
+  "hindsight": {
+    "schemaVersion": 1,
+    "archiveType": "documents",
+    "importPath": "/v1/default/banks/{bank}/transfer/import?mode=merge&document_conflict=skip",
+    "archiveLayout": "one archive per bank; documents carry no document-level metadata"
+  },
+  "summary": {
+    "banks": 4,
+    "documents": 9,
+    "facts": 13,
+    "memoryMdLines": 8,
+    "topics": 1,
+    "logs": 1,
+    "threadNotes": 1,
+    "archiveDocs": 1,
+    "aboutMe": 2,
+    "learned": 1,
+    "removed": 1,
+    "forgotten": 1,
+    "excludedFiles": 5,
+    "skippedFiles": 1
+  },
+  "bots": [
+    {
+      "botId": "owner",
+      "layers": [
+        "user-owner"
+      ],
+      "counts": {
+        "memoryMdLines": 0,
+        "topics": 0,
+        "logs": 0,
+        "threadNotes": 0,
+        "archive": 0,
+        "aboutMe": 1,
+        "learned": 1,
+        "documents": 2,
+        "facts": 2
+      }
+    },
+    {
+      "botId": "p_aaaaaaaaaaaaaaaaaaaaaa",
+      "layers": [
+        "user-p_aaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "counts": {
+        "memoryMdLines": 0,
+        "topics": 0,
+        "logs": 0,
+        "threadNotes": 0,
+        "archive": 0,
+        "aboutMe": 1,
+        "learned": 0,
+        "documents": 1,
+        "facts": 1
+      }
+    },
+    {
+      "botId": "scout",
+      "layers": [
+        "mem-scout",
+        "mem-scout--room-r1"
+      ],
+      "counts": {
+        "memoryMdLines": 8,
+        "topics": 1,
+        "logs": 1,
+        "threadNotes": 1,
+        "archive": 1,
+        "aboutMe": 0,
+        "learned": 0,
+        "documents": 6,
+        "facts": 10
+      }
+    },
+    {
+      "botId": "seed-bot",
+      "layers": [
+        "mem-seed-bot"
+      ],
+      "counts": {
+        "memoryMdLines": 0,
+        "topics": 0,
+        "logs": 0,
+        "threadNotes": 0,
+        "archive": 0,
+        "aboutMe": 0,
+        "learned": 0,
+        "documents": 0,
+        "facts": 0
+      }
+    }
+  ],
+  "banks": [
+    {
+      "bank": "mem-scout",
+      "memoryId": "scout",
+      "layer": "bot",
+      "source": "workspaces/scout",
+      "counts": {
+        "memoryMdLines": 7,
+        "topics": 1,
+        "logs": 1,
+        "threadNotes": 1,
+        "archive": 1,
+        "aboutMe": 0,
+        "learned": 0,
+        "documents": 5,
+        "facts": 9
+      },
+      "archive": {
+        "file": "archives/mem-scout.zip",
+        "sha256": "0738acd60ce127fc0fea688bde7141c5854fdf78cda23ef4012028c9090cb9d8",
+        "bytes": 3285,
+        "manifest": {
+          "schema_version": 1,
+          "source_bank_id": "mem-scout",
+          "exported_at": "2026-12-16T02:00:00.000Z",
+          "document_count": 5,
+          "fact_count": 9,
+          "observation_count": 0,
+          "mental_model_count": 0,
+          "knowledge_page_count": 0,
+          "archive_type": "documents"
+        }
+      },
+      "documents": [
+        {
+          "id": "memory-md",
+          "kind": "memory-md",
+          "sourcePath": "workspaces/scout/MEMORY.md",
+          "sourceSha256": "107f7ece295bd119efb64dc059c60eace224bbbfe3cb12215173d767128c6953",
+          "sourceBytes": 382,
+          "lineCount": 7,
+          "createdAt": "2026-12-15T12:00:00.000Z",
+          "documentTags": [
+            "scope:bot"
+          ],
+          "originalTextSha256": "107f7ece295bd119efb64dc059c60eace224bbbfe3cb12215173d767128c6953",
+          "originalTextBytes": 382,
+          "chunkCount": 3,
+          "facts": [
+            {
+              "index": 0,
+              "textSha256": "7d76fc8cdbb284fad4a0f7eb163dbe618fea869f59fafdb102175e767946c5f6",
+              "textLength": 39,
+              "fact_type": "world",
+              "tags": [
+                "scope:bot"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:bot"
+                ]
+              ],
+              "metadata": {
+                "legacy": "memory-md",
+                "source": "MEMORY.md",
+                "line": "3",
+                "expires_at": "2026-12-20"
+              },
+              "mentioned_at": "2026-12-10T00:00:00.000Z",
+              "occurred_start": "2026-12-10T00:00:00.000Z",
+              "occurred_end": "2026-12-10T00:00:00.000Z",
+              "chunk_index": 0
+            },
+            {
+              "index": 1,
+              "textSha256": "20dcef78f14fdb9ad7eabf134907d8b43dbed3d1aac63b11ccc53d9b1af244a3",
+              "textLength": 19,
+              "fact_type": "world",
+              "tags": [
+                "scope:bot"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:bot"
+                ]
+              ],
+              "metadata": {
+                "legacy": "memory-md",
+                "source": "MEMORY.md",
+                "line": "6"
+              },
+              "mentioned_at": "2026-12-11T00:00:00.000Z",
+              "occurred_start": "2026-12-11T00:00:00.000Z",
+              "occurred_end": "2026-12-11T00:00:00.000Z",
+              "chunk_index": 1
+            },
+            {
+              "index": 2,
+              "textSha256": "b65d60569298ff2f9bfa6e0a70a415009653f779f4aa633e433001455e37acd1",
+              "textLength": 19,
+              "fact_type": "world",
+              "tags": [
+                "scope:bot"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:bot"
+                ]
+              ],
+              "metadata": {
+                "legacy": "memory-md",
+                "source": "MEMORY.md",
+                "line": "7",
+                "undated": "true"
+              },
+              "mentioned_at": "2026-12-15T12:00:00.000Z",
+              "occurred_start": "2026-12-15T12:00:00.000Z",
+              "occurred_end": "2026-12-15T12:00:00.000Z",
+              "chunk_index": 2
+            }
+          ]
+        },
+        {
+          "id": "archive",
+          "kind": "archive",
+          "sourcePath": "workspaces/scout/memory/archive.md",
+          "sourceSha256": "3d858085b2bdaf3d3b2212b55576a6d94081f960d81c63fd60d4131b9d232e7e",
+          "sourceBytes": 78,
+          "lineCount": 1,
+          "createdAt": "2026-12-15T12:00:00.000Z",
+          "documentTags": [
+            "scope:bot"
+          ],
+          "originalTextSha256": "3d858085b2bdaf3d3b2212b55576a6d94081f960d81c63fd60d4131b9d232e7e",
+          "originalTextBytes": 78,
+          "chunkCount": 1,
+          "facts": [
+            {
+              "index": 0,
+              "textSha256": "b589a22dfce8557bd5cda2e916325861b841f16f8b798971cc45304e0ddf4afc",
+              "textLength": 17,
+              "fact_type": "world",
+              "tags": [
+                "scope:bot"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:bot"
+                ]
+              ],
+              "metadata": {
+                "origin": "archive",
+                "legacy": "archive",
+                "source": "memory/archive.md",
+                "line": "1"
+              },
+              "mentioned_at": "2026-11-01T00:00:00.000Z",
+              "occurred_start": "2026-11-01T00:00:00.000Z",
+              "occurred_end": "2026-11-01T00:00:00.000Z",
+              "chunk_index": 0
+            }
+          ]
+        },
+        {
+          "id": "log:2026-12-13",
+          "kind": "log",
+          "sourcePath": "workspaces/scout/memory/log/2026-12-13.md",
+          "sourceSha256": "79b818d3918d95f1395e9dd79f9cc24c22208086ba9230fbdda9b6153246340b",
+          "sourceBytes": 106,
+          "lineCount": 2,
+          "createdAt": "2026-12-15T12:00:00.000Z",
+          "documentTags": [
+            "scope:log",
+            "day:2026-12-13"
+          ],
+          "originalTextSha256": "79b818d3918d95f1395e9dd79f9cc24c22208086ba9230fbdda9b6153246340b",
+          "originalTextBytes": 106,
+          "chunkCount": 2,
+          "facts": [
+            {
+              "index": 0,
+              "textSha256": "229e117cac3dd8052832f5ba3648bf88def01c913ffb0b0786c0f132cce36c78",
+              "textLength": 14,
+              "fact_type": "experience",
+              "tags": [
+                "scope:log",
+                "day:2026-12-13"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:log",
+                  "day:*"
+                ]
+              ],
+              "metadata": {
+                "legacy": "memory-log",
+                "source": "memory/log/2026-12-13.md",
+                "day": "2026-12-13",
+                "time": "09:30"
+              },
+              "mentioned_at": "2026-12-13T09:30:00.000Z",
+              "occurred_start": "2026-12-13T09:30:00.000Z",
+              "occurred_end": "2026-12-13T09:30:00.000Z",
+              "chunk_index": 0
+            },
+            {
+              "index": 1,
+              "textSha256": "a90895c069991eb5a538e02070c4152dd1d5460295c93f3c1c65626137f679ed",
+              "textLength": 14,
+              "fact_type": "experience",
+              "tags": [
+                "scope:log",
+                "day:2026-12-13"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:log",
+                  "day:*"
+                ]
+              ],
+              "metadata": {
+                "legacy": "memory-log",
+                "source": "memory/log/2026-12-13.md",
+                "day": "2026-12-13",
+                "time": "10:15"
+              },
+              "mentioned_at": "2026-12-13T10:15:00.000Z",
+              "occurred_start": "2026-12-13T10:15:00.000Z",
+              "occurred_end": "2026-12-13T10:15:00.000Z",
+              "chunk_index": 1
+            }
+          ]
+        },
+        {
+          "id": "thread:t-1",
+          "kind": "thread",
+          "sourcePath": "workspaces/scout/memory/threads/t-1.md",
+          "sourceSha256": "b08fe2d05fd924166ad91b2454e6322d34ab4fce0b50679e4bf4f8db9e93a9dd",
+          "sourceBytes": 55,
+          "lineCount": 1,
+          "createdAt": "2026-12-15T12:00:00.000Z",
+          "documentTags": [
+            "scope:thread",
+            "tnote:t-1"
+          ],
+          "originalTextSha256": "b08fe2d05fd924166ad91b2454e6322d34ab4fce0b50679e4bf4f8db9e93a9dd",
+          "originalTextBytes": 55,
+          "chunkCount": 1,
+          "facts": [
+            {
+              "index": 0,
+              "textSha256": "002874754d72e7e2fd551e731f5947b08a0f165e337fb07757562090ba1a07be",
+              "textLength": 16,
+              "fact_type": "world",
+              "tags": [
+                "scope:thread",
+                "tnote:t-1"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:thread",
+                  "tnote:*"
+                ]
+              ],
+              "metadata": {
+                "threadId": "t-1",
+                "legacy": "thread-notes",
+                "source": "memory/threads/t-1.md",
+                "line": "1"
+              },
+              "mentioned_at": "2026-12-12T00:00:00.000Z",
+              "occurred_start": "2026-12-12T00:00:00.000Z",
+              "occurred_end": "2026-12-12T00:00:00.000Z",
+              "chunk_index": 0
+            }
+          ]
+        },
+        {
+          "id": "topic:travel.md",
+          "kind": "topic",
+          "sourcePath": "workspaces/scout/memory/travel.md",
+          "sourceSha256": "1d6b6735894a0c56d181b1131bca3b7520e3484e1aaac48a79a56bd1a87b23f5",
+          "sourceBytes": 186,
+          "lineCount": 9,
+          "createdAt": "2026-12-15T12:00:00.000Z",
+          "documentTags": [
+            "scope:bot"
+          ],
+          "originalTextSha256": "1d6b6735894a0c56d181b1131bca3b7520e3484e1aaac48a79a56bd1a87b23f5",
+          "originalTextBytes": 186,
+          "chunkCount": 2,
+          "facts": [
+            {
+              "index": 0,
+              "textSha256": "e10d6204b74424dc655e287a614e134e5584401f248b6fe9a7bde355875f159f",
+              "textLength": 34,
+              "fact_type": "world",
+              "tags": [
+                "scope:bot"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:bot"
+                ]
+              ],
+              "metadata": {
+                "legacy": "topic",
+                "source": "memory/travel.md",
+                "topic": "travel.md",
+                "title": "合成主题",
+                "description": "合成测试主题描述",
+                "aliases": "[\"合成别名\",\"tea\"]"
+              },
+              "mentioned_at": "2026-12-12T00:00:00.000Z",
+              "occurred_start": "2026-12-12T00:00:00.000Z",
+              "occurred_end": "2026-12-12T00:00:00.000Z",
+              "chunk_index": 0
+            },
+            {
+              "index": 1,
+              "textSha256": "3f3446c96a835527ed2ee5f81b9495c98751ffab2c021bb7122bb239b4fd3826",
+              "textLength": 8,
+              "fact_type": "world",
+              "tags": [
+                "scope:bot"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:bot"
+                ]
+              ],
+              "metadata": {
+                "legacy": "topic",
+                "source": "memory/travel.md",
+                "topic": "travel.md",
+                "title": "合成主题",
+                "description": "合成测试主题描述",
+                "aliases": "[\"合成别名\",\"tea\"]"
+              },
+              "mentioned_at": "2026-12-15T12:00:00.000Z",
+              "occurred_start": "2026-12-15T12:00:00.000Z",
+              "occurred_end": "2026-12-15T12:00:00.000Z",
+              "chunk_index": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bank": "mem-scout--room-r1",
+      "memoryId": "scout--room-r1",
+      "layer": "room",
+      "source": "workspaces/scout--room-r1",
+      "counts": {
+        "memoryMdLines": 1,
+        "topics": 0,
+        "logs": 0,
+        "threadNotes": 0,
+        "archive": 0,
+        "aboutMe": 0,
+        "learned": 0,
+        "documents": 1,
+        "facts": 1
+      },
+      "archive": {
+        "file": "archives/mem-scout--room-r1.zip",
+        "sha256": "58da00186117bfd7374efb67be71acc87a73887b5e1cadfa2a1664f0c995a7ed",
+        "bytes": 769,
+        "manifest": {
+          "schema_version": 1,
+          "source_bank_id": "mem-scout--room-r1",
+          "exported_at": "2026-12-16T02:00:00.000Z",
+          "document_count": 1,
+          "fact_count": 1,
+          "observation_count": 0,
+          "mental_model_count": 0,
+          "knowledge_page_count": 0,
+          "archive_type": "documents"
+        }
+      },
+      "documents": [
+        {
+          "id": "memory-md",
+          "kind": "memory-md",
+          "sourcePath": "workspaces/scout--room-r1/MEMORY.md",
+          "sourceSha256": "2124ec3e9e1e357953edc2bd5ac0ebd4c39b9476029c8c6a4c8418afc228fd74",
+          "sourceBytes": 55,
+          "lineCount": 1,
+          "createdAt": "2026-12-15T12:00:00.000Z",
+          "documentTags": [
+            "scope:bot"
+          ],
+          "originalTextSha256": "2124ec3e9e1e357953edc2bd5ac0ebd4c39b9476029c8c6a4c8418afc228fd74",
+          "originalTextBytes": 55,
+          "chunkCount": 1,
+          "facts": [
+            {
+              "index": 0,
+              "textSha256": "f414b6026084c51aefa3fddcd4f09780ab7c872b0ac47922f418a9a903e367b8",
+              "textLength": 16,
+              "fact_type": "world",
+              "tags": [
+                "scope:bot"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:bot"
+                ]
+              ],
+              "metadata": {
+                "legacy": "memory-md",
+                "source": "MEMORY.md",
+                "line": "1"
+              },
+              "mentioned_at": "2026-12-11T00:00:00.000Z",
+              "occurred_start": "2026-12-11T00:00:00.000Z",
+              "occurred_end": "2026-12-11T00:00:00.000Z",
+              "chunk_index": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bank": "user-owner",
+      "memoryId": "owner",
+      "layer": "user",
+      "source": "config.json",
+      "counts": {
+        "memoryMdLines": 0,
+        "topics": 0,
+        "logs": 0,
+        "threadNotes": 0,
+        "archive": 0,
+        "aboutMe": 1,
+        "learned": 1,
+        "documents": 2,
+        "facts": 2
+      },
+      "archive": {
+        "file": "archives/user-owner.zip",
+        "sha256": "b24e3ff69645e05227aa10d700bafb8a0083a1947e17c1e39e62896e5a43cc99",
+        "bytes": 1298,
+        "manifest": {
+          "schema_version": 1,
+          "source_bank_id": "user-owner",
+          "exported_at": "2026-12-16T02:00:00.000Z",
+          "document_count": 2,
+          "fact_count": 2,
+          "observation_count": 0,
+          "mental_model_count": 0,
+          "knowledge_page_count": 0,
+          "archive_type": "documents"
+        }
+      },
+      "documents": [
+        {
+          "id": "about-me",
+          "kind": "about-me",
+          "sourcePath": "config.json",
+          "sourceSha256": "abcafd86450505f1c88c141c86d84d5d67cd11d4ff7a9b4f39ed95e4402b66d7",
+          "sourceBytes": 272,
+          "lineCount": 2,
+          "createdAt": "2026-12-15T12:00:00.000Z",
+          "documentTags": [
+            "scope:user"
+          ],
+          "originalTextSha256": "f5761b350abaebf105d25229987707c4696fd8dce724cb33d6156d62ca4b8cc1",
+          "originalTextBytes": 136,
+          "chunkCount": 1,
+          "facts": [
+            {
+              "index": 0,
+              "textSha256": "916bf98d6b584775b9426af8c32567066523bcfa7d01000db78de323d07a8ae3",
+              "textLength": 32,
+              "fact_type": "world",
+              "tags": [
+                "scope:user"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:user"
+                ]
+              ],
+              "metadata": {
+                "legacy": "about-me",
+                "source": "config.profile.aboutMe",
+                "line": "1"
+              },
+              "mentioned_at": "2026-12-01T00:00:00.000Z",
+              "occurred_start": "2026-12-01T00:00:00.000Z",
+              "occurred_end": "2026-12-01T00:00:00.000Z",
+              "chunk_index": 0
+            }
+          ]
+        },
+        {
+          "id": "learned:learn-1",
+          "kind": "learned",
+          "sourcePath": "profile-learned.json",
+          "sourceSha256": "4f74ef8b453afdcee5ded5de386226e9a554e33946d406eb0b3b200f569fc254",
+          "sourceBytes": 388,
+          "lineCount": 1,
+          "createdAt": "2025-12-12T00:40:00.000Z",
+          "documentTags": [
+            "scope:user",
+            "kind:learned"
+          ],
+          "originalTextSha256": "b9bf58bff58f5801df039e5fa3e64fac44cfa13c973a92954838004982f420cd",
+          "originalTextBytes": 38,
+          "chunkCount": 1,
+          "facts": [
+            {
+              "index": 0,
+              "textSha256": "b9bf58bff58f5801df039e5fa3e64fac44cfa13c973a92954838004982f420cd",
+              "textLength": 16,
+              "fact_type": "world",
+              "tags": [
+                "scope:user",
+                "kind:learned"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:user"
+                ]
+              ],
+              "metadata": {
+                "legacy": "profile-learned",
+                "learned_id": "learn-1",
+                "bot_id": "scout",
+                "bot_name": "Scout",
+                "learned_at": "2025-12-12T00:40:00.000Z"
+              },
+              "mentioned_at": "2025-12-12T00:40:00.000Z",
+              "occurred_start": "2025-12-12T00:40:00.000Z",
+              "occurred_end": "2025-12-12T00:40:00.000Z",
+              "chunk_index": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bank": "user-p_aaaaaaaaaaaaaaaaaaaaaa",
+      "memoryId": "p_aaaaaaaaaaaaaaaaaaaaaa",
+      "layer": "user",
+      "source": "people/p_aaaaaaaaaaaaaaaaaaaaaa/about.json",
+      "counts": {
+        "memoryMdLines": 0,
+        "topics": 0,
+        "logs": 0,
+        "threadNotes": 0,
+        "archive": 0,
+        "aboutMe": 1,
+        "learned": 0,
+        "documents": 1,
+        "facts": 1
+      },
+      "archive": {
+        "file": "archives/user-p_aaaaaaaaaaaaaaaaaaaaaa.zip",
+        "sha256": "536b98d50ee81b6e717f59f02a834542a781b8ee7874ee7906943f98804c5339",
+        "bytes": 754,
+        "manifest": {
+          "schema_version": 1,
+          "source_bank_id": "user-p_aaaaaaaaaaaaaaaaaaaaaa",
+          "exported_at": "2026-12-16T02:00:00.000Z",
+          "document_count": 1,
+          "fact_count": 1,
+          "observation_count": 0,
+          "mental_model_count": 0,
+          "knowledge_page_count": 0,
+          "archive_type": "documents"
+        }
+      },
+      "documents": [
+        {
+          "id": "about-me",
+          "kind": "about-me",
+          "sourcePath": "people/p_aaaaaaaaaaaaaaaaaaaaaa/about.json",
+          "sourceSha256": "a70ef448b0a1cf3c6ad21eaea6a5831c395a557904c7a4c80499de6b894f82ce",
+          "sourceBytes": 77,
+          "lineCount": 1,
+          "createdAt": "2026-12-15T12:00:00.000Z",
+          "documentTags": [
+            "scope:user"
+          ],
+          "originalTextSha256": "fe12a2231246a9d8a275b4a36d0eb2c53f24d0b39672dad249e270c8cce83f34",
+          "originalTextBytes": 41,
+          "chunkCount": 1,
+          "facts": [
+            {
+              "index": 0,
+              "textSha256": "fe12a2231246a9d8a275b4a36d0eb2c53f24d0b39672dad249e270c8cce83f34",
+              "textLength": 17,
+              "fact_type": "world",
+              "tags": [
+                "scope:user"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:user"
+                ]
+              ],
+              "metadata": {
+                "legacy": "about-me",
+                "source": "people/p_aaaaaaaaaaaaaaaaaaaaaa/about.json",
+                "line": "1"
+              },
+              "mentioned_at": "2026-12-15T12:00:00.000Z",
+              "occurred_start": "2026-12-15T12:00:00.000Z",
+              "occurred_end": "2026-12-15T12:00:00.000Z",
+              "chunk_index": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "suppressed": {
+    "file": "suppressed.json",
+    "sha256": "4ecc9dc8b7ce1556f3b5ffaa86c4e9083dc5c446dd7cbea0e5f8fa4fe980c117",
+    "count": 1
+  },
+  "excluded": [
+    {
+      "path": "workspaces/scout/memory/scratch.txt",
+      "kind": "memory-unsupported",
+      "sha256": "bf4e77710578831f91b2b9b39f1ce1c284922f39118e2daf002bb218b763c856",
+      "bytes": 36,
+      "reason": "file is not a legacy memory import source"
+    },
+    {
+      "path": "memory-journal/scout.ndjson",
+      "kind": "journal",
+      "sha256": "806b6b81277d799c5155f044f8e76bed025a2ef6e654976044f775fa609dc54b",
+      "bytes": 44,
+      "reason": "journal is backup-only and not imported"
+    },
+    {
+      "path": "memory-upkeep.json",
+      "kind": "upkeep",
+      "sha256": "8088b6d49790d15342a1ecc5caf447a47fdf97eb9d64390ba680dedf725dbeb1",
+      "bytes": 33,
+      "reason": "upkeep state is backup-only and not imported"
+    },
+    {
+      "path": "memory-capture-pending.json",
+      "kind": "upkeep",
+      "sha256": "6831a587b9bb407a0b53c66b5888a55dfb24bdd5e80f7b9ed98483457d8a9ab6",
+      "bytes": 36,
+      "reason": "upkeep state is backup-only and not imported"
+    },
+    {
+      "path": "messages.db",
+      "kind": "messages-db",
+      "sha256": "782ba57694f79d37363d533c017543ddd6bff05bece1e6824ab35aad0cfcef78",
+      "bytes": 12288,
+      "reason": "old conversations and memory FTS are backup-only and not batch-imported"
+    }
+  ],
+  "skipped": [
+    {
+      "path": "workspaces/seed-bot/MEMORY.md",
+      "kind": "memory-md-seed",
+      "sha256": "0fe2c93ec8a02a38458bf1ccc86aa01a726a213107eb422308d1aeba2e278bee",
+      "bytes": 211,
+      "reason": "built-in seed template"
+    }
+  ]
+}

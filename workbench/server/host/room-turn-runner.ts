@@ -30,11 +30,10 @@ import { installedPlaybookInstructions } from "../installed-playbooks.ts";
 import { localComputerAllowed } from "../local-routing.ts";
 import { attachCustomMcp } from "../mcp-result-budget.ts";
 import { assertModelVariantSupported, memberTurnSelection } from "../member-turn.ts";
-import { beginMemoryTurn } from "../memory-journal.ts";
 import { escapeNotes, requestWorkOrigin } from "../peer-provenance.ts";
 import { reachablePeers, roomPeerRosterSystemPrompt, roomRosterLine } from "../peer-roster.ts";
-import { briefCrossingLabel, claimRecallCrossings } from "../recall-disclosure.ts";
-import { withRecalled } from "../recall.ts";
+import { briefCrossingLabel, claimRecallCrossings } from "../memory/disclosure.ts";
+import { withRecalled, memoryRulesPrompt, SESSION_SEARCH_SYSTEM_PROMPT } from "../memory/prompt.ts";
 import { recentWork, recentWorkPrompt } from "../recent-work.ts";
 import { redactSecretsInText } from "../redact.ts";
 import type { PersonName } from "../replies.ts";
@@ -66,7 +65,7 @@ import { extractContinuationImages, extractTurnImages, turnMedia } from "../turn
 import type { TurnOwner } from "../turn-resources.ts";
 import { personWaitingInRoom } from "../usage-caps.ts";
 import type { UnansweredApprovals } from "../waiting-on-person.ts";
-import { botSettingsFile, ensureWorkspace, memoryNotesPrompt, memoryRulesPrompt, SESSION_SEARCH_SYSTEM_PROMPT, supportsWorkspaceFiles, workspaceLocationsPrompt } from "../workspace.ts";
+import { botSettingsFile, ensureWorkspace, supportsWorkspaceFiles, workspaceLocationsPrompt } from "../workspace.ts";
 import type { HandedRun } from "./acting-person.ts";
 import type { BotFrameForm } from "./bot-frames.ts";
 import type { LiveGoalRun } from "./goal-cards.ts";
@@ -649,12 +648,12 @@ async function runClaimedGroupMemberTurn(
   const cwd = workspace && (cloudGuestOpened(threadId) || roomLinkLimited)
     ? ensureTaskWorkspaceWithSkills(bot.id, threadId, skillsHost.turnImports(bot, threadId, instance))
     : groupTurnCwd(workspace, () => store.pinGroupCwd(readyGroup.id, threadId));
-  assertRoomFolder(cwd); if (workspace && bot.memoryEnabled !== false) beginMemoryTurn(teamHost.layer(bot.id, threadId), threadId); if (workspace) { botBox.lend(bot.id, threadId, teamHost.layerDirs(bot.id, threadId)); }
+  assertRoomFolder(cwd); if (workspace) { botBox.lend(bot.id, threadId, teamHost.layerDirs(bot.id, threadId)); }
   {
     const drift = checkSoulDrift(bot.id, bot.soul ?? "", bot.soulHash ?? "");
     if (drift.drift !== Boolean(bot.soulDrift)) store.patchBot(bot.id, { soulDrift: drift.drift });
   }
-  const roomMemoryOpts = { managedWrites: Boolean(integrations.agents), fileTools: worksInWorkspace, enabled: bot.memoryEnabled !== false }, roomMemory = memoryNotesPrompt(teamHost.layer(bot.id, threadId), roomMemoryOpts) + teamHost.sharedNotesPrompt(bot.id, threadId);
+  const roomMemoryOpts = { managedWrites: Boolean(integrations.agents), fileTools: worksInWorkspace, enabled: bot.memoryEnabled !== false };
   const recentLines = recentWork(recentWorkSources(bot), bot, { userName: typeof userName === "string" ? userName : "the team", currentThreadId: threadId, ...recentWorkFilter(threadId) });
   recordTurnPlace(bot.id, threadId, (roomTeamComputer ? "cloud" : roomPlace?.vmTarget ? "vm" : surfaceOfComputerKind(roomComputerKind)) ?? (integrations.browser ? "browser" : null));
   const roomComputerPromptKind = resolveComputerPromptKind({
@@ -692,7 +691,7 @@ async function runClaimedGroupMemberTurn(
     { id: "recent", label: "Recent work", text: recentWorkPrompt(recentLines) },
     { id: "section-context", label: "Section context", text: sectionContextSystemPrompt(bot.section) },
     { id: "team-memory", label: "Team memory", text: "" },
-    { id: "memory-rules", label: "How memory works", text: memoryRulesPrompt(teamHost.layer(bot.id, threadId), roomMemoryOpts) }, { id: "memory", label: "Memory", text: roomMemory ? `\n${roomMemory.trim()}` : "" },
+    { id: "memory-rules", label: "How memory works", text: memoryRulesPrompt(bot.id, roomMemoryOpts) }, { id: "memory", label: "Memory", text: await deps.memoryPromptFor(bot.id, threadId, { memoryEnabled: bot.memoryEnabled !== false }) },
     { id: "skills", label: "Skills index", text: workspace ? skillsHost.skillsIndex(bot, threadId, instance, cwd ?? null)
       : skillsHost.vmProjectIndex(readyBot, threadId, instance, !CLOUD_HOME && !roomGuestConfined && !roomLinkLimited && integrations.agents?.env?.OMB_LOCAL_VM === "1" ? roomPlace?.vmTarget?.workspaceDir : undefined, readyGroup.cwd ?? null) },
     { id: "skill-instructions", label: "Skill instructions", text: renderSkillInstructions(selectedSkills, { includeRoot: Boolean(workspace) }) },
@@ -748,6 +747,8 @@ async function runClaimedGroupMemberTurn(
       ? liveGroup.turnTimeoutMinutes
       : store.groupTaskByThread(liveGroup.id, threadId)?.turnTimeoutMinutes,
   );
+  // A private chat reaches a room only through the explicit, disclosed session_search, never automatically.
+  const roomRecalled = cardContinuation ? "" : await autoRecallPrompt(bot, threadId, resolvedLatestImages.text, { conversations: false, userName });
   const outcome = await new Promise<GroupMemberTurnOutcome>((resolve) => {
     let done = false;
     let unsub = () => {};
@@ -808,8 +809,6 @@ async function runClaimedGroupMemberTurn(
     turnPromptBytes.set(threadId, { stable: Buffer.byteLength(roomSystem.stable), volatile: Buffer.byteLength(roomSystem.volatile) });
     runningTurnEngines.set(threadId, instance);
     const roomSelection = roomTakeover ? turnSelection : readyBot.modelSelection; roomLimits.dispatched(threadId, roomSelection);
-    // A private chat reaches a room only through the explicit, disclosed session_search, never automatically.
-    const roomRecalled = cardContinuation ? "" : autoRecallPrompt(bot, threadId, resolvedLatestImages.text, { conversations: false, userName });
     const turnApprovalMode = roomTurnApprovalMode(readyBot, threadId, orchestration);
     if (!done) releaseTurnLevel = roomTurnLevels.dispatched(threadId, readyBot.id, turnApprovalMode);
     const { reset: roomReset, displaced } = roomMemberContexts.dispatch(threadId, readyBot.id, instance.instanceId, cfg.context);

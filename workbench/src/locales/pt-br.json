@@ -10872,7 +10872,6 @@
   "server.outside.conversationFromOutside": "Esta conversa recebeu trabalho de fora, então este bot trabalha nela sem acesso ao terminal. Inicie uma nova conversa para usar todos os recursos do bot.",
   "server.outside.engineRefusal": "A IA deste bot não pode trabalhar dessa forma. {why}",
   "server.outside.engineRefusalOldConversation": "Esta conversa é de antes de o Cloud ser só seu, e a IA deste bot não pode trabalhar nela. Inicie uma nova conversa.",
-  "server.memory.movedNote": "Esta nota veio de onde o bot a guardava antes, então não é possível reverter a alteração aqui.",
   "server.email.moved": "{count} mensagem(ns) em {address} movida(s) para {mailbox}",
   "server.email.sent": "Enviado de {address}. Destinatários: {count}",
   "serverError.secret.mailboxAlreadyConnected": "Esta caixa de e-mail já foi conectada",

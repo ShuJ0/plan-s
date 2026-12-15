@@ -6,7 +6,6 @@ import { DATA_DIR } from "./config.ts";
 import { ensureSearchIndex } from "./cjk-search.ts";
 import { createAttachmentNameIndex } from "./message-db-attachment-names.ts";
 import { BOT_TEXT_MESSAGE_INDEXES_SQL } from "./message-db-bot-text-indexes.ts";
-import { ensureMemoryIndex } from "./message-db-memory-index.ts";
 
 export const DB_FILE = () => join(DATA_DIR, "messages.db");
 /** The rows the Today page reads, and among them the failed tool calls. JSON.stringify escapes every quote inside a
@@ -107,7 +106,6 @@ function open(): DatabaseSync {
   const notificationColumns = db.prepare("PRAGMA table_info(notification_log)").all() as Array<{ name: string }>;
   for (const added of ["for_person", "read_by", "cleared_by"]) if (!notificationColumns.some((column) => column.name === added)) db.exec(`ALTER TABLE notification_log ADD COLUMN ${added} TEXT`);
   ensureRecallIndex(db);
-  ensureMemoryIndex(db);
   return db;
 }
 

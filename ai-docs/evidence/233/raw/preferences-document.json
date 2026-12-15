@@ -1,0 +1,82 @@
+{
+  "remember": {
+    "ok": true,
+    "bank": "user-owner",
+    "documentId": "preferences",
+    "tags": [
+      "scope:user"
+    ],
+    "observationScopes": [
+      [
+        "scope:user"
+      ]
+    ],
+    "metadata": {
+      "botId": "scout",
+      "threadId": "t-1",
+      "kind": "preference",
+      "source": "memory_remember",
+      "scope": "user"
+    },
+    "response": {
+      "success": true,
+      "bank_id": "user-owner",
+      "items_count": 1,
+      "async": false,
+      "operation_id": null,
+      "operation_ids": null,
+      "usage": {
+        "input_tokens": 3615,
+        "output_tokens": 98,
+        "total_tokens": 3713,
+        "cached_tokens": 3456,
+        "thoughts_tokens": 21
+      }
+    }
+  },
+  "preferencesDoc": {
+    "id": "preferences",
+    "bank_id": "user-owner",
+    "original_text": "（合成测试 #233）偏好：回答尽量简短，先给结论",
+    "content_hash": "80906535a21927c9e4a05fe9c08c50f96e75b6d25e62a3e161d70dff89f70e3e",
+    "created_at": "2026-12-15T18:45:38.226008+00:00",
+    "updated_at": "2026-12-15T18:45:38.226008+00:00",
+    "memory_unit_count": 1,
+    "nodes_by_fact_type": {
+      "world": 1,
+      "experience": 0,
+      "observation": 0
+    },
+    "tags": [
+      "scope:user"
+    ],
+    "document_metadata": {
+      "kind": "preference",
+      "botId": "scout",
+      "scope": "user",
+      "source": "memory_remember",
+      "threadId": "t-1"
+    },
+    "retain_params": {
+      "metadata": {
+        "kind": "preference",
+        "botId": "scout",
+        "scope": "user",
+        "source": "memory_remember",
+        "threadId": "t-1"
+      },
+      "event_date": "2026-12-16T10:00:00+00:00",
+      "observation_scopes": [
+        [
+          "scope:user"
+        ]
+      ]
+    },
+    "observation_scopes": [
+      [
+        "scope:user"
+      ]
+    ],
+    "attachments": null
+  }
+}

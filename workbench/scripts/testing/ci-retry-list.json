@@ -45,7 +45,7 @@
     },
     {
       "file": "server/lending-memory.test.ts",
-      "test": "a bot's memory and a lent Mac (server/lending-memory.ts) > fingerprints the instruction files an engine reads in each working folder and the folders above it",
+      "test": "a lent Mac and the retired legacy memory files > does not include frozen MEMORY.md or memory/** in snapshots",
       "owner": "ShuJ0",
       "reason": "Failed 8 runs (7 branches, 2 main runs) since Sep 24, Windows; same commit later green.",
       "since": "2026-10-08"

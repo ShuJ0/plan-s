@@ -9,7 +9,7 @@ import { meetingsUnavailablePrompt } from "./meetings/prompt.ts";
 import { replyHabitsPrompt } from "./reply-habits.ts";
 import { setupSystemPrompt } from "./setup-mode.ts";
 import { computerSelectionPrompt } from "./surface.ts";
-import { memoryRulesPrompt, workspaceDir } from "./workspace.ts";
+import { memoryRulesPrompt } from "./memory/prompt.ts";
 import {
   AGENTS_TOOL_BRIDGE_PROMPT, CREDENTIAL_PROMPT, PROFILE_PROMPT, SIGN_IN_PROMPT, TEAM_MEMORY_PROMPT, TRIGGER_PROMPT, botPersona, buildSystemPrompt,
   computerPrompt, longCommandsPrompt, type ComputerPromptKind, type PromptPart,
@@ -50,7 +50,7 @@ async function measured(): Promise<Record<string, number>> {
     "sign-in": bytes(SIGN_IN_PROMPT),
     "chief-of-staff": bytes(chief),
     // The bot's own memory paths vary with the data folder, so they count as empty strings here.
-    "memory-rules": bytes(memoryRulesPrompt(BOT.id, { managedWrites: true }).replaceAll(JSON.stringify(workspaceDir(BOT.id)).slice(0, -1), "\"")),
+    "memory-rules": bytes(memoryRulesPrompt(BOT.id, { managedWrites: true })),
     ...Object.fromEntries(directChatParts(true).map((part) => [part.id, bytes(part.text)])),
     ...Object.fromEntries(KINDS.map((kind) => [`computer:${kind}`, bytes(computerPrompt(kind) + longCommandsPrompt(kind))])),
     "claude:direct-chat": bytes(chat.stable),
@@ -75,7 +75,7 @@ const PROMPT_BUDGET_BASELINE: Record<string, number> = {
   "sign-in": 2552,
   "chief-of-staff": 4856,
   // +290 on purpose: how to do one kind of task (format, required fields, corrections) goes in that task's skill, not MEMORY.md.
-  "memory-rules": 2338,
+  "memory-rules": 1061,
   "setup": 2396,
   "meetings": 268,
   "computer-selection": 1269,

@@ -42,7 +42,7 @@ export interface PeopleAbout {
   saveProfile(person: string, patch: PersonProfilePatch): PersonProfile;
 }
 
-export function createPeopleAbout(dataDir: string): PeopleAbout {
+export function createPeopleAbout(dataDir: string, options: { writeAbout?: (person: string, text: string) => void } = {}): PeopleAbout {
   const folder = (person: string) => {
     if (!PERSON.test(person)) throw new Error("not a person key");
     return join(dataDir, "people", person);
@@ -70,10 +70,10 @@ export function createPeopleAbout(dataDir: string): PeopleAbout {
       }
     },
     write(person, aboutMe) {
-      const path = join(folder(person), "about.json");
+      if (!PERSON.test(person)) throw new Error("not a person key");
       const text = aboutMe.replace(/\r\n/g, "\n").trim().slice(0, ABOUT_ME_MAX);
-      ensureFolder(person);
-      writeFileAtomic(path, JSON.stringify({ version: 1, aboutMe: text }) + "\n", { mode: 0o600 });
+      // About me lives in the Hindsight user bank; the legacy about.json file is frozen read-only.
+      options.writeAbout?.(person, text);
       return text;
     },
     profile: readProfile,

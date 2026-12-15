@@ -11,22 +11,15 @@ import { builtInBrowserEnabled } from "../../config.ts";
 import { handoffSurface, HANDOFF_BROWSER_ONLY } from "../../host/handoff-browser.ts";
 import { internalBodyRefusal } from "../../host/internal-body-ids.ts";
 import { OUTSIDE_STAYS_HERE } from "../../host/outside-lineage.ts";
-import { ownersOwnAsk } from "../../memory-forget.ts";
+import { MEMORY_TOOL_NAMES } from "../../memory/tool-definitions.ts";
+import { readableChatThreads } from "../../memory/policy.ts";
 import { parseSurface, surfaceLabel } from "../../surface.ts";
-import { scopedMemoryUpdate } from "../../thread-notes.ts";
 import { TOOL_RESULT_MAX_CHARS } from "../../tool-results.ts";
 import { TURN_ENDED_REFUSAL } from "../../turn-dispatch-guard.ts";
-import { memorySourceLabel, appendMemoryLog } from "../../workspace.ts";
 
 export const toolsStage: InternalStage = async (request) => {
   const { req, res, url, path, method, json, readBody, readInternalBody, requireActiveInternalCapability, internalCapability, internalSender } = request;
-  const { store, internalCapabilityIsActive, computerSelectionTurns, directRequestOwners, CLOUD_HOME, cloudHomePlaceRefusal, selectableComputers, computerPreviewSurface, cfg, CLOUD_TEAM, autoVmClaims, selectTurnPlace, lateToolResults, ingestEngineHook, toolResults, connectorThread, chatApps, messageFileRootsForThread, attachmentVmForTurn, cloudGuestDriven, handoffs, CLOUD_PERSONAL, cloudHomeOwnTurnRefusal, cloudLendingTurn, outsideWrites, roomFeedsBot, lendingMemory, teamHost, aboutMeFacts, personPreference, threadScoped, threadSaveLines, browserIntegration, browserSeats, claimTurnResource, uploadPaths, attachmentNameInThread, browserRuntime, currentBrowserSession, liveTurnByThread } = request.deps;
-
-  const memorySource = (): string => memorySourceLabel({
-    room: store.groupByThread(internalCapability.threadId),
-    task: store.taskByThread(internalSender.id, internalCapability.threadId),
-    threadId: internalCapability.threadId,
-  });
+  const { store, internalCapabilityIsActive, computerSelectionTurns, directRequestOwners, CLOUD_HOME, cloudHomePlaceRefusal, selectableComputers, computerPreviewSurface, cfg, autoVmClaims, selectTurnPlace, lateToolResults, ingestEngineHook, toolResults, connectorThread, chatApps, messageFileRootsForThread, attachmentVmForTurn, cloudGuestDriven, handoffs, CLOUD_PERSONAL, cloudHomeOwnTurnRefusal, cloudLendingTurn, roomFeedsBot, teamHost, memoryRuntime, threadReadableFrom, outsideLineage, browserIntegration, browserSeats, claimTurnResource, uploadPaths, attachmentNameInThread, browserRuntime, currentBrowserSession, liveTurnByThread } = request.deps;
   if (path === "/api/internal/computer/select" && (method === "GET" || method === "POST")) {
     const source = computerSelectionTurns.get(internalCapability.threadId);
     const bot = store.projectBotForTask(internalSender.id, internalCapability.threadId);
@@ -99,36 +92,50 @@ export const toolsStage: InternalStage = async (request) => {
       ? json(res, 201, { messageId: result.messageId, ...("masked" in result && result.masked ? { masked: true } : {}), ...("leftOut" in result && result.leftOut ? { leftOut: result.leftOut } : {}) })
       : json(res, result.status, { error: result.error });
   }
-  // Notes from a room fewer people can see than this bot would carry its words to everyone who can see the bot.
-  if ((path === "/api/internal/memory" || path === "/api/internal/memory/log") && method === "POST") {
+  // The five Hindsight memory tools run here through the memory runtime; no legacy memory file endpoint remains.
+  if (method === "POST" && path === "/api/internal/memory-tool") {
+    const body = await readInternalBody();
+    const tool = body && typeof body === "object" ? (body as { tool?: unknown }).tool : undefined;
+    const args = body && typeof body === "object" ? (body as { args?: unknown }).args ?? {} : {};
+    if (typeof tool !== "string" || !(MEMORY_TOOL_NAMES as readonly string[]).includes(tool)) {
+      return json(res, 400, { error: "unsupported memory tool" });
+    }
+    const mutating = tool === "memory_remember" || tool === "memory_forget";
+    const memoryEnabled = internalSender.memoryEnabled !== false;
     // On a Cloud home only a provably-owner conversation writes memory: it loads into the owner's turns and can reach a lent Mac.
-    if (CLOUD_PERSONAL && cloudHomeOwnTurnRefusal(cloudLendingTurn(internalCapability)) !== null) {
-      return json(res, 403, { error: "Notes can only be saved from a conversation that only the owner of this Cloud has written in." });
+    if (mutating && CLOUD_PERSONAL && cloudHomeOwnTurnRefusal(cloudLendingTurn(internalCapability)) !== null) {
+      return json(res, 403, { error: "Memory can only be saved from a conversation that only the owner of this Cloud has written in." });
     }
-    if (internalSender.memoryEnabled === false) {
-      return json(res, 403, { error: "Memory is disabled for this bot." });
-    }
-    if (cloudGuestDriven(internalCapability.threadId)) {
-      const proposed = path.endsWith("/log") ? { status: 403, body: { error: OUTSIDE_STAYS_HERE } } : outsideWrites.submitMemory(internalSender, internalCapability.threadId, await readInternalBody());
-      return json(res, proposed.status, proposed.body);
+    if (mutating && cloudGuestDriven(internalCapability.threadId)) {
+      return json(res, 403, { error: OUTSIDE_STAYS_HERE });
     }
     const room = store.groupByThread(internalCapability.threadId);
-    if (room && !roomFeedsBot(room, internalSender)) {
+    if (mutating && room && !roomFeedsBot(room, internalSender)) {
       return json(res, 403, { error: "This room is visible to fewer people than you are, so notes from it can't go into your memory. Keep them in the room." });
     }
-  }
-  const ownersWrite = async <T,>(write: () => T): Promise<T> => lendingMemory ? lendingMemory.trustedWriteLater(internalSender.id, write) : write();
-  if (method === "POST" && path === "/api/internal/memory") {
-    const body = await readInternalBody();
-    const ownersAsk = CLOUD_TEAM || (!store.groupByThread(internalCapability.threadId) && ownersOwnAsk(store.activePath(internalCapability.threadId)));
-    const result = await ownersWrite(() => scopedMemoryUpdate(teamHost.layer(internalSender.id, internalCapability.threadId), body, { source: memorySource(), aboutMe: ownersAsk ? aboutMeFacts : null,
-      prefer: body?.action === "prefer" ? personPreference.target(internalCapability, internalSender) : null }, threadScoped(internalSender.id, internalCapability.threadId) ? { botId: internalSender.id, threadId: internalCapability.threadId } : null)); if (result.ok && "scope" in result) threadSaveLines.saved(internalCapability.threadId);
-    return json(res, result.ok ? 200 : result.code === "conflict" ? 409 : 400, result);
-  }
-  if (method === "POST" && path === "/api/internal/memory/log") {
-    const body = await readInternalBody();
-    const result = await ownersWrite(() => appendMemoryLog(teamHost.layer(internalSender.id, internalCapability.threadId), body.text, { source: memorySource() }));
-    return json(res, result.ok ? 200 : 400, result);
+    const current = internalCapability.threadId;
+    const { roomByThread, ownThreads } = request.deps.recallThreads(internalSender, internalCapability);
+    const candidates = [...new Set([current, ...ownThreads, ...roomByThread.keys()])];
+    const chatThreadIds = readableChatThreads({
+      threadId: current,
+      candidates,
+      readableFrom: (other) => threadReadableFrom(current)(other),
+      mayReach: (other, thread) => outsideLineage.mayReach(other, thread),
+    });
+    const messages = {
+      readMessage: (threadId: string, messageId: string) => {
+        const line = store.messagesFor(threadId).find((message) => message.id === messageId);
+        return line ? { text: line.text ?? "", role: line.role, ...(typeof line.at === "number" ? { at: line.at } : {}) } : null;
+      },
+    };
+    const input = { botId: internalSender.id, threadId: current, memoryEnabled, chatThreadIds, messages };
+    let result: unknown;
+    if (tool === "memory_remember") result = await memoryRuntime.remember(args as Parameters<typeof memoryRuntime.remember>[0], input);
+    else if (tool === "memory_recall") result = await memoryRuntime.recall(args as Parameters<typeof memoryRuntime.recall>[0], input);
+    else if (tool === "memory_reflect") result = await memoryRuntime.reflect(args as Parameters<typeof memoryRuntime.reflect>[0], input);
+    else if (tool === "memory_forget") result = await memoryRuntime.forget(args as Parameters<typeof memoryRuntime.forget>[0], input);
+    else result = await memoryRuntime.sessionSearch(args as Parameters<typeof memoryRuntime.sessionSearch>[0], input);
+    return json(res, 200, result);
   }
   if (method === "POST" && path === "/api/internal/browser/mcp") {
     const body = await readInternalBody();

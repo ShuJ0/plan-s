@@ -7,7 +7,7 @@ import { type Audience, baseBotId, layerAudience, layerId, mayRead, memberAudien
 import type { CloudTeam, TeamRole } from "../cloud-team.ts";
 import { createPeopleAbout, type PeopleAbout, type PersonProfilePatch, type SeedField } from "../people-about.ts";
 import { personKey } from "../person-key.ts";
-import { ensureWorkspace, loadMemory, workspaceDir } from "../workspace.ts";
+import { ensureWorkspace, workspaceDir } from "../workspace.ts";
 import type { EngineHomes } from "../engine-homes/engine-homes.ts";
 import { storeThreads, type StoreBotThreads } from "../engine-homes/migrate.ts";
 import type { ConversationShares } from "./conversation-shares.ts";
@@ -34,6 +34,8 @@ export interface CloudTeamHostDeps {
   box?: { scopeAudiences(scope: BoxAudienceScope | null): void };
   /** The team's shared folder in each bot's boxes (server/host/team-files-host.ts). */
   teamFiles?: TeamBoxScopeDeps["teamFiles"];
+  /** About me writes go to the Hindsight user bank; legacy about.json is frozen read-only. */
+  writeAbout?(person: string, text: string): void;
 }
 
 export interface TeamSessionInfo { id: string; name: string; role: TeamRole }
@@ -49,7 +51,7 @@ type MemberSession = { id: string; email?: string };
 
 export function createCloudTeamHost(deps: CloudTeamHostDeps) {
   const team = deps.team;
-  const people: PeopleAbout = createPeopleAbout(deps.dataDir);
+  const people: PeopleAbout = createPeopleAbout(deps.dataDir, deps.writeAbout ? { writeAbout: deps.writeAbout } : {});
   const audienceOf = (threadId: string): Audience => (team ? deps.shares?.audienceOf(threadId) : null)
     ?? threadAudienceFrom({ room: deps.store.groupByThread(threadId)?.id, starter: deps.starters.get(threadId), markers: deps.markers });
   /** The person an audience is private to; a conversation shared with one person is nobody's own. */
@@ -137,11 +139,9 @@ export function createCloudTeamHost(deps: CloudTeamHostDeps) {
     /** The team's notes, read-only, for a turn that writes elsewhere (a room's or a member's layer), and that the box
      * keeps the team's folder read-only for it, so a refused write there is never a surprise. */
     sharedNotesPrompt(botId: string, threadId: string): string {
+      // Team shared notes live in the mem-<botId> Hindsight bank and arrive through the Memory section.
       if (!team || layer(botId, threadId) === botId) return "";
-      const readOnly = `\n\nYour shared folder (${workspaceDir(botId)}) holds ${team.name}'s notes and skills: in this conversation they are read-only, and writing there fails. Save what you learn here with your memory tools, and make files in your working folder.`;
-      const shared = loadMemory(botId);
-      if (!shared) return readOnly;
-      return `${readOnly}\n\n${team.name}'s shared notes with you (read-only here; what you save in this conversation stays with it):\n${shared.text}`;
+      return `\n\nYour shared folder (${workspaceDir(botId)}) holds ${team.name}'s notes and skills: in this conversation they are read-only, and writing there fails. Save what you learn here with your memory tools, and make files in your working folder.`;
     },
     /** "About the user" for a turn: on a team only a member's own, with their name, in their own conversations; the
      * server's profile otherwise. */

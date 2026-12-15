@@ -58,7 +58,7 @@ describe("presets in New bot", () => {
     ]);
   });
 
-  it("creates the bot with the preset, leaving the preset's skills and notes to the server", async () => {
+  it("creates the bot with the preset, leaving its skills to the server and writing no legacy memory files", async () => {
     const draft = new BotCreationDraft({
       ...EMPTY_BOT_DEFAULTS,
       memory: { "MEMORY.md": "defaults index", "memory/other.md": "kept" },
@@ -79,7 +79,7 @@ describe("presets in New bot", () => {
     }) as unknown as typeof api;
     await createConfiguredBot(draft, request, persistBotUpdate);
     expect(calls[0]).toMatchObject({ path: "POST /api/bots", body: { preset: "p1", name: "Sky", useDefaults: false } });
-    expect(calls.filter((call) => call.path.endsWith("/memory/file")).map((call) => call.body.path)).toEqual(["memory/other.md"]);
+    expect(calls.filter((call) => call.path.endsWith("/memory/file"))).toEqual([]);
     expect(calls.filter((call) => call.path.endsWith("/skill-template")).map((call) => call.body.name)).toEqual(["follow-up"]);
     draft.choosePreset(undefined);
     calls.length = 0;

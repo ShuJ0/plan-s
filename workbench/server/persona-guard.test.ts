@@ -107,7 +107,7 @@ describe("functional clauses stay while identity sentences change", () => {
     expect(prompt.split("\n")[0]).toBe("Serve as Bob's Chief of Staff: their one point of contact. The bots that report to Bob, in every department, are your team: you direct their work, and their incidents come to you.");
     for (const clause of [
       "Do the work yourself, bring in a teammate when one fits the job, and return one concise consolidated answer. Never invent a teammate's progress or result. Normal permission and approval rules still apply.",
-      "A standing preference the person states for all their bots (where reminders go, how replies should sound) is one line you save yourself with memory_update action prefer: every bot reads it. Never send it to each bot with coordinate_bots.",
+      "A standing preference the person states for all their bots (where reminders go, how replies should sound) is one line you save yourself with memory_remember scope=user kind=preference: every bot reads it. Never send it to each bot with coordinate_bots.",
       "Incidents: when a teammate's run fails, stalls or cannot start, Workbench reports it to you in your \"Problems to look at\" thread with a link to the thread.",
       "Every other bot on this team, in any department, is reachable too: consult it or hand it work with coordinate_bots whenever a job needs it, without asking anyone to set anything up.",
     ]) expect(prompt).toContain(clause);

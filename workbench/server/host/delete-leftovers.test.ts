@@ -48,7 +48,6 @@ function fixture(over: Partial<DeleteLeftoversDeps> = {}) {
     keptAttachments: () => kept,
     deleteAttachments: (names) => { for (const name of names) rmSync(join(dataDir, "attachments", name)); },
     engineFolders: () => engineSessionFolders(dataDir, [{ HOME: home }]),
-    layers: { journalFile: (layer) => join(dataDir, "memory-journal", `${layer}.ndjson`), forget: (layer) => { forgotten.push(layer); } },
     defer: () => {},
     warn: (line) => { warnings.push(line); },
     ...over,
@@ -261,7 +260,7 @@ describe("a deleted bot", () => {
     const mine = [
       put(join(dataDir, "checkpoints", "scout", "0123456789abcdef", ".git", "HEAD")),
       put(join(dataDir, "box-uploads", "scout", "t1", upload(1))),
-      ...layers.flatMap((layer) => [put(join(dataDir, "workspaces", layer, "memory", "notes.md")), put(join(dataDir, "memory-journal", `${layer}.ndjson`))]),
+      ...layers.map((layer) => put(join(dataDir, "workspaces", layer, "memory", "notes.md"))),
     ];
     const others = [
       put(join(dataDir, "checkpoints", "scout-two", "0123456789abcdef", ".git", "HEAD")),
@@ -273,7 +272,7 @@ describe("a deleted bot", () => {
     await deleteBot("scout");
     expect(mine.filter(existsSync)).toEqual([]);
     expect(others.filter((path) => !existsSync(path))).toEqual([]);
-    expect(forgotten.sort()).toEqual([...layers].sort());
+    expect(forgotten).toEqual([]);
   });
 
   it("leaves its checkpoints in place until no git is running on them, then takes them", async () => {

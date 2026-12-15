@@ -1120,43 +1120,119 @@
       }
     },
     {
-      "name": "memory_update",
+      "name": "memory_remember",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
         "properties": {
-          "action": {
-            "type": "string",
-            "enum": [
-              "append",
-              "replace",
-              "remove",
-              "supersede",
-              "forget",
-              "prefer"
-            ]
-          },
-          "text": {
+          "content": {
             "type": "string"
-          },
-          "old_text": {
-            "type": "string"
-          },
-          "until": {
-            "type": "string",
-            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
           "scope": {
             "type": "string",
             "enum": [
+              "everywhere",
               "thread",
-              "everywhere"
+              "user"
             ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "preference",
+              "log"
+            ]
+          },
+          "expires_at": {
+            "type": "string"
           }
         },
         "required": [
-          "action"
+          "content"
         ]
+      }
+    },
+    {
+      "name": "memory_recall",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 100
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "memory_reflect",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "max_tokens": {
+            "type": "integer",
+            "minimum": 100
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "memory_forget",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "about": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "about"
+        ]
+      }
+    },
+    {
+      "name": "session_search",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "since": {
+            "type": "string"
+          },
+          "until": {
+            "type": "string"
+          },
+          "thread_id": {
+            "type": "string"
+          },
+          "message_id": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "maximum": 25
+          }
+        },
+        "required": []
       }
     },
     {
@@ -1179,58 +1255,6 @@
           "bot_id",
           "thread_id"
         ]
-      }
-    },
-    {
-      "name": "memory_log",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "text": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "text"
-        ]
-      }
-    },
-    {
-      "name": "session_search",
-      "inputSchema": {
-        "type": "object",
-        "additionalProperties": false,
-        "properties": {
-          "query": {
-            "type": "string"
-          },
-          "since": {
-            "type": "string"
-          },
-          "until": {
-            "type": "string"
-          },
-          "limit": {
-            "type": "integer"
-          },
-          "scope": {
-            "type": "string",
-            "enum": [
-              "all",
-              "conversations",
-              "memory",
-              "team",
-              "threads"
-            ]
-          },
-          "thread_id": {
-            "type": "string"
-          },
-          "message_id": {
-            "type": "string"
-          }
-        }
       }
     },
     {

@@ -9,10 +9,11 @@ import type { AppConfig } from "./config.ts";
 import type { ProviderAdapter } from "./contracts.ts";
 import { hasSetupChoices, setupChoices } from "./initial-greeting.ts";
 import { isPickedBotName } from "./names.ts";
-import { LEARNED_LINE } from "./profile-learned.ts";
 import { openSetupOffer, type SetupRequestStore } from "./setup-request.ts";
 import type { SideJobText } from "./side-jobs.ts";
 import type { BotRecord, Message, Store } from "./store.ts";
+
+const LEARNED_LINE = /^\s*-\s*\d{4}-\d{2}-\d{2} · learned by [^·\n]* · /;
 
 export interface SuggestionFacts {
   /** As typed; absent when it is blank or the server picked it (isPickedBotName). */

@@ -1,0 +1,66 @@
+{
+  "bots.json": {
+    "sha256": "1cd7b1361bc2ded8602f626c5ed62f321bbe72d78813f6e3aabc17fb4628e13a",
+    "bytes": 51
+  },
+  "config.json": {
+    "sha256": "abcafd86450505f1c88c141c86d84d5d67cd11d4ff7a9b4f39ed95e4402b66d7",
+    "bytes": 272
+  },
+  "memory-capture-pending.json": {
+    "sha256": "6831a587b9bb407a0b53c66b5888a55dfb24bdd5e80f7b9ed98483457d8a9ab6",
+    "bytes": 36
+  },
+  "memory-journal/scout.ndjson": {
+    "sha256": "806b6b81277d799c5155f044f8e76bed025a2ef6e654976044f775fa609dc54b",
+    "bytes": 44
+  },
+  "memory-upkeep.json": {
+    "sha256": "8088b6d49790d15342a1ecc5caf447a47fdf97eb9d64390ba680dedf725dbeb1",
+    "bytes": 33
+  },
+  "messages.db": {
+    "sha256": "782ba57694f79d37363d533c017543ddd6bff05bece1e6824ab35aad0cfcef78",
+    "bytes": 12288
+  },
+  "people/p_aaaaaaaaaaaaaaaaaaaaaa/about.json": {
+    "sha256": "a70ef448b0a1cf3c6ad21eaea6a5831c395a557904c7a4c80499de6b894f82ce",
+    "bytes": 77
+  },
+  "profile-learned.json": {
+    "sha256": "4f74ef8b453afdcee5ded5de386226e9a554e33946d406eb0b3b200f569fc254",
+    "bytes": 388
+  },
+  "workspaces/scout/MEMORY.md": {
+    "sha256": "107f7ece295bd119efb64dc059c60eace224bbbfe3cb12215173d767128c6953",
+    "bytes": 382
+  },
+  "workspaces/scout/memory/archive.md": {
+    "sha256": "3d858085b2bdaf3d3b2212b55576a6d94081f960d81c63fd60d4131b9d232e7e",
+    "bytes": 78
+  },
+  "workspaces/scout/memory/log/2026-12-13.md": {
+    "sha256": "79b818d3918d95f1395e9dd79f9cc24c22208086ba9230fbdda9b6153246340b",
+    "bytes": 106
+  },
+  "workspaces/scout/memory/scratch.txt": {
+    "sha256": "bf4e77710578831f91b2b9b39f1ce1c284922f39118e2daf002bb218b763c856",
+    "bytes": 36
+  },
+  "workspaces/scout/memory/threads/t-1.md": {
+    "sha256": "b08fe2d05fd924166ad91b2454e6322d34ab4fce0b50679e4bf4f8db9e93a9dd",
+    "bytes": 55
+  },
+  "workspaces/scout/memory/travel.md": {
+    "sha256": "1d6b6735894a0c56d181b1131bca3b7520e3484e1aaac48a79a56bd1a87b23f5",
+    "bytes": 186
+  },
+  "workspaces/scout--room-r1/MEMORY.md": {
+    "sha256": "2124ec3e9e1e357953edc2bd5ac0ebd4c39b9476029c8c6a4c8418afc228fd74",
+    "bytes": 55
+  },
+  "workspaces/seed-bot/MEMORY.md": {
+    "sha256": "0fe2c93ec8a02a38458bf1ccc86aa01a726a213107eb422308d1aeba2e278bee",
+    "bytes": 211
+  }
+}

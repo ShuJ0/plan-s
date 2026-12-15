@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import { buildTurnDigest, digestPromptLine, renderDigest, type TurnDigest } from "./digest.ts";
-import type { MemoryJournalEntry } from "./memory-journal.ts";
 import type { Message } from "./store.ts";
 
 const activity = (name: string, ok: boolean | undefined, summary?: string, turnId = "turn-1"): Message => ({
@@ -11,11 +10,6 @@ const activity = (name: string, ok: boolean | undefined, summary?: string, turnI
   at: 1,
   turnId,
   tool: { name, ok, summary, itemId: `tool-${Math.random()}` },
-});
-
-const journal = (path: string, kind: MemoryJournalEntry["kind"]): MemoryJournalEntry => ({
-  id: "j1", at: 1, botId: "dev", path, actor: "bot", via: "turn", threadId: "t1", kind,
-  beforeHash: null, afterHash: "x", before: null, diff: "", added: 1, removed: 0, canRevert: true,
 });
 
 const base = {
@@ -38,7 +32,7 @@ describe("buildTurnDigest", () => {
         activity("Read", true, "src/a.ts"),
         activity("Edit", true, "src/a.ts"),
       ],
-      memory: [],
+      
     });
     expect(d.tools).toEqual([
       { name: "Bash", count: 2, failed: 1, sample: "pnpm test" },
@@ -57,7 +51,7 @@ describe("buildTurnDigest", () => {
         activity('/bin/zsh -lc "rg -n todo src/"', true, "rg -n todo src/"),
         activity("list_routines", true),
       ],
-      memory: [],
+      
     });
     expect(d.tools).toEqual([
       { name: "shell", count: 2, failed: 0, sample: "jq '.routines[]?' routines.json" },
@@ -73,12 +67,12 @@ describe("buildTurnDigest", () => {
         activity('cp "/Users/someone/.openmausbot/task-workspaces/9d6ab24f-15b8-45e2/out.png" ~/Desktop/', true, "cp out.png ~/Desktop/"),
         activity("swift -e 'import AppKit\n// Target 1080 × 1080\nlet size = NSSize(width: 1080, height: 1080)'", true, "swift -e …"),
         activity("swift -e 'import AppKit\nlet canvas = NSImage()'", true, "swift -e …"),
-        activity("memory_update", true),
+        activity("memory_remember", true),
       ],
-      memory: [],
+      
     });
     const line = renderDigest(d);
-    expect(line).toContain("tools: shell ×3, memory_update ×1");
+    expect(line).toContain("tools: shell ×3, memory_remember ×1");
     expect(line).not.toContain("/Users/");
     expect(line).not.toContain("swift");
   });
@@ -87,7 +81,7 @@ describe("buildTurnDigest", () => {
     const d = buildTurnDigest({
       ...base,
       activities: [activity("Bash", true, "ls", "turn-0"), { ...activity("Bash", true, "pwd"), tool: undefined }, { ...activity("status", true), tool: { name: "context compacted", ok: true } }],
-      memory: [],
+      
     });
     expect(d.tools).toEqual([]);
   });
@@ -96,36 +90,22 @@ describe("buildTurnDigest", () => {
     const activities = Array.from({ length: 10 }, (_, i) =>
       Array.from({ length: i + 1 }, () => activity(`tool${i}`, true)),
     ).flat();
-    const d = buildTurnDigest({ ...base, activities, memory: [] });
+    const d = buildTurnDigest({ ...base, activities });
     expect(d.tools).toHaveLength(8);
     expect(d.tools[0]).toMatchObject({ name: "tool9", count: 10 });
     expect(d.toolsDropped).toBe(2);
     expect(d.toolCalls).toBe(55);
   });
 
-  it("maps memory journal rows to path + kind and carries files from the checkpoint diff", () => {
-    const d = buildTurnDigest({
-      ...base,
-      activities: [],
-      memory: [journal("MEMORY.md", "edited"), journal("memory/clients.md", "created")],
-      files: { changed: ["src/retry.ts"], added: ["docs/notes.md"], deleted: [] },
-    });
-    expect(d.memory).toEqual([
-      { path: "MEMORY.md", kind: "updated" },
-      { path: "memory/clients.md", kind: "created" },
-    ]);
-    expect(d.files).toEqual({ changed: ["src/retry.ts"], added: ["docs/notes.md"], deleted: [] });
-  });
-
   it("keeps only the first sentence of the reply, capped at 200 characters", () => {
-    const d = buildTurnDigest({ ...base, activities: [], memory: [] });
+    const d = buildTurnDigest({ ...base, activities: [] });
     expect(d.reply).toBe("Raised the staging retry limit to 5.");
-    const long = buildTurnDigest({ ...base, reply: "x".repeat(500), activities: [], memory: [] });
+    const long = buildTurnDigest({ ...base, reply: "x".repeat(500), activities: [] });
     expect(long.reply).toHaveLength(200);
   });
 
   it("says why a failed turn ended, on one bounded line with secrets scrubbed", () => {
-    const quiet = { ...base, reply: "", activities: [], memory: [], hookCoverage: "none" as const };
+    const quiet = { ...base, reply: "", activities: [], hookCoverage: "none" as const };
     expect(buildTurnDigest(quiet).error).toBeUndefined();
     expect(renderDigest(buildTurnDigest(quiet))).toBe("[digest] · no tool activity observed in this turn");
     const failed = buildTurnDigest({ ...quiet, error: 'upstream HTTP 429: [{"error":{"code":429,\n"message":"Quota exceeded, retry in 11h32m"}}]' });
@@ -139,7 +119,7 @@ describe("buildTurnDigest", () => {
 
   it("never cuts the reply inside an emoji when there is no sentence end before the cap", () => {
     const reply = `${"汇".repeat(199)}🔴之后还有很多内容`;
-    const d = buildTurnDigest({ ...base, reply, activities: [], memory: [] });
+    const d = buildTurnDigest({ ...base, reply, activities: [] });
     expect(d.reply).toBe("汇".repeat(199));
     const loneSurrogate = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/;
     expect(d.reply).not.toMatch(loneSurrogate);
@@ -148,27 +128,24 @@ describe("buildTurnDigest", () => {
 
   it("masks a credential the reply repeats, as the stored reply is masked", () => {
     const secret = `${"whsec" + "_"}${"a1B2c3D4".repeat(5)}`;
-    const d = buildTurnDigest({ ...base, activities: [], memory: [], reply: `Connected the watcher to http://127.0.0.1:8800/hooks/wh_abc/${secret}. Done.` });
+    const d = buildTurnDigest({ ...base, activities: [], reply: `Connected the watcher to http://127.0.0.1:8800/hooks/wh_abc/${secret}. Done.` });
     expect(d.reply).toMatch(/^Connected the watcher to http:\/\/127\.0\.0\.1:8800\/hooks\/wh_abc\/«redacted \d+ chars»\.$/u);
     expect(JSON.stringify(d) + renderDigest(d)).not.toContain(secret);
   });
 
   it("caps the file lists at 20 entries and records the overflow", () => {
     const changed = Array.from({ length: 30 }, (_, i) => `src/file${i}.ts`);
-    const d = buildTurnDigest({ ...base, activities: [], memory: [], files: { changed, added: [], deleted: [] } });
+    const d = buildTurnDigest({ ...base, activities: [], files: { changed, added: [], deleted: [] } });
     expect(d.files?.changed).toHaveLength(20);
     expect(d.files?.truncated).toBe(10);
   });
 
   it("bounds stored metadata as well as the rendered paragraph without splitting emoji", () => {
     const path = "🧵".repeat(1000);
-    const d = buildTurnDigest({ ...base, activities: [activity(path, true, path)], memory: Array.from({ length: 100 }, () => journal(path, "edited")), files: { changed: [path], added: [], deleted: [] } });
-    expect(d.memory).toHaveLength(20);
-    expect(d.memoryDropped).toBe(80);
+    const d = buildTurnDigest({ ...base, activities: [activity(path, true, path)], files: { changed: [path], added: [], deleted: [] } });
     expect(Buffer.byteLength(d.tools[0]!.name)).toBeLessThanOrEqual(160);
     expect(Buffer.byteLength(d.tools[0]!.sample!)).toBeLessThanOrEqual(300);
-    expect(Buffer.byteLength(d.memory[0]!.path)).toBeLessThanOrEqual(512);
-    for (const text of [d.memory[0]!.path, d.files!.changed[0]!, renderDigest(d)]) {
+    for (const text of [d.files!.changed[0]!, renderDigest(d)]) {
       expect(Buffer.from(text, "utf8").toString("utf8")).toBe(text);
     }
   });
@@ -182,7 +159,7 @@ describe("renderDigest", () => {
       { name: "Edit", count: 3, failed: 0, sample: "src/retry.ts" },
     ],
     files: { changed: ["src/retry.ts"], added: [], deleted: ["src/old.ts"] },
-    memory: [{ path: "MEMORY.md", kind: "updated" }],
+    memory: [],
     reply: "Raised the staging retry limit to 5.",
     usage: { input: 20_000, output: 900, cachedInput: 18_000 },
   };
@@ -193,7 +170,6 @@ describe("renderDigest", () => {
     expect(text).toContain("Bash ×12 (1 failed)");
     expect(text).toContain("changed src/retry.ts");
     expect(text).toContain("deleted src/old.ts");
-    expect(text).toContain("memory: updated MEMORY.md");
     expect(text).toContain("Raised the staging retry limit to 5.");
   });
 
@@ -244,7 +220,7 @@ describe("digestCompletedLate", () => {
     const { digestCompletedLate } = await import("./digest.ts");
     const preview = activity("Bash", true, "ls");
     const full = { ...preview, tool: { ...preview.tool!, fullResult: true } };
-    const digest = buildTurnDigest({ ...base, activities: [preview], memory: [] });
+    const digest = buildTurnDigest({ ...base, activities: [preview] });
     const row: Message = { id: "d1", role: "bot", kind: "digest", at: 2, turnId: "turn-1", text: renderDigest(digest), digest };
     expect(renderDigest(digest)).toContain("from tool previews");
     expect(digestCompletedLate([preview, row], "turn-1")).toBeNull();

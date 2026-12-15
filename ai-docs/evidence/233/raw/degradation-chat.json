@@ -1,0 +1,81 @@
+{
+  "meta": {
+    "ranAt": "2026-12-15T18:46:25.155Z",
+    "commit": "235534da88c31fa66683e740024d3b3ebaa8a4a9",
+    "mock": false,
+    "engine": "DeepSeek Harness dsh 0.3.0-rc.2 via Workbench deepseekAgent ACP driver (real model call)",
+    "model": "deepseek-account/deepseek-flash",
+    "isolation": "temporary HOME/DSH_HOME/OMB_DATA_DIR; real credentials copied in, never printed; temp dir removed",
+    "deadDependencyProbes": [
+      {
+        "dependency": "hindsight",
+        "url": "http://127.0.0.1:56885/health",
+        "reachable": false,
+        "error": "fetch failed"
+      },
+      {
+        "dependency": "gateway",
+        "url": "http://127.0.0.1:56885/v1/chat/completions",
+        "reachable": false,
+        "error": "fetch failed"
+      }
+    ],
+    "runs": [
+      {
+        "run": 1,
+        "wallMs": 1667,
+        "promptToFirstUpdateMs": 584,
+        "totalMs": 1418,
+        "replyText": "OK",
+        "perfLines": [
+          "[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 306 ms, session new 417 ms, config 0 calls 0 ms, prompt to first update 584 ms, total 1418 ms, ended end_turn"
+        ]
+      },
+      {
+        "run": 2,
+        "wallMs": 830,
+        "promptToFirstUpdateMs": 356,
+        "totalMs": 479,
+        "replyText": "OK",
+        "perfLines": [
+          "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 356 ms, total 479 ms, ended end_turn"
+        ]
+      },
+      {
+        "run": 3,
+        "wallMs": 828,
+        "promptToFirstUpdateMs": 407,
+        "totalMs": 533,
+        "replyText": "OK",
+        "perfLines": [
+          "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 407 ms, total 533 ms, ended end_turn"
+        ]
+      }
+    ],
+    "error": null,
+    "hindsightConfiguredForProbe": true,
+    "hindsightUrlSet": true,
+    "memoryDegradationLogs": [
+      "[memory] op=auto_recall decision=bank_error bank=mem-4a39223b-cabc-43e6-90d1-ae63a8f87f2e error=fetch failed",
+      "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed",
+      "[memory] op=auto_recall decision=error ms=1 banks=2 failures=2",
+      "[memory] chat retain failed: fetch failed",
+      "[memory] op=inject_page decision=error bank=mem-4a39223b-cabc-43e6-90d1-ae63a8f87f2e error=fetch failed",
+      "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
+      "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
+      "[memory] op=inject decision=empty banks=1 about=1",
+      "[memory] op=auto_recall decision=bank_error bank=mem-4a39223b-cabc-43e6-90d1-ae63a8f87f2e error=fetch failed",
+      "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed",
+      "[memory] op=auto_recall decision=error ms=1 banks=2 failures=2",
+      "[memory] chat retain failed: fetch failed",
+      "[memory] op=inject_page decision=error bank=mem-4a39223b-cabc-43e6-90d1-ae63a8f87f2e error=fetch failed",
+      "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
+      "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
+      "[memory] op=inject decision=empty banks=1 about=1",
+      "[memory] op=auto_recall decision=bank_error bank=mem-4a39223b-cabc-43e6-90d1-ae63a8f87f2e error=fetch failed",
+      "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed",
+      "[memory] op=auto_recall decision=error ms=1 banks=2 failures=2",
+      "[memory] chat retain failed: fetch failed"
+    ]
+  }
+}

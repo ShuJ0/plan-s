@@ -1,0 +1,133 @@
+{
+  "exports": [
+    {
+      "bank": "mem-scout",
+      "status": 202,
+      "operation": {
+        "operation_id": "8ff043f5-f16e-497b-a7dd-c1c343d6ce6f",
+        "status": "completed",
+        "operation_type": "export_bank",
+        "id": "8ff043f5-f16e-497b-a7dd-c1c343d6ce6f",
+        "task_type": "export_bank",
+        "mental_model_id": null,
+        "created_at": "2026-12-15T18:46:17.999292+00:00",
+        "updated_at": "2026-12-15T18:46:18.192762+00:00",
+        "started_at": "2026-12-15T18:46:18.165780+00:00",
+        "completed_at": "2026-12-15T18:46:18.192762+00:00",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null,
+        "result_metadata": {
+          "filename": "mem-scout-bank.zip",
+          "byte_size": 20042,
+          "storage_key": "tenants/public/banks/mem-scout/exports/b6234f06-30ac-4dbf-944d-a6136e0661ee/transfer.zip",
+          "download_url": "/v1/default/files/download/tenants/public/banks/mem-scout/exports/b6234f06-30ac-4dbf-944d-a6136e0661ee/transfer.zip"
+        },
+        "details": null,
+        "child_operations": null,
+        "task_payload": null
+      },
+      "archive": "mem-scout.zip",
+      "bytes": 20042,
+      "sha256": "f7fc50da4a90b60f5676c6b00085faef97a5f68c3bf0d1c573e933957632cd4f"
+    },
+    {
+      "bank": "mem-scout--room-r1",
+      "status": 202,
+      "operation": {
+        "operation_id": "fb9fe370-c4d4-4972-add4-dbba0af81d37",
+        "status": "completed",
+        "operation_type": "export_bank",
+        "id": "fb9fe370-c4d4-4972-add4-dbba0af81d37",
+        "task_type": "export_bank",
+        "mental_model_id": null,
+        "created_at": "2026-12-15T18:46:19.021929+00:00",
+        "updated_at": "2026-12-15T18:46:19.229796+00:00",
+        "started_at": "2026-12-15T18:46:19.203641+00:00",
+        "completed_at": "2026-12-15T18:46:19.229796+00:00",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null,
+        "result_metadata": {
+          "filename": "mem-scout--room-r1-bank.zip",
+          "byte_size": 4424,
+          "storage_key": "tenants/public/banks/mem-scout--room-r1/exports/f4d3194c-d1d9-479e-850f-69e9f4a5d7cc/transfer.zip",
+          "download_url": "/v1/default/files/download/tenants/public/banks/mem-scout--room-r1/exports/f4d3194c-d1d9-479e-850f-69e9f4a5d7cc/transfer.zip"
+        },
+        "details": null,
+        "child_operations": null,
+        "task_payload": null
+      },
+      "archive": "mem-scout--room-r1.zip",
+      "bytes": 4424,
+      "sha256": "f787b9dff0e21fbf759540faaba57b03fbc83edcd58afe89369c48585e275639"
+    },
+    {
+      "bank": "user-owner",
+      "status": 202,
+      "operation": {
+        "operation_id": "0586e36f-4cc4-4941-b94c-892edd295a3b",
+        "status": "completed",
+        "operation_type": "export_bank",
+        "id": "0586e36f-4cc4-4941-b94c-892edd295a3b",
+        "task_type": "export_bank",
+        "mental_model_id": null,
+        "created_at": "2026-12-15T18:46:20.043127+00:00",
+        "updated_at": "2026-12-15T18:46:20.264540+00:00",
+        "started_at": "2026-12-15T18:46:20.239469+00:00",
+        "completed_at": "2026-12-15T18:46:20.264540+00:00",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null,
+        "result_metadata": {
+          "filename": "user-owner-bank.zip",
+          "byte_size": 6097,
+          "storage_key": "tenants/public/banks/user-owner/exports/bb8e7ba5-594b-4987-a327-30ef9c23c384/transfer.zip",
+          "download_url": "/v1/default/files/download/tenants/public/banks/user-owner/exports/bb8e7ba5-594b-4987-a327-30ef9c23c384/transfer.zip"
+        },
+        "details": null,
+        "child_operations": null,
+        "task_payload": null
+      },
+      "archive": "user-owner.zip",
+      "bytes": 6097,
+      "sha256": "0358db125bacac103c44c35d06f66240e10a6c86353ebdd160f869771b8b8b23"
+    },
+    {
+      "bank": "user-p_aaaaaaaaaaaaaaaaaaaaaa",
+      "status": 202,
+      "operation": {
+        "operation_id": "f2b7cd8d-5308-4f10-9b78-1178b8b94d25",
+        "status": "completed",
+        "operation_type": "export_bank",
+        "id": "f2b7cd8d-5308-4f10-9b78-1178b8b94d25",
+        "task_type": "export_bank",
+        "mental_model_id": null,
+        "created_at": "2026-12-15T18:46:21.060929+00:00",
+        "updated_at": "2026-12-15T18:46:21.300206+00:00",
+        "started_at": "2026-12-15T18:46:21.274522+00:00",
+        "completed_at": "2026-12-15T18:46:21.300206+00:00",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": null,
+        "result_metadata": {
+          "filename": "user-p_aaaaaaaaaaaaaaaaaaaaaa-bank.zip",
+          "byte_size": 4387,
+          "storage_key": "tenants/public/banks/user-p_aaaaaaaaaaaaaaaaaaaaaa/exports/a5f2a2da-f32c-4897-911c-a6c3c05b7ab5/transfer.zip",
+          "download_url": "/v1/default/files/download/tenants/public/banks/user-p_aaaaaaaaaaaaaaaaaaaaaa/exports/a5f2a2da-f32c-4897-911c-a6c3c05b7ab5/transfer.zip"
+        },
+        "details": null,
+        "child_operations": null,
+        "task_payload": null
+      },
+      "archive": "user-p_aaaaaaaaaaaaaaaaaaaaaa.zip",
+      "bytes": 4387,
+      "sha256": "17783cbb67fb8c06c22c700396d1d5603e394e08de9db1b512bb54cab087fd1f"
+    }
+  ],
+  "allExported": true
+}

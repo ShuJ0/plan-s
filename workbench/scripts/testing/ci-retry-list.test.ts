@@ -45,13 +45,13 @@ describe("the known-flaky list", () => {
   it("matches a test by its file and its full name, nothing looser", () => {
     // server/lending-memory.test.ts's retry entry, as a suite and a task would name it.
     const file = { filepath: join(ROOT, "server", "lending-memory.test.ts") };
-    const suite = { name: "a bot's memory and a lent Mac (server/lending-memory.ts)", suite: file, filepath: undefined as unknown as string };
+    const suite = { name: "a lent Mac and the retired legacy memory files", suite: file, filepath: undefined as unknown as string };
     delete (suite as { filepath?: string }).filepath;
     const task = (name: string, parent: object = suite) => ({ name, file, suite: parent as never });
-    const listed = testIdentity(ROOT, task("fingerprints the instruction files an engine reads in each working folder and the folders above it"));
+    const listed = testIdentity(ROOT, task("does not include frozen MEMORY.md or memory/** in snapshots"));
     expect(listed).toEqual({
       file: "server/lending-memory.test.ts",
-      test: "a bot's memory and a lent Mac (server/lending-memory.ts) > fingerprints the instruction files an engine reads in each working folder and the folders above it",
+      test: "a lent Mac and the retired legacy memory files > does not include frozen MEMORY.md or memory/** in snapshots",
     });
     expect(findRetryEntry(list, listed)?.owner).toBeTruthy();
     expect(findRetryEntry(list, testIdentity(ROOT, task("a test the list does not name")))).toBeUndefined();

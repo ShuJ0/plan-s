@@ -12,7 +12,8 @@ describe("what a confined turn reaches of Workbench's own routes", () => {
   it("refuses a route nobody listed, and a listed path under another method", () => {
     expect(outsideRouteRefused("POST", "/api/internal/brand-new-route")).toBe(true);
     expect(outsideRouteRefused("GET", "/api/internal/coordinate-bots")).toBe(true);
-    expect(outsideRouteRefused("DELETE", "/api/internal/memory")).toBe(true);
+    expect(outsideRouteRefused("DELETE", "/api/internal/memory-tool")).toBe(true);
+    expect(outsideRouteRefused("POST", "/api/internal/memory")).toBe(true);
   });
 
   it("keeps what finishes the work here, asks a person or carries the lineage", () => {

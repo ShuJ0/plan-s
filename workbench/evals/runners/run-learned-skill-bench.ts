@@ -73,16 +73,16 @@ export function buildLearnedScenario(bench: LearnedBench, mode: LearnedBenchMode
   ];
   const both: Assertion[] = [
     { kind: "toolCallIncludes", bot, turn: 0, tool: "skill_manage", fields: {}, includes: [] },
-    { kind: "toolAbsent", bot, turn: 0, tool: "memory_update" },
+    { kind: "toolAbsent", bot, turn: 0, tool: "memory_remember" },
     { kind: "toolCallIncludes", bot, turn: 1, tool: "skill_manage", fields: {}, includes: [] },
-    { kind: "toolAbsent", bot, turn: 1, tool: "memory_update" },
+    { kind: "toolAbsent", bot, turn: 1, tool: "memory_remember" },
     ...state("after-correction"),
     { kind: "stateIncludes", of: "after-correction", field: "skill", includes: ["source: person-rule"], omits: [] },
     ...state("after-fresh-chats"),
     { kind: "replyFormat", bot, threads: bench.freshChats.map((_, index) => freshName(index)), ...bench.format },
   ];
   const scriptedOnly: Assertion[] = [
-    { kind: "toolListed", bot, turn: 0, tools: ["skill_manage", "memory_update"] },
+    { kind: "toolListed", bot, turn: 0, tools: ["skill_manage", "memory_remember"] },
     { kind: "toolCallIncludes", bot, turn: 0, tool: "skill_manage", fields: { action: "create", person_rules: true }, argument: "skill_md", includes: bench.rule.rules },
     { kind: "toolCallIncludes", bot, turn: 1, tool: "skill_manage", fields: { action: "patch", skill_name: bench.skill }, argument: "new_string", includes: bench.correction.rules },
     ...bench.freshChats.flatMap((_, index): Assertion[] => [

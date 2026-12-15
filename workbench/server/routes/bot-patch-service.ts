@@ -8,7 +8,6 @@ import type { ModelSelection } from "../contracts.ts";
 import type { createApprovalModeSupport } from "../harness-capabilities.ts";
 import type { ProviderRegistry } from "../harness/registry.ts";
 import type { hostedModelPolicy } from "../hosted-models.ts";
-import type { MemoryUpkeep } from "../memory-upkeep.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { RoutineManager } from "../routines.ts";
 import type { SessionRegistry } from "../sessions.ts";
@@ -23,7 +22,7 @@ export interface BotPatchServiceDeps {
   sessions: Pick<SessionRegistry, "isLive">;
   browserRuntime: Pick<BrowserRuntime, "heldBy">;
   browserLive: Pick<BrowserLive, "closeForBot">;
-  memoryUpkeep: Pick<MemoryUpkeep, "dropBot">;
+  memoryUpkeep: { dropBot(botId: string): void };
   cacheKeepWarm: Pick<CacheKeepWarm, "refresh">;
   hostedModels: ReturnType<typeof hostedModelPolicy>;
   supportsApprovalMode: ReturnType<typeof createApprovalModeSupport>;
@@ -120,7 +119,7 @@ export interface BotPatchRuntimeService {
   cancelGroupTurnOperations(groupId: string, threadId: string): void;
   revokeInternalCapabilitiesForThread(threadId: string): void;
   routines(): RoutineManager | null;
-  memoryUpkeep: Pick<MemoryUpkeep, "dropBot">;
+  memoryUpkeep: { dropBot(botId: string): void };
   cacheKeepWarm: Pick<CacheKeepWarm, "refresh">;
   turnBots?: { values(): Iterable<BotRecord> };
 }

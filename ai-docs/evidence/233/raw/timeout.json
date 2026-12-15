@@ -1,0 +1,24 @@
+{
+  "timeoutRecall": null,
+  "timeoutMs": 2503,
+  "timeoutInject": "",
+  "injectTimeoutMs": 2504,
+  "timeoutLogs": [
+    "[memory] op=auto_recall decision=bank_timeout bank=mem-scout error=This operation was aborted",
+    "[memory] op=auto_recall decision=bank_timeout bank=user-owner error=This operation was aborted",
+    "[memory] op=auto_recall decision=timeout ms=2503 banks=2 failures=2",
+    "[memory] op=inject_page decision=error bank=mem-scout error=This operation was aborted",
+    "[memory] op=inject_about decision=error bank=user-owner error=This operation was aborted",
+    "[memory] op=inject_preferences decision=error bank=user-owner error=This operation was aborted",
+    "[memory] op=inject decision=empty banks=1 about=1"
+  ],
+  "timeoutMetrics": {
+    "httpCalls": 5,
+    "errors": 6,
+    "timeouts": 3,
+    "decisions": {
+      "auto_recall:timeout": 1,
+      "inject:empty": 1
+    }
+  }
+}
