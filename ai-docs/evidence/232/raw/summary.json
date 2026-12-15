@@ -1,0 +1,2389 @@
+{
+  "meta": {
+    "ranAt": "2026-12-15T16:23:39.142Z",
+    "commit": "c4ed9a04540647e81f27917ec7c2b0cf9ba1926e",
+    "worktreeDirty": false,
+    "node": "v24.22.3",
+    "mock": false,
+    "exchange": "real DeepSeek account grant through local gateway",
+    "bank": "mem-smoke-232",
+    "model": "deepseek-flash",
+    "gatewayPort": 62257,
+    "hindsightPort": 62249,
+    "gatewayLogLines": 47,
+    "hindsightLogLines": 3471,
+    "secretsRedacted": 2
+  },
+  "checks": {
+    "health200": true,
+    "loopbackOnly": true,
+    "bankConfigRoundTrip": true,
+    "gatewayMatrixAll200AndParsed": true,
+    "retainMetadataLandedOnFacts": true,
+    "retainTopLevelExpiresObserved": true,
+    "retainSucceeded": true,
+    "consolidationCompleted": true,
+    "observationsCreated": true,
+    "reflectSucceeded": true,
+    "dayGlobObservationScopes": true,
+    "tagGroupsRecallIsolated": true,
+    "externalTransferImport": true,
+    "patchMemoryStateRoundTrip": true,
+    "pagesGet": true,
+    "deleteMemoryObservations": true,
+    "recallLatencyMeasured": true,
+    "hindsightRealGatewayCallsAll200": true,
+    "noTokenLeak": true
+  },
+  "timings": {
+    "gatewayColdStartMs": 0,
+    "hindsightColdStartMs": 19066,
+    "retainMetaMs": 1888,
+    "consolidateTotalMs": 8140,
+    "reflectMs": 5104,
+    "pageCreateTotalMs": 13437,
+    "importTotalMs": 14529,
+    "recallStats": {
+      "n": 200,
+      "min": 30,
+      "p50": 38,
+      "p95": 40,
+      "p99": 47,
+      "max": 48,
+      "avg": 36.2
+    },
+    "totalSmokeMs": 64447,
+    "hindsightGatewayCalls": {
+      "total": 31,
+      "non200": 0,
+      "byFormat": {
+        "none": {
+          "count": 1,
+          "non200": 0,
+          "latencyMs": {
+            "n": 1,
+            "min": 432,
+            "p50": 432,
+            "p95": 432,
+            "p99": 432,
+            "max": 432,
+            "avg": 432
+          }
+        },
+        "json_object": {
+          "count": 15,
+          "non200": 0,
+          "latencyMs": {
+            "n": 15,
+            "min": 570,
+            "p50": 878,
+            "p95": 2556,
+            "p99": 2556,
+            "max": 2556,
+            "avg": 1124.1
+          }
+        },
+        "json_schema": {
+          "count": 15,
+          "non200": 0,
+          "latencyMs": {
+            "n": 15,
+            "min": 421,
+            "p50": 668,
+            "p95": 2670,
+            "p99": 2670,
+            "max": 2670,
+            "avg": 874.7
+          }
+        }
+      }
+    }
+  },
+  "errors": [],
+  "result": {
+    "health": {
+      "health": {
+        "status": 200,
+        "ms": 1,
+        "body": {
+          "status": "healthy",
+          "database": "connected",
+          "db_acquire_ms": 0.2,
+          "db_pool_waiting": 0,
+          "db_pool_in_use": 0,
+          "db_pool_max": 100,
+          "db_pool_idle": 5
+        },
+        "text": "{\"status\":\"healthy\",\"database\":\"connected\",\"db_acquire_ms\":0.2,\"db_pool_waiting\":0,\"db_pool_in_use\":0,\"db_pool_max\":100,\"db_pool_idle\":5}"
+      },
+      "healthLive": {
+        "status": 200,
+        "ms": 1,
+        "body": {
+          "status": "alive",
+          "version": "1.3.2",
+          "uptime_seconds": 18.5
+        },
+        "text": "{\"status\":\"alive\",\"version\":\"1.3.2\",\"uptime_seconds\":18.5}"
+      },
+      "version": {
+        "status": 200,
+        "ms": 0,
+        "body": {
+          "api_version": "1.3.2",
+          "features": {
+            "observations": true,
+            "mcp": true,
+            "worker": true,
+            "bank_config_api": true,
+            "bank_llm_health": true,
+            "file_upload_api": true,
+            "document_export_api": true,
+            "document_import_api": true,
+            "knowledge_banks": true,
+            "audit_log": false,
+            "llm_trace": true,
+            "store_document_text": true
+          }
+        },
+        "text": "{\"api_version\":\"1.3.2\",\"features\":{\"observations\":true,\"mcp\":true,\"worker\":true,\"bank_config_api\":true,\"bank_llm_health\":true,\"file_upload_api\":true,\"document_export_api\":true,\"document_import_api\":true,\"knowledge_banks\":true,\"audit_log\":false,\"llm_trace\":true,\"store_document_text\":true}}"
+      },
+      "lsof": [
+        "p34443",
+        "f14",
+        "n127.0.0.1:62249"
+      ]
+    },
+    "storage": {
+      "note": "pg0-embedded 0.18.1 / PostgreSQL 18.7.0 / pgvector cluster started by pg0 CLI; Hindsight connects via its PostgreSQL URL because pg0's status probe reports false in this sandbox.",
+      "pg0StartOutput": "Setting up PostgreSQL 18.7.0...\nExtracting bundled PostgreSQL 18.7.0...\nPostgreSQL 18.7.0 extracted successfully.\nInstalling pgvector 0.8.5...\npgvector 0.8.5 installed successfully!\nStarting PostgreSQL on port 62250...\nCreating user 'hindsight'...\nDO\nCreating database 'hindsight'...\nGRANT\n\nPostgreSQL is running!\n  Instance: smoke232\n  PID:      34426\n  Port:     62250\n  Username: hindsight\n  Password: hindsight\n  Database: hindsight\n  Data dir: /var/folders/jk/_s_vpjs129g19x_lz_55nrxr0000gn/T/omb-232-wcJ50L/home/.pg0/instances/smoke232/data\n\nConnection URI: postgresql://hindsight:hindsight@127.0.0.1:62250/hindsight\n\nUse 'pg0 stop --name smoke232' to stop the server.",
+      "port": 62250
+    },
+    "bankConfig": {
+      "createBank": {
+        "status": 200,
+        "ms": 11,
+        "body": {
+          "bank_id": "mem-smoke-232",
+          "name": "mem-smoke-232",
+          "disposition": {
+            "skepticism": 3,
+            "literalism": 3,
+            "empathy": 3
+          },
+          "mission": "（合成测试 #232）只依据银行中的合成事实回答。",
+          "background": "（合成测试 #232）只依据银行中的合成事实回答。"
+        }
+      },
+      "configBefore": {
+        "status": 200,
+        "ms": 3,
+        "body": {
+          "bank_id": "mem-smoke-232",
+          "config": {
+            "page_default_trigger": null,
+            "consolidation_max_memories_per_round": 100,
+            "consolidation_llm_batch_size": 8,
+            "reflect_default_options": null,
+            "recall_budget_fixed_mid": 300,
+            "retain_chunk_size": 3000,
+            "retain_default_strategy": null,
+            "retain_mission": "（合成测试 #232）只保留合成测试事实。",
+            "retain_structured_chunk_size": null,
+            "audit_log_enabled": false,
+            "recall_max_tokens": 2048,
+            "mental_model_refresh_use_decision_model": true,
+            "enable_observations": true,
+            "retain_max_attachments_per_chunk": 8,
+            "recall_budget_adaptive_high": 0.25,
+            "consolidation_source_facts_max_tokens_per_observation": 256,
+            "consolidation_llm_parallelism": 4,
+            "recall_budget_max": 2000,
+            "mental_model_min_refresh_interval_seconds": 0,
+            "entity_labels": null,
+            "enable_text_search": true,
+            "mental_model_delta_use_decision_model": true,
+            "recall_include_chunks": true,
+            "llm_gemini_safety_settings": null,
+            "disposition_literalism": null,
+            "reflect_use_decision_model": true,
+            "default_timezone": "UTC",
+            "reflect_mission": "（合成测试 #232）只依据银行中的合成事实回答。",
+            "store_document_text": true,
+            "reflect_kb_search_apply_tags": true,
+            "recall_decision_model_prune": false,
+            "mcp_enabled_tools": null,
+            "enable_temporal_retrieval": true,
+            "recall_budget_function": "fixed",
+            "memory_defense": null,
+            "retain_strategies": null,
+            "recall_chunks_max_tokens": 1000,
+            "reflect_source_facts_max_tokens": -1,
+            "recall_prefer_observations": false,
+            "recall_budget_fixed_high": 1000,
+            "observation_scope_limits": null,
+            "retain_extraction_mode": "concise",
+            "consolidation_strategies": null,
+            "enable_auto_consolidation": true,
+            "enable_graph_retrieval": true,
+            "disposition_empathy": null,
+            "recall_budget_adaptive_mid": 0.075,
+            "consolidation_source_facts_max_tokens": 4096,
+            "retain_chunk_batch_size": 100,
+            "observations_mission": "（合成测试 #232）归纳合成测试事实。",
+            "mcp_server_instructions": null,
+            "recall_budget_fixed_low": 100,
+            "retain_custom_instructions": null,
+            "knowledge_banks": null,
+            "disposition_skepticism": null,
+            "consolidation_use_decision_model": true,
+            "enable_reranking": true,
+            "max_observations_per_scope": -1,
+            "recall_decision_model_dedup": false,
+            "reflect_kb_search_media_types": null,
+            "recall_budget_min": 20,
+            "entities_allow_free_form": true,
+            "recall_budget_adaptive_low": 0.025,
+            "default_observation_scopes": null,
+            "knowledge_page_default_trigger": null
+          },
+          "overrides": {
+            "retain_mission": "（合成测试 #232）只保留合成测试事实。",
+            "reflect_mission": "（合成测试 #232）只依据银行中的合成事实回答。",
+            "observations_mission": "（合成测试 #232）归纳合成测试事实。"
+          }
+        }
+      },
+      "configPatch": {
+        "status": 200,
+        "ms": 4,
+        "body": {
+          "bank_id": "mem-smoke-232",
+          "config": {
+            "page_default_trigger": null,
+            "consolidation_max_memories_per_round": 100,
+            "consolidation_llm_batch_size": 8,
+            "reflect_default_options": null,
+            "recall_budget_fixed_mid": 300,
+            "retain_chunk_size": 3000,
+            "retain_default_strategy": null,
+            "retain_mission": "（合成测试 #232）配置写回验证 smoke-232-1797351840542",
+            "retain_structured_chunk_size": null,
+            "audit_log_enabled": false,
+            "recall_max_tokens": 2048,
+            "mental_model_refresh_use_decision_model": true,
+            "enable_observations": true,
+            "retain_max_attachments_per_chunk": 8,
+            "recall_budget_adaptive_high": 0.25,
+            "consolidation_source_facts_max_tokens_per_observation": 256,
+            "consolidation_llm_parallelism": 4,
+            "recall_budget_max": 2000,
+            "mental_model_min_refresh_interval_seconds": 0,
+            "entity_labels": null,
+            "enable_text_search": true,
+            "mental_model_delta_use_decision_model": true,
+            "recall_include_chunks": true,
+            "llm_gemini_safety_settings": null,
+            "disposition_literalism": null,
+            "reflect_use_decision_model": true,
+            "default_timezone": "UTC",
+            "reflect_mission": "（合成测试 #232）只依据银行中的合成事实回答。",
+            "store_document_text": true,
+            "reflect_kb_search_apply_tags": true,
+            "recall_decision_model_prune": false,
+            "mcp_enabled_tools": null,
+            "enable_temporal_retrieval": true,
+            "recall_budget_function": "fixed",
+            "memory_defense": null,
+            "retain_strategies": null,
+            "recall_chunks_max_tokens": 1000,
+            "reflect_source_facts_max_tokens": -1,
+            "recall_prefer_observations": false,
+            "recall_budget_fixed_high": 1000,
+            "observation_scope_limits": null,
+            "retain_extraction_mode": "concise",
+            "consolidation_strategies": null,
+            "enable_auto_consolidation": true,
+            "enable_graph_retrieval": true,
+            "disposition_empathy": null,
+            "recall_budget_adaptive_mid": 0.075,
+            "consolidation_source_facts_max_tokens": 4096,
+            "retain_chunk_batch_size": 100,
+            "observations_mission": "（合成测试 #232）归纳合成测试事实。",
+            "mcp_server_instructions": null,
+            "recall_budget_fixed_low": 100,
+            "retain_custom_instructions": null,
+            "knowledge_banks": null,
+            "disposition_skepticism": null,
+            "consolidation_use_decision_model": true,
+            "enable_reranking": true,
+            "max_observations_per_scope": -1,
+            "recall_decision_model_dedup": false,
+            "reflect_kb_search_media_types": null,
+            "recall_budget_min": 20,
+            "entities_allow_free_form": true,
+            "recall_budget_adaptive_low": 0.025,
+            "default_observation_scopes": null,
+            "knowledge_page_default_trigger": null
+          },
+          "overrides": {
+            "retain_mission": "（合成测试 #232）配置写回验证 smoke-232-1797351840542",
+            "reflect_mission": "（合成测试 #232）只依据银行中的合成事实回答。",
+            "observations_mission": "（合成测试 #232）归纳合成测试事实。"
+          }
+        }
+      },
+      "configAfter": {
+        "status": 200,
+        "ms": 1,
+        "body": {
+          "bank_id": "mem-smoke-232",
+          "config": {
+            "page_default_trigger": null,
+            "consolidation_max_memories_per_round": 100,
+            "consolidation_llm_batch_size": 8,
+            "reflect_default_options": null,
+            "recall_budget_fixed_mid": 300,
+            "retain_chunk_size": 3000,
+            "retain_default_strategy": null,
+            "retain_mission": "（合成测试 #232）配置写回验证 smoke-232-1797351840542",
+            "retain_structured_chunk_size": null,
+            "audit_log_enabled": false,
+            "recall_max_tokens": 2048,
+            "mental_model_refresh_use_decision_model": true,
+            "enable_observations": true,
+            "retain_max_attachments_per_chunk": 8,
+            "recall_budget_adaptive_high": 0.25,
+            "consolidation_source_facts_max_tokens_per_observation": 256,
+            "consolidation_llm_parallelism": 4,
+            "recall_budget_max": 2000,
+            "mental_model_min_refresh_interval_seconds": 0,
+            "entity_labels": null,
+            "enable_text_search": true,
+            "mental_model_delta_use_decision_model": true,
+            "recall_include_chunks": true,
+            "llm_gemini_safety_settings": null,
+            "disposition_literalism": null,
+            "reflect_use_decision_model": true,
+            "default_timezone": "UTC",
+            "reflect_mission": "（合成测试 #232）只依据银行中的合成事实回答。",
+            "store_document_text": true,
+            "reflect_kb_search_apply_tags": true,
+            "recall_decision_model_prune": false,
+            "mcp_enabled_tools": null,
+            "enable_temporal_retrieval": true,
+            "recall_budget_function": "fixed",
+            "memory_defense": null,
+            "retain_strategies": null,
+            "recall_chunks_max_tokens": 1000,
+            "reflect_source_facts_max_tokens": -1,
+            "recall_prefer_observations": false,
+            "recall_budget_fixed_high": 1000,
+            "observation_scope_limits": null,
+            "retain_extraction_mode": "concise",
+            "consolidation_strategies": null,
+            "enable_auto_consolidation": true,
+            "enable_graph_retrieval": true,
+            "disposition_empathy": null,
+            "recall_budget_adaptive_mid": 0.075,
+            "consolidation_source_facts_max_tokens": 4096,
+            "retain_chunk_batch_size": 100,
+            "observations_mission": "（合成测试 #232）归纳合成测试事实。",
+            "mcp_server_instructions": null,
+            "recall_budget_fixed_low": 100,
+            "retain_custom_instructions": null,
+            "knowledge_banks": null,
+            "disposition_skepticism": null,
+            "consolidation_use_decision_model": true,
+            "enable_reranking": true,
+            "max_observations_per_scope": -1,
+            "recall_decision_model_dedup": false,
+            "reflect_kb_search_media_types": null,
+            "recall_budget_min": 20,
+            "entities_allow_free_form": true,
+            "recall_budget_adaptive_low": 0.025,
+            "default_observation_scopes": null,
+            "knowledge_page_default_trigger": null
+          },
+          "overrides": {
+            "retain_mission": "（合成测试 #232）配置写回验证 smoke-232-1797351840542",
+            "reflect_mission": "（合成测试 #232）只依据银行中的合成事实回答。",
+            "observations_mission": "（合成测试 #232）归纳合成测试事实。"
+          }
+        }
+      }
+    },
+    "gatewayProbes": {
+      "probes": {
+        "deepseek-flash": {
+          "json_object": {
+            "nonStreamSamples": [
+              {
+                "status": 200,
+                "latencyMs": 472,
+                "parsedOk": true,
+                "content": "{\"ok\": true, \"label\": \"smoke\"}",
+                "usage": {
+                  "prompt_tokens": 72,
+                  "completion_tokens": 30,
+                  "total_tokens": 102,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 17
+                  },
+                  "prompt_cache_hit_tokens": 0,
+                  "prompt_cache_miss_tokens": 72
+                }
+              },
+              {
+                "status": 200,
+                "latencyMs": 350,
+                "parsedOk": true,
+                "content": "{\"ok\": true, \"label\": \"smoke\"}",
+                "usage": {
+                  "prompt_tokens": 72,
+                  "completion_tokens": 37,
+                  "total_tokens": 109,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 24
+                  },
+                  "prompt_cache_hit_tokens": 0,
+                  "prompt_cache_miss_tokens": 72
+                }
+              },
+              {
+                "status": 200,
+                "latencyMs": 942,
+                "parsedOk": true,
+                "content": "{\"ok\": true, \"label\": \"smoke\"}",
+                "usage": {
+                  "prompt_tokens": 72,
+                  "completion_tokens": 114,
+                  "total_tokens": 186,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 101
+                  },
+                  "prompt_cache_hit_tokens": 0,
+                  "prompt_cache_miss_tokens": 72
+                }
+              }
+            ],
+            "nonStreamSuccessRate": 1,
+            "nonStreamLatencyMs": {
+              "n": 3,
+              "min": 350,
+              "p50": 472,
+              "p95": 942,
+              "p99": 942,
+              "max": 942,
+              "avg": 588
+            },
+            "stream": {
+              "status": 200,
+              "latencyMs": 427,
+              "streamDone": true,
+              "sseChunks": 31,
+              "parsedOk": true,
+              "content": "{\"ok\": true, \"label\": \"smoke\"}"
+            }
+          },
+          "json_schema": {
+            "nonStreamSamples": [
+              {
+                "status": 200,
+                "latencyMs": 913,
+                "parsedOk": true,
+                "content": "{\"ok\": true, \"label\": \"smoke\"}",
+                "usage": {
+                  "prompt_tokens": 105,
+                  "completion_tokens": 32,
+                  "total_tokens": 137,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 19
+                  },
+                  "prompt_cache_hit_tokens": 0,
+                  "prompt_cache_miss_tokens": 105
+                }
+              },
+              {
+                "status": 200,
+                "latencyMs": 298,
+                "parsedOk": true,
+                "content": "{\"ok\": true, \"label\": \"smoke\"}",
+                "usage": {
+                  "prompt_tokens": 105,
+                  "completion_tokens": 30,
+                  "total_tokens": 135,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 17
+                  },
+                  "prompt_cache_hit_tokens": 0,
+                  "prompt_cache_miss_tokens": 105
+                }
+              },
+              {
+                "status": 200,
+                "latencyMs": 461,
+                "parsedOk": true,
+                "content": "{\"ok\": true, \"label\": \"smoke\"}",
+                "usage": {
+                  "prompt_tokens": 105,
+                  "completion_tokens": 48,
+                  "total_tokens": 153,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 35
+                  },
+                  "prompt_cache_hit_tokens": 0,
+                  "prompt_cache_miss_tokens": 105
+                }
+              }
+            ],
+            "nonStreamSuccessRate": 1,
+            "nonStreamLatencyMs": {
+              "n": 3,
+              "min": 298,
+              "p50": 461,
+              "p95": 913,
+              "p99": 913,
+              "max": 913,
+              "avg": 557.3
+            },
+            "stream": {
+              "status": 200,
+              "latencyMs": 293,
+              "streamDone": true,
+              "sseChunks": 33,
+              "parsedOk": true,
+              "content": "{\"ok\": true, \"label\": \"smoke\"}"
+            }
+          }
+        },
+        "deepseek-v4-pro": {
+          "json_object": {
+            "nonStreamSamples": [
+              {
+                "status": 200,
+                "latencyMs": 1737,
+                "parsedOk": true,
+                "content": "{\"ok\": true, \"label\": \"smoke\"}",
+                "usage": {
+                  "prompt_tokens": 123,
+                  "completion_tokens": 76,
+                  "total_tokens": 199,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 63
+                  },
+                  "prompt_cache_hit_tokens": 0,
+                  "prompt_cache_miss_tokens": 123
+                }
+              },
+              {
+                "status": 200,
+                "latencyMs": 1142,
+                "parsedOk": true,
+                "content": "{\n  \"ok\": true,\n  \"label\": \"smoke\"\n}",
+                "usage": {
+                  "prompt_tokens": 123,
+                  "completion_tokens": 37,
+                  "total_tokens": 160,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 20
+                  },
+                  "prompt_cache_hit_tokens": 0,
+                  "prompt_cache_miss_tokens": 123
+                }
+              },
+              {
+                "status": 200,
+                "latencyMs": 1278,
+                "parsedOk": true,
+                "content": "{\"ok\":true,\"label\":\"smoke\"}",
+                "usage": {
+                  "prompt_tokens": 123,
+                  "completion_tokens": 54,
+                  "total_tokens": 177,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 43
+                  },
+                  "prompt_cache_hit_tokens": 0,
+                  "prompt_cache_miss_tokens": 123
+                }
+              }
+            ],
+            "nonStreamSuccessRate": 1,
+            "nonStreamLatencyMs": {
+              "n": 3,
+              "min": 1142,
+              "p50": 1278,
+              "p95": 1737,
+              "p99": 1737,
+              "max": 1737,
+              "avg": 1385.7
+            },
+            "stream": {
+              "status": 200,
+              "latencyMs": 1495,
+              "streamDone": true,
+              "sseChunks": 57,
+              "parsedOk": true,
+              "content": "{\"ok\":true,\"label\":\"smoke\"}"
+            }
+          },
+          "json_schema": {
+            "nonStreamSamples": [
+              {
+                "status": 200,
+                "latencyMs": 1772,
+                "parsedOk": true,
+                "content": "{\"ok\":true,\"label\":\"smoke\"}",
+                "usage": {
+                  "prompt_tokens": 158,
+                  "completion_tokens": 43,
+                  "total_tokens": 201,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 128
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 32
+                  },
+                  "prompt_cache_hit_tokens": 128,
+                  "prompt_cache_miss_tokens": 30
+                }
+              },
+              {
+                "status": 200,
+                "latencyMs": 1302,
+                "parsedOk": true,
+                "content": "{\"ok\":true,\"label\":\"smoke\"}",
+                "usage": {
+                  "prompt_tokens": 158,
+                  "completion_tokens": 42,
+                  "total_tokens": 200,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 128
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 31
+                  },
+                  "prompt_cache_hit_tokens": 128,
+                  "prompt_cache_miss_tokens": 30
+                }
+              },
+              {
+                "status": 200,
+                "latencyMs": 1304,
+                "parsedOk": true,
+                "content": "{\"ok\":true,\"label\":\"smoke\"}",
+                "usage": {
+                  "prompt_tokens": 158,
+                  "completion_tokens": 25,
+                  "total_tokens": 183,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 128
+                  },
+                  "completion_tokens_details": {
+                    "reasoning_tokens": 14
+                  },
+                  "prompt_cache_hit_tokens": 128,
+                  "prompt_cache_miss_tokens": 30
+                }
+              }
+            ],
+            "nonStreamSuccessRate": 1,
+            "nonStreamLatencyMs": {
+              "n": 3,
+              "min": 1302,
+              "p50": 1304,
+              "p95": 1772,
+              "p99": 1772,
+              "max": 1772,
+              "avg": 1459.3
+            },
+            "stream": {
+              "status": 200,
+              "latencyMs": 1364,
+              "streamDone": true,
+              "sseChunks": 31,
+              "parsedOk": true,
+              "content": "{\"ok\": true, \"label\": \"smoke\"}"
+            }
+          }
+        }
+      }
+    },
+    "retainMetadata": {
+      "retainMeta": {
+        "status": 200,
+        "ms": 1888,
+        "body": {
+          "success": true,
+          "bank_id": "mem-smoke-232",
+          "items_count": 1,
+          "async": false,
+          "operation_id": null,
+          "operation_ids": null,
+          "usage": {
+            "input_tokens": 3628,
+            "output_tokens": 204,
+            "total_tokens": 3832,
+            "cached_tokens": 3328,
+            "thoughts_tokens": 223
+          }
+        }
+      },
+      "metaItems": [
+        {
+          "id": "7ab69ac1-5748-4e8d-ab8d-9118bd82025e",
+          "text": "偏好深色主题。 | Involving: user",
+          "context": "synthetic #232 metadata probe",
+          "date": "2026-12-15T10:00:00.010000+00:00",
+          "fact_type": "world",
+          "document_id": "smoke-232-meta",
+          "mentioned_at": "2026-12-15T10:00:00.010000+00:00",
+          "occurred_start": null,
+          "occurred_end": null,
+          "entities": "user, 深色主题",
+          "chunk_id": "mem-smoke-232_smoke-232-meta_0",
+          "proof_count": 1,
+          "tags": [
+            "scope:bot",
+            "synthetic:232"
+          ],
+          "metadata": {
+            "note": "metadata-expires-probe",
+            "origin": "smoke-232",
+            "expires_at": "2026-12-16"
+          },
+          "consolidated_at": null,
+          "consolidation_failed_at": null,
+          "state": "valid",
+          "invalidation_reason": null,
+          "invalidated_at": null,
+          "edited_at": null,
+          "updated_at": "2026-12-15T16:24:17.963060+00:00",
+          "source_memory_ids": []
+        },
+        {
+          "id": "efadf7b6-aa49-45c6-836f-9f2f1e6db484",
+          "text": "项目代号星桥，计划于 2026-12-20 完成。 | When: 2026年12月20日",
+          "context": "synthetic #232 metadata probe",
+          "date": "2026-12-20T00:00:00+00:00",
+          "fact_type": "world",
+          "document_id": "smoke-232-meta",
+          "mentioned_at": "2026-12-15T10:00:00+00:00",
+          "occurred_start": "2026-12-20T00:00:00+00:00",
+          "occurred_end": "2026-12-20T23:59:59+00:00",
+          "entities": "星桥, 项目代号",
+          "chunk_id": "mem-smoke-232_smoke-232-meta_0",
+          "proof_count": 1,
+          "tags": [
+            "scope:bot",
+            "synthetic:232"
+          ],
+          "metadata": {
+            "note": "metadata-expires-probe",
+            "origin": "smoke-232",
+            "expires_at": "2026-12-16"
+          },
+          "consolidated_at": null,
+          "consolidation_failed_at": null,
+          "state": "valid",
+          "invalidation_reason": null,
+          "invalidated_at": null,
+          "edited_at": null,
+          "updated_at": "2026-12-15T16:24:17.963060+00:00",
+          "source_memory_ids": []
+        }
+      ],
+      "metaFieldSummary": {
+        "count": 2,
+        "metadataExpiresLanded": true,
+        "metadataKeys": [
+          "note",
+          "origin",
+          "expires_at"
+        ],
+        "fields": [
+          "id",
+          "text",
+          "context",
+          "date",
+          "fact_type",
+          "document_id",
+          "mentioned_at",
+          "occurred_start",
+          "occurred_end",
+          "entities",
+          "chunk_id",
+          "proof_count",
+          "tags",
+          "metadata",
+          "consolidated_at",
+          "consolidation_failed_at",
+          "state",
+          "invalidation_reason",
+          "invalidated_at",
+          "edited_at",
+          "updated_at",
+          "source_memory_ids"
+        ],
+        "sample": {
+          "id": "7ab69ac1-5748-4e8d-ab8d-9118bd82025e",
+          "fact_type": "world",
+          "metadata": {
+            "note": "metadata-expires-probe",
+            "origin": "smoke-232",
+            "expires_at": "2026-12-16"
+          },
+          "tags": [
+            "scope:bot",
+            "synthetic:232"
+          ],
+          "mentioned_at": "2026-12-15T10:00:00.010000+00:00",
+          "occurred_start": null,
+          "occurred_end": null,
+          "date": "2026-12-15T10:00:00.010000+00:00"
+        }
+      },
+      "metaDetail": {
+        "status": 200,
+        "ms": 2,
+        "body": {
+          "id": "7ab69ac1-5748-4e8d-ab8d-9118bd82025e",
+          "text": "偏好深色主题。 | Involving: user",
+          "context": "synthetic #232 metadata probe",
+          "date": "2026-12-15T10:00:00.010000+00:00",
+          "type": "world",
+          "mentioned_at": "2026-12-15T10:00:00.010000+00:00",
+          "occurred_start": null,
+          "occurred_end": null,
+          "entities": [
+            "user",
+            "深色主题"
+          ],
+          "document_id": "smoke-232-meta",
+          "chunk_id": "mem-smoke-232_smoke-232-meta_0",
+          "tags": [
+            "scope:bot",
+            "synthetic:232"
+          ],
+          "metadata": {
+            "note": "metadata-expires-probe",
+            "origin": "smoke-232",
+            "expires_at": "2026-12-16"
+          },
+          "observation_scopes": [
+            [
+              "scope:bot"
+            ]
+          ],
+          "state": "valid",
+          "invalidation_reason": null,
+          "invalidated_at": null,
+          "edited_at": null,
+          "consolidated_at": null,
+          "consolidation_failed_at": null
+        }
+      },
+      "retainTopLevel": {
+        "status": 200,
+        "ms": 1453,
+        "body": {
+          "success": true,
+          "bank_id": "mem-smoke-232",
+          "items_count": 1,
+          "async": false,
+          "operation_id": null,
+          "operation_ids": null,
+          "usage": {
+            "input_tokens": 3597,
+            "output_tokens": 147,
+            "total_tokens": 3744,
+            "cached_tokens": 3328,
+            "thoughts_tokens": 201
+          }
+        }
+      },
+      "topItems": [
+        {
+          "id": "ecb88a15-82bc-4603-9709-cec50a10063e",
+          "text": "合成测试 #232 为顶层 expires_at 字段探针，其中项目代号为「星桥」。 | When: 2026年12月15日（星期二） | 用于验证顶层 expires_at 字段",
+          "context": "",
+          "date": "2026-12-15T10:05:00+00:00",
+          "fact_type": "world",
+          "document_id": "smoke-232-top-expires",
+          "mentioned_at": "2026-12-15T10:05:00+00:00",
+          "occurred_start": "2026-12-15T10:05:00+00:00",
+          "occurred_end": "2026-12-15T10:05:00+00:00",
+          "entities": "expires_at, 合成测试 #232, 星桥",
+          "chunk_id": "mem-smoke-232_smoke-232-top-expires_0",
+          "proof_count": 1,
+          "tags": [
+            "scope:bot",
+            "synthetic:232"
+          ],
+          "metadata": {
+            "origin": "smoke-232-top-expires"
+          },
+          "consolidated_at": null,
+          "consolidation_failed_at": null,
+          "state": "valid",
+          "invalidation_reason": null,
+          "invalidated_at": null,
+          "edited_at": null,
+          "updated_at": "2026-12-15T16:24:19.429242+00:00",
+          "source_memory_ids": []
+        }
+      ],
+      "topLevelFieldLanded": false
+    },
+    "consolidationReflect": {
+      "consolidate": {
+        "status": 200,
+        "ms": 1,
+        "body": {
+          "operation_id": "667f43d5-efb7-4e42-9122-35eeca67f852",
+          "deduplicated": true
+        }
+      },
+      "consolidateOperation": {
+        "operation_id": "667f43d5-efb7-4e42-9122-35eeca67f852",
+        "status": "completed",
+        "operation_type": "consolidation",
+        "id": "667f43d5-efb7-4e42-9122-35eeca67f852",
+        "task_type": "consolidation",
+        "mental_model_id": null,
+        "created_at": "2026-12-15T16:24:19.444001+00:00",
+        "updated_at": "2026-12-15T16:24:22.098768+00:00",
+        "started_at": "2026-12-15T16:24:19.468923+00:00",
+        "completed_at": "2026-12-15T16:24:22.098768+00:00",
+        "error_message": null,
+        "retry_count": 0,
+        "next_retry_at": null,
+        "progress": {
+          "stage": "refreshing_mental_models",
+          "at": "2026-12-15T16:24:22.094363+00:00",
+          "processed": 1,
+          "total": 1,
+          "detail": null
+        },
+        "result_metadata": {
+          "progress": {
+            "at": "2026-12-15T16:24:22.094363+00:00",
+            "stage": "refreshing_mental_models",
+            "total": 1,
+            "processed": 1
+          },
+          "document_events": [
+            {
+              "kind": "consolidation",
+              "fact_id": null,
+              "created_at": "2026-12-15T16:24:22.097208Z",
+              "document_id": "smoke-232-top-expires",
+              "facts_added": 0,
+              "facts_removed": 0,
+              "observations_created": {
+                "ids": [
+                  "c82401cc-0625-419a-9ee9-0498fc95ea96"
+                ],
+                "count": 1
+              },
+              "observations_removed": {
+                "ids": [],
+                "count": 0
+              },
+              "observations_updated": {
+                "ids": [
+                  "58113063-9948-4e5b-a01b-b18536c7f95f"
+                ],
+                "count": 1
+              }
+            },
+            {
+              "kind": "consolidation",
+              "fact_id": null,
+              "created_at": "2026-12-15T16:24:22.097216Z",
+              "document_id": "smoke-232-meta",
+              "facts_added": 0,
+              "facts_removed": 0,
+              "observations_created": {
+                "ids": [],
+                "count": 0
+              },
+              "observations_removed": {
+                "ids": [],
+                "count": 0
+              },
+              "observations_updated": {
+                "ids": [
+                  "58113063-9948-4e5b-a01b-b18536c7f95f"
+                ],
+                "count": 1
+              }
+            }
+          ]
+        },
+        "details": null,
+        "child_operations": null,
+        "task_payload": null,
+        "_elapsedMs": 3027
+      },
+      "consolidateTotalMs": 8140,
+      "observationsAfterMeta": {
+        "status": 200,
+        "ms": 7,
+        "items": [
+          {
+            "id": "c82401cc-0625-419a-9ee9-0498fc95ea96",
+            "text": "合成测试 #232 是顶层 expires_at 字段探针。",
+            "context": "",
+            "date": "2026-12-15T10:05:00+00:00",
+            "fact_type": "observation",
+            "document_id": null,
+            "mentioned_at": "2026-12-15T10:05:00+00:00",
+            "occurred_start": "2026-12-15T10:05:00+00:00",
+            "occurred_end": "2026-12-15T10:05:00+00:00",
+            "entities": "",
+            "chunk_id": null,
+            "proof_count": 1,
+            "tags": [
+              "scope:bot"
+            ],
+            "metadata": {},
+            "consolidated_at": null,
+            "consolidation_failed_at": null,
+            "state": "valid",
+            "invalidation_reason": null,
+            "invalidated_at": null,
+            "edited_at": null,
+            "updated_at": "2026-12-15T16:24:22.083203+00:00",
+            "source_memory_ids": [
+              "ecb88a15-82bc-4603-9709-cec50a10063e"
+            ]
+          },
+          {
+            "id": "58113063-9948-4e5b-a01b-b18536c7f95f",
+            "text": "项目代号星桥计划于 2026-12-20 完成。",
+            "context": "",
+            "date": "2026-12-15T10:05:00+00:00",
+            "fact_type": "observation",
+            "document_id": null,
+            "mentioned_at": "2026-12-15T10:05:00+00:00",
+            "occurred_start": "2026-12-15T10:05:00+00:00",
+            "occurred_end": "2026-12-20T23:59:59+00:00",
+            "entities": "",
+            "chunk_id": null,
+            "proof_count": 2,
+            "tags": [
+              "scope:bot"
+            ],
+            "metadata": {},
+            "consolidated_at": null,
+            "consolidation_failed_at": null,
+            "state": "valid",
+            "invalidation_reason": null,
+            "invalidated_at": null,
+            "edited_at": null,
+            "updated_at": "2026-12-15T16:24:22.083203+00:00",
+            "source_memory_ids": [
+              "efadf7b6-aa49-45c6-836f-9f2f1e6db484",
+              "ecb88a15-82bc-4603-9709-cec50a10063e"
+            ]
+          },
+          {
+            "id": "bf676490-a69c-4bdf-9c55-aabc6263d7ee",
+            "text": "用户偏好深色主题。",
+            "context": "",
+            "date": "2026-12-15T10:00:00.010000+00:00",
+            "fact_type": "observation",
+            "document_id": null,
+            "mentioned_at": "2026-12-15T10:00:00.010000+00:00",
+            "occurred_start": null,
+            "occurred_end": null,
+            "entities": "",
+            "chunk_id": null,
+            "proof_count": 1,
+            "tags": [
+              "scope:bot"
+            ],
+            "metadata": {},
+            "consolidated_at": null,
+            "consolidation_failed_at": null,
+            "state": "valid",
+            "invalidation_reason": null,
+            "invalidated_at": null,
+            "edited_at": null,
+            "updated_at": "2026-12-15T16:24:18.949386+00:00",
+            "source_memory_ids": [
+              "7ab69ac1-5748-4e8d-ab8d-9118bd82025e"
+            ]
+          }
+        ]
+      },
+      "reflect": {
+        "status": 200,
+        "ms": 5104,
+        "totalMs": 5104,
+        "text": "**项目代号「星桥」的截止日期：2026-12-20**\n\n- 记忆记录：项目代号星桥，计划于 **2026-12-20 完成**（对应时间窗口 2026-12-20 00:00 至 23:59）。\n- 该信息在 2026-12-15 10:05 的整合观察中也有同样表述（计划于 2026-12-20 完成），两条来源一致，无冲突。\n\n**一点澄清：** 相关元数据里另有一个 `expires_at: 2026-12-16` 的字段，但记录明确说明它是「顶层 expires_at 字段探针」的测试元数据，不是星桥项目的截止日期，不应与之混淆。",
+        "basedOnCount": 0,
+        "usage": {
+          "input_tokens": 19701,
+          "output_tokens": 332,
+          "total_tokens": 20033,
+          "cached_tokens": 16381,
+          "thoughts_tokens": 317
+        },
+        "basedOnIds": []
+      }
+    },
+    "contractApi": {
+      "dayGlob": {
+        "retain": {
+          "status": 200,
+          "ms": 908,
+          "body": {
+            "success": true,
+            "bank_id": "mem-smoke-232",
+            "items_count": 2,
+            "async": false,
+            "operation_id": null,
+            "operation_ids": null,
+            "usage": {
+              "input_tokens": 7193,
+              "output_tokens": 260,
+              "total_tokens": 7453,
+              "cached_tokens": 6656,
+              "thoughts_tokens": 144
+            }
+          }
+        },
+        "consolidate": {
+          "status": 200,
+          "ms": 1,
+          "body": {
+            "operation_id": "5008a7c5-d174-436d-8e56-c10884ccb483",
+            "deduplicated": true
+          }
+        },
+        "consolidateOperation": {
+          "operation_id": "5008a7c5-d174-436d-8e56-c10884ccb483",
+          "status": "completed",
+          "operation_type": "consolidation",
+          "id": "5008a7c5-d174-436d-8e56-c10884ccb483",
+          "task_type": "consolidation",
+          "mental_model_id": null,
+          "created_at": "2026-12-15T16:24:29.216595+00:00",
+          "updated_at": "2026-12-15T16:24:31.022135+00:00",
+          "started_at": "2026-12-15T16:24:31.014469+00:00",
+          "completed_at": "2026-12-15T16:24:31.022135+00:00",
+          "error_message": null,
+          "retry_count": 0,
+          "next_retry_at": null,
+          "progress": null,
+          "result_metadata": {},
+          "details": null,
+          "child_operations": null,
+          "task_payload": null,
+          "_elapsedMs": 2021
+        },
+        "scopes": {
+          "status": 200,
+          "ms": 5,
+          "body": {
+            "scopes": [
+              {
+                "tags": [
+                  "scope:bot"
+                ],
+                "count": 3
+              },
+              {
+                "tags": [
+                  "day:2026-12-15",
+                  "scope:log"
+                ],
+                "count": 1
+              },
+              {
+                "tags": [
+                  "day:2026-12-16",
+                  "scope:log"
+                ],
+                "count": 1
+              },
+              {
+                "tags": [
+                  "scope:thread",
+                  "tnote:A"
+                ],
+                "count": 1
+              },
+              {
+                "tags": [
+                  "scope:thread",
+                  "tnote:B"
+                ],
+                "count": 1
+              }
+            ],
+            "total": 5,
+            "limit": 100,
+            "offset": 0
+          }
+        },
+        "dayScopes": [
+          {
+            "tags": [
+              "day:2026-12-15",
+              "scope:log"
+            ],
+            "count": 1
+          },
+          {
+            "tags": [
+              "day:2026-12-16",
+              "scope:log"
+            ],
+            "count": 1
+          }
+        ],
+        "expanded": true
+      },
+      "tagGroupsRecall": {
+        "recallA": {
+          "status": 200,
+          "ms": 53,
+          "body": {
+            "results": [
+              {
+                "id": "d4c46658-d067-471a-abf0-f344e49dc1e0",
+                "text": "蓝鲸协议记录：合成测试 #232 中线程 A 的合成秘密是蓝色钥匙。",
+                "type": "observation",
+                "entities": [
+                  "蓝鲸协议",
+                  "合成测试 #232",
+                  "线程 A",
+                  "蓝色钥匙"
+                ],
+                "context": null,
+                "occurred_start": null,
+                "occurred_end": null,
+                "mentioned_at": "2026-12-15T13:00:00+00:00",
+                "document_id": null,
+                "metadata": {},
+                "chunk_id": null,
+                "tags": [
+                  "scope:thread",
+                  "tnote:A"
+                ],
+                "source_fact_ids": null,
+                "proof_count": 1,
+                "scores": {
+                  "final": 1.0994441486753226,
+                  "reranker": 0.9995154260565626,
+                  "semantic": 0.8896446955627566,
+                  "keyword": null
+                },
+                "attachments": null
+              }
+            ],
+            "trace": null,
+            "entities": {
+              "蓝鲸协议": {
+                "entity_id": "5a9f000b-2878-46ed-8ec4-4a583a77f92e",
+                "canonical_name": "蓝鲸协议",
+                "observations": []
+              },
+              "合成测试 #232": {
+                "entity_id": "31f3f41e-4ea0-487d-ab03-196a6e435459",
+                "canonical_name": "合成测试 #232",
+                "observations": []
+              },
+              "线程 A": {
+                "entity_id": "b8ea7d87-08e4-42d9-adc5-d7bc4368a955",
+                "canonical_name": "线程 A",
+                "observations": []
+              },
+              "蓝色钥匙": {
+                "entity_id": "9e61d700-6ab9-403f-b13f-3cc7c10c5ea2",
+                "canonical_name": "蓝色钥匙",
+                "observations": []
+              }
+            },
+            "chunks": null,
+            "source_facts": null,
+            "source_facts_truncated": null
+          }
+        },
+        "recallB": {
+          "status": 200,
+          "ms": 24,
+          "body": {
+            "results": [
+              {
+                "id": "2fbfb3d1-ed55-48f6-8d85-98e8e8d161a0",
+                "text": "红狐协议下线程 B 的合成秘密是红色钥匙。",
+                "type": "observation",
+                "entities": [
+                  "线程 B",
+                  "红狐协议",
+                  "红色钥匙"
+                ],
+                "context": null,
+                "occurred_start": null,
+                "occurred_end": null,
+                "mentioned_at": "2026-12-15T13:05:00+00:00",
+                "document_id": null,
+                "metadata": {},
+                "chunk_id": null,
+                "tags": [
+                  "scope:thread",
+                  "tnote:B"
+                ],
+                "source_fact_ids": null,
+                "proof_count": 1,
+                "scores": {
+                  "final": 1.0795950068414597,
+                  "reranker": 0.9814686795201085,
+                  "semantic": 0.8878808684420084,
+                  "keyword": null
+                },
+                "attachments": null
+              }
+            ],
+            "trace": null,
+            "entities": {
+              "线程 B": {
+                "entity_id": "970bc2eb-19d8-4df7-8ff6-c17d974b3e20",
+                "canonical_name": "线程 B",
+                "observations": []
+              },
+              "红狐协议": {
+                "entity_id": "6ea0f845-eb2a-43ec-a1fa-983d535739e9",
+                "canonical_name": "红狐协议",
+                "observations": []
+              },
+              "红色钥匙": {
+                "entity_id": "8a376c1f-98e0-43fe-b8d4-27dc212c62d2",
+                "canonical_name": "红色钥匙",
+                "observations": []
+              }
+            },
+            "chunks": null,
+            "source_facts": null,
+            "source_facts_truncated": null
+          }
+        },
+        "recallOr": {
+          "status": 200,
+          "ms": 25,
+          "body": {
+            "results": [
+              {
+                "id": "2fbfb3d1-ed55-48f6-8d85-98e8e8d161a0",
+                "text": "红狐协议下线程 B 的合成秘密是红色钥匙。",
+                "type": "observation",
+                "entities": [
+                  "线程 B",
+                  "红狐协议",
+                  "红色钥匙"
+                ],
+                "context": null,
+                "occurred_start": null,
+                "occurred_end": null,
+                "mentioned_at": "2026-12-15T13:05:00+00:00",
+                "document_id": null,
+                "metadata": {},
+                "chunk_id": null,
+                "tags": [
+                  "scope:thread",
+                  "tnote:B"
+                ],
+                "source_fact_ids": null,
+                "proof_count": 1,
+                "scores": {
+                  "final": 1.089087671000525,
+                  "reranker": 0.9900985384007858,
+                  "semantic": 0.8874219655990601,
+                  "keyword": null
+                },
+                "attachments": null
+              },
+              {
+                "id": "d4c46658-d067-471a-abf0-f344e49dc1e0",
+                "text": "蓝鲸协议记录：合成测试 #232 中线程 A 的合成秘密是蓝色钥匙。",
+                "type": "observation",
+                "entities": [
+                  "蓝鲸协议",
+                  "合成测试 #232",
+                  "线程 A",
+                  "蓝色钥匙"
+                ],
+                "context": null,
+                "occurred_start": null,
+                "occurred_end": null,
+                "mentioned_at": "2026-12-15T13:00:00+00:00",
+                "document_id": null,
+                "metadata": {},
+                "chunk_id": null,
+                "tags": [
+                  "scope:thread",
+                  "tnote:A"
+                ],
+                "source_fact_ids": null,
+                "proof_count": 1,
+                "scores": {
+                  "final": 1.0877826040019447,
+                  "reranker": 0.9889138017660221,
+                  "semantic": 0.8918165032973006,
+                  "keyword": null
+                },
+                "attachments": null
+              }
+            ],
+            "trace": null,
+            "entities": {
+              "线程 B": {
+                "entity_id": "970bc2eb-19d8-4df7-8ff6-c17d974b3e20",
+                "canonical_name": "线程 B",
+                "observations": []
+              },
+              "红狐协议": {
+                "entity_id": "6ea0f845-eb2a-43ec-a1fa-983d535739e9",
+                "canonical_name": "红狐协议",
+                "observations": []
+              },
+              "红色钥匙": {
+                "entity_id": "8a376c1f-98e0-43fe-b8d4-27dc212c62d2",
+                "canonical_name": "红色钥匙",
+                "observations": []
+              },
+              "蓝鲸协议": {
+                "entity_id": "5a9f000b-2878-46ed-8ec4-4a583a77f92e",
+                "canonical_name": "蓝鲸协议",
+                "observations": []
+              },
+              "合成测试 #232": {
+                "entity_id": "31f3f41e-4ea0-487d-ab03-196a6e435459",
+                "canonical_name": "合成测试 #232",
+                "observations": []
+              },
+              "线程 A": {
+                "entity_id": "b8ea7d87-08e4-42d9-adc5-d7bc4368a955",
+                "canonical_name": "线程 A",
+                "observations": []
+              },
+              "蓝色钥匙": {
+                "entity_id": "9e61d700-6ab9-403f-b13f-3cc7c10c5ea2",
+                "canonical_name": "蓝色钥匙",
+                "observations": []
+              }
+            },
+            "chunks": null,
+            "source_facts": null,
+            "source_facts_truncated": null
+          }
+        },
+        "texts": {
+          "a": [
+            "蓝鲸协议记录：合成测试 #232 中线程 A 的合成秘密是蓝色钥匙。"
+          ],
+          "b": [
+            "红狐协议下线程 B 的合成秘密是红色钥匙。"
+          ],
+          "or": [
+            "红狐协议下线程 B 的合成秘密是红色钥匙。",
+            "蓝鲸协议记录：合成测试 #232 中线程 A 的合成秘密是蓝色钥匙。"
+          ]
+        },
+        "isolated": true
+      },
+      "externalImport": {
+        "manifest": {
+          "schema_version": 1,
+          "source_bank_id": "external-smoke-src",
+          "exported_at": "2026-12-15T14:30:00Z",
+          "document_count": 1,
+          "fact_count": 2,
+          "observation_count": 0,
+          "mental_model_count": 0,
+          "knowledge_page_count": 0,
+          "archive_type": "documents"
+        },
+        "document": {
+          "id": "ext-232-doc-1",
+          "original_text": "（合成测试 #232）外部导入文档：项目代号星桥，计划 2026-12-20 完成，偏好深色主题。",
+          "retain_params": null,
+          "tags": [
+            "scope:import",
+            "import:232"
+          ],
+          "created_at": "2026-12-15T14:30:00Z",
+          "chunks": [
+            {
+              "chunk_index": 0,
+              "chunk_text": "（合成测试 #232）外部导入文档：项目代号星桥，计划 2026-12-20 完成，偏好深色主题。"
+            }
+          ],
+          "facts": [
+            {
+              "text": "（合成测试 #232）项目代号星桥。",
+              "fact_type": "world",
+              "context": "external-import-smoke",
+              "event_date": "2026-12-15T14:30:00Z",
+              "occurred_start": "2026-12-15T14:30:00Z",
+              "occurred_end": "2026-12-15T14:30:00Z",
+              "mentioned_at": "2026-12-15T14:30:00Z",
+              "metadata": {
+                "origin": "smoke-232-import",
+                "expires_at": "2026-12-16"
+              },
+              "tags": [
+                "scope:import",
+                "import:232"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:import",
+                  "import:232"
+                ]
+              ],
+              "chunk_index": 0,
+              "entities": [
+                "星桥"
+              ]
+            },
+            {
+              "text": "（合成测试 #232）偏好深色主题。",
+              "fact_type": "experience",
+              "context": "external-import-smoke",
+              "event_date": "2026-12-15T14:30:00Z",
+              "occurred_start": "2026-12-15T14:30:00Z",
+              "occurred_end": "2026-12-15T14:30:00Z",
+              "mentioned_at": "2026-12-15T14:30:00Z",
+              "metadata": {
+                "origin": "smoke-232-import",
+                "kind": "preference"
+              },
+              "tags": [
+                "scope:import",
+                "import:232"
+              ],
+              "observation_scopes": [
+                [
+                  "scope:import",
+                  "import:232"
+                ]
+              ],
+              "chunk_index": 0,
+              "entities": [
+                "星桥"
+              ]
+            }
+          ]
+        },
+        "submit": {
+          "status": 202,
+          "ms": 5,
+          "body": {
+            "operation_id": "677ee572-b5e3-4859-8dd0-8e84b8280743",
+            "status": "pending"
+          }
+        },
+        "operation": {
+          "operation_id": "677ee572-b5e3-4859-8dd0-8e84b8280743",
+          "status": "completed",
+          "operation_type": "import_documents",
+          "id": "677ee572-b5e3-4859-8dd0-8e84b8280743",
+          "task_type": "import_documents",
+          "mental_model_id": null,
+          "created_at": "2026-12-15T16:24:31.356405+00:00",
+          "updated_at": "2026-12-15T16:24:31.569275+00:00",
+          "started_at": "2026-12-15T16:24:31.528314+00:00",
+          "completed_at": "2026-12-15T16:24:31.569275+00:00",
+          "error_message": null,
+          "retry_count": 0,
+          "next_retry_at": null,
+          "progress": null,
+          "result_metadata": {
+            "facts_imported": 2,
+            "documents_skipped": 0,
+            "documents_imported": 1,
+            "observations_skipped": 0,
+            "skipped_document_ids": [],
+            "observations_imported": 0,
+            "remapped_document_ids": {},
+            "mental_models_imported": 0,
+            "knowledge_pages_imported": 0
+          },
+          "details": null,
+          "child_operations": null,
+          "task_payload": null,
+          "_elapsedMs": 1010
+        },
+        "totalMs": 7170,
+        "documentGet": {
+          "status": 200,
+          "ms": 8,
+          "body": {
+            "id": "ext-232-doc-1",
+            "bank_id": "mem-smoke-232",
+            "original_text": "（合成测试 #232）外部导入文档：项目代号星桥，计划 2026-12-20 完成，偏好深色主题。",
+            "content_hash": "a02347ba571f8642e831aa9d157fb513b7756621334d7439feb5818af1f446b5",
+            "created_at": "2026-12-15T14:30:00+00:00",
+            "updated_at": "2026-12-15T16:24:31.557096+00:00",
+            "memory_unit_count": 2,
+            "nodes_by_fact_type": {
+              "world": 1,
+              "experience": 1,
+              "observation": 0
+            },
+            "tags": [
+              "scope:import",
+              "import:232"
+            ],
+            "document_metadata": null,
+            "retain_params": null,
+            "observation_scopes": null,
+            "attachments": null
+          }
+        },
+        "details": [
+          {
+            "status": 200,
+            "body": {
+              "id": "7139fcfc-cc93-4a67-9562-eb5d51f17905",
+              "text": "（合成测试 #232）项目代号星桥。",
+              "context": "external-import-smoke",
+              "date": "2026-12-15T14:30:00+00:00",
+              "type": "world",
+              "mentioned_at": "2026-12-15T14:30:00+00:00",
+              "occurred_start": "2026-12-15T14:30:00+00:00",
+              "occurred_end": "2026-12-15T14:30:00+00:00",
+              "entities": [
+                "星桥"
+              ],
+              "document_id": "ext-232-doc-1",
+              "chunk_id": "mem-smoke-232_ext-232-doc-1_0",
+              "tags": [
+                "scope:import",
+                "import:232"
+              ],
+              "metadata": {
+                "origin": "smoke-232-import",
+                "expires_at": "2026-12-16"
+              },
+              "observation_scopes": [
+                [
+                  "scope:import",
+                  "import:232"
+                ]
+              ],
+              "state": "valid",
+              "invalidation_reason": null,
+              "invalidated_at": null,
+              "edited_at": null,
+              "consolidated_at": null,
+              "consolidation_failed_at": null
+            }
+          },
+          {
+            "status": 200,
+            "body": {
+              "id": "b876b2df-fac2-4a23-bfc4-33ff1ea99657",
+              "text": "（合成测试 #232）偏好深色主题。",
+              "context": "external-import-smoke",
+              "date": "2026-12-15T14:30:00+00:00",
+              "type": "experience",
+              "mentioned_at": "2026-12-15T14:30:00+00:00",
+              "occurred_start": "2026-12-15T14:30:00+00:00",
+              "occurred_end": "2026-12-15T14:30:00+00:00",
+              "entities": [
+                "星桥"
+              ],
+              "document_id": "ext-232-doc-1",
+              "chunk_id": "mem-smoke-232_ext-232-doc-1_0",
+              "tags": [
+                "scope:import",
+                "import:232"
+              ],
+              "metadata": {
+                "kind": "preference",
+                "origin": "smoke-232-import"
+              },
+              "observation_scopes": [
+                [
+                  "scope:import",
+                  "import:232"
+                ]
+              ],
+              "state": "valid",
+              "invalidation_reason": null,
+              "invalidated_at": null,
+              "edited_at": null,
+              "consolidated_at": null,
+              "consolidation_failed_at": null
+            }
+          }
+        ],
+        "factFields": [
+          {
+            "id": "7139fcfc-cc93-4a67-9562-eb5d51f17905",
+            "text": "（合成测试 #232）项目代号星桥。",
+            "type": "world",
+            "tags": [
+              "scope:import",
+              "import:232"
+            ],
+            "observation_scopes": [
+              [
+                "scope:import",
+                "import:232"
+              ]
+            ],
+            "metadata": {
+              "origin": "smoke-232-import",
+              "expires_at": "2026-12-16"
+            },
+            "mentioned_at": "2026-12-15T14:30:00+00:00",
+            "occurred_start": "2026-12-15T14:30:00+00:00",
+            "occurred_end": "2026-12-15T14:30:00+00:00",
+            "document_id": "ext-232-doc-1",
+            "chunk_id": "mem-smoke-232_ext-232-doc-1_0",
+            "state": "valid"
+          },
+          {
+            "id": "b876b2df-fac2-4a23-bfc4-33ff1ea99657",
+            "text": "（合成测试 #232）偏好深色主题。",
+            "type": "experience",
+            "tags": [
+              "scope:import",
+              "import:232"
+            ],
+            "observation_scopes": [
+              [
+                "scope:import",
+                "import:232"
+              ]
+            ],
+            "metadata": {
+              "kind": "preference",
+              "origin": "smoke-232-import"
+            },
+            "mentioned_at": "2026-12-15T14:30:00+00:00",
+            "occurred_start": "2026-12-15T14:30:00+00:00",
+            "occurred_end": "2026-12-15T14:30:00+00:00",
+            "document_id": "ext-232-doc-1",
+            "chunk_id": "mem-smoke-232_ext-232-doc-1_0",
+            "state": "valid"
+          }
+        ],
+        "landed": true
+      },
+      "memoryState": {
+        "memoryId": "7ab69ac1-5748-4e8d-ab8d-9118bd82025e",
+        "invalidate": {
+          "status": 200,
+          "ms": 22,
+          "body": {
+            "id": "7ab69ac1-5748-4e8d-ab8d-9118bd82025e",
+            "text": "偏好深色主题。 | Involving: user",
+            "context": "synthetic #232 metadata probe",
+            "date": "2026-12-15T10:00:00.010000+00:00",
+            "type": "world",
+            "mentioned_at": "2026-12-15T10:00:00.010000+00:00",
+            "occurred_start": null,
+            "occurred_end": null,
+            "entities": [],
+            "document_id": "smoke-232-meta",
+            "chunk_id": "mem-smoke-232_smoke-232-meta_0",
+            "tags": [
+              "scope:bot",
+              "synthetic:232"
+            ],
+            "metadata": {
+              "note": "metadata-expires-probe",
+              "origin": "smoke-232",
+              "expires_at": "2026-12-16"
+            },
+            "observation_scopes": [
+              [
+                "scope:bot"
+              ]
+            ],
+            "state": "invalidated",
+            "invalidation_reason": "smoke-232 invalidate",
+            "invalidated_at": "2026-12-15T16:24:32.393567+00:00",
+            "edited_at": null,
+            "consolidated_at": "2026-12-15T16:24:18.952655+00:00",
+            "consolidation_failed_at": null
+          }
+        },
+        "afterInvalidate": {
+          "status": 200,
+          "body": {
+            "id": "7ab69ac1-5748-4e8d-ab8d-9118bd82025e",
+            "text": "偏好深色主题。 | Involving: user",
+            "context": "synthetic #232 metadata probe",
+            "date": "2026-12-15T10:00:00.010000+00:00",
+            "type": "world",
+            "mentioned_at": "2026-12-15T10:00:00.010000+00:00",
+            "occurred_start": null,
+            "occurred_end": null,
+            "entities": [],
+            "document_id": "smoke-232-meta",
+            "chunk_id": "mem-smoke-232_smoke-232-meta_0",
+            "tags": [
+              "scope:bot",
+              "synthetic:232"
+            ],
+            "metadata": {
+              "note": "metadata-expires-probe",
+              "origin": "smoke-232",
+              "expires_at": "2026-12-16"
+            },
+            "observation_scopes": [
+              [
+                "scope:bot"
+              ]
+            ],
+            "state": "invalidated",
+            "invalidation_reason": "smoke-232 invalidate",
+            "invalidated_at": "2026-12-15T16:24:32.393567+00:00",
+            "edited_at": null,
+            "consolidated_at": "2026-12-15T16:24:18.952655+00:00",
+            "consolidation_failed_at": null
+          }
+        },
+        "restore": {
+          "status": 200,
+          "ms": 28,
+          "body": {
+            "id": "7ab69ac1-5748-4e8d-ab8d-9118bd82025e",
+            "text": "偏好深色主题。 | Involving: user",
+            "context": "synthetic #232 metadata probe",
+            "date": "2026-12-15T10:00:00.010000+00:00",
+            "type": "world",
+            "mentioned_at": "2026-12-15T10:00:00.010000+00:00",
+            "occurred_start": null,
+            "occurred_end": null,
+            "entities": [
+              "user",
+              "深色主题"
+            ],
+            "document_id": "smoke-232-meta",
+            "chunk_id": "mem-smoke-232_smoke-232-meta_0",
+            "tags": [
+              "scope:bot",
+              "synthetic:232"
+            ],
+            "metadata": {
+              "note": "metadata-expires-probe",
+              "origin": "smoke-232",
+              "expires_at": "2026-12-16"
+            },
+            "observation_scopes": [
+              [
+                "scope:bot"
+              ]
+            ],
+            "state": "valid",
+            "invalidation_reason": null,
+            "invalidated_at": null,
+            "edited_at": null,
+            "consolidated_at": null,
+            "consolidation_failed_at": null
+          }
+        },
+        "afterRestore": {
+          "status": 200,
+          "body": {
+            "id": "7ab69ac1-5748-4e8d-ab8d-9118bd82025e",
+            "text": "偏好深色主题。 | Involving: user",
+            "context": "synthetic #232 metadata probe",
+            "date": "2026-12-15T10:00:00.010000+00:00",
+            "type": "world",
+            "mentioned_at": "2026-12-15T10:00:00.010000+00:00",
+            "occurred_start": null,
+            "occurred_end": null,
+            "entities": [
+              "user",
+              "深色主题"
+            ],
+            "document_id": "smoke-232-meta",
+            "chunk_id": "mem-smoke-232_smoke-232-meta_0",
+            "tags": [
+              "scope:bot",
+              "synthetic:232"
+            ],
+            "metadata": {
+              "note": "metadata-expires-probe",
+              "origin": "smoke-232",
+              "expires_at": "2026-12-16"
+            },
+            "observation_scopes": [
+              [
+                "scope:bot"
+              ]
+            ],
+            "state": "valid",
+            "invalidation_reason": null,
+            "invalidated_at": null,
+            "edited_at": null,
+            "consolidated_at": null,
+            "consolidation_failed_at": null
+          }
+        },
+        "ok": true
+      },
+      "deleteObservations": {
+        "memoryId": "ecb88a15-82bc-4603-9709-cec50a10063e",
+        "response": {
+          "status": 200,
+          "ms": 8,
+          "body": {
+            "deleted_count": 2
+          }
+        }
+      },
+      "pages": {
+        "create": {
+          "status": 201,
+          "ms": 10,
+          "body": {
+            "page_id": "kp-ec7bd1900c254d549e285997e8be1fe7",
+            "mental_model_id": "mm-f19b724dbdbb44c2a67b5d591e9d2645",
+            "operation_id": "b40765c3-3000-43f7-a4bf-f49657748959"
+          }
+        },
+        "operation": {
+          "operation_id": "b40765c3-3000-43f7-a4bf-f49657748959",
+          "status": "completed",
+          "operation_type": "refresh_mental_model",
+          "id": "b40765c3-3000-43f7-a4bf-f49657748959",
+          "task_type": "refresh_mental_model",
+          "mental_model_id": "mm-f19b724dbdbb44c2a67b5d591e9d2645",
+          "created_at": "2026-12-15T16:24:32.452939+00:00",
+          "updated_at": "2026-12-15T16:24:37.727711+00:00",
+          "started_at": "2026-12-15T16:24:32.585176+00:00",
+          "completed_at": "2026-12-15T16:24:37.727711+00:00",
+          "error_message": null,
+          "retry_count": 0,
+          "next_retry_at": null,
+          "progress": null,
+          "result_metadata": {
+            "name": "Smoke232 Core memory",
+            "outcome": "content_written",
+            "content_len": 544,
+            "failure_reason": null,
+            "based_on_counts": {
+              "world": 0,
+              "opinion": 0,
+              "directives": 0,
+              "experience": 0,
+              "observation": 2,
+              "mental-models": 0
+            },
+            "mental_model_id": "mm-f19b724dbdbb44c2a67b5d591e9d2645",
+            "delta_ops_applied": 0,
+            "delta_ops_skipped": 0,
+            "populated_content": true
+          },
+          "details": {
+            "operation_type": "refresh_mental_model",
+            "outcome": "content_written",
+            "failure_reason": null
+          },
+          "child_operations": null,
+          "task_payload": null,
+          "_elapsedMs": 6049
+        },
+        "totalMs": 6078,
+        "get": {
+          "status": 200,
+          "ms": 6,
+          "body": {
+            "id": "kp-ec7bd1900c254d549e285997e8be1fe7",
+            "name": "Smoke232 Core memory",
+            "type": "page",
+            "description": "（合成测试 #232）项目代号星桥和偏好是什么？",
+            "tags": [
+              "scope:bot"
+            ],
+            "timestamp": "2026-12-15T16:24:37.724620+00:00",
+            "body": "## 项目代号「星桥」\n\n- 记录中的项目代号是 **星桥**，称为「星桥计划」，计划于 **2026-12-20 23:59** 完成。\n- 该计划的活动区间标注为 2026-12-15 10:05 至 2026-12-20 23:59；相关记录是在 **2026-12-15 10:05** 留存的。\n- 银行中这条信息属于合成测试 #232；该测试被描述为「顶层 expires_at 字段探针」。也就是说，星桥计划的记录与一个 expires_at（到期时间）字段探针绑定在一起。\n\n## 关于「偏好」\n\n- **银行中没有记录任何关于偏好的事实。** 针对偏好、喜好、输出风格、格式设置等方向的检索，除上述两条与星桥计划及 expires_at 探针有关的记录外，没有返回其他内容。\n- 因此，可以确定的是项目代号与完成日期；至于「偏好」一项，数据中并无覆盖，不能从现有事实推断出具体内容。若需要该部分，需另行确认。\n\n## 时间线摘要\n\n| 日期 | 事实 |\n|---|---|\n| 2026-12-15 10:05 | 星桥计划的记录时间；合成测试 #232（顶层 expires_at 字段探针） |\n| 2026-12-20 23:59 | 星桥计划预定完成时间 |\n",
+            "markdown": "---\nid: \"kp-ec7bd1900c254d549e285997e8be1fe7\"\ntype: \"page\"\ntitle: \"Smoke232 Core memory\"\ndescription: \"（合成测试 #232）项目代号星桥和偏好是什么？\"\ntags:\n  - \"scope:bot\"\ntimestamp: \"2026-12-15T16:24:37.724620+00:00\"\n---\n\n## 项目代号「星桥」\n\n- 记录中的项目代号是 **星桥**，称为「星桥计划」，计划于 **2026-12-20 23:59** 完成。\n- 该计划的活动区间标注为 2026-12-15 10:05 至 2026-12-20 23:59；相关记录是在 **2026-12-15 10:05** 留存的。\n- 银行中这条信息属于合成测试 #232；该测试被描述为「顶层 expires_at 字段探针」。也就是说，星桥计划的记录与一个 expires_at（到期时间）字段探针绑定在一起。\n\n## 关于「偏好」\n\n- **银行中没有记录任何关于偏好的事实。** 针对偏好、喜好、输出风格、格式设置等方向的检索，除上述两条与星桥计划及 expires_at 探针有关的记录外，没有返回其他内容。\n- 因此，可以确定的是项目代号与完成日期；至于「偏好」一项，数据中并无覆盖，不能从现有事实推断出具体内容。若需要该部分，需另行确认。\n\n## 时间线摘要\n\n| 日期 | 事实 |\n|---|---|\n| 2026-12-15 10:05 | 星桥计划的记录时间；合成测试 #232（顶层 expires_at 字段探针） |\n| 2026-12-20 23:59 | 星桥计划预定完成时间 |\n"
+          }
+        },
+        "tree": {
+          "status": 200,
+          "ms": 5,
+          "body": {
+            "roots": [
+              {
+                "id": "kp-ec7bd1900c254d549e285997e8be1fe7",
+                "kind": "page",
+                "name": "Smoke232 Core memory",
+                "parent_id": null,
+                "mental_model_id": "mm-f19b724dbdbb44c2a67b5d591e9d2645",
+                "managed": false,
+                "description": "（合成测试 #232）项目代号星桥和偏好是什么？",
+                "tags": [
+                  "scope:bot"
+                ],
+                "timestamp": "2026-12-15T16:24:37.724620+00:00",
+                "is_stale": true,
+                "last_refresh_failed_at": null,
+                "trigger": {
+                  "budget": null,
+                  "mode": "delta",
+                  "refresh_after_consolidation": true,
+                  "refresh_cron": null,
+                  "full_refresh_cron": null,
+                  "min_refresh_interval_seconds": null,
+                  "fact_types": [
+                    "observation"
+                  ],
+                  "exclude_mental_models": true,
+                  "exclude_mental_model_ids": null,
+                  "tags_match": null,
+                  "tag_groups": null,
+                  "include_chunks": null,
+                  "recall_max_tokens": null,
+                  "recall_chunks_max_tokens": null,
+                  "reflect_search_observations_max_tokens": null,
+                  "reflect_search_observations_include_entities": null,
+                  "response_schema": null,
+                  "keep_trace": false
+                },
+                "children": []
+              }
+            ]
+          }
+        },
+        "ok": true
+      }
+    },
+    "recallLatency": {
+      "note": "Hindsight recall HTTP latency with local embedding/rerank, 200 sequential calls; not auto-recall end-to-end (H6).",
+      "count": 200,
+      "errors": [],
+      "stats": {
+        "n": 200,
+        "min": 30,
+        "p50": 38,
+        "p95": 40,
+        "p99": 47,
+        "max": 48,
+        "avg": 36.2
+      },
+      "latenciesMs": [
+        31,
+        31,
+        31,
+        46,
+        32,
+        32,
+        31,
+        31,
+        31,
+        31,
+        31,
+        32,
+        31,
+        32,
+        32,
+        30,
+        32,
+        30,
+        32,
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        31,
+        32,
+        32,
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        32,
+        31,
+        32,
+        31,
+        31,
+        32,
+        31,
+        30,
+        31,
+        31,
+        31,
+        33,
+        31,
+        32,
+        31,
+        31,
+        32,
+        31,
+        31,
+        31,
+        32,
+        30,
+        31,
+        31,
+        30,
+        31,
+        32,
+        31,
+        36,
+        48,
+        41,
+        39,
+        39,
+        39,
+        38,
+        38,
+        38,
+        39,
+        38,
+        39,
+        39,
+        48,
+        39,
+        42,
+        40,
+        39,
+        39,
+        39,
+        38,
+        38,
+        39,
+        39,
+        38,
+        39,
+        38,
+        39,
+        39,
+        39,
+        39,
+        47,
+        39,
+        38,
+        38,
+        40,
+        39,
+        39,
+        37,
+        40,
+        37,
+        39,
+        39,
+        39,
+        38,
+        40,
+        38,
+        39,
+        38,
+        39,
+        39,
+        39,
+        38,
+        39,
+        38,
+        39,
+        39,
+        38,
+        42,
+        39,
+        39,
+        39,
+        39,
+        39,
+        38,
+        39,
+        38,
+        40,
+        38,
+        39,
+        40,
+        38,
+        39,
+        39,
+        38,
+        39,
+        38,
+        39,
+        39,
+        39,
+        38,
+        39,
+        38,
+        38,
+        40,
+        38,
+        38,
+        39,
+        38,
+        39,
+        38,
+        39,
+        39,
+        39,
+        39,
+        38,
+        40,
+        39,
+        38,
+        39,
+        39,
+        38,
+        39,
+        39,
+        39,
+        39,
+        40,
+        39,
+        38,
+        39,
+        39,
+        38,
+        39,
+        39,
+        44,
+        39,
+        39,
+        38,
+        39,
+        39,
+        38,
+        39,
+        39,
+        38,
+        39,
+        39
+      ]
+    },
+    "gatewayCallStats": {
+      "directProbeCalls": {
+        "total": 16,
+        "non200": 0,
+        "byFormat": {
+          "json_object": {
+            "count": 8,
+            "non200": 0,
+            "latencyMs": {
+              "n": 8,
+              "min": 348,
+              "p50": 939,
+              "p95": 1735,
+              "p99": 1735,
+              "max": 1735,
+              "avg": 978.6
+            }
+          },
+          "json_schema": {
+            "count": 8,
+            "non200": 0,
+            "latencyMs": {
+              "n": 8,
+              "min": 291,
+              "p50": 910,
+              "p95": 1770,
+              "p99": 1770,
+              "max": 1770,
+              "avg": 961.4
+            }
+          }
+        }
+      },
+      "hindsightCalls": {
+        "total": 31,
+        "non200": 0,
+        "byFormat": {
+          "none": {
+            "count": 1,
+            "non200": 0,
+            "latencyMs": {
+              "n": 1,
+              "min": 432,
+              "p50": 432,
+              "p95": 432,
+              "p99": 432,
+              "max": 432,
+              "avg": 432
+            }
+          },
+          "json_object": {
+            "count": 15,
+            "non200": 0,
+            "latencyMs": {
+              "n": 15,
+              "min": 570,
+              "p50": 878,
+              "p95": 2556,
+              "p99": 2556,
+              "max": 2556,
+              "avg": 1124.1
+            }
+          },
+          "json_schema": {
+            "count": 15,
+            "non200": 0,
+            "latencyMs": {
+              "n": 15,
+              "min": 421,
+              "p50": 668,
+              "p95": 2670,
+              "p99": 2670,
+              "max": 2670,
+              "avg": 874.7
+            }
+          }
+        }
+      }
+    }
+  }
+}

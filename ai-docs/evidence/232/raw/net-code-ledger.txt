@@ -1,0 +1,23 @@
+# #232 net code ledger (base 374cb57 -> c4ed9a0, before evidence commit)
+
+$ git diff --numstat 374cb57..HEAD -- workbench/server workbench/src --
+317	0	workbench/server/hindsight/llm-gateway.ts
+
+$ git diff --numstat 374cb57..HEAD -- workbench/server workbench/src -- (tests only)
+289	0	workbench/server/hindsight/llm-gateway.test.ts
+
+$ git diff --numstat 374cb57..HEAD -- workbench/scripts ai-docs/evidence/232 -- (tooling/evidence scripts)
+150	0	ai-docs/evidence/232/run-degradation-chat.mjs
+950	0	workbench/scripts/hindsight-smoke.ts
+
+Summary:
+  Core production (server/src, non-test): +317 / -0 (1 file: workbench/server/hindsight/llm-gateway.ts)
+  Core tests (*.test.*):                  +289 / -0 (1 file: workbench/server/hindsight/llm-gateway.test.ts)
+  Core total (server/src):                +606 / -0
+  Tooling/evidence scripts:               +1100 / -0 (workbench/scripts/hindsight-smoke.ts +950; ai-docs/evidence/232/run-degradation-chat.mjs +150)
+  ai-docs/evidence/232/README.md + raw/*: evidence only, excluded from code ledger (synthetic test data, no production runtime).
+
+Note: H4 is a new isolated Hindsight gateway + smoke harness. No old production/test code was deleted because the
+ticket adds a new component and explicitly forbids touching the old memory write path; no dual-write/dual-read path
+was introduced. Literal "不得只增不减" net-negative target is therefore not met by this additive tool ticket; flagged
+to 天一/顾问 in the evidence README rather than deleting unrelated code.

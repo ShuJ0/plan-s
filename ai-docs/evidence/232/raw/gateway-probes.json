@@ -1,0 +1,324 @@
+{
+  "probes": {
+    "deepseek-flash": {
+      "json_object": {
+        "nonStreamSamples": [
+          {
+            "status": 200,
+            "latencyMs": 472,
+            "parsedOk": true,
+            "content": "{\"ok\": true, \"label\": \"smoke\"}",
+            "usage": {
+              "prompt_tokens": 72,
+              "completion_tokens": 30,
+              "total_tokens": 102,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 17
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 72
+            }
+          },
+          {
+            "status": 200,
+            "latencyMs": 350,
+            "parsedOk": true,
+            "content": "{\"ok\": true, \"label\": \"smoke\"}",
+            "usage": {
+              "prompt_tokens": 72,
+              "completion_tokens": 37,
+              "total_tokens": 109,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 24
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 72
+            }
+          },
+          {
+            "status": 200,
+            "latencyMs": 942,
+            "parsedOk": true,
+            "content": "{\"ok\": true, \"label\": \"smoke\"}",
+            "usage": {
+              "prompt_tokens": 72,
+              "completion_tokens": 114,
+              "total_tokens": 186,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 101
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 72
+            }
+          }
+        ],
+        "nonStreamSuccessRate": 1,
+        "nonStreamLatencyMs": {
+          "n": 3,
+          "min": 350,
+          "p50": 472,
+          "p95": 942,
+          "p99": 942,
+          "max": 942,
+          "avg": 588
+        },
+        "stream": {
+          "status": 200,
+          "latencyMs": 427,
+          "streamDone": true,
+          "sseChunks": 31,
+          "parsedOk": true,
+          "content": "{\"ok\": true, \"label\": \"smoke\"}"
+        }
+      },
+      "json_schema": {
+        "nonStreamSamples": [
+          {
+            "status": 200,
+            "latencyMs": 913,
+            "parsedOk": true,
+            "content": "{\"ok\": true, \"label\": \"smoke\"}",
+            "usage": {
+              "prompt_tokens": 105,
+              "completion_tokens": 32,
+              "total_tokens": 137,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 19
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 105
+            }
+          },
+          {
+            "status": 200,
+            "latencyMs": 298,
+            "parsedOk": true,
+            "content": "{\"ok\": true, \"label\": \"smoke\"}",
+            "usage": {
+              "prompt_tokens": 105,
+              "completion_tokens": 30,
+              "total_tokens": 135,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 17
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 105
+            }
+          },
+          {
+            "status": 200,
+            "latencyMs": 461,
+            "parsedOk": true,
+            "content": "{\"ok\": true, \"label\": \"smoke\"}",
+            "usage": {
+              "prompt_tokens": 105,
+              "completion_tokens": 48,
+              "total_tokens": 153,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 35
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 105
+            }
+          }
+        ],
+        "nonStreamSuccessRate": 1,
+        "nonStreamLatencyMs": {
+          "n": 3,
+          "min": 298,
+          "p50": 461,
+          "p95": 913,
+          "p99": 913,
+          "max": 913,
+          "avg": 557.3
+        },
+        "stream": {
+          "status": 200,
+          "latencyMs": 293,
+          "streamDone": true,
+          "sseChunks": 33,
+          "parsedOk": true,
+          "content": "{\"ok\": true, \"label\": \"smoke\"}"
+        }
+      }
+    },
+    "deepseek-v4-pro": {
+      "json_object": {
+        "nonStreamSamples": [
+          {
+            "status": 200,
+            "latencyMs": 1737,
+            "parsedOk": true,
+            "content": "{\"ok\": true, \"label\": \"smoke\"}",
+            "usage": {
+              "prompt_tokens": 123,
+              "completion_tokens": 76,
+              "total_tokens": 199,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 63
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 123
+            }
+          },
+          {
+            "status": 200,
+            "latencyMs": 1142,
+            "parsedOk": true,
+            "content": "{\n  \"ok\": true,\n  \"label\": \"smoke\"\n}",
+            "usage": {
+              "prompt_tokens": 123,
+              "completion_tokens": 37,
+              "total_tokens": 160,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 20
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 123
+            }
+          },
+          {
+            "status": 200,
+            "latencyMs": 1278,
+            "parsedOk": true,
+            "content": "{\"ok\":true,\"label\":\"smoke\"}",
+            "usage": {
+              "prompt_tokens": 123,
+              "completion_tokens": 54,
+              "total_tokens": 177,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 43
+              },
+              "prompt_cache_hit_tokens": 0,
+              "prompt_cache_miss_tokens": 123
+            }
+          }
+        ],
+        "nonStreamSuccessRate": 1,
+        "nonStreamLatencyMs": {
+          "n": 3,
+          "min": 1142,
+          "p50": 1278,
+          "p95": 1737,
+          "p99": 1737,
+          "max": 1737,
+          "avg": 1385.7
+        },
+        "stream": {
+          "status": 200,
+          "latencyMs": 1495,
+          "streamDone": true,
+          "sseChunks": 57,
+          "parsedOk": true,
+          "content": "{\"ok\":true,\"label\":\"smoke\"}"
+        }
+      },
+      "json_schema": {
+        "nonStreamSamples": [
+          {
+            "status": 200,
+            "latencyMs": 1772,
+            "parsedOk": true,
+            "content": "{\"ok\":true,\"label\":\"smoke\"}",
+            "usage": {
+              "prompt_tokens": 158,
+              "completion_tokens": 43,
+              "total_tokens": 201,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 32
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 30
+            }
+          },
+          {
+            "status": 200,
+            "latencyMs": 1302,
+            "parsedOk": true,
+            "content": "{\"ok\":true,\"label\":\"smoke\"}",
+            "usage": {
+              "prompt_tokens": 158,
+              "completion_tokens": 42,
+              "total_tokens": 200,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 31
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 30
+            }
+          },
+          {
+            "status": 200,
+            "latencyMs": 1304,
+            "parsedOk": true,
+            "content": "{\"ok\":true,\"label\":\"smoke\"}",
+            "usage": {
+              "prompt_tokens": 158,
+              "completion_tokens": 25,
+              "total_tokens": 183,
+              "prompt_tokens_details": {
+                "cached_tokens": 128
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 14
+              },
+              "prompt_cache_hit_tokens": 128,
+              "prompt_cache_miss_tokens": 30
+            }
+          }
+        ],
+        "nonStreamSuccessRate": 1,
+        "nonStreamLatencyMs": {
+          "n": 3,
+          "min": 1302,
+          "p50": 1304,
+          "p95": 1772,
+          "p99": 1772,
+          "max": 1772,
+          "avg": 1459.3
+        },
+        "stream": {
+          "status": 200,
+          "latencyMs": 1364,
+          "streamDone": true,
+          "sseChunks": 31,
+          "parsedOk": true,
+          "content": "{\"ok\": true, \"label\": \"smoke\"}"
+        }
+      }
+    }
+  }
+}

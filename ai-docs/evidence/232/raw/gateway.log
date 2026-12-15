@@ -1,0 +1,47 @@
+[hindsight-gateway] POST /v1/chat/completions 200 432ms mode=deepseek-grant model=deepseek-flash
+[hindsight-gateway] POST /v1/chat/completions 200 472ms mode=deepseek-grant model=deepseek-flash format=json_object stream=false
+[hindsight-gateway] POST /v1/chat/completions 200 348ms mode=deepseek-grant model=deepseek-flash format=json_object stream=false
+[hindsight-gateway] POST /v1/chat/completions 200 939ms mode=deepseek-grant model=deepseek-flash format=json_object stream=false
+[hindsight-gateway] POST /v1/chat/completions 200 425ms mode=deepseek-grant model=deepseek-flash format=json_object stream=true
+[hindsight-gateway] POST /v1/chat/completions 200 910ms mode=deepseek-grant model=deepseek-flash format=json_schema stream=false
+[hindsight-gateway] POST /v1/chat/completions 200 297ms mode=deepseek-grant model=deepseek-flash format=json_schema stream=false
+[hindsight-gateway] POST /v1/chat/completions 200 458ms mode=deepseek-grant model=deepseek-flash format=json_schema stream=false
+[hindsight-gateway] POST /v1/chat/completions 200 291ms mode=deepseek-grant model=deepseek-flash format=json_schema stream=true
+[hindsight-gateway] POST /v1/chat/completions 200 1735ms mode=deepseek-grant model=deepseek-v4-pro format=json_object stream=false
+[hindsight-gateway] POST /v1/chat/completions 200 1140ms mode=deepseek-grant model=deepseek-v4-pro format=json_object stream=false
+[hindsight-gateway] POST /v1/chat/completions 200 1276ms mode=deepseek-grant model=deepseek-v4-pro format=json_object stream=false
+[hindsight-gateway] POST /v1/chat/completions 200 1494ms mode=deepseek-grant model=deepseek-v4-pro format=json_object stream=true
+[hindsight-gateway] POST /v1/chat/completions 200 1770ms mode=deepseek-grant model=deepseek-v4-pro format=json_schema stream=false
+[hindsight-gateway] POST /v1/chat/completions 200 1300ms mode=deepseek-grant model=deepseek-v4-pro format=json_schema stream=false
+[hindsight-gateway] POST /v1/chat/completions 200 1302ms mode=deepseek-grant model=deepseek-v4-pro format=json_schema stream=false
+[hindsight-gateway] POST /v1/chat/completions 200 1363ms mode=deepseek-grant model=deepseek-v4-pro format=json_schema stream=true
+[hindsight-gateway] POST /v1/chat/completions 200 1655ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 766ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 1388ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 2556ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 497ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 421ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 1026ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 756ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 1246ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 684ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 862ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 570ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 673ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 1018ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 1081ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 761ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 1145ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 878ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 515ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 619ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 485ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 652ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 712ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 760ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 1733ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 2206ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-gateway] POST /v1/chat/completions 200 459ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 668ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 520ms mode=deepseek-grant model=deepseek-flash format=json_schema
+[hindsight-gateway] POST /v1/chat/completions 200 2670ms mode=deepseek-grant model=deepseek-flash format=json_schema

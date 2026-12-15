@@ -1,0 +1,4 @@
+$ cd workbench && pnpm exec oxlint --deny-warnings server/hindsight scripts/hindsight-smoke.ts
+Found 0 warnings and 0 errors.
+Finished in 15ms on 3 files with 98 rules using 12 threads.
+exit 0

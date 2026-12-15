@@ -1,0 +1,3 @@
+$ cd workbench && pnpm exec tsc -p tsconfig.server.json --noEmit
+(no output)
+exit 0

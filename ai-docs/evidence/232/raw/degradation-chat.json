@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "ranAt": "2026-12-15T16:24:52.519Z",
+    "commit": "c4ed9a04540647e81f27917ec7c2b0cf9ba1926e",
+    "mock": false,
+    "engine": "DeepSeek Harness dsh 0.3.0-rc.2 via Workbench deepseekAgent ACP driver (real model call)",
+    "model": "deepseek-account/deepseek-flash",
+    "isolation": "temporary HOME/DSH_HOME/OMB_DATA_DIR; real credentials copied in, never printed; temp dir removed",
+    "deadDependencyProbes": [
+      {
+        "dependency": "hindsight",
+        "url": "http://127.0.0.1:62257/health",
+        "reachable": false,
+        "error": "fetch failed"
+      },
+      {
+        "dependency": "gateway",
+        "url": "http://127.0.0.1:62257/v1/chat/completions",
+        "reachable": false,
+        "error": "fetch failed"
+      },
+      {
+        "dependency": "hindsight",
+        "url": "http://127.0.0.1:62249/health",
+        "reachable": false,
+        "error": "fetch failed"
+      },
+      {
+        "dependency": "gateway",
+        "url": "http://127.0.0.1:62249/v1/chat/completions",
+        "reachable": false,
+        "error": "fetch failed"
+      }
+    ],
+    "runs": [
+      {
+        "run": 1,
+        "wallMs": 3733,
+        "promptToFirstUpdateMs": 1440,
+        "totalMs": 2478,
+        "replyText": "OK",
+        "perfLines": [
+          "[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 419 ms, session new 570 ms, config 0 calls 0 ms, prompt to first update 1440 ms, total 2478 ms, ended end_turn"
+        ]
+      },
+      {
+        "run": 2,
+        "wallMs": 834,
+        "promptToFirstUpdateMs": 411,
+        "totalMs": 539,
+        "replyText": "OK",
+        "perfLines": [
+          "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 411 ms, total 539 ms, ended end_turn"
+        ]
+      },
+      {
+        "run": 3,
+        "wallMs": 834,
+        "promptToFirstUpdateMs": 490,
+        "totalMs": 623,
+        "replyText": "OK",
+        "perfLines": [
+          "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 490 ms, total 623 ms, ended end_turn"
+        ]
+      }
+    ],
+    "error": null
+  }
+}
