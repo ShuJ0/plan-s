@@ -3,7 +3,7 @@
 - 日期：2026-12-16（Asia/Shanghai）
 - 基线：`main@85fc47b1faa9123b392531a175d32eeb197c2486`（H1–H4 已合并；旧引擎 tag `memory-v0-file-engine` 指向 `2b6ce9846f96fa561b7018c6bc9e84f28e0f78e6`）
 - 分支：`ticket/233-h5-writer-switch`
-- 实现 commit：`235534da88c31fa66683e740024d3b3ebaa8a4a9`（代码/测试）；预检修复 commit：`fcc64a838922ca8f6fe15d734ffec681c3c3c482`（对齐 ci-retry-list / shard-weights / 未用 locale key 守卫）；清理旧 dream eval（引用已删旧模块）commit：`af46068e79b6c0a6fc12fd0c06b1c4d324f5a2f0`；证据与 README 随后入库；PR head 以 PR 为准
+- 实现 commit：`235534da88c31fa66683e740024d3b3ebaa8a4a9`（代码/测试）；预检修复 commit：`fcc64a838922ca8f6fe15d734ffec681c3c3c482`（对齐 ci-retry-list / shard-weights / 未用 locale key 守卫）；清理旧 dream eval commit：`af46068e79b6c0a6fc12fd0c06b1c4d324f5a2f0`；最终 CI 对齐（剩余旧测试/环境白名单/golden/房间引擎清理）commit：`08816b890840f1189002abbad2698ca9d5037e34`；证据与 README 随后入库；PR head 以 PR 为准
 - 运行环境：macOS arm64、Node v24.22.3、Hindsight `1.3.2`（H4 venv，`/version` 回读 `api_version: 1.3.2`）、pg0-embedded PostgreSQL、H4 本地 LLM gateway 接**真实 DeepSeek 账号 grant**（`deepseek-flash`）
 - 数据：**全部为合成 fixture**（H3 `createMigrationFixture`；文本带 `（合成测试 #231）`/`（合成测试 #233）` 标记）；Hindsight 数据目录、HOME、runtime 状态目录均在临时目录/证据目录；**未读取、写入或迁移 live `~/.workbench` 或真实用户记忆**。
 - 边界：只开 PR，未合并不改 main；未改发布包；未对外发布（H6 2b 验收前保持闸门）。
@@ -43,21 +43,21 @@
 - `config.ts` 仍保留 `memory.captureQuietMs/tidyHour` 字段仅为旧配置兼容（不再有旧文件维护任务读取）；新增 `memory.hindsight.{baseUrl,token,autoRecallTimeoutMs,requestTimeoutMs}` 可选配置。
 - 前端 `MemorySection`/`MemoryPage` 旧文件编辑 UI 尚未重写（属 2b/2c）；其写请求现在全部收到 410 frozen；`NewBotDialog` 模板 memory 编辑器已替换为 Hindsight 说明；`create-configured-bot` 不再发旧 memory 文件写请求。`userProfileSystemPrompt` 的“About the user”段仍以只读方式读取旧 `config.profile.aboutMe`/people About me（写路径已改 Hindsight user bank）；完整 profile 注入迁移列入 2b/2c 未验项。
 
-## 3. 净代码账（`git diff --numstat 85fc47b1..af46068`，含预检修复与旧 dream eval 清理 commit）
+## 3. 净代码账（`git diff --numstat 85fc47b1..08816b8`，含预检修复、旧 dream eval 清理与最终 CI 对齐 commit）
 
 原始输出见 [raw/numstat.txt](raw/numstat.txt)；按生产/测试/夹具分列（`git diff --numstat`）：
 
 | 类别 | 文件数 | 新增 | 删除 | 净 |
 |---|---:|---:|---:|---:|
-| 生产代码（`workbench/server|shared|src|electron` 非测试，**不含 golden JSON**） | 81 | +1,312 | -6,039 | **-4,727** |
+| 生产代码（`workbench/server|shared|src|electron` 非测试，**不含 golden JSON**） | 82 | +1,952 | -6,649 | **-4,697** |
 | 契约 golden 夹具（`agents-catalog-goldens/*.json`） | 5 | +524 | -422 | +102 |
-| 生产合计（含 golden） | 86 | +1,836 | -6,461 | **-4,625** |
-| 测试（`*.test.ts`/`*.test.tsx`） | 83 | +306 | -8,988 | **-8,682** |
+| 生产合计（含 golden） | 87 | +2,476 | -7,071 | **-4,595** |
+| 测试（`*.test.ts`/`*.test.tsx`） | 86 | +311 | -9,292 | **-8,981** |
 | scripts/testing 守卫与权重（预检修复） | 3 | +4 | -21 | -17 |
 | evals（工具名同步 + 旧 dream eval 8 文件退役） | 10 | +8 | -657 | -649 |
-| **合计（主链路实现 + 预检修复 + 旧 dream eval 清理）** | **182** | **+2,154** | **-16,127** | **-13,973** |
+| **合计（主链路 + 预检 + dream eval 清理 + 最终 CI 对齐）** | **186** | **+2,799** | **-17,041** | **-14,242** |
 
-- 本票新增的 memory runtime 接线本身：8 个非迁移文件 **+815 / -82**（`runtime.ts 597`、`prompt.ts 83`、`tool-definitions.ts 79`、`threads.ts 27`、`runtime-guard.ts 4`、`index.ts +2`、`policy.ts +4/-1`、`tools.ts +19/-81`）；同票删除旧模块 **20 个文件共 3,367 行**（含 `memory-upkeep 989`、`memory-journal 543`、`memory-store 343`、`memory-capture 362`、`memory-dream 224`、`memory-entries 126`、`memory-topics 188`、`memory-forget 124`、`memory-move 70`、`memory-organize 90`、`memory-tidy 140`、`memory-fact-checks 20`、`profile-learned 170`、`about-me 73`、`recall 207`、`recall-disclosure 37`、`thread-notes 263`、`message-db-memory-index 17`、`person-preference 40`、`memory-search-text 71`）；无旧新双层逻辑并存（静态守卫 + 单测）；删除行数远大于新增，净 -13,973 行（实现 commit 时 -13,290 行；`raw/numstat.txt` 为最新）。
+- 本票新增的 memory runtime 接线本身：8 个非迁移文件 **+815 / -82**（`runtime.ts 597`、`prompt.ts 83`、`tool-definitions.ts 79`、`threads.ts 27`、`runtime-guard.ts 4`、`index.ts +2`、`policy.ts +4/-1`、`tools.ts +19/-81`）；同票删除旧模块 **20 个文件共 3,367 行**（含 `memory-upkeep 989`、`memory-journal 543`、`memory-store 343`、`memory-capture 362`、`memory-dream 224`、`memory-entries 126`、`memory-topics 188`、`memory-forget 124`、`memory-move 70`、`memory-organize 90`、`memory-tidy 140`、`memory-fact-checks 20`、`profile-learned 170`、`about-me 73`、`recall 207`、`recall-disclosure 37`、`thread-notes 263`、`message-db-memory-index 17`、`person-preference 40`、`memory-search-text 71`）；无旧新双层逻辑并存（静态守卫 + 单测）；删除行数远大于新增，净 -14,242 行（实现 commit 时 -13,290 行；`raw/numstat.txt` 为最新）。
 - 证据脚本/README（`ai-docs/evidence/233/`）在随后证据 commit 单列，属测试证据工具，不计入主链路替代新增。
 
 ## 4. 性能与降级读数
@@ -119,5 +119,5 @@ OMB_DATA_DIR=/tmp/omb-233-fixture node --experimental-strip-types ai-docs/eviden
 git worktree remove --force /tmp/omb-233-base
 
 # 5) 净代码账
-git diff --numstat 85fc47b1..af46068
+git diff --numstat 85fc47b1..08816b8
 ```

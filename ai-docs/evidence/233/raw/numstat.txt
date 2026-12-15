@@ -53,7 +53,7 @@
 6	0	ai-docs/evidence/233/raw/import-out/suppressed.json
 4	0	ai-docs/evidence/233/raw/inject.json
 4	0	ai-docs/evidence/233/raw/lint.txt
-255	0	ai-docs/evidence/233/raw/numstat.txt
+264	0	ai-docs/evidence/233/raw/numstat.txt
 66	0	ai-docs/evidence/233/raw/old-files-after-import.json
 66	0	ai-docs/evidence/233/raw/old-files-after.json
 66	0	ai-docs/evidence/233/raw/old-files-before.json
@@ -94,11 +94,13 @@
 3	3	workbench/scripts/testing/ci-retry-list.test.ts
 0	17	workbench/scripts/testing/vitest-shard-weights.json
 0	73	workbench/server/about-me.ts
+0	60	workbench/server/acp-memory-model.e2e.test.ts
 4	2	workbench/server/activity.ts
 2	2	workbench/server/agent-tool-policy.test.ts
 1	1	workbench/server/agents-bridge-names.test.ts
 1	1	workbench/server/agents-bridge-switch.test.ts
 1	1	workbench/server/agents-bridge.e2e.test.ts
+1	1	workbench/server/bot-box/env.test.ts
 1	1	workbench/server/bot-link/far-side.test.ts
 1	1	workbench/server/bot-link/far-side.ts
 3	3	workbench/server/bot-visibility.e2e.test.ts
@@ -146,8 +148,8 @@
 1	2	workbench/server/host/team-messages.ts
 8	10	workbench/server/host/turn-runner.ts
 16	22	workbench/server/independent-threads-api.test.ts
-11	21	workbench/server/index.test.ts
-110	228	workbench/server/index.ts
+11	261	workbench/server/index.test.ts
+112	224	workbench/server/index.ts
 8	7	workbench/server/learned-skill-prompts.test.ts
 0	769	workbench/server/lending-memory-scan.test.ts
 25	621	workbench/server/lending-memory.test.ts
@@ -225,12 +227,13 @@
 2	2	workbench/server/routes/bot-page.ts
 2	3	workbench/server/routes/bot-patch-service.ts
 0	2	workbench/server/routes/bots-create-service.ts
+638	614	workbench/server/routes/http-contract.json
 46	40	workbench/server/routes/internal/checks.ts
 2	2	workbench/server/routes/internal/deps.ts
 41	34	workbench/server/routes/internal/tools.ts
 6	3	workbench/server/routes/table.inventory.test.ts
 2	1	workbench/server/setup-suggestions.ts
-1	1	workbench/server/shared-computers.e2e.test.ts
+3	2	workbench/server/shared-computers.e2e.test.ts
 1	95	workbench/server/side-jobs.test.ts
 0	308	workbench/server/spend-cap-api.test.ts
 0	49	workbench/server/store.test.ts
@@ -250,6 +253,7 @@
 0	756	workbench/server/workspace.test.ts
 14	605	workbench/server/workspace.ts
 3	15	workbench/src/components/NewBotDialog.tsx
+2	2	workbench/src/lib/bot-presets.test.ts
 6	15	workbench/src/lib/create-configured-bot.test.ts
 1	8	workbench/src/lib/create-configured-bot.ts
 0	1	workbench/src/locales/de.json
