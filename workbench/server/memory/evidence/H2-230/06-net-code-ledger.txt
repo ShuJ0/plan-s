@@ -1,0 +1,61 @@
+$ cd plan-s && git diff --cached --numstat 696261251489c1467c5a81984e1400e870c399eb -- 'workbench/server/memory/*.ts' workbench/server/testing/fake-hindsight.ts
+138	0	workbench/server/memory/chat.test.ts
+137	0	workbench/server/memory/chat.ts
+179	0	workbench/server/memory/expiry.test.ts
+174	0	workbench/server/memory/expiry.ts
+185	0	workbench/server/memory/forget.test.ts
+109	0	workbench/server/memory/http-client.test.ts
+292	0	workbench/server/memory/http-client.ts
+8	0	workbench/server/memory/index.ts
+161	0	workbench/server/memory/negative.test.ts
+81	0	workbench/server/memory/policy-performance.test.ts
+281	0	workbench/server/memory/policy.test.ts
+220	0	workbench/server/memory/policy.ts
+42	0	workbench/server/memory/read.ts
+142	0	workbench/server/memory/suppressed.ts
+328	0	workbench/server/memory/tools.test.ts
+705	0	workbench/server/memory/tools.ts
+221	0	workbench/server/memory/types.ts
+528	0	workbench/server/testing/fake-hindsight.ts
+
+$ classification (production / tests / test-helper; deleted vs added lines)
+production: files=9 added=1941 deleted=0 net=+1941
+tests: files=8 added=1462 deleted=0 net=+1462
+test-helper: files=1 added=528 deleted=0 net=+528
+code-total: files=18 added=3931 deleted=0 net=+3931
+
+$ git diff --cached --name-status 696261251489c1467c5a81984e1400e870c399eb -- workbench/server/memory workbench/server/testing/fake-hindsight.ts
+A	workbench/server/memory/chat.test.ts
+A	workbench/server/memory/chat.ts
+A	workbench/server/memory/evidence/H2-230/01-memory-contract-tests.txt
+A	workbench/server/memory/evidence/H2-230/02-negative-tests.txt
+A	workbench/server/memory/evidence/H2-230/03-typecheck-lint-repo.txt
+A	workbench/server/memory/evidence/H2-230/04-old-memory-regression.txt
+A	workbench/server/memory/evidence/H2-230/05-policy-purity-performance.txt
+A	workbench/server/memory/expiry.test.ts
+A	workbench/server/memory/expiry.ts
+A	workbench/server/memory/forget.test.ts
+A	workbench/server/memory/http-client.test.ts
+A	workbench/server/memory/http-client.ts
+A	workbench/server/memory/index.ts
+A	workbench/server/memory/negative.test.ts
+A	workbench/server/memory/policy-performance.test.ts
+A	workbench/server/memory/policy.test.ts
+A	workbench/server/memory/policy.ts
+A	workbench/server/memory/read.ts
+A	workbench/server/memory/suppressed.ts
+A	workbench/server/memory/tools.test.ts
+A	workbench/server/memory/tools.ts
+A	workbench/server/memory/types.ts
+A	workbench/server/testing/fake-hindsight.ts
+
+$ evidence text line counts (not code)
+      58 workbench/server/memory/evidence/H2-230/01-memory-contract-tests.txt
+      15 workbench/server/memory/evidence/H2-230/02-negative-tests.txt
+      39 workbench/server/memory/evidence/H2-230/03-typecheck-lint-repo.txt
+      18 workbench/server/memory/evidence/H2-230/04-old-memory-regression.txt
+      21 workbench/server/memory/evidence/H2-230/05-policy-purity-performance.txt
+      52 workbench/server/memory/evidence/H2-230/06-net-code-ledger.txt
+     203 total
+
+baseline: 696261251489c1467c5a81984e1400e870c399eb (Spec #228 §7: own source 498,336 lines / 3,153 files; server 329,738 / 1,859 files; src 168,598 / 1,294 files)
