@@ -57,7 +57,7 @@ function clientCalls(workbenchRoot: string): ClientCall[] {
             }
           }
           calls.push({
-            file: relative(workbenchRoot, file),
+            file: relative(workbenchRoot, file).split("\\").join("/"),
             line: sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1,
             raw: path,
             path: path.split("?")[0]!,
@@ -150,7 +150,7 @@ export function buildHttpContractFromDump(workbenchRoot: string, rows: RouteDump
   const ranking = rankedClientEndpoints(workbenchRoot, rows);
   const routeTable = rows.map((row, order) => row.kind === "entry"
     ? { order, kind: "entry", method: row.method, path: row.path }
-    : { order, kind: "handler", name: row.name, sourceSha256: sha256(row.text), sourceLines: row.text.split("\n").length });
+    : (() => { const text = row.text.replace(/\r\n/g, "\n"); return { order, kind: "handler", name: row.name, sourceSha256: sha256(text), sourceLines: text.split("\n").length }; })());
   return {
     schemaVersion: 1,
     source: "server/index.ts assembled ROUTES table, read by booting the server with a recording hook",
