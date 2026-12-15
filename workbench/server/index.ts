@@ -4888,6 +4888,12 @@ bus.subscribe((event: RuntimeEvent) => {
   }
 });
 
+// Engine handles end with the provider turn or a dead session; a room's next member and the question fence rely on it.
+bus.subscribe((event: RuntimeEvent) => {
+  if (shouldIgnoreProviderEvent(event)) return;
+  if (event.type === "turn.completed" || event.type === "session.exited") runningTurnEngines.delete(event.threadId);
+});
+
 const sideJobs = createSideJobs({
   bot: (botId) => store.bot(botId),
   instance: (instanceId) => registry.get(instanceId),
