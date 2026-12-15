@@ -12,7 +12,7 @@ import { readCorePage, readUserDocument } from "./read.ts";
 import { renderRecall, recallQuery, type RecallLine } from "./prompt.ts";
 import { createSuppressedFileStore, createSuppressedPolicy, type SuppressedPolicy } from "./suppressed.ts";
 import { createMemoryTools, type ForgetArgs, type ForgetResult, type MemoryToolContext, type MessageStore, type RecallArgs, type RecallResult, type ReflectResult, type RememberArgs, type RememberResult, type SessionSearchArgs, type SessionSearchResult } from "./tools.ts";
-import type { RecallRequest, RetainItem, TagGroup } from "./types.ts";
+import type { MemoryUnit, RecallRequest, RetainItem, TagGroup } from "./types.ts";
 
 export interface MemoryRuntimeBots {
   id: string;
@@ -621,39 +621,32 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
   }
 
   interface LearnedFact { id: string; text: string; botName: string; at: number }
-
-  async function allBankMemories(bank: string): Promise<Array<{ item: Awaited<ReturnType<HindsightClient["listMemories"]>>["items"][number] }>> {
-    const items: Awaited<ReturnType<HindsightClient["listMemories"]>>["items"] = [];
-    const limit = 200;
-    for (let offset = 0; ; offset += limit) {
-      const page = await client!.listMemories(bank, { limit, offset });
+  const isLearned = (item: MemoryUnit): boolean => {
+    const tags = item.tags ?? [];
+    return tags.includes("scope:user") && tags.includes("kind:learned");
+  };
+  const learnedIdOf = (item: MemoryUnit): string => {
+    const meta = item.metadata ?? {};
+    return typeof meta.learned_id === "string" && meta.learned_id.trim() ? meta.learned_id : item.document_id ?? item.id;
+  };
+  async function allBankMemories(bank: string): Promise<MemoryUnit[]> {
+    const items: MemoryUnit[] = [];
+    for (let offset = 0; ; offset += 200) {
+      const page = await client!.listMemories(bank, { limit: 200, offset });
       items.push(...page.items);
-      if (page.items.length < limit) break;
-      if (typeof page.total === "number" && items.length >= page.total) break;
+      if (page.items.length < 200 || (typeof page.total === "number" && items.length >= page.total)) return items;
     }
-    return items.map((item) => ({ item }));
   }
-
   async function listLearned(bank = userBank(null)): Promise<LearnedFact[]> {
     if (!configured || !client) return [];
     try {
-      const rows = await allBankMemories(bank);
       const byId = new Map<string, LearnedFact>();
-      for (const { item } of rows) {
-        const tags = item.tags ?? [];
-        if (!tags.includes("scope:user") || !tags.includes("kind:learned")) continue;
-        if (item.state === "invalidated") continue;
-        const meta = item.metadata ?? {};
-        const id = typeof meta.learned_id === "string" && meta.learned_id.trim() ? meta.learned_id : item.document_id ?? item.id;
+      for (const item of await allBankMemories(bank)) {
+        if (!isLearned(item) || item.state === "invalidated") continue;
+        const meta = item.metadata ?? {}, id = learnedIdOf(item);
         if (byId.has(id)) continue;
-        const rawAt = typeof meta.learned_at === "string" ? meta.learned_at : item.mentioned_at ?? "";
-        const at = Date.parse(rawAt);
-        byId.set(id, {
-          id,
-          text: suppressed.filterText(item.text ?? ""),
-          botName: typeof meta.bot_name === "string" ? meta.bot_name : "",
-          at: Number.isFinite(at) ? at : 0,
-        });
+        const at = Date.parse(typeof meta.learned_at === "string" ? meta.learned_at : item.mentioned_at ?? "");
+        byId.set(id, { id, text: suppressed.filterText(item.text ?? ""), botName: typeof meta.bot_name === "string" ? meta.bot_name : "", at: Number.isFinite(at) ? at : 0 });
       }
       return [...byId.values()].sort((a, b) => b.at - a.at);
     } catch (error) {
@@ -661,47 +654,25 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
       return [];
     }
   }
-
   async function removeLearned(id: string, bank = userBank(null)): Promise<{ ok: boolean; error?: string; learned: LearnedFact[]; aboutMe: string }> {
-    if (!configured || !client) {
-      return { ok: false, error: "Hindsight memory is not configured", learned: [], aboutMe: "" };
-    }
+    if (!configured || !client) return { ok: false, error: "Hindsight memory is not configured", learned: [], aboutMe: "" };
     try {
-      const rows = await allBankMemories(bank);
-      const matching = rows.map((row) => row.item).filter((item) => {
-        const tags = item.tags ?? [];
-        if (!tags.includes("scope:user") || !tags.includes("kind:learned")) return false;
-        const meta = item.metadata ?? {};
-        return meta.learned_id === id || item.document_id === `learned:${id}` || item.document_id === id || item.id === id;
-      });
+      const matching = (await allBankMemories(bank)).filter((item) => isLearned(item) && (item.metadata?.learned_id === id || item.document_id === `learned:${id}` || item.document_id === id || item.id === id));
       if (!matching.length) return { ok: false, error: "no such learned fact", learned: await listLearned(bank), aboutMe: await readUserText(bank, "about-me") };
       const documents = [...new Set(matching.map((item) => item.document_id).filter((doc): doc is string => Boolean(doc)))];
-      const memoryIds: string[] = [];
-      for (const item of matching) {
-        if (item.text) suppressed.add(item.text);
-      }
+      for (const item of matching) if (item.text) suppressed.add(item.text);
       for (const documentId of documents) {
-        try {
-          await client.deleteDocument(bank, documentId);
-        } catch (error) {
-          if (!(error instanceof HindsightHttpError && error.status === 404)) throw error;
-        }
+        try { await client.deleteDocument(bank, documentId); } catch (error) { if (!(error instanceof HindsightHttpError && error.status === 404)) throw error; }
       }
-      const documentSet = new Set(documents);
+      const documentSet = new Set(documents), memoryIds: string[] = [];
       for (const item of matching) {
         if (item.document_id && documentSet.has(item.document_id)) continue;
-        try {
-          await client.updateMemoryState(bank, item.id, { state: "invalidated", reason: "learned removed" });
-        } catch (error) {
-          if (!(error instanceof HindsightHttpError && error.status === 404)) throw error;
-        }
+        try { await client.updateMemoryState(bank, item.id, { state: "invalidated", reason: "learned removed" }); } catch (error) { if (!(error instanceof HindsightHttpError && error.status === 404)) throw error; }
         memoryIds.push(item.id);
       }
       await client.refreshDerived(bank, memoryIds);
       const remaining = await listLearned(bank);
-      if (remaining.some((entry) => entry.id === id)) {
-        return { ok: false, error: "learned fact is still present", learned: remaining, aboutMe: await readUserText(bank, "about-me") };
-      }
+      if (remaining.some((entry) => entry.id === id)) return { ok: false, error: "learned fact is still present", learned: remaining, aboutMe: await readUserText(bank, "about-me") };
       return { ok: true, learned: remaining, aboutMe: await readUserText(bank, "about-me") };
     } catch (error) {
       return { ok: false, error: errorMessage(error), learned: [], aboutMe: "" };
