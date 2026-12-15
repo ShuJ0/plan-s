@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import ts from "@typescript/typescript6";
 import { normalizeValue, sha256 } from "./shared.ts";
 
@@ -194,7 +194,13 @@ function normalizeBody(body: string, context: { home: string; port: number }): s
   let out = body;
   const paths = [context.home];
   try { paths.push(realpathSync(context.home)); } catch { /* the temp folder always exists while the server runs */ }
-  for (const path of [...new Set(paths)].sort((a, b) => b.length - a.length)) out = out.split(path).join("<data-dir>");
+  const variants = new Set<string>();
+  for (const path of paths) {
+    variants.add(path);
+    variants.add(JSON.stringify(path).slice(1, -1));
+    variants.add(path.replace(/\\/g, "/"));
+  }
+  for (const path of [...variants].sort((a, b) => b.length - a.length)) out = out.split(path).join("<data-dir>");
   out = out.replace(/"appPort":\d+/g, '"appPort":<port>');
   out = out.replace(/"webhookPort":\d+/g, '"webhookPort":<webhook-port>');
   out = out.replace(new RegExp(`(127\\.0\\.0\\.1|localhost):${context.port + 1}(?!\\d)`, "g"), "$1:<webhook-port>");
@@ -219,7 +225,7 @@ export async function bootAndCollect(
   fixtureDir: string,
   cases: HttpCase[] | null,
 ): Promise<{ routes: RouteDumpRow[]; results: Array<Record<string, unknown>> }> {
-  const hookPath = fileURLToPath(new URL("../testing/route-inventory-hook.mjs", import.meta.url));
+  const hookUrl = new URL("../testing/route-inventory-hook.mjs", import.meta.url).href;
   const ports = await import(pathToFileURL(join(workbenchRoot, "server/testing/ports.ts")).href) as { freePortBlock(offsets: number[]): Promise<number> };
   const control = await import(pathToFileURL(join(workbenchRoot, "scripts/control-omb-core.ts")).href) as {
     verificationServerEnvironment(parent: NodeJS.ProcessEnv, dataDir: string, port: number): NodeJS.ProcessEnv;
@@ -238,7 +244,7 @@ export async function bootAndCollect(
     __OMB_ROUTES_TRIGGER: routesTrigger,
   };
   const child = spawn(process.execPath, [
-    "--experimental-strip-types", "--import", hookPath, join(workbenchRoot, "server/index.ts"),
+    "--experimental-strip-types", "--import", hookUrl, join(workbenchRoot, "server/index.ts"),
   ], { cwd: workbenchRoot, env, stdio: ["ignore", "pipe", "pipe"] });
   let output = "";
   child.stdout!.on("data", (chunk) => { output += String(chunk); });

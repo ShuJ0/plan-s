@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "@typescript/typescript6";
-import { normalizeValue, sha256 } from "./shared.ts";
+import { normalizeValue, readTextLf, sha256 } from "./shared.ts";
 
 type ExportRow = {
   name: string;
@@ -73,7 +72,7 @@ function exportRows(source: string): ExportRow[] {
 }
 
 export function buildWireContract(workbenchRoot: string): Record<string, unknown> {
-  const source = readFileSync(join(workbenchRoot, "shared/wire.ts"), "utf8");
+  const source = readTextLf(join(workbenchRoot, "shared/wire.ts"));
   return {
     schemaVersion: 1,
     source: "shared/wire.ts",
@@ -86,7 +85,7 @@ export function buildWireContract(workbenchRoot: string): Record<string, unknown
 type WireModule = Record<string, unknown>;
 
 export async function recordWireGolden(workbenchRoot: string): Promise<Record<string, unknown>> {
-  const source = readFileSync(join(workbenchRoot, "shared/wire.ts"), "utf8");
+  const source = readTextLf(join(workbenchRoot, "shared/wire.ts"));
   const mod = await import(pathToFileURL(join(workbenchRoot, "shared/wire.ts")).href) as WireModule;
   const cases: Array<{ name: string; input?: unknown; result: unknown }> = [];
   const add = (name: string, input: unknown, compute: () => unknown) => {

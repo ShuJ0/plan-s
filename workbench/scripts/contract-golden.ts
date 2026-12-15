@@ -1,10 +1,10 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { recordBridgeGolden } from "./contracts/bridge.ts";
 import { bootAndCollect, buildHttpContractFromDump, checkHttpCases, recordHttpGolden, type HttpCase } from "./contracts/http.ts";
-import { jsonBytes, readJson, sha256 } from "./contracts/shared.ts";
+import { jsonBytes, readJson, readTextLf, sha256 } from "./contracts/shared.ts";
 import { buildWireContract, recordWireGolden } from "./contracts/wire.ts";
 
 const SCRIPT_WORKBENCH = fileURLToPath(new URL("..", import.meta.url));
@@ -96,7 +96,7 @@ function computeCoverage(root: string, outDir: string): Record<string, unknown> 
     bridge: { contractEntries: bridgeContract.paths.length, goldenEntries: bridgeGolden.entries.length, covered: bridgeCovered, ratio: bridgeCovered / bridgeContract.paths.length },
     http: { top50Entries: httpContract.top50.length, goldenCases: httpGolden.cases.length, covered: httpCovered, ratio: httpCovered / httpContract.top50.length },
     contractCoverage: { covered, total, ratio: covered / total, required: 0.9, pass: covered / total >= 0.9 },
-    wire: { sourceSha256: sha256(readFileSync(join(root, "shared/wire.ts"))), frozenExports: wireContract.exports.length, runtimeCases: wireGolden.cases.length, goldenCaseCount: wireGolden.caseCount },
+    wire: { sourceSha256: sha256(readTextLf(join(root, "shared/wire.ts"))), frozenExports: wireContract.exports.length, runtimeCases: wireGolden.cases.length, goldenCaseCount: wireGolden.caseCount },
   };
 }
 
@@ -129,7 +129,7 @@ async function runVerify(options: Options): Promise<Record<string, unknown>> {
     files.forEach(([, text], index) => {
       const [, target] = committed[index]!;
       if (!existsSync(target)) { failures.push(`missing ${target}`); return; }
-      if (sha256(text) !== sha256(readFileSync(target))) failures.push(`differs from committed bytes: ${target}`);
+      if (sha256(text) !== sha256(readTextLf(target))) failures.push(`differs from committed bytes: ${target}`);
     });
     if (failures.length) throw new Error(failures.join("\n"));
     const coverage = computeCoverage(options.root, options.out);
@@ -146,16 +146,16 @@ function diffDirectories(oldDir: string, newDir: string): { files: Array<Record<
     const oldPath = join(oldDir, name);
     const newPath = join(newDir, name);
     if (!existsSync(oldPath) || !existsSync(newPath)) return { name, present: false };
-    const oldBytes = readFileSync(oldPath);
-    const newBytes = readFileSync(newPath);
+    const oldBytes = readTextLf(oldPath);
+    const newBytes = readTextLf(newPath);
     return {
       name,
       present: true,
-      oldBytes: oldBytes.length,
-      newBytes: newBytes.length,
+      oldBytes: Buffer.byteLength(oldBytes),
+      newBytes: Buffer.byteLength(newBytes),
       oldSha256: sha256(oldBytes),
       newSha256: sha256(newBytes),
-      identical: oldBytes.equals(newBytes),
+      identical: oldBytes === newBytes,
     };
   });
   return { files, identical: files.every((file) => file.present && file.identical === true) };

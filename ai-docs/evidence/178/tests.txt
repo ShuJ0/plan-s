@@ -1,10 +1,10 @@
 
  RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/1121b182-ed5c-4f9e-81d0-cfc203b72c16/8f8d58dd-6597-44e8-bad7-0baf526e9f21/plan-s-178/workbench
 
- ✓ scripts/contract-golden.test.ts (5 tests) 1523ms
-     ✓ replays the HTTP route inventory, top 50 cases and coverage  1474ms
+ ✓ scripts/contract-golden.test.ts (5 tests) 1657ms
+     ✓ replays the HTTP route inventory, top 50 cases and coverage  1607ms
 
  Test Files  1 passed (1)
       Tests  5 passed (5)
-   Start at  19:17:15
-   Duration  2.01s (transform 342ms, setup 331ms, import 87ms, tests 1.52s, environment 0ms)
+   Start at  19:35:33
+   Duration  2.20s (transform 365ms, setup 363ms, import 97ms, tests 1.66s, environment 0ms)

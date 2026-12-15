@@ -9,6 +9,10 @@ export function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, "utf8")) as T;
 }
 
+export function readTextLf(path: string): string {
+  return readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+}
+
 export function normalizeValue(value: unknown, seen = new WeakSet<object>()): unknown {
   if (value === undefined) return { $type: "undefined" };
   if (value === null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") return value;
