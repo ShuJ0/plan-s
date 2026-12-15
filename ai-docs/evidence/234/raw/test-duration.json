@@ -6,7 +6,7 @@
       "vitest_duration_s": 2.24,
       "shell_real_s": 2.44
     },
-    "after_h6": {
+    "after_h6_final": {
       "files": 13,
       "tests": 64,
       "vitest_duration_s": 2.7,
@@ -31,12 +31,12 @@
       "vitest_duration_s": 30.31,
       "shell_real_s": 30.55
     },
-    "after_h6": {
+    "after_h6_final": {
       "files": 20,
       "tests": 199,
-      "vitest_duration_s": 29.98
+      "vitest_duration_s": 30.05
     },
-    "delta_vitest_s": -0.33
+    "delta_vitest_s": -0.15
   },
   "note": "Same machine, same commands; after adds runtime.test.ts (6 tests) and one policy guard test."
 }

@@ -11,7 +11,9 @@
       "autoRecallNoFabricatedTea": true,
       "reflectRealDeepSeekHasOolong": true,
       "reflectNoFabricatedTea": true,
-      "recallRequestShape": true,
+      "recallRequestShapeReal": true,
+      "autoRecallQueryCleanedAndCapped": true,
+      "autoRecallTagGroupsStrict": true,
       "noFabricatedAnyChannel": true
     },
     "artifact": "s1-preference.json"
@@ -112,7 +114,7 @@
       "learnedListedBefore": true,
       "learnedRemoved": true,
       "learnedGoneFromRecallAndPrompt": true,
-      "learnedRelearnBlocked": true,
+      "learnedExactSentenceRelearnBlocked": true,
       "aboutClearReflectedBothBots": true,
       "roomHasNoAboutBank": true
     },

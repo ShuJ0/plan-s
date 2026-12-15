@@ -34,7 +34,7 @@
       "expectedFacts": 9,
       "first": {
         "submitStatus": 202,
-        "operationId": "9f501703-b64d-4dbf-be76-44be7f259030",
+        "operationId": "ae02906c-2ee6-47a4-b615-b183ac933aeb",
         "status": "completed",
         "operationType": "import_documents",
         "resultMetadata": {
@@ -49,7 +49,7 @@
           "knowledge_pages_imported": 0
         },
         "errorMessage": null,
-        "elapsedMs": 268,
+        "elapsedMs": 265,
         "polls": 2,
         "countsMatch": true,
         "expected": {
@@ -126,7 +126,7 @@
       },
       "second": {
         "submitStatus": 202,
-        "operationId": "bc342646-05cb-4b5c-bda2-4d7477b7c297",
+        "operationId": "6772553e-d4b4-4ae9-af80-09baee3ab0a5",
         "status": "completed",
         "operationType": "import_documents",
         "resultMetadata": {
@@ -147,7 +147,7 @@
           "knowledge_pages_imported": 0
         },
         "errorMessage": null,
-        "elapsedMs": 519,
+        "elapsedMs": 518,
         "polls": 3,
         "expected": {
           "documentsImported": 0,
@@ -224,10 +224,10 @@
       },
       "idempotent": true,
       "timings": {
-        "firstImportMs": 268,
-        "firstVerifyMs": 44,
-        "secondImportMs": 519,
-        "secondVerifyMs": 53
+        "firstImportMs": 265,
+        "firstVerifyMs": 33,
+        "secondImportMs": 518,
+        "secondVerifyMs": 58
       }
     },
     {
@@ -239,7 +239,7 @@
       "expectedFacts": 1,
       "first": {
         "submitStatus": 202,
-        "operationId": "5c73f0aa-e245-44d7-a32a-fa33d1582929",
+        "operationId": "aef1299c-2b51-4156-ac90-f79b3571bfed",
         "status": "completed",
         "operationType": "import_documents",
         "resultMetadata": {
@@ -331,7 +331,7 @@
       },
       "second": {
         "submitStatus": 202,
-        "operationId": "294584de-d125-4836-a360-fb5ef5ed862b",
+        "operationId": "12f6b39b-d2ba-4ba9-8c0b-7da92deff546",
         "status": "completed",
         "operationType": "import_documents",
         "resultMetadata": {
@@ -348,7 +348,7 @@
           "knowledge_pages_imported": 0
         },
         "errorMessage": null,
-        "elapsedMs": 514,
+        "elapsedMs": 515,
         "polls": 3,
         "expected": {
           "documentsImported": 0,
@@ -426,9 +426,9 @@
       "idempotent": true,
       "timings": {
         "firstImportMs": 524,
-        "firstVerifyMs": 9,
-        "secondImportMs": 514,
-        "secondVerifyMs": 17
+        "firstVerifyMs": 10,
+        "secondImportMs": 515,
+        "secondVerifyMs": 13
       }
     },
     {
@@ -440,7 +440,7 @@
       "expectedFacts": 2,
       "first": {
         "submitStatus": 202,
-        "operationId": "7b96962a-100a-45b7-a317-810235f136b7",
+        "operationId": "6a7dceac-7dcf-4961-aa5b-f9c315bc4196",
         "status": "completed",
         "operationType": "import_documents",
         "resultMetadata": {
@@ -455,8 +455,8 @@
           "knowledge_pages_imported": 0
         },
         "errorMessage": null,
-        "elapsedMs": 533,
-        "polls": 3,
+        "elapsedMs": 270,
+        "polls": 2,
         "countsMatch": true,
         "expected": {
           "documentsImported": 2,
@@ -532,7 +532,7 @@
       },
       "second": {
         "submitStatus": 202,
-        "operationId": "9dfbd330-f0fb-4ead-8b07-df3e184da500",
+        "operationId": "0f00f519-0c09-4621-a394-a317f67e2110",
         "status": "completed",
         "operationType": "import_documents",
         "resultMetadata": {
@@ -550,7 +550,7 @@
           "knowledge_pages_imported": 0
         },
         "errorMessage": null,
-        "elapsedMs": 515,
+        "elapsedMs": 517,
         "polls": 3,
         "expected": {
           "documentsImported": 0,
@@ -627,10 +627,10 @@
       },
       "idempotent": true,
       "timings": {
-        "firstImportMs": 533,
-        "firstVerifyMs": 15,
-        "secondImportMs": 515,
-        "secondVerifyMs": 20
+        "firstImportMs": 270,
+        "firstVerifyMs": 17,
+        "secondImportMs": 517,
+        "secondVerifyMs": 23
       }
     },
     {
@@ -642,7 +642,7 @@
       "expectedFacts": 1,
       "first": {
         "submitStatus": 202,
-        "operationId": "29f89f6b-c880-435e-a949-b17041708776",
+        "operationId": "69b8fc76-3303-4388-a166-1b59a75df8a8",
         "status": "completed",
         "operationType": "import_documents",
         "resultMetadata": {
@@ -657,7 +657,7 @@
           "knowledge_pages_imported": 0
         },
         "errorMessage": null,
-        "elapsedMs": 524,
+        "elapsedMs": 525,
         "polls": 3,
         "countsMatch": true,
         "expected": {
@@ -734,7 +734,7 @@
       },
       "second": {
         "submitStatus": 202,
-        "operationId": "bd98a9e4-f609-426a-94a6-df1495fca41a",
+        "operationId": "38dbae1d-a7e5-487e-a23e-cce5a265106f",
         "status": "completed",
         "operationType": "import_documents",
         "resultMetadata": {
@@ -751,7 +751,7 @@
           "knowledge_pages_imported": 0
         },
         "errorMessage": null,
-        "elapsedMs": 263,
+        "elapsedMs": 260,
         "polls": 2,
         "expected": {
           "documentsImported": 0,
@@ -828,17 +828,17 @@
       },
       "idempotent": true,
       "timings": {
-        "firstImportMs": 524,
+        "firstImportMs": 525,
         "firstVerifyMs": 11,
-        "secondImportMs": 263,
+        "secondImportMs": 260,
         "secondVerifyMs": 16
       }
     }
   ],
   "allOk": true,
   "timings": {
-    "dryRunMs": 2,
-    "importMs": 3845,
-    "totalMs": 3848
+    "dryRunMs": 3,
+    "importMs": 3575,
+    "totalMs": 3578
   }
 }

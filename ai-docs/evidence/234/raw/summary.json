@@ -3,7 +3,7 @@
   "ticket": 234,
   "syntheticOnly": true,
   "marker": "（合成测试 #234）",
-  "startedAt": "2026-12-15T20:57:58.773Z",
+  "startedAt": "2026-12-15T23:29:20.854Z",
   "realVsMock": {
     "real": [
       "Hindsight 1.3.2 daemon (pg0 PostgreSQL, local bge-small-en-v1.5 embedding + hs-rerank-1 rerank)",
@@ -28,7 +28,9 @@
     "H6-S1:autoRecallNoFabricatedTea": true,
     "H6-S1:reflectRealDeepSeekHasOolong": true,
     "H6-S1:reflectNoFabricatedTea": true,
-    "H6-S1:recallRequestShape": true,
+    "H6-S1:recallRequestShapeReal": true,
+    "H6-S1:autoRecallQueryCleanedAndCapped": true,
+    "H6-S1:autoRecallTagGroupsStrict": true,
     "H6-S1:noFabricatedAnyChannel": true,
     "H6-S2:oldVisibleBeforeChange": true,
     "H6-S2:oldConsolidatedObservation": true,
@@ -89,7 +91,7 @@
     "H6-S6:learnedListedBefore": true,
     "H6-S6:learnedRemoved": true,
     "H6-S6:learnedGoneFromRecallAndPrompt": true,
-    "H6-S6:learnedRelearnBlocked": true,
+    "H6-S6:learnedExactSentenceRelearnBlocked": true,
     "H6-S6:aboutClearReflectedBothBots": true,
     "H6-S6:roomHasNoAboutBank": true,
     "H6-A1:roomReadsOwnAndBaseBanks": true,
@@ -140,7 +142,9 @@
         "autoRecallNoFabricatedTea": true,
         "reflectRealDeepSeekHasOolong": true,
         "reflectNoFabricatedTea": true,
-        "recallRequestShape": true,
+        "recallRequestShapeReal": true,
+        "autoRecallQueryCleanedAndCapped": true,
+        "autoRecallTagGroupsStrict": true,
         "noFabricatedAnyChannel": true
       },
       "artifact": "s1-preference.json"
@@ -241,7 +245,7 @@
         "learnedListedBefore": true,
         "learnedRemoved": true,
         "learnedGoneFromRecallAndPrompt": true,
-        "learnedRelearnBlocked": true,
+        "learnedExactSentenceRelearnBlocked": true,
         "aboutClearReflectedBothBots": true,
         "roomHasNoAboutBank": true
       },
@@ -324,6 +328,13 @@
   ],
   "details": {},
   "runtimeStatus": 501,
+  "assertionCount": 107,
+  "environmentChecks": [
+    "hindsightHealthy",
+    "deepSeekGatewayUp"
+  ],
+  "environmentCheckCount": 2,
+  "checkCount": 109,
   "allChecksPass": true,
-  "finishedAt": "2026-12-15T21:00:23.789Z"
+  "finishedAt": "2026-12-15T23:31:56.053Z"
 }

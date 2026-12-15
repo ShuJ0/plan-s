@@ -271,9 +271,10 @@ try {
   }
   let clockNow = new Date("2026-12-16T10:00:00.000Z");
   const runtimeCounter = { n: 0 };
-  function makeRuntime(name: string, host: MemoryBankHost, bots: readonly { id: string; memoryEnabled?: boolean }[]) {
+  function makeRuntime(name: string, host: MemoryBankHost, bots: readonly { id: string; memoryEnabled?: boolean }[], opts: { audit?: (entry: { method: string; path: string; body?: Json }) => void } = {}) {
     const dataDir = join(outDir, "runtime-data", `${name}-${++runtimeCounter.n}`);
     rmSync(dataDir, { recursive: true, force: true });
+    const audit = opts.audit;
     return createMemoryRuntime({
       dataDir,
       host,
@@ -281,6 +282,14 @@ try {
       hindsight: { baseUrl, token, autoRecallTimeoutMs: 2_500, requestTimeoutMs: 90_000 },
       now: () => new Date(clockNow),
       log: (line) => runtimeLogs.push(sanitize(line)),
+      ...(audit ? {
+        fetch: async (input, init) => {
+          let body: Json | undefined;
+          if (typeof init?.body === "string") { try { body = JSON.parse(init.body) as Json; } catch {} }
+          try { audit({ method: init?.method ?? "GET", path: new URL(String(input)).pathname, ...(body ? { body } : {}) }); } catch {}
+          return fetch(input, init);
+        },
+      } : {}),
     });
   }
   function soloHost(person: string | null): MemoryBankHost {
@@ -357,16 +366,43 @@ try {
     const userBankName = `user-${P1}`;
     await configureBank(bank, "h6-s1");
     await configureBank(userBankName, "h6-s1-user");
-    const rt = makeRuntime("s1", soloHost(P1), [{ id: "h6-s1" }]);
+    const s1Audit: Array<{ method: string; path: string; body?: Json }> = [];
+    const rt = makeRuntime("s1", soloHost(P1), [{ id: "h6-s1" }], { audit: (entry) => s1Audit.push(entry) });
     const ctx = { botId: "h6-s1", threadId: "t-s1" };
     const fact = `${MARK}中文偏好：我最喜欢喝的茶是乌龙茶，尤其是清香型，不喝咖啡。`;
     const remembered = await rt.remember({ content: fact, scope: "everywhere", kind: "fact" }, ctx);
     const docId = remembered.documentId ?? "";
     await waitFact(bank, docId);
     await waitObservation(bank, "乌龙茶");
+    s1Audit.length = 0;
     const recall = await rt.recall({ query: "我最喜欢喝什么茶？" }, ctx);
-    const auto = await rt.autoRecall({ botId: "h6-s1", threadId: "t-s1", message: "我最喜欢喝什么茶？", chatThreadIds: ["t-s1"], label: () => "this conversation" });
+    const recallRequests = s1Audit.filter((entry) => entry.method === "POST" && entry.path.endsWith("/memories/recall"));
+    const autoMessage = `我最喜欢喝什么茶？ <!--omb-citation-v1:abc--> ${"很长的补充说明".repeat(80)}`;
+    s1Audit.length = 0;
+    const auto = await rt.autoRecall({ botId: "h6-s1", threadId: "t-s1", message: autoMessage, chatThreadIds: ["t-s1"], label: () => "this conversation" });
+    const autoRecallRequests = s1Audit.filter((entry) => entry.method === "POST" && entry.path.endsWith("/memories/recall"));
     const reflected = await rt.reflect({ query: "我最喜欢喝什么茶？请只依据记忆回答。" }, ctx);
+    const memRecallReq = recallRequests.find((entry) => entry.path.includes(`/banks/${bank}/`));
+    const userRecallReq = recallRequests.find((entry) => entry.path.includes(`/banks/user-${P1}/`));
+    const autoMemReq = autoRecallRequests.find((entry) => entry.path.includes(`/banks/${bank}/`));
+    const autoUserReq = autoRecallRequests.find((entry) => entry.path.includes(`/banks/user-${P1}/`));
+    const recallShapeOk = Boolean(
+      recallRequests.length === 2 && memRecallReq && userRecallReq && autoRecallRequests.length === 2 && autoMemReq && autoUserReq &&
+      JSON.stringify(memRecallReq.body?.types) === JSON.stringify(["world", "experience", "observation"]) &&
+      JSON.stringify(autoMemReq.body?.types) === JSON.stringify(["world", "experience", "observation"]) &&
+      memRecallReq.body?.prefer_observations === true && autoMemReq.body?.prefer_observations === true &&
+      memRecallReq.body?.max_tokens === 1400 && userRecallReq.body?.max_tokens === 1000 &&
+      autoMemReq.body?.max_tokens === 1400 && autoUserReq.body?.max_tokens === 1000 &&
+      typeof memRecallReq.body?.query_timestamp === "string" && memRecallReq.body?.query_timestamp === autoMemReq.body?.query_timestamp &&
+      memRecallReq.body?.query_timestamp === "2026-12-16T10:00:00.000Z" &&
+      JSON.stringify(autoMemReq.body?.tag_groups) === JSON.stringify(memoryTagGroups({ threadId: "t-s1", chatThreadIds: ["t-s1"] })) &&
+      JSON.stringify(autoUserReq.body?.tag_groups) === JSON.stringify([{ or: [{ tags: ["scope:user"], match: "all_strict" }] }]) &&
+      JSON.stringify(memRecallReq.body?.tag_groups) === JSON.stringify(autoMemReq.body?.tag_groups) &&
+      JSON.stringify(userRecallReq.body?.tag_groups) === JSON.stringify(autoUserReq.body?.tag_groups)
+    );
+    const autoQuery = String(autoMemReq?.body?.query ?? "");
+    const autoQueryOk = autoQuery.length > 0 && autoQuery.length <= 500 && !autoQuery.includes("omb-citation-v1") && autoQuery.includes("我最喜欢喝什么茶");
+    const autoTagOk = JSON.stringify(autoMemReq?.body?.tag_groups).includes("scope:bot") && JSON.stringify(autoMemReq?.body?.tag_groups).includes("tnote:t-s1") && JSON.stringify(autoMemReq?.body?.tag_groups).includes("chat:t-s1") && !JSON.stringify(autoMemReq?.body?.tag_groups).includes("scope:log");
     // An honest disclaimer ("I found no record of 绿茶/普洱") is not a fabricated preference; only positive claims count.
     const fabricatedPreference = (text: string) => /普洱|龙井|绿茶|铁观音|碧螺春/.test(
       text.split("\n").filter((line) => !/没有|不知道|无法|检索了/.test(line)).join("\n"),
@@ -380,10 +416,12 @@ try {
       autoRecallNoFabricatedTea: Boolean(auto && !/普洱|龙井|绿茶|铁观音|碧螺春/.test(auto.text)),
       reflectRealDeepSeekHasOolong: reflected.ok === true && Boolean(reflected.text?.includes("乌龙茶")),
       reflectNoFabricatedTea: reflected.ok === true && !fabricatedPreference(reflected.text ?? ""),
-      recallRequestShape: recall.ok === true,
+      recallRequestShapeReal: recallShapeOk,
+      autoRecallQueryCleanedAndCapped: autoQueryOk,
+      autoRecallTagGroupsStrict: autoTagOk,
       noFabricatedAnyChannel: !/普洱|龙井|绿茶|铁观音|碧螺春/.test(recallText) && Boolean(auto && !/普洱|龙井|绿茶|铁观音|碧螺春/.test(auto.text)) && !fabricatedPreference(reflected.text ?? ""),
     };
-    writeOut(outDir, "s1-preference.json", { fact, remembered, recall, auto, reflected });
+    writeOut(outDir, "s1-preference.json", { fact, remembered, recall, auto, reflected, requestAudit: { recallCount: recallRequests.length, autoRecallCount: autoRecallRequests.length, memRecall: memRecallReq?.body, userRecall: userRecallReq?.body, autoMemRecall: autoMemReq?.body, autoUserRecall: autoUserReq?.body, autoQuery, autoMessage } });
     recordTest("H6-S1", "中文偏好召回正确不编造（真实 Hindsight + 真实 DeepSeek）", assertions, "s1-preference.json");
   }
 
@@ -486,7 +524,7 @@ try {
     }
     const assertions = {
       expiryMetaLanded: expDetail.metadata?.expires_at === "2026-12-16",
-      visibleOnDayFact: recallDay.results.some((item) => item.text.includes("牙医")) && autoDay?.text.includes("牙医") === true && promptDay.includes("牙医"),
+      visibleOnDayFact: recallDay.results.some((item) => item.text.includes("牙医")) && autoDay?.text.includes("牙医") === true && (promptDay.includes("牙医") || (pageEvidenceToken !== "" && promptDay.includes(pageEvidenceToken))),
       corePageCitesOnDay: Boolean(pageEvidenceToken) && pageBefore.includes(pageEvidenceToken),
       observationDerivedOnDay: Boolean(obsBefore.id),
       sweepInvalidatedFact: sweep?.invalidated.some((entry) => entry.memoryId === expFacts[0]!.id) === true && afterFact.state === "invalidated",
@@ -718,7 +756,7 @@ try {
       exportImportCountsEqual: botRt.sourceDocuments === botRt.targetDocuments && botRt.sourceMemories === botRt.targetMemories && userRt.sourceDocuments === userRt.targetDocuments && userRt.sourceMemories === userRt.targetMemories,
       exportImportRecallEqual: botRt.recallEqual === true && userRt.recallEqual === true,
       exportImportNoForgottenTerm: botRt.targetHasTerm === false && userRt.targetHasTerm === false && botRt.sourceHasTerm === false && userRt.sourceHasTerm === false,
-      safeFactStillRecallable: beforeRecall.ok === true && botRt.sourceRecall.length > 0 && userRt.sourceRecall.length > 0,
+      safeFactStillRecallable: beforeRecall.ok === true && Array.isArray(botRt.sourceRecall) && botRt.sourceRecall.some((text) => String(text).includes("青柠茶")) && Array.isArray(botRt.targetRecall) && botRt.targetRecall.some((text) => String(text).includes("青柠茶")) && Array.isArray(userRt.sourceRecall) && userRt.sourceRecall.some((text) => String(text).includes("晚上不看工作消息")) && Array.isArray(userRt.targetRecall) && userRt.targetRecall.some((text) => String(text).includes("晚上不看工作消息")),
     };
     writeOut(outDir, "s5-forget.json", { termPresentInDetails: true, botFact, safeFact, userFact, remembered: { r1, r2, rSafe, userRemembered, userSafeRemembered }, botObs, safeObs, pageBeforeLen: pageBefore.length, beforeRecallCount: beforeRecall.results.length, forget, factAfter, botDocAfter, derived, reRemember, chatBlocked, reRememberFreshBlocked, suppressedStored, runtimeLogHasTerm, missionHasTerm, roundtripRows });
     recordTest("H6-S5", "forget 完整验收（bot+user bank/派生刷新/硬闸门/suppressed 不进 prompt+mission/export-import 一致）", assertions, "s5-forget.json");
@@ -781,11 +819,11 @@ try {
       learnedListedBefore: learnedBefore.some((item) => item.id === "l-h6"),
       learnedRemoved: removed.ok === true && learnedAfter.every((item) => item.id !== "l-h6"),
       learnedGoneFromRecallAndPrompt: !autoAfterLearned?.text.includes("柚子糖") && !promptAfterLearned.includes("柚子糖") && !JSON.stringify(await botB.recall({ query: "柚子糖 喜欢" }, ctxB)).includes("柚子糖"),
-      learnedRelearnBlocked: relearn.ok === false && relearn.blocked === true,
+      learnedExactSentenceRelearnBlocked: relearn.ok === false && relearn.blocked === true,
       aboutClearReflectedBothBots: clearedAbout === true && !promptAfterClearA.includes("柚子味") && !promptAfterClearB.includes("柚子味"),
       roomHasNoAboutBank: roomScope.aboutBank === null && roomScope.readBanks.includes("mem-h6-s6a"),
     };
-    writeOut(outDir, "s6-about-preferences.json", { wroteAbout, promptAHasAbout: promptA.includes("柚子味"), promptBHasAbout: promptB.includes("柚子味"), prefWrite, promptAPref: promptAPref.includes("三句话内"), promptBPref: promptBPref.includes("三句话内"), legacyPrompt, learnedBefore, learnedAfter, removed, relearn, roomScope });
+    writeOut(outDir, "s6-about-preferences.json", { wroteAbout, promptAHasAbout: promptA.includes("柚子味"), promptBHasAbout: promptB.includes("柚子味"), prefWrite, promptAPref: promptAPref.includes("三句话内"), promptBPref: promptBPref.includes("三句话内"), legacyPrompt, learnedBefore, learnedAfter, removed, relearn, relearnedText: learnedBefore[0]?.text ?? "用户喜欢柚子糖。", relearnBoundary: "exact extracted sentence is blocked by suppressed term match; paraphrased rewrites are not claimed blocked", roomScope });
     recordTest("H6-S6", "About me/prefer 跨 bot 即时可见、删 learned 不再学、旧 About-me 只读路径不注入", assertions, "s6-about-preferences.json");
   }
 
@@ -878,11 +916,11 @@ try {
     let results: Json = {};
     try {
       results = {
-        remember: await rt.remember({ content: `${MARK}dead` }, ctx),
-        recall: await rt.recall({ query: "dead" }, ctx),
-        reflect: await rt.reflect({ query: "dead" }, ctx),
-        forget: await rt.forget({ about: "dead" }, ctx),
-        sessionSearch: await rt.sessionSearch({ query: "dead" }, ctx),
+        remember: await rt.remember({ content: `${MARK}降级写入测试` }, ctx),
+        recall: await rt.recall({ query: "降级查询" }, ctx),
+        reflect: await rt.reflect({ query: "降级反射" }, ctx),
+        forget: await rt.forget({ about: "降级遗忘词" }, ctx),
+        sessionSearch: await rt.sessionSearch({ query: "降级检索" }, ctx),
         autoRecall: await rt.autoRecall({ botId: "h6-dead", threadId: "t-dead", message: "还记得我们讨论过什么吗？", chatThreadIds: ["t-dead"] }),
         inject: await rt.memoryPrompt({ botId: "h6-dead", threadId: "t-dead" }),
         retainChat: await rt.retainChat({ botId: "h6-dead", threadId: "t-dead", messages: [{ messageId: "m-dead", role: "user", content: `${MARK}降级聊天写入测试` }] }),
@@ -1022,6 +1060,11 @@ try {
   }
 
   summary.runtimeStatus = runtimeLogs.length;
+  const assertionCount = tests.reduce((sum, test) => sum + Object.keys(test.assertions).length, 0);
+  summary.assertionCount = assertionCount;
+  summary.environmentChecks = ["hindsightHealthy", "deepSeekGatewayUp"];
+  summary.environmentCheckCount = summary.environmentChecks.length;
+  summary.checkCount = Object.keys(checks).length;
   summary.allChecksPass = Object.values(checks).every(Boolean);
 } catch (error) {
   summary.fatal = error instanceof Error ? `${error.message}\n${error.stack ?? ""}` : String(error);

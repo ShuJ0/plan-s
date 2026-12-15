@@ -1,5 +1,5 @@
 {
-  "deadUrl": "http://127.0.0.1:60894",
+  "deadUrl": "http://127.0.0.1:54982",
   "threw": false,
   "results": {
     "remember": {
@@ -57,10 +57,10 @@
     }
   },
   "deadLogs": [
-    "[memory] op=remember decision=error ms=1",
+    "[memory] op=remember decision=error ms=0",
     "[memory] op=recall decision=error ms=0 results=0",
-    "[memory] op=reflect decision=error ms=0",
-    "[memory] op=forget decision=error ms=1 verified=0",
+    "[memory] op=reflect decision=error ms=1",
+    "[memory] op=forget decision=error ms=0 verified=0",
     "[memory] op=session_search decision=error ms=0 hits=0",
     "[memory] op=auto_recall decision=bank_error bank=mem-h6-dead error=fetch failed",
     "[memory] op=auto_recall decision=bank_error bank=user-p_RTgttnAoK9y2w7lv55Qbcn error=fetch failed",
@@ -69,10 +69,10 @@
     "[memory] op=inject_about decision=error bank=user-p_RTgttnAoK9y2w7lv55Qbcn error=fetch failed",
     "[memory] op=inject_preferences decision=error bank=user-p_RTgttnAoK9y2w7lv55Qbcn error=fetch failed",
     "[memory] op=inject decision=empty banks=1 about=1",
-    "[memory] op=chat_retain decision=error ms=1 error=fetch failed"
+    "[memory] op=chat_retain decision=error ms=0 error=fetch failed"
   ],
   "timeoutAuto": null,
-  "timeoutMs": 2503,
+  "timeoutMs": 2504,
   "timeoutInject": "",
   "injectTimeoutMs": 2503,
   "timeoutMetrics": {

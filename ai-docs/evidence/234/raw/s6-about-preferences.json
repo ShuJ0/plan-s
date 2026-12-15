@@ -30,10 +30,10 @@
       "operation_ids": null,
       "usage": {
         "input_tokens": 3662,
-        "output_tokens": 104,
-        "total_tokens": 3766,
+        "output_tokens": 96,
+        "total_tokens": 3758,
         "cached_tokens": 3456,
-        "thoughts_tokens": 303
+        "thoughts_tokens": 63
       }
     }
   },
@@ -43,7 +43,7 @@
   "learnedBefore": [
     {
       "id": "l-h6",
-      "text": "用户喜欢柚子糖（来自合成测试 #234 的 learned 记录）。 | Involving: 用户",
+      "text": "用户喜欢柚子糖。 | Involving: 用户",
       "botName": "h6-s6a",
       "at": 1797411600000
     }
@@ -59,6 +59,8 @@
     "blocked": true,
     "error": "content is blocked by the forget policy"
   },
+  "relearnedText": "用户喜欢柚子糖。 | Involving: 用户",
+  "relearnBoundary": "exact extracted sentence is blocked by suppressed term match; paraphrased rewrites are not claimed blocked",
   "roomScope": {
     "enabled": true,
     "botId": "h6-s6a",

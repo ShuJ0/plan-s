@@ -32,10 +32,10 @@
         "operation_ids": null,
         "usage": {
           "input_tokens": 3658,
-          "output_tokens": 108,
-          "total_tokens": 3766,
+          "output_tokens": 101,
+          "total_tokens": 3759,
           "cached_tokens": 3456,
-          "thoughts_tokens": 102
+          "thoughts_tokens": 175
         }
       }
     },
@@ -67,10 +67,10 @@
         "operation_ids": null,
         "usage": {
           "input_tokens": 3654,
-          "output_tokens": 113,
-          "total_tokens": 3767,
+          "output_tokens": 133,
+          "total_tokens": 3787,
           "cached_tokens": 3456,
-          "thoughts_tokens": 343
+          "thoughts_tokens": 316
         }
       }
     },
@@ -102,10 +102,10 @@
         "operation_ids": null,
         "usage": {
           "input_tokens": 3657,
-          "output_tokens": 93,
-          "total_tokens": 3750,
+          "output_tokens": 102,
+          "total_tokens": 3759,
           "cached_tokens": 3456,
-          "thoughts_tokens": 71
+          "thoughts_tokens": 145
         }
       }
     },
@@ -140,7 +140,7 @@
           "output_tokens": 84,
           "total_tokens": 3739,
           "cached_tokens": 3456,
-          "thoughts_tokens": 79
+          "thoughts_tokens": 16
         }
       }
     },
@@ -172,8 +172,8 @@
         "operation_ids": null,
         "usage": {
           "input_tokens": 3656,
-          "output_tokens": 109,
-          "total_tokens": 3765,
+          "output_tokens": 96,
+          "total_tokens": 3752,
           "cached_tokens": 3456,
           "thoughts_tokens": 26
         }
@@ -181,15 +181,15 @@
     }
   },
   "botObs": {
-    "id": "82b6a203-f7f7-4398-a2b0-a8fe74e68495",
-    "text": "琥珀鲸项目的评审安排在2026年12月16日（周三）进行。",
+    "id": "692d01ab-00cd-487c-b085-0fcdde64bf16",
+    "text": "琥珀鲸项目在2026年12月16日（周三）评审。",
     "context": "",
     "date": "2026-12-16T00:00:00+00:00",
     "fact_type": "observation",
     "document_id": null,
     "mentioned_at": "2026-12-17T10:00:00+00:00",
     "occurred_start": "2026-12-16T00:00:00+00:00",
-    "occurred_end": "2026-12-16T00:00:00+00:00",
+    "occurred_end": "2026-12-16T23:59:59+00:00",
     "entities": "",
     "chunk_id": null,
     "proof_count": 1,
@@ -203,13 +203,13 @@
     "invalidation_reason": null,
     "invalidated_at": null,
     "edited_at": null,
-    "updated_at": "2026-12-15T20:59:04.550015+00:00",
+    "updated_at": "2026-12-15T23:30:35.543387+00:00",
     "source_memory_ids": [
-      "bf0531ff-8443-429b-b77b-76f05d7b5e37"
+      "04db064e-9426-47a0-b383-cf31e832b15a"
     ]
   },
   "safeObs": {
-    "id": "38468d9c-82bd-4157-87b0-30dfc529a5ba",
+    "id": "1f4ea3e0-fdc6-4213-b4c7-6377a1ffbc83",
     "text": "阿澈喜欢青柠茶。",
     "context": "",
     "date": "2026-12-17T10:00:00+00:00",
@@ -231,12 +231,12 @@
     "invalidation_reason": null,
     "invalidated_at": null,
     "edited_at": null,
-    "updated_at": "2026-12-15T20:59:05.259978+00:00",
+    "updated_at": "2026-12-15T23:30:37.090890+00:00",
     "source_memory_ids": [
-      "eacc0465-556e-4eeb-a6a0-8f38cb6f6608"
+      "8fa2f4f0-66c3-40fc-8394-2234aa8fcd2c"
     ]
   },
-  "pageBeforeLen": 1612,
+  "pageBeforeLen": 544,
   "beforeRecallCount": 6,
   "forget": {
     "ok": true,
@@ -275,7 +275,7 @@
     "recallHas": false,
     "autoHas": false,
     "promptHas": false,
-    "pageLen": 1802
+    "pageLen": 530
   },
   "reRemember": {
     "ok": false,
@@ -303,8 +303,8 @@
       "source": "mem-h6-s5",
       "target": "mem-h6-s5-rt",
       "file": "mem-h6-s5-roundtrip.zip",
-      "bytes": 9768,
-      "sha256": "811247d5a1e454a242b28b06918a1cc06809c62c16df5dc6934afa065c9f6762",
+      "bytes": 6967,
+      "sha256": "d8df6de24857d40c0dac6f39f0be46db45dab0cc9f5195cf00d22dac085c6a2d",
       "sourceDocuments": 1,
       "targetDocuments": 1,
       "sourceMemories": 2,
@@ -323,8 +323,8 @@
       "source": "user-p_O30rWcJbr-wqgNAZDY_c_r",
       "target": "user-p_O30rWcJbr-wqgNAZDY_c_r-rt",
       "file": "user-p_O30rWcJbr-wqgNAZDY_c_r-roundtrip.zip",
-      "bytes": 4502,
-      "sha256": "27bb5db80019e34ef8a358acbf0206589427304ee18c2a8d435289ba4da7104f",
+      "bytes": 4499,
+      "sha256": "0a2b74ccb06aebc4f81743468dae030214acbefe843d9ebe59e524459a273559",
       "sourceDocuments": 1,
       "targetDocuments": 1,
       "sourceMemories": 2,

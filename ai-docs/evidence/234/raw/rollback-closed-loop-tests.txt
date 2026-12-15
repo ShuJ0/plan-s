@@ -1,0 +1,21 @@
+H6-RB closed-loop rollback drill (real Hindsight 1.3.2 + old memory-v0-file-engine code)
+PASS	hindsightVersion132
+PASS	preSwitchBackupVerified
+PASS	fixtureImportedToHindsight
+PASS	windowWritesLanded
+PASS	exportIncludesWindowBotFacts
+PASS	exportIncludesWindowUserFacts
+PASS	exportArchivesSaved
+PASS	hindsightStoppedAndRemoved
+PASS	preSwitchBackupRestoredFilesMatch
+PASS	oldCodeIsMemoryV0Tag
+PASS	windowFactsAbsentBeforeBackfill
+PASS	oldEnginePreBackfillReadsFixture
+PASS	memoryMdAppendPreservesExisting
+PASS	windowBotFactsAllReadByOldEngine
+PASS	windowUserFactsAllReadByOldEngine
+PASS	aboutMeMatchesHindsightExport
+PASS	preExistingTopicsLogsThreadsMessagesPreserved
+PASS	preExistingLearnedPreserved
+PASS	zeroLossItemByItem
+PASS	rtoWithin15Minutes

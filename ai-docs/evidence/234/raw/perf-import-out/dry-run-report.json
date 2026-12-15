@@ -1,8 +1,8 @@
 {
   "generatedAt": "2026-12-16T00:00:00.000Z",
   "label": "synthetic-234-perf",
-  "dryRunTotalMs": 2,
-  "buildElapsedMs": 1,
+  "dryRunTotalMs": 3,
+  "buildElapsedMs": 2,
   "summary": {
     "banks": 4,
     "documents": 9,

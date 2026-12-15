@@ -1,51 +1,51 @@
 
  RUN  v4.1.11 /Users/shu/.workbench/workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/t-234/workbench
 
- ✓ server/bot-api.e2e.test.ts > answers the card's own curl with the bot's reply, and refuses a wrong key, an API that is off, and an eleventh call in a minute 3870ms
- ✓ server/bot-api.e2e.test.ts > a bot at ask stops at the approval: nothing answers it, and the call says needs_approval 1439ms
- ✓ server/bot-api.e2e.test.ts > a bot at full stops at the approval: nothing answers it, and the call says needs_approval 1437ms
- ✓ server/bot-api.e2e.test.ts > a bot at auto stops at the approval: nothing answers it, and the call says needs_approval 1435ms
- ✓ server/bot-api.e2e.test.ts > stays on Ask when the person sets the whole bot to Full access afterwards 1688ms
- ✓ server/bot-api.e2e.test.ts > a saved command rule never answers for a call: the card waits for the person 1433ms
- ✓ server/bot-api.e2e.test.ts > tells the model nothing about the person or their work, works in no folder of theirs, and stays out of their later turns 1670ms
- ✓ server/bot-api.e2e.test.ts > a failed call reports to no Chief, whose turn has tools, while a person's own failed turn still does 3183ms
- ✓ server/bot-api.e2e.test.ts > gives a caller fixed words and a person the Bot API's reason when the engine is too old to confine the call 1435ms
- ✓ server/bot-api.e2e.test.ts > says it is still working when the reply takes longer than the caller will wait 2219ms
- ✓ server/bot-api.e2e.test.ts > a Retry in the app on a caller's line runs it again as the call: the caller's line, framed and fenced, and the status reads the retried turn 1647ms
- ✓ server/shared-user-profile.e2e.test.ts > persists shared user context and never injects legacy About-me text into preview, direct or group turns 1761ms
+ ✓ server/bot-api.e2e.test.ts > answers the card's own curl with the bot's reply, and refuses a wrong key, an API that is off, and an eleventh call in a minute 3866ms
+ ✓ server/bot-api.e2e.test.ts > a bot at ask stops at the approval: nothing answers it, and the call says needs_approval 1442ms
+ ✓ server/bot-api.e2e.test.ts > a bot at full stops at the approval: nothing answers it, and the call says needs_approval 1440ms
+ ✓ server/bot-api.e2e.test.ts > a bot at auto stops at the approval: nothing answers it, and the call says needs_approval 1448ms
+ ✓ server/bot-api.e2e.test.ts > stays on Ask when the person sets the whole bot to Full access afterwards 1694ms
+ ✓ server/bot-api.e2e.test.ts > a saved command rule never answers for a call: the card waits for the person 1446ms
+ ✓ server/bot-api.e2e.test.ts > tells the model nothing about the person or their work, works in no folder of theirs, and stays out of their later turns 1672ms
+ ✓ server/bot-api.e2e.test.ts > a failed call reports to no Chief, whose turn has tools, while a person's own failed turn still does 3193ms
+ ✓ server/bot-api.e2e.test.ts > gives a caller fixed words and a person the Bot API's reason when the engine is too old to confine the call 1439ms
+ ✓ server/bot-api.e2e.test.ts > says it is still working when the reply takes longer than the caller will wait 2218ms
+ ✓ server/bot-api.e2e.test.ts > a Retry in the app on a caller's line runs it again as the call: the caller's line, framed and fenced, and the status reads the retried turn 1653ms
+ ✓ server/shared-user-profile.e2e.test.ts > persists shared user context and never injects legacy About-me text into preview, direct or group turns 1751ms
  ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > auto-recall uses the exact filtered request shape, merges/dedupes banks and fences the result 12ms
- ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > auto-recall returns null on a short message without any HTTP call and records the skip 0ms
- ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > auto-recall fires banks in parallel and skips failed banks while recording errors 86ms
- ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > auto-recall timeout is bounded, returns null and records timeout metrics 158ms
- ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > dead helper degrades tools with an explicit unavailable error and chat retain without throwing 17ms
- ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > lists and removes learned facts from the Hindsight user bank with suppression 9ms
+ ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > auto-recall returns null on a short message without any HTTP call and records the skip 1ms
+ ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > auto-recall fires banks in parallel and skips failed banks while recording errors 87ms
+ ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > auto-recall timeout is bounded, returns null and records timeout metrics 159ms
+ ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > dead helper degrades tools with an explicit unavailable error and chat retain without throwing 26ms
+ ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > lists and removes learned facts from the Hindsight user bank with suppression 8ms
  ✓ server/message-db.test.ts > message-db > persists inserts, updates, and the active leaf across a reopen 4ms
- ✓ server/message-db.test.ts > message-db > lists the live pages, newest first, up to the limit 3ms
+ ✓ server/message-db.test.ts > message-db > lists the live pages, newest first, up to the limit 2ms
  ✓ server/message-db.test.ts > message-db > finds the first-reply rescue rows that never settled or ended 2ms
  ✓ server/message-db.test.ts > message-db > imports a legacy JSON thread file exactly once 3ms
- ✓ server/message-db.test.ts > message-db > imports a pre-branching flat array file 3ms
- ✓ server/message-db.test.ts > message-db > migrates known legacy transcripts at Store startup so search sees unopened tasks 30ms
+ ✓ server/message-db.test.ts > message-db > imports a pre-branching flat array file 2ms
+ ✓ server/message-db.test.ts > message-db > migrates known legacy transcripts at Store startup so search sees unopened tasks 31ms
  ✓ server/message-db.test.ts > message-db > opens the database again when its file was deleted under it, looking at most once a second 5ms
  ✓ server/message-db.test.ts > message-db > stores transcripts with owner-only permissions 2ms
  ✓ server/message-db.test.ts > message-db > deleteThread removes rows and state 2ms
  ✓ server/message-db.test.ts > message-db > deleteThreads removes every listed thread's rows, state and followups in one transaction and leaves the rest 3ms
- ✓ server/message-db.test.ts > message-db > deleteThreads rolls the whole batch back when any statement fails 3ms
- ✓ server/message-db.test.ts > message-db > threadsReferencing answers a stored upload's name from the index: a patch-added name is found and a patch-removed one is not 3ms
- ✓ server/message-db.test.ts > message-db > threadsReferencing stops finding a name once a thread that named it is deleted 3ms
+ ✓ server/message-db.test.ts > message-db > deleteThreads rolls the whole batch back when any statement fails 2ms
+ ✓ server/message-db.test.ts > message-db > threadsReferencing answers a stored upload's name from the index: a patch-added name is found and a patch-removed one is not 2ms
+ ✓ server/message-db.test.ts > message-db > threadsReferencing stops finding a name once a thread that named it is deleted 2ms
  ✓ server/message-db.test.ts > message-db > threadsReferencing rebuilds the attachment-name index when messages.db reopens, so it stays exact 3ms
  ✓ server/message-db.test.ts > message-db > threadsReferencing reads the rows for a name no stored upload can have 2ms
  ✓ server/message-db.test.ts > message-db > builds the attachment-name index once, not per query or per write 2ms
  ✓ server/message-db.test.ts > message-db > readMessageText reads text rows by thread/id and hides chips and unknown ids 2ms
  ✓ server/message-db.test.ts > message-db > latestSaidByBot: one line per thread, the bot's own words only, inside the window 3ms
  ✓ server/message-db.test.ts > message-db > latestSaidByBot breaks a same-millisecond tie by the later write 2ms
- ✓ server/message-db.test.ts > message-db > readMessageText names the bot behind a line another bot delivered with ask_bot 3ms
+ ✓ server/message-db.test.ts > message-db > readMessageText names the bot behind a line another bot delivered with ask_bot 4ms
  ✓ server/message-db.test.ts > message-db > search is case-insensitive, escapes LIKE wildcards, and snips long text 3ms
  ✓ server/message-db.test.ts > message-db > search reports the match offset for highlighting, and finds activity chips by tool name 2ms
  ✓ server/message-db.test.ts > message-db > readThreadTail reads only the newest rows at the SQL boundary, and still imports a legacy file in full 3ms
- ✓ server/message-db.test.ts > message-db > lastRowAt reads the time on the row the Store holds last, without loading the conversation 20ms
+ ✓ server/message-db.test.ts > message-db > lastRowAt reads the time on the row the Store holds last, without loading the conversation 24ms
  ✓ server/message-db.test.ts > message-db > Store round-trips branching through the DB across a restart 26ms
  ✓ server/message-db.test.ts > latestPersonLineAts > is each thread's newest line a person sent from an app, never a prompt, a bot's delivery, a relayed line or a reply 3ms
- ✓ server/message-db.test.ts > thread time indexes > adds the bot text index on reopen and uses it only for recent replies 12ms
+ ✓ server/message-db.test.ts > thread time indexes > adds the bot text index on reopen and uses it only for recent replies 13ms
  ✓ server/message-db.test.ts > start-up reads on their indexes > orders a thread by its newest person line or finished reply, at the turn's completion when it has one 2ms
  ✓ server/message-db.test.ts > start-up reads on their indexes > finds the option cards naming a tool, oldest first, among every other kind of row 2ms
  ✓ server/message-db.test.ts > start-up reads on their indexes > says which open card is an automation's copy of another one 2ms
@@ -57,46 +57,46 @@
  ✓ server/message-db.test.ts > notification_log > keeps the one person a notification is for, in a feed made before that was recorded too 3ms
  ✓ server/message-db.test.ts > notification_log > forgets a thread's notifications when the thread is deleted 2ms
  ✓ server/message-db.test.ts > notification_log > marking read never deletes a row: it flips only the named entries' flag 2ms
- ✓ server/message-db.test.ts > notification_log > keeps only the newest 500 rows, FIFO 34ms
- ✓ server/message-db.test.ts > SQLite cache and prepared statement reuse > applies the 16 MiB page cache PRAGMA and reuses cached statements until closed 3ms
+ ✓ server/message-db.test.ts > notification_log > keeps only the newest 500 rows, FIFO 35ms
+ ✓ server/message-db.test.ts > SQLite cache and prepared statement reuse > applies the 16 MiB page cache PRAGMA and reuses cached statements until closed 2ms
  ✓ server/message-db.test.ts > SQLite cache and prepared statement reuse > reads and writes through its cached statements again after the database is closed and reopened 3ms
  ✓ server/message-db.test.ts > SQLite cache and prepared statement reuse > prepares afresh on the new database when db() opens again because its file went 4ms
  ✓ server/message-search-unicode.test.ts > case-insensitive message search outside ASCII > finds ÉCOLE with école in text and tool names 36ms
- ✓ server/message-search-unicode.test.ts > case-insensitive message search outside ASCII > finds МОСКВА with москва in text and tool names 32ms
+ ✓ server/message-search-unicode.test.ts > case-insensitive message search outside ASCII > finds МОСКВА with москва in text and tool names 33ms
  ✓ server/message-search-unicode.test.ts > case-insensitive message search outside ASCII > finds ΑΘΉΝΑ with αθήνα in text and tool names 33ms
  ✓ server/message-search-unicode.test.ts > case-insensitive message search outside ASCII > finds ÜBER with über in text and tool names 32ms
  ✓ server/message-search-unicode.test.ts > case-insensitive message search outside ASCII > keeps highlights in original string coordinates when lowercasing expands a character 33ms
  ✓ server/message-search-unicode.test.ts > case-insensitive message search outside ASCII > preserves literal wildcard matching and limits for non-ASCII text 32ms
- ✓ server/message-search-worker.test.ts > preserves literal search, tool names, snippets, order, limits and thread scope 40ms
- ✓ server/message-search-worker.test.ts > sees committed writes and deletions without restarting the worker 30ms
- ✓ server/message-search-worker.test.ts > bounds outstanding scans and releases capacity after completion 34ms
+ ✓ server/message-search-worker.test.ts > preserves literal search, tool names, snippets, order, limits and thread scope 39ms
+ ✓ server/message-search-worker.test.ts > sees committed writes and deletions without restarting the worker 32ms
+ ✓ server/message-search-worker.test.ts > bounds outstanding scans and releases capacity after completion 31ms
  ✓ server/message-search-worker.test.ts > interrupts pending scans before maintenance and reopens against the new data 36ms
- ✓ server/message-search-worker.test.ts > opens read-only, fails safely, and never creates a missing database 32ms
+ ✓ server/message-search-worker.test.ts > opens read-only, fails safely, and never creates a missing database 29ms
  ✓ server/message-search-worker.test.ts > bounds a stuck worker's lifetime and rejects all waiting requests 4ms
 stdout | server/memory/policy-performance.test.ts > policy performance and purity > keeps the full turn policy computation pure, lightweight and network-free
-policy microbench: iterations=10000 elapsed_ms=7.83 us_per_iteration=0.78 network_calls=0
+policy microbench: iterations=10000 elapsed_ms=8.09 us_per_iteration=0.81 network_calls=0
 
 stdout | server/memory/policy-performance.test.ts > policy performance and purity > is imported only by the 2a wiring modules, and no deleted legacy memory module remains imported
 runtime import guard: files_scanned=1841 memory_adapter_importers=9
 
  ✓ server/memory/policy-performance.test.ts > policy performance and purity > keeps the full turn policy computation pure, lightweight and network-free 9ms
  ✓ server/memory/policy-performance.test.ts > policy performance and purity > imports no networking, filesystem or process modules in policy.ts 0ms
- ✓ server/memory/policy-performance.test.ts > policy performance and purity > is imported only by the 2a wiring modules, and no deleted legacy memory module remains imported 68ms
+ ✓ server/memory/policy-performance.test.ts > policy performance and purity > is imported only by the 2a wiring modules, and no deleted legacy memory module remains imported 67ms
  ✓ server/memory/policy-performance.test.ts > policy performance and purity > keeps legacy model-facing FTS recall and legacy About-me prompt injection out of production 39ms
- ✓ server/memory/migration/backup.test.ts > file-memory full backup and restore > creates a tar.zst backup with SHA-256 outside the data dir and verifies every member 25ms
- ✓ server/memory/migration/backup.test.ts > file-memory full backup and restore > restores every backed-up file into a fresh data dir without data loss 20ms
- ✓ server/memory/migration/backup.test.ts > file-memory full backup and restore > rejects checksum tampering, missing checksum and backups written inside the data folder 19ms
- ✓ server/memory/migration/backup.test.ts > file-memory full backup and restore > preserves unrelated target config keys and removes stale messages WAL sidecars on restore 18ms
+ ✓ server/memory/migration/backup.test.ts > file-memory full backup and restore > creates a tar.zst backup with SHA-256 outside the data dir and verifies every member 21ms
+ ✓ server/memory/migration/backup.test.ts > file-memory full backup and restore > restores every backed-up file into a fresh data dir without data loss 24ms
+ ✓ server/memory/migration/backup.test.ts > file-memory full backup and restore > rejects checksum tampering, missing checksum and backups written inside the data folder 18ms
+ ✓ server/memory/migration/backup.test.ts > file-memory full backup and restore > preserves unrelated target config keys and removes stale messages WAL sidecars on restore 15ms
  ✓ server/memory/migration/migrate.test.ts > file-memory migration plan and archive > maps every legacy layer into per-bank schema_version 1 archives and per-fact manifest expectations 11ms
  ✓ server/memory/migration/migrate.test.ts > file-memory migration plan and archive > dry-run writes deterministic archive/manifest outside the data folder without modifying source files 34ms
  ✓ server/memory/migration/migrate.test.ts > file-memory migration plan and archive > rejects document-level metadata, malformed facts, invalid scopes and inconsistent manifests 5ms
- ✓ server/memory/migration/migrate.test.ts > file-memory migration plan and archive > reports per-fact differences when an expectation drifts from the packaged archive 5ms
+ ✓ server/memory/migration/migrate.test.ts > file-memory migration plan and archive > reports per-fact differences when an expectation drifts from the packaged archive 6ms
  ✓ server/memory/migration/import.test.ts > Hindsight transfer import and per-fact verification > imports each bank, verifies every fact field, and reports a second merge import as idempotent 11ms
  ✓ server/memory/migration/import.test.ts > Hindsight transfer import and per-fact verification > finds tags, scope, metadata, date, text and fact_type drift for a single fact 6ms
- ✓ server/memory/migration/import.test.ts > Hindsight transfer import and per-fact verification > polls operations to a terminal status and rejects failed operations 10ms
+ ✓ server/memory/migration/import.test.ts > Hindsight transfer import and per-fact verification > polls operations to a terminal status and rejects failed operations 9ms
  ✓ server/memory/migration/import.test.ts > Hindsight transfer import and per-fact verification > sends the transfer archive as multipart to mode=merge with document_conflict=skip 6ms
- ✓ server/memory/forget.test.ts > memory_forget > deletes documents, invalidates facts, cleans observations and page, blocks relearning and never leaks the term 20ms
- ✓ server/memory/forget.test.ts > memory_forget > filters suppressed terms out of recall, reflect and page outputs including observations 5ms
+ ✓ server/memory/forget.test.ts > memory_forget > deletes documents, invalidates facts, cleans observations and page, blocks relearning and never leaks the term 22ms
+ ✓ server/memory/forget.test.ts > memory_forget > filters suppressed terms out of recall, reflect and page outputs including observations 4ms
  ✓ server/memory/forget.test.ts > memory_forget > filters suppressed terms from page and user-document reads 2ms
  ✓ server/memory/tools.test.ts > memory tool contracts > exposes only the five Hindsight tools and no legacy names or old_text parameter 2ms
  ✓ server/memory/tools.test.ts > memory tool contracts > remember writes bot, thread, log and user scopes with redaction and strict metadata 11ms
@@ -111,7 +111,7 @@ runtime import guard: files_scanned=1841 memory_adapter_importers=9
  ✓ server/memory/expiry.test.ts > expiry sweep and restore > remember keeps invalid dates with a warning and retains the fact 10ms
  ✓ server/memory/expiry.test.ts > expiry sweep and restore > keeps the expiry day visible, invalidates next day with derived cleanup/page refresh, and restores 10ms
  ✓ server/memory/negative.test.ts > negative guarantees > cross-bank and cross-tag leakage equals zero for recall, reflect and session_search 13ms
- ✓ server/memory/negative.test.ts > negative guarantees > unauthorized tool calls and forbidden wire shapes equal zero 7ms
+ ✓ server/memory/negative.test.ts > negative guarantees > unauthorized tool calls and forbidden wire shapes equal zero 5ms
  ✓ server/memory/negative.test.ts > negative guarantees > new adapter modules import no legacy memory path 1ms
  ✓ server/memory/http-client.test.ts > HTTP-only client > sends baseUrl + bearer and never leaks or bypasses scopes 11ms
  ✓ server/memory/http-client.test.ts > HTTP-only client > supports strict scoped logs and exposes no Python bridge 2ms
@@ -147,7 +147,7 @@ runtime import guard: files_scanned=1841 memory_adapter_importers=9
  ✓ server/system-prompt.test.ts > computerPrompt > lets the bot type a code from the person's own inbox into the site it was sent for, and nowhere else 0ms
  ✓ server/system-prompt.test.ts > computerPrompt > prefers connected apps for Google and Microsoft data without refusing an asked-for Google or Microsoft sign-in 0ms
  ✓ server/system-prompt.test.ts > computerPrompt > prefers a saved login through fill_login, which submits the form, before asking the person 0ms
- ✓ server/system-prompt.test.ts > computerPrompt > names a bot's saved logins by site and username only, a login kept to its host by that host, and nothing when it has none 1ms
+ ✓ server/system-prompt.test.ts > computerPrompt > names a bot's saved logins by site and username only, a login kept to its host by that host, and nothing when it has none 0ms
  ✓ server/system-prompt.test.ts > computerPrompt > names the Vault's secrets a bot may use, once each, so it asks for them by name 0ms
  ✓ server/system-prompt.test.ts > shared sentences > each begins with one space so they concatenate onto the persona line 0ms
  ✓ server/system-prompt.test.ts > shared sentences > customMcpPrompt names the mounted servers and is empty for none 0ms
@@ -209,6 +209,6 @@ runtime import guard: files_scanned=1841 memory_adapter_importers=9
 
  Test Files  20 passed (20)
       Tests  199 passed (199)
-   Start at  05:01:18
-   Duration  29.98s (transform 2.20s, setup 1.64s, import 2.73s, tests 24.53s, environment 1ms)
+   Start at  07:32:54
+   Duration  30.05s (transform 2.21s, setup 1.64s, import 2.75s, tests 24.58s, environment 1ms)
 
