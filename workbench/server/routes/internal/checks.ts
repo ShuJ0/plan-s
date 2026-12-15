@@ -98,10 +98,7 @@ export const checksStage: InternalStage = async (request) => {
       mayReach: (other, thread) => outsideLineage.mayReach(other, thread),
     });
     const messages = {
-      readMessage: (thread: string, message: string) => {
-        const line = store.messagesFor(thread).find((entry) => entry.id === message);
-        return line ? { text: line.text ?? "", role: line.role, ...(typeof line.at === "number" ? { at: line.at } : {}) } : null;
-      },
+      readMessage: (thread: string, message: string) => readMessageText(thread, message),
     };
     const result = await memoryRuntime.sessionSearch({
       ...(query ? { query } : {}),

@@ -86,6 +86,7 @@ export interface ChatRetainResult {
   skipped: number;
   blocked: string[];
   disabled?: boolean;
+  error?: string;
   documentIds: string[];
   response?: RetainResponse;
 }

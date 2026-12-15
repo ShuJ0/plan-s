@@ -83,4 +83,16 @@ describe("policy performance and purity", () => {
     const legacy = files.filter((file) => legacyImport.test(readFileSync(file, "utf8"))).map((file) => relative(serverRoot, file).split("\\").join("/"));
     expect(legacy).toEqual([]);
   });
+
+  it("keeps legacy model-facing FTS recall and legacy About-me prompt injection out of production", () => {
+    const files = productionServerFiles(serverRoot).map((file) => ({ file, rel: relative(serverRoot, file).split("\\").join("/"), source: readFileSync(file, "utf8") }));
+    const legacyRecall = files.filter(({ source }) => /\b(?:recallMessages|recentMessages)\b/.test(source)).map(({ rel }) => rel);
+    expect(legacyRecall).toEqual([]);
+    const allowedFts = new Set(["message-db.ts", "message-db-sql.ts", "message-search-query.ts", "message-search-worker.ts", "message-search.worker.ts", "routes/threads-service.ts"]);
+    const modelFts = files.filter(({ rel, source }) => !allowedFts.has(rel) && !rel.startsWith("email/") && /\bsearchMessages(?:Async)?\b/.test(source)).map(({ rel }) => rel);
+    expect(modelFts).toEqual([]);
+    const systemPrompt = readFileSync(join(serverRoot, "system-prompt.ts"), "utf8");
+    expect(systemPrompt).not.toMatch(/profile\??\.aboutMe/);
+    expect(systemPrompt).toContain("Hindsight user bank");
+  });
 });

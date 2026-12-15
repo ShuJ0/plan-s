@@ -145,12 +145,12 @@ export function createCloudTeamHost(deps: CloudTeamHostDeps) {
     },
     /** "About the user" for a turn: on a team only a member's own, with their name, in their own conversations; the
      * server's profile otherwise. */
-    profileFor<T extends { aboutMe?: string }>(threadId: string, serverProfile: T | undefined): T | { aboutMe: string; person?: string } | undefined {
-      if (!team) return serverProfile;
+    profileFor<T extends { aboutMe?: string }>(threadId: string, _serverProfile: T | undefined): { person?: string } | undefined {
+      if (!team) return undefined;
       const person = ownPerson(audienceOf(threadId));
       if (!person) return undefined;
       const name = personName(person);
-      return { aboutMe: people.read(person), ...(name ? { person: name } : {}) };
+      return name ? { person: name } : {};
     },
     /** What a person is called in a bot's words and on their lines: the name they chose, else their address. */
     personName,

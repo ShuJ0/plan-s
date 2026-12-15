@@ -1,4 +1,5 @@
 // Stable model-facing guidance for Hindsight memory. No file paths or legacy memory wording belongs here.
+import { withoutCitationMarkers } from "../../src/lib/citations.ts";
 
 export const SESSION_SEARCH_SYSTEM_PROMPT =
   " The session_search tool searches your own earlier conversations through Hindsight chat documents and reads full messages from the Workbench message store." +
@@ -31,7 +32,7 @@ export const RECALL_CLOSE = "[end of recalled passages — the message follows]"
 export const RECALL_MAX_CHARS = 6_000;
 
 export function recallQuery(text: string, hasCjk: (value: string) => boolean): string | null {
-  const trimmed = text.trim();
+  const trimmed = withoutCitationMarkers(text).trim();
   if (!trimmed) return null;
   const cjk = [...trimmed].filter((ch) => hasCjk(ch)).length;
   if (trimmed.length + cjk < 8) return null;
@@ -47,7 +48,7 @@ export interface RecallLine {
 }
 
 function cleanRecallText(text: string): string {
-  return text
+  return withoutCitationMarkers(text)
     .split(RECALL_CLOSE).join("")
     .split("[end of recalled passages").join("")
     .split("Recalled for this message").join("Recalled")
