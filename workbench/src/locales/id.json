@@ -10787,7 +10787,6 @@
   "server.outside.conversationFromOutside": "Pekerjaan dari luar masuk ke percakapan ini, sehingga bot ini bekerja di dalamnya tanpa shell. Mulai percakapan baru untuk menggunakannya sepenuhnya.",
   "server.outside.engineRefusal": "AI bot ini tidak dapat menjalankannya dengan cara itu. {why}",
   "server.outside.engineRefusalOldConversation": "Percakapan ini berasal dari sebelum Cloud hanya milik Anda, dan AI bot ini tidak dapat bekerja di dalamnya. Mulai percakapan baru.",
-  "server.memory.movedNote": "Catatan ini dipindahkan ke sini dari tempat bot menyimpannya sebelumnya, sehingga tidak dapat dikembalikan di sini.",
   "server.email.sent": "Dikirim dari {address} ke {count} penerima",
   "serverError.secret.mailboxAlreadyConnected": "kotak surat ini sudah terhubung",
   "serverError.secret.emailAndPassword": "Masukkan alamat email Anda beserta kata sandinya.",
