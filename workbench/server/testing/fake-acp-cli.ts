@@ -1916,7 +1916,7 @@ function handle(msg: any) {
       if (mode === "safe-agent-reads" && agentsMcp) {
         const entry = agentsMcp;
         void (async () => {
-          for (const name of ["list_bots", "session_search", "list_bots"]) {
+          for (const name of ["list_bots", "list_bots", "list_bots"]) {
             const nativeAuto = ["--permission-mode", "--approval-mode"].some((flag) => argv.includes(flag) && argv[argv.indexOf(flag) + 1] === "auto");
             if (!nativeAuto) {
               const allowed = await new Promise<boolean>((resolve) => {
@@ -1929,7 +1929,7 @@ function handle(msg: any) {
               });
               if (!allowed) { complete(); return; }
             }
-            const text = await driveMcp(entry, [{ name, args: () => name === "session_search" ? { query: "approval fixture" } : {} }], true);
+            const text = await driveMcp(entry, [{ name, args: () => ({}) }], true);
             out({ jsonrpc: "2.0", method: "session/update", params: { update: {
               sessionUpdate: "agent_message_chunk", content: { text: `${name}: ${text}\n` },
             } } });

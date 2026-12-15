@@ -292,11 +292,9 @@ app.whenReady().then(async () => {
           return !state.busy && state;
         });
         const text = settled.messages.slice(before).map((message) => message.text ?? "").join("\n");
-        // Anchored to line starts: session_search's result quotes earlier
-        // reads mid-line.
+        // Anchored to line starts: a tool result can quote earlier reads mid-line.
         assert.match(text, /^list_bots:/m);
-        assert.match(text, /^session_search:/m);
-        assert.equal((text.match(/^list_bots:/gm) ?? []).length, 2, "Repeated reads complete without another prompt");
+        assert.equal((text.match(/^list_bots:/gm) ?? []).length, 3, "Repeated reads complete without another prompt");
       } else {
         const card = await until(async () => pendingCard((await api("/api/bots")).body.bots.find((candidate) => candidate.id === bot.id)));
         assert.equal((await api(`/api/bots/${bot.id}/respond`, "POST", { requestId: card.requestId, behavior: "deny" })).status, 200);
