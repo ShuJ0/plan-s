@@ -1,0 +1,100 @@
+baseline=d18628aaae9da522c8f57c4edc9eb4b1a37810e1
+date=2026-12-15T12:14:30Z
+node=v24.22.3 pnpm=10.33.0
+
+== A01,A03,A06,A07,A08,A09,A10,A11,A12: Node property harness ==
+PASS A01 ACP model fallback persistence
+PASS A03 privacy split/migration and independent favicon gate
+PASS A06 dispatch handshake owner takeover and owner-only settle
+PASS A07 beforeAuth true ends the pipeline before auth/router
+PASS A08 RegExp route mismatch skipped; match array delivered
+PASS A09 dpkg Provides counted as installed dependencies
+PASS A10 Workbench marker defusing, proposal detail, local routine authorship
+PASS A11 legacy npx openmausbot install detection
+PASS A12 method shelf prompt filtered to engine-visible skills
+{
+  "baseline": "d18628aa",
+  "passed": 9,
+  "failed": 0,
+  "results": [
+    {
+      "id": "A01",
+      "name": "ACP model fallback persistence",
+      "status": "PASS"
+    },
+    {
+      "id": "A03",
+      "name": "privacy split/migration and independent favicon gate",
+      "status": "PASS"
+    },
+    {
+      "id": "A06",
+      "name": "dispatch handshake owner takeover and owner-only settle",
+      "status": "PASS"
+    },
+    {
+      "id": "A07",
+      "name": "beforeAuth true ends the pipeline before auth/router",
+      "status": "PASS"
+    },
+    {
+      "id": "A08",
+      "name": "RegExp route mismatch skipped; match array delivered",
+      "status": "PASS"
+    },
+    {
+      "id": "A09",
+      "name": "dpkg Provides counted as installed dependencies",
+      "status": "PASS"
+    },
+    {
+      "id": "A10",
+      "name": "Workbench marker defusing, proposal detail, local routine authorship",
+      "status": "PASS"
+    },
+    {
+      "id": "A11",
+      "name": "legacy npx openmausbot install detection",
+      "status": "PASS"
+    },
+    {
+      "id": "A12",
+      "name": "method shelf prompt filtered to engine-visible skills",
+      "status": "PASS"
+    }
+  ]
+}
+
+== Targeted regression tests (A01 full loop, A02, A04, A05) ==
+-- A01 ACP fallback persisted across cold starts (full driver)
+ ✓ server/drivers/acp/deepseek.test.ts (70 tests | 69 skipped) 320ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 69 skipped (70)
+PASS A01 ACP fallback persisted across cold starts (full driver)
+-- A02 Page remote dependencies detected
+ ✓ src/components/app/PageTools.test.ts (17 tests | 16 skipped) 8ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 16 skipped (17)
+PASS A02 Page remote dependencies detected
+-- A04 Lume VM claimed only after observed running
+ ✓ server/local-vm-lume.test.ts (32 tests | 31 skipped) 2ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 31 skipped (32)
+PASS A04 Lume VM claimed only after observed running
+-- A05 assistant_image kept out of routines and broadcast
+ ✓ server/host/turn-events.test.ts (11 tests | 10 skipped) 4ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 10 skipped (11)
+PASS A05 assistant_image kept out of routines and broadcast
+-- A05-extra VPS direct rejection hook passed through turn place
+ ✓ server/host/turn-place-edge.test.ts (30 tests | 29 skipped) 2ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 29 skipped (30)
+PASS A05-extra VPS direct rejection hook passed through turn place
+-- A09-extra t64 Provides counted as installed package
+ ✓ scripts/linux-install-acceptance.test.ts (33 tests | 32 skipped) 2ms
+ Test Files  1 passed (1)
+      Tests  1 passed | 32 skipped (33)
+PASS A09-extra t64 Provides counted as installed package
+
+TOTAL: 12/12 PASS

@@ -1,0 +1,112 @@
+[
+  {
+    "index": 62,
+    "sha": "e9e5b7a940815ea56e12431ebdad577270c6f35d",
+    "short": "e9e5b7a",
+    "date": "2026-12-07",
+    "subject": "fix: 恢复 CODEOWNERS 的 enterprise/cloud/licensing 条目",
+    "pr": 37,
+    "category": "wiring",
+    "reason": "恢复 CODEOWNERS 的 enterprise/cloud/licensing 条目；仓库元数据/评审路由接线。"
+  },
+  {
+    "index": 63,
+    "sha": "072ed7631573d74eefa01d0a0b401d8395c9ea71",
+    "short": "072ed76",
+    "date": "2026-12-07",
+    "subject": "fix: 数据目录迁移改为复制并保留旧目录，显式 OMB_DATA_DIR 不迁移",
+    "pr": 37,
+    "category": "逻辑",
+    "reason": "数据目录迁移改为复制并保留旧目录，显式 OMB_DATA_DIR 不迁移；迁移状态与路径不变量。"
+  },
+  {
+    "index": 64,
+    "sha": "d21759bdff138e55d3f86dbcf397b4305355488c",
+    "short": "d21759b",
+    "date": "2026-12-07",
+    "subject": "fix: 显式 OMB_DATA_DIR 不触发旧目录迁移，README 记录真实测试与镜像状态 (#34)",
+    "pr": 36,
+    "category": "逻辑",
+    "reason": "显式 OMB_DATA_DIR 不触发旧目录迁移；数据目录选择判定（同批文档与镜像记录）。"
+  },
+  {
+    "index": 65,
+    "sha": "853e770bc5e185ab2f8f386cbb60e1870c567ec8",
+    "short": "853e770",
+    "date": "2026-12-07",
+    "subject": "fix: 数据目录迁移不空启动，Linux 包名与文档对齐 (#34)",
+    "pr": 36,
+    "category": "逻辑",
+    "reason": "数据目录迁移不空启动；迁移失败/回滚路径保证旧数据仍可用（同批包名文档对齐）。"
+  },
+  {
+    "index": 66,
+    "sha": "4bc3165c11d58979055d13c58e25164e9346b391",
+    "short": "4bc3165",
+    "date": "2026-12-07",
+    "subject": "fix: 修复品牌替换截断的译文与冠词 (#34)",
+    "pr": 36,
+    "category": "wiring",
+    "reason": "修复品牌替换截断的译文与冠词；i18n 文案对齐。"
+  },
+  {
+    "index": 67,
+    "sha": "d9647ed6ced5aadc4498b3418a211644cc6ea250",
+    "short": "d9647ed",
+    "date": "2026-12-07",
+    "subject": "fix: 数据目录改名后的保存路径、资料目录与移动修复 (#34)",
+    "pr": 36,
+    "category": "逻辑",
+    "reason": "数据目录改名后的保存路径、资料目录与移动修复；路径持久化/迁移逻辑。"
+  },
+  {
+    "index": 68,
+    "sha": "665862dc10bdf93a4d348c84f6f81d673587470b",
+    "short": "665862d",
+    "date": "2026-12-06",
+    "subject": "fix(shared,scripts): 内联 phone-apps/announcements/cloud-setup/cloud-send-fixture 断引用 (#13)",
+    "pr": 21,
+    "category": "wiring",
+    "reason": "内联恢复 phone-apps/announcements/cloud-setup/cloud-send-fixture 断引用；批量清理后的模块接线。"
+  },
+  {
+    "index": 69,
+    "sha": "e29514a988043b177e7b74f9e76d7e3b4bb4962b",
+    "short": "e29514a",
+    "date": "2026-12-06",
+    "subject": "fix(shared): 在 wire.ts 内联恢复 HandoffCardFields/SignInRequestCardData/ComputerHelpRef (#13)",
+    "pr": 21,
+    "category": "wiring",
+    "reason": "在 wire.ts 内联恢复 HandoffCardFields/SignInRequestCardData/ComputerHelpRef；共享类型接线。"
+  },
+  {
+    "index": 70,
+    "sha": "d0672f50ebd1f93c796527ea45c00b235166c45c",
+    "short": "d0672f5",
+    "date": "2026-12-06",
+    "subject": "fix(src): 恢复误删的密码库(logins/LoginForm/Bitwarden/OnePassword) live 模块 (#13)",
+    "pr": 21,
+    "category": "wiring",
+    "reason": "恢复误删的密码库 live 模块；模块/导入接线恢复。"
+  },
+  {
+    "index": 71,
+    "sha": "42a5e185b070790afe69fb6143e0cce5875eed9f",
+    "short": "42a5e18",
+    "date": "2026-12-06",
+    "subject": "fix(server): 修复批量删除留下的括号残留（index.ts 现通过 TS 语法解析）(#11)",
+    "pr": 19,
+    "category": "wiring",
+    "reason": "修复批量删除遗留的括号残留，使 index.ts 通过 TS 语法解析；源码损坏修复。"
+  },
+  {
+    "index": 72,
+    "sha": "77706c69fa461eb597817123a482f34abfa72f0d",
+    "short": "77706c6",
+    "date": "2026-12-06",
+    "subject": "fix(shared): 将 phone-protocol 核心协议 re-home 进 shared/ 并修复断引用 (#13)",
+    "pr": 21,
+    "category": "wiring",
+    "reason": "将 phone-protocol 核心协议 re-home 进 shared/ 并修复断引用；目录迁移与导入接线。"
+  }
+]

@@ -1,0 +1,185 @@
+[
+  {
+    "id": "A01",
+    "short": "566831d",
+    "invariant": "当会话不再提供已保存的 picker 模型、驱动回退并确认 wire 模型时，session.started.modelFallback 给出 {from,to}；事件折叠把确认后的 picker id 写回任务或机器人选择。之后每轮及冷启动都不再发送已退役模型，也不重复报 fallback notice。",
+    "preFix": "旧实现只让回退生效一轮；bots.json 仍保留已退役 picker id，下一轮继续发送它并再次回退/提示。",
+    "steps": "1) 用 fake ACP CLI 写入只提供 deepseek-account/deepseek-flash 的 models 文件；2) 首轮发送已退役的 deepseek-official/deepseek-v4-flash；3) 用 session.started.modelFallback 经 persistModelFallback 写回 store；4) 同进程再发一轮，并冷启动后再发两轮；5) 检查 rpc.jsonl 无 session/set_config_option、共有 4 次 session/prompt 与 2 次 session/new，且没有 runtime.notice/runtime.error。",
+    "reproCommands": [
+      "cd workbench && pnpm exec vitest run server/drivers/acp/deepseek.test.ts -t \"saves the fallback picker id\"",
+      "cd workbench && node --experimental-strip-types ../ai-docs/evidence/180/repro.ts A01"
+    ],
+    "currentResult": "PASS：完整驱动测试 1 passed / 69 skipped（4 轮含两次冷启动）；repro.ts A01 纯函数断言 PASS。",
+    "sha": "566831decf0073033519afab7133c07a64ebfd9b",
+    "subject": "fix(acp): save a confirmed model fallback for the next turn",
+    "pr": 203,
+    "date": "2026-12-14"
+  },
+  {
+    "id": "A02",
+    "short": "e545752",
+    "invariant": "externalDependencies(html) 抽取页面中仍依赖远程资源的 src/href/CSS url；忽略 data:、#锚点与 SVG xmlns 命名空间。依赖非空时保存单文件被拒绝并提示，而不是假装页面可离线。",
+    "preFix": "仍引用 CDN 脚本、远程样式/字体或图片的页面可被当作自包含页面保存，离线打开缺资源。",
+    "steps": "运行新增的属性用例：验证 SVG xmlns 被忽略；script src、link href、CSS @import url()/background url() 被列出；data: 图片与 #锚点不列出；保存按钮在依赖非空时禁用/拒绝。",
+    "reproCommands": [
+      "cd workbench && pnpm exec vitest run src/components/app/PageTools.test.ts -t \"a page's remote dependencies\""
+    ],
+    "currentResult": "PASS：1 passed / 16 skipped；externalDependencies 对 5 组输入断言全部通过。",
+    "sha": "e545752d63c9fc12d7a3f2ebc434d317042f0d66",
+    "subject": "fix(chat): refuse saving pages that still need remote resources",
+    "pr": 197,
+    "date": "2026-12-13"
+  },
+  {
+    "id": "A03",
+    "short": "eb25dc4",
+    "invariant": "旧合并开关 usageData 迁移为两个独立开关：已有明确选择时 usageData/favicon 继承旧值；新安装默认 usageData=false、favicon=true；已拆分的配置不迁移。faviconOn 独立受 favicon 控制，usageData 不影响网站图标请求。",
+    "preFix": "匿名统计与网站图标共用一个 usageData 开关，无法只关统计而保留图标，或新装默认全开。",
+    "steps": "1) 用 splitPrivacyChoice 覆盖 {}、已完成 onboarding 无 privacy、旧 usageData=true/false、已拆分配置；2) 用 privacyStatus 与 bindPrivacy+faviconOn 覆盖 usageData=true,favicon=false 与 usageData=false,favicon=true，确认两开关独立。",
+    "reproCommands": [
+      "cd workbench && node --experimental-strip-types ../ai-docs/evidence/180/repro.ts A03"
+    ],
+    "currentResult": "PASS：5 组迁移断言 + 2 组独立门禁断言全部通过。",
+    "sha": "eb25dc479e6f9c4e8cfe7b2853d695e014ce2e17",
+    "subject": "fix(onboarding): split analytics and favicon consent",
+    "pr": 196,
+    "date": "2026-12-13"
+  },
+  {
+    "id": "A04",
+    "short": "4e46f40",
+    "invariant": "只有本应用启动并实际观察到 Lume VM 进入 running 状态后才把它记入 startedByUs；lume run 后仍未 running 的 VM 在返回前从集合删除。之后即使别人启动该 VM，mayStopWhenIdle 也返回 false。",
+    "preFix": "lume run 一返回就把 VM 记为 startedByUs，即使轮询超时/VM 仍 stopped；之后别人启动该 VM 会被空闲停机误杀。",
+    "steps": "用 fake machine 设置 vm=STOPPED 且 afterRun=STOPPED、waitMs=2000、pollMs=2000 调用 backend.act(\"start\")；断言返回 container=stopped，并且把返回状态改成 running 后 backend.mayStopWhenIdle(...) === false。",
+    "reproCommands": [
+      "cd workbench && pnpm exec vitest run server/local-vm-lume.test.ts -t \"does not claim a VM whose run never produced a running machine\""
+    ],
+    "currentResult": "PASS：1 passed / 31 skipped。",
+    "sha": "4e46f40e1b280f275cf0a2e1d91994ff0222f682",
+    "subject": "fix(vm): only claim a Lume VM this app saw running (#152)",
+    "pr": 157,
+    "date": "2026-12-12"
+  },
+  {
+    "id": "A05",
+    "short": "3ff2416",
+    "invariant": "assistant_image 事件被私有 gate 拦住：不交给 routinesHandle、不广播；紧随其后的 assistant_text 仍各处理一次。sink 与广播共用同一谓词；VPS direct 拒绝 hook 与 autoPin 共用谓词也同批恢复。",
+    "preFix": "评审收敛时丢了 assistant_image 私有 gate，生成图片被交给 routine run/广播；VPS direct 拒绝 hook 与 autoPin 条件也出现差异。",
+    "steps": "构造 createTurnEvents 的最小 world，依次投递 item.completed(assistant_image) 与 item.completed(assistant_text)；断言图片事件后 routinesHandle/broadcast 未调用，文本事件后各调用一次且广播带 assistant_text。相关 turn-place 用例另覆盖 VPS hook 与 rejected 策略。",
+    "reproCommands": [
+      "cd workbench && pnpm exec vitest run server/host/turn-events.test.ts -t \"keeps a generated image away from the routines\"",
+      "cd workbench && pnpm exec vitest run server/host/turn-place-edge.test.ts -t \"hands the VPS its own rejection hook\""
+    ],
+    "currentResult": "PASS：turn-events.test.ts 1 passed / 10 skipped；turn-place-edge.test.ts 另条用例 1 passed / 29 skipped（见 repro-run.txt）。",
+    "sha": "3ff241649bd586e6987435c78af9cf10eff38e22",
+    "subject": "fix(turn): 恢复评审指出的行为差异并收敛共享规则 (#129)",
+    "pr": 136,
+    "date": "2026-12-12"
+  },
+  {
+    "id": "A06",
+    "short": "9c47806",
+    "invariant": "每条线程至多一个 dispatch window，owner 由 kind+threadId+id 完整标识：不同 owner 调 begin 会接管窗口；同一 owner 重复 begin 保留窗口；只有当前 owner 能 stop 标记或 settle 关闭并清理 pending；被替换 owner 的 stop/settle 均为 no-op。",
+    "preFix": "begin 对已存在窗口直接 return（新 owner 无法接管）；settle 只按 threadId 关闭，旧 owner 可结算新窗口；stop 用 Set 累计多个伪 owner 标记。",
+    "steps": "创建 PendingTurnCancellations(30000) 与 createDispatchHandshake；begin(direct) 后 begin(group) 接管；用 direct 调 stop/settle 断言 pending 未标记/窗口仍在；再用 group 调 stop/settle 断言 pending 被标记后清空、dispatching=false、watchdog 只收到一次事件。",
+    "reproCommands": [
+      "cd workbench && node --experimental-strip-types ../ai-docs/evidence/180/repro.ts A06"
+    ],
+    "currentResult": "PASS：接管、旧 owner no-op、新 owner settle 清理、watchdog 计数全部通过。",
+    "sha": "9c47806328069df27f0ec84c38b601c4b9b96e82",
+    "subject": "fix(turn): 停止握手窗口按 owner 结算并支持接管 (#137)",
+    "pr": 148,
+    "date": "2026-12-12"
+  },
+  {
+    "id": "A07",
+    "short": "01947c0",
+    "invariant": "beforeAuth 返回 true 表示该 hook 已接管请求，即使响应头稍后才写，createRequestPipeline 也必须立即 return：不调用 resolveAuth、不进入 router、不自动写 404。",
+    "preFix": "beforeAuth 的 Promise 完成但尚未写头时，管线继续走鉴权与路由，导致异步接管后重复处理/覆盖响应。",
+    "steps": "注入 beforeAuth: async () => true 且不写响应；观察 resolveAuth 与 router.handle 是否被调用，并断言 res.headersSent/writableEnded 仍为 false（管线直接结束而非继续到 404）。",
+    "reproCommands": [
+      "cd workbench && node --experimental-strip-types ../ai-docs/evidence/180/repro.ts A07"
+    ],
+    "currentResult": "PASS：gateRan=false、routerRan=false、headersSent=false、writableEnded=false。",
+    "sha": "01947c03a61491cbaaa8e38320cbb25458515952",
+    "subject": "fix(server): beforeAuth 异步接管时立即结束管线 (#106)",
+    "pr": 81,
+    "date": "2026-12-10"
+  },
+  {
+    "id": "A08",
+    "short": "69a78ad",
+    "invariant": "dispatchRoutes 对 RegExp entry 先 exec：不匹配就 continue 跳过该 entry，绝不把 null match 交给 handler；匹配时 handler 收到 RegExpExecArray（含捕获组）；字面量路径匹配时 handler 收到 null。",
+    "preFix": "RegExp.exec 返回 null 后仍调用 handler(ctx, null)，handler 读取 match[1] 崩溃或误匹配第一个入口。",
+    "steps": "构造 [/^\\/orders\\/(\\d+)$/, /^\\/users\\/(\\d+)$/] 两个 GET entry，请求 /users/42；断言第一个 handler 不被调用，第二个 handler 收到数组且有 match[1]=\"42\"；再用 /exact 字面量 entry 断言 match 为 null。",
+    "reproCommands": [
+      "cd workbench && node --experimental-strip-types ../ai-docs/evidence/180/repro.ts A08"
+    ],
+    "currentResult": "PASS：不匹配 entry 跳过、匹配捕获数组正确、字面路径 null 正确。",
+    "sha": "69a78ad1e49b8a82dd10b568ce77d06df85f7d84",
+    "subject": "fix(routes): 模式不匹配时跳过该 entry，不把 null 交给 handler (#97)",
+    "pr": 81,
+    "date": "2026-12-09"
+  },
+  {
+    "id": "A09",
+    "short": "1b9f344",
+    "invariant": "dpkgInstalledNames 从 dpkg-query 每行的 Package/Status-Abbrev/Provides 解析：仅 status 以 ii 开头计入；Package 本身与 Provides 中每个虚拟名都计入，去掉版本约束和 :any 后缀；非 ii 的 Provides 不计。missingDependencies 因此不会把 Ubuntu 24.04 t64 提供者误判为缺失。",
+    "preFix": "smoke-linux-install 仅按声明的依赖名运行 dpkg-query -W；Ubuntu 24.04 把 libgtk-3-0/libatspi2.0-0 改名为 *t64 并由其 Provides 旧名，于是已安装仍被报缺失。",
+    "steps": "构造含 libgtk-3-0t64(ii, Provides libgtk-3-0)、libatspi2.0-0t64(ii, Provides libatspi2.0-0)、libnotify4(ii)、libsecret-1-0(rc) 的 dpkg 输出；断言 Provide 名与 :any 名被识别、rc 的 Provides 不识别、缺失依赖为空。",
+    "reproCommands": [
+      "cd workbench && node --experimental-strip-types ../ai-docs/evidence/180/repro.ts A09",
+      "cd workbench && pnpm exec vitest run scripts/linux-install-acceptance.test.ts -t \"counts an installed t64 package\""
+    ],
+    "currentResult": "PASS：repro.ts A09 全部断言通过；linux-install-acceptance.test.ts 目标用例通过。",
+    "sha": "1b9f344cdb7b9ccda2d2c9b8322d585998991ede",
+    "subject": "fix(linux): count t64 Provides as installed dependencies (#43)",
+    "pr": 67,
+    "date": "2026-12-08"
+  },
+  {
+    "id": "A10",
+    "short": "5fc3a27",
+    "invariant": "Workbench 自有的 note/records 标记可被识别并防伪：escapeNotes 改写 \"[Workbench assignment|report ...]\" 仿冒头，defuse 拆掉伪造的 [Workbench:...] 与 [end of records]；agents blocked 的 detail 原文进入模型文本；单 owner 本地服务器 createLocalRoutineAuthors().authored() 返回 true（routine 视为本人所写）。",
+    "preFix": "改名后 HEADER_WORDS/FORGED_START 仍只认 openmausbot/omb，Workbench 标记可被页面/消息仿造；本地 routine authored=false 导致 lent PC 拒绝授权；agents 失败只给笼统错误丢掉 detail。",
+    "steps": "1) 调 dedicated 模块：escapeNotes(\"[Workbench assignment ...]\") 不含未转义仿冒头；defuse 去掉 \"[Workbench:\" 与 \"[end of records]\"；2) completedProposalResult({state:\"blocked\",detail:\"team setup is unavailable...\"}) 文本包含 detail 且 isError=true；3) createLocalRoutineAuthors().authored(...) === true。",
+    "reproCommands": [
+      "cd workbench && node --experimental-strip-types ../ai-docs/evidence/180/repro.ts A10"
+    ],
+    "currentResult": "PASS：4 项子断言（标记转义、records defuse、blocked detail、本地 routine authored）全部通过。",
+    "sha": "5fc3a279691d50b154bf41b4d0cf225eba8e45a9",
+    "subject": "fix: 恢复 Workbench 标记识别与本地 routine 授权 (#49)",
+    "pr": 51,
+    "date": "2026-12-07"
+  },
+  {
+    "id": "A11",
+    "short": "7e98e68",
+    "invariant": "OMB_CLI_PREFIX 为 \"npx openmausbot\" 或 \"npx @shuj0/workbench\" 时 serverInstall 均返回 \"npx\"；docker/pnpm 源检出/global 判定保持不变。",
+    "preFix": "serverInstall 仅认 \"npx @shuj0/workbench\"；升级后旧 service unit 仍写 \"npx openmausbot\"，被误判为 global 安装，更新/诊断路径错误。",
+    "steps": "调用 serverInstall(env, script, docker=()=>false)：分别传 OMB_CLI_PREFIX=\"npx openmausbot\"、\"npx @shuj0/workbench\"、\"docker compose ...\"、script=*.ts、global npm 前缀；断言安装类型分别为 npx/npx/docker/source/global。",
+    "reproCommands": [
+      "cd workbench && node --experimental-strip-types ../ai-docs/evidence/180/repro.ts A11"
+    ],
+    "currentResult": "PASS：5 组安装来源判定全部符合预期。",
+    "sha": "7e98e68adc75e0da9c56676c10f22645fac8d41f",
+    "subject": "fix: 旧 npx openmausbot 服务单元仍识别为 npx 安装",
+    "pr": 37,
+    "date": "2026-12-07"
+  },
+  {
+    "id": "A12",
+    "short": "7062c7c",
+    "invariant": "createMethodShelf.prompt(botId, onlySkills) 在传入引擎可见技能集合时，只保留集合内的技能条目；未传入时维持完整 prompt；burger/routine 等其他来源仍保留，不重复提示引擎看不到或已原生注入的技能。",
+    "preFix": "methodsPrompt 接收不到本次 turn 的可见技能集合，方法架 prompt 重复列出引擎看不到/已由库注入的技能；skills-library 侧也未汇总 promptSkills 传入。",
+    "steps": "用两类技能（standup、order-audit）+ 一个 burger + 一个 routine 构造 createMethodShelf；调 prompt(\"b1\", new Set([\"standup\"])) 断言含 standup/burger/routine、不含 order-audit；再调 prompt(\"b1\") 断言未过滤时含 order-audit。",
+    "reproCommands": [
+      "cd workbench && node --experimental-strip-types ../ai-docs/evidence/180/repro.ts A12"
+    ],
+    "currentResult": "PASS：过滤与未过滤两组 prompt 断言全部通过。",
+    "sha": "7062c7c688cc9fb68257d68be0a22305d9ccbc02",
+    "subject": "fix(176): keep method shelf prompt to engine-visible skills",
+    "pr": 215,
+    "date": "2026-12-15"
+  }
+]
