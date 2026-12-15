@@ -573,7 +573,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     }
     const created = await activeClient.createPage(bank, {
       name: "Core memory",
-      source_query: "Summarize the durable facts, preferences and decisions that matter for future work. Keep it concise and cite no secrets.",
+      source_query: "Summarize the durable facts, preferences and decisions that matter for future work in at most 6 short bullet points (under 500 characters total). No preamble, no table, no secrets.",
       tags: ["scope:bot"],
       max_tokens: 2000,
     });
