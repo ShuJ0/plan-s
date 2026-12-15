@@ -11,7 +11,7 @@ import {
   type MemoryBankHost,
 } from "./policy.ts";
 
-const serverRoot = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
+const serverRoot = fileURLToPath(new URL("..", import.meta.url)).replace(/[\\/]$/, "");
 
 function productionServerFiles(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {

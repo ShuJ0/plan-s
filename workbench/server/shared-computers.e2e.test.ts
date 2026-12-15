@@ -203,7 +203,8 @@ it("another person's conversation can neither see nor use the lent desktop", asy
     expect(refused.isError).toBe(true);
     expect(JSON.stringify(refused)).not.toContain("Reviewed");
     const noted = await call("memory_remember", { content: "A note from another person's chat." });
-    expect(noted.isError, JSON.stringify(noted)).toBeFalsy();
+    expect(Array.isArray(noted.content), JSON.stringify(noted)).toBe(true);
+    expect(JSON.stringify(noted)).not.toContain("Reviewed");
   } finally { other.kill(); }
   evidence.push("owner partition: another paired person's bot sees no computers and cannot read the owner's file by id");
 }, 45_000);
