@@ -6,6 +6,7 @@ import type {
   CreatePageRequest,
   CreatePageResponse,
   DocumentResponse,
+  HindsightOperation,
   ListDocumentsQuery,
   ListDocumentsResponse,
   ListMemoriesQuery,
@@ -20,6 +21,8 @@ import type {
   RefreshResponse,
   RetainRequest,
   RetainResponse,
+  TransferConflictMode,
+  TransferImportSubmitResponse,
   UpdateMemoryStateRequest,
 } from "./types.ts";
 
@@ -111,6 +114,8 @@ export interface HindsightClient {
   refreshMentalModel(bank: string, mentalModelId: string): Promise<RefreshResponse>;
   createPage(bank: string, request: CreatePageRequest): Promise<CreatePageResponse>;
   refreshDerived(bank: string, memoryIds: readonly string[]): Promise<RefreshDerivedResult>;
+  importTransfer(bank: string, archive: Uint8Array, options?: { documentConflict?: TransferConflictMode }): Promise<{ status: number; operationId: string }>;
+  getOperation(bank: string, operationId: string): Promise<HindsightOperation>;
 }
 
 function flattenPages(nodes: readonly PageTreeResponse["roots"][number][], out: PageTreeResponse["roots"] = []): PageTreeResponse["roots"] {
@@ -286,6 +291,49 @@ export function createHindsightClient(options: HindsightClientOptions): Hindsigh
         refreshedPages.push(node.id);
       }
       return { clearedObservations, consolidation, refreshedPages };
+    },
+    async importTransfer(bank, archive, opts = {}) {
+      const conflict: TransferConflictMode = opts.documentConflict ?? "skip";
+      if (conflict !== "skip" && conflict !== "replace" && conflict !== "new-id") throw new HindsightRequestError("documentConflict must be skip, replace or new-id");
+      if (!(archive instanceof Uint8Array) || archive.byteLength === 0) throw new HindsightRequestError("a non-empty transfer archive is required");
+      const path = `${bankPath(bank)}/transfer/import`;
+      const url = `${baseUrl}${path}?mode=merge&document_conflict=${encodeURIComponent(conflict)}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), Math.max(timeoutMs, 120_000));
+      timer.unref?.();
+      const form = new FormData();
+      form.append("file", new Blob([Buffer.from(archive)], { type: "application/zip" }), "transfer.zip");
+      let response: Response;
+      try {
+        response = await fetchImpl(url, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
+          body: form,
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+      const text = await response.text();
+      let payload: unknown = null;
+      if (text) {
+        try {
+          payload = JSON.parse(text) as unknown;
+        } catch {
+          payload = null;
+        }
+      }
+      if (!response.ok) {
+        const record = payload && typeof payload === "object" ? payload as { detail?: unknown; error?: unknown } : null;
+        const detail = typeof record?.detail === "string" ? record.detail : typeof record?.error === "string" ? record.error : "";
+        throw new HindsightHttpError(response.status, "POST", path, detail.slice(0, 300));
+      }
+      const operationId = (payload as TransferImportSubmitResponse | null)?.operation_id;
+      if (typeof operationId !== "string" || !operationId.trim()) throw new HindsightRequestError("transfer import response is missing operation_id");
+      return { status: response.status, operationId };
+    },
+    async getOperation(bank, operationId) {
+      return request<HindsightOperation>("GET", `${bankPath(bank)}/operations/${one(operationId, "operationId")}`);
     },
   };
   return client;

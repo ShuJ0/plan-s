@@ -102,6 +102,7 @@ export interface MemoryUnit {
   state?: MemoryState;
   metadata?: Record<string, unknown>;
   tags?: string[];
+  observation_scopes?: string[][] | string | null;
   document_id?: string | null;
   mentioned_at?: string | null;
   occurred_start?: string | null;
@@ -218,4 +219,25 @@ export interface CreatePageResponse {
 export interface UpdateMemoryStateRequest {
   state: MemoryState;
   reason?: string;
+}
+
+export type TransferConflictMode = "skip" | "replace" | "new-id";
+
+export interface TransferImportSubmitResponse {
+  operation_id: string;
+}
+
+export interface HindsightOperation {
+  id?: string;
+  operation_id?: string;
+  status: "pending" | "running" | "completed" | "failed" | "cancelled" | string;
+  operation_type?: string;
+  result_metadata?: Record<string, unknown> | null;
+  error_message?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  started_at?: string | null;
+  completed_at?: string | null;
+  progress?: unknown;
+  [key: string]: unknown;
 }
