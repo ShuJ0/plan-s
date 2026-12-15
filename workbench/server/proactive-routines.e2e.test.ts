@@ -174,7 +174,8 @@ describe("Workbench keeps an eye on the day, hidden from the sidebar", () => {
     expect(await settled(run.id)).toMatchObject({ status: "completed" });
     const dump = JSON.parse(readFileSync(fixture.fixtureDumpPath, "utf8"));
     expect(dump.argv[dump.argv.indexOf("--permission-mode") + 1]).not.toBe("default");
-    expect(String(dump.systemPrompt)).toContain("MEMORY.md");
+    expect(String(dump.systemPrompt)).toContain("Your long-term memory is Hindsight");
+    expect(String(dump.systemPrompt)).not.toContain("MEMORY.md");
     await expect.poll(async () => (await messages()).some((message) => message.automation?.runId === run.id && message.text === "hello from fake claude"), { timeout: 10_000 }).toBe(true);
   });
 
@@ -270,7 +271,7 @@ describe("a read-and-draft run", () => {
       .some((message: any) => message.kind === "activity" && message.tool?.name === "session_search" && message.tool.output !== undefined), { timeout: 30_000 }).toBe(true);
     const searched = (await api("GET", `/api/threads/${chief.threadId}/messages?limit=200`)).messages.findLast((message: any) => message.tool?.name === "session_search");
     expect(String(searched.tool.output)).not.toContain(done.threadId);
-    expect(String(searched.tool.output)).toContain("Nothing of yours matches");
+    expect(String(searched.tool.output)).toContain("Hindsight memory is not configured");
     expect(decisions).toContain('"rule":"read-and-draft"');
     expect((await api("GET", `/api/threads/${chief.threadId}/messages?limit=200`)).messages.some((message: any) => message.card?.outboundRequest)).toBe(false);
   });

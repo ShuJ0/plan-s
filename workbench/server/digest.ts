@@ -1,6 +1,5 @@
 // `hookCoverage`: "full" when a hook or protocol delivered untruncated results, "preview" when only the driver's bounded
 // preview, "none" when the turn showed no tool activity.
-import type { MemoryJournalEntry } from "./memory-journal.ts";
 import type { Message } from "./store.ts";
 
 import type { DigestFiles, DigestTool, HookCoverage, TurnDigest } from "../shared/digest.ts";
@@ -29,7 +28,6 @@ export function digestCompletedLate(activities: readonly Message[], turnId: stri
 
 export const MAX_TOOLS = 8;
 export const MAX_FILES = 20;
-export const MAX_MEMORY = 20;
 export const REPLY_CHARS = 200;
 export const ERROR_CHARS = 300;
 export const RENDER_BYTES = 1_500;
@@ -41,7 +39,6 @@ export interface DigestInput {
   at: number;
   durationMs: number;
   activities: readonly Message[];
-  memory: readonly MemoryJournalEntry[];
   files?: DigestFiles;
   reply: string;
   error?: string;
@@ -66,11 +63,6 @@ export function buildTurnDigest(input: DigestInput): TurnDigest {
   const tools = ranked.slice(0, MAX_TOOLS);
   const toolsDropped = ranked.length - tools.length;
 
-  const memory = input.memory.slice(0, MAX_MEMORY).map((row) => ({
-    path: fitBytes(row.path, 512),
-    kind: (row.kind === "edited" ? "updated" : row.kind) as "created" | "updated" | "deleted",
-  }));
-
   const digest: TurnDigest = {
     turnId: input.turnId,
     botId: input.botId,
@@ -81,8 +73,7 @@ export function buildTurnDigest(input: DigestInput): TurnDigest {
     toolCalls: ranked.reduce((sum, tool) => sum + tool.count, 0),
     ...(toolsDropped > 0 ? { toolsDropped } : {}),
     ...(input.files ? { files: boundFiles(input.files) } : {}),
-    memory,
-    ...(input.memory.length > memory.length ? { memoryDropped: input.memory.length - memory.length } : {}),
+    memory: [],
     // The digest's copy of the reply is stored and replayed like the reply itself, so it is scrubbed the same way.
     reply: firstSentence(redactSecretsInText(input.reply)),
     ...(input.error?.trim() ? { error: toolResultPrefix(redactSecretsInText(input.error).replace(/\s+/g, " ").trim(), ERROR_CHARS) } : {}),

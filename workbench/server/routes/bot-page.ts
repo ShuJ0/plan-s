@@ -102,7 +102,7 @@ export interface BotPageRouteDeps {
   selectableInstances: <T extends SelectableInstance>(instances: readonly T[]) => T[];
   selectionContext: { company: (instanceId: string) => boolean; refusal: (instance: SelectableInstance) => any; answered: (instance: SelectableInstance) => boolean | undefined; };
   wireBot: (bot: BotRecord, onlyThreadId?: string) => WireBot;
-  previewSystemPrompt: (bot: BotRecord) => { sections: import("../system-prompt.ts").PromptSection[]; totalBytes: number; approxTokens: number; heavy: boolean; note: string; };
+  previewSystemPrompt: (bot: BotRecord) => Promise<{ sections: import("../system-prompt.ts").PromptSection[]; totalBytes: number; approxTokens: number; heavy: boolean; note: string; }>;
   botOverview: (bot: BotRecord, shown?: { routine(routine: Routine): boolean; run(run: RoutineRun): boolean; }) => Promise<BotOverview>;
   requestedTaskBot: (botId: string, rawThreadId: unknown) => BotRecord;
   cloudCardRefusal: (auth: RequestAuth & { kind: "session"; }) => string | null;
@@ -406,7 +406,7 @@ export function createBotPageRoutes(deps: BotPageRouteDeps): RouteEntry[] {
       handler: async ({ res, json }, m) => {
         const bot = store.bot(m![1]);
         if (!bot) return json(res, 404, { error: "no such bot" });
-        return json(res, 200, previewSystemPrompt(bot));
+        return json(res, 200, await previewSystemPrompt(bot));
       },
     },
     {

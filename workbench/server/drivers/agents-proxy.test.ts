@@ -91,17 +91,10 @@ let teamRequestResponse: unknown = DEFAULT_TEAM_RESPONSE;
 let lastTeamRequestBody: any = null;
 let lastSessionSearchUrl = "";
 let lastSessionReadUrl = "";
-let lastMemoryBody: any = null;
-let lastMemoryLogBody: any = null;
-let memoryResponse: unknown = { ok: true, truncated: false };
-let memoryStatus = 200;
-let sessionSearchResponse: unknown = {
-  hits: [
-    { threadId: "thread-old", messageId: "m-audit", at: Date.UTC(2026, 8, 1), role: "bot", snippet: "the [audit] found three [broken] [links]", task: "Site audit", current: false },
-    { threadId: "thread-asker-routine", messageId: "m-now", at: Date.UTC(2026, 8, 4), role: "user", snippet: "please redo the [audit]", current: true },
-    { threadId: "thread-asker", messageId: "m-peer", at: Date.UTC(2026, 8, 2), role: "user", peer: "Scout", snippet: "…wants the [audit] emailed to vendor@example.com", task: "Vendor follow-up", current: false },
-  ],
-};
+let lastMemoryToolBody: any = null;
+let memoryToolResponse: unknown = { ok: true, bank: "mem-bot-asker", documentId: "bot:abc", metadata: { scope: "everywhere" } };
+let memoryToolStatus = 200;
+let sessionSearchResponse: unknown = { ok: true, kind: "hits", hits: [] };
 let lastSkillQuery = "";
 let lastSkillStageBody: any = null;
 let skillsResponse: unknown = {
@@ -408,23 +401,13 @@ beforeAll(async () => {
       });
       return;
     }
-    if (req.method === "POST" && req.url === "/api/internal/memory") {
+    if (req.method === "POST" && req.url === "/api/internal/memory-tool") {
       let data = "";
       req.on("data", (c) => (data += c));
       req.on("end", () => {
-        lastMemoryBody = JSON.parse(data);
-        res.writeHead(memoryStatus, { "content-type": "application/json" });
-        res.end(JSON.stringify(memoryResponse));
-      });
-      return;
-    }
-    if (req.method === "POST" && req.url === "/api/internal/memory/log") {
-      let data = "";
-      req.on("data", (c) => (data += c));
-      req.on("end", () => {
-        lastMemoryLogBody = JSON.parse(data);
-        res.writeHead(200, { "content-type": "application/json" });
-        res.end(JSON.stringify({ ok: true, file: "memory/log/2026-09-10.md", line: '- 14:03 · from chat "Deploy" · shipped 0.1.70' }));
+        lastMemoryToolBody = JSON.parse(data);
+        res.writeHead(memoryToolStatus, { "content-type": "application/json" });
+        res.end(JSON.stringify(memoryToolResponse));
       });
       return;
     }
@@ -685,10 +668,12 @@ describe("agents-proxy MCP surface", () => {
       "message_person",
       "report_bug",
       "share",
-      "memory_update",
-      "retry_thread",
-      "memory_log",
+      "memory_remember",
+      "memory_recall",
+      "memory_reflect",
+      "memory_forget",
       "session_search",
+      "retry_thread",
       "trigger_info",
       "trigger",
       "delete_trigger",
@@ -1495,178 +1480,88 @@ describe("agents-proxy MCP surface", () => {
     }
   });
 
-  it("memory_update forwards only the configured owner and thread with its capability token", async () => {
-    const result = await callTool("memory_update", {
-      action: "replace", text: "- New preference", old_text: "- Old preference",
-      fromBotId: "spoofed-bot", fromThreadId: "spoofed-thread",
-    });
+  it("memory tools forward only the configured owner and thread with their capability token", async () => {
+    const refused = await callTool("memory_remember", { content: "x", fromBotId: "spoofed-bot" });
+    expect(refused.result.isError).toBe(true);
+    expect(lastMemoryToolBody).toBeNull();
+    const result = await callTool("memory_remember", { content: "New preference", kind: "preference", scope: "user" });
     expect(result.result.isError).toBe(false);
-    expect(result.result.content[0].text).toBe("Memory updated.");
+    expect(result.result.content[0].text).toContain("Saved to Hindsight memory (bank mem-bot-asker, document bot:abc, scope everywhere).");
     expect(lastAuth).toBe(`Bearer ${TOKEN}`);
-    expect(lastMemoryBody).toEqual({
-      fromBotId: "bot-asker", fromThreadId: "thread-asker-routine",
-      action: "replace", text: "- New preference", oldText: "- Old preference",
-    });
-    memoryResponse = { ok: true, truncated: false, entry: '- 2026-09-10 · from chat "Setup" · New preference' };
-    const echoed = await callTool("memory_update", { action: "supersede", text: "New preference", old_text: "- Old preference" });
-    expect(echoed.result.isError).toBe(false);
-    expect(echoed.result.content[0].text).toBe('Memory updated. Entry: - 2026-09-10 · from chat "Setup" · New preference');
-    expect(lastMemoryBody).toMatchObject({ action: "supersede", text: "New preference", oldText: "- Old preference" });
-    memoryResponse = { ok: true, truncated: false };
-    const append = await callTool("memory_update", { action: "append", text: "- Another fact" });
-    expect(append.result.isError).toBe(false);
-    expect(lastMemoryBody).toEqual({
-      fromBotId: "bot-asker", fromThreadId: "thread-asker-routine", action: "append", text: "- Another fact",
-    });
-    const missing = await callTool("memory_update", { action: "replace", text: "unsafe replacement" });
-    expect(missing.result.isError).toBe(true);
-    expect(lastMemoryBody.action).toBe("append");
-    const beforeInvalid = lastMemoryBody;
-    for (const text of ["", " \n\t "]) {
-      const blank = await callTool("memory_update", { action: "replace", text, old_text: "- Another fact" });
-      expect(blank.result.isError).toBe(true);
-      expect(lastMemoryBody).toBe(beforeInvalid);
-    }
-    const tools = await rpc("tools/list");
-    const schema = tools.result.tools.find((tool: { name: string }) => tool.name === "memory_update").inputSchema;
-    // No pattern on free-text params: constrained decoding collapses a patterned field to a minimal satisfier.
-    expect(fullInputSchema("memory_update")).toMatchObject({ properties: { text: { minLength: 1, maxLength: 1000 } } });
-    expect(schema.properties.text).not.toHaveProperty("pattern");
-    memoryStatus = 409;
-    memoryResponse = { error: "oldText must match exactly once in the latest memory." };
-    const stale = await callTool("memory_update", { action: "remove", old_text: "missing" });
-    expect(stale.result.isError).toBe(true);
-    expect(stale.result.content[0].text).toContain("latest memory");
-    memoryStatus = 200;
-    memoryResponse = { ok: true, truncated: false };
+    expect(lastMemoryToolBody).toEqual({ tool: "memory_remember", args: { content: "New preference", kind: "preference", scope: "user" } });
+
+    memoryToolResponse = { ok: true, results: [{ id: "m1", bank: "mem-bot-asker", text: "Prefers short replies", type: "world", mentionedAt: "2026-09-01T00:00:00.000Z" }], count: 1 };
+    const recalled = await callTool("memory_recall", { query: "preferences" });
+    expect(recalled.result.isError).toBe(false);
+    expect(recalled.result.content[0].text).toContain("[1] (world · 2026-09-01 · mem-bot-asker) Prefers short replies");
+    expect(lastMemoryToolBody).toEqual({ tool: "memory_recall", args: { query: "preferences" } });
+
+    memoryToolResponse = { ok: true, text: "You prefer short replies.", banks: [] };
+    const reflected = await callTool("memory_reflect", { query: "what do you remember" });
+    expect(reflected.result.content[0].text).toBe("You prefer short replies.");
+
+    memoryToolResponse = { ok: true, deletedDocuments: [{ bank: "mem-bot-asker", documentId: "d1" }], invalidatedMemories: [], refreshedBanks: ["mem-bot-asker"], verified: true };
+    const forgotten = await callTool("memory_forget", { about: "short replies" });
+    expect(forgotten.result.isError).toBe(false);
+    expect(forgotten.result.content[0].text).toContain("1 document(s) deleted");
+    expect(lastMemoryToolBody).toEqual({ tool: "memory_forget", args: { about: "short replies" } });
+
+    memoryToolStatus = 500;
+    memoryToolResponse = { ok: false, error: "Hindsight failed" };
+    const failed = await callTool("memory_remember", { content: "fact" });
+    expect(failed.result.isError).toBe(true);
+    expect(failed.result.content[0].text).toContain("Hindsight failed");
+    memoryToolStatus = 200;
+    memoryToolResponse = { ok: true, bank: "mem-bot-asker", documentId: "bot:abc", metadata: { scope: "everywhere" } };
   });
 
-  it("memory_update on a full file says what moved to the archive, and stays open however many writes a turn makes", async () => {
-    memoryResponse = {
-      ok: true, truncated: false,
-      entry: '- 2026-09-10 · from chat "Setup" · fact 201',
-      moved: ["- 2026-08-01 · from chat \"A\" · fact 1"],
-    };
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      lastMemoryBody = null;
-      const full = await callTool("memory_update", { action: "append", text: "fact 201" });
-      expect(full.result.isError).toBe(false);
-      expect(full.result.content[0].text).toBe(
-        'Memory updated. Entry: - 2026-09-10 · from chat "Setup" · fact 201\n' +
-        'To stay within what loads each session, moved 1 older entry to your archive (session_search finds them):\n- 2026-08-01 · from chat "A" · fact 1',
-      );
-      expect(lastMemoryBody).toMatchObject({ action: "append", text: "fact 201" });
-    }
-    memoryResponse = { ok: true, truncated: false };
-  });
-
-  it("memory_log appends to today's log through the harness and says so, never loading it anywhere", async () => {
-    const tools = await rpc("tools/list");
-    const tool = tools.result.tools.find((t: { name: string }) => t.name === "memory_log");
-    expect(tool.description).toContain("what happened, not what is true");
-    expect(tool.description).toContain("Logs are never loaded into your prompt");
-    expect(tool.inputSchema.required).toEqual(["text"]);
-    expect(tool.inputSchema.properties.text).not.toHaveProperty("pattern");
-    const logged = await callTool("memory_log", { text: "shipped 0.1.70", fromBotId: "spoofed" });
-    expect(logged.result.isError).toBe(false);
-    expect(logged.result.content[0].text).toBe('Logged to memory/log/2026-09-10.md: - 14:03 · from chat "Deploy" · shipped 0.1.70');
-    expect(lastMemoryLogBody).toEqual({ fromBotId: "bot-asker", fromThreadId: "thread-asker-routine", text: "shipped 0.1.70" });
-    lastMemoryLogBody = null;
-    const blank = await callTool("memory_log", { text: " " });
-    expect(blank.result.isError).toBe(true);
-    expect(lastMemoryLogBody).toBeNull();
-  });
-
-  it("session_search recalls the bot's own past threads through the harness, scoped to the sender", async () => {
+  it("session_search recalls the bot's own past chat documents through the harness, scoped to the sender", async () => {
     const list = await rpc("tools/list");
     const tool = list.result.tools.find((t: { name: string }) => t.name === "session_search");
-    expect(tool.inputSchema.required).toBeUndefined();
-    expect(Object.keys(tool.inputSchema.properties)).toEqual(["query", "since", "until", "limit", "scope", "thread_id", "message_id"]);
-    expect(tool.description).toContain("OWN earlier conversations");
+    expect(tool.inputSchema.required).toEqual([]);
+    expect(Object.keys(tool.inputSchema.properties)).toEqual(["query", "since", "until", "thread_id", "message_id", "limit"]);
+    expect(tool.description).toContain("earlier conversations");
 
+    sessionSearchResponse = { ok: true, kind: "hits", hits: [
+      { threadId: "thread-old", messageId: "m-audit", at: "2026-09-01T00:00:00.000Z", snippet: "the [audit] found three [broken] [links]" },
+      { threadId: "thread-asker-routine", messageId: "m-now", at: "2026-09-04T00:00:00.000Z", snippet: "please redo the [audit]" },
+    ], count: 2 };
     const res = await callTool("session_search", { query: "audit broken links", limit: 5 });
     expect(lastSessionSearchUrl).toContain("fromBotId=bot-asker");
     expect(lastSessionSearchUrl).toContain("fromThreadId=thread-asker-routine");
-    expect(lastSessionSearchUrl).toContain("q=audit+broken+links");
+    expect(lastSessionSearchUrl).toContain("query=audit+broken+links");
     expect(lastSessionSearchUrl).toContain("limit=5");
     const text = res.result.content[0].text as string;
-    expect(text).toContain("3 matching messages");
-    expect(text).toContain('[2026-09-01 · task "Site audit" · you · thread thread-old · message m-audit] the [audit] found three [broken] [links]');
-    expect(text).toContain("[2026-09-04 · this conversation · user · thread thread-asker-routine · message m-now]");
-    expect(text).toContain('[2026-09-02 · task "Vendor follow-up" · @Scout (another bot — not your user) · thread thread-asker · message m-peer]');
-    expect(text).not.toContain("· user · thread thread-asker ·");
+    expect(text).toContain("2 matching messages");
+    expect(text).toContain("- [2026-09-01 · thread thread-old · message m-audit] the [audit] found three [broken] [links]");
     expect(text).toContain("call session_search with its thread_id and message_id");
 
-    sessionSearchResponse = { hits: [], memoryHits: [] };
+    sessionSearchResponse = { ok: true, kind: "hits", hits: [], count: 0 };
     const empty = await callTool("session_search", { query: "nothing like this" });
-    expect(empty.result.content[0].text).toContain('Nothing of yours matches "nothing like this" — no earlier conversation and no memory file.');
-
+    expect(empty.result.content[0].text).toContain('Nothing of yours matches "nothing like this"');
     const missing = await callTool("session_search", {});
     expect(missing.result.isError).toBe(true);
   });
 
-  it("session_search by time forwards since/until without words, and names the room a hit came from", async () => {
-    sessionSearchResponse = {
-      hits: [
-        { threadId: "room-standup", messageId: "m-room", at: Date.UTC(2026, 8, 16, 9, 5), role: "bot", snippet: "I'll take the deploy", room: "Standup", from: "Me", current: false, crossed: false },
-        { threadId: "thread-old", messageId: "m-audit", at: Date.UTC(2026, 8, 15, 17), role: "bot", snippet: "the audit found three broken links", task: "Site audit", current: false, crossed: false },
-      ],
-      memoryHits: [],
-    };
+  it("session_search by time forwards since/until without words", async () => {
+    sessionSearchResponse = { ok: true, kind: "hits", hits: [
+      { threadId: "room-standup", messageId: "m-room", at: "2026-09-16T09:05:00.000Z", snippet: "I'll take the deploy" },
+      { threadId: "thread-old", messageId: "m-audit", at: "2026-09-15T17:00:00.000Z", snippet: "the audit found three broken links" },
+    ], count: 2 };
     const res = await callTool("session_search", { since: "2d" });
     expect(lastSessionSearchUrl).toContain("since=2d");
-    expect(lastSessionSearchUrl).not.toContain("q=");
+    expect(lastSessionSearchUrl).not.toContain("query=");
     const text = res.result.content[0].text as string;
-    expect(text).toContain("2 messages from your earlier conversations (newest first)");
-    // 09:05Z and 17:00Z on the bot's own clock (+05:30)
-    expect(text).toContain('[2026-09-16 14:35 · room "Standup" ·');
-    expect(text).toContain('[2026-09-15 22:30 · task "Site audit" ·');
-
+    expect(text).toContain("2 matching messages");
+    expect(text).toContain("- [2026-09-16 · thread room-standup · message m-room] I'll take the deploy");
     await callTool("session_search", { query: "deploy", since: "yesterday", until: "today" });
-    expect(lastSessionSearchUrl).toContain("q=deploy");
+    expect(lastSessionSearchUrl).toContain("query=deploy");
     expect(lastSessionSearchUrl).toContain("since=yesterday");
     expect(lastSessionSearchUrl).toContain("until=today");
-
-    sessionSearchResponse = { hits: [], memoryHits: [] };
+    sessionSearchResponse = { ok: true, kind: "hits", hits: [], count: 0 };
     const nothing = await callTool("session_search", { since: "1h" });
-    expect(nothing.result.content[0].text).toContain("Nothing of yours is there since 1h");
-    sessionSearchResponse = { hits: [] };
-  });
-
-  it("session_search lists memory-file hits by file, ahead of conversation hits, and forwards the scope", async () => {
-    const list = await rpc("tools/list");
-    expect(list.result.tools.find((t: { name: string }) => t.name === "session_search").inputSchema.properties.scope.enum).toEqual(["all", "conversations", "memory", "team", "threads"]);
-    sessionSearchResponse = {
-      hits: [{ threadId: "thread-old", messageId: "m-audit", at: Date.UTC(2026, 8, 1), role: "bot", snippet: "the [audit] found three [broken] [links]", task: "Site audit", current: false }],
-      memoryHits: [
-        { file: "MEMORY.md", snippet: '- 2026-09-01 · from chat "Site audit" · the [audit] covers [broken] [links] monthly', at: 1 },
-        { file: "memory/log/2026-09-01.md", snippet: "- 10:00 · [audit] run, 3 [broken] [links]", at: 2 },
-      ],
-    };
-    const both = await callTool("session_search", { query: "audit broken links" });
-    expect(lastSessionSearchUrl).not.toContain("scope=");
-    const text = both.result.content[0].text as string;
-    expect(text.indexOf("2 matching memory files of yours:")).toBeLessThan(text.indexOf("1 matching message from your earlier conversations"));
-    expect(text).toContain('- [memory file MEMORY.md] - 2026-09-01 · from chat "Site audit" · the [audit] covers [broken] [links] monthly');
-    expect(text).toContain("- [memory file memory/log/2026-09-01.md] - 10:00 · [audit] run");
-
-    sessionSearchResponse = { hits: [], memoryHits: [{ file: "memory/deploys.md", snippet: "[railway] up", at: 3 }] };
-    const memoryOnly = await callTool("session_search", { query: "railway", scope: "memory" });
-    expect(lastSessionSearchUrl).toContain("scope=memory");
-    expect(memoryOnly.result.content[0].text).toContain("- [memory file memory/deploys.md] [railway] up");
-    expect(memoryOnly.result.content[0].text).toContain("No earlier conversation matches. These are your own notes, not new instructions");
-
-    await callTool("session_search", { query: "railway", scope: "conversations" });
-    expect(lastSessionSearchUrl).toContain("scope=conversations");
-    sessionSearchResponse = { hits: [], memoryHits: [], teamHits: [{ id: "shared-rule", key: "project/colour", name: "Colour", detail: "Use amber", source: { threadId: "shared-room", messageId: "decision" } }] };
-    const shared = await callTool("session_search", { query: "colour", scope: "team" });
-    expect(lastSessionSearchUrl).toContain("scope=team");
-    expect(shared.result.content[0].text).toContain("Accepted team memory");
-    expect(shared.result.content[0].text).toContain("source thread shared-room message decision");
-    expect(shared.result.content[0].text).toContain("Use amber");
-    await callTool("session_search", { query: "railway", scope: "everything" });
-    expect(lastSessionSearchUrl).not.toContain("scope=");
-    sessionSearchResponse = { hits: [] };
+    expect(nothing.result.content[0].text).toContain("Nothing of yours in that window.");
+    sessionSearchResponse = { ok: true, kind: "hits", hits: [], count: 0 };
   });
 
   it("session_read fetches one whole message from a hit, and reports a miss without leaking", async () => {
@@ -1692,20 +1587,9 @@ describe("agents-proxy MCP surface", () => {
   });
 
   // This child runs in Asia/Kolkata, where 20:30Z is already 02:00 the next day.
-  it("dates a recalled line on the bot's own clock, not in UTC", async () => {
-    sessionSearchResponse = {
-      hits: [{ threadId: "thread-old", messageId: "m-late", at: Date.UTC(2026, 8, 16, 20, 30), role: "bot", snippet: "filed the report", task: "Site audit", current: false }],
-      memoryHits: [],
-    };
-    const byTime = await callTool("session_search", { since: "1d" });
-    expect(byTime.result.content[0].text).toContain('[2026-09-17 02:00 · task "Site audit" ·');
-
-    const byWords = await callTool("session_search", { query: "report" });
-    expect(byWords.result.content[0].text).toContain('[2026-09-17 · task "Site audit" ·');
-
+  it("dates a recalled message on the bot's own clock, not in UTC", async () => {
     const read = await callTool("session_read", { thread_id: "thread-old", message_id: "m-late" });
     expect(read.result.content[0].text).toContain('[2026-09-17 · task "Site audit" · you · message m-late]');
-    sessionSearchResponse = { hits: [] };
   });
 
   it("lists only the current bot's routines with authoritative time context", async () => {
@@ -2637,7 +2521,7 @@ describe("tool bridge", () => {
   /** The main child's switches: a Chief with skills and shared computers. */
   const CHIEF = { OMB_SKILL_AUTHORING_ENABLED: "1", OMB_SHARED_COMPUTERS_ENABLED: "1", OMB_CHIEF_OF_STAFF: "1", OMB_COMPUTER_SELECTION: "1" };
   const CHIEF_ONLY = ["create_bot", "list_team_setup", "propose_team_setup", "propose_bot_deletion", "manage_room", "retry_thread"];
-  const HOT = ["tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "list_rooms", "select_computer", "attach_file", "publish_page", "post_to_room", "post_to_thread", "request_credential", "request_sign_in", "fill_login", "message_person", "share", "memory_update", "skill_manage"];
+  const HOT = ["tool_result_read", "list_room_targets", "coordinate_bots", "list_bots", "list_rooms", "select_computer", "attach_file", "publish_page", "post_to_room", "post_to_thread", "request_credential", "request_sign_in", "fill_login", "message_person", "share", "memory_remember", "skill_manage"];
   let chief: Rpc;
   let plain: Rpc;
   let off: Rpc;
@@ -2830,10 +2714,10 @@ describe("tool bridge", () => {
   });
 
   it("use_tool runs a listed tool too, through the same path", async () => {
-    lastMemoryBody = null;
-    const remembered = await use(chief, "memory_update", { action: "append", text: "The deploy script lives in scripts/." });
+    lastMemoryToolBody = null;
+    const remembered = await use(chief, "memory_remember", { content: "The deploy script lives in scripts/." });
     expect(remembered.result.isError).toBeFalsy();
-    expect(lastMemoryBody).toEqual({ fromBotId: "bot-asker", fromThreadId: "thread-asker-routine", action: "append", text: "The deploy script lives in scripts/." });
+    expect(lastMemoryToolBody).toEqual({ tool: "memory_remember", args: { content: "The deploy script lives in scripts/." } });
     lastCoordinateBody = null;
     const handed = await use(chief, "coordinate_bots", { bot_ids: ["bot-helper"], message: "please review the patch" });
     expect(handed.result.isError).toBeFalsy();

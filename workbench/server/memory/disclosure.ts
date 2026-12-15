@@ -1,4 +1,4 @@
-import { serverLine } from "./server-lines.ts";
+import { serverLine } from "../server-lines.ts";
 // Each private thread a room answer recalled from is announced once per room thread; in memory, so a restart re-announces (the safe direction).
 
 const announced = new Map<string, Set<string>>();

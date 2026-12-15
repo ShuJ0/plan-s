@@ -11264,42 +11264,32 @@ describe("bot memory API", () => {
     }
   });
 
-  it("round-trips a MEMORY.md edit and rejects non-string or oversized text", async () => {
+  it("freezes legacy memory file writes and never creates a legacy MEMORY.md seed", async () => {
     const bot = (await api("POST", "/api/bots")).body.bot;
     try {
       const saved = await api("PUT", `/api/bots/${bot.id}/memory`, { text: "# Memory\n- prefers pnpm\n" });
-      expect(saved.status).toBe(200);
-      expect(saved.body.truncated).toBe(false);
+      expect(saved.status).toBe(410);
+      expect(saved.body.code).toBe("frozen");
+      expect((await api("PUT", `/api/bots/${bot.id}/memory/file`, { path: "MEMORY.md", text: "x" })).status).toBe(410);
+      expect(existsSync(join(workspaceOf(bot.id), "MEMORY.md"))).toBe(false);
       const read = await api("GET", `/api/bots/${bot.id}/memory`);
-      expect(read.body.text).toBe("# Memory\n- prefers pnpm\n");
-      expect(readFileSync(join(workspaceOf(bot.id), "MEMORY.md"), "utf8")).toContain("prefers pnpm");
-
-      expect((await api("PUT", `/api/bots/${bot.id}/memory`, { text: 7 })).status).toBe(400);
-      expect((await api("PUT", `/api/bots/${bot.id}/memory`, {})).status).toBe(400);
-      const big = await api("PUT", `/api/bots/${bot.id}/memory`, { text: "x".repeat(256 * 1024 + 1) });
-      expect(big.status).toBe(400);
-      expect(big.body.error).toContain("256KB");
-      expect((await api("GET", `/api/bots/${bot.id}/memory`)).body.text).toBe("# Memory\n- prefers pnpm\n");
-      expect((await api("PUT", "/api/bots/does-not-exist/memory", { text: "x" })).status).toBe(404);
+      expect(read.body).toMatchObject({ text: "", backend: "hindsight", topics: [], logs: [] });
+      expect((await api("GET", "/api/bots/does-not-exist/memory")).status).toBe(404);
     } finally {
       await api("DELETE", `/api/bots/${bot.id}`);
     }
   });
 
-  it("lists memory/ topic files", async () => {
+  it("keeps frozen memory/ topic files out of the Hindsight memory view", async () => {
     const bot = (await api("POST", "/api/bots")).body.bot;
     try {
       const memDir = join(workspaceOf(bot.id), "memory");
       mkdirSync(memDir, { recursive: true });
       writeFileSync(join(memDir, "deploys.md"), "- deploy = pnpm ship\n");
-      writeFileSync(join(memDir, "my notes.md"), "spaced");
-      writeFileSync(join(memDir, "notes.txt"), "not a topic");
       const listed = await api("GET", `/api/bots/${bot.id}/memory`);
-      // newest first, but both were written in the same instant: compare as a set
-      expect(listed.body.topics.map((t: { name: string; bytes: number }) => [t.name, t.bytes]).sort()).toEqual([
-        ["deploys.md", 21],
-        ["my notes.md", 6],
-      ]);
+      expect(listed.body.topics).toEqual([]);
+      expect(listed.body.backend).toBe("hindsight");
+      expect((await api("GET", `/api/bots/${bot.id}/memory/thread/t1`)).body).toMatchObject({ text: "", exists: false, frozen: true });
     } finally {
       await api("DELETE", `/api/bots/${bot.id}`);
     }

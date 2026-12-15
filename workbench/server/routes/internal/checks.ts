@@ -9,9 +9,9 @@ import { gitAudience } from "../../github/git-access.ts";
 import { withPerson } from "../../host/acting-person.ts";
 import { burstProposalRefusal } from "../../host/burst-host.ts";
 import { selfThreadRefusal } from "../../host/self-threads.ts";
-import { recallMessages, recentMessages, readMessageText } from "../../message-db.ts";
-import { claimRecallCrossings, recallCrossingLabel } from "../../recall-disclosure.ts";
-import { parseSince, parseUntil } from "../../recent-work.ts";
+import { readMessageText } from "../../message-db.ts";
+import { claimRecallCrossings, recallCrossingLabel } from "../../memory/disclosure.ts";
+import { readableChatThreads } from "../../memory/policy.ts";
 import { createBurstProposalRoutes } from "../../routes/burst.ts";
 import { createCheckBackToolRoutes, checkBackRefusal } from "../../routes/check-backs.ts";
 import { createInternalModelRoutes } from "../../routes/internal-models.ts";
@@ -21,15 +21,13 @@ import { skillWriteRequest } from "../../skill-patch.ts";
 import { importedSkillRequest, parseSkillManageReferences } from "../../skill-request-card.ts";
 import { personRuleSkillTexts } from "../../skills-index.ts";
 import { listStagedSkillWrites, stageSkillWrite, rejectStagedSkillWrite } from "../../skills.ts";
-import { reachThreads } from "../../thread-notes.ts";
 import { TURN_ENDED_REFUSAL } from "../../turn-dispatch-guard.ts";
-import { searchMemoryFiles } from "../../workspace.ts";
 import { dispatchRoutes } from "../table.ts";
 import { z } from "zod";
 
 export const checksStage: InternalStage = async (request) => {
   const { req, res, url, path, method, auth, json, readBody, internalCapability, internalSender, readInternalBody, requireActiveInternalCapability, callSignal } = request;
-  const { store, proactive, cloudGuestDriven, internalCapabilityIsActive, turnOrigin, CLOUD_TEAM, teamHost, actingPeople, connectorThread, cfg, lendingMemory, outsideDrivenThread, outsideWorkStaysHere, activeRoutineRunForThread, routineTimeZone, threadPersonKey, checkBackOwnerLine, teamBoard, burst, ownThreads, teamSetupRequests, threadLanguage, recallThreads, SESSION_READ_MAX_CHARS, skillsHost, listBotSkills, stagedSkillListing, readBotSkillFile, teammateSkills, appliesDirectly, allBotsSkills, skillSwitch, skillProposalPersistence, applyOwnStagedSkill, appendSkillRequestCard, checkBacks } = request.deps;
+  const { store, proactive, cloudGuestDriven, internalCapabilityIsActive, turnOrigin, CLOUD_TEAM, actingPeople, connectorThread, cfg, lendingMemory, outsideDrivenThread, outsideWorkStaysHere, activeRoutineRunForThread, routineTimeZone, threadPersonKey, checkBackOwnerLine, teamBoard, burst, ownThreads, teamSetupRequests, threadLanguage, recallThreads, SESSION_READ_MAX_CHARS, skillsHost, listBotSkills, stagedSkillListing, readBotSkillFile, teammateSkills, appliesDirectly, allBotsSkills, skillSwitch, skillProposalPersistence, applyOwnStagedSkill, appendSkillRequestCard, checkBacks, memoryRuntime, threadReadableFrom, outsideLineage } = request.deps;
   if (await dispatchRoutes([createCheckBackToolRoutes({ ready: async () => { await lendingMemory?.prime(internalCapability.botId); }, checkBacks, requireActive: requireActiveInternalCapability, readBody: readInternalBody, botId: () => internalSender.id, threadId: () => internalCapability.threadId, zone: () => proactive.brief.timeZone() ?? routineTimeZone(), origin: () => { const origin = turnOrigin(internalCapability); return origin.kind === "user" ? withPerson(origin, origin.person ?? threadPersonKey(internalCapability.threadId)) : origin; }, ownerLine: () => checkBackOwnerLine(internalCapability), refusal: () => { const source = connectorThread(internalSender.id, internalCapability.threadId); return checkBackRefusal({ owned: source !== null, room: Boolean(source?.group), depth: internalCapability.depth, handedOff: Boolean(internalCapability.roomHandoffId), routineRun: Boolean(activeRoutineRunForThread(internalCapability.threadId)), outsideDriven: outsideDrivenThread(internalCapability.threadId) || outsideWorkStaysHere(internalCapability.threadId), personStarted: turnOrigin(internalCapability).kind === "user", guest: cloudGuestDriven(internalCapability.threadId) }); } }), teamBoard.toolRoutes({ requireActive: requireActiveInternalCapability, readBody: readInternalBody, botId: () => internalSender.id, threadId: () => internalCapability.threadId }), createBurstProposalRoutes({ requireActive: requireActiveInternalCapability, readBody: readInternalBody, refusal: () => burstProposalRefusal({ owner: connectorThread(internalSender.id, internalCapability.threadId), outside: outsideWorkStaysHere(internalCapability.threadId), self: selfThreadRefusal({ handoff: Boolean(internalCapability.roomHandoffId), requestLine: store.activePath(internalCapability.threadId).findLast((line) => line.role === "user" && line.kind === "text") }) }), model: () => burst.model(internalSender, internalCapability.threadId), propose: (plan) => burst.propose({ ...plan, botId: internalSender.id, threadId: internalCapability.threadId }) }), ...createInternalModelRoutes({ requireActive: requireActiveInternalCapability, menu: (search) => ownThreads.menu(internalCapability.botId, internalCapability.threadId, search) })], { req, res, url, path, method, auth, json, readBody })) return;
   if (method === "POST" && path === "/api/internal/team-setup-requests") {
     const parsed = z.object({ fromBotId: z.string().optional(), fromThreadId: z.string().optional(), plan: z.unknown() }).strict().safeParse(await readInternalBody());
@@ -78,45 +76,53 @@ export const checksStage: InternalStage = async (request) => {
     if (!connectorThread(from.id, fromThreadId)) {
       return json(res, 403, { error: "source conversation does not belong to sender" });
     }
-    const q = String(url.searchParams.get("q") ?? "").trim(); if (url.searchParams.get("scope") === "threads") { const reached = reachThreads({ botId: from.id, current: fromThreadId, query: q, threadId: url.searchParams.get("threadId") ?? undefined, before: url.searchParams.get("before") ?? undefined, limit: Number(url.searchParams.get("limit")) || undefined, notes: from.memoryEnabled !== false, messages: (threadId) => store.activePath(threadId), threads: recallThreads(from, internalCapability).ownThreads.flatMap((id) => { const task = store.taskByThread(from.id, id); return task ? [{ threadId: id, title: task.title, createdAt: task.createdAt, updatedAt: task.updatedAt }] : []; }) }); return json(res, 200, reached); }
-    const now = Date.now();
-    const sinceRaw = url.searchParams.get("since");
-    const untilRaw = url.searchParams.get("until");
-    const since = sinceRaw ? parseSince(sinceRaw, now) : null;
-    const until = untilRaw ? parseUntil(untilRaw, now) : null;
-    if (sinceRaw && since === null) return json(res, 400, { error: "since must be a date, or a span like 24h, 3d, today, yesterday" });
-    if (untilRaw && until === null) return json(res, 400, { error: "until must be a date, or a span like 24h, 3d, today, yesterday" });
-    if (!q && since === null) return json(res, 400, { error: "q or since is required" });
-    const range = since !== null || until !== null
-      ? { ...(since !== null ? { since } : {}), ...(until !== null ? { until } : {}) }
-      : undefined;
+    if (url.searchParams.get("scope") === "threads") {
+      return json(res, 400, { error: "session_search no longer lists threads; pass query or since/until, or thread_id and message_id to read a message" });
+    }
+    const query = String(url.searchParams.get("query") ?? url.searchParams.get("q") ?? "").trim();
+    const since = String(url.searchParams.get("since") ?? "").trim();
+    const until = String(url.searchParams.get("until") ?? "").trim();
+    const threadId = String(url.searchParams.get("thread_id") ?? "").trim();
+    const messageId = String(url.searchParams.get("message_id") ?? "").trim();
     const rawLimit = Number(url.searchParams.get("limit"));
     const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(Math.trunc(rawLimit), 25) : 12;
-    const scope = url.searchParams.get("scope") ?? "all";
-    if (scope !== "all" && scope !== "conversations" && scope !== "memory" && scope !== "team") {
-      return json(res, 400, { error: "scope must be all, conversations, memory, or team" });
+    if (!query && !since && !until && !(threadId && messageId)) {
+      return json(res, 400, { error: "query or since is required" });
     }
-    const memoryHits = scope === "conversations" || scope === "team" || !q || from.memoryEnabled === false ? [] : teamHost.memoryIds(from.id, fromThreadId).flatMap((id) => searchMemoryFiles(id, q, limit)).slice(0, limit);
-    if (scope === "memory" || scope === "team") return json(res, 200, { hits: [], memoryHits, teamHits: [] });
-    const { roomByThread, ownThreads } = recallThreads(from, internalCapability);
-    const inRoom = Boolean(store.groupByThread(fromThreadId));
-    const found = q ? recallMessages(q, ownThreads, limit, range) : recentMessages(ownThreads, range ?? {}, limit);
-    const hits = found.map((hit) => {
-      const room = roomByThread.get(hit.threadId);
-      return {
-        ...hit,
-        task: room
-          ? (room.tasks ?? []).find((task) => task.threadId === hit.threadId)?.title
-          : store.taskByThread(from.id, hit.threadId)?.title,
-        ...(room ? { room: room.name } : {}),
-        current: hit.threadId === fromThreadId,
-        crossed: inRoom && !room && hit.threadId !== fromThreadId,
-      };
+    const { roomByThread, ownThreads: readableOwn } = recallThreads(from, internalCapability);
+    const candidates = [...new Set([fromThreadId, ...readableOwn, ...roomByThread.keys()])];
+    const chatThreadIds = readableChatThreads({
+      threadId: fromThreadId,
+      candidates,
+      readableFrom: (other) => threadReadableFrom(fromThreadId)(other),
+      mayReach: (other, thread) => outsideLineage.mayReach(other, thread),
     });
-    if (inRoom) {
-      discloseRecall(from, fromThreadId, hits.filter((hit) => hit.crossed).map((hit) => hit.threadId));
+    const messages = {
+      readMessage: (thread: string, message: string) => {
+        const line = store.messagesFor(thread).find((entry) => entry.id === message);
+        return line ? { text: line.text ?? "", role: line.role, ...(typeof line.at === "number" ? { at: line.at } : {}) } : null;
+      },
+    };
+    const result = await memoryRuntime.sessionSearch({
+      ...(query ? { query } : {}),
+      ...(since ? { since } : {}),
+      ...(until ? { until } : {}),
+      ...(threadId ? { thread_id: threadId } : {}),
+      ...(messageId ? { message_id: messageId } : {}),
+      limit,
+    }, { botId: from.id, threadId: fromThreadId, memoryEnabled: from.memoryEnabled !== false, chatThreadIds, messages });
+    const inRoom = Boolean(store.groupByThread(fromThreadId));
+    if (result.ok && result.kind !== "message" && inRoom) {
+      const crossed = [...new Set(result.hits.filter((hit) => hit.threadId !== fromThreadId && !roomByThread.has(hit.threadId)).map((hit) => hit.threadId))];
+      if (crossed.length) discloseRecall(from, fromThreadId, crossed);
     }
-    return json(res, 200, { hits, memoryHits, teamHits: [] });
+    const hits = result.kind === "message" ? [] : result.hits.map((hit) => ({
+      ...hit,
+      task: store.taskByThread(from.id, hit.threadId)?.title,
+      current: hit.threadId === fromThreadId,
+      crossed: inRoom && hit.threadId !== fromThreadId && !roomByThread.has(hit.threadId),
+    }));
+    return json(res, 200, { ...result, hits });
   }
   // Reading one message: an id from another bot's thread reads as missing, not forbidden, so the id space leaks nothing.
   if (method === "GET" && path === "/api/internal/session-read") {

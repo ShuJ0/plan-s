@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Plus, Trash2, X } from "lucide-react";
+import { Loader2, Trash2, X } from "lucide-react";
 import { api, BotEditorStore, useStore, type Bot, type InstanceInfo, type ModelSelection } from "@/state/store";
 import { useBotsStore } from "@/state/store-domains";
 import { sameFields, useStoreActions, useStoreSelector } from "@/state/store-select";
@@ -28,7 +28,6 @@ import { VoiceSection } from "./bot-settings/VoiceSection";
 import { useBotSettingsDerived } from "./bot-settings/useBotSettingsDerived";
 import { BotEditorContext } from "./bot-settings/BotEditorContext";
 import { sendConfig } from "@/state/config-write-store";
-import { inputCls } from "./bot-settings/field";
 import { RoutineEditor } from "./RoutinesPage";
 import { Layer, useIsTopLayer } from "./Layer";
 import { LocalComputerAutoWarning } from "./LocalComputerAutoWarning";
@@ -383,19 +382,8 @@ function StartingRole({ draft, defaultsMode }: { draft: BotCreationDraft; defaul
   </div>;
 }
 
-function DraftMemory({ draft }: { draft: BotCreationDraft }) {
-  const [path, setPath] = useState("MEMORY.md");
-  const [name, setName] = useState("");
-  return <div className="space-y-3">
-    <Select size="lg" className="w-full" aria-label={t("memory.fileLabel", { path })} value={path} onChange={event => setPath(event.target.value)}>
-      {[...new Set(["MEMORY.md", ...Object.keys(draft.template.memory)])].map(file => <option key={file}>{file}</option>)}
-    </Select>
-    <textarea className={cn(inputCls, "min-h-72 font-mono")} aria-label={t("memory.contents")} value={draft.template.memory[path] ?? ""} onChange={event => draft.setMemory(path, event.target.value)} />
-    <div className="flex gap-2"><input className={inputCls} aria-label={t("memory.newTopicLabel")} placeholder={t("memory.newTopicLabel")} value={name} onChange={event => setName(event.target.value)} />
-      <button type="button" aria-label={t("memory.addTopic")} disabled={!/^[a-zA-Z0-9_-]+$/.test(name)} className="rounded-lg bg-control px-3 disabled:opacity-40" onClick={() => { const next = `memory/${name}.md`; if (!(next in draft.template.memory)) draft.setMemory(next, ""); setPath(next); setName(""); }}><Plus size={16} /></button>
-      {path !== "MEMORY.md" && <button type="button" aria-label={t("memory.removeTopic")} className="rounded-lg bg-control px-3" onClick={() => { draft.setMemory(path, null); setPath("MEMORY.md"); }}><Trash2 size={16} /></button>}
-    </div>
-  </div>;
+function DraftMemory(_props: { draft: BotCreationDraft }) {
+  return <p className="text-[13px] text-ink-secondary">{t("memory.hindsightNote")}</p>;
 }
 
 function DraftRoutines({ draft }: { draft: BotCreationDraft }) {

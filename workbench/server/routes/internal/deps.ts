@@ -7,6 +7,7 @@ import type { TurnKind } from "../../agents-turn.ts";
 import type { AutoVmClaimTable } from "../../auto-vm-claims.ts";
 import type { AppConfig } from "../../config.ts";
 import type { LocalVmTarget } from "../../container-computer.ts";
+import type { MemoryRuntime } from "../../memory/runtime.ts";
 import type { ModelSelection, RuntimeEvent } from "../../contracts.ts";
 import type { ControlState } from "../../control-client.ts";
 import type { CoordinateBotsCall, HandoffView, Coordinator } from "../../coordinator.ts";
@@ -131,8 +132,6 @@ export interface InternalRouteDeps {
   outsideWrites: { submitBulletin(from: Pick<BotRecord, "id" | "name" | "color">, threadId: string, room: Pick<GroupRecord, "id" | "name">, bulletin: string): { status: number; body: { error: string; status?: undefined; state?: undefined; requestId?: undefined; messageId?: undefined; message?: undefined; }; } | { status: number; body: { status: string; state: string; requestId: string; messageId: string; message: string; error?: undefined; }; }; submitMemory(from: Pick<BotRecord, "id" | "name" | "color">, threadId: string, body: { action?: unknown; text?: unknown; oldText?: unknown; until?: unknown; }): { status: number; body: { error: string; status?: undefined; state?: undefined; requestId?: undefined; messageId?: undefined; message?: undefined; }; } | { status: number; body: { status: string; state: string; requestId: string; messageId: string; message: string; error?: undefined; }; }; resolve(threadId: string, requestId: string, behavior: string): { ok: true; outcome: string; alreadySettled?: true; } | null; };
   roomFeedsBot: (group: GroupRecord, bot: Pick<BotRecord, "visibility" | "section" | "hidden" | "defaultBot">) => boolean;
   lendingMemory: { noteForeignTurn(botId: string): void; noteForeignTurnLater(botId: string): Promise<void>; reconcile(botId: string, foreignRunning: boolean, opts?: { cached?: boolean; }): { changedBySomeoneElse: boolean; }; reconcileLater(botId: string, foreignRunning: boolean): Promise<{ changedBySomeoneElse: boolean; }>; prime(botId: string): Promise<void>; reviewInfo(botId: string): { needed: boolean; token: string; changed: string[]; }; needsReview(botId: string): boolean; review(botId: string, foreignRunning: boolean, token: string): { ok: boolean; }; reviewLater(botId: string, foreignRunning: boolean, token: string): Promise<{ ok: boolean; }>; trustedWrite<T>(botId: string, write: () => T): T; trustedWriteLater<T>(botId: string, write: () => T): Promise<T>; forget(botId: string): void; readHere: () => number; written: () => Promise<void>; close(): void; } | null;
-  aboutMeFacts: { learn(from: { botId: string; botName: string; }, texts: readonly string[]): number; forget(layer: string, mentions: (text: string) => boolean): string[]; };
-  personPreference: { target(turn: InternalCapability, bot: { id: string; name: string; }): import("../../memory-forget.ts").PreferenceTarget | null; };
   threadScoped: (botId: string, threadId: string) => boolean;
   threadSaveLines: { saved(threadId: string): void; };
   browserIntegration: ReturnType<typeof createBrowserHost>["browserIntegration"];
@@ -204,6 +203,7 @@ export interface InternalRouteDeps {
   teamSetupRequests: TeamSetupRequestService;
   threadLanguage: (threadId: string) => string | undefined;
   recallThreads: (from: BotRecord, capability: Parameters<InternalRouteDeps["cloudLendingView"]>[0]) => { roomByThread: Map<string, GroupRecord>; ownThreads: string[]; };
+  memoryRuntime: MemoryRuntime;
   SESSION_READ_MAX_CHARS: 8000;
   skillsHost: ReturnType<typeof createSkillsLibraryHost>;
   listBotSkills: (bot: BotRecord, threadId?: string, includeVm?: boolean) => import("../../skills.ts").SkillListing[];

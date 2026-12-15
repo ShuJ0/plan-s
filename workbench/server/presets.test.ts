@@ -42,14 +42,13 @@ async function installation() {
     store,
     routines,
     skills: { install: skills.installSkill, setEnabled: skills.setSkillEnabled, installOrg: skills.installOrgSkill },
-    memory: { writeIndex: workspace.writeMemoryFile, writeTopic: workspace.writeMemoryTopic },
     mcp: { servers: () => mcp.servers, refusal: () => undefined, persist: (next: Record<string, unknown>) => { mcp.servers = next; } },
     sections: { writeBrief: (section: string, text: string) => void sections.writeSectionContext(section, text) },
     images: { save: () => "/api/attachments/fixture.png" },
     defaultSelection: () => ({ instanceId: "claude", model: "default-model" }),
     presets: presetStore,
   };
-  const applyDeps = { store, skills: deps.skills, memory: deps.memory };
+  const applyDeps = { store, skills: deps.skills };
   const org = (packageId = "pkg-1") => ({
     adminOrigin: "https://admin.example.com", organizationId: "org-1", packageId, ref: "acme/sales-skills", sha256: "a".repeat(64),
     publisher: { organizationId: "org-acme", slug: "acme", name: "Acme Partners" },
@@ -194,7 +193,7 @@ describe("creating a bot from a preset", () => {
     if (imported.alreadyAdded) throw new Error("unexpected");
     const resolved = app.presetStore.resolve(imported.presets![0]!.id)!;
     const bot = app.store.createBot({ name: "Sky", modelSelection: { instanceId: "claude", model: "default-model" } });
-    expect(app.presets.applyPresetToBot(bot.id, resolved, app.applyDeps)).toEqual({ skills: ["objection-handling"], notes: 2 });
+    expect(app.presets.applyPresetToBot(bot.id, resolved, app.applyDeps)).toEqual({ skills: ["objection-handling"], notes: 0 });
     expect(app.skills.listSkills(bot.id)).toEqual([expect.objectContaining({
       name: "objection-handling", enabled: false, source: "package:sales-desk", files: [reference.path],
     })]);
@@ -202,8 +201,6 @@ describe("creating a bot from a preset", () => {
     const directory = app.skills.ownSkillLinks(bot.id).get("objection-handling")!;
     expect(readFileSync(join(directory, reference.path), "utf8")).toBe(reference.content);
     expect(app.skills.skillPackageStamps(bot.id)).toEqual([]);
-    expect(app.workspace.readMemoryFile(bot.id).text).toBe("- Greets by name.\n");
-    expect(app.workspace.readMemoryTopic(bot.id, "tone.md")).toBe("Warm.\n");
     const record = app.store.bot(bot.id)!;
     expect(record.playbooks).toEqual([expect.objectContaining({ key: "qualify", name: "Qualify a lead" })]);
     expect(record.installedPackage).toEqual({ id: "sales-desk", name: "Sales desk", release: "1.3.0", requiredApps: [], source: "file",
@@ -326,7 +323,6 @@ describe("sharing my New bot defaults as a preset", () => {
     const bot = app.store.createBot({ name: "Sky", modelSelection: { instanceId: "claude", model: "default-model" } });
     app.presets.applyPresetToBot(bot.id, app.presetStore.resolve(imported.presets![0]!.id)!, app.applyDeps);
     expect(app.skills.listSkills(bot.id)).toEqual([expect.objectContaining({ name: "follow-up", enabled: false })]);
-    expect(app.workspace.readMemoryTopic(bot.id, "tone.md")).toBe("Warm.\n");
   });
 
   it("records what was last shared and starts over from an unreadable record", async () => {

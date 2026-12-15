@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { createGoalCards } from "./host/goal-cards.ts";
 import { sentRow, teammateResultRow, WAIT_CARD_CLOSED_REASON } from "./host/handoff-sent.ts";
-import { briefCrossingLabel, recallCrossingLabel } from "./recall-disclosure.ts";
+import { briefCrossingLabel, recallCrossingLabel } from "./memory/disclosure.ts";
 import "./server-line-packs.ts";
 import { serverLine, setConversationLanguage } from "./server-lines.ts";
 import type { Message } from "./store.ts";

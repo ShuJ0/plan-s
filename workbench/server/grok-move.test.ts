@@ -30,7 +30,6 @@ async function installation() {
   const deps = {
     store, routines,
     skills: { install: skills.installSkill, setEnabled: skills.setSkillEnabled },
-    memory: { writeIndex: workspace.writeMemoryFile, writeTopic: workspace.writeMemoryTopic },
     mcp: { servers: () => mcp.servers, refusal: () => undefined, persist: (next: Record<string, unknown>) => { mcp.servers = next; } },
     sections: { writeBrief: () => {} },
     images: { save: () => "" },
@@ -78,10 +77,6 @@ describe("a moved Bot, through the real package path", () => {
     // The package path leaves it off; the move switches on what the scan passed, through the bot's own skill route.
     expect(app.skills.listSkills(bot.id).filter((skill) => skill.name === "greet").map((skill) => skill.enabled)).toEqual([false]);
 
-    const memory = app.workspace.readMemoryFile(bot.id).text;
-    expect(memory).toContain("- The door sticks");
-    expect(memory).toContain("- Lives in Tokyo");
-    expect(app.workspace.readMemoryTopic(bot.id, "grok-bot-event-routines.md")).toContain("Answer it.");
     expect(app.routines.listRoutines().map((routine) => routine.name)).toEqual(["Desk: Open up"]);
 
     expect(app.mcp.servers).toEqual({ linear: { type: "http", url: "https://mcp.linear.app/mcp", headers: { Authorization: "" }, enabled: false } });

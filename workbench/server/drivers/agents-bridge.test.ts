@@ -87,7 +87,7 @@ describe("what a bridged turn is listed", () => {
       "fill_login",
       "message_person",
       "share",
-      "memory_update",
+      "memory_remember",
       FIND_TOOL,
       USE_TOOL,
     ]);
@@ -110,7 +110,7 @@ describe("what a bridged turn is listed", () => {
       "send_voice_note",
       "message_person",
       "share",
-      "memory_update",
+      "memory_remember",
       "skill_manage",
       FIND_TOOL,
       USE_TOOL,
@@ -137,10 +137,9 @@ describe("what a bridged turn is listed", () => {
     expect(names(bridgeFor().listed)).not.toContain("send_voice_note");
     expect(names(bridgeFor({ botId: WATCHER_OPTIONS_CARD_BOT_ID }).listed)[0]).toBe("create_options_card");
     expect(names(bridgeFor().listed)).not.toContain("create_options_card");
-    expect(names(bridgeFor({ memory: false }).listed)).not.toContain("memory_update");
-    // A changed instruction replaces the older note instead of sitting beside it.
-    expect(bridgeFor().listed.find((tool) => tool.name === "memory_update")!.description)
-      .toContain("supersede, not append, a changed fact or instruction");
+    expect(names(bridgeFor({ memory: false }).listed)).not.toContain("memory_remember");
+    expect(bridgeFor().listed.find((tool) => tool.name === "memory_remember")!.description)
+      .toContain("consolidation updates derived observations");
     // A role and the other features change only what sits behind use_tool.
     for (const options of [{ chief: true }, { skills: true }, { shared: true }, { cloudHome: true }]) {
       expect(names(bridgeFor(options).listed).filter((tool) => tool !== "skill_manage"), JSON.stringify(options)).toEqual(names(bridgeFor().listed));
@@ -267,7 +266,6 @@ describe("find_tool", () => {
     ["run a shell command in the VM", "vm_exec"],
     ["add an MCP server", "mcp_server"],
     ["see how the threads I opened are going", "list_threads"],
-    ["write a line to today's log", "memory_log"],
     ["remember a decision for the whole team", "propose_team_memory"],
     ["list the skills this bot has", "skills_list"],
     ["create a new specialist bot", "create_bot"],
@@ -405,7 +403,7 @@ describe("use_tool", () => {
       { name: "create_trigger", arguments: { name: "Brief", instructions: "Summarize.", schedule: { type: "weekly", time: "09:00", weekdays: ["mon"] } } },
       { name: "session_read", arguments: { thread_id: 42, extra: true } },
       { name: "propose_profile", arguments: { title: "Lead", reason: "asked", for_bot_id: "bot-other" } },
-      { name: "memory_update", arguments: { action: "forget" } },
+      { name: "memory_remember", arguments: { content: "fact" } },
     ]) {
       expect(bridgeFor().use(args), JSON.stringify(args)).toEqual(args);
     }
@@ -420,7 +418,7 @@ describe("use_tool", () => {
   });
 
   it("runs a listed tool too", () => {
-    const remember = { name: "memory_update", arguments: { action: "append", text: "The deploy script lives in scripts/." } };
+    const remember = { name: "memory_remember", arguments: { content: "The deploy script lives in scripts/." } };
     expect(bridgeFor().use(remember)).toEqual(remember);
     const hand = { name: "coordinate_bots", arguments: { bot_ids: ["bot-helper"], message: "please review the patch" } };
     expect(bridgeFor().use(hand)).toEqual(hand);

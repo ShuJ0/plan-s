@@ -37,7 +37,6 @@ async function installation(options: { refuse?: (name: string) => string | undef
     store,
     routines,
     skills: { install: skills.installSkill, setEnabled: skills.setSkillEnabled, installOrg: skills.installOrgSkill },
-    memory: { writeIndex: workspace.writeMemoryFile, writeTopic: workspace.writeMemoryTopic },
     mcp: {
       servers: () => mcp.servers,
       refusal: (name: string) => options.refuse?.(name),
@@ -103,9 +102,7 @@ describe("importing a whole team", () => {
     expect(app.mcp.servers.crm).toMatchObject({ headers: { Authorization: "Bearer mine" } });
     expect(lead.mcpServers).toEqual(["crm-2"]);
     expect(byKey.get("writer")!.mcpServers).toBeUndefined();
-    expect(app.workspace.readMemoryFile(lead.id).text).toContain("short summaries");
-    expect(app.workspace.readMemoryTopic(lead.id, "pricing.md")).toContain("49 per seat");
-    expect(result.notes).toBe(2);
+    expect(result.notes).toBe(0);
     expect(result.brief).toBe(true);
     expect(result.skipped).toEqual([{ part: "presets[support]", reason: "presets_not_supported_yet" }]);
     expect(app.events.filter((kind) => kind === "bot")).toHaveLength(3);

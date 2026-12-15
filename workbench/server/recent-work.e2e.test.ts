@@ -1,25 +1,7 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
 
-function dailyLogs(root: string): Array<{ path: string; text: string }> {
-  const out: Array<{ path: string; text: string }> = [];
-  const walk = (dir: string, depth: number) => {
-    if (depth > 8 || !existsSync(dir)) return;
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      const path = join(dir, entry.name);
-      if (entry.isDirectory()) {
-        if (entry.name === "node_modules") continue;
-        walk(path, depth + 1);
-      } else if (/[\\/]memory[\\/]log[\\/]\d{4}-\d{2}-\d{2}\.md$/.test(path)) {
-        out.push({ path, text: readFileSync(path, "utf8") });
-      }
-    }
-  };
-  walk(root, 0);
-  return out;
-}
 
 it("carries a bot's recent 1:1 work into a room turn, tells the room, logs the turn, and carries the room back", async () => {
   const fixture = await launchVerificationServer();
@@ -60,9 +42,6 @@ it("carries a bot's recent 1:1 work into a room turn, tells the room, logs the t
     const first = given();
     expect(first).not.toContain("Your recent work");
 
-    await expect.poll(() => dailyLogs(fixture.info.dataDir).some((log) => log.path.includes(lead.id) && /from (chat|thread) /.test(log.text)), { timeout: 10_000 }).toBe(true);
-    const logged = dailyLogs(fixture.info.dataDir).find((log) => log.path.includes(lead.id))!;
-    expect(logged.text).toMatch(/^- \d{2}:\d{2} · from (chat|thread) .+ · .+/m);
 
     // SAFETY: the groups route returns the created room under `group`
     const { group } = await api("POST", "/api/groups", {
@@ -88,13 +67,7 @@ it("carries a bot's recent 1:1 work into a room turn, tells the room, logs the t
     const second = given();
     expect(second).toContain("Your recent work");
     expect(second).toContain('room "Standup" · you said: "');
-    expect(dailyLogs(fixture.info.dataDir).find((log) => log.path.includes(lead.id))!.text).toContain('from room "Standup"');
-    const journal = await api("GET", `/api/bots/${lead.id}/memory/journal`) as { entries: Array<{ path: string; actor: string; via: string; threadId?: string }> };
-    const logRows = journal.entries.filter((entry) => entry.path.startsWith("memory/log/"));
-    expect(logRows.map((row) => `${row.actor}/${row.via}`)).toEqual(["bot/turn", "bot/turn", "bot/turn"]);
-    // SAFETY: /api/bots lists every bot with its main thread
-    const leadThread = ((await api("GET", "/api/bots")) as { bots: Array<{ id: string; threadId: string }> }).bots.find((bot) => bot.id === lead.id)!.threadId;
-    expect(logRows.map((row) => row.threadId).sort()).toEqual([leadThread, leadThread, group.threadId].sort());
+    // Legacy file daily logs and journal are frozen/retired; recent work comes from the message store.
   } finally {
     await fixture.close();
   }

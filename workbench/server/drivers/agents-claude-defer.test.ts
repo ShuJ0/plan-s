@@ -25,10 +25,10 @@ const DEFER = { [DEFER_TOOLS_ENV]: "1" };
 
 /** Bytes Claude Code sends up front for the agents server when the budget was last set; each may move at most 2%. */
 const UP_FRONT_BASELINE: Record<string, { whole: number; deferred: number }> = {
-  default: { whole: 3896, deferred: 1386 },
-  specialist: { whole: 1495, deferred: 1214 },
-  fullest: { whole: 3896, deferred: 1747 },
-  board: { whole: 3896, deferred: 1820 },
+  default: { whole: 3934, deferred: 1470 },
+  specialist: { whole: 1520, deferred: 1298 },
+  fullest: { whole: 3934, deferred: 1831 },
+  board: { whole: 3934, deferred: 1904 },
 };
 
 const listed = (env: Record<string, string>) => agentsToolList(env).listed as Array<{ name: string; description: string; inputSchema: unknown; _meta?: Record<string, unknown> }>;
@@ -43,16 +43,16 @@ describe("agents tools deferred on a Claude turn", () => {
       expect(tools.filter(marked).length).toBeGreaterThan(35);
       expect(tools.find((tool) => tool.name === "list_bots")?._meta, "a deferred list_bots loses to Claude Code's ListAgents").toBeUndefined();
       expect(marked(tools.find((tool) => tool.name === "coordinate_bots")!), "a Chief's hand-off needs no search first").toBe(env.OMB_CHIEF_OF_STAFF !== "1");
-      for (const name of ["memory_update", "attach_file"]) expect(marked(tools.find((tool) => tool.name === name)!), name).toBe(true);
+      for (const name of ["memory_remember", "attach_file"]) expect(marked(tools.find((tool) => tool.name === name)!), name).toBe(true);
       expect(listed(env).some((tool) => tool._meta !== undefined)).toBe(false);
       expect(listed({ ...env, ...DEFER, [TOOL_BRIDGE_ENV]: "1" }).some((tool) => tool._meta !== undefined)).toBe(false);
     }
   });
 
-  it("lists skill_manage exactly as memory_update wherever skills are on: named up front, loaded by one search", () => {
+  it("lists skill_manage exactly as memory_remember wherever skills are on: named up front, loaded by one search", () => {
     for (const env of [PROFILES.fullest!, { ...PROFILES.fullest!, OMB_CHIEF_OF_STAFF: "0" }]) {
       const tools = listed({ ...env, ...DEFER });
-      const memory = tools.find((tool) => tool.name === "memory_update")!;
+      const memory = tools.find((tool) => tool.name === "memory_remember")!;
       const skills = tools.find((tool) => tool.name === "skill_manage")!;
       expect(marked(skills)).toBe(marked(memory));
       expect(claudeUpFrontBytes([skills]).deferred).toBe(Buffer.byteLength("mcp__agents__skill_manage\n"));
@@ -103,7 +103,7 @@ describe("agents tools deferred on a Claude turn", () => {
       });
       const tools = (JSON.parse(line) as { result: { tools: Array<{ name: string; _meta?: Record<string, unknown> }> } }).result.tools;
       expect(tools.find((tool) => tool.name === "trigger")?._meta).toEqual({ [ALWAYS_LOAD_META]: false });
-      expect(tools.find((tool) => tool.name === "memory_update")?._meta).toEqual({ [ALWAYS_LOAD_META]: false });
+      expect(tools.find((tool) => tool.name === "memory_remember")?._meta).toEqual({ [ALWAYS_LOAD_META]: false });
       expect(tools.find((tool) => tool.name === "list_bots")?._meta).toBeUndefined();
     } finally {
       await waitForExit(child, { signal: "SIGTERM" });

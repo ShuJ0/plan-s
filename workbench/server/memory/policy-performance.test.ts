@@ -11,7 +11,7 @@ import {
   type MemoryBankHost,
 } from "./policy.ts";
 
-const serverRoot = fileURLToPath(new URL("..", import.meta.url));
+const serverRoot = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
 
 function productionServerFiles(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -70,12 +70,17 @@ describe("policy performance and purity", () => {
     expect(source).not.toMatch(/\bfetch\s*\(/);
   });
 
-  it("is not imported by existing runtime modules, so no dual writer or reader is active", () => {
+  it("is imported only by the 2a wiring modules, and no deleted legacy memory module remains imported", () => {
     const files = productionServerFiles(serverRoot);
     const importPattern = /(?:from\s+|import\s*\()\s*["'][^"']*(?:^|\/)memory\/[^"']*["']/;
-    const importers = files.filter((file) => importPattern.test(readFileSync(file, "utf8")));
+    const importers = files.filter((file) => importPattern.test(readFileSync(file, "utf8"))).map((file) => file.slice(serverRoot.length + 1));
     console.log(`runtime import guard: files_scanned=${files.length} memory_adapter_importers=${importers.length}`);
     expect(files.length).toBeGreaterThan(500);
-    expect(importers).toEqual([]);
+    for (const required of ["index.ts", "host/turn-runner.ts", "host/room-turn-runner.ts", "routes/bot-memory.ts", "routes/internal/tools.ts", "routes/internal/checks.ts", "drivers/agents-catalog.ts", "drivers/agents-tool-groups.ts"]) {
+      expect(importers, required).toContain(required);
+    }
+    const legacyImport = /from\s+["'][^"']*(?:memory-store|memory-journal|memory-upkeep|memory-capture|memory-dream|memory-tidy|memory-organize|memory-forget|memory-move|memory-fact-checks|profile-learned|about-me|recall|recall-disclosure|thread-notes|message-db-memory-index|person-preference|memory-search-text)\.ts["']/;
+    const legacy = files.filter((file) => legacyImport.test(readFileSync(file, "utf8"))).map((file) => file.slice(serverRoot.length + 1));
+    expect(legacy).toEqual([]);
   });
 });

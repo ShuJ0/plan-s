@@ -7,6 +7,7 @@ import { MEETING_TOOL_NAMES } from "./agents-meeting-tools.ts";
 import { PAGE_TOOL_NAMES } from "./agents-pages-tools.ts";
 import { RESEARCH_TOOL_NAMES } from "./agents-research-tools.ts";
 import { SHARE_TOOL_NAMES } from "./agents-share-tool.ts";
+import { MEMORY_TOOL_NAMES } from "../memory/tool-definitions.ts";
 
 /** Each group's tools on the agents server, and the whole MCP servers (turn integrations) it stands for. */
 export const TOOL_GROUP_MEMBERS: Readonly<Record<ToolGroup, { tools: ReadonlySet<string>; servers: readonly ("data" | "email")[] }>> = {
@@ -20,7 +21,7 @@ export const TOOL_GROUP_MEMBERS: Readonly<Record<ToolGroup, { tools: ReadonlySet
 /** Groups with a bot switch of their own, kept where it was: Memory (`memoryEnabled`), Research (`xResearch`), and
  * Connected apps (`composio`) and the built-in browser (`browser`), which are whole servers. */
 export const OWN_SWITCH_TOOLS: Readonly<Record<"memory" | "research", ReadonlySet<string>>> = {
-  memory: new Set(["memory_update", "memory_log"]),
+  memory: new Set(MEMORY_TOOL_NAMES),
   research: RESEARCH_TOOL_NAMES,
 };
 
@@ -31,7 +32,7 @@ export const CORE_TOOLS: ReadonlySet<string> = new Set([
   "close_thread", "rename_thread", "set_main_thread", "chat_folders", "start_thread", "burst", "list_models", "vm_exec", "attach_file", "show_widget", "show_draft", "create_options_card",
   "post_to_room", "post_to_thread", "create_bot", "list_team_setup", "list_team_library", "propose_team_setup",
   "propose_bot_deletion", "manage_room", "request_credential", "request_sign_in", "fill_login", "send_voice_note", "decide",
-  "extract", "what_changed", "message_person", "report_bug", "retry_thread", "session_search", "trigger_info", "trigger", "delete_trigger",
+  "extract", "what_changed", "message_person", "report_bug", "retry_thread", "trigger_info", "trigger", "delete_trigger",
   "wait_until", "list_waits", "cancel_wait", "check_back", "board_add", "board_list", "board_update", "propose_profile", "propose_model", "propose_team_memory", "skills_list",
   "skill_manage", "run_workflow", "workflow_edit", "mcp_server", "app_settings", "list_unread_notifications", "mark_notifications_read", "generate_video", "generate_speech",
 ]);

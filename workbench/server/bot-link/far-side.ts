@@ -49,7 +49,7 @@ const LATER_OR_SETUP: ReadonlySet<string> = new Set([
   "POST /api/internal/skills/stage", "POST /api/internal/mcp-servers", "POST /api/internal/shared-computers", "POST /api/internal/connectors/request",
   "POST /api/internal/browser/mcp", "POST /api/internal/computer/mcp", "GET /api/internal/computer-control", "POST /api/internal/computer-control",
   "POST /api/internal/computer/journal", "POST /api/internal/data/mcp",
-  "POST /api/internal/memory", "POST /api/internal/memory/log", "POST /api/internal/team-memory",
+  "POST /api/internal/memory-tool", "POST /api/internal/team-memory",
 ]);
 
 /** Whether a limited turn's connected-app calls include one that changes something: every app counts as read-only. */

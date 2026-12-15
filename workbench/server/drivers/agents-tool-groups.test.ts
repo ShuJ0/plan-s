@@ -52,7 +52,7 @@ describe("tool groups on the agents server", () => {
     for (const tool of ["show_html", "publish_page", "unpublish_page", "publish_app", "check_app_hosting", "join_meeting", "post_meeting_notes", "generate_image"]) {
       expect(left).not.toContain(tool);
     }
-    expect(left).toEqual(expect.arrayContaining(["show_widget", "memory_update", "x_search", "message_person", "app_settings"]));
+    expect(left).toEqual(expect.arrayContaining(["show_widget", "memory_remember", "x_search", "message_person", "app_settings"]));
   });
 
   it("is the same list for a variable naming no group, an unknown one or none", () => {

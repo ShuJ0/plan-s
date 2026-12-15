@@ -114,6 +114,8 @@ export interface MemoryBankHost {
   memoryIds(botId: string, threadId: string): string[];
   /** The person whose own private conversation this is; null for team/room/share conversations and off a team. */
   ownerOf(threadId: string): string | null;
+  /** Optional: whether this conversation has an About-me bank at all (false for rooms/share threads on a personal install). */
+  hasAboutMe?(threadId: string): boolean;
 }
 
 export interface TurnMemoryScope {
@@ -137,7 +139,8 @@ export function createTurnMemoryScope(host: MemoryBankHost, botId: string, threa
   const writeBank = memBank(layer);
   const readBanks = [...new Set(host.memoryIds(botId, threadId).map(memBank))];
   const person = host.team ? host.ownerOf(threadId) : null;
-  const aboutBank = host.team ? (person ? userBank(person) : null) : userBank(null);
+  const aboutAllowed = host.hasAboutMe ? host.hasAboutMe(threadId) : true;
+  const aboutBank = !aboutAllowed ? null : host.team ? (person ? userBank(person) : null) : userBank(null);
   return { enabled: true, botId, threadId, layer, writeBank, readBanks, aboutBank };
 }
 

@@ -342,10 +342,6 @@ export interface PresetApplyDeps {
     setEnabled(botId: string, name: string, enabled: boolean): SkillListing | { error: string };
     installOrg(botId: string, source: string, skillMd: string, stamp: SkillPackageStamp): SkillListing | { error: string };
   };
-  memory: {
-    writeIndex(botId: string, text: string): void;
-    writeTopic(botId: string, name: string, text: string): void;
-  };
 }
 
 const ORG_INSTALL_ID = /^[a-f0-9]{32}$/;
@@ -392,13 +388,8 @@ export function applyPresetToBot(botId: string, resolved: ResolvedPreset, deps: 
     }
     skills.push(name);
   }
-  let notes = 0;
-  for (const [path, value] of Object.entries(preset.seed?.memory ?? {})) {
-    if (path === "MEMORY.md") deps.memory.writeIndex(botId, value);
-    else deps.memory.writeTopic(botId, path.slice("memory/".length), value);
-    notes += 1;
-  }
-  return { skills, notes };
+  // Starter memory seeds are not written to legacy files; long-term memory is Hindsight-only.
+  return { skills, notes: 0 };
 }
 
 export interface DefaultsPreset {

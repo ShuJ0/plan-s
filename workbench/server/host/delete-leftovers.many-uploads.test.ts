@@ -94,7 +94,6 @@ describe("deleting conversations that hold thousands of uploads", () => {
       keptAttachments: () => kept,
       deleteAttachments: (files) => deleteAttachments(files.map((file) => join(DATA_DIR, "attachments", file))),
       engineFolders: () => ({ claude: [], codex: [], pi: [] }),
-      layers: { journalFile: (layer) => join(DATA_DIR, "memory-journal", `${layer}.ndjson`), forget: () => {} },
       defer: () => {},
       warn: (line) => { warnings.push(line); },
     });

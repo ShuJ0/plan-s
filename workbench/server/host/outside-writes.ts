@@ -20,7 +20,7 @@ export interface OutsideWriteDeps {
   store: Pick<Store, "appendMessage" | "messagesFor" | "patchMessage" | "botByThread" | "bot" | "group" | "patchGroup">;
   language(threadId: string): string | undefined;
   /** The error in words when it could not be written, or null. */
-  writeMemory(botId: string, threadId: string, change: { action: string; text?: string; oldText?: string; until?: string }): string | null;
+  writeMemory?(botId: string, threadId: string, change: { action: string; text?: string; oldText?: string; until?: string }): string | null;
   decide(row: Omit<DecisionRow, "at">): void;
   notify(notification: Notification | null): void;
 }
@@ -34,7 +34,7 @@ export function createOutsideWrites(deps: OutsideWriteDeps) {
     if (write.kind === "room-bulletin") return store.group(write.roomId) && store.patchGroup(write.roomId, { bulletin: write.bulletin }) ? null : "The room no longer exists.";
     if (!botId) return "The bot no longer exists.";
     const { kind: _kind, ...change } = write;
-    return deps.writeMemory(botId, threadId, change);
+    return deps.writeMemory ? deps.writeMemory(botId, threadId, change) : "Memory changes are no longer saved from outside work; use the memory tools in a conversation.";
   }
 
   function propose(from: Pick<BotRecord, "id" | "name" | "color">, threadId: string, title: string, subtitle: string, write: Write) {

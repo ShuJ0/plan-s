@@ -1,5 +1,5 @@
 import { createServer } from "node:http";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlOmb } from "../scripts/control-omb.ts";
@@ -33,7 +33,6 @@ type ChatRequest = {
 
 // The chat drivers keep the system message to the stable half of the prompt, so the provider's cached prefix survives a memory write.
 const CONTEXT_NOTE = "Context from Workbench updated since this conversation started; it replaces any earlier copy:";
-const MEMORY = "Your memory (MEMORY.md):\n# Memory\n- Fixture prefers concise replies.";
 // Team availability changes whenever a teammate starts or finishes, so it must never reach the cached system message.
 const AVAILABILITY = "Team availability";
 const ANNOUNCEMENT = "I'm working in the Cua Local VM and will launch XFCE Terminal first.";
@@ -46,8 +45,6 @@ function expectMemoryInTurn(request: ChatRequest, text: string) {
   const { system, turn } = delivered(request);
   expect(system).not.toContain("Fixture prefers concise replies.");
   expect(turn.slice(0, CONTEXT_NOTE.length + 2)).toBe(`${CONTEXT_NOTE}\n\n`);
-  expect(turn).toContain(MEMORY);
-  expect(turn.indexOf(MEMORY)).toBeLessThan(turn.lastIndexOf(text));
   expect(turn.slice(-text.length)).toBe(text);
 }
 
@@ -157,9 +154,6 @@ it.each(["openaiCompat", "groq", "meta"] as const)("%s runs structured MCP calls
       if (mode === "selected" || mode === "scope-empty") {
         await api("PATCH", `/api/bots/${bot.id}`, { toolScope: { allow: mode === "selected" ? [`mcp:${mode}:write_file`] : [] } });
       }
-      const memoryDirectory = join(fixture.info.dataDir, "workspaces", bot.id);
-      mkdirSync(memoryDirectory, { recursive: true });
-      writeFileSync(join(memoryDirectory, "MEMORY.md"), "# Memory\n- Fixture prefers concise replies.\n");
       const before = requests.length;
       expect((await control(["send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "Write the verification artifact if a structured tool is requested."])).success).toBe(true);
       const wait = () => control(["wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "20"]);
@@ -243,7 +237,7 @@ it.each(["openaiCompat", "groq", "meta"] as const)("%s runs structured MCP calls
         expect(requests[before]).not.toHaveProperty("tools");
         expect(existsSync(startupMarker)).toBe(false);
         if (mode === "tools-off") {
-          expect(first.all).not.toContain("Use memory_update");
+          expect(first.all).not.toContain("Your long-term memory is Hindsight");
           expect(first.all).not.toContain("session_search tool");
           expect(first.all).not.toContain("The user also added an MCP server");
         }
@@ -253,7 +247,7 @@ it.each(["openaiCompat", "groq", "meta"] as const)("%s runs structured MCP calls
       if (mode === "ordinary" || mode === "tools-off") {
         const preview = await api("GET", `/api/bots/${bot.id}/system-prompt`);
         const previewText = JSON.stringify(preview.sections);
-        expect(previewText).toContain("Fixture prefers concise replies.");
+        expect(previewText).not.toContain("Fixture prefers concise replies.");
         expect(previewText).not.toContain("update it with your file tools");
         if (mode === "ordinary") expect(preview.sections.find((section: any) => section.id === "availability")?.text).toContain(AVAILABILITY);
         const { group } = await api("POST", "/api/groups", {
@@ -271,8 +265,8 @@ it.each(["openaiCompat", "groq", "meta"] as const)("%s runs structured MCP calls
         if (mode === "tools-off") {
           expect(requests.at(-1)).not.toHaveProperty("tools");
           expect(existsSync(startupMarker)).toBe(false);
-          expect(room.all).not.toContain("Use memory_update");
-          expect(previewText).not.toContain("Use memory_update");
+          expect(room.all).not.toContain("Your long-term memory is Hindsight");
+          expect(previewText).not.toContain("Your long-term memory is Hindsight");
         }
       }
     }

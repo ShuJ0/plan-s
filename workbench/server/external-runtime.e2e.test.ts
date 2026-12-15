@@ -158,7 +158,7 @@ describe("a bot's external runtime", () => {
         ["POST", "/api/internal/create-room", { fromBotId: runtime.id, name: "War room" }],
         ["POST", "/api/internal/post-to-room", { groupId: "none", message: "all hands" }],
         ["POST", "/api/internal/skills/stage", { name: "x" }],
-        ["GET", "/api/internal/memory", undefined],
+        ["GET", "/api/internal/memory-tool", undefined],
       ] as const) {
         expect((await asRuntime(method, path, body)).status, `${method} ${path}`).toBe(403);
       }

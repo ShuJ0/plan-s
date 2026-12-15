@@ -349,10 +349,17 @@ const appConfigSchema = z.object({
   }).extend(roomContextSettings).extend(replaySettings).optional(),
   /** Memory upkeep timing, for bots with Memory upkeep switched on. */
   memory: z.object({
-    /** Quiet time after a turn before its facts are captured (ms). */
+    /** Quiet time after a turn before its facts are captured (ms). Retained for config compatibility; no legacy file capture runs. */
     captureQuietMs: z.number().int().min(1_000).max(24 * 60 * 60_000).optional(),
-    /** Local hour (0-23) after which the nightly tidy-up runs. */
+    /** Local hour (0-23) after which the nightly tidy-up runs. Retained for config compatibility; no legacy file tidy runs. */
     tidyHour: z.number().int().min(0).max(23).optional(),
+    /** Hindsight 1.3.2 HTTP endpoint and bearer token (env OMB_HINDSIGHT_URL / OMB_HINDSIGHT_TOKEN override). */
+    hindsight: z.object({
+      baseUrl: z.string().url().optional(),
+      token: z.string().min(1).optional(),
+      autoRecallTimeoutMs: z.number().int().min(100).max(10_000).optional(),
+      requestTimeoutMs: z.number().int().min(100).max(120_000).optional(),
+    }).strict().optional(),
   }).strict().optional(),
   threads: threadsConfigSchema.optional(), /** Burst mode on an open-source install; a Cloud's plan sets it instead. `maxParallel`: burst threads running at once (default 10). */ burst: z.object({ maxParallel: z.number().int().min(1).max(100).optional() }).strict().optional(),
   /** Null selects automatic routing. Follow-up renames are off unless enabled. */

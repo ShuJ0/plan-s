@@ -62,14 +62,7 @@ export async function createConfiguredBot(
     // Memory, skills and routines are separate stores on the server: each kind is written in its own order, the three
     // side by side. Every request has answered before a failure is reported, so cleanup sees each routine that was made.
     const setup = await Promise.allSettled([
-      (async () => {
-        for (const [path, text] of Object.entries(template.memory)) {
-          if (preset?.notes.includes(path)) continue;
-          await request(`/api/bots/${botId}/memory/file`, {
-            method: "PUT", body: JSON.stringify({ path, text }),
-          });
-        }
-      })(),
+      // Starter memory seeds stay out of legacy files; long-term memory is Hindsight-only.
       (async () => {
         for (const skill of template.skills) {
           if (preset?.skills.includes(skill.name)) continue;
