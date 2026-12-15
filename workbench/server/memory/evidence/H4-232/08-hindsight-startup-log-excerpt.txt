@@ -1,23 +1,23 @@
-2026-12-16 00:43:11,988 - INFO - hindsight_api.config - Database: postgresql://***:***@127.0.0.1:52717/hindsight (schema: public)
-2026-12-16 00:43:11,988 - INFO - hindsight_api.config - LLM: provider=openai, model=deepseek-flash
-2026-12-16 00:43:11,988 - INFO - hindsight_api.config - Embeddings: provider=local
-2026-12-16 00:43:11,988 - INFO - hindsight_api.config - Reranker: provider=local
+2026-12-16 00:48:05,235 - INFO - hindsight_api.config - Database: postgresql://***:***@127.0.0.1:53837/hindsight (schema: public)
+2026-12-16 00:48:05,235 - INFO - hindsight_api.config - LLM: provider=openai, model=deepseek-flash
+2026-12-16 00:48:05,235 - INFO - hindsight_api.config - Embeddings: provider=local
+2026-12-16 00:48:05,235 - INFO - hindsight_api.config - Reranker: provider=local
   Version: v1.3.2
-  URL: http://127.0.0.1:52722
-  Database: postgresql://***:***@127.0.0.1:52717/hindsight
+  URL: http://127.0.0.1:53842
+  Database: postgresql://***:***@127.0.0.1:53837/hindsight
   LLM: openai / deepseek-flash
   Embeddings: local
   Reranker: local
-2026-12-16 00:43:15,517 - INFO - hindsight_api.engine.embeddings - Embeddings: initializing local provider with model BAAI/bge-small-en-v1.5
-2026-12-16 00:43:15,517 - INFO - hindsight_api.engine.cross_encoder - Reranker: initializing local provider with model hindsight-ai/hs-rerank-1
-2026-12-16 00:43:15,534 - INFO - hindsight_api.engine.cross_encoder - Reranker: applied transformers 5.x compatibility patch for XLM-RoBERTa
-2026-12-16 00:43:19,213 - INFO - hindsight_api.engine.embeddings - Embeddings: local provider initialized (dim: 384, device: cpu)
-2026-12-16 00:43:21,434 - INFO - hindsight_api.engine.cross_encoder - Reranker: local provider initialized (device: cpu, max_concurrent=4)
-2026-12-16 00:43:21,514 - INFO - hindsight_api.migrations - Database URL: postgresql://***:***@127.0.0.1:52717/hindsight
-INFO:     Uvicorn running on http://127.0.0.1:52722 (Press CTRL+C to quit)
-  Generate embeddings: 3 embeddings in 0.039s
+2026-12-16 00:48:07,909 - INFO - hindsight_api.engine.embeddings - Embeddings: initializing local provider with model BAAI/bge-small-en-v1.5
+2026-12-16 00:48:07,909 - INFO - hindsight_api.engine.cross_encoder - Reranker: initializing local provider with model hindsight-ai/hs-rerank-1
+2026-12-16 00:48:07,923 - INFO - hindsight_api.engine.cross_encoder - Reranker: applied transformers 5.x compatibility patch for XLM-RoBERTa
+2026-12-16 00:48:11,509 - INFO - hindsight_api.engine.embeddings - Embeddings: local provider initialized (dim: 384, device: cpu)
+2026-12-16 00:48:15,391 - INFO - hindsight_api.engine.cross_encoder - Reranker: local provider initialized (device: cpu, max_concurrent=4)
+2026-12-16 00:48:15,459 - INFO - hindsight_api.migrations - Database URL: postgresql://***:***@127.0.0.1:53837/hindsight
+INFO:     Uvicorn running on http://127.0.0.1:53842 (Press CTRL+C to quit)
+  Generate embeddings: 3 embeddings in 0.038s
 [streaming] Embeddings: 3 texts in 1 backend request(s) (avg 3.0, max 3 texts per request)
-  Generate embeddings: 2 embeddings in 0.027s
+  Generate embeddings: 2 embeddings in 0.033s
 [streaming] Embeddings: 2 texts in 1 backend request(s) (avg 2.0, max 2 texts per request)
-  Generate embeddings: 1 embeddings in 0.028s
+  Generate embeddings: 1 embeddings in 0.024s
 [streaming] Embeddings: 1 texts in 1 backend request(s) (avg 1.0, max 1 texts per request)

@@ -1,9 +1,9 @@
 {
   "ticket": "H4 #232",
   "run": {
-    "startedAt": "2026-12-15T16:43:11.598Z",
-    "finishedAt": "2026-12-15T16:44:05.412Z",
-    "durationMs": 53813,
+    "startedAt": "2026-12-15T16:48:04.908Z",
+    "finishedAt": "2026-12-15T16:48:51.638Z",
+    "durationMs": 46730,
     "node": "v24.22.3",
     "platform": "darwin-arm64",
     "versions": {
@@ -12,39 +12,39 @@
       "python": "3.12.16"
     },
     "dataDir": "<workspace>/runtime/hindsight-h4",
-    "primaryBank": "mem-h4-smoke-mxoxkc67",
-    "importBank": "mem-h4-smoke-import-mxoxkc67",
-    "totalGatewayAttempts": 29
+    "primaryBank": "mem-h4-smoke-mxoxqmh7",
+    "importBank": "mem-h4-smoke-import-mxoxqmh7",
+    "totalGatewayAttempts": 27
   },
   "latencies": {
     "gatewayStartupMs": 2,
-    "postgresStartupMs": 159,
-    "hindsightStartupMs": 9901,
-    "hindsightHealthMs": 9901,
+    "postgresStartupMs": 148,
+    "hindsightStartupMs": 10612,
+    "hindsightHealthMs": 10611,
     "directGatewayApi": {
       "count": 8,
-      "min": 79,
-      "p50": 108,
-      "p95": 1501,
-      "max": 1501,
-      "mean": 498.3
+      "min": 81,
+      "p50": 143,
+      "p95": 1327,
+      "max": 1327,
+      "mean": 500.5
     },
     "retainApi": {
       "count": 3,
-      "min": 825,
-      "p50": 1195,
-      "p95": 1259,
-      "max": 1259,
-      "mean": 1093
+      "min": 1022,
+      "p50": 1218,
+      "p95": 1562,
+      "max": 1562,
+      "mean": 1267.3
     },
     "consolidation": {
       "httpMs": 2,
-      "operationMs": 926,
+      "operationMs": 2463,
       "llmCalls": [
         {
           "attempt": 1,
           "status": 200,
-          "durationMs": 126,
+          "durationMs": 80,
           "model": "deepseek-flash",
           "stream": false,
           "responseFormat": "json_object",
@@ -52,12 +52,12 @@
         }
       ]
     },
-    "reflectApiMs": 8126,
+    "reflectApiMs": 3415,
     "reflectLlmCalls": [
       {
         "attempt": 1,
         "status": 200,
-        "durationMs": 90,
+        "durationMs": 97,
         "model": "deepseek-flash",
         "stream": false,
         "responseFormat": "json_schema",
@@ -66,7 +66,7 @@
       {
         "attempt": 1,
         "status": 200,
-        "durationMs": 110,
+        "durationMs": 84,
         "model": "deepseek-flash",
         "stream": false,
         "responseFormat": "json_schema",
@@ -75,7 +75,7 @@
       {
         "attempt": 1,
         "status": 200,
-        "durationMs": 115,
+        "durationMs": 78,
         "model": "deepseek-flash",
         "stream": false,
         "responseFormat": "json_schema",
@@ -84,25 +84,7 @@
       {
         "attempt": 1,
         "status": 200,
-        "durationMs": 85,
-        "model": "deepseek-flash",
-        "stream": false,
-        "responseFormat": "json_schema",
-        "maxTokens": 1024
-      },
-      {
-        "attempt": 1,
-        "status": 200,
-        "durationMs": 108,
-        "model": "deepseek-flash",
-        "stream": false,
-        "responseFormat": "json_schema",
-        "maxTokens": 1024
-      },
-      {
-        "attempt": 1,
-        "status": 200,
-        "durationMs": 81,
+        "durationMs": 75,
         "model": "deepseek-flash",
         "stream": false,
         "responseFormat": "json_schema",
@@ -115,16 +97,16 @@
       "latency": {
         "count": 200,
         "min": 51,
-        "p50": 94,
-        "p95": 105,
-        "max": 115,
-        "mean": 86.2
+        "p50": 66,
+        "p95": 79,
+        "max": 84,
+        "mean": 67.4
       },
-      "avgResults": 26.4
+      "avgResults": 15
     },
     "hindsightLlmCalls": {
-      "totalAttempts": 29,
-      "successful": 29,
+      "totalAttempts": 27,
+      "successful": 27,
       "successRate": 100,
       "responseFormatsObserved": [
         "json_object",
@@ -132,12 +114,12 @@
         "none"
       ],
       "latencyMs": {
-        "count": 29,
-        "min": 76,
-        "p50": 95,
-        "p95": 138,
-        "max": 247,
-        "mean": 104.2
+        "count": 27,
+        "min": 72,
+        "p50": 86,
+        "p95": 181,
+        "max": 228,
+        "mean": 103.1
       },
       "modelsObserved": [
         "deepseek-flash",
@@ -150,11 +132,11 @@
       "id": "health",
       "status": "pass",
       "detail": "GET /health -> HTTP 200",
-      "latencyMs": 9901,
+      "latencyMs": 10611,
       "data": {
         "status": "healthy",
         "database": "connected",
-        "db_acquire_ms": 0.3,
+        "db_acquire_ms": 0.4,
         "db_pool_waiting": 0,
         "db_pool_in_use": 0,
         "db_pool_max": 100,
@@ -168,7 +150,7 @@
       "data": {
         "lsof": [
           "COMMAND   PID USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME",
-          "Python  38262  shu   14u  IPv4 0xbabb8232989bfed5      0t0  TCP 127.0.0.1:52722 (LISTEN)"
+          "Python  43005  shu   14u  IPv4 0x3f0974685b219b31      0t0  TCP 127.0.0.1:53842 (LISTEN)"
         ]
       }
     },
@@ -178,7 +160,7 @@
       "detail": "PATCH config HTTP 200; GET config HTTP 200; overrides read back",
       "latencyMs": 15,
       "data": {
-        "bank": "mem-h4-smoke-mxoxkc67",
+        "bank": "mem-h4-smoke-mxoxqmh7",
         "patchStatus": 200,
         "getStatus": 200,
         "returnedOverrides": {
@@ -201,19 +183,19 @@
           "format": "json_object",
           "stream": false,
           "status": 200,
-          "latencyMs": 610,
+          "latencyMs": 709,
           "contentType": "application/json",
           "parsedOk": true,
           "contentPreview": "{\"ok\": true}",
           "usage": {
             "prompt_tokens": 67,
-            "completion_tokens": 21,
-            "total_tokens": 88,
+            "completion_tokens": 126,
+            "total_tokens": 193,
             "prompt_tokens_details": {
               "cached_tokens": 0
             },
             "completion_tokens_details": {
-              "reasoning_tokens": 15
+              "reasoning_tokens": 120
             },
             "prompt_cache_hit_tokens": 0,
             "prompt_cache_miss_tokens": 67
@@ -224,20 +206,20 @@
           "format": "json_object",
           "stream": true,
           "status": 200,
-          "latencyMs": 87,
-          "firstChunkMs": 87,
+          "latencyMs": 89,
+          "firstChunkMs": 90,
           "contentType": "text/event-stream; charset=utf-8",
           "parsedOk": true,
           "contentPreview": "{\"ok\": true}",
           "usage": {
             "prompt_tokens": 67,
-            "completion_tokens": 36,
-            "total_tokens": 103,
+            "completion_tokens": 78,
+            "total_tokens": 145,
             "prompt_tokens_details": {
               "cached_tokens": 0
             },
             "completion_tokens_details": {
-              "reasoning_tokens": 30
+              "reasoning_tokens": 72
             },
             "prompt_cache_hit_tokens": 0,
             "prompt_cache_miss_tokens": 67
@@ -248,14 +230,85 @@
           "format": "json_schema",
           "stream": false,
           "status": 200,
-          "latencyMs": 387,
+          "latencyMs": 443,
           "contentType": "application/json",
           "parsedOk": true,
           "contentPreview": "{\"ok\": true}",
           "usage": {
             "prompt_tokens": 91,
+            "completion_tokens": 46,
+            "total_tokens": 137,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 40
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 91
+          }
+        },
+        {
+          "model": "deepseek-flash",
+          "format": "json_schema",
+          "stream": true,
+          "status": 200,
+          "latencyMs": 81,
+          "firstChunkMs": 81,
+          "contentType": "text/event-stream; charset=utf-8",
+          "parsedOk": true,
+          "contentPreview": "{\"ok\": true}",
+          "usage": {
+            "prompt_tokens": 91,
+            "completion_tokens": 16,
+            "total_tokens": 107,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 10
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 91
+          }
+        },
+        {
+          "model": "deepseek-v4-pro",
+          "format": "json_object",
+          "stream": false,
+          "status": 200,
+          "latencyMs": 1113,
+          "contentType": "application/json",
+          "parsedOk": true,
+          "contentPreview": "{\"ok\": true}",
+          "usage": {
+            "prompt_tokens": 118,
+            "completion_tokens": 44,
+            "total_tokens": 162,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 38
+            },
+            "prompt_cache_hit_tokens": 0,
+            "prompt_cache_miss_tokens": 118
+          }
+        },
+        {
+          "model": "deepseek-v4-pro",
+          "format": "json_object",
+          "stream": true,
+          "status": 200,
+          "latencyMs": 99,
+          "firstChunkMs": 99,
+          "contentType": "text/event-stream; charset=utf-8",
+          "parsedOk": true,
+          "contentPreview": "{\"ok\": true}",
+          "usage": {
+            "prompt_tokens": 118,
             "completion_tokens": 23,
-            "total_tokens": 114,
+            "total_tokens": 141,
             "prompt_tokens_details": {
               "cached_tokens": 0
             },
@@ -263,77 +316,6 @@
               "reasoning_tokens": 17
             },
             "prompt_cache_hit_tokens": 0,
-            "prompt_cache_miss_tokens": 91
-          }
-        },
-        {
-          "model": "deepseek-flash",
-          "format": "json_schema",
-          "stream": true,
-          "status": 200,
-          "latencyMs": 98,
-          "firstChunkMs": 98,
-          "contentType": "text/event-stream; charset=utf-8",
-          "parsedOk": true,
-          "contentPreview": "{\"ok\":true}",
-          "usage": {
-            "prompt_tokens": 91,
-            "completion_tokens": 28,
-            "total_tokens": 119,
-            "prompt_tokens_details": {
-              "cached_tokens": 0
-            },
-            "completion_tokens_details": {
-              "reasoning_tokens": 22
-            },
-            "prompt_cache_hit_tokens": 0,
-            "prompt_cache_miss_tokens": 91
-          }
-        },
-        {
-          "model": "deepseek-v4-pro",
-          "format": "json_object",
-          "stream": false,
-          "status": 200,
-          "latencyMs": 1501,
-          "contentType": "application/json",
-          "parsedOk": true,
-          "contentPreview": "{\"ok\": true}",
-          "usage": {
-            "prompt_tokens": 118,
-            "completion_tokens": 47,
-            "total_tokens": 165,
-            "prompt_tokens_details": {
-              "cached_tokens": 0
-            },
-            "completion_tokens_details": {
-              "reasoning_tokens": 41
-            },
-            "prompt_cache_hit_tokens": 0,
-            "prompt_cache_miss_tokens": 118
-          }
-        },
-        {
-          "model": "deepseek-v4-pro",
-          "format": "json_object",
-          "stream": true,
-          "status": 200,
-          "latencyMs": 79,
-          "firstChunkMs": 79,
-          "contentType": "text/event-stream; charset=utf-8",
-          "parsedOk": true,
-          "contentPreview": "{\"ok\": true}",
-          "usage": {
-            "prompt_tokens": 118,
-            "completion_tokens": 32,
-            "total_tokens": 150,
-            "prompt_tokens_details": {
-              "cached_tokens": 0
-            },
-            "completion_tokens_details": {
-              "reasoning_tokens": 26
-            },
-            "prompt_cache_hit_tokens": 0,
             "prompt_cache_miss_tokens": 118
           }
         },
@@ -342,19 +324,19 @@
           "format": "json_schema",
           "stream": false,
           "status": 200,
-          "latencyMs": 1116,
+          "latencyMs": 1327,
           "contentType": "application/json",
           "parsedOk": true,
           "contentPreview": "{\"ok\": true}",
           "usage": {
             "prompt_tokens": 144,
-            "completion_tokens": 41,
-            "total_tokens": 185,
+            "completion_tokens": 31,
+            "total_tokens": 175,
             "prompt_tokens_details": {
               "cached_tokens": 128
             },
             "completion_tokens_details": {
-              "reasoning_tokens": 35
+              "reasoning_tokens": 25
             },
             "prompt_cache_hit_tokens": 128,
             "prompt_cache_miss_tokens": 16
@@ -365,20 +347,20 @@
           "format": "json_schema",
           "stream": true,
           "status": 200,
-          "latencyMs": 108,
-          "firstChunkMs": 108,
+          "latencyMs": 143,
+          "firstChunkMs": 143,
           "contentType": "text/event-stream; charset=utf-8",
           "parsedOk": true,
           "contentPreview": "{\"ok\": true}",
           "usage": {
             "prompt_tokens": 144,
-            "completion_tokens": 65,
-            "total_tokens": 209,
+            "completion_tokens": 25,
+            "total_tokens": 169,
             "prompt_tokens_details": {
               "cached_tokens": 128
             },
             "completion_tokens_details": {
-              "reasoning_tokens": 59
+              "reasoning_tokens": 19
             },
             "prompt_cache_hit_tokens": 128,
             "prompt_cache_miss_tokens": 16
@@ -394,10 +376,10 @@
         "responses": [
           {
             "status": 200,
-            "latencyMs": 1259,
+            "latencyMs": 1562,
             "json": {
               "success": true,
-              "bank_id": "mem-h4-smoke-mxoxkc67",
+              "bank_id": "mem-h4-smoke-mxoxqmh7",
               "items_count": 1,
               "async": false,
               "operation_id": null,
@@ -407,45 +389,45 @@
                 "output_tokens": 259,
                 "total_tokens": 3891,
                 "cached_tokens": 3456,
-                "thoughts_tokens": 70
+                "thoughts_tokens": 113
               }
             }
           },
           {
             "status": 200,
-            "latencyMs": 1195,
+            "latencyMs": 1218,
             "json": {
               "success": true,
-              "bank_id": "mem-h4-smoke-mxoxkc67",
+              "bank_id": "mem-h4-smoke-mxoxqmh7",
               "items_count": 1,
               "async": false,
               "operation_id": null,
               "operation_ids": null,
               "usage": {
                 "input_tokens": 3611,
-                "output_tokens": 212,
-                "total_tokens": 3823,
+                "output_tokens": 172,
+                "total_tokens": 3783,
                 "cached_tokens": 3456,
-                "thoughts_tokens": 67
+                "thoughts_tokens": 101
               }
             }
           },
           {
             "status": 200,
-            "latencyMs": 825,
+            "latencyMs": 1022,
             "json": {
               "success": true,
-              "bank_id": "mem-h4-smoke-mxoxkc67",
+              "bank_id": "mem-h4-smoke-mxoxqmh7",
               "items_count": 1,
               "async": false,
               "operation_id": null,
               "operation_ids": null,
               "usage": {
                 "input_tokens": 3610,
-                "output_tokens": 130,
-                "total_tokens": 3740,
+                "output_tokens": 137,
+                "total_tokens": 3747,
                 "cached_tokens": 3456,
-                "thoughts_tokens": 37
+                "thoughts_tokens": 68
               }
             }
           }
@@ -454,7 +436,7 @@
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 95,
+            "durationMs": 180,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_object",
@@ -463,7 +445,7 @@
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 99,
+            "durationMs": 85,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_object",
@@ -472,7 +454,7 @@
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 123,
+            "durationMs": 228,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_object",
@@ -481,7 +463,7 @@
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 94,
+            "durationMs": 72,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_object",
@@ -490,7 +472,7 @@
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 126,
+            "durationMs": 88,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_object",
@@ -504,21 +486,21 @@
             "output_tokens": 259,
             "total_tokens": 3891,
             "cached_tokens": 3456,
-            "thoughts_tokens": 70
+            "thoughts_tokens": 113
           },
           {
             "input_tokens": 3611,
-            "output_tokens": 212,
-            "total_tokens": 3823,
+            "output_tokens": 172,
+            "total_tokens": 3783,
             "cached_tokens": 3456,
-            "thoughts_tokens": 67
+            "thoughts_tokens": 101
           },
           {
             "input_tokens": 3610,
-            "output_tokens": 130,
-            "total_tokens": 3740,
+            "output_tokens": 137,
+            "total_tokens": 3747,
             "cached_tokens": 3456,
-            "thoughts_tokens": 37
+            "thoughts_tokens": 68
           }
         ]
       }
@@ -526,13 +508,13 @@
     {
       "id": "retain_metadata_expires_at_landing",
       "status": "pass",
-      "detail": "expires_at landed in fact.metadata.expires_at (3 facts from h4-bot-mxoxkc67); GET document document_metadata.expires_at=2026-12-20; no top-level fact.expires_at",
+      "detail": "expires_at landed in fact.metadata.expires_at (3 facts from h4-bot-mxoxqmh7); GET document document_metadata.expires_at=2026-12-20; no top-level fact.expires_at",
       "data": {
         "bot_facts": [
           {
-            "id": "5b42c6d9-edd8-4db1-a148-d52675939c07",
+            "id": "00cee2a1-96e8-4b96-9901-5a3cab11b1cf",
             "text": "The smoke user owns a cat named Miso. | Involving: smoke user",
-            "document_id": "h4-bot-mxoxkc67",
+            "document_id": "h4-bot-mxoxqmh7",
             "tags": [
               "scope:bot"
             ],
@@ -579,9 +561,9 @@
             "state": "valid"
           },
           {
-            "id": "4ee874f4-4a13-4b40-8b20-05d2c36b0366",
+            "id": "aac9b9ee-7593-4dbb-9301-b694e1d95bf6",
             "text": "The smoke user prefers concise replies in Chinese. | Involving: smoke user",
-            "document_id": "h4-bot-mxoxkc67",
+            "document_id": "h4-bot-mxoxqmh7",
             "tags": [
               "scope:bot"
             ],
@@ -628,9 +610,9 @@
             "state": "valid"
           },
           {
-            "id": "75bd9cd8-dc2f-4fce-8164-f431071cd9b1",
+            "id": "0ab030e6-92f5-4c4f-8609-77137bc2cf8d",
             "text": "The smoke user's favorite tea is oolong. | Involving: smoke user",
-            "document_id": "h4-bot-mxoxkc67",
+            "document_id": "h4-bot-mxoxqmh7",
             "tags": [
               "scope:bot"
             ],
@@ -679,8 +661,8 @@
         ],
         "chat_facts": [
           {
-            "id": "7c02f9e8-7482-4d8c-9e98-305b1e4fc7fa",
-            "text": "The smoke user asked about tea. | When: Tuesday, December 15, 2026 | Involving: the smoke user",
+            "id": "3bd7b655-e8de-4717-9a78-194cc0307ddf",
+            "text": "The smoke user asked about tea. | Involving: smoke user",
             "tags": [
               "chat:t1",
               "scope:chat"
@@ -691,8 +673,8 @@
             }
           },
           {
-            "id": "74b3f1d3-c8e8-451a-b49a-daa187538b0d",
-            "text": "The chat smoke codeword is cobalt-heron-512.",
+            "id": "1a7af4dd-9695-4a7d-8823-193da53192a1",
+            "text": "The chat smoke codeword is cobalt-heron-512. | Identifies the chat smoke transcript's codeword.",
             "tags": [
               "chat:t1",
               "scope:chat"
@@ -705,8 +687,8 @@
         ],
         "log_facts": [
           {
-            "id": "f3820479-ef20-4155-ac3c-87240bc275bd",
-            "text": "The H4 contract smoke deployment check passed. | When: Tuesday, December 15, 2026 | Log scope smoke entry for H4",
+            "id": "750b864b-0169-4c4a-80d3-ce7075d823ec",
+            "text": "The H4 contract smoke deployment check passed. | When: Tuesday, December 15, 2026 | Recorded as the H4 log scope smoke entry for that date.",
             "tags": [
               "day:2026-12-15",
               "scope:log"
@@ -765,29 +747,29 @@
     {
       "id": "hindsight_real_consolidation",
       "status": "pass",
-      "detail": "consolidate HTTP 200; operation completed in 926ms; observations=5; llm calls=1",
+      "detail": "consolidate HTTP 200; operation completed in 2463ms; observations=7; llm calls=1",
       "latencyMs": 2,
       "data": {
         "consolidate": {
-          "operation_id": "c3b41d2b-ec29-46df-90ec-739bba4e0393",
+          "operation_id": "29184e57-c0b0-499a-9c8b-4a05b241c536",
           "deduplicated": true
         },
         "operation": {
-          "operationId": "c3b41d2b-ec29-46df-90ec-739bba4e0393",
+          "operationId": "29184e57-c0b0-499a-9c8b-4a05b241c536",
           "status": "completed",
-          "elapsedMs": 926,
-          "attempts": 4,
+          "elapsedMs": 2463,
+          "attempts": 9,
           "operation": {
-            "operation_id": "c3b41d2b-ec29-46df-90ec-739bba4e0393",
+            "operation_id": "29184e57-c0b0-499a-9c8b-4a05b241c536",
             "status": "completed",
             "operation_type": "consolidation",
-            "id": "c3b41d2b-ec29-46df-90ec-739bba4e0393",
+            "id": "29184e57-c0b0-499a-9c8b-4a05b241c536",
             "task_type": "consolidation",
             "mental_model_id": null,
-            "created_at": "2026-12-15T16:43:31.246508+00:00",
-            "updated_at": "2026-12-15T16:43:32.896536+00:00",
-            "started_at": "2026-12-15T16:43:32.887414+00:00",
-            "completed_at": "2026-12-15T16:43:32.896536+00:00",
+            "created_at": "2026-12-15T16:48:24.953294+00:00",
+            "updated_at": "2026-12-15T16:48:28.251459+00:00",
+            "started_at": "2026-12-15T16:48:28.243786+00:00",
+            "completed_at": "2026-12-15T16:48:28.251459+00:00",
             "error_message": null,
             "retry_count": 0,
             "next_retry_at": null,
@@ -800,8 +782,8 @@
         },
         "observations": [
           {
-            "id": "4dced1c2-ad62-4d66-9915-aa0a4f5797fb",
-            "text": "The H4 contract smoke deployment check passed on Tuesday, December 15, 2026.",
+            "id": "705df275-1836-42bb-805c-d35a426e595a",
+            "text": "The H4 contract smoke deployment check passed on Tuesday, 15 December 2026.",
             "tags": [
               "day:2026-12-15",
               "scope:log"
@@ -810,8 +792,18 @@
             "metadata": {}
           },
           {
-            "id": "a86ef716-7901-4c60-9934-6601bb3e1cf8",
-            "text": "The chat smoke codeword is cobalt-heron-512.",
+            "id": "92e91796-0695-4f56-8be4-76eb5c3eb714",
+            "text": "The H4 contract smoke check was recorded as the H4 log scope smoke entry for that date.",
+            "tags": [
+              "day:2026-12-15",
+              "scope:log"
+            ],
+            "proof_count": 1,
+            "metadata": {}
+          },
+          {
+            "id": "2ceb6461-5351-4945-b968-8a9c152a02b0",
+            "text": "The smoke user asked about tea.",
             "tags": [
               "chat:t1",
               "scope:chat"
@@ -820,7 +812,17 @@
             "metadata": {}
           },
           {
-            "id": "9e64f661-16c6-412c-81a3-f2996a1f5e77",
+            "id": "7522ed35-f843-4174-a2bc-26261aa36d6c",
+            "text": "The chat smoke transcript's codeword is cobalt-heron-512.",
+            "tags": [
+              "chat:t1",
+              "scope:chat"
+            ],
+            "proof_count": 1,
+            "metadata": {}
+          },
+          {
+            "id": "353ad874-34c3-49f5-985e-be730bcc6071",
             "text": "The smoke user owns a cat named Miso.",
             "tags": [
               "scope:bot"
@@ -829,7 +831,7 @@
             "metadata": {}
           },
           {
-            "id": "1671ffeb-67e0-4268-80c2-2b72ce4af2e8",
+            "id": "87a12ece-a270-48a5-8062-fd776ea9c3a2",
             "text": "The smoke user prefers concise replies in Chinese.",
             "tags": [
               "scope:bot"
@@ -838,7 +840,7 @@
             "metadata": {}
           },
           {
-            "id": "a5a7bcae-cd1e-44d9-b604-eb42ad188cde",
+            "id": "d7f3e368-c0c3-46d5-bd04-00af7820db91",
             "text": "The smoke user's favorite tea is oolong.",
             "tags": [
               "scope:bot"
@@ -851,7 +853,7 @@
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 126,
+            "durationMs": 80,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_object",
@@ -863,25 +865,25 @@
     {
       "id": "hindsight_real_reflect",
       "status": "pass",
-      "detail": "reflect HTTP 200; text length=154; mentions oolong=true; llm calls=6",
-      "latencyMs": 8126,
+      "detail": "reflect HTTP 200; text length=242; mentions oolong=true; llm calls=4",
+      "latencyMs": 3415,
       "data": {
         "status": 200,
-        "text_preview": "The smoke user's favorite tea is **oolong**, and their preferred reply language is **Chinese** — specifically, they prefer **concise replies in Chinese**.",
+        "text_preview": "**Smoke user's preferences**\n\n- **Favorite tea:** oolong\n- **Preferred reply language:** Chinese — specifically, concise replies in Chinese\n\nBoth facts are recorded in the smoke user's profile (retained 2026-12-15 10:00, expiring 2026-12-20).",
         "mentions_oolong": true,
         "based_on_memory_count": 4,
         "usage": {
-          "input_tokens": 19311,
-          "output_tokens": 189,
-          "total_tokens": 19500,
-          "cached_tokens": 13696,
-          "thoughts_tokens": 105
+          "input_tokens": 19305,
+          "output_tokens": 228,
+          "total_tokens": 19533,
+          "cached_tokens": 13184,
+          "thoughts_tokens": 309
         },
         "llmCalls": [
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 90,
+            "durationMs": 97,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_schema",
@@ -890,7 +892,7 @@
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 110,
+            "durationMs": 84,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_schema",
@@ -899,7 +901,7 @@
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 115,
+            "durationMs": 78,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_schema",
@@ -908,25 +910,7 @@
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 85,
-            "model": "deepseek-flash",
-            "stream": false,
-            "responseFormat": "json_schema",
-            "maxTokens": 1024
-          },
-          {
-            "attempt": 1,
-            "status": 200,
-            "durationMs": 108,
-            "model": "deepseek-flash",
-            "stream": false,
-            "responseFormat": "json_schema",
-            "maxTokens": 1024
-          },
-          {
-            "attempt": 1,
-            "status": 200,
-            "durationMs": 81,
+            "durationMs": 75,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_schema",
@@ -938,12 +922,12 @@
     {
       "id": "pages_get",
       "status": "pass",
-      "detail": "create page HTTP 201; tree HTTP 200; GET page HTTP 200; body length=1642; refresh operation=completed",
+      "detail": "create page HTTP 201; tree HTTP 200; GET page HTTP 200; body length=1059; refresh operation=completed",
       "data": {
         "create": {
-          "page_id": "kp-d2dcb8b8eae74758bb5879cf7fc36379",
-          "mental_model_id": "mm-d0c93bb584e6409bb474665e76ac40fe",
-          "operation_id": "5e6b557f-b42d-49ba-9858-652e1c1ebfcc"
+          "page_id": "kp-03df397442ea4851895f246a5e1fda63",
+          "mental_model_id": "mm-09a97f1e21154acb806ba8eddba3dada",
+          "operation_id": "492ee185-329a-4552-9295-6fd68a94f66f"
         },
         "tree_status": 200,
         "tree_roots": 1,
@@ -962,23 +946,23 @@
         "page_tags": [
           "scope:bot"
         ],
-        "page_body_preview": "## Smoke User — Durable Facts and Preferences\n\nThe record for the smoke user contains three durable items, all retained at the same time (2026-12-15 10:00) and all marked fresh/up to date as of the current date (2026-12-15). No conflicts or later superseding statements exist among them.\n\n### Facts on record\n\n| Item | Value | Retained |\n|---|---|---|\n| Preferred reply style / language | Concise replies, in Chinese | 2026-12-15 10:00 |\n| Pet | Owns a cat named Miso | 2026-12-15 10:00 |\n| Favourite",
+        "page_body_preview": "The smoke user's durable record is small and consistent: three consolidated facts, all retained on 2026-12-15 and none of them contradicted or superseded by anything later. There are no conflicting values to reconcile, so no derivation is needed — the three facts simply stand as stated.\n\n## Preferences\n\n- **Language and style:** prefers concise replies in Chinese. This is the one explicit communication preference on record.\n- **Tea:** favorite tea is oolong.\n\n## Personal facts\n\n- **Pet:** owns a",
         "page_refresh_operation": {
-          "operationId": "5e6b557f-b42d-49ba-9858-652e1c1ebfcc",
+          "operationId": "492ee185-329a-4552-9295-6fd68a94f66f",
           "status": "completed",
-          "elapsedMs": 5860,
-          "attempts": 20,
+          "elapsedMs": 4931,
+          "attempts": 17,
           "operation": {
-            "operation_id": "5e6b557f-b42d-49ba-9858-652e1c1ebfcc",
+            "operation_id": "492ee185-329a-4552-9295-6fd68a94f66f",
             "status": "completed",
             "operation_type": "refresh_mental_model",
-            "id": "5e6b557f-b42d-49ba-9858-652e1c1ebfcc",
+            "id": "492ee185-329a-4552-9295-6fd68a94f66f",
             "task_type": "refresh_mental_model",
-            "mental_model_id": "mm-d0c93bb584e6409bb474665e76ac40fe",
-            "created_at": "2026-12-15T16:43:41.172915+00:00",
-            "updated_at": "2026-12-15T16:43:47.002115+00:00",
-            "started_at": "2026-12-15T16:43:41.476059+00:00",
-            "completed_at": "2026-12-15T16:43:47.002115+00:00",
+            "mental_model_id": "mm-09a97f1e21154acb806ba8eddba3dada",
+            "created_at": "2026-12-15T16:48:31.901046+00:00",
+            "updated_at": "2026-12-15T16:48:36.618227+00:00",
+            "started_at": "2026-12-15T16:48:32.289064+00:00",
+            "completed_at": "2026-12-15T16:48:36.618227+00:00",
             "error_message": null,
             "retry_count": 0,
             "next_retry_at": null,
@@ -986,7 +970,7 @@
             "result_metadata": {
               "name": "Core memory",
               "outcome": "content_written",
-              "content_len": 1642,
+              "content_len": 1059,
               "failure_reason": null,
               "based_on_counts": {
                 "world": 0,
@@ -996,7 +980,7 @@
                 "observation": 3,
                 "mental-models": 0
               },
-              "mental_model_id": "mm-d0c93bb584e6409bb474665e76ac40fe",
+              "mental_model_id": "mm-09a97f1e21154acb806ba8eddba3dada",
               "delta_ops_applied": 0,
               "delta_ops_skipped": 0,
               "populated_content": true
@@ -1014,7 +998,7 @@
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 115,
+            "durationMs": 84,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_schema",
@@ -1023,7 +1007,7 @@
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 83,
+            "durationMs": 91,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_schema",
@@ -1032,7 +1016,7 @@
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 77,
+            "durationMs": 150,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_schema",
@@ -1041,7 +1025,7 @@
           {
             "attempt": 1,
             "status": 200,
-            "durationMs": 77,
+            "durationMs": 78,
             "model": "deepseek-flash",
             "stream": false,
             "responseFormat": "json_schema",
@@ -1053,27 +1037,27 @@
     {
       "id": "adapter_http_client_real_roundtrip",
       "status": "pass",
-      "detail": "H2 createHindsightClient -> listMemories=11, listDocuments=3, getDocument=true, pageTree roots=1, getPage=true, recall items=3",
-      "latencyMs": 40,
+      "detail": "H2 createHindsightClient -> listMemories=13, listDocuments=3, getDocument=true, pageTree roots=1, getPage=true, recall items=3",
+      "latencyMs": 60,
       "data": {
-        "list_memories_count": 11,
+        "list_memories_count": 13,
         "list_documents_count": 3,
-        "document_id": "h4-bot-mxoxkc67",
+        "document_id": "h4-bot-mxoxqmh7",
         "page_tree_roots": 1,
-        "page_id": "kp-d2dcb8b8eae74758bb5879cf7fc36379",
+        "page_id": "kp-03df397442ea4851895f246a5e1fda63",
         "recall_items": [
           {
-            "id": "a5a7bcae-cd1e-44d9-b604-eb42ad188cde",
+            "id": "d7f3e368-c0c3-46d5-bd04-00af7820db91",
             "type": "observation",
             "text": "The smoke user's favorite tea is oolong."
           },
           {
-            "id": "1671ffeb-67e0-4268-80c2-2b72ce4af2e8",
+            "id": "87a12ece-a270-48a5-8062-fd776ea9c3a2",
             "type": "observation",
             "text": "The smoke user prefers concise replies in Chinese."
           },
           {
-            "id": "9e64f661-16c6-412c-81a3-f2996a1f5e77",
+            "id": "353ad874-34c3-49f5-985e-be730bcc6071",
             "type": "observation",
             "text": "The smoke user owns a cat named Miso."
           }
@@ -1087,7 +1071,7 @@
       "data": {
         "bot": [
           {
-            "id": "a5a7bcae-cd1e-44d9-b604-eb42ad188cde",
+            "id": "d7f3e368-c0c3-46d5-bd04-00af7820db91",
             "type": "observation",
             "text": "The smoke user's favorite tea is oolong.",
             "tags": [
@@ -1098,7 +1082,7 @@
             "proof_count": 1
           },
           {
-            "id": "1671ffeb-67e0-4268-80c2-2b72ce4af2e8",
+            "id": "87a12ece-a270-48a5-8062-fd776ea9c3a2",
             "type": "observation",
             "text": "The smoke user prefers concise replies in Chinese.",
             "tags": [
@@ -1109,7 +1093,7 @@
             "proof_count": 1
           },
           {
-            "id": "9e64f661-16c6-412c-81a3-f2996a1f5e77",
+            "id": "353ad874-34c3-49f5-985e-be730bcc6071",
             "type": "observation",
             "text": "The smoke user owns a cat named Miso.",
             "tags": [
@@ -1122,9 +1106,9 @@
         ],
         "chat": [
           {
-            "id": "a86ef716-7901-4c60-9934-6601bb3e1cf8",
+            "id": "7522ed35-f843-4174-a2bc-26261aa36d6c",
             "type": "observation",
-            "text": "The chat smoke codeword is cobalt-heron-512.",
+            "text": "The chat smoke transcript's codeword is cobalt-heron-512.",
             "tags": [
               "chat:t1",
               "scope:chat"
@@ -1134,24 +1118,21 @@
             "proof_count": 1
           },
           {
-            "id": "7c02f9e8-7482-4d8c-9e98-305b1e4fc7fa",
-            "type": "world",
-            "text": "The smoke user asked about tea. | When: Tuesday, December 15, 2026 | Involving: the smoke user",
+            "id": "2ceb6461-5351-4945-b968-8a9c152a02b0",
+            "type": "observation",
+            "text": "The smoke user asked about tea.",
             "tags": [
               "chat:t1",
               "scope:chat"
             ],
-            "metadata": {
-              "origin": "h4-chat",
-              "chat_thread_id": "t1"
-            },
+            "metadata": {},
             "source_fact_ids": null,
-            "proof_count": null
+            "proof_count": 1
           }
         ],
         "bot_scope_cross_query": [
           {
-            "id": "1671ffeb-67e0-4268-80c2-2b72ce4af2e8",
+            "id": "87a12ece-a270-48a5-8062-fd776ea9c3a2",
             "type": "observation",
             "text": "The smoke user prefers concise replies in Chinese.",
             "tags": [
@@ -1162,7 +1143,7 @@
             "proof_count": 1
           },
           {
-            "id": "9e64f661-16c6-412c-81a3-f2996a1f5e77",
+            "id": "353ad874-34c3-49f5-985e-be730bcc6071",
             "type": "observation",
             "text": "The smoke user owns a cat named Miso.",
             "tags": [
@@ -1173,7 +1154,7 @@
             "proof_count": 1
           },
           {
-            "id": "a5a7bcae-cd1e-44d9-b604-eb42ad188cde",
+            "id": "d7f3e368-c0c3-46d5-bd04-00af7820db91",
             "type": "observation",
             "text": "The smoke user's favorite tea is oolong.",
             "tags": [
@@ -1189,13 +1170,25 @@
     {
       "id": "observation_scopes_day_glob",
       "status": "pass",
-      "detail": "day:2026-12-15 recall items=1 (raw=0, observations=1); day:2026-12-16 items=0",
+      "detail": "day:2026-12-15 recall items=2 (raw=0, observations=2); day:2026-12-16 items=0",
       "data": {
         "day15": [
           {
-            "id": "4dced1c2-ad62-4d66-9915-aa0a4f5797fb",
+            "id": "705df275-1836-42bb-805c-d35a426e595a",
             "type": "observation",
-            "text": "The H4 contract smoke deployment check passed on Tuesday, December 15, 2026.",
+            "text": "The H4 contract smoke deployment check passed on Tuesday, 15 December 2026.",
+            "tags": [
+              "day:2026-12-15",
+              "scope:log"
+            ],
+            "metadata": {},
+            "source_fact_ids": null,
+            "proof_count": 1
+          },
+          {
+            "id": "92e91796-0695-4f56-8be4-76eb5c3eb714",
+            "type": "observation",
+            "text": "The H4 contract smoke check was recorded as the H4 log scope smoke entry for that date.",
             "tags": [
               "day:2026-12-15",
               "scope:log"
@@ -1207,7 +1200,14 @@
         ],
         "day15_observation_tags": [
           {
-            "id": "4dced1c2-ad62-4d66-9915-aa0a4f5797fb",
+            "id": "705df275-1836-42bb-805c-d35a426e595a",
+            "tags": [
+              "day:2026-12-15",
+              "scope:log"
+            ]
+          },
+          {
+            "id": "92e91796-0695-4f56-8be4-76eb5c3eb714",
             "tags": [
               "day:2026-12-15",
               "scope:log"
@@ -1224,15 +1224,15 @@
     {
       "id": "delete_memory_observations",
       "status": "pass",
-      "detail": "memory=75bd9cd8-dc2f-4fce-8164-f431071cd9b1; before=3; DELETE status=200 deleted_count=1; after=2",
+      "detail": "memory=0ab030e6-92f5-4c4f-8609-77137bc2cf8d; before=3; DELETE status=200 deleted_count=1; after=2",
       "data": {
         "primary_fact": {
-          "id": "75bd9cd8-dc2f-4fce-8164-f431071cd9b1",
+          "id": "0ab030e6-92f5-4c4f-8609-77137bc2cf8d",
           "text": "The smoke user's favorite tea is oolong. | Involving: smoke user"
         },
         "observations_before": [
           {
-            "id": "a5a7bcae-cd1e-44d9-b604-eb42ad188cde",
+            "id": "d7f3e368-c0c3-46d5-bd04-00af7820db91",
             "type": "observation",
             "text": "The smoke user's favorite tea is oolong.",
             "tags": [
@@ -1243,7 +1243,7 @@
             "proof_count": 1
           },
           {
-            "id": "1671ffeb-67e0-4268-80c2-2b72ce4af2e8",
+            "id": "87a12ece-a270-48a5-8062-fd776ea9c3a2",
             "type": "observation",
             "text": "The smoke user prefers concise replies in Chinese.",
             "tags": [
@@ -1254,7 +1254,7 @@
             "proof_count": 1
           },
           {
-            "id": "9e64f661-16c6-412c-81a3-f2996a1f5e77",
+            "id": "353ad874-34c3-49f5-985e-be730bcc6071",
             "type": "observation",
             "text": "The smoke user owns a cat named Miso.",
             "tags": [
@@ -1270,7 +1270,7 @@
         },
         "observations_after": [
           {
-            "id": "1671ffeb-67e0-4268-80c2-2b72ce4af2e8",
+            "id": "87a12ece-a270-48a5-8062-fd776ea9c3a2",
             "type": "observation",
             "text": "The smoke user prefers concise replies in Chinese.",
             "tags": [
@@ -1281,7 +1281,7 @@
             "proof_count": 1
           },
           {
-            "id": "9e64f661-16c6-412c-81a3-f2996a1f5e77",
+            "id": "353ad874-34c3-49f5-985e-be730bcc6071",
             "type": "observation",
             "text": "The smoke user owns a cat named Miso.",
             "tags": [
@@ -1312,29 +1312,29 @@
     {
       "id": "external_import_schema_v1",
       "status": "pass",
-      "detail": "import bank config HTTP 200; upload HTTP 202; operation=completed; result facts_imported=20 documents_imported=1; facts list=20/20; exact fact text preserved=true; other LLM calls observed in import window=0",
+      "detail": "import bank config HTTP 200; upload HTTP 202; operation=completed; result facts_imported=20 documents_imported=1; facts list=20/20; exact fact text preserved=true; other LLM calls observed in import window=2",
       "data": {
         "upload_status": 202,
         "upload_response": {
-          "operation_id": "6ef50a14-36d0-4fef-8af2-0094d104c722",
+          "operation_id": "a4aa117c-e7b0-43ce-b371-03c3d067a63b",
           "status": "pending"
         },
         "operation": {
-          "operationId": "6ef50a14-36d0-4fef-8af2-0094d104c722",
+          "operationId": "a4aa117c-e7b0-43ce-b371-03c3d067a63b",
           "status": "completed",
-          "elapsedMs": 304,
+          "elapsedMs": 310,
           "attempts": 2,
           "operation": {
-            "operation_id": "6ef50a14-36d0-4fef-8af2-0094d104c722",
+            "operation_id": "a4aa117c-e7b0-43ce-b371-03c3d067a63b",
             "status": "completed",
             "operation_type": "import_documents",
-            "id": "6ef50a14-36d0-4fef-8af2-0094d104c722",
+            "id": "a4aa117c-e7b0-43ce-b371-03c3d067a63b",
             "task_type": "import_documents",
             "mental_model_id": null,
-            "created_at": "2026-12-15T16:43:47.308083+00:00",
-            "updated_at": "2026-12-15T16:43:47.603363+00:00",
-            "started_at": "2026-12-15T16:43:47.508172+00:00",
-            "completed_at": "2026-12-15T16:43:47.603363+00:00",
+            "created_at": "2026-12-15T16:48:37.143188+00:00",
+            "updated_at": "2026-12-15T16:48:37.212868+00:00",
+            "started_at": "2026-12-15T16:48:37.154914+00:00",
+            "completed_at": "2026-12-15T16:48:37.212868+00:00",
             "error_message": null,
             "retry_count": 0,
             "next_retry_at": null,
@@ -1388,7 +1388,7 @@
         },
         "exact_fact_text_preserved": true,
         "first_fact": {
-          "id": "004293b9-c4cd-49b6-8067-15beed4e507e",
+          "id": "14689f42-68cf-4284-8450-c5ccbb356579",
           "tags": [
             "scope:bot"
           ],
@@ -1396,31 +1396,31 @@
             "legacy": "memory-md",
             "origin": "archive",
             "expires_at": "2026-12-31",
-            "fact_index": "12"
+            "fact_index": "18"
           },
           "mentioned_at": "2026-12-15T00:00:00+00:00",
           "occurred_start": "2026-12-15T00:00:00+00:00",
-          "text": "Synthetic archive fact 12: project ember milestone code M-112 is owned by team T-3."
+          "text": "Synthetic archive fact 18: project cedar milestone code M-118 is owned by team T-4."
         },
-        "other_llm_calls_observed_in_import_window": 0
+        "other_llm_calls_observed_in_import_window": 2
       }
     },
     {
       "id": "recall_api_latency_sample",
       "status": "pass",
-      "detail": "200 sequential recall calls on synthetic imported corpus: failures=0, p50=94ms, p95=105ms",
+      "detail": "200 sequential recall calls on synthetic imported corpus: failures=0, p50=66ms, p95=79ms",
       "data": {
         "samples": 200,
         "failures": 0,
         "latency": {
           "count": 200,
           "min": 51,
-          "p50": 94,
-          "p95": 105,
-          "max": 115,
-          "mean": 86.2
+          "p50": 66,
+          "p95": 79,
+          "max": 84,
+          "mean": 67.4
         },
-        "avgResults": 26.4
+        "avgResults": 15
       }
     },
     {
@@ -1433,19 +1433,19 @@
         "hindsight_recall_api_reference": {
           "count": 200,
           "min": 51,
-          "p50": 94,
-          "p95": 105,
-          "max": 115,
-          "mean": 86.2
+          "p50": 66,
+          "p95": 79,
+          "max": 84,
+          "mean": 67.4
         }
       }
     },
     {
       "id": "tokens_absent_from_disk_and_logs",
       "status": "pass",
-      "detail": "scanned 3564 files under data dir home/logs; grant token hits=0; gateway token hits=0",
+      "detail": "scanned 3580 files under data dir home/logs; grant token hits=0; gateway token hits=0",
       "data": {
-        "filesScanned": 3564,
+        "filesScanned": 3580,
         "skippedLarge": 0,
         "hits": {
           "grantToken": [],
@@ -1463,12 +1463,12 @@
       "latency": {
         "count": 200,
         "min": 51,
-        "p50": 94,
-        "p95": 105,
-        "max": 115,
-        "mean": 86.2
+        "p50": 66,
+        "p95": 79,
+        "max": 84,
+        "mean": 67.4
       },
-      "avgResults": 26.4
+      "avgResults": 15
     }
   },
   "realVsMock": {
