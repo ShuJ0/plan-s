@@ -1,0 +1,359 @@
+{
+  "api_version": "1.3.2",
+  "health": {
+    "status": "healthy",
+    "database": "connected",
+    "db_acquire_ms": 0.3,
+    "db_pool_waiting": 0,
+    "db_pool_in_use": 0,
+    "db_pool_max": 100,
+    "db_pool_idle": 5
+  },
+  "banks": [
+    {
+      "bank": "user-p_aaaaaaaaaaaaaaaaaaaaaa",
+      "fact_count_reported": 1,
+      "documents_total": 1,
+      "documents": [
+        {
+          "id": "about-me",
+          "memory_unit_count": 1,
+          "tags": [
+            "scope:user"
+          ]
+        }
+      ],
+      "memories_total": 1,
+      "memories": [
+        {
+          "id": "a3c1bff7-7376-4aa9-8fbe-2f7e2f27cf91",
+          "document_id": "about-me",
+          "fact_type": "world",
+          "tags": [
+            "scope:user"
+          ],
+          "metadata": {
+            "line": "1",
+            "legacy": "about-me",
+            "source": "people/p_aaaaaaaaaaaaaaaaaaaaaa/about.json"
+          },
+          "mentioned_at": "2026-12-15T12:00:00+00:00",
+          "occurred_start": "2026-12-15T12:00:00+00:00",
+          "occurred_end": "2026-12-15T12:00:00+00:00",
+          "state": "valid"
+        }
+      ]
+    },
+    {
+      "bank": "user-owner",
+      "fact_count_reported": 2,
+      "documents_total": 2,
+      "documents": [
+        {
+          "id": "about-me",
+          "memory_unit_count": 1,
+          "tags": [
+            "scope:user"
+          ]
+        },
+        {
+          "id": "learned:learn-1",
+          "memory_unit_count": 1,
+          "tags": [
+            "scope:user",
+            "kind:learned"
+          ]
+        }
+      ],
+      "memories_total": 2,
+      "memories": [
+        {
+          "id": "362f79b4-dfd7-4323-b3ff-886634dbb87e",
+          "document_id": "about-me",
+          "fact_type": "world",
+          "tags": [
+            "scope:user"
+          ],
+          "metadata": {
+            "line": "1",
+            "legacy": "about-me",
+            "source": "config.profile.aboutMe"
+          },
+          "mentioned_at": "2026-12-01T00:00:00+00:00",
+          "occurred_start": "2026-12-01T00:00:00+00:00",
+          "occurred_end": "2026-12-01T00:00:00+00:00",
+          "state": "valid"
+        },
+        {
+          "id": "e458bdcc-5ba9-4261-84e9-589f49614827",
+          "document_id": "learned:learn-1",
+          "fact_type": "world",
+          "tags": [
+            "scope:user",
+            "kind:learned"
+          ],
+          "metadata": {
+            "bot_id": "scout",
+            "legacy": "profile-learned",
+            "bot_name": "Scout",
+            "learned_at": "2025-12-12T00:40:00.000Z",
+            "learned_id": "learn-1"
+          },
+          "mentioned_at": "2025-12-12T00:40:00+00:00",
+          "occurred_start": "2025-12-12T00:40:00+00:00",
+          "occurred_end": "2025-12-12T00:40:00+00:00",
+          "state": "valid"
+        }
+      ]
+    },
+    {
+      "bank": "mem-scout--room-r1",
+      "fact_count_reported": 1,
+      "documents_total": 1,
+      "documents": [
+        {
+          "id": "memory-md",
+          "memory_unit_count": 1,
+          "tags": [
+            "scope:bot"
+          ]
+        }
+      ],
+      "memories_total": 1,
+      "memories": [
+        {
+          "id": "0576f343-92b6-4cd8-999b-56661eacb9c8",
+          "document_id": "memory-md",
+          "fact_type": "world",
+          "tags": [
+            "scope:bot"
+          ],
+          "metadata": {
+            "line": "1",
+            "legacy": "memory-md",
+            "source": "MEMORY.md"
+          },
+          "mentioned_at": "2026-12-11T00:00:00+00:00",
+          "occurred_start": "2026-12-11T00:00:00+00:00",
+          "occurred_end": "2026-12-11T00:00:00+00:00",
+          "state": "valid"
+        }
+      ]
+    },
+    {
+      "bank": "mem-scout",
+      "fact_count_reported": 9,
+      "documents_total": 5,
+      "documents": [
+        {
+          "id": "archive",
+          "memory_unit_count": 1,
+          "tags": [
+            "scope:bot"
+          ]
+        },
+        {
+          "id": "log:2026-12-13",
+          "memory_unit_count": 2,
+          "tags": [
+            "scope:log",
+            "day:2026-12-13"
+          ]
+        },
+        {
+          "id": "memory-md",
+          "memory_unit_count": 3,
+          "tags": [
+            "scope:bot"
+          ]
+        },
+        {
+          "id": "thread:t-1",
+          "memory_unit_count": 1,
+          "tags": [
+            "scope:thread",
+            "tnote:t-1"
+          ]
+        },
+        {
+          "id": "topic:travel.md",
+          "memory_unit_count": 2,
+          "tags": [
+            "scope:bot"
+          ]
+        }
+      ],
+      "memories_total": 9,
+      "memories": [
+        {
+          "id": "327649e5-1dda-4559-a9b0-f61bcfb0d398",
+          "document_id": "memory-md",
+          "fact_type": "world",
+          "tags": [
+            "scope:bot"
+          ],
+          "metadata": {
+            "line": "7",
+            "legacy": "memory-md",
+            "source": "MEMORY.md",
+            "undated": "true"
+          },
+          "mentioned_at": "2026-12-15T12:00:00+00:00",
+          "occurred_start": "2026-12-15T12:00:00+00:00",
+          "occurred_end": "2026-12-15T12:00:00+00:00",
+          "state": "valid"
+        },
+        {
+          "id": "78c58149-f215-46c9-8c8c-39dcb30b11f1",
+          "document_id": "topic:travel.md",
+          "fact_type": "world",
+          "tags": [
+            "scope:bot"
+          ],
+          "metadata": {
+            "title": "合成主题",
+            "topic": "travel.md",
+            "legacy": "topic",
+            "source": "memory/travel.md",
+            "aliases": "[\"合成别名\",\"tea\"]",
+            "description": "合成测试主题描述"
+          },
+          "mentioned_at": "2026-12-15T12:00:00+00:00",
+          "occurred_start": "2026-12-15T12:00:00+00:00",
+          "occurred_end": "2026-12-15T12:00:00+00:00",
+          "state": "valid"
+        },
+        {
+          "id": "6358f323-77a2-4bee-b2da-8ca20d1c6a00",
+          "document_id": "log:2026-12-13",
+          "fact_type": "experience",
+          "tags": [
+            "scope:log",
+            "day:2026-12-13"
+          ],
+          "metadata": {
+            "day": "2026-12-13",
+            "time": "10:15",
+            "legacy": "memory-log",
+            "source": "memory/log/2026-12-13.md"
+          },
+          "mentioned_at": "2026-12-13T10:15:00+00:00",
+          "occurred_start": "2026-12-13T10:15:00+00:00",
+          "occurred_end": "2026-12-13T10:15:00+00:00",
+          "state": "valid"
+        },
+        {
+          "id": "d5223847-ff8d-43e3-975b-adcf19cb48aa",
+          "document_id": "log:2026-12-13",
+          "fact_type": "experience",
+          "tags": [
+            "scope:log",
+            "day:2026-12-13"
+          ],
+          "metadata": {
+            "day": "2026-12-13",
+            "time": "09:30",
+            "legacy": "memory-log",
+            "source": "memory/log/2026-12-13.md"
+          },
+          "mentioned_at": "2026-12-13T09:30:00+00:00",
+          "occurred_start": "2026-12-13T09:30:00+00:00",
+          "occurred_end": "2026-12-13T09:30:00+00:00",
+          "state": "valid"
+        },
+        {
+          "id": "489b235d-5958-445c-8c68-bd4ba4fbb46a",
+          "document_id": "thread:t-1",
+          "fact_type": "world",
+          "tags": [
+            "scope:thread",
+            "tnote:t-1"
+          ],
+          "metadata": {
+            "line": "1",
+            "legacy": "thread-notes",
+            "source": "memory/threads/t-1.md",
+            "threadId": "t-1"
+          },
+          "mentioned_at": "2026-12-12T00:00:00+00:00",
+          "occurred_start": "2026-12-12T00:00:00+00:00",
+          "occurred_end": "2026-12-12T00:00:00+00:00",
+          "state": "valid"
+        },
+        {
+          "id": "8e012f1a-f17a-4afc-b1b5-11a95f07cdaf",
+          "document_id": "topic:travel.md",
+          "fact_type": "world",
+          "tags": [
+            "scope:bot"
+          ],
+          "metadata": {
+            "title": "合成主题",
+            "topic": "travel.md",
+            "legacy": "topic",
+            "source": "memory/travel.md",
+            "aliases": "[\"合成别名\",\"tea\"]",
+            "description": "合成测试主题描述"
+          },
+          "mentioned_at": "2026-12-12T00:00:00+00:00",
+          "occurred_start": "2026-12-12T00:00:00+00:00",
+          "occurred_end": "2026-12-12T00:00:00+00:00",
+          "state": "valid"
+        },
+        {
+          "id": "231ee6d4-8f35-49ee-804a-d2bdb6bfda40",
+          "document_id": "memory-md",
+          "fact_type": "world",
+          "tags": [
+            "scope:bot"
+          ],
+          "metadata": {
+            "line": "6",
+            "legacy": "memory-md",
+            "source": "MEMORY.md"
+          },
+          "mentioned_at": "2026-12-11T00:00:00+00:00",
+          "occurred_start": "2026-12-11T00:00:00+00:00",
+          "occurred_end": "2026-12-11T00:00:00+00:00",
+          "state": "valid"
+        },
+        {
+          "id": "78be662c-09c8-4085-8140-9e9eb5410ab0",
+          "document_id": "memory-md",
+          "fact_type": "world",
+          "tags": [
+            "scope:bot"
+          ],
+          "metadata": {
+            "line": "3",
+            "legacy": "memory-md",
+            "source": "MEMORY.md",
+            "expires_at": "2026-12-20"
+          },
+          "mentioned_at": "2026-12-10T00:00:00+00:00",
+          "occurred_start": "2026-12-10T00:00:00+00:00",
+          "occurred_end": "2026-12-10T00:00:00+00:00",
+          "state": "valid"
+        },
+        {
+          "id": "4ce7a381-d018-4eb5-82a4-ef9164dacf5f",
+          "document_id": "archive",
+          "fact_type": "world",
+          "tags": [
+            "scope:bot"
+          ],
+          "metadata": {
+            "line": "1",
+            "legacy": "archive",
+            "origin": "archive",
+            "source": "memory/archive.md"
+          },
+          "mentioned_at": "2026-11-01T00:00:00+00:00",
+          "occurred_start": "2026-11-01T00:00:00+00:00",
+          "occurred_end": "2026-11-01T00:00:00+00:00",
+          "state": "valid"
+        }
+      ]
+    }
+  ]
+}
