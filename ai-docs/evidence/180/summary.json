@@ -1,0 +1,38 @@
+{
+  "ticket": 180,
+  "baseline": "d18628aaae9da522c8f57c4edc9eb4b1a37810e1",
+  "scope": {
+    "command": "git log --no-merges --grep='^fix' -i -61 --format='%H%x09%ad%x09%s' --date=short d18628aa",
+    "totalFixCommitsAtBaseline": 72,
+    "ledgerFixCommits": 61,
+    "excludedOlderFixCommits": 11,
+    "note": "newest 61 non-merge fix commits at d18628aa; older 11 in older.json"
+  },
+  "counts": {
+    "total": 61,
+    "逻辑": 17,
+    "wiring": 22,
+    "env": 22,
+    "attributable": 12
+  },
+  "attributableIds": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "A11",
+    "A12"
+  ],
+  "categoryRulePriority": [
+    "env (build/CI/packaging/OS/toolchain/lint guard)",
+    "wiring (connections/renames/retirements/i18n/test-golden alignment)",
+    "逻辑 (runtime decision/state invariant)"
+  ],
+  "reproLog": "ai-docs/evidence/180/repro-run.txt"
+}
