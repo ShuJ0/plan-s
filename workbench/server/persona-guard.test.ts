@@ -60,6 +60,28 @@ describe("real standing instructions render behind the role card", () => {
 
 });
 
+describe("blank-profile persona fallback", () => {
+  it("gives an empty-profile bot a positive role sentence and a behavior boundary", () => {
+    const persona = botPersona({ name: "Kiwi", title: "", description: "", soul: "" });
+    expect(persona.split("\n")[0]).toBe("# Kiwi");
+    expect(persona).toContain("Kiwi 是 Workbench 里的一个角色，以 Kiwi 的身份说话。");
+    expect(persona).toContain("不自称 AI、人工智能、语言模型、大模型、智能体、机器人、程序、工具或通用助手");
+    expect(persona).toContain("也不自称帮你或为你处理各种任务");
+    expect(persona).not.toMatch(BANNED_IDENTITY);
+    expect(persona).not.toMatch(/Chief|部门|军师|管理员|执行者|统筹/);
+    expect(persona).toBe(botPersona({ name: "Kiwi", title: " ", description: "\n", soul: "\t" }));
+  });
+
+  it("keeps the role card whenever title, description or soul is present", () => {
+    expect(botPersona({ name: "Kiwi", title: "Writer" })).toBe("# Kiwi\nRole: Writer.");
+    expect(botPersona({ name: "Kiwi", description: "Writes." })).toBe("# Kiwi\nAbout: Writes.");
+    expect(botPersona({ name: "Kiwi", title: "", description: "", soul: "Standing." })).toBe("# Kiwi");
+    const seeded = botPersona({ name: "Workbench", title: "", description: "", soul: "" });
+    expect(seeded).toContain("# Workbench\nWorkbench 是 Workbench 里的一个角色");
+    expect(seeded).not.toMatch(BANNED_IDENTITY);
+  });
+});
+
 describe("source guard for prompt builders", () => {
   const builders = [
     "./system-prompt.ts",

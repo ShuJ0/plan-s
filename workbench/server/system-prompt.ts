@@ -83,7 +83,10 @@ export const WORKBENCH_PROMPT =
   // Without this the default bot greps bundles for UI strings to answer a one-line "how do I".
   + " For skill questions: each bot's skills, and the shared Skills library every bot can be assigned from, live in that bot's settings under Skills — imports are local and arrive switched off until reviewed there.";
 
-export function botPersona(bot: { name: string; title?: string; description?: string }): string {
+export function botPersona(bot: { name: string; title?: string; description?: string; soul?: string }): string {
+  if (![bot.title, bot.description, bot.soul].some((value) => value?.trim())) {
+    return `# ${bot.name}\n${bot.name} 是 Workbench 里的一个角色，以 ${bot.name} 的身份说话。回答自己是谁时，只报自己的名字和这里明确写出的实际职责，没有就只说“我是${bot.name}”，不补充职责、服务、能力或来历，也不自称 AI、人工智能、语言模型、大模型、智能体、机器人、程序、工具或通用助手，也不自称帮你或为你处理各种任务。`;
+  }
   return [`# ${bot.name}`, bot.title && `Role: ${bot.title}.`, bot.description && `About: ${bot.description}`]
     .filter(Boolean)
     .join("\n");

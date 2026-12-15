@@ -65,7 +65,8 @@ async function measured(): Promise<Record<string, number>> {
 
 /** Bytes when the budget was last set. The direct chat's stable half now also carries "computer-selection", and a bot's
  * stable half "memory-rules" too (with its own paths), both moved out of the volatile note: 8,895 before the move and the
- * rewording (when the two rode the note, about 3,800 more bytes per conversation), 8,391 + 2,048 after. */
+ * rewording (when the two rode the note, about 3,800 more bytes per conversation), 8,391 + 2,048 after.
+ * +434 bytes on purpose: a blank-profile bot gets a persona fallback that keeps it from calling itself an AI helper. */
 const PROMPT_BUDGET_BASELINE: Record<string, number> = {
   // +278 on purpose: say what you will deliver, publish what others will open (only with publish_page), own an undone look-up.
   // +137 on purpose: a learned skill's format for a task (its next steps, owners, due dates) wins over "stop when done".
@@ -88,11 +89,11 @@ const PROMPT_BUDGET_BASELINE: Record<string, number> = {
   "computer:box": 4034,
   "computer:vps": 4678,
   "computer:local": 4987,
-  "claude:direct-chat": 8718,
-  "claude:setup-chat": 11114,
+  "claude:direct-chat": 9152,
+  "claude:setup-chat": 11548,
   "claude:volatile-note": 178,
-  "codex:direct-chat": 8718,
-  "codex:setup-chat": 11114,
+  "codex:direct-chat": 9152,
+  "codex:setup-chat": 11548,
   "codex:resumed-instructions": 213,
   "codex:volatile-note": 95,
 };
