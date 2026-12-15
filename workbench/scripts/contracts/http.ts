@@ -33,7 +33,9 @@ function walkSources(dir: string, out: string[] = []): string[] {
 
 function clientCalls(workbenchRoot: string): ClientCall[] {
   const calls: ClientCall[] = [];
-  for (const file of walkSources(join(workbenchRoot, "src"))) {
+  const sourceFiles = walkSources(join(workbenchRoot, "src")).sort((a, b) =>
+    relative(workbenchRoot, a).split("\\").join("/") < relative(workbenchRoot, b).split("\\").join("/") ? -1 : 1);
+  for (const file of sourceFiles) {
     const source = readFileSync(file, "utf8");
     if (!source.includes("api(")) continue;
     const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, file.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
