@@ -1,0 +1,39 @@
+{
+  "zeroReferenceExports": 318,
+  "verdict": {
+    "死": 289,
+    "待证": 28,
+    "可达": 1
+  },
+  "kind": {
+    "function": 163,
+    "const": 66,
+    "type": 79,
+    "class": 1,
+    "reexport": 2,
+    "default": 1,
+    "interface": 6
+  },
+  "moduleStatus": {
+    "动态目标（仅测试/脚本）": 1,
+    "入口闭包内": 238,
+    "孤儿模块（无入边）": 52,
+    "仅类型引用（生产 7 个文件）": 5,
+    "入口/注册表": 1,
+    "仅测试引用模块（1 个测试文件）": 6,
+    "仅测试引用模块（2 个测试文件）": 2,
+    "入口闭包外（有生产入边但未从入口到达）": 13
+  },
+  "channels": {
+    "entry": [
+      "server/drivers/pi-mcp-extension.ts#default"
+    ],
+    "dynamicImport": 1559,
+    "registry": [
+      "server/drivers/pi-mcp-extension.ts#default"
+    ],
+    "localeKeyExact": []
+  },
+  "out": "/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/d44a3baa-c170-4d82-a7f3-c446b65e28d8/t-179/ai-docs/evidence/179",
+  "doc": "/Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/d44a3baa-c170-4d82-a7f3-c446b65e28d8/t-179/docs/dead-code.md"
+}

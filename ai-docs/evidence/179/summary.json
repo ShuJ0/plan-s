@@ -1,0 +1,3666 @@
+{
+  "ticket": 179,
+  "baseline": "main@dbae2e1dbd7c0564fa3ab8305c28044c293bba5f",
+  "scope": {
+    "sourceDirs": [
+      "server",
+      "shared",
+      "src",
+      "electron",
+      "scripts",
+      "evals",
+      "cloudflare",
+      "deploy",
+      "skills",
+      "build"
+    ],
+    "extensions": [
+      ".ts",
+      ".tsx",
+      ".mjs",
+      ".js",
+      ".cjs"
+    ],
+    "excludes": [
+      "node_modules",
+      "dist",
+      ".git",
+      "tests/fixtures/goldens as export definitions",
+      "third_party"
+    ],
+    "note": "Zero-reference = the identifier text occurs at most once across scanned source files (comments/strings included, so the count is conservative); anonymous default function/class declarations count as zero-name exports; declaration files (.d.mts) are outside the export scan."
+  },
+  "counts": {
+    "sourceFiles": 7558,
+    "productionFiles": 3848,
+    "exportedDeclarations": 23498,
+    "zeroReferenceExports": 318,
+    "verdict": {
+      "死": 289,
+      "待证": 28,
+      "可达": 1
+    },
+    "kind": {
+      "function": 163,
+      "const": 66,
+      "type": 79,
+      "class": 1,
+      "reexport": 2,
+      "default": 1,
+      "interface": 6
+    },
+    "moduleStatus": {
+      "动态目标（仅测试/脚本）": 1,
+      "入口闭包内": 238,
+      "孤儿模块（无入边）": 52,
+      "仅类型引用（生产 7 个文件）": 5,
+      "入口/注册表": 1,
+      "仅测试引用模块（1 个测试文件）": 6,
+      "仅测试引用模块（2 个测试文件）": 2,
+      "入口闭包外（有生产入边但未从入口到达）": 13
+    }
+  },
+  "channels": {
+    "entry": {
+      "count": 57,
+      "files": [
+        {
+          "file": "scripts/clean.mjs",
+          "reason": "package.json scripts.clean"
+        },
+        {
+          "file": "scripts/install-git-hooks.mjs",
+          "reason": "package.json scripts.prepare"
+        },
+        {
+          "file": "scripts/check-skin-contrast.mjs",
+          "reason": "package.json scripts.check:contrast"
+        },
+        {
+          "file": "scripts/check-layer-imports.mjs",
+          "reason": "package.json scripts.check:layers"
+        },
+        {
+          "file": "scripts/doctor.mjs",
+          "reason": "package.json scripts.dev:doctor"
+        },
+        {
+          "file": "scripts/generate-locale.mjs",
+          "reason": "package.json scripts.i18n:check"
+        },
+        {
+          "file": "server/openmausbot.ts",
+          "reason": "package.json scripts.pair"
+        },
+        {
+          "file": "server/dev-server.ts",
+          "reason": "package.json scripts.dev:server"
+        },
+        {
+          "file": "scripts/mcp-server.ts",
+          "reason": "package.json scripts.mcp"
+        },
+        {
+          "file": "scripts/control-omb.ts",
+          "reason": "package.json scripts.control:omb"
+        },
+        {
+          "file": "scripts/shots.ts",
+          "reason": "package.json scripts.shots"
+        },
+        {
+          "file": "evals/runners/run-evals.ts",
+          "reason": "package.json scripts.eval"
+        },
+        {
+          "file": "scripts/prepare-cloudflared.mjs",
+          "reason": "package.json scripts.build:cloudflared"
+        },
+        {
+          "file": "scripts/bench-observation.ts",
+          "reason": "package.json scripts.bench:observation"
+        },
+        {
+          "file": "scripts/bench-persistence.ts",
+          "reason": "package.json scripts.bench:persistence"
+        },
+        {
+          "file": "scripts/bench-registry.ts",
+          "reason": "package.json scripts.bench:registry"
+        },
+        {
+          "file": "scripts/bench-runtime-reads.ts",
+          "reason": "package.json scripts.bench:runtime-reads"
+        },
+        {
+          "file": "scripts/bench-today.ts",
+          "reason": "package.json scripts.bench:today"
+        },
+        {
+          "file": "scripts/bench-browser-stream.ts",
+          "reason": "package.json scripts.bench:browser-stream"
+        },
+        {
+          "file": "scripts/bench-desktop.ts",
+          "reason": "package.json scripts.bench:desktop"
+        },
+        {
+          "file": "scripts/smoke-cua.mjs",
+          "reason": "package.json scripts.test:cua"
+        },
+        {
+          "file": "scripts/smoke-cua-container.mjs",
+          "reason": "package.json scripts.test:cua-container"
+        },
+        {
+          "file": "scripts/check-electron.mjs",
+          "reason": "package.json scripts.check:electron"
+        },
+        {
+          "file": "scripts/bundle-server.mjs",
+          "reason": "package.json scripts.build:server"
+        },
+        {
+          "file": "electron/build-speech-helper.mjs",
+          "reason": "package.json scripts.build:speech"
+        },
+        {
+          "file": "scripts/prepare-cua.mjs",
+          "reason": "package.json scripts.build:cua"
+        },
+        {
+          "file": "scripts/prepare-cua-win.mjs",
+          "reason": "package.json scripts.build:cua:win"
+        },
+        {
+          "file": "scripts/smoke-cua-win-embedded.mjs",
+          "reason": "package.json scripts.smoke:cua-win"
+        },
+        {
+          "file": "scripts/smoke-cua-win-lend.mjs",
+          "reason": "package.json scripts.smoke:cua-win-lend"
+        },
+        {
+          "file": "scripts/prepare-android-tools.mjs",
+          "reason": "package.json scripts.build:android-tools"
+        },
+        {
+          "file": "scripts/prepare-browser.mjs",
+          "reason": "package.json scripts.build:browser"
+        },
+        {
+          "file": "scripts/prepare-duckdb.mjs",
+          "reason": "package.json scripts.build:duckdb"
+        },
+        {
+          "file": "scripts/smoke-browser-bundle.mjs",
+          "reason": "package.json scripts.smoke:browser"
+        },
+        {
+          "file": "scripts/prepare-cua-linux.mjs",
+          "reason": "package.json scripts.build:cua:linux:offline"
+        },
+        {
+          "file": "scripts/bundle-updater.mjs",
+          "reason": "package.json scripts.build:updater"
+        },
+        {
+          "file": "scripts/smoke-deb-command.mjs",
+          "reason": "package.json scripts.smoke:deb-command"
+        },
+        {
+          "file": "scripts/smoke-linux-install.mjs",
+          "reason": "package.json scripts.smoke:linux-install"
+        },
+        {
+          "file": "scripts/smoke-linux-update.mjs",
+          "reason": "package.json scripts.smoke:linux-update"
+        },
+        {
+          "file": "scripts/run-linux-package-smoke.mjs",
+          "reason": "package.json scripts.smoke:linux-package"
+        },
+        {
+          "file": "scripts/smoke-cua-x11-input.mjs",
+          "reason": "package.json scripts.smoke:cua-x11-input"
+        },
+        {
+          "file": "scripts/smoke-packaged-server.mjs",
+          "reason": "package.json scripts.test:packaged-server"
+        },
+        {
+          "file": "electron/boot.mjs",
+          "reason": "package.json main"
+        },
+        {
+          "file": "src/main.tsx",
+          "reason": "index.html"
+        },
+        {
+          "file": "vite.config.ts",
+          "reason": "vite build config"
+        },
+        {
+          "file": "cloudflare/composio-broker/src/index.ts",
+          "reason": "wrangler.jsonc main"
+        },
+        {
+          "file": "server/harness-mcp-proxy.ts",
+          "reason": "resolveProxy registry"
+        },
+        {
+          "file": "server/local-computer-proxy.ts",
+          "reason": "resolveProxy registry"
+        },
+        {
+          "file": "server/container-mcp.ts",
+          "reason": "resolveProxy registry"
+        },
+        {
+          "file": "server/vps-container-mcp.ts",
+          "reason": "resolveProxy registry"
+        },
+        {
+          "file": "server/drivers/agents-proxy.ts",
+          "reason": "resolveProxy registry"
+        },
+        {
+          "file": "server/drivers/dweb-proxy.ts",
+          "reason": "resolveProxy registry"
+        },
+        {
+          "file": "server/connector-proxy.ts",
+          "reason": "resolveProxy registry"
+        },
+        {
+          "file": "server/mcp-gate.ts",
+          "reason": "resolveProxy registry"
+        },
+        {
+          "file": "server/mcp-remote-proxy.ts",
+          "reason": "resolveProxy registry"
+        },
+        {
+          "file": "server/drivers/chatgpt-plan-token-command.ts",
+          "reason": "resolveProxy registry"
+        },
+        {
+          "file": "server/hooks/omb-hook.ts",
+          "reason": "resolveProxy registry"
+        },
+        {
+          "file": "server/drivers/pi-mcp-extension.ts",
+          "reason": "resolveProxy registry"
+        }
+      ],
+      "candidateReachable": [
+        "server/drivers/pi-mcp-extension.ts#default"
+      ]
+    },
+    "dynamicImport": {
+      "sites": 1559,
+      "productionSites": 283,
+      "literalRepoCalls": 1304,
+      "literalRepoProductionCalls": 170,
+      "uniqueRepoTargets": [
+        "electron/app-frame-guard.mjs",
+        "electron/app-launches.mjs",
+        "electron/app-permissions.mjs",
+        "electron/computer-sharing.mjs",
+        "electron/cua.mjs",
+        "electron/local-origin.cjs",
+        "electron/main.mjs",
+        "electron/package-install-command.mjs",
+        "electron/server-address.mjs",
+        "electron/shared-computer-access.mjs",
+        "electron/speech.mjs",
+        "electron/startup-screen.mjs",
+        "electron/system-tray.mjs",
+        "electron/updater-coordinator.mjs",
+        "electron/updater.mjs",
+        "evals/dream/live.ts",
+        "evals/golden/run-golden-cli.ts",
+        "evals/live/live-world.ts",
+        "evals/live/run-live.ts",
+        "scripts/bench-bots-save.ts",
+        "scripts/control-omb.ts",
+        "scripts/mcp-server.ts",
+        "scripts/server-locale-plugin.mjs",
+        "scripts/testing/browser-recovery-smoke.ts",
+        "scripts/testing/headless-chrome.ts",
+        "scripts/testing/host-e2e.ts",
+        "scripts/verify-engines-ui.ts",
+        "server/agent-endpoint-models.ts",
+        "server/app-events.ts",
+        "server/app-trigger-host.ts",
+        "server/atomic.ts",
+        "server/attachments.ts",
+        "server/bot-attachment.ts",
+        "server/bot-box/box.ts",
+        "server/bot-box/plan.ts",
+        "server/bot-folder.ts",
+        "server/bot-link/link.ts",
+        "server/box-attachments.ts",
+        "server/brand.ts",
+        "server/browser-engine.ts",
+        "server/browser-relay.ts",
+        "server/browser-upload.ts",
+        "server/browser/cdp/testing/fixtures.ts",
+        "server/browser/chrome/launcher.ts",
+        "server/browser/display.ts",
+        "server/browser/egress/gate.ts",
+        "server/browser/egress/policy.ts",
+        "server/browser/testing/real-service.ts",
+        "server/browser/tools.ts",
+        "server/browser/viewers/stream-v2.ts",
+        "server/cache-sweep/tree.ts",
+        "server/chat-apps.ts",
+        "server/checkpoints.ts",
+        "server/cli-setup.ts",
+        "server/composio-project.ts",
+        "server/config.ts",
+        "server/container-computer.ts",
+        "server/data/render.ts",
+        "server/data/tools.ts",
+        "server/data/vega-lite-validator.ts",
+        "server/decision-log.ts",
+        "server/digest.ts",
+        "server/doctor/command.ts",
+        "server/drivers/acp/opencode-go.ts",
+        "server/drivers/agents-catalog.ts",
+        "server/drivers/agents-mcp.ts",
+        "server/drivers/agents-workflow-tool.ts",
+        "server/drivers/antigravity-acp.ts",
+        "server/drivers/antigravity-cli-install.ts",
+        "server/drivers/antigravity-cli-release.ts",
+        "server/drivers/antigravity-runtime.ts",
+        "server/drivers/builtIn.ts",
+        "server/drivers/claude-model-access.ts",
+        "server/drivers/claude.ts",
+        "server/drivers/codex-instructions.ts",
+        "server/drivers/codex.ts",
+        "server/drivers/grok-build/driver.ts",
+        "server/drivers/native.ts",
+        "server/drivers/openai-compat.ts",
+        "server/drivers/own-mcp-session-budget.ts",
+        "server/drivers/pi.ts",
+        "server/engine-memory.ts",
+        "server/engine-updates-host.ts",
+        "server/engine-updates.ts",
+        "server/env-path.ts",
+        "server/github/token.ts",
+        "server/group-task-state.ts",
+        "server/harness/bus.ts",
+        "server/harness/http.ts",
+        "server/headless/host-doctor.ts",
+        "server/headless/main.ts",
+        "server/host/handoff-files.ts",
+        "server/host/skills-for-all-bots-host.ts",
+        "server/host/skills-library.ts",
+        "server/included-services.ts",
+        "server/index.ts",
+        "server/live-call.ts",
+        "server/mcp-bridge.ts",
+        "server/mcp-tool-schema.ts",
+        "server/memory-store.ts",
+        "server/memory-upkeep.ts",
+        "server/message-db-thread-summaries.ts",
+        "server/message-db.ts",
+        "server/model-prices.ts",
+        "server/native-skill-choices.ts",
+        "server/org-library.ts",
+        "server/outbound-requests.ts",
+        "server/package-export.ts",
+        "server/package-import.ts",
+        "server/package-parts.ts",
+        "server/peer-roster.ts",
+        "server/perf/launch-probe.ts",
+        "server/person-key.ts",
+        "server/presets.ts",
+        "server/process-room.ts",
+        "server/procs.ts",
+        "server/proxy-paths.ts",
+        "server/room-holds.ts",
+        "server/room-thread-close.ts",
+        "server/routes/bot-presets.ts",
+        "server/routes/browser-viewers.ts",
+        "server/routes/skills-for-all-bots.ts",
+        "server/routes/table.ts",
+        "server/routes/tts.ts",
+        "server/routes/upgrades.ts",
+        "server/routine-progress-save.ts",
+        "server/routines.ts",
+        "server/safety-floor-gate.ts",
+        "server/save-batch.ts",
+        "server/section-context.ts",
+        "server/server-line-packs.ts",
+        "server/skill-burger/store.ts",
+        "server/skill-learn.ts",
+        "server/skill-library.ts",
+        "server/skill-share.ts",
+        "server/skills-for-all-bots-ops.ts",
+        "server/skills-for-all-bots.ts",
+        "server/skills-index.ts",
+        "server/skills-library-migration.ts",
+        "server/skills.ts",
+        "server/spend.ts",
+        "server/startup-model-catalog.ts",
+        "server/store-forks.ts",
+        "server/store.ts",
+        "server/system-prompt.ts",
+        "server/team-manifest.ts",
+        "server/testing/antigravity-cli-probe.ts",
+        "server/testing/events.ts",
+        "server/testing/fake-codex-app-server.ts",
+        "server/testing/room-handoff-agent.ts",
+        "server/testing/workspace-apps-like-catalog.ts",
+        "server/thread-retention.ts",
+        "server/today.ts",
+        "server/tool-list-budget.ts",
+        "server/tool-schema-profile.ts",
+        "server/tts/deepseek.ts",
+        "server/tts/fish.ts",
+        "server/tts/index.ts",
+        "server/turn-images.ts",
+        "server/workspace-backup.ts",
+        "server/workspace.ts",
+        "server/xmind.ts",
+        "shared/app-frame/csp.ts",
+        "shared/app-frame/document.ts",
+        "shared/app-sites.ts",
+        "shared/bot-avatar.ts",
+        "shared/package-format.ts",
+        "shared/theme.ts",
+        "src/App.tsx",
+        "src/components/AboutDialog.tsx",
+        "src/components/AboutMeSettings.tsx",
+        "src/components/AccessKeyPanel.tsx",
+        "src/components/ActivityPanel.tsx",
+        "src/components/ActivityRun.tsx",
+        "src/components/AppGrantPrompt.tsx",
+        "src/components/ApprovalCard.tsx",
+        "src/components/ArchivedBotsPanel.tsx",
+        "src/components/AttachmentPreview.tsx",
+        "src/components/AttachmentPreviewDialog.tsx",
+        "src/components/Avatar.tsx",
+        "src/components/AvatarImageGenerator.tsx",
+        "src/components/BotSettingsDialog.tsx",
+        "src/components/BrowserPanel.tsx",
+        "src/components/BurstCard.tsx",
+        "src/components/CallNote.tsx",
+        "src/components/CallRecordRow.tsx",
+        "src/components/CallView.tsx",
+        "src/components/CardHint.tsx",
+        "src/components/ChatEmptyState.tsx",
+        "src/components/ChatHeadPill.tsx",
+        "src/components/ChatMarkdown.tsx",
+        "src/components/ChatMoreMenu.tsx",
+        "src/components/ChatRows.tsx",
+        "src/components/ChatView.tsx",
+        "src/components/CheckBackLine.tsx",
+        "src/components/ChromeRail.tsx",
+        "src/components/ChromeRailToggle.tsx",
+        "src/components/CitationUI.tsx",
+        "src/components/CodeBlock.tsx",
+        "src/components/CommandAllowlistDialog.tsx",
+        "src/components/CommandPalette.tsx",
+        "src/components/Composer.tsx",
+        "src/components/ComposerPlusMenu.tsx",
+        "src/components/ComputerFilesPane.tsx",
+        "src/components/ComputerPanel.tsx",
+        "src/components/ConfigureAi.tsx",
+        "src/components/ConfirmDialog.tsx",
+        "src/components/ConnectorAlsoUseful.tsx",
+        "src/components/ConnectorCard.tsx",
+        "src/components/ConversationTurnLimit.tsx",
+        "src/components/DepartmentPeopleDialog.tsx",
+        "src/components/DesktopCapabilities.tsx",
+        "src/components/DesktopViewer.tsx",
+        "src/components/DesktopWorkspaceSwitcher.tsx",
+        "src/components/DisplayNameSetting.tsx",
+        "src/components/DraftBlockCard.tsx",
+        "src/components/EmailDraftCard.tsx",
+        "src/components/EngineAccounts.tsx",
+        "src/components/EngineSetup.tsx",
+        "src/components/EngineUsage.tsx",
+        "src/components/EnginesSettings.tsx",
+        "src/components/EveryBotRules.tsx",
+        "src/components/FilePreviewPanel.tsx",
+        "src/components/FilesView.tsx",
+        "src/components/ForkPanel.tsx",
+        "src/components/FullScreenButton.tsx",
+        "src/components/GrokMoveDialog.tsx",
+        "src/components/GroupCallBody.tsx",
+        "src/components/GroupCallView.tsx",
+        "src/components/GroupView.tsx",
+        "src/components/HandoffExchange.tsx",
+        "src/components/HandoffStatusChip.tsx",
+        "src/components/HelperIntro.tsx",
+        "src/components/HelperSetup.tsx",
+        "src/components/ImageGenerationSettings.tsx",
+        "src/components/ImportDialog.tsx",
+        "src/components/InspectorPanel.tsx",
+        "src/components/InterDepartmentDialog.tsx",
+        "src/components/KeyboardShortcutsModal.tsx",
+        "src/components/LendComputerSwitch.tsx",
+        "src/components/LinuxLocalControl.tsx",
+        "src/components/LiveCallBar.tsx",
+        "src/components/LiveCallSettings.tsx",
+        "src/components/LiveDesktop.tsx",
+        "src/components/LiveKeyNeeded.tsx",
+        "src/components/LiveProviderSettings.tsx",
+        "src/components/LocalComputerAutoWarning.tsx",
+        "src/components/LocalScreenPreview.tsx",
+        "src/components/LocalVmWorkspace.tsx",
+        "src/components/MacLocalControl.tsx",
+        "src/components/MarkdownFilePreview.tsx",
+        "src/components/MascotBodyColorSwatch.tsx",
+        "src/components/MascotFaceColorPicker.tsx",
+        "src/components/MascotMaterialPicker.tsx",
+        "src/components/MausBotWelcome.tsx",
+        "src/components/McpServersPanel.tsx",
+        "src/components/MemberApps.tsx",
+        "src/components/MessageActions.tsx",
+        "src/components/ModelPicker.tsx",
+        "src/components/ModelPickerFull.tsx",
+        "src/components/NewBotDialog.tsx",
+        "src/components/NewConversationInstead.tsx",
+        "src/components/NewLookNotice.tsx",
+        "src/components/NewMessagesDivider.tsx",
+        "src/components/NoEngines.tsx",
+        "src/components/NotificationSettingsRows.tsx",
+        "src/components/PendingApproval.tsx",
+        "src/components/PlaceAddSheet.tsx",
+        "src/components/PlaceChip.tsx",
+        "src/components/PlacePicture.tsx",
+        "src/components/PlaceTint.tsx",
+        "src/components/PlacesRail.tsx",
+        "src/components/PluginsPanel.tsx",
+        "src/components/ProfileSettings.tsx",
+        "src/components/QuestionCard.tsx",
+        "src/components/RailFoot.tsx",
+        "src/components/Reactions.tsx",
+        "src/components/ReadyBotGallery.tsx",
+        "src/components/RefusedHandoffChip.tsx",
+        "src/components/RemoteAgentSettingsPanel.tsx",
+        "src/components/RichMessageRow.tsx",
+        "src/components/RoomHeader.tsx",
+        "src/components/RoomHoldsBanner.tsx",
+        "src/components/RoomMoreMenu.tsx",
+        "src/components/RoomQueueList.tsx",
+        "src/components/RoutineCalendarPage.tsx",
+        "src/components/RoutineScheduleNote.tsx",
+        "src/components/RoutinesPage.tsx",
+        "src/components/SearchResults.tsx",
+        "src/components/SecretRequestCard.tsx",
+        "src/components/ServerList.tsx",
+        "src/components/ServiceIcon.tsx",
+        "src/components/SettingsModal.tsx",
+        "src/components/SettingsPrimitives.tsx",
+        "src/components/ShareTemplateDialog.tsx",
+        "src/components/Sidebar.tsx",
+        "src/components/SidebarBotActivity.tsx",
+        "src/components/SidebarBotDrag.tsx",
+        "src/components/SidebarBotMenu.tsx",
+        "src/components/SidebarNewRoomPanel.tsx",
+        "src/components/SidebarRoomDrag.tsx",
+        "src/components/SidebarTeamMenu.tsx",
+        "src/components/SignInRequestCard.tsx",
+        "src/components/SignedInSites.tsx",
+        "src/components/SimpleHelperIntro.tsx",
+        "src/components/SimpleModePrompt.tsx",
+        "src/components/SimpleModelMenu.tsx",
+        "src/components/SkinPicker.tsx",
+        "src/components/SoulField.tsx",
+        "src/components/TaskPicker.tsx",
+        "src/components/TeamDialog.tsx",
+        "src/components/TemplateCard.tsx",
+        "src/components/ThemeRow.tsx",
+        "src/components/ThreadChip.tsx",
+        "src/components/ThreadModelsLine.tsx",
+        "src/components/ToolActivity.tsx",
+        "src/components/TriggersPage.tsx",
+        "src/components/TurnPresence.tsx",
+        "src/components/UsageSection.tsx",
+        "src/components/VaultChoices.tsx",
+        "src/components/VaultSettings.tsx",
+        "src/components/VideoGenerationSettings.tsx",
+        "src/components/VoiceNoteBubble.tsx",
+        "src/components/VoicePlaybackRateSetting.tsx",
+        "src/components/VoiceSettings.tsx",
+        "src/components/VoiceSetupDialog.tsx",
+        "src/components/WebPanelPage.tsx",
+        "src/components/WebhookTrigger.tsx",
+        "src/components/WhatChangedView.tsx",
+        "src/components/WorksOnGrid.tsx",
+        "src/components/app/AppMessage.tsx",
+        "src/components/app/app-api.ts",
+        "src/components/automations/AppEventEditor.tsx",
+        "src/components/automations/AutomationPanel.tsx",
+        "src/components/automations/AutomationsCalendar.tsx",
+        "src/components/automations/LimitWarnings.tsx",
+        "src/components/automations/NewAutomation.tsx",
+        "src/components/automations/app-actions.ts",
+        "src/components/avatar-editing.tsx",
+        "src/components/bot-access/ShareBotDialog.tsx",
+        "src/components/bot-archive.ts",
+        "src/components/bot-panel/AdvancedSettingsRow.tsx",
+        "src/components/bot-panel/AvatarEditorCard.tsx",
+        "src/components/bot-panel/BackupAis.tsx",
+        "src/components/bot-panel/CanvasEntry.tsx",
+        "src/components/bot-panel/ComputerTab.tsx",
+        "src/components/bot-panel/Conversations.tsx",
+        "src/components/bot-panel/DetailsTab.tsx",
+        "src/components/bot-panel/HeavyBotRow.tsx",
+        "src/components/bot-panel/Keeps.tsx",
+        "src/components/bot-panel/LibraryTab.tsx",
+        "src/components/bot-panel/MemoryText.tsx",
+        "src/components/bot-panel/MethodsPage.tsx",
+        "src/components/bot-panel/PanelHero.tsx",
+        "src/components/bot-panel/PanelShell.tsx",
+        "src/components/bot-panel/SettingsPage.tsx",
+        "src/components/bot-panel/SoulChanges.tsx",
+        "src/components/bot-panel/TryAsking.tsx",
+        "src/components/bot-panel/bot-actions.ts",
+        "src/components/bot-panel/browser-logins.tsx",
+        "src/components/bot-panel/page-registry.ts",
+        "src/components/bot-panel/pages.tsx",
+        "src/components/bot-panel/panel-link.ts",
+        "src/components/bot-panel/rows.tsx",
+        "src/components/bot-sections.ts",
+        "src/components/bot-settings/AccessSection.tsx",
+        "src/components/bot-settings/BotApiCard.tsx",
+        "src/components/bot-settings/BotEditorContext.tsx",
+        "src/components/bot-settings/CheckWorkSetting.tsx",
+        "src/components/bot-settings/MemoryModelSetting.tsx",
+        "src/components/bot-settings/MemorySection.tsx",
+        "src/components/bot-settings/ModelSection.tsx",
+        "src/components/bot-settings/PackageProvenance.tsx",
+        "src/components/bot-settings/PermissionsSection.tsx",
+        "src/components/bot-settings/ProposalStatus.tsx",
+        "src/components/bot-settings/RoutinesSection.tsx",
+        "src/components/bot-settings/SkillsSection.tsx",
+        "src/components/bot-settings/ToolBudgetLine.tsx",
+        "src/components/bot-settings/UsageSection.tsx",
+        "src/components/bot-settings/VisibilitySection.tsx",
+        "src/components/bot-settings/VoiceSection.tsx",
+        "src/components/bot-settings/VpsAliasField.tsx",
+        "src/components/bot-settings/WriteCommandCard.tsx",
+        "src/components/bot-settings/sections.ts",
+        "src/components/bot-settings/useBotApps.ts",
+        "src/components/bot-settings/useBotOverview.tsx",
+        "src/components/bot-settings/useBotSettingsDerived.ts",
+        "src/components/browser/BrowserDesktop.tsx",
+        "src/components/browser/CookieImportDialog.tsx",
+        "src/components/chat-bubble.ts",
+        "src/components/computer-takeover.ts",
+        "src/components/conversation-share/ConversationShareDialogs.tsx",
+        "src/components/conversation-share/conversation-share.ts",
+        "src/components/data/DataPanel.tsx",
+        "src/components/inbox/InboxPanel.tsx",
+        "src/components/keys/ComposioUsers.tsx",
+        "src/components/keys/KeyRow.tsx",
+        "src/components/keys/KeysPage.tsx",
+        "src/components/keys/VpsServerEditor.tsx",
+        "src/components/keys/VpsServersPanel.tsx",
+        "src/components/keys/key-catalog.ts",
+        "src/components/keys/key-focus.ts",
+        "src/components/keys/key-save.ts",
+        "src/components/lazy-overlays.tsx",
+        "src/components/lazy-screens.tsx",
+        "src/components/lazy-views.tsx",
+        "src/components/local-model-probe.ts",
+        "src/components/message-menu.tsx",
+        "src/components/model-picker-reasoning.ts",
+        "src/components/notice-dialogs.ts",
+        "src/components/onboarding/ConnectAi.tsx",
+        "src/components/onboarding/FirstConversationTour.tsx",
+        "src/components/onboarding/GuidedTour.tsx",
+        "src/components/onboarding/Spotlight.tsx",
+        "src/components/onboarding/WelcomeFlow.tsx",
+        "src/components/onboarding/WelcomeGate.tsx",
+        "src/components/onboarding/welcome-ai.ts",
+        "src/components/publish-template.tsx",
+        "src/components/published-apps/AppPreviewPanel.tsx",
+        "src/components/published-apps/LocalAppThumb.tsx",
+        "src/components/published-apps/LocalAppsSection.tsx",
+        "src/components/published-apps/PublishedAppsPage.tsx",
+        "src/components/published-apps/PublishedSiteCards.tsx",
+        "src/components/published-apps/SiteFrame.tsx",
+        "src/components/published-apps/SiteThumb.tsx",
+        "src/components/remote-desktop-panel.tsx",
+        "src/components/room-feed/RoomFeedView.tsx",
+        "src/components/room-feed/ThreadPanelHeading.tsx",
+        "src/components/room-feed/use-room-work.ts",
+        "src/components/room-panel/RoomPanel.tsx",
+        "src/components/routines/CalendarGrid.tsx",
+        "src/components/routines/RoutineList.tsx",
+        "src/components/settings/SignOutConfirm.tsx",
+        "src/components/settings/pages/AppPages.tsx",
+        "src/components/settings/settings-index.ts",
+        "src/components/settings/settings-shell.ts",
+        "src/components/skill-burger/DraftSteps.tsx",
+        "src/components/skill-burger/RunInputs.tsx",
+        "src/components/skill-burger/SkillBurgerSlot.tsx",
+        "src/components/skill-burger/SkillBurgersPage.tsx",
+        "src/components/usage/TraceView.tsx",
+        "src/components/usage/TraceWaterfall.tsx",
+        "src/components/whats-new/WhatsNewPopup.tsx",
+        "src/components/widget/WidgetMessage.tsx",
+        "src/hooks/use-read-shown-chat.ts",
+        "src/hooks/use-usage-snapshot.ts",
+        "src/lib/activity-focus.ts",
+        "src/lib/admin-scope.ts",
+        "src/lib/ai-switch.ts",
+        "src/lib/analytics.ts",
+        "src/lib/app-catalog-cache.ts",
+        "src/lib/app-catalog-signal.ts",
+        "src/lib/app-preview.ts",
+        "src/lib/app-triggers.ts",
+        "src/lib/automations.ts",
+        "src/lib/bot-button.ts",
+        "src/lib/bot-limit.ts",
+        "src/lib/call-mode.ts",
+        "src/lib/call-record.ts",
+        "src/lib/call-start-request.ts",
+        "src/lib/call.ts",
+        "src/lib/canvas-open.ts",
+        "src/lib/chat-find.ts",
+        "src/lib/chat-width.ts",
+        "src/lib/citations.ts",
+        "src/lib/composer-uploads.ts",
+        "src/lib/connect-ai-events.ts",
+        "src/lib/connected-apps.ts",
+        "src/lib/default-bot.ts",
+        "src/lib/desktop-connection.ts",
+        "src/lib/desktop.ts",
+        "src/lib/drafts.ts",
+        "src/lib/e2e/noise.ts",
+        "src/lib/e2e/session.ts",
+        "src/lib/failed-turn.ts",
+        "src/lib/file-preview.ts",
+        "src/lib/focus-message.ts",
+        "src/lib/follow-up.ts",
+        "src/lib/fonts.ts",
+        "src/lib/grok-move.ts",
+        "src/lib/hosted-mcp-apps.ts",
+        "src/lib/i18n.ts",
+        "src/lib/interface-mode.ts",
+        "src/lib/language-preference.ts",
+        "src/lib/limit-resets.ts",
+        "src/lib/live-call-media.ts",
+        "src/lib/live-events.ts",
+        "src/lib/local-app-install.ts",
+        "src/lib/local-apps.ts",
+        "src/lib/local-voice.ts",
+        "src/lib/markdown-stream-blocks.ts",
+        "src/lib/mcp-servers.ts",
+        "src/lib/model-choices.ts",
+        "src/lib/new-bot.ts",
+        "src/lib/new-look.ts",
+        "src/lib/notification-preferences.ts",
+        "src/lib/notify.ts",
+        "src/lib/onboarding.ts",
+        "src/lib/page-open.ts",
+        "src/lib/place-banner.ts",
+        "src/lib/place-rows.ts",
+        "src/lib/place-view.ts",
+        "src/lib/places-together.ts",
+        "src/lib/places.ts",
+        "src/lib/product-events.ts",
+        "src/lib/published-apps.ts",
+        "src/lib/ready-bots.ts",
+        "src/lib/room-panel.ts",
+        "src/lib/schedule-label.ts",
+        "src/lib/search-disclosure.ts",
+        "src/lib/send-key.ts",
+        "src/lib/session-ended.ts",
+        "src/lib/sidebar-preferences.ts",
+        "src/lib/simple-mode-prompt.ts",
+        "src/lib/skins.ts",
+        "src/lib/spoken-reply-stream.ts",
+        "src/lib/stop-turn.ts",
+        "src/lib/theme/runtime.ts",
+        "src/lib/thread-preferences.ts",
+        "src/lib/tts/index.ts",
+        "src/lib/turn-recovery.ts",
+        "src/lib/unread-divider.ts",
+        "src/lib/usage-data.ts",
+        "src/lib/usage-snapshot.ts",
+        "src/lib/use-bot-exchanges.ts",
+        "src/lib/use-owner-or-admin.ts",
+        "src/lib/user-bubble-preference.ts",
+        "src/lib/user-bubble-tone.ts",
+        "src/local-app-window.tsx",
+        "src/locales/de.json",
+        "src/locales/es.json",
+        "src/locales/fa.json",
+        "src/locales/fr.json",
+        "src/locales/hi.json",
+        "src/locales/id.json",
+        "src/locales/index.ts",
+        "src/locales/it.json",
+        "src/locales/ja.json",
+        "src/locales/ko.json",
+        "src/locales/pl.json",
+        "src/locales/pt-br.json",
+        "src/locales/ru.json",
+        "src/locales/th.json",
+        "src/locales/tr.json",
+        "src/locales/uk.json",
+        "src/locales/vi.json",
+        "src/locales/zh-tw.json",
+        "src/locales/zh.json",
+        "src/pair/PairPage.tsx",
+        "src/rail.tsx",
+        "src/state/api.ts",
+        "src/state/held-tails.ts",
+        "src/state/live-reply.ts",
+        "src/state/new-chat.ts",
+        "src/state/read-visible.ts",
+        "src/state/store-context.ts",
+        "src/state/store-select.ts",
+        "src/state/store.tsx",
+        "src/state/turn-status.ts",
+        "src/testing/plain-store-select.ts"
+      ],
+      "productionTargets": [
+        {
+          "file": "electron/boot.mjs",
+          "line": 21,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "evals/dream/run-dream.ts",
+          "line": 22,
+          "target": "evals/live/run-live.ts"
+        },
+        {
+          "file": "evals/dream/run-dream.ts",
+          "line": 23,
+          "target": "server/drivers/builtIn.ts"
+        },
+        {
+          "file": "evals/dream/run-dream.ts",
+          "line": 24,
+          "target": "server/memory-upkeep.ts"
+        },
+        {
+          "file": "evals/dream/run-dream.ts",
+          "line": 25,
+          "target": "evals/dream/live.ts"
+        },
+        {
+          "file": "evals/runners/run-evals.ts",
+          "line": 27,
+          "target": "evals/live/run-live.ts"
+        },
+        {
+          "file": "evals/runners/run-evals.ts",
+          "line": 31,
+          "target": "evals/golden/run-golden-cli.ts"
+        },
+        {
+          "file": "evals/runners/run-learned-skill-bench.ts",
+          "line": 144,
+          "target": "evals/live/live-world.ts"
+        },
+        {
+          "file": "evals/runners/run-learned-skill-bench.ts",
+          "line": 145,
+          "target": "evals/live/run-live.ts"
+        },
+        {
+          "file": "scripts/bench-bots-save.ts",
+          "line": 26,
+          "target": "server/store.ts"
+        },
+        {
+          "file": "scripts/bench-bots-save.ts",
+          "line": 27,
+          "target": "server/save-batch.ts"
+        },
+        {
+          "file": "scripts/bench-browser-stream.ts",
+          "line": 29,
+          "target": "server/browser/display.ts"
+        },
+        {
+          "file": "scripts/bench-browser-stream.ts",
+          "line": 30,
+          "target": "server/browser/cdp/testing/fixtures.ts"
+        },
+        {
+          "file": "scripts/bench-browser-stream.ts",
+          "line": 31,
+          "target": "server/browser/testing/real-service.ts"
+        },
+        {
+          "file": "scripts/bench-browser-stream.ts",
+          "line": 32,
+          "target": "server/browser/viewers/stream-v2.ts"
+        },
+        {
+          "file": "scripts/bench-browser-stream.ts",
+          "line": 33,
+          "target": "server/routes/browser-viewers.ts"
+        },
+        {
+          "file": "scripts/bench-browser-stream.ts",
+          "line": 34,
+          "target": "server/routes/upgrades.ts"
+        },
+        {
+          "file": "scripts/bench-browser-stream.ts",
+          "line": 35,
+          "target": "server/routes/table.ts"
+        },
+        {
+          "file": "scripts/bench-browser-stream.ts",
+          "line": 36,
+          "target": "server/harness/http.ts"
+        },
+        {
+          "file": "scripts/bench-desktop.ts",
+          "line": 321,
+          "target": "scripts/server-locale-plugin.mjs"
+        },
+        {
+          "file": "scripts/bench-persistence.ts",
+          "line": 11,
+          "target": "scripts/bench-bots-save.ts"
+        },
+        {
+          "file": "scripts/bench-persistence.ts",
+          "line": 19,
+          "target": "server/message-db.ts"
+        },
+        {
+          "file": "scripts/bench-persistence.ts",
+          "line": 20,
+          "target": "server/harness/bus.ts"
+        },
+        {
+          "file": "scripts/bench-persistence.ts",
+          "line": 21,
+          "target": "server/drivers/native.ts"
+        },
+        {
+          "file": "scripts/bench-registry.ts",
+          "line": 83,
+          "target": "server/store.ts"
+        },
+        {
+          "file": "scripts/bench-registry.ts",
+          "line": 84,
+          "target": "server/save-batch.ts"
+        },
+        {
+          "file": "scripts/bench-start-scans.ts",
+          "line": 82,
+          "target": "server/message-db.ts"
+        },
+        {
+          "file": "scripts/bench-start-scans.ts",
+          "line": 106,
+          "target": "server/procs.ts"
+        },
+        {
+          "file": "scripts/bench-today.ts",
+          "line": 13,
+          "target": "server/message-db.ts"
+        },
+        {
+          "file": "scripts/bench-today.ts",
+          "line": 14,
+          "target": "server/today.ts"
+        },
+        {
+          "file": "scripts/bench-workspace-maintenance.ts",
+          "line": 13,
+          "target": "server/message-db.ts"
+        },
+        {
+          "file": "scripts/bench-workspace-maintenance.ts",
+          "line": 14,
+          "target": "server/store.ts"
+        },
+        {
+          "file": "scripts/bench-workspace-maintenance.ts",
+          "line": 15,
+          "target": "server/workspace.ts"
+        },
+        {
+          "file": "scripts/bench-workspace-maintenance.ts",
+          "line": 16,
+          "target": "server/workspace-backup.ts"
+        },
+        {
+          "file": "scripts/ci-scope.mjs",
+          "line": 547,
+          "target": "scripts/testing/host-e2e.ts"
+        },
+        {
+          "file": "scripts/migrate-skills-library.ts",
+          "line": 22,
+          "target": "server/skills-library-migration.ts"
+        },
+        {
+          "file": "scripts/migrate-skills-library.ts",
+          "line": 23,
+          "target": "server/config.ts"
+        },
+        {
+          "file": "scripts/smoke-app-frames.mjs",
+          "line": 102,
+          "target": "server/chat-apps.ts"
+        },
+        {
+          "file": "scripts/smoke-app-frames.mjs",
+          "line": 103,
+          "target": "shared/app-frame/csp.ts"
+        },
+        {
+          "file": "scripts/smoke-app-frames.mjs",
+          "line": 104,
+          "target": "shared/app-frame/document.ts"
+        },
+        {
+          "file": "scripts/smoke-app-frames.mjs",
+          "line": 195,
+          "target": "electron/app-frame-guard.mjs"
+        },
+        {
+          "file": "scripts/smoke-app-frames.mjs",
+          "line": 196,
+          "target": "electron/app-permissions.mjs"
+        },
+        {
+          "file": "scripts/smoke-browser-bundle.mjs",
+          "line": 269,
+          "target": "server/browser-engine.ts"
+        },
+        {
+          "file": "scripts/smoke-browser-bundle.mjs",
+          "line": 293,
+          "target": "server/browser/egress/gate.ts"
+        },
+        {
+          "file": "scripts/smoke-browser-bundle.mjs",
+          "line": 294,
+          "target": "server/browser/egress/policy.ts"
+        },
+        {
+          "file": "scripts/smoke-browser-bundle.mjs",
+          "line": 324,
+          "target": "server/browser-relay.ts"
+        },
+        {
+          "file": "scripts/verify-browser-live.ts",
+          "line": 31,
+          "target": "scripts/testing/browser-recovery-smoke.ts"
+        },
+        {
+          "file": "scripts/verify-chatgpt-plan.mjs",
+          "line": 13,
+          "target": "server/drivers/codex.ts"
+        },
+        {
+          "file": "scripts/verify-claude-auth-settings.ts",
+          "line": 61,
+          "target": "server/config.ts"
+        },
+        {
+          "file": "scripts/verify-claude-auth-settings.ts",
+          "line": 63,
+          "target": "server/drivers/claude.ts"
+        },
+        {
+          "file": "scripts/verify-claude-auth-settings.ts",
+          "line": 64,
+          "target": "server/testing/events.ts"
+        },
+        {
+          "file": "scripts/verify-codex-instructions.mjs",
+          "line": 13,
+          "target": "server/drivers/codex-instructions.ts"
+        },
+        {
+          "file": "scripts/verify-codex-mcp-startup.mjs",
+          "line": 14,
+          "target": "server/drivers/codex.ts"
+        },
+        {
+          "file": "scripts/verify-codex-mcp-startup.mjs",
+          "line": 15,
+          "target": "server/testing/events.ts"
+        },
+        {
+          "file": "scripts/verify-codex-mcp-startup.mjs",
+          "line": 16,
+          "target": "server/drivers/native.ts"
+        },
+        {
+          "file": "scripts/verify-codex-sandbox.mjs",
+          "line": 12,
+          "target": "server/drivers/codex.ts"
+        },
+        {
+          "file": "scripts/verify-codex-sandbox.mjs",
+          "line": 13,
+          "target": "server/testing/events.ts"
+        },
+        {
+          "file": "scripts/verify-codex-sandbox.mjs",
+          "line": 14,
+          "target": "server/drivers/native.ts"
+        },
+        {
+          "file": "scripts/verify-japanese-desktop.ts",
+          "line": 30,
+          "target": "server/container-computer.ts"
+        },
+        {
+          "file": "scripts/verify-local-tool-selection.ts",
+          "line": 29,
+          "target": "server/config.ts"
+        },
+        {
+          "file": "scripts/verify-local-tool-selection.ts",
+          "line": 99,
+          "target": "server/drivers/pi.ts"
+        },
+        {
+          "file": "scripts/verify-opencode-permissions.ts",
+          "line": 56,
+          "target": "server/config.ts"
+        },
+        {
+          "file": "scripts/verify-opencode-permissions.ts",
+          "line": 57,
+          "target": "server/drivers/acp/opencode-go.ts"
+        },
+        {
+          "file": "scripts/verify-opencode-permissions.ts",
+          "line": 58,
+          "target": "server/testing/events.ts"
+        },
+        {
+          "file": "scripts/verify-pi-tool-scope.ts",
+          "line": 15,
+          "target": "server/drivers/pi.ts"
+        },
+        {
+          "file": "scripts/verify-pi-tool-scope.ts",
+          "line": 16,
+          "target": "server/config.ts"
+        },
+        {
+          "file": "scripts/verify-pi-tool-scope.ts",
+          "line": 18,
+          "target": "server/proxy-paths.ts"
+        },
+        {
+          "file": "scripts/verify-podman-firefox.ts",
+          "line": 19,
+          "target": "server/container-computer.ts"
+        },
+        {
+          "file": "scripts/verify-server-connection.mjs",
+          "line": 16,
+          "target": "electron/server-address.mjs"
+        },
+        {
+          "file": "scripts/verify-server-connection.mjs",
+          "line": 271,
+          "target": "electron/computer-sharing.mjs"
+        },
+        {
+          "file": "scripts/verify-server-connection.mjs",
+          "line": 299,
+          "target": "scripts/control-omb.ts"
+        },
+        {
+          "file": "scripts/verify-startup-tray.mjs",
+          "line": 34,
+          "target": "electron/startup-screen.mjs"
+        },
+        {
+          "file": "scripts/verify-startup-tray.mjs",
+          "line": 35,
+          "target": "electron/system-tray.mjs"
+        },
+        {
+          "file": "server/cli-probe.ts",
+          "line": 13,
+          "target": "server/drivers/antigravity-runtime.ts"
+        },
+        {
+          "file": "server/cli.ts",
+          "line": 573,
+          "target": "server/browser-engine.ts"
+        },
+        {
+          "file": "server/cli.ts",
+          "line": 576,
+          "target": "server/browser/chrome/launcher.ts"
+        },
+        {
+          "file": "server/cli.ts",
+          "line": 674,
+          "target": "server/browser-engine.ts"
+        },
+        {
+          "file": "server/cli.ts",
+          "line": 934,
+          "target": "server/cli-setup.ts"
+        },
+        {
+          "file": "server/cli.ts",
+          "line": 968,
+          "target": "server/headless/main.ts"
+        },
+        {
+          "file": "server/data/deps.ts",
+          "line": 8,
+          "target": "server/data/vega-lite-validator.ts"
+        },
+        {
+          "file": "server/data/deps.ts",
+          "line": 10,
+          "target": "server/data/render.ts"
+        },
+        {
+          "file": "server/data/deps.ts",
+          "line": 11,
+          "target": "server/data/render.ts"
+        },
+        {
+          "file": "server/dev-server.ts",
+          "line": 4,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/headless/client.ts",
+          "line": 29,
+          "target": "scripts/mcp-server.ts"
+        },
+        {
+          "file": "server/headless/commands.ts",
+          "line": 78,
+          "target": "server/headless/host-doctor.ts"
+        },
+        {
+          "file": "server/headless/commands.ts",
+          "line": 82,
+          "target": "server/doctor/command.ts"
+        },
+        {
+          "file": "src/components/AttachmentPreview.tsx",
+          "line": 150,
+          "target": "src/components/AttachmentPreviewDialog.tsx"
+        },
+        {
+          "file": "src/components/BrowserPanel.tsx",
+          "line": 28,
+          "target": "src/components/browser/BrowserDesktop.tsx"
+        },
+        {
+          "file": "src/components/ComputerPanel.tsx",
+          "line": 28,
+          "target": "src/components/data/DataPanel.tsx"
+        },
+        {
+          "file": "src/components/ComputerPanel.tsx",
+          "line": 29,
+          "target": "src/components/LiveDesktop.tsx"
+        },
+        {
+          "file": "src/components/HandoffSuggestion.tsx",
+          "line": 44,
+          "target": "shared/app-sites.ts"
+        },
+        {
+          "file": "src/components/HtmlFilePreview.tsx",
+          "line": 39,
+          "target": "src/components/MarkdownFilePreview.tsx"
+        },
+        {
+          "file": "src/components/HtmlFilePreview.tsx",
+          "line": 40,
+          "target": "src/components/WhatChangedView.tsx"
+        },
+        {
+          "file": "src/components/SettingsCard.tsx",
+          "line": 9,
+          "target": "src/components/EnginesSettings.tsx"
+        },
+        {
+          "file": "src/components/TriggerCard.tsx",
+          "line": 17,
+          "target": "src/components/RoutinesPage.tsx"
+        },
+        {
+          "file": "src/components/TriggerCard.tsx",
+          "line": 18,
+          "target": "src/components/WebhookTrigger.tsx"
+        },
+        {
+          "file": "src/components/TriggerCard.tsx",
+          "line": 19,
+          "target": "src/components/automations/AppEventEditor.tsx"
+        },
+        {
+          "file": "src/components/WhatChangedButton.tsx",
+          "line": 11,
+          "target": "src/components/WhatChangedView.tsx"
+        },
+        {
+          "file": "src/components/browser/cookie-import.tsx",
+          "line": 5,
+          "target": "src/components/browser/CookieImportDialog.tsx"
+        },
+        {
+          "file": "src/components/lazy-overlays.tsx",
+          "line": 4,
+          "target": "src/components/widget/WidgetMessage.tsx"
+        },
+        {
+          "file": "src/components/lazy-overlays.tsx",
+          "line": 5,
+          "target": "src/components/app/AppMessage.tsx"
+        },
+        {
+          "file": "src/components/lazy-overlays.tsx",
+          "line": 6,
+          "target": "src/components/TemplateCard.tsx"
+        },
+        {
+          "file": "src/components/lazy-overlays.tsx",
+          "line": 7,
+          "target": "src/components/onboarding/WelcomeGate.tsx"
+        },
+        {
+          "file": "src/components/lazy-overlays.tsx",
+          "line": 8,
+          "target": "src/components/MausBotWelcome.tsx"
+        },
+        {
+          "file": "src/components/lazy-overlays.tsx",
+          "line": 9,
+          "target": "src/components/onboarding/GuidedTour.tsx"
+        },
+        {
+          "file": "src/components/lazy-overlays.tsx",
+          "line": 10,
+          "target": "src/components/onboarding/FirstConversationTour.tsx"
+        },
+        {
+          "file": "src/components/lazy-overlays.tsx",
+          "line": 11,
+          "target": "src/components/publish-template.tsx"
+        },
+        {
+          "file": "src/components/lazy-overlays.tsx",
+          "line": 12,
+          "target": "src/components/conversation-share/ConversationShareDialogs.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 79,
+          "target": "src/components/ActivityPanel.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 80,
+          "target": "src/components/BotSettingsDialog.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 81,
+          "target": "src/components/ComputerPanel.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 82,
+          "target": "src/components/FilesView.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 83,
+          "target": "src/components/InspectorPanel.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 84,
+          "target": "src/components/KeyboardShortcutsModal.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 85,
+          "target": "src/components/LocalVmWorkspace.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 86,
+          "target": "src/components/NewBotDialog.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 87,
+          "target": "src/components/PluginsPanel.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 88,
+          "target": "src/components/RemoteAgentSettingsPanel.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 89,
+          "target": "src/components/room-panel/RoomPanel.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 90,
+          "target": "src/components/remote-desktop-panel.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 91,
+          "target": "src/components/TriggersPage.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 92,
+          "target": "src/components/SettingsModal.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 93,
+          "target": "src/components/published-apps/PublishedAppsPage.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 94,
+          "target": "src/components/skill-burger/SkillBurgersPage.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 95,
+          "target": "src/components/inbox/InboxPanel.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 96,
+          "target": "src/components/TeamDialog.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 97,
+          "target": "src/components/VoiceSetupDialog.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 98,
+          "target": "src/components/usage/TraceView.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 99,
+          "target": "src/components/bot-access/ShareBotDialog.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 100,
+          "target": "src/components/CommandAllowlistDialog.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 103,
+          "target": "src/components/ShareTemplateDialog.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 104,
+          "target": "src/components/ImportDialog.tsx"
+        },
+        {
+          "file": "src/components/lazy-screens.tsx",
+          "line": 105,
+          "target": "src/components/GrokMoveDialog.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 4,
+          "target": "src/components/GroupView.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 5,
+          "target": "src/components/room-feed/RoomFeedView.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 6,
+          "target": "src/components/ForkPanel.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 7,
+          "target": "src/components/WebPanelPage.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 8,
+          "target": "src/components/NoEngines.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 9,
+          "target": "src/components/MemberApps.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 10,
+          "target": "src/components/skill-burger/SkillBurgerSlot.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 11,
+          "target": "src/components/published-apps/SiteFrame.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 13,
+          "target": "src/components/GroupCallBody.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 14,
+          "target": "src/components/SearchResults.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 15,
+          "target": "src/components/SidebarNewRoomPanel.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 16,
+          "target": "src/components/AboutDialog.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 17,
+          "target": "src/components/settings/SignOutConfirm.tsx"
+        },
+        {
+          "file": "src/components/lazy-views.tsx",
+          "line": 20,
+          "target": "src/components/RailFoot.tsx"
+        },
+        {
+          "file": "src/lib/app-links.ts",
+          "line": 68,
+          "target": "src/state/api.ts"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 8,
+          "target": "src/locales/de.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 9,
+          "target": "src/locales/es.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 10,
+          "target": "src/locales/fr.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 11,
+          "target": "src/locales/hi.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 12,
+          "target": "src/locales/id.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 13,
+          "target": "src/locales/ja.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 14,
+          "target": "src/locales/pt-br.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 15,
+          "target": "src/locales/zh.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 16,
+          "target": "src/locales/zh-tw.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 17,
+          "target": "src/locales/uk.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 18,
+          "target": "src/locales/vi.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 19,
+          "target": "src/locales/tr.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 20,
+          "target": "src/locales/pl.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 21,
+          "target": "src/locales/ru.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 22,
+          "target": "src/locales/it.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 23,
+          "target": "src/locales/ko.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 24,
+          "target": "src/locales/th.json"
+        },
+        {
+          "file": "src/locales/index.ts",
+          "line": 25,
+          "target": "src/locales/fa.json"
+        },
+        {
+          "file": "src/main.tsx",
+          "line": 29,
+          "target": "src/App.tsx"
+        },
+        {
+          "file": "src/main.tsx",
+          "line": 36,
+          "target": "src/components/DesktopViewer.tsx"
+        },
+        {
+          "file": "src/main.tsx",
+          "line": 40,
+          "target": "src/local-app-window.tsx"
+        },
+        {
+          "file": "src/state/handlers/bots.ts",
+          "line": 96,
+          "target": "src/lib/new-bot.ts"
+        }
+      ],
+      "urlReferences": [
+        {
+          "file": "deploy/e2e/ssh-install.mjs",
+          "line": 26,
+          "target": "package.json"
+        },
+        {
+          "file": "electron/app-permissions.node-test.mjs",
+          "line": 134,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/app-version-preload.node-test.mjs",
+          "line": 6,
+          "target": "electron/preload.cjs"
+        },
+        {
+          "file": "electron/app-version-preload.node-test.mjs",
+          "line": 7,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/chrome-rail.node-test.mjs",
+          "line": 305,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/chrome-rail.node-test.mjs",
+          "line": 330,
+          "target": "electron/preload.cjs"
+        },
+        {
+          "file": "electron/clipboard-ipc.node-test.mjs",
+          "line": 13,
+          "target": "electron/preload.cjs"
+        },
+        {
+          "file": "electron/clipboard-ipc.node-test.mjs",
+          "line": 14,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/companion-account-ipc.node-test.mjs",
+          "line": 9,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/companion-browser.node-test.mjs",
+          "line": 8,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/companion-browser.node-test.mjs",
+          "line": 30,
+          "target": "electron/companion.mjs"
+        },
+        {
+          "file": "electron/companion-revoke.node-test.mjs",
+          "line": 9,
+          "target": "electron/companion.mjs"
+        },
+        {
+          "file": "electron/computer-sharing-cloud-wiring.node-test.mjs",
+          "line": 11,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/confirm-dialog.node-test.mjs",
+          "line": 10,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/data-dir-lease-host.node-test.mjs",
+          "line": 13,
+          "target": "electron/data-dir-lease.mjs"
+        },
+        {
+          "file": "electron/data-dir-lease.node-test.mjs",
+          "line": 20,
+          "target": "electron/data-dir-lease.mjs"
+        },
+        {
+          "file": "electron/desktop-prefs.node-test.mjs",
+          "line": 330,
+          "target": "electron/preload.cjs"
+        },
+        {
+          "file": "electron/desktop-prefs.node-test.mjs",
+          "line": 411,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/diagnostics.test.mjs",
+          "line": 24,
+          "target": "server/credential-env.ts"
+        },
+        {
+          "file": "electron/linux-gpu.node-test.mjs",
+          "line": 24,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/linux-gpu.node-test.mjs",
+          "line": 25,
+          "target": "electron/preload.cjs"
+        },
+        {
+          "file": "electron/local-computer-grant.node-test.mjs",
+          "line": 62,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/main-compile-cache.node-test.mjs",
+          "line": 48,
+          "target": "electron/boot.mjs"
+        },
+        {
+          "file": "electron/main-compile-cache.node-test.mjs",
+          "line": 51,
+          "target": "package.json"
+        },
+        {
+          "file": "electron/menu.test.mjs",
+          "line": 160,
+          "target": "src/locales/pt-br.json"
+        },
+        {
+          "file": "electron/native-language.node-test.mjs",
+          "line": 15,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/preload-contract.node-test.mjs",
+          "line": 20,
+          "target": "electron/bridge-contract.json"
+        },
+        {
+          "file": "electron/preload-contract.node-test.mjs",
+          "line": 21,
+          "target": "electron/preload.cjs"
+        },
+        {
+          "file": "electron/preload.node-test.mjs",
+          "line": 112,
+          "target": "electron/preload.cjs"
+        },
+        {
+          "file": "electron/remote-clipboard-permission.node-test.mjs",
+          "line": 13,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/remote-microphone-permission.node-test.mjs",
+          "line": 15,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/save-file.node-test.mjs",
+          "line": 147,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/save-file.node-test.mjs",
+          "line": 418,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/save-file.node-test.mjs",
+          "line": 474,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/server-child-launch.node-test.mjs",
+          "line": 11,
+          "target": "scripts/desktop-server-entry.mjs"
+        },
+        {
+          "file": "electron/server-child-launch.node-test.mjs",
+          "line": 51,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/server-child-launch.node-test.mjs",
+          "line": 60,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/server-session.node-test.mjs",
+          "line": 65,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/server-supervisor.node-test.mjs",
+          "line": 16,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/server-supervisor.node-test.mjs",
+          "line": 21,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/server-supervisor.node-test.mjs",
+          "line": 291,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/speech-helper-release.node-test.mjs",
+          "line": 21,
+          "target": "electron/resources/speech-helper.swift"
+        },
+        {
+          "file": "electron/speech-helper-release.node-test.mjs",
+          "line": 46,
+          "target": "electron/resources/speech-helper.swift"
+        },
+        {
+          "file": "electron/speech-owner.node-test.mjs",
+          "line": 52,
+          "target": "electron/speech.mjs"
+        },
+        {
+          "file": "electron/startup-screen.mjs",
+          "line": 35,
+          "target": "electron/startup-screen-preload.cjs"
+        },
+        {
+          "file": "electron/startup-tray.node-test.mjs",
+          "line": 10,
+          "target": "electron/resources/app-icon.png"
+        },
+        {
+          "file": "electron/startup-window.node-test.mjs",
+          "line": 57,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/system-proxy.test.mjs",
+          "line": 125,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/talk-panel.mjs",
+          "line": 137,
+          "target": "electron/talk-panel-preload.cjs"
+        },
+        {
+          "file": "electron/talk-panel.node-test.mjs",
+          "line": 14,
+          "target": "electron/resources/app-icon.png"
+        },
+        {
+          "file": "electron/talk-panel.node-test.mjs",
+          "line": 117,
+          "target": "electron/talk-panel-preload.cjs"
+        },
+        {
+          "file": "electron/unread-badge.node-test.mjs",
+          "line": 36,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "electron/updater-handoff.electron.test.mjs",
+          "line": 9,
+          "target": "electron/fixtures/updater-handoff.cjs"
+        },
+        {
+          "file": "electron/vendor-updater.node-test.mjs",
+          "line": 257,
+          "target": "electron/data-dir-lease.mjs"
+        },
+        {
+          "file": "electron/window-controls-remote.node-test.mjs",
+          "line": 8,
+          "target": "electron/preload.cjs"
+        },
+        {
+          "file": "electron/workspace-credentials-save.node-test.mjs",
+          "line": 13,
+          "target": "server/routes/config-service.ts"
+        },
+        {
+          "file": "evals/dream/live.test.ts",
+          "line": 9,
+          "target": "evals/dream/cases.json"
+        },
+        {
+          "file": "evals/dream/live.test.ts",
+          "line": 44,
+          "target": "evals/dream/run-dream.ts"
+        },
+        {
+          "file": "evals/dream/score.test.ts",
+          "line": 6,
+          "target": "evals/dream/cases.json"
+        },
+        {
+          "file": "evals/tool-choice/score.test.ts",
+          "line": 40,
+          "target": "evals/tool-choice/cases.json"
+        },
+        {
+          "file": "evals/turn-routing/score.test.ts",
+          "line": 5,
+          "target": "evals/turn-routing/cases.json"
+        },
+        {
+          "file": "scripts/build-windows-browser-vendor.test.mjs",
+          "line": 18,
+          "target": "third_party/browser/agent-browser-windows-stdio.patch"
+        },
+        {
+          "file": "scripts/check-module-scopes.test.ts",
+          "line": 10,
+          "target": "scripts/check-module-scopes.mjs"
+        },
+        {
+          "file": "scripts/ci-scope.test.ts",
+          "line": 19,
+          "target": "scripts/ci-scope.mjs"
+        },
+        {
+          "file": "scripts/ci-scope.test.ts",
+          "line": 592,
+          "target": "../.github/workflows/ci.yml"
+        },
+        {
+          "file": "scripts/ci-workflow.test.ts",
+          "line": 9,
+          "target": "../.github/workflows/ci.yml"
+        },
+        {
+          "file": "scripts/ci-workflow.test.ts",
+          "line": 63,
+          "target": "../.github/workflows/ci-stop-closed.yml"
+        },
+        {
+          "file": "scripts/ci-workflow.test.ts",
+          "line": 73,
+          "target": "../.github/workflows/ci-stop-closed.yml"
+        },
+        {
+          "file": "scripts/ci-workflow.test.ts",
+          "line": 129,
+          "target": "scripts/smoke-approval-modes.cjs"
+        },
+        {
+          "file": "scripts/ci-workflow.test.ts",
+          "line": 146,
+          "target": "../.github/workflows/release.yml"
+        },
+        {
+          "file": "scripts/ci-workflow.test.ts",
+          "line": 154,
+          "target": "scripts/release-ci.mjs"
+        },
+        {
+          "file": "scripts/ci-workflow.test.ts",
+          "line": 160,
+          "target": "../.github/workflows/release.yml"
+        },
+        {
+          "file": "scripts/ci-workflow.test.ts",
+          "line": 195,
+          "target": "../.github/workflows/release.yml"
+        },
+        {
+          "file": "scripts/ci-workflow.test.ts",
+          "line": 210,
+          "target": "../.github/workflows/release.yml"
+        },
+        {
+          "file": "scripts/ci-workflow.test.ts",
+          "line": 211,
+          "target": "../.github/workflows/windows-defender-check.yml"
+        },
+        {
+          "file": "scripts/ci-workflow.test.ts",
+          "line": 243,
+          "target": "vite.config.ts"
+        },
+        {
+          "file": "scripts/ci-workflow.test.ts",
+          "line": 349,
+          "target": "../.github/workflows/shared-terminal-smoke.yml"
+        },
+        {
+          "file": "scripts/ci-workflow.test.ts",
+          "line": 556,
+          "target": "../.github/workflows/prepare-release.yml"
+        },
+        {
+          "file": "scripts/clean.test.ts",
+          "line": 10,
+          "target": "scripts/clean.mjs"
+        },
+        {
+          "file": "scripts/control-omb-core.ts",
+          "line": 360,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "scripts/control-omb-core.ts",
+          "line": 364,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "scripts/control-omb-core.ts",
+          "line": 368,
+          "target": "server/testing/fake-codex-app-server.ts"
+        },
+        {
+          "file": "scripts/control-omb-core.ts",
+          "line": 373,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "scripts/control-omb-core.ts",
+          "line": 379,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "scripts/control-omb-core.ts",
+          "line": 389,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "scripts/defender-check-win.mjs",
+          "line": 114,
+          "target": "package.json"
+        },
+        {
+          "file": "scripts/docker-image.test.ts",
+          "line": 12,
+          "target": "Dockerfile"
+        },
+        {
+          "file": "scripts/docker-image.test.ts",
+          "line": 13,
+          "target": "../.github/workflows/docker.yml"
+        },
+        {
+          "file": "scripts/gen-settings-places.ts",
+          "line": 11,
+          "target": "shared/settings-places.ts"
+        },
+        {
+          "file": "scripts/linux-install-acceptance.test.ts",
+          "line": 40,
+          "target": "package.json"
+        },
+        {
+          "file": "scripts/linux-install-acceptance.test.ts",
+          "line": 243,
+          "target": "scripts/smoke-linux-install.mjs"
+        },
+        {
+          "file": "scripts/linux-install-acceptance.test.ts",
+          "line": 371,
+          "target": "scripts/smoke-linux-package.mjs"
+        },
+        {
+          "file": "scripts/pre-push-check.test.ts",
+          "line": 56,
+          "target": "scripts/git-hooks/pre-push"
+        },
+        {
+          "file": "scripts/prepare-browser.test.mjs",
+          "line": 169,
+          "target": "third_party/browser/agent-browser-LICENSE.txt"
+        },
+        {
+          "file": "scripts/prepare-cloudflared.test.mjs",
+          "line": 110,
+          "target": "package.json"
+        },
+        {
+          "file": "scripts/prepare-duckdb.test.mjs",
+          "line": 57,
+          "target": "electron-builder.yml"
+        },
+        {
+          "file": "scripts/server-locale-plugin.test.ts",
+          "line": 8,
+          "target": "server/server-line-packs.ts"
+        },
+        {
+          "file": "scripts/testing/bench-desktop-seed.ts",
+          "line": 27,
+          "target": "public/app-icon-192.png"
+        },
+        {
+          "file": "scripts/testing/bot-tools-ui.e2e.test.ts",
+          "line": 35,
+          "target": "scripts/testing/control-omb-ui.ts"
+        },
+        {
+          "file": "scripts/testing/ci-retry-list.test.ts",
+          "line": 11,
+          "target": "scripts/testing/ci-retry-runner.ts"
+        },
+        {
+          "file": "scripts/testing/ci-retry-runner-entry.test.ts",
+          "line": 6,
+          "target": "scripts/testing/ci-retry-runner.ts"
+        },
+        {
+          "file": "scripts/testing/cline-native.e2e.test.ts",
+          "line": 61,
+          "target": "server/testing/fake-mcp-server.ts"
+        },
+        {
+          "file": "scripts/testing/index-route-ratchet.test.ts",
+          "line": 7,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "scripts/testing/record-v1-golden.ts",
+          "line": 38,
+          "target": "server/browser/viewers/testing/v1-golden.json"
+        },
+        {
+          "file": "scripts/testing/tool-selection-ui.e2e.test.ts",
+          "line": 20,
+          "target": "scripts/testing/control-omb-ui.ts"
+        },
+        {
+          "file": "scripts/testing/trust-controls-ui.e2e.test.ts",
+          "line": 25,
+          "target": "scripts/testing/control-omb-ui.ts"
+        },
+        {
+          "file": "scripts/verify-browser-live.ts",
+          "line": 25,
+          "target": "scripts/testing/browser-test-page.html"
+        },
+        {
+          "file": "scripts/verify-claude-account.ts",
+          "line": 36,
+          "target": "server/testing/fake-claude-cli.ts"
+        },
+        {
+          "file": "scripts/verify-codex-account.ts",
+          "line": 33,
+          "target": "server/testing/fake-codex-login-cli.ts"
+        },
+        {
+          "file": "scripts/verify-codex-surface-live.ts",
+          "line": 37,
+          "target": "scripts/testing/browser-test-page.html"
+        },
+        {
+          "file": "scripts/verify-codex-token-refresh.mjs",
+          "line": 12,
+          "target": "server/drivers/chatgpt-plan-token-command.ts"
+        },
+        {
+          "file": "scripts/verify-kimi-models.ts",
+          "line": 22,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "scripts/verify-lend-automatically.ts",
+          "line": 21,
+          "target": "electron/resources/app-icon.png"
+        },
+        {
+          "file": "scripts/verify-podman-firefox.ts",
+          "line": 21,
+          "target": "scripts/testing/firefox-sandbox.py"
+        },
+        {
+          "file": "scripts/verify-qwen-models.ts",
+          "line": 26,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "scripts/verify-sidebar.ts",
+          "line": 29,
+          "target": "server/testing/fake-claude-cli.ts"
+        },
+        {
+          "file": "scripts/verify-startup-tray.mjs",
+          "line": 45,
+          "target": "electron/resources/app-icon.png"
+        },
+        {
+          "file": "scripts/verify-threads.ts",
+          "line": 49,
+          "target": "server/testing/fake-claude-cli.ts"
+        },
+        {
+          "file": "scripts/verify-windows-lend.ts",
+          "line": 18,
+          "target": "electron/resources/app-icon.png"
+        },
+        {
+          "file": "server/acp-context-reports.e2e.test.ts",
+          "line": 68,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/acp-context-reports.e2e.test.ts",
+          "line": 73,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/acp-memory-model.e2e.test.ts",
+          "line": 30,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/acp-memory-model.e2e.test.ts",
+          "line": 36,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/acp-recovery.e2e.test.ts",
+          "line": 43,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/acp-recovery.e2e.test.ts",
+          "line": 52,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/acp-shutdown.e2e.test.ts",
+          "line": 21,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/antigravity-auth-blip.e2e.test.ts",
+          "line": 47,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/antigravity-auth-blip.e2e.test.ts",
+          "line": 66,
+          "target": "server/testing/fake-codex-app-server.ts"
+        },
+        {
+          "file": "server/antigravity-auth-blip.e2e.test.ts",
+          "line": 71,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/attach-file-hint.test.ts",
+          "line": 15,
+          "target": "server/routes/internal/files.ts"
+        },
+        {
+          "file": "server/automatic-recovery.e2e.test.ts",
+          "line": 60,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/automatic-recovery.e2e.test.ts",
+          "line": 76,
+          "target": "server/testing/fake-codex-app-server.ts"
+        },
+        {
+          "file": "server/automatic-recovery.e2e.test.ts",
+          "line": 86,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/bot-box/broker-headers.test.ts",
+          "line": 145,
+          "target": "server/testing/saved-key-broker-host.ts"
+        },
+        {
+          "file": "server/bot-link/away.test.ts",
+          "line": 37,
+          "target": "server/bot-link/link.ts"
+        },
+        {
+          "file": "server/browser/cdp/s4-identity.e2e.test.ts",
+          "line": 206,
+          "target": "server/browser/cdp/testing/hold-chrome.ts"
+        },
+        {
+          "file": "server/browser/chrome/host-setup.test.ts",
+          "line": 27,
+          "target": "../docs/deploy-vps.md"
+        },
+        {
+          "file": "server/browser/chrome/host-setup.test.ts",
+          "line": 29,
+          "target": "src/lib/browser-stream-client.ts"
+        },
+        {
+          "file": "server/browser/cookies/cookies.test.ts",
+          "line": 293,
+          "target": "electron/main.mjs"
+        },
+        {
+          "file": "server/browser/egress/hostile-pages.e2e.test.ts",
+          "line": 23,
+          "target": "server/testing/hostile-site.mjs"
+        },
+        {
+          "file": "server/browser/viewers/testing/v1-compare.ts",
+          "line": 22,
+          "target": "server/browser/viewers/testing/v1-golden.json"
+        },
+        {
+          "file": "server/chat-apps-mcp.e2e.test.ts",
+          "line": 16,
+          "target": "server/testing/fake-stdio-app-server.ts"
+        },
+        {
+          "file": "server/chat-apps-mcp.test.ts",
+          "line": 21,
+          "target": "server/testing/fake-stdio-app-server.ts"
+        },
+        {
+          "file": "server/chat-followups-restart.test.ts",
+          "line": 68,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/chat-followups-restart.test.ts",
+          "line": 92,
+          "target": "server/testing/fake-claude-cli.ts"
+        },
+        {
+          "file": "server/check-work-restart.e2e.test.ts",
+          "line": 24,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/chief-shared-department-bot.e2e.test.ts",
+          "line": 40,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/command-allowlist.e2e.test.ts",
+          "line": 139,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/container-mcp.test.ts",
+          "line": 34,
+          "target": "server/container-mcp.ts"
+        },
+        {
+          "file": "server/container-mcp.test.ts",
+          "line": 88,
+          "target": "server/container-mcp.ts"
+        },
+        {
+          "file": "server/container-mcp.test.ts",
+          "line": 137,
+          "target": "server/container-mcp.ts"
+        },
+        {
+          "file": "server/container-mcp.test.ts",
+          "line": 178,
+          "target": "server/container-mcp.ts"
+        },
+        {
+          "file": "server/container-mcp.test.ts",
+          "line": 225,
+          "target": "server/container-mcp.ts"
+        },
+        {
+          "file": "server/context-compaction.e2e.test.ts",
+          "line": 63,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/copilot-engine.e2e.test.ts",
+          "line": 100,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/crash-guard.test.ts",
+          "line": 127,
+          "target": "server/crash-guard.ts"
+        },
+        {
+          "file": "server/custom-acp-models.e2e.test.ts",
+          "line": 43,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/custom-acp-models.e2e.test.ts",
+          "line": 57,
+          "target": "server/testing/fake-custom-acp-models.ts"
+        },
+        {
+          "file": "server/data/data.e2e.test.ts",
+          "line": 30,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/deepseek-variants.e2e.test.ts",
+          "line": 34,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/deepseek-variants.e2e.test.ts",
+          "line": 49,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/default-model-selection.test.ts",
+          "line": 273,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/delta-context.e2e.test.ts",
+          "line": 179,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/direct-screen-settlement-api.test.ts",
+          "line": 76,
+          "target": "server/testing/fake-relay.ts"
+        },
+        {
+          "file": "server/drivers/acp/deepseek.test.ts",
+          "line": 29,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/drivers/acp/grok-device-auth.test.ts",
+          "line": 14,
+          "target": "server/testing/fake-grok-login-cli.ts"
+        },
+        {
+          "file": "server/drivers/acp/kimi-approval-mode.test.ts",
+          "line": 14,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/drivers/acp/kimi-device-auth.test.ts",
+          "line": 14,
+          "target": "server/testing/fake-kimi-login-cli.ts"
+        },
+        {
+          "file": "server/drivers/acp/kimi-model-selection.test.ts",
+          "line": 12,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/drivers/acp/mistral-vibe-approval-mode.test.ts",
+          "line": 14,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/drivers/acp/opencode-go.test.ts",
+          "line": 652,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/drivers/chatgpt-plan-auth.test.ts",
+          "line": 258,
+          "target": "server/drivers/chatgpt-plan-auth.ts"
+        },
+        {
+          "file": "server/drivers/chatgpt-plan-token-bridge.test.ts",
+          "line": 8,
+          "target": "server/drivers/chatgpt-plan-token-command.ts"
+        },
+        {
+          "file": "server/drivers/codex-device-auth.test.ts",
+          "line": 122,
+          "target": "server/testing/fake-codex-login-cli.ts"
+        },
+        {
+          "file": "server/drivers/openai-chat-fetch-bundle.test.ts",
+          "line": 14,
+          "target": "server/drivers/openai-chat-fetch.ts"
+        },
+        {
+          "file": "server/drivers/openrouter-free.test.ts",
+          "line": 17,
+          "target": "server/fixtures/openrouter-models.json"
+        },
+        {
+          "file": "server/drivers/pi-lifecycle.test.ts",
+          "line": 16,
+          "target": "server/testing/fake-pi-lifecycle.mjs"
+        },
+        {
+          "file": "server/drivers/pi-session-recovery.test.ts",
+          "line": 12,
+          "target": "server/testing/fake-pi-cli.ts"
+        },
+        {
+          "file": "server/drivers/pi-session-spawn.test.ts",
+          "line": 20,
+          "target": "server/testing/fake-pi-cli.ts"
+        },
+        {
+          "file": "server/engine-status-seed.e2e.test.ts",
+          "line": 29,
+          "target": "server/testing/fake-codex-app-server.ts"
+        },
+        {
+          "file": "server/environment.test.ts",
+          "line": 12,
+          "target": "server/environment.ts"
+        },
+        {
+          "file": "server/environment.test.ts",
+          "line": 37,
+          "target": "server/vps-computer.ts"
+        },
+        {
+          "file": "server/external-runtime.e2e.test.ts",
+          "line": 81,
+          "target": "server/drivers/agents-proxy.ts"
+        },
+        {
+          "file": "server/full-access-default.e2e.test.ts",
+          "line": 27,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/full-access-default.e2e.test.ts",
+          "line": 51,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/full-access-workflows.e2e.test.ts",
+          "line": 90,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/harness-mcp-proxy.test.ts",
+          "line": 147,
+          "target": "server/harness-mcp-proxy.ts"
+        },
+        {
+          "file": "server/harness-mcp-proxy.test.ts",
+          "line": 171,
+          "target": "server/harness-mcp-proxy.ts"
+        },
+        {
+          "file": "server/host-file-modes.test.ts",
+          "line": 17,
+          "target": "server/host-file-tools.ts"
+        },
+        {
+          "file": "server/host/netlify-sites.test.ts",
+          "line": 126,
+          "target": "skills/publish-to-netlify/SKILL.md"
+        },
+        {
+          "file": "server/lending-memory-worker.ts",
+          "line": 34,
+          "target": "server/lending-memory.worker.ts"
+        },
+        {
+          "file": "server/lending-memory-worker.ts",
+          "line": 36,
+          "target": "server/lending-memory.worker.ts"
+        },
+        {
+          "file": "server/limit-handoff.e2e.test.ts",
+          "line": 54,
+          "target": "server/testing/limit-clock-hooks.mjs"
+        },
+        {
+          "file": "server/limit-handoff.e2e.test.ts",
+          "line": 54,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/limit-reset.e2e.test.ts",
+          "line": 63,
+          "target": "server/testing/fake-codex-app-server.ts"
+        },
+        {
+          "file": "server/limit-reset.e2e.test.ts",
+          "line": 73,
+          "target": "server/testing/limit-clock-hooks.mjs"
+        },
+        {
+          "file": "server/limit-reset.e2e.test.ts",
+          "line": 73,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/live-call-record.test.ts",
+          "line": 166,
+          "target": "server/live-call-record.ts"
+        },
+        {
+          "file": "server/live-codex.test.ts",
+          "line": 10,
+          "target": "server/testing/fake-codex-live-cli.ts"
+        },
+        {
+          "file": "server/local-computer-proxy.test.ts",
+          "line": 104,
+          "target": "server/local-computer.ts"
+        },
+        {
+          "file": "server/local-vm-boot-order.test.ts",
+          "line": 7,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/managed-desktop-cleanup.test.ts",
+          "line": 11,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/mcp-app-mounts.test.ts",
+          "line": 13,
+          "target": "server/testing/fake-stdio-app-server.ts"
+        },
+        {
+          "file": "server/mcp-app-observer.test.ts",
+          "line": 22,
+          "target": "server/testing/fake-stdio-app-server.ts"
+        },
+        {
+          "file": "server/mcp-cards.e2e.test.ts",
+          "line": 9,
+          "target": "server/testing/fake-mcp-server.ts"
+        },
+        {
+          "file": "server/mcp-own-servers.e2e.test.ts",
+          "line": 9,
+          "target": "server/testing/fake-mcp-server.ts"
+        },
+        {
+          "file": "server/mcp-probe.test.ts",
+          "line": 32,
+          "target": "server/testing/fake-mcp-server.ts"
+        },
+        {
+          "file": "server/mcp-restart.e2e.test.ts",
+          "line": 12,
+          "target": "server/testing/fake-mcp-server.ts"
+        },
+        {
+          "file": "server/mcp-selection.e2e.test.ts",
+          "line": 8,
+          "target": "server/testing/fake-mcp-server.ts"
+        },
+        {
+          "file": "server/message-search-worker.ts",
+          "line": 29,
+          "target": "server/message-search.worker.ts"
+        },
+        {
+          "file": "server/message-search-worker.ts",
+          "line": 30,
+          "target": "server/message-search.worker.ts"
+        },
+        {
+          "file": "server/model-variant-return.e2e.test.ts",
+          "line": 41,
+          "target": "server/testing/fake-claude-cli.ts"
+        },
+        {
+          "file": "server/model-variant-return.e2e.test.ts",
+          "line": 57,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/no-omb-cards.e2e.test.ts",
+          "line": 61,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/onboarding-model-default.e2e.test.ts",
+          "line": 14,
+          "target": "server/testing/fake-claude-cli.ts"
+        },
+        {
+          "file": "server/onboarding-model-default.e2e.test.ts",
+          "line": 62,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/onboarding-model-default.e2e.test.ts",
+          "line": 87,
+          "target": "server/testing/fake-claude-cli.ts"
+        },
+        {
+          "file": "server/onboarding-model-default.e2e.test.ts",
+          "line": 232,
+          "target": "server/testing/fake-claude-cli.ts"
+        },
+        {
+          "file": "server/openai-compat-reasoning.e2e.test.ts",
+          "line": 52,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/opencode-copilot-efforts.e2e.test.ts",
+          "line": 156,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/opencode-variants.e2e.test.ts",
+          "line": 89,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/own-mcp-http.e2e.test.ts",
+          "line": 36,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/peer-limit-resend.e2e.test.ts",
+          "line": 56,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/perf/stall-watch.test.ts",
+          "line": 88,
+          "target": "server/perf/stall-watch.ts"
+        },
+        {
+          "file": "server/person-stop.e2e.test.ts",
+          "line": 37,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/person-stop.e2e.test.ts",
+          "line": 50,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/quota-switch.e2e.test.ts",
+          "line": 15,
+          "target": "server/testing/fake-claude-cli.ts"
+        },
+        {
+          "file": "server/quota-switch.e2e.test.ts",
+          "line": 16,
+          "target": "server/testing/fake-codex-app-server.ts"
+        },
+        {
+          "file": "server/registry-bytes.test.ts",
+          "line": 19,
+          "target": "server/testing/goldens/registry-bytes.json"
+        },
+        {
+          "file": "server/room-coordination.e2e.test.ts",
+          "line": 23,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/room-question-tasks.e2e.test.ts",
+          "line": 117,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/room-recovery.e2e.test.ts",
+          "line": 40,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/room-recovery.e2e.test.ts",
+          "line": 86,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/room-stop-id.e2e.test.ts",
+          "line": 35,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/room-stop-id.e2e.test.ts",
+          "line": 43,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/routes/helper-followup.test.ts",
+          "line": 126,
+          "target": "src/locales/en.json"
+        },
+        {
+          "file": "server/routes/sign-in.test.ts",
+          "line": 106,
+          "target": "server/routes/internal.ts"
+        },
+        {
+          "file": "server/routes/sign-in.test.ts",
+          "line": 128,
+          "target": "server/routes/internal.ts"
+        },
+        {
+          "file": "server/routine-results.e2e.test.ts",
+          "line": 254,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/routine-unanswered-wait.e2e.test.ts",
+          "line": 81,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/routine-unattended-approval.e2e.test.ts",
+          "line": 38,
+          "target": "server/testing/fake-claude-cli.ts"
+        },
+        {
+          "file": "server/routines-startup.test.ts",
+          "line": 126,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/safety-floor.e2e.test.ts",
+          "line": 139,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/saved-steps/computer-client.test.ts",
+          "line": 12,
+          "target": "server/testing/fake-mcp-server.ts"
+        },
+        {
+          "file": "server/saved-steps/saved-steps.test.ts",
+          "line": 15,
+          "target": "server/testing/fake-mcp-server.ts"
+        },
+        {
+          "file": "server/session-credentials.e2e.test.ts",
+          "line": 36,
+          "target": "server/testing/fake-claude-cli.ts"
+        },
+        {
+          "file": "server/session-credentials.e2e.test.ts",
+          "line": 50,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "server/session-credentials.e2e.test.ts",
+          "line": 65,
+          "target": "server/testing/desktop-parent.mjs"
+        },
+        {
+          "file": "server/session-credentials.e2e.test.ts",
+          "line": 66,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/setup-suggestions.test.ts",
+          "line": 15,
+          "target": "server/testing/fixtures/setup-suggestions-eval.json"
+        },
+        {
+          "file": "server/sign-in-code.e2e.test.ts",
+          "line": 16,
+          "target": "server/testing/fake-mcp-server.ts"
+        },
+        {
+          "file": "server/sign-in-resume-antigravity.e2e.test.ts",
+          "line": 29,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/skill-burger/computer-step.test.ts",
+          "line": 82,
+          "target": "electron/fixtures/cua-driver-lent-tool-schemas.json"
+        },
+        {
+          "file": "server/skill-burger/file-edits.test.ts",
+          "line": 96,
+          "target": "server/testing/fake-codex-app-server.ts"
+        },
+        {
+          "file": "server/skill-burger/pi-writes.test.ts",
+          "line": 38,
+          "target": "server/testing/fake-pi-cli.ts"
+        },
+        {
+          "file": "server/skills-library-migration.test.ts",
+          "line": 33,
+          "target": "scripts/migrate-skills-library.ts"
+        },
+        {
+          "file": "server/system-prompt.test.ts",
+          "line": 665,
+          "target": "skills/data-dashboards/SKILL.md"
+        },
+        {
+          "file": "server/testing/broker-fake.ts",
+          "line": 9,
+          "target": "cloudflare/composio-broker/src/test-harness.ts"
+        },
+        {
+          "file": "server/testing/fake-media-hooks.mjs",
+          "line": 15,
+          "target": "server/testing/openrouter-video-catalog.json"
+        },
+        {
+          "file": "server/testing/group-local-vm-hooks.mjs",
+          "line": 6,
+          "target": "server/container-computer.ts"
+        },
+        {
+          "file": "server/testing/group-local-vm-hooks.mjs",
+          "line": 7,
+          "target": "server/atomic.ts"
+        },
+        {
+          "file": "server/testing/limit-clock-hooks.mjs",
+          "line": 11,
+          "target": "shared/limit-reset.ts"
+        },
+        {
+          "file": "server/testing/limit-clock-hooks.mjs",
+          "line": 12,
+          "target": "server/routines.ts"
+        },
+        {
+          "file": "server/testing/memory-gate-hooks.mjs",
+          "line": 14,
+          "target": "server/engine-memory.ts"
+        },
+        {
+          "file": "server/testing/stall-clock-hooks.mjs",
+          "line": 11,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/testing/wait-clock-hooks.mjs",
+          "line": 7,
+          "target": "server/host/long-waits.ts"
+        },
+        {
+          "file": "server/text-changes-worker.ts",
+          "line": 23,
+          "target": "server/text-changes.worker.ts"
+        },
+        {
+          "file": "server/text-changes-worker.ts",
+          "line": 27,
+          "target": "server/text-changes.worker.ts"
+        },
+        {
+          "file": "server/thread-model-follow.e2e.test.ts",
+          "line": 10,
+          "target": "server/testing/fake-claude-cli.ts"
+        },
+        {
+          "file": "server/thread-model-follow.e2e.test.ts",
+          "line": 58,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/tool-scope.e2e.test.ts",
+          "line": 98,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/tool-scope.e2e.test.ts",
+          "line": 171,
+          "target": "server/testing/fake-mcp-server.ts"
+        },
+        {
+          "file": "server/trust-controls.e2e.test.ts",
+          "line": 157,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/tts/openai.test.ts",
+          "line": 197,
+          "target": "server/tts/openai.ts"
+        },
+        {
+          "file": "server/turn-watchdog.test.ts",
+          "line": 602,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/turn-watchdog.test.ts",
+          "line": 715,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/vps-container-mcp.test.ts",
+          "line": 21,
+          "target": "server/vps-container-mcp.ts"
+        },
+        {
+          "file": "server/webhook-restart.e2e.test.ts",
+          "line": 45,
+          "target": "server/routines.ts"
+        },
+        {
+          "file": "server/webhook-restart.e2e.test.ts",
+          "line": 46,
+          "target": "server/webhooks.ts"
+        },
+        {
+          "file": "server/webhook-restart.e2e.test.ts",
+          "line": 62,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "server/workspace-backup.ts",
+          "line": 290,
+          "target": "server/workspace-backup.worker.ts"
+        },
+        {
+          "file": "server/workspace-backup.ts",
+          "line": 296,
+          "target": "server/workspace-backup.worker.ts"
+        },
+        {
+          "file": "server/zip-short-reads.e2e.test.ts",
+          "line": 21,
+          "target": "server/testing/short-zip-reads.mjs"
+        },
+        {
+          "file": "shared/failed-turn.test.ts",
+          "line": 33,
+          "target": "server/index.ts"
+        },
+        {
+          "file": "shared/skill-burger/delegation.test.ts",
+          "line": 10,
+          "target": "shared/skill-burger/fixtures/qa-delegation-run.json"
+        },
+        {
+          "file": "shared/skill-burger/draft-view.test.ts",
+          "line": 9,
+          "target": "shared/skill-burger/fixtures/qa-delegation-run.json"
+        },
+        {
+          "file": "src/components/CopilotModelPicker.test.ts",
+          "line": 50,
+          "target": "server/testing/fake-acp-cli.ts"
+        },
+        {
+          "file": "src/components/CustomAcpModelPicker.test.ts",
+          "line": 44,
+          "target": "server/testing/fake-custom-acp-models.ts"
+        },
+        {
+          "file": "src/components/MenuMotion.test.ts",
+          "line": 5,
+          "target": "src/styles.css"
+        },
+        {
+          "file": "src/components/PinnedMessagesMenu.test.ts",
+          "line": 9,
+          "target": "src/components/RoomHeader.tsx"
+        },
+        {
+          "file": "src/components/PinnedMessagesMenu.test.ts",
+          "line": 10,
+          "target": "src/components/ChatView.tsx"
+        },
+        {
+          "file": "src/components/RawMarkdownToggle.test.ts",
+          "line": 79,
+          "target": "src/components/ChatView.tsx"
+        },
+        {
+          "file": "src/components/TableFilePreview.tsx",
+          "line": 84,
+          "target": "src/lib/table-file.worker.ts"
+        },
+        {
+          "file": "src/components/UpdateBanner.test.ts",
+          "line": 26,
+          "target": "electron/preload.cjs"
+        },
+        {
+          "file": "src/components/WhatChangedView.tsx",
+          "line": 110,
+          "target": "src/lib/text-changes.worker.ts"
+        },
+        {
+          "file": "src/components/settings/settings-places.test.ts",
+          "line": 11,
+          "target": "shared/settings-places.ts"
+        },
+        {
+          "file": "src/components/window-drag-regions.test.ts",
+          "line": 19,
+          "target": "src/styles.css"
+        },
+        {
+          "file": "src/lib/approval-request-contract.test.ts",
+          "line": 93,
+          "target": "server/testing/fake-codex-app-server.ts"
+        },
+        {
+          "file": "src/lib/e2e/yamux.test.ts",
+          "line": 20,
+          "target": "src/lib/e2e/vectors/v1.json"
+        },
+        {
+          "file": "src/lib/mascot.test.ts",
+          "line": 67,
+          "target": "electron/color-dot.mjs"
+        },
+        {
+          "file": "src/lib/move-changes.test.ts",
+          "line": 46,
+          "target": "src/locales/index.ts"
+        },
+        {
+          "file": "src/lib/title-at-boot.test.ts",
+          "line": 10,
+          "target": "src/main.tsx"
+        },
+        {
+          "file": "src/lib/verify-steps.test.ts",
+          "line": 35,
+          "target": "skills/create-verification-skill/manifest.json"
+        }
+      ],
+      "externalLiteralCount": 171,
+      "externalSpecifiers": [
+        "\" + JSON.stringify(new URL(file, import.meta.url).href) + \"",
+        "\"./index.js\"",
+        "\"/assets/${file}\"",
+        "\"/node_modules/.vite/deps/react-dom_client.js\"",
+        "\"/node_modules/.vite/deps/react.js\"",
+        "\"/src/App.tsx\"",
+        "\"/src/components/PluginsPanel.tsx\"",
+        "\"/src/lib/skins.ts\"",
+        "\"@fishaudio/agent-client\"",
+        "\"@tailwindcss/vite\"",
+        "\"@trycua/cua-driver/electron\"",
+        "\"@trycua/cua-driver/embedded\"",
+        "\"@vitejs/plugin-react\"",
+        "\"electron\"",
+        "\"esbuild\"",
+        "\"imapflow\"",
+        "\"katex/dist/katex.min.css\"",
+        "\"lucide-react\"",
+        "\"mailparser\"",
+        "\"mermaid\"",
+        "\"node:child_process\"",
+        "\"node:crypto\"",
+        "\"node:events\"",
+        "\"node:fs\"",
+        "\"node:fs/promises\"",
+        "\"node:http\"",
+        "\"node:inspector/promises\"",
+        "\"node:net\"",
+        "\"node:os\"",
+        "\"node:path\"",
+        "\"node:sqlite\"",
+        "\"node:util\"",
+        "\"nodemailer\"",
+        "\"nodemailer/lib/mail-composer\"",
+        "\"nodemailer/lib/smtp-connection\"",
+        "\"posthog-js\"",
+        "\"react\"",
+        "\"react/jsx-runtime\"",
+        "\"rehype-katex\"",
+        "\"shiki/core\"",
+        "\"shiki/engine/javascript\"",
+        "\"shiki/langs/bash.mjs\"",
+        "\"shiki/langs/c.mjs\"",
+        "\"shiki/langs/cpp.mjs\"",
+        "\"shiki/langs/csharp.mjs\"",
+        "\"shiki/langs/css.mjs\"",
+        "\"shiki/langs/dart.mjs\"",
+        "\"shiki/langs/diff.mjs\"",
+        "\"shiki/langs/dockerfile.mjs\"",
+        "\"shiki/langs/fish.mjs\"",
+        "\"shiki/langs/go.mjs\"",
+        "\"shiki/langs/graphql.mjs\"",
+        "\"shiki/langs/html.mjs\"",
+        "\"shiki/langs/java.mjs\"",
+        "\"shiki/langs/javascript.mjs\"",
+        "\"shiki/langs/json.mjs\"",
+        "\"shiki/langs/json5.mjs\"",
+        "\"shiki/langs/jsonc.mjs\"",
+        "\"shiki/langs/jsx.mjs\"",
+        "\"shiki/langs/kotlin.mjs\"",
+        "\"shiki/langs/less.mjs\"",
+        "\"shiki/langs/lua.mjs\"",
+        "\"shiki/langs/makefile.mjs\"",
+        "\"shiki/langs/markdown.mjs\"",
+        "\"shiki/langs/mdx.mjs\"",
+        "\"shiki/langs/php.mjs\"",
+        "\"shiki/langs/powershell.mjs\"",
+        "\"shiki/langs/proto.mjs\"",
+        "\"shiki/langs/python.mjs\"",
+        "\"shiki/langs/r.mjs\"",
+        "\"shiki/langs/ruby.mjs\"",
+        "\"shiki/langs/rust.mjs\"",
+        "\"shiki/langs/sass.mjs\"",
+        "\"shiki/langs/scss.mjs\"",
+        "\"shiki/langs/sql.mjs\"",
+        "\"shiki/langs/swift.mjs\"",
+        "\"shiki/langs/toml.mjs\"",
+        "\"shiki/langs/tsx.mjs\"",
+        "\"shiki/langs/typescript.mjs\"",
+        "\"shiki/langs/wasm.mjs\"",
+        "\"shiki/langs/xml.mjs\"",
+        "\"shiki/langs/yaml.mjs\"",
+        "\"shiki/themes/github-dark-default.mjs\"",
+        "\"shiki/themes/github-light-default.mjs\"",
+        "\"tar\"",
+        "\"undici\"",
+        "\"vega-embed\"",
+        "\"vite\"",
+        "\"vitest\""
+      ],
+      "expressionCount": 84,
+      "productionExpressions": [
+        {
+          "file": "electron/cua.mjs",
+          "line": 229,
+          "expression": "pathToFileURL(path.join(process.resourcesPath, \"cua-sdk\", \"cua-sdk.mjs\""
+        },
+        {
+          "file": "scripts/bench-bots-serialize.ts",
+          "line": 11,
+          "expression": "join(repo, \"server/store.ts\""
+        },
+        {
+          "file": "scripts/bench-bots-serialize.ts",
+          "line": 12,
+          "expression": "join(repo, \"server/save-batch.ts\""
+        },
+        {
+          "file": "scripts/bench-start-scans.ts",
+          "line": 43,
+          "expression": "join(ROOT, \"server\", \"message-db.bench-baseline.ts\""
+        },
+        {
+          "file": "scripts/bench-start-scans.ts",
+          "line": 104,
+          "expression": "join(ROOT, \"server\", \"procs.bench-baseline.ts\""
+        },
+        {
+          "file": "scripts/smoke-approval-modes.cjs",
+          "line": 73,
+          "expression": "${JSON.stringify(pathToFileURL(join(root, \"server/testing/fake-acp-cli.ts\""
+        },
+        {
+          "file": "scripts/smoke-cua-win-lend.electron.cjs",
+          "line": 13,
+          "expression": "pathToFileURL(join(code, file"
+        },
+        {
+          "file": "scripts/smoke-cua.mjs",
+          "line": 17,
+          "expression": "sdk"
+        },
+        {
+          "file": "scripts/smoke-linux-package.mjs",
+          "line": 420,
+          "expression": "new URL(\"../dist-server/local-computer.js\", import.meta.url"
+        },
+        {
+          "file": "scripts/smoke-linux-package.mjs",
+          "line": 504,
+          "expression": "new URL(\"../dist-server/local-computer.js\", import.meta.url"
+        },
+        {
+          "file": "scripts/verify-chat-polish.ts",
+          "line": 41,
+          "expression": "${JSON.stringify(pathToFileURL(join(root, \"server/testing/fake-claude-cli.ts\""
+        },
+        {
+          "file": "scripts/verify-claude-account.ts",
+          "line": 36,
+          "expression": "${JSON.stringify(pathToFileURL(fileURLToPath(new URL(\"../server/testing/fake-claude-cli.ts\", import.meta.url"
+        },
+        {
+          "file": "scripts/verify-codex-account.ts",
+          "line": 33,
+          "expression": "${JSON.stringify(pathToFileURL(fileURLToPath(new URL(\"../server/testing/fake-codex-login-cli.ts\", import.meta.url"
+        },
+        {
+          "file": "scripts/verify-codex-helpers.ts",
+          "line": 17,
+          "expression": "${JSON.stringify(pathToFileURL(join(process.cwd("
+        },
+        {
+          "file": "scripts/verify-computer-files.ts",
+          "line": 33,
+          "expression": "${JSON.stringify(pathToFileURL(join(root, \"server/testing/fake-claude-cli.ts\""
+        },
+        {
+          "file": "scripts/verify-kimi-models.ts",
+          "line": 29,
+          "expression": "${JSON.stringify(fake"
+        },
+        {
+          "file": "scripts/verify-qwen-models.ts",
+          "line": 36,
+          "expression": "${JSON.stringify(fake"
+        },
+        {
+          "file": "scripts/verify-rich-tables.ts",
+          "line": 34,
+          "expression": "${JSON.stringify(pathToFileURL(join(root, \"server/testing/fake-claude-cli.ts\""
+        },
+        {
+          "file": "scripts/verify-routines.ts",
+          "line": 44,
+          "expression": "${JSON.stringify(pathToFileURL(join(root, \"server/testing/fake-claude-cli.ts\""
+        },
+        {
+          "file": "scripts/verify-server-recovery.mjs",
+          "line": 163,
+          "expression": "pathToFileURL(join(output, \"server/mcp-server.js\""
+        },
+        {
+          "file": "scripts/verify-sidebar.ts",
+          "line": 29,
+          "expression": "${JSON.stringify(pathToFileURL(fileURLToPath(new URL(\"../server/testing/fake-claude-cli.ts\", import.meta.url"
+        },
+        {
+          "file": "scripts/verify-threads.ts",
+          "line": 49,
+          "expression": "${JSON.stringify(pathToFileURL(fileURLToPath(new URL(\"../server/testing/fake-claude-cli.ts\", import.meta.url"
+        },
+        {
+          "file": "server/network-connector-script.ts",
+          "line": 15,
+          "expression": "esbuild"
+        },
+        {
+          "file": "shared/app-frame/jsx-page.ts",
+          "line": 278,
+          "expression": "name"
+        },
+        {
+          "file": "shared/app-frame/jsx-page.ts",
+          "line": 283,
+          "expression": "name"
+        },
+        {
+          "file": "shared/app-frame/jsx-page.ts",
+          "line": 299,
+          "expression": "name"
+        }
+      ],
+      "sampleExpressions": [
+        {
+          "file": "electron/cua.mjs",
+          "line": 229,
+          "expression": "pathToFileURL(path.join(process.resourcesPath, \"cua-sdk\", \"cua-sdk.mjs\""
+        },
+        {
+          "file": "electron/data-dir-lease-host.node-test.mjs",
+          "line": 47,
+          "expression": "${JSON.stringify(MODULE_URL"
+        },
+        {
+          "file": "electron/data-dir-lease.node-test.mjs",
+          "line": 78,
+          "expression": "${JSON.stringify(MODULE_URL"
+        },
+        {
+          "file": "electron/data-dir-lease.node-test.mjs",
+          "line": 115,
+          "expression": "${JSON.stringify(MODULE_URL"
+        },
+        {
+          "file": "electron/data-dir-lease.node-test.mjs",
+          "line": 147,
+          "expression": "${JSON.stringify(MODULE_URL"
+        },
+        {
+          "file": "electron/data-dir-lease.node-test.mjs",
+          "line": 168,
+          "expression": "${JSON.stringify(MODULE_URL"
+        },
+        {
+          "file": "electron/data-dir-lease.node-test.mjs",
+          "line": 185,
+          "expression": "${JSON.stringify(MODULE_URL"
+        },
+        {
+          "file": "electron/data-dir-lease.node-test.mjs",
+          "line": 199,
+          "expression": "${JSON.stringify(MODULE_URL"
+        },
+        {
+          "file": "electron/data-dir-lease.node-test.mjs",
+          "line": 219,
+          "expression": "${JSON.stringify(MODULE_URL"
+        },
+        {
+          "file": "electron/data-dir-lease.node-test.mjs",
+          "line": 868,
+          "expression": "${JSON.stringify(MODULE_URL"
+        },
+        {
+          "file": "electron/vendor-updater.node-test.mjs",
+          "line": 264,
+          "expression": "${JSON.stringify(leaseModule"
+        },
+        {
+          "file": "electron/vendor-updater.node-test.mjs",
+          "line": 280,
+          "expression": "${JSON.stringify(leaseModule"
+        },
+        {
+          "file": "scripts/bench-bots-serialize.ts",
+          "line": 11,
+          "expression": "join(repo, \"server/store.ts\""
+        },
+        {
+          "file": "scripts/bench-bots-serialize.ts",
+          "line": 12,
+          "expression": "join(repo, \"server/save-batch.ts\""
+        },
+        {
+          "file": "scripts/bench-start-scans.ts",
+          "line": 43,
+          "expression": "join(ROOT, \"server\", \"message-db.bench-baseline.ts\""
+        },
+        {
+          "file": "scripts/bench-start-scans.ts",
+          "line": 104,
+          "expression": "join(ROOT, \"server\", \"procs.bench-baseline.ts\""
+        },
+        {
+          "file": "scripts/smoke-approval-modes.cjs",
+          "line": 73,
+          "expression": "${JSON.stringify(pathToFileURL(join(root, \"server/testing/fake-acp-cli.ts\""
+        },
+        {
+          "file": "scripts/smoke-cua-win-lend.electron.cjs",
+          "line": 13,
+          "expression": "pathToFileURL(join(code, file"
+        },
+        {
+          "file": "scripts/smoke-cua.mjs",
+          "line": 17,
+          "expression": "sdk"
+        },
+        {
+          "file": "scripts/smoke-linux-package.mjs",
+          "line": 420,
+          "expression": "new URL(\"../dist-server/local-computer.js\", import.meta.url"
+        }
+      ],
+      "candidateReachable": [],
+      "note": "Dynamic literal imports target modules that also contain candidate exports, but no consumer reads any of the 318 candidate symbols; zero candidates are reachable through a dynamic import."
+    },
+    "registry": {
+      "proxyPaths": [
+        {
+          "file": "server/proxy-paths.ts",
+          "line": 14,
+          "target": "server/harness-mcp-proxy.ts"
+        },
+        {
+          "file": "server/proxy-paths.ts",
+          "line": 15,
+          "target": "server/local-computer-proxy.ts"
+        },
+        {
+          "file": "server/proxy-paths.ts",
+          "line": 16,
+          "target": "server/container-mcp.ts"
+        },
+        {
+          "file": "server/proxy-paths.ts",
+          "line": 17,
+          "target": "server/vps-container-mcp.ts"
+        },
+        {
+          "file": "server/proxy-paths.ts",
+          "line": 18,
+          "target": "server/drivers/agents-proxy.ts"
+        },
+        {
+          "file": "server/proxy-paths.ts",
+          "line": 19,
+          "target": "server/drivers/dweb-proxy.ts"
+        },
+        {
+          "file": "server/proxy-paths.ts",
+          "line": 20,
+          "target": "server/connector-proxy.ts"
+        },
+        {
+          "file": "server/proxy-paths.ts",
+          "line": 21,
+          "target": "server/mcp-gate.ts"
+        },
+        {
+          "file": "server/proxy-paths.ts",
+          "line": 22,
+          "target": "server/mcp-remote-proxy.ts"
+        },
+        {
+          "file": "server/proxy-paths.ts",
+          "line": 23,
+          "target": "server/drivers/chatgpt-plan-token-command.ts"
+        },
+        {
+          "file": "server/proxy-paths.ts",
+          "line": 24,
+          "target": "server/hooks/omb-hook.ts"
+        },
+        {
+          "file": "server/proxy-paths.ts",
+          "line": 25,
+          "target": "server/drivers/pi-mcp-extension.ts"
+        }
+      ],
+      "entryScripts": 63,
+      "wranglerMain": "wrangler.jsonc main",
+      "candidateReachable": [
+        "server/drivers/pi-mcp-extension.ts#default"
+      ]
+    },
+    "localeKey": {
+      "catalogues": [
+        "de.json",
+        "en.json",
+        "es.json",
+        "fa.json",
+        "fr.json",
+        "hi.json",
+        "id.json",
+        "it.json",
+        "ja.json",
+        "ko.json",
+        "pl.json",
+        "pt-br.json",
+        "ru.json",
+        "th.json",
+        "tr.json",
+        "uk.json",
+        "vi.json",
+        "zh-tw.json",
+        "zh.json"
+      ],
+      "keyCount": 13246,
+      "exactCandidateKeyMatches": [],
+      "candidateNameSegmentMatches": [
+        "privateNetwork"
+      ],
+      "candidateReachable": [],
+      "note": "Locale packs are JSON loaded via src/locales/index.ts packLoaders; no candidate export name equals a locale key or is consumed by the locale loader. Segment substring coincidences are not key references."
+    }
+  }
+}
