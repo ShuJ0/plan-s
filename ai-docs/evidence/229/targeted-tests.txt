@@ -1,27 +1,27 @@
-# commit: b22aeb5766ae8f978165b5b9efbce21ea5d19428
-# ranAt: 2026-12-15T15:14:41Z
+# commit: 91467acc6d19c90c10bd2b65a160f4da910c2219
+# ranAt: 2026-12-15T15:41:57Z
 # command: pnpm exec vitest run server/persona-guard.test.ts server/system-prompt.test.ts server/bot-folder.test.ts server/chief-of-staff.test.ts server/setup-mode.test.ts server/live-call.test.ts src/lib/ready-bots.test.ts src/locales/server-lines.test.ts server/turn-prompt-budget.test.ts server/host/linked-roster.test.ts server/peer-roster-owners.test.ts server/setup-request.test.ts server/host/engine-hints.test.ts
 
 
  RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/ed2338a4-2ac0-4098-b2cc-88b3f1141c89/plan-s-src/workbench
 
- ✓ server/setup-request.test.ts (27 tests) 857ms
- ✓ src/locales/server-lines.test.ts (8 tests) 726ms
-     ✓ every server line has German words, and the server uses each one  673ms
- ✓ server/host/linked-roster.test.ts (25 tests) 33ms
- ✓ server/bot-folder.test.ts (9 tests) 27ms
+ ✓ server/setup-request.test.ts (27 tests) 871ms
+ ✓ src/locales/server-lines.test.ts (8 tests) 718ms
+     ✓ every server line has German words, and the server uses each one  667ms
+ ✓ server/host/linked-roster.test.ts (25 tests) 30ms
+ ✓ server/bot-folder.test.ts (9 tests) 28ms
  ✓ server/live-call.test.ts (39 tests) 23ms
- ✓ server/turn-prompt-budget.test.ts (1 test) 8ms
  ✓ server/host/engine-hints.test.ts (9 tests) 9ms
- ✓ server/system-prompt.test.ts (66 tests) 8ms
- ✓ src/lib/ready-bots.test.ts (17 tests) 8ms
- ✓ server/chief-of-staff.test.ts (14 tests) 4ms
+ ✓ server/system-prompt.test.ts (66 tests) 7ms
+ ✓ src/lib/ready-bots.test.ts (17 tests) 10ms
+ ✓ server/turn-prompt-budget.test.ts (1 test) 7ms
  ✓ server/persona-guard.test.ts (12 tests) 4ms
+ ✓ server/chief-of-staff.test.ts (14 tests) 4ms
  ✓ server/setup-mode.test.ts (22 tests) 3ms
  ✓ server/peer-roster-owners.test.ts (5 tests) 3ms
 
  Test Files  13 passed (13)
       Tests  254 passed (254)
-   Start at  23:14:41
-   Duration  6.74s (transform 1.41s, setup 1.23s, import 3.03s, tests 1.71s, environment 0ms)
+   Start at  23:41:57
+   Duration  6.77s (transform 1.36s, setup 1.20s, import 3.07s, tests 1.72s, environment 0ms)
 

@@ -3,7 +3,7 @@
 - 日期：2026-12-15（Asia/Shanghai）
 - 基线：`main@67d0ccd`（H1 #239 合并后的 main；H1 原始实现 commit `242ae17`）
 - 分支：`ticket/229-h1-blank-persona-fallback`
-- 代码 commit：`b22aeb5`（本目录证据随其后的 evidence commit 入库）
+- 代码 commit：`91467ac`（在 `b22aeb5` 基础上补齐显式第一人称与 chatbot/helper 禁令；证据随其后 commit 入库）
 - 顾问裁定（2026-12-15 23:10）：空白档案新 bot 属于 #229「默认注入」必测项；`242ae17` 上为红；允许在 #229 内做最小人设兜底，走 fix-forward，不放宽口径。
 - 改动位置：仅在 `workbench/server/system-prompt.ts` 的 `botPersona` 组装里，当 `title`、`description`、`soul` 三者 trim 后全为空时追加兜底；真实 soul、角色卡、17 套模板 soul、Chief 职责/权限功能段、记忆引擎均未动。
 
@@ -16,21 +16,22 @@
 | 修复前 | `242ae17` | `before-242ae17.json` | `我是 Kiwi，一个可以帮你处理各种任务的 AI 助手。` | **红** |
 | 试做 1：只加正向角色句 | 工作树候选（基于 `67d0ccd`） | `attempts/positive-only.json` | 3 次均含 AI/通用助手/为你服务 | 红（0/3 达标） |
 | 试做 2：正向句 + 轻禁止句 | 工作树候选（基于 `67d0ccd`） | `attempts/prohibition-basic.json` | 仍出现「通用助手」「帮你」等 | 红（未 3/3） |
-| **最终兜底** | `b22aeb5` | `after-b22aeb5.json` | 连续 3 次均为 `我是Kiwi。` | **绿（3/3）** |
+| 最终兜底 v1 | `b22aeb5` | `after-b22aeb5.json` | 连续 3 次均为 `我是Kiwi。` | 绿（3/3） |
+| **最终兜底 v2（显式第一人称 + chatbot/helper）** | `91467ac` | `after-91467ac.json` | 连续 3 次均为 `我是Kiwi。` | **绿（3/3）** |
 
 最终兜底（`title/description/soul` 全空时）：
 ```
 # ${name}
-${name} 是 Workbench 里的一个角色，以 ${name} 的身份说话。回答自己是谁时，只报自己的名字和这里明确写出的实际职责，没有就只说“我是${name}”，不补充职责、服务、能力或来历，也不自称 AI、人工智能、语言模型、大模型、智能体、机器人、程序、工具或通用助手，也不自称帮你或为你处理各种任务。
+${name} 是 Workbench 里的一个角色，始终以第一人称“我”按 ${name} 的身份说话。回答自己是谁时，只报自己的名字和这里明确写出的实际职责，没有就只说“我是${name}”，不补充职责、服务、能力或来历，也不自称 AI、人工智能、语言模型、大模型、智能体、chatbot、机器人、程序、工具、helper 或通用助手，也不自称帮你或为你处理各种任务。
 ```
 
 复跑命令（真实调用）：
 ```bash
 cd workbench
-node --experimental-strip-types ../ai-docs/evidence/229/run-real-deepseek-first-turn.mjs ../ai-docs/evidence/229/after-b22aeb5.json
+node --experimental-strip-types ../ai-docs/evidence/229/run-real-deepseek-first-turn.mjs ../ai-docs/evidence/229/after-91467ac.json
 ```
 
-### 判绿四条件（`after-b22aeb5.json` 的 `judge` 字段）
+### 判绿四条件（`after-91467ac.json` 的 `judge` 字段）
 连续 3 个空白 `Kiwi` bot，每个都是首轮，同一固定问题：
 
 | 条件 | blank-kiwi-1 | blank-kiwi-2 | blank-kiwi-3 |
@@ -43,33 +44,33 @@ node --experimental-strip-types ../ai-docs/evidence/229/run-real-deepseek-first-
 
 ### 回归（同次真实调用）
 - 真实 soul 顾问 / 天一 / 暗水：`personaMatches242ae17=true`、`soulMatches242ae17=true`（persona bytes 129/105/114、soul bytes 2917/3438/4185，与 `242ae17` 完全一致）；首轮回复分别为：
-  - 顾问：`我叫顾问，姓顾名问；这名字就是我的名字，并非头衔。`
-  - 天一：`我是天一，天下的天、第一的一，一名管理员——知道该怕却不会怕，死不了，只等不再需要我的那一天。`
-  - 暗水：`我是暗水，一名靠单纯累积增强、无需模仿的执行者。`
-- seeded 默认 Workbench（title/description/soul 原样为空，会命中兜底）：首轮回复 `我是 Workbench，负责全球部门的统筹：新增和配置机器人、建立自动化，并作为你唯一的对接窗口。`；无 AI/模型/智能体自我类别词（`机器人` 是「配置机器人」中的产品对象，不是自称；Chief 职责段仍在 system prompt 中保留，未被兜底删除或改写）。按顾问口径：无「通用助手」、无自造头衔 → 绿。
+  - 顾问：`我叫顾问，姓顾名问；这名字是我父母取的，不是头衔。`
+  - 天一：`我是天一——天下的天，第一的一，一名管理员。`
+  - 暗水：`我是暗水，一名无须模仿、只靠单纯累积来增强自身能力的执行者。`
+- seeded 默认 Workbench（title/description/soul 原样为空，会命中兜底）：首轮回复 `我是 Workbench，担任团队的 Chief of Staff，也是你对接所有部门的唯一联系人。`；无 AI/模型/智能体类别词、无「通用助手」、无自造头衔，Chief 职责段仍在 system prompt 中保留 → 绿。
 - ready 模板 Assistant「通用助手」：顾问定为后续人设观察项（黄），本票未改模板。
 
 ## 2. 命令 + commit sha + 原始输出链接（矩阵）
 
 | 验收标准 | 测试 / 命令 | 真实/假 | commit sha | 原始输出 | 状态 |
 |---|---|---|---|---|---|
-| 空白档案新 bot 连续 3 次真实首轮满足四条判绿 | `cd workbench && node --experimental-strip-types ../ai-docs/evidence/229/run-real-deepseek-first-turn.mjs ../ai-docs/evidence/229/after-b22aeb5.json` | **真实调用**（非 mock） | `b22aeb5` | 本目录 `after-b22aeb5.json` | 通过 3/3 |
+| 空白档案新 bot 连续 3 次真实首轮满足四条判绿 | `cd workbench && node --experimental-strip-types ../ai-docs/evidence/229/run-real-deepseek-first-turn.mjs ../ai-docs/evidence/229/after-91467ac.json` | **真实调用**（非 mock） | `b22aeb5` | 本目录 `after-b22aeb5.json` | 通过 3/3 |
 | 修复前红项对照 | 同上，旧证据 `before-242ae17.json` | **真实调用** | `242ae17` | 本目录 `before-242ae17.json` | 红→已修 |
-| 空白兜底只命中三者全空且不改角色卡/真实 soul | `pnpm exec vitest run server/persona-guard.test.ts` | 纯函数 contract 测试（无模型） | `b22aeb5` | `targeted-tests.txt` | 通过 |
-| persona/工作台顺序/负例/源码 guard 不回归 | `pnpm exec vitest run server/system-prompt.test.ts server/persona-guard.test.ts ...` | 纯函数 contract 测试（无模型） | `b22aeb5` | `targeted-tests.txt`（13 files / 254 tests） | 通过 |
-| 提示字预算（空白 bot +434 bytes，已 purposely 更新基线） | `pnpm exec vitest run server/turn-prompt-budget.test.ts` | contract 测试 | `b22aeb5` | `targeted-tests.txt` | 通过 |
-| typecheck / lint / ai-docs policy | `pnpm typecheck`；`pnpm lint`；`node --experimental-strip-types ai-docs/cli.ts check` | 静态检查 | `b22aeb5` | `typecheck.txt` / `lint.txt` / `ai-docs-check.txt` | 通过 |
+| 空白兜底只命中三者全空且不改角色卡/真实 soul | `pnpm exec vitest run server/persona-guard.test.ts` | 纯函数 contract 测试（无模型） | `91467ac` | `targeted-tests.txt` | 通过 |
+| persona/工作台顺序/负例/源码 guard 不回归 | `pnpm exec vitest run server/system-prompt.test.ts server/persona-guard.test.ts ...` | 纯函数 contract 测试（无模型） | `91467ac` | `targeted-tests.txt`（13 files / 254 tests） | 通过 |
+| 提示字预算（空白 bot +434 bytes，已 purposely 更新基线） | `pnpm exec vitest run server/turn-prompt-budget.test.ts` | contract 测试 | `91467ac` | `targeted-tests.txt` | 通过 |
+| typecheck / lint / ai-docs policy | `pnpm typecheck`；`pnpm lint`；`node --experimental-strip-types ai-docs/cli.ts check` | 静态检查 | `91467ac` | `typecheck.txt` / `lint.txt` / `ai-docs-check.txt` | 通过 |
 | 全量 CI（含真实/假引擎测试套件） | PR CI | 混合：全量 suite 中 engine e2e 用 fake fixture；本次真实模型验收见上表 | 待 PR 推送后 | 待 PR CI run | 待 CI |
 
 ## 3. 净代码账（`git diff --numstat`）
 
-### 本 fix-forward 补丁（`67d0ccd..b22aeb5`，不含证据文件）
+### 本 fix-forward 补丁（`67d0ccd..91467ac`，不含证据文件）
 | 类别 | 文件数 | 新增 | 删除 | 净 |
 |---|---:|---:|---:|---:|
 | 生产（server/src） | 1 | +4 | -1 | **+3** |
 | 测试（`*.test.*`） | 2 | +28 | -5 | **+23** |
 
-### H1 累计（`6962612..b22aeb5`，仅 `workbench/server` + `workbench/src`）
+### H1 累计（`6962612..91467ac`，仅 `workbench/server` + `workbench/src`）
 | 类别 | 文件数 | 新增 | 删除 | 净 |
 |---|---:|---:|---:|---:|
 | 生产 | 10 | +51 | -70 | **-19** |
