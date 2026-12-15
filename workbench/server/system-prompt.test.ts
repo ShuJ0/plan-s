@@ -36,6 +36,7 @@ import {
   everyBotRulesPrompt,
   heavyPrompt,
   HEAVY_PROMPT_BYTES,
+  WORKBENCH_PROMPT,
   type ComputerPromptKind,
   type PromptSection,
 } from "./system-prompt.ts";
@@ -683,11 +684,11 @@ describe("how every bot replies", () => {
 });
 
 describe("rules for every bot", () => {
-  it("come right before the bot's own instructions and say those, and the department's context, win", () => {
+  it("come right after the bot's own instructions and say those, and the department's context, win", () => {
     const built = buildSystemPrompt("You are Kiwi.", "Answer in French.", [
       { id: "section-context", label: "Section context", text: "\n\nShared context for Sales." },
     ], undefined, { rules: "  Answer in English.  " });
-    expect(built.sections.map((section) => section.id).slice(0, 3)).toEqual(["persona", "every-bot-rules", "soul"]);
+    expect(built.sections.map((section) => section.id).slice(0, 3)).toEqual(["persona", "soul", "every-bot-rules"]);
     const rules = built.sections.find((section) => section.id === "every-bot-rules")!;
     expect(rules.text).toContain(JSON.stringify("Answer in English."));
     expect(rules.text).toContain("your department's shared context wins over them and your own standing instructions win over both");
@@ -717,12 +718,17 @@ describe("a heavy bot", () => {
 });
 
 describe("the Workbench app map", () => {
-  it("rides only the default bot's persona, in the stable half", () => {
-    const withMap = botPersona({ name: "Maus", defaultBot: {} });
-    expect(withMap).toContain("shared Skills library every bot can be assigned from");
-    expect(botPersona({ name: "Kiwi" })).not.toContain("Skills library");
-    const built = buildSystemPrompt(withMap, "", []);
+  it("rides the default bot's own workbench section after the soul, in the stable half", () => {
+    expect(botPersona({ name: "Maus" })).not.toContain("Skills library");
+    const built = buildSystemPrompt(botPersona({ name: "Maus" }), "Standing instructions.", [], undefined, { workbench: true });
+    const sections = built.sections.map((section) => section.id);
+    expect(sections.indexOf("workbench")).toBeGreaterThan(sections.indexOf("soul"));
+    const workbench = built.sections.find((section) => section.id === "workbench")!;
+    expect(workbench.text).toBe(WORKBENCH_PROMPT);
+    expect(workbench.text).toContain("shared Skills library every bot can be assigned from");
+    expect(workbench.text).not.toMatch(/You are\b|helper for everything|personal bot in Workbench|an AI agent/);
     expect(built.stable).toContain("Skills library");
     expect(built.volatile).not.toContain("Skills library");
+    expect(buildSystemPrompt(botPersona({ name: "Kiwi" }), "", []).sections.map((section) => section.id)).not.toContain("workbench");
   });
 });

@@ -20,7 +20,6 @@ import type { AppConfig } from "../config.ts";
 import type { ModelSelection } from "../contracts.ts";
 import type { hostedModelPolicy } from "../hosted-models.ts";
 import { MAX_MCP_SERVERS_TOTAL, mcpServerNameError } from "../mcp-registry.ts";
-import { journalMemoryWrite } from "../memory-journal.ts";
 import type { DepartmentBotDefaults } from "../../shared/departments.ts";
 import { mergeBotCreationDefaults } from "../department-defaults.ts";
 import { resolveBotCreationDefaults } from "../new-bot-defaults.ts";
@@ -274,11 +273,6 @@ export function createBotCreateService(deps: BotCreateServiceDeps): BotCreateSer
       const createdRoutines: Array<{ id: string; enabled: boolean }> = [];
       try {
         const presetSkills = new Set(preset?.preset.skills ?? []);
-        const presetNotes = new Set(Object.keys(preset?.preset.seed?.memory ?? {}));
-        for (const [file, text] of Object.entries(template.memory)) {
-          if (presetNotes.has(file)) continue;
-          journalMemoryWrite(bot.id, file, text, { actor: "person", via: "api" });
-        }
         if (preset) {
           applyPresetToBot(bot.id, preset, {
             store,

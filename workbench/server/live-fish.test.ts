@@ -161,7 +161,7 @@ describe("creating a Fish Audio session", () => {
     expect((init!.headers as Record<string, string>).authorization).toBe("Bearer fish-key");
     const body = JSON.parse(String(init!.body));
     expect(body.agent_id).toBe("agent_123");
-    expect(body.overrides.system_prompt).toContain("You are Rigel");
+    expect(body.overrides.system_prompt).toContain("# Rigel");
     expect(Object.keys(body)).toEqual(["agent_id", "overrides"]);
   });
 

@@ -6893,11 +6893,12 @@ describe("harness HTTP API", () => {
       expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "hello" })).status).toBe(202);
       const seen = await readJsonFileWhenReady<{ systemPrompt?: string }>(fakeClaudeDump, 15_000);
       const system: string = seen.systemPrompt ?? "";
-      expect(system.startsWith("You are Kiwi, a personal bot in Workbench. Role: Tracker.")).toBe(true);
-      const persona = "You are Kiwi, a personal bot in Workbench. Role: Tracker.";
+      expect(system.startsWith("# Kiwi\nRole: Tracker.")).toBe(true);
+      const persona = "# Kiwi\nRole: Tracker.";
       const afterPersona = system.slice(persona.length);
-      expect(afterPersona.startsWith("\n\nYour standing instructions follow.")).toBe(true);
+      expect(afterPersona.startsWith("\n\n--- BEGIN STANDING INSTRUCTIONS (SOUL.md, 28 bytes) ---\nFile bugs. Never file noise.\n--- END STANDING INSTRUCTIONS ---")).toBe(true);
       expect(system).toContain("--- BEGIN STANDING INSTRUCTIONS (SOUL.md, 28 bytes) ---\nFile bugs. Never file noise.\n--- END STANDING INSTRUCTIONS ---");
+      expect(system.slice(system.indexOf("--- END STANDING INSTRUCTIONS ---")).startsWith("--- END STANDING INSTRUCTIONS ---\n\nThe user manages these standing instructions")).toBe(true);
     } finally {
       await api("POST", `/api/bots/${bot.id}/interrupt`);
       await api("DELETE", `/api/bots/${bot.id}`);
@@ -6990,7 +6991,7 @@ describe("harness HTTP API", () => {
       rmSync(fakeClaudeDump, { force: true });
       expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "hello" })).status).toBe(202);
       let system = (await readJsonFileWhenReady<{ systemPrompt: string }>(fakeClaudeDump, 15_000)).systemPrompt;
-      expect(system.startsWith("You are Blank, a personal bot in Workbench.")).toBe(true);
+      expect(system.startsWith("# Blank")).toBe(true);
       expect(system).not.toContain("at most four questions");
       expect(system).toContain("propose_profile");
 
@@ -7028,7 +7029,8 @@ describe("harness HTTP API", () => {
       const system: string = seen.systemPrompt ?? "";
       const soulEnd = system.indexOf("--- END STANDING INSTRUCTIONS ---") + "--- END STANDING INSTRUCTIONS ---".length;
       expect(soulEnd).toBeGreaterThan(0);
-      expect(system.slice(soulEnd).startsWith("\n\nThe user explicitly asked you to set yourself up")).toBe(true);
+      expect(system.slice(soulEnd).startsWith("\n\nThe user manages these standing instructions")).toBe(true);
+      expect(system.slice(soulEnd)).toContain("\n\nThe user explicitly asked you to set yourself up");
       // Extract the user text the way fake-claude-cli.ts promptText() does.
       const content: unknown = seen.prompt?.message?.content;
       const userText: string = typeof content === "string"
@@ -7165,7 +7167,7 @@ describe("harness HTTP API", () => {
         expect((await api("PATCH", `/api/bots/${bot.id}`, { chiefOfStaff: true })).status).toBe(200);
         expect((await api("POST", `/api/bots/${bot.id}/setup-request`, { threadId: bot.threadId })).status).toBe(200);
         const setup = await turn(bot.id, "keep an eye on my inbox", bot.threadId);
-        expect(setup.systemPrompt).toContain("You are also the Chief of Staff, and setting yourself up does not change that");
+        expect(setup.systemPrompt).toContain("Chief of Staff is part of your role, and setting yourself up does not change that");
       } finally {
         await api("POST", `/api/bots/${bot.id}/interrupt`);
         await api("DELETE", `/api/bots/${bot.id}`);
@@ -11458,14 +11460,14 @@ describe("bot memory API", () => {
     } finally { await api("DELETE", `/api/bots/${bot.id}`); }
   });
 
-  it("puts rules for every bot ahead of a bot's own instructions, counted in what it loads every turn", async () => {
+  it("puts rules for every bot right after a bot's own instructions, counted in what it loads every turn", async () => {
     const bot = (await api("POST", "/api/bots", { name: "Rules reader" })).body.bot;
     try {
       expect((await api("PUT", "/api/config", { everyBotRules: "Answer in British English." })).body.everyBotRules).toBe("Answer in British English.");
       await api("PATCH", `/api/bots/${bot.id}`, { soul: "Be brief." });
       const preview = (await api("GET", `/api/bots/${bot.id}/system-prompt`)).body;
       const ids = preview.sections.map((section: any) => section.id);
-      expect(ids.indexOf("every-bot-rules")).toBe(ids.indexOf("soul") - 1);
+      expect(ids.indexOf("every-bot-rules")).toBe(ids.indexOf("soul") + 1);
       expect(preview.sections.find((section: any) => section.id === "every-bot-rules").text).toContain("Answer in British English.");
       expect(preview.totalBytes).toBe(preview.sections.reduce((n: number, section: any) => n + section.bytes, 0));
       expect(preview.heavy).toBe(false);
@@ -11549,8 +11551,8 @@ describe("bot memory API", () => {
       expect(before.body.sections[0]).toEqual({
         id: "persona",
         label: "Identity",
-        text: "You are Kiwi, a personal bot in Workbench. Role: Tracker. About: Files bugs.",
-        bytes: 76,
+        text: "# Kiwi\nRole: Tracker.\nAbout: Files bugs.",
+        bytes: Buffer.byteLength("# Kiwi\nRole: Tracker.\nAbout: Files bugs.", "utf8"),
       });
       expect(before.body.sections.map((s: { id: string }) => s.id)).not.toContain("soul");
       // A new bot has no memory yet: the preview shows how memory works, and the notes section once there is something in it.
