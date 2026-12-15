@@ -1,0 +1,2 @@
+cd workbench
+node --experimental-strip-types scripts/reachability.ts --out ../ai-docs/evidence/179 --doc ../docs/dead-code.md
