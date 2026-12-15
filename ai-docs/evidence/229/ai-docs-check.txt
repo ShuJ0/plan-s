@@ -1,24 +1,24 @@
-# commit: b22aeb5766ae8f978165b5b9efbce21ea5d19428
+# commit: 91467acc6d19c90c10bd2b65a160f4da910c2219
 # command: node --experimental-strip-types ai-docs/cli.ts check
-ok    upstream-allowlist     current=0     baseline=0/0          783.51ms  brand: 33 files / 75 lines (ADR expects 33/75); domains: 37 files
-ok    adr-structure          current=0     baseline=0/0          1.05ms  6 ADRs, 6 distinct numbers
-ok    triage-labels          current=0     baseline=0/0          3.73ms  0 label strings in use
-ok    site-record-schema     current=0     baseline=0/0          0.24ms  2/2 example records valid
-ok    comment-policy         current=357   baseline=357/357      576.37ms  46851 comments scanned in 7153 files
+ok    upstream-allowlist     current=0     baseline=0/0          839.75ms  brand: 33 files / 75 lines (ADR expects 33/75); domains: 37 files
+ok    adr-structure          current=0     baseline=0/0          0.98ms  6 ADRs, 6 distinct numbers
+ok    triage-labels          current=0     baseline=0/0          3.62ms  0 label strings in use
+ok    site-record-schema     current=0     baseline=0/0          0.22ms  2/2 example records valid
+ok    comment-policy         current=357   baseline=357/357      529.17ms  46851 comments scanned in 7153 files
         workbench/src/components/CallView.tsx:730  [comment/suppression] Suppresses lint: "eslint-disable-next-line react-hooks/exhaustive-deps"
         workbench/src/components/CardHint.tsx:27  [comment/suppression] Suppresses lint: "eslint-disable-next-line react-hooks/exhaustive-deps"
         workbench/src/components/ChatActivity.tsx:33  [comment/suppression] Suppresses lint: "eslint-disable-next-line react-hooks/exhaustive-deps -- each toggle is fresh exa"
         workbench/src/components/ChatFindBar.tsx:88  [comment/suppression] Suppresses lint: "eslint-disable-next-line react-hooks/exhaustive-deps"
         ... 353 more
-ok    design-tokens          current=409   baseline=409/411      45.66ms  
+ok    design-tokens          current=409   baseline=409/411      47.56ms  
         workbench/src/App.tsx:360  [design/palette-class] Tailwind palette class: "absolute inset-0 z-30 bg-black/50 md:hidden"
         workbench/src/components/AboutDialog.tsx:54  [design/palette-class] Tailwind palette class: "fixed inset-0 z-50 flex items-center justify-center bg-black"
         workbench/src/components/AccessKeyPanel.tsx:102  [design/palette-class] Tailwind palette class: "ui-button flex items-center gap-1.5 rounded-lg bg-accent px-"
         workbench/src/components/AppGrantPrompt.tsx:198  [design/palette-class] Tailwind palette class: "absolute inset-0 z-10 flex items-center justify-center bg-bl"
         ... 405 more
-ok    skill-contract         current=0     baseline=0/0          0.77ms  10 skills
-ok    docs-rot               current=0     baseline=0/0          7.97ms  37 documents
-ok    issue-target           current=0     baseline=0/0          7.56ms  https://github.com/ShuJ0/plan-s.git
-ok    directive-registry     current=0     baseline=0/0          2.33ms  42 directives registered
+ok    skill-contract         current=0     baseline=0/0          0.76ms  10 skills
+ok    docs-rot               current=0     baseline=0/0          7.84ms  37 documents
+ok    issue-target           current=0     baseline=0/0          9.08ms  https://github.com/ShuJ0/plan-s.git
+ok    directive-registry     current=0     baseline=0/0          2.27ms  42 directives registered
 
-10 checks, 0 failing, 1429.2ms
+10 checks, 0 failing, 1441.2ms
