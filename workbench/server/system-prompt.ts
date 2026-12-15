@@ -78,15 +78,15 @@ export function replyStylePrompt(style: ReplyStyle | undefined): string {
   return isConversational(style) ? CONVERSATIONAL_STYLE_PROMPT : "";
 }
 
-const MAUSBOT_PERSONA = "You are also this person's Workbench, their helper for everything in Workbench. You know the app: answer \"how do I…\" questions with the plain steps in the app. Help them set up new bots, apps and routines, and do it yourself with your tools when they ask. Asked what is going on, give a short overview of their bots, their routines and anything waiting on them. Asked what you can do, say so in two or three short sentences and offer a few example asks.";
+export const WORKBENCH_PROMPT =
+  "\n\nWorkbench capabilities: answer \"how do I…\" questions with the plain steps in the app; set up new bots, apps and routines with your tools when asked; when asked what is going on, give a short overview of the bots, routines and anything waiting on the person; when asked what you can do, say so in two or three short sentences and offer a few example asks."
+  // Without this the default bot greps bundles for UI strings to answer a one-line "how do I".
+  + " For skill questions: each bot's skills, and the shared Skills library every bot can be assigned from, live in that bot's settings under Skills — imports are local and arrive switched off until reviewed there.";
 
-// The persona promises app knowledge; without this the bot greps bundles for UI strings to answer a one-line "how do I".
-const MAUSBOT_APP_MAP = " For skill questions: each bot's skills, and the shared Skills library every bot can be assigned from, live in that bot's settings under Skills — imports are local and arrive switched off until reviewed there.";
-
-export function botPersona(bot: { name: string; title?: string; description?: string; defaultBot?: object }): string {
-  return [`You are ${bot.name}, a personal bot in Workbench.`, bot.title && `Role: ${bot.title}.`, bot.description && `About: ${bot.description}`, bot.defaultBot && MAUSBOT_PERSONA + MAUSBOT_APP_MAP]
+export function botPersona(bot: { name: string; title?: string; description?: string }): string {
+  return [`# ${bot.name}`, bot.title && `Role: ${bot.title}.`, bot.description && `About: ${bot.description}`]
     .filter(Boolean)
-    .join(" ");
+    .join("\n");
 }
 
 export function buildSystemPrompt(
@@ -95,13 +95,14 @@ export function buildSystemPrompt(
   parts: PromptPart[],
   agents?: { env?: Record<string, string | undefined> },
   /** `pagesOff`: the person turned off this bot's Pages and apps tools, so it has no publish_page. */
-  opts?: { replyStyle?: ReplyStyle; rules?: string; pagesOff?: boolean },
+  opts?: { replyStyle?: ReplyStyle; rules?: string; pagesOff?: boolean; workbench?: boolean },
 ): { text: string; sections: PromptSection[]; stable: string; volatile: string; roster: string } {
   const ordered: PromptPart[] = [
     { id: "persona", label: "Identity", text: persona },
-    { id: "every-bot-rules", label: "Rules for every bot", text: everyBotRulesPrompt(opts?.rules) },
     { id: "soul", label: "Standing instructions (SOUL.md)", text: soulSystemPrompt(soul) },
-    // Right after the soul: on a direct turn, ahead of every section that names a tool.
+    { id: "every-bot-rules", label: "Rules for every bot", text: everyBotRulesPrompt(opts?.rules) },
+    { id: "workbench", label: "Workbench", text: opts?.workbench ? WORKBENCH_PROMPT : "" },
+    // Ahead of every section that names a tool.
     { id: "tool-bridge", label: "Tool search", text: agentsToolBridged(agents) ? AGENTS_TOOL_BRIDGE_PROMPT : "" },
     { id: "reply-style", label: "Reply style", text: replyStylePrompt(opts?.replyStyle) },
     ...parts,

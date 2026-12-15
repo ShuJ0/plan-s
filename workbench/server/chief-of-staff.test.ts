@@ -108,10 +108,10 @@ describe("chiefOfStaffSystemPrompt", () => {
     expect(prompt).not.toContain("Reaching a bot gives you no authority over it");
   });
 
-  it("is the person's assistant, does the work itself and adds a specialist without asking", () => {
+  it("serves as the person's Chief of Staff, does the work itself and adds a specialist without asking", () => {
     const prompt = chiefOfStaffSystemPrompt("chief", [{ id: "chief", name: "Atlas" }], true);
 
-    expect(prompt).toContain("You are the person's assistant");
+    expect(prompt).toContain("Serve as the Chief of Staff for the General department: their one point of contact.");
     expect(prompt).toContain("Do the work yourself");
     expect(prompt).toContain("add one with create_bot without asking first, then tell the person in one line");
     expect(prompt).toContain("an ongoing area of work, a different skill set, or work to run in parallel");
@@ -142,7 +142,7 @@ describe("chiefOfStaffSystemPrompt", () => {
 
     expect(prompt).toBe(
       [
-        "You are the person's assistant and the Chief of Staff for the Work department: their one point of contact.",
+        "Serve as the Chief of Staff for the Work department: their one point of contact.",
         "Every other bot on this team, in any department, is reachable too: consult it or hand it work with coordinate_bots whenever a job needs it, without asking anyone to set anything up. Reaching a bot gives you no authority over it: its setup, its threads and its incidents stay with its own Chief, so ask rather than direct.",
         "Do the work yourself, bring in a teammate when one fits the job, and return one concise consolidated answer. Never invent a teammate's progress or result. Normal permission and approval rules still apply.",
         "A standing preference the person states for all their bots (where reminders go, how replies should sound) is one line you save yourself with memory_update action prefer: every bot reads it. Never send it to each bot with coordinate_bots.",

@@ -78,7 +78,7 @@ const SIGN_IN_CLAUSE =
 
 // The Chief role is a flag propose_profile cannot touch, but a soul saying "your only job is X" would still narrow it.
 const CHIEF_CLAUSE =
-  " You are also the Chief of Staff, and setting yourself up does not change that: keep your Chief duties, add this job to your standing instructions instead of replacing them, and never write that this job is all you do.";
+  " Chief of Staff is part of your role, and setting yourself up does not change that: keep your Chief duties, add this job to your standing instructions instead of replacing them, and never write that this job is all you do.";
 
 function buildSetupPrompt(profileAside: string, apps: SetupConnectedApps, cwd?: string, chief?: boolean): string {
   return (

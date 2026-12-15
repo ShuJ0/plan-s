@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
 
 import { MAUS_COLORS } from "./mascot";
@@ -41,11 +44,27 @@ describe("ready-made bots", () => {
     }
   });
 
-  it("only ever bring paused routines and notes under the memory folder", () => {
+  it("only ever bring paused routines, with no starter memory notes or memory-file instructions", () => {
     for (const bot of READY_BOTS) {
+      expect(bot).not.toHaveProperty("notes");
+      expect(bot.soul).not.toMatch(/MEMORY\.md|memory\/[a-z0-9-]+\.md/i);
       for (const routine of bot.routines ?? []) expect(routine.enabled).toBe(false);
-      for (const path of Object.keys(bot.notes ?? {})) expect(path).toMatch(/^(MEMORY\.md|memory\/[a-z0-9-]+\.md)$/);
+      for (const routine of bot.routines ?? []) expect(routine.prompt).not.toMatch(/MEMORY\.md|memory\/[a-z0-9-]+\.md/i);
     }
+  });
+
+  it("opens every soul with a role self-description, not an assistant or partner identity sentence", () => {
+    for (const bot of READY_BOTS) {
+      const first = bot.soul.split("\n")[0]!;
+      expect(first, bot.id).not.toMatch(/^You\b|assistant|partner|for the user/i);
+      expect(first.length, bot.id).toBeGreaterThan(10);
+      expect(bot.soul, bot.id).not.toMatch(/personal bot in Workbench|helper for everything|You are a .*assistant|an AI agent/);
+    }
+  });
+
+  it("keeps the banned identity phrases out of the template source", () => {
+    const source = readFileSync(fileURLToPath(new URL("./ready-bots.ts", import.meta.url)), "utf8");
+    expect(source).not.toMatch(/personal bot in Workbench|helper for everything|You are a .*assistant|an AI agent/);
   });
 
   it("ships no template for the deleted Postiz integration", () => {
@@ -69,11 +88,9 @@ describe("readyBotTemplate", () => {
     });
   });
 
-  it("adds notes beside the person's own and appends its routines paused", () => {
+  it("adds no template memory files and appends its routines paused", () => {
     const template = readyBotTemplate(defaults(), plant);
-    expect(template.memory["MEMORY.md"]).toContain("The person's own default note");
-    expect(template.memory["MEMORY.md"]).toContain("memory/plants.md");
-    expect(template.memory["memory/plants.md"]).toContain("title: My plants");
+    expect(template.memory).toEqual(defaults().memory);
     expect(template.routines.map((routine) => [routine.name, routine.enabled])).toEqual([["Mine", true], ["Weekly plant check", false]]);
   });
 
