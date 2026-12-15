@@ -41,7 +41,8 @@ import { writeFileAtomicIfChanged } from "../../atomic.ts";
 import { cliVersionProbe } from "../../cli-version-probe.ts";
 import { DATA_DIR } from "../../config.ts";
 import type { ModelCatalog, ProviderSnapshot } from "../../contracts.ts";
-import { harnessHome } from "../../env-path.ts";
+import { dshHome } from "../../env-path.ts";
+export { dshHome };
 import { killCliTree, resolveCli, spawnCli } from "../../procs.ts";
 import { apiKeyAccount } from "./api-key-account.ts";
 import { createAcpDriver, type AcpSupport } from "./core.ts";
@@ -115,10 +116,6 @@ export function deepseekPickerId(wireValue: string): string | null {
   const [provider, model] = parsed;
   if (typeof provider !== "string" || typeof model !== "string" || !provider || !model) return null;
   return `${provider}/${model}`;
-}
-
-export function dshHome(env: Record<string, string | undefined>): string {
-  return env.DSH_HOME || harnessHome("dsh", env);
 }
 
 const nonEmpty = (value: unknown): boolean => typeof value === "string" && value.trim() !== "";

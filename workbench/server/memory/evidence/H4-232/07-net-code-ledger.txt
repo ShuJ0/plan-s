@@ -1,0 +1,41 @@
+H4 (#232) net code ledger
+baseline: main 77a4c2988ab82d92a31614303c77b50c61e15f88
+
+$ git diff --cached --numstat 77a4c2988ab82d92a31614303c77b50c61e15f88
+3	0	workbench/package.json
+141	0	workbench/scripts/hindsight-dev.ts
+426	0	workbench/scripts/hindsight-harness.ts
+1240	0	workbench/scripts/hindsight-smoke.ts
+2	5	workbench/server/drivers/acp/deepseek.ts
+4	0	workbench/server/env-path.ts
+23	0	workbench/server/memory/evidence/H4-232/01-gateway-unit-tests.txt
+52	0	workbench/server/memory/evidence/H4-232/02-memory-and-dshhome-tests.txt
+8	0	workbench/server/memory/evidence/H4-232/02b-env-path-baseline-note.txt
+32	0	workbench/server/memory/evidence/H4-232/03-typecheck-lint-docs.txt
+1489	0	workbench/server/memory/evidence/H4-232/04-real-smoke.json
+71	0	workbench/server/memory/evidence/H4-232/05-field-landing-and-spec-notes.md
+93	0	workbench/server/memory/evidence/H4-232/06-acceptance-performance-and-mock.md
+23	0	workbench/server/memory/evidence/H4-232/08-hindsight-startup-log-excerpt.txt
+2	0	workbench/server/memory/hindsight/requirements.txt
+1	0	workbench/server/memory/index.ts
+454	0	workbench/server/memory/llm-gateway.test.ts
+378	0	workbench/server/memory/llm-gateway.ts
+
+classification (evidence text is not code)
+production-runtime: files=6 added=390 deleted=5 net=+385
+tests: files=1 added=454 deleted=0 net=+454
+tooling-scripts: files=3 added=1807 deleted=0 net=+1807
+evidence-text: files=8 added=1791 deleted=0 net=+1791
+code-total: files=10 added=2651 deleted=5 net=+2646
+
+deletions: workbench/server/drivers/acp/deepseek.ts now imports and re-exports dshHome from server/env-path.ts (deepseek.ts +2/-5, env-path.ts +4/-0), removing the duplicated local definition.
+note: H4 is a new tool-foundation ticket; no legacy memory/gateway module is in scope for deletion (legacy deletion is H7 #235). Net diff is additive; reported honestly rather than mixing docs/evidence into code lines.
+evidence text line counts (not code):
+  23 workbench/server/memory/evidence/H4-232/01-gateway-unit-tests.txt
+  52 workbench/server/memory/evidence/H4-232/02-memory-and-dshhome-tests.txt
+  8 workbench/server/memory/evidence/H4-232/02b-env-path-baseline-note.txt
+  32 workbench/server/memory/evidence/H4-232/03-typecheck-lint-docs.txt
+  1489 workbench/server/memory/evidence/H4-232/04-real-smoke.json
+  71 workbench/server/memory/evidence/H4-232/05-field-landing-and-spec-notes.md
+  93 workbench/server/memory/evidence/H4-232/06-acceptance-performance-and-mock.md
+  23 workbench/server/memory/evidence/H4-232/08-hindsight-startup-log-excerpt.txt

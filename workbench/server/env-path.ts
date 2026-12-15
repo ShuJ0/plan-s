@@ -222,6 +222,10 @@ export function harnessHome(name: string, env: Record<string, string | undefined
   return join(userHome(env), `.${name}`);
 }
 
+export function dshHome(env: Record<string, string | undefined> = process.env): string {
+  return env.DSH_HOME || harnessHome("dsh", env);
+}
+
 /** Every copy of `name` on `path` (the app's PATH unless given), in the order a lookup would find them. */
 export function findCliCandidates(name: string, path: string = augmentedPath()): string[] {
   if (!name || /[\n\r]/.test(name)) return [];

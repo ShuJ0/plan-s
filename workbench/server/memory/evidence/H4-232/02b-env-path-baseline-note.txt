@@ -1,0 +1,8 @@
+server/env-path.test.ts is included in the broader regression run and has ONE pre-existing environmental failure under this sandbox:
+  augmentedPath > runs the login-shell probe in its own session, so an interactive shell cannot take over the terminal
+  AssertionError: expected [...21...] to include '/var/folders/...'
+
+Proof it is not caused by H4: with workbench/server/env-path.ts and workbench/server/drivers/acp/deepseek.ts temporarily restored to main (git stash of just those two files), the same single test failed identically:
+  Test Files  1 failed (1)
+  Tests  1 failed | 27 passed | 19 skipped (47)
+The clean regression run in 02-memory-and-dshhome-tests.txt covers server/memory plus server/drivers/acp/deepseek.test.ts (including dshHome tests), all passed.

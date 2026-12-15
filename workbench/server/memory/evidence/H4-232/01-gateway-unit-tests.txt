@@ -1,0 +1,22 @@
+
+ RUN  v4.1.11 <workspace>/plan-s/workbench
+
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > requires the local bearer token and only serves POST /v1/chat/completions 15ms
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > injects DeepSeek account headers from DSH_HOME and forwards the raw body unchanged 4ms
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > streams SSE responses and keeps chunks unbuffered 44ms
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > resolves engine-home grants under dataDir when HOME has no dsh credentials 3ms
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > re-reads the grant once after a 401 and retries with the replacement token 3ms
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > retries at most once when the second attempt is also 401 2ms
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > returns the original 401 when reload finds no readable grant 2ms
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > returns 503 without touching upstream when no grant exists 1ms
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > direct-forwards an OpenAI-compatible engine with its own key and custom headers 1ms
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > selects the OpenAI-compatible config when present, otherwise the DeepSeek grant 1ms
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > keeps tokens in memory only and never logs or writes them 2ms
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > reports a redacted 502 when upstream is unreachable 1ms
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > maps client platform headers and refuses non-loopback binding 0ms
+ ✓ server/memory/llm-gateway.test.ts > Hindsight loopback LLM gateway > reads only the account grant record, not API key refs 0ms
+
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  00:44:09
+   Duration  497ms (transform 271ms, setup 314ms, import 39ms, tests 80ms, environment 0ms)
