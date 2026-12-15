@@ -1,11 +1,10 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
-import { waitForExit } from "./testing/cleanup.ts";
+import { runControlOmb } from "../scripts/control-omb.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 const primary = { instanceId: "opencodeGo", model: "fixture/recovery" };
 const backup = { instanceId: "claude", model: "claude-sonnet-5" };
@@ -28,15 +27,48 @@ async function withRecoveryFixture(
     dataDir: string; failureFile: string; gateFile: string; evidence: unknown[]; serverLog: () => string;
   }) => Promise<void>,
 ) {
-  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined,
-    options.scripted ? { scripted: true } : undefined);
+  let failureFile = "";
+  let gateFile = "";
+  let rpcFile = "";
+  let backupFile = "";
+  const fixture = await launchConfiguredVerificationServer({
+    scripted: options.scripted,
+    beforeStart: (prepared) => {
+      const dataDir = prepared.dataDir;
+      failureFile = join(dataDir, "startup-failure.json");
+      gateFile = join(dataDir, "startup-release");
+      rpcFile = join(dataDir, "primary-rpc.jsonl");
+      backupFile = join(dataDir, "backup-prompts.jsonl");
+      editVerificationConfig(prepared, (config) => {
+        const cli = fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url));
+        config.instances.history = {
+          driver: "opencodeGo", displayName: "History fixture", config: { cli },
+          environment: { FAKE_ACP_MODELS: primary.model },
+        };
+        config.instances.opencodeGo = {
+          driver: "opencodeGo", displayName: "Primary fixture", config: { cli },
+          environment: {
+            FAKE_ACP_MODELS: primary.model, FAKE_ACP_RPC_APPEND_FILE: rpcFile,
+            FAKE_ACP_RPC_FAILURE_FILE: failureFile, FAKE_ACP_RPC_FAILURE_METHOD: options.method ?? "initialize",
+            ...(options.afterOutput ? { FAKE_ACP_RPC_FAILURE_AFTER_OUTPUT: "1" } : {}),
+            ...(options.gated ? { FAKE_ACP_RPC_FAILURE_GATE: gateFile } : {}),
+          },
+        };
+        config.instances.secondary = { ...config.instances.opencodeGo, displayName: "Second startup fixture" };
+        if (options.codexBackup) config.instances.codex = {
+          driver: "codex", config: { cli: fileURLToPath(new URL("./testing/fake-codex-app-server.ts", import.meta.url)) },
+        };
+        config.instances.claude.environment = {
+          ...config.instances.claude.environment,
+          FAKE_CLAUDE_PROMPTS: backupFile, FAKE_CLAUDE_TOOL_CALLS: "[]",
+          FAKE_CLAUDE_MODE: options.backupFails ? "not-logged-in" : "happy",
+        };
+        config.automaticRecovery = { enabled: options.enabled !== false, backup };
+      });
+    },
+  });
   const { dataDir, url, logPath } = fixture.info;
-  const failureFile = join(dataDir, "startup-failure.json");
-  const gateFile = join(dataDir, "startup-release");
-  const rpcFile = join(dataDir, "primary-rpc.jsonl");
-  const backupFile = join(dataDir, "backup-prompts.jsonl");
   const evidence: unknown[] = [{ url, options }];
-  let server: ChildProcess | undefined;
   const api = async (method: string, path: string, body?: unknown, expectedStatus?: number) => {
     const response = await fetch(url + path, {
       method, headers: { "content-type": "application/json", origin: url },
@@ -54,44 +86,7 @@ async function withRecoveryFixture(
     return result;
   };
   try {
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    const cli = fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url));
-    config.instances.history = {
-      driver: "opencodeGo", displayName: "History fixture", config: { cli },
-      environment: { FAKE_ACP_MODELS: primary.model },
-    };
-    config.instances.opencodeGo = {
-      driver: "opencodeGo", displayName: "Primary fixture", config: { cli },
-      environment: {
-        FAKE_ACP_MODELS: primary.model, FAKE_ACP_RPC_APPEND_FILE: rpcFile,
-        FAKE_ACP_RPC_FAILURE_FILE: failureFile, FAKE_ACP_RPC_FAILURE_METHOD: options.method ?? "initialize",
-        ...(options.afterOutput ? { FAKE_ACP_RPC_FAILURE_AFTER_OUTPUT: "1" } : {}),
-        ...(options.gated ? { FAKE_ACP_RPC_FAILURE_GATE: gateFile } : {}),
-      },
-    };
-    config.instances.secondary = { ...config.instances.opencodeGo, displayName: "Second startup fixture" };
-    if (options.codexBackup) config.instances.codex = {
-      driver: "codex", config: { cli: fileURLToPath(new URL("./testing/fake-codex-app-server.ts", import.meta.url)) },
-    };
-    config.instances.claude.environment = {
-      ...config.instances.claude.environment,
-      FAKE_CLAUDE_PROMPTS: backupFile, FAKE_CLAUDE_TOOL_CALLS: "[]",
-      FAKE_CLAUDE_MODE: options.backupFails ? "not-logged-in" : "happy",
-    };
-    config.automaticRecovery = { enabled: options.enabled !== false, backup };
-    writeFileSync(configPath, JSON.stringify(config));
-    const log = openSync(logPath, "a", 0o600);
-    server = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
-      cwd: fileURLToPath(new URL("..", import.meta.url)),
-      env: verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), stdio: ["ignore", log, log],
-    });
-    closeSync(log);
-    await expect.poll(async () => {
-      try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
-    }, { timeout: 20_000 }).toBe(true);
-    // A later start listens before Codex lists its models (startup-model-catalog.ts), and a recovery backup must be
+    // The server listens before Codex lists its models (startup-model-catalog.ts), and a recovery backup must be
     // a model the engine offers.
     if (options.codexBackup) await expect.poll(async () => {
       const { instances } = await api("GET", "/api/instances") as { instances: any[] };
@@ -117,7 +112,6 @@ async function withRecoveryFixture(
     evidence.push({ calls: jsonLines(rpcFile), backupPrompts: jsonLines(backupFile) });
     const evidencePath = `${logPath}.automatic-recovery.json`;
     writeFileSync(evidencePath, JSON.stringify(evidence, null, 2));
-    await waitForExit(server, { signal: "SIGTERM" });
     await fixture.close();
     console.info(JSON.stringify({ logPath, evidencePath, fixtureRemoved: !existsSync(dataDir) }));
   }

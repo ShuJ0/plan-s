@@ -1,17 +1,14 @@
 // Real server, fake engine: a bot at Full access and one at Approve for me (auto) change a profile, a working folder,
 // a teammate's profile and a skill with no card of Workbench's own, while team setup and team memory are refused. Each
 // applied change leaves one applied notice in the conversation, and its Undo puts the change back.
-import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { launchVerificationServer, verificationServerEnvironment, type VerificationServer } from "../scripts/control-omb.ts";
-import { waitForExit } from "./testing/cleanup.ts";
+import type { VerificationServer } from "../scripts/control-omb.ts";
+import { launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 const key = "no-omb-cards-capability";
 let fixture: VerificationServer;
-let child: ChildProcess;
 
 const api = async (method: string, path: string, body?: unknown, token?: string) => {
   const response = await fetch(fixture.info.url + path, {
@@ -48,32 +45,16 @@ const decided = async (requestId: string, level: "full" | "auto") => {
 };
 
 beforeAll(async () => {
-  fixture = await launchVerificationServer();
-  const port = Number(new URL(fixture.info.url).port);
+  fixture = await launchConfiguredVerificationServer({ env: { ...process.env, OMB_TEST_INTERNAL_CAPABILITY_KEY: key } });
   for (const name of ["Full Chief", "Auto Chief", "Full Mate", "Auto Mate"]) {
     const created = await api("POST", "/api/bots", { name, section: name.startsWith("Full") ? "Full team" : "Auto team" });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
   }
   for (const name of ["Full Chief", "Auto Chief"]) expect((await api("PATCH", `/api/bots/${(await bot(name)).id}`, { chiefOfStaff: true })).status).toBe(200);
   for (const name of ["Auto Chief", "Auto Mate"]) expect((await api("PATCH", `/api/bots/${(await bot(name)).id}`, { approvalMode: "auto" })).status).toBe(200);
-  await waitForExit(fixture.child, { signal: "SIGTERM" });
-  const log = openSync(fixture.info.logPath, "a", 0o600);
-  child = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
-    cwd: fileURLToPath(new URL("..", import.meta.url)),
-    env: { ...verificationServerEnvironment({}, fixture.info.dataDir, port), OMB_TEST_INTERNAL_CAPABILITY_KEY: key },
-    stdio: ["ignore", log, log],
-  });
-  closeSync(log);
-  const deadline = Date.now() + 20_000;
-  while (Date.now() < deadline) {
-    try { if ((await fetch(fixture.info.url + "/api/health")).ok) return; } catch {}
-    await new Promise((resolve) => setTimeout(resolve, 20));
-  }
-  throw new Error(`server did not start; see ${fixture.info.logPath}`);
 }, 60_000);
 
 afterAll(async () => {
-  if (child) await waitForExit(child, { signal: "SIGTERM" });
   await fixture?.close();
 });
 

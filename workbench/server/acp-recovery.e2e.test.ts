@@ -1,19 +1,34 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { runControlOmb } from "../scripts/control-omb.ts";
 import { AUTO_RETRY_LEAD } from "./incidents.ts";
-import { waitForExit } from "./testing/cleanup.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 it.each([false, true])("recovers the same conversation after an ACP internal error without replay (output: %s)", async (afterOutput) => {
-  const fixture = await launchVerificationServer();
+  let failureFile = "";
+  let rpcFile = "";
+  let dumpFile = "";
+  const fixture = await launchConfiguredVerificationServer({
+    beforeStart: (prepared) => {
+      failureFile = join(prepared.dataDir, "rpc-failure.json");
+      rpcFile = join(prepared.dataDir, "rpc.jsonl");
+      dumpFile = join(prepared.dataDir, "acp-dump.json");
+      editVerificationConfig(prepared, (config) => {
+        config.instances.opencodeGo = {
+          driver: "opencodeGo", displayName: "Recovery fixture",
+          config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
+          environment: {
+            FAKE_ACP_MODELS: "fixture/recovery", FAKE_ACP_DUMP: dumpFile, FAKE_ACP_DUMP_PROMPT: "1",
+            FAKE_ACP_RPC_APPEND_FILE: rpcFile, FAKE_ACP_RPC_FAILURE_FILE: failureFile,
+            ...(afterOutput ? { FAKE_ACP_RPC_FAILURE_AFTER_OUTPUT: "1" } : {}),
+          },
+        };
+      });
+    },
+  });
   const { dataDir, url, logPath } = fixture.info;
-  let server: ChildProcess | undefined;
-  const failureFile = join(dataDir, "rpc-failure.json");
-  const rpcFile = join(dataDir, "rpc.jsonl");
-  const dumpFile = join(dataDir, "acp-dump.json");
   const evidence: unknown[] = [{ url, dataDir, afterOutput }];
   const api = async (method: string, path: string, body?: unknown, status = 200) => {
     const response = await fetch(url + path, {
@@ -33,31 +48,6 @@ it.each([false, true])("recovers the same conversation after an ACP internal err
     ? readFileSync(rpcFile, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line) as { pid: number; method: string }) : [];
   const prompts = () => calls().filter((call) => call.method === "session/prompt");
   try {
-    // Add only the repository-owned synthetic provider to the launcher's
-    // temporary config while stopped. Never discover the person's CLI/home.
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.opencodeGo = {
-      driver: "opencodeGo", displayName: "Recovery fixture",
-      config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
-      environment: {
-        FAKE_ACP_MODELS: "fixture/recovery", FAKE_ACP_DUMP: dumpFile, FAKE_ACP_DUMP_PROMPT: "1",
-        FAKE_ACP_RPC_APPEND_FILE: rpcFile, FAKE_ACP_RPC_FAILURE_FILE: failureFile,
-        ...(afterOutput ? { FAKE_ACP_RPC_FAILURE_AFTER_OUTPUT: "1" } : {}),
-      },
-    };
-    writeFileSync(configPath, JSON.stringify(config));
-    const log = openSync(logPath, "a", 0o600);
-    server = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
-      cwd: fileURLToPath(new URL("..", import.meta.url)),
-      env: verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), stdio: ["ignore", log, log],
-    });
-    closeSync(log);
-    await expect.poll(async () => {
-      try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
-    }, { timeout: 20_000 }).toBe(true);
-
     const { bot } = await control("new-bot", "--name", "Recovery bot");
     const threadId = bot.activeTaskId;
     await api("PATCH", `/api/bots/${bot.id}/tasks/${threadId}`, { modelSelection: { instanceId: "opencodeGo", model: "fixture/recovery" } });
@@ -115,7 +105,6 @@ it.each([false, true])("recovers the same conversation after an ACP internal err
   } finally {
     const evidencePath = `${logPath}.acp-recovery.json`;
     writeFileSync(evidencePath, JSON.stringify(evidence, null, 2));
-    await waitForExit(server, { signal: "SIGTERM" });
     await fixture.close();
     console.info(JSON.stringify({ logPath, evidencePath, fixtureRemoved: !existsSync(dataDir) }));
   }

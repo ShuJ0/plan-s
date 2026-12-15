@@ -1,11 +1,10 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
-import { waitForExit } from "./testing/cleanup.ts";
+import { runControlOmb } from "../scripts/control-omb.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 const jsonl = (path: string) => existsSync(path)
   ? readFileSync(path, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
@@ -15,67 +14,61 @@ const withBrowser = process.platform !== "win32";
 const itAutoThisComputer = process.platform === "linux" ? it.skip : it;
 
 async function fixture(test: (f: any) => Promise<void>, { thisComputer = false } = {}) {
-  const session = await launchVerificationServer();
-  const { dataDir, url, logPath } = session.info;
-  let server: ChildProcess | undefined;
+  const session = await launchConfiguredVerificationServer({
+    beforeStart: (prepared) => {
+      const dataDir = prepared.dataDir;
+      const launchesPath = join(dataDir, "launches.jsonl");
+      const rpcPath = join(dataDir, "acp-rpc.jsonl");
+      const acpDump = join(dataDir, "acp-dump.json");
+      const userData = join(dataDir, "user-data");
+      const release = join(dataDir, "release");
+      // Every Claude turn runs until `release` exists; record what each launch mounted.
+      const claude = join(dataDir, "claude.mjs");
+      writeFileSync(claude, [
+        "#!/usr/bin/env node",
+        'import { appendFileSync, readFileSync } from "node:fs";',
+        "const argv = process.argv.slice(2);",
+        "const after = (flag) => { const i = argv.indexOf(flag); return i === -1 ? null : argv[i + 1] ?? null; };",
+        'let servers = {}; try { servers = JSON.parse(readFileSync(after("--mcp-config"), "utf8")).mcpServers ?? {}; } catch {}',
+        `if (after("--resume") || after("--session-id")) appendFileSync(${JSON.stringify(launchesPath)}, JSON.stringify({ resume: after("--resume"), servers: Object.keys(servers), token: servers.agents?.env?.OMB_COMMS_TOKEN ?? null, control: servers.computer?.env?.OMB_CONTROL_TOKEN ?? null }) + "\\n");`,
+        `await import(${JSON.stringify(pathToFileURL(fileURLToPath(new URL("./testing/fake-claude-cli.ts", import.meta.url))).href)});`,
+      ].join("\n"), { mode: 0o700 });
+      const browser = join(dataDir, "agent-browser.mjs");
+      writeFileSync(browser, [
+        "#!/usr/bin/env node",
+        'if (process.argv[2] === "session" && process.argv[3] === "list") process.stdout.write(JSON.stringify({ success: true, data: { sessions: [] } }));',
+      ].join("\n"), { mode: 0o700 });
+      editVerificationConfig(prepared, (config) => {
+        config.instances.claude.config.cli = claude;
+        config.instances.opencodeGo = {
+          driver: "opencodeGo", displayName: "ACP fixture",
+          config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
+          environment: { FAKE_ACP_MODELS: "fixture/warm", FAKE_ACP_RPC_APPEND_FILE: rpcPath, FAKE_ACP_DUMP: acpDump },
+        };
+      });
+      if (thisComputer) {
+        // What the desktop app hands its own server once its driver is running.
+        mkdirSync(userData, { recursive: true });
+        writeFileSync(join(userData, "cua-connection.json"), JSON.stringify({
+          mode: "embedded", status: "ready", socketPath: join(dataDir, "cua.sock"),
+          mcpCommand: "/fixture/cua-driver", mcpArgs: ["mcp"], mcpEnv: {},
+        }), { mode: 0o600 });
+      }
+      Object.assign(prepared.env, {
+        FAKE_CLAUDE_MODE: "hang",
+        FAKE_CLAUDE_RELEASE: release,
+        ...(withBrowser ? { OMB_AGENT_BROWSER_PATH: browser } : {}),
+        ...(thisComputer ? { OMB_TEST_DESKTOP_CUA_CONNECTION: join(userData, "cua-connection.json") } : {}),
+      });
+      if (thisComputer) prepared.addImport(pathToFileURL(fileURLToPath(new URL("./testing/desktop-parent.mjs", import.meta.url))).href);
+    },
+  });
+  const { dataDir, url } = session.info;
   try {
     const launchesPath = join(dataDir, "launches.jsonl");
     const rpcPath = join(dataDir, "acp-rpc.jsonl");
     const acpDump = join(dataDir, "acp-dump.json");
-    const userData = join(dataDir, "user-data");
     const release = join(dataDir, "release");
-    // Every Claude turn runs until `release` exists; record what each launch mounted.
-    const claude = join(dataDir, "claude.mjs");
-    writeFileSync(claude, [
-      "#!/usr/bin/env node",
-      'import { appendFileSync, readFileSync } from "node:fs";',
-      "const argv = process.argv.slice(2);",
-      "const after = (flag) => { const i = argv.indexOf(flag); return i === -1 ? null : argv[i + 1] ?? null; };",
-      'let servers = {}; try { servers = JSON.parse(readFileSync(after("--mcp-config"), "utf8")).mcpServers ?? {}; } catch {}',
-      `if (after("--resume") || after("--session-id")) appendFileSync(${JSON.stringify(launchesPath)}, JSON.stringify({ resume: after("--resume"), servers: Object.keys(servers), token: servers.agents?.env?.OMB_COMMS_TOKEN ?? null, control: servers.computer?.env?.OMB_CONTROL_TOKEN ?? null }) + "\\n");`,
-      `await import(${JSON.stringify(pathToFileURL(fileURLToPath(new URL("./testing/fake-claude-cli.ts", import.meta.url))).href)});`,
-    ].join("\n"), { mode: 0o700 });
-    const browser = join(dataDir, "agent-browser.mjs");
-    writeFileSync(browser, [
-      "#!/usr/bin/env node",
-      'if (process.argv[2] === "session" && process.argv[3] === "list") process.stdout.write(JSON.stringify({ success: true, data: { sessions: [] } }));',
-    ].join("\n"), { mode: 0o700 });
-    // Add the ACP engine and the browser while the server is stopped.
-    await waitForExit(session.child, { signal: "SIGTERM" });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.claude.config.cli = claude;
-    config.instances.opencodeGo = {
-      driver: "opencodeGo", displayName: "ACP fixture",
-      config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
-      environment: { FAKE_ACP_MODELS: "fixture/warm", FAKE_ACP_RPC_APPEND_FILE: rpcPath, FAKE_ACP_DUMP: acpDump },
-    };
-    writeFileSync(configPath, JSON.stringify(config));
-    if (thisComputer) {
-      // What the desktop app hands its own server once its driver is running.
-      mkdirSync(userData, { recursive: true });
-      writeFileSync(join(userData, "cua-connection.json"), JSON.stringify({
-        mode: "embedded", status: "ready", socketPath: join(dataDir, "cua.sock"),
-        mcpCommand: "/fixture/cua-driver", mcpArgs: ["mcp"], mcpEnv: {},
-      }), { mode: 0o600 });
-    }
-    const log = openSync(logPath, "a", 0o600);
-    // With this computer, started as the desktop app starts its own server, which hears the driver record over its parent port.
-    server = spawn(process.execPath, ["--experimental-strip-types",
-      ...(thisComputer ? ["--import", pathToFileURL(fileURLToPath(new URL("./testing/desktop-parent.mjs", import.meta.url))).href] : []),
-      fileURLToPath(new URL("./index.ts", import.meta.url))], {
-      cwd: fileURLToPath(new URL("..", import.meta.url)),
-      env: {
-        ...verificationServerEnvironment({ FAKE_CLAUDE_MODE: "hang", FAKE_CLAUDE_RELEASE: release }, dataDir, Number(new URL(url).port)),
-        ...(withBrowser ? { OMB_AGENT_BROWSER_PATH: browser } : {}),
-        ...(thisComputer ? { OMB_TEST_DESKTOP_CUA_CONNECTION: join(userData, "cua-connection.json") } : {}),
-      },
-      stdio: ["ignore", log, log],
-    });
-    closeSync(log);
-    await expect.poll(async () => {
-      try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
-    }, { timeout: 20_000 }).toBe(true);
 
     const cli = (...args: string[]) => runControlOmb([...args, "--url", url]) as Promise<any>;
     const api = async (method: string, path: string, body?: unknown, token?: string) => {
@@ -107,7 +100,6 @@ async function fixture(test: (f: any) => Promise<void>, { thisComputer = false }
     const acpServers = () => (JSON.parse(readFileSync(`${acpDump}.mcp.json`, "utf8")) as Array<{ name: string }>).map((server) => server.name);
     await test({ dataDir, cli, api, turn, hold, finish, agents, launches: () => jsonl(launchesPath), rpc: () => jsonl(rpcPath), acpServers });
   } finally {
-    if (server) await waitForExit(server, { signal: "SIGTERM" });
     await session.close();
   }
 }

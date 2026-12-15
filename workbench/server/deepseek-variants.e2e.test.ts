@@ -3,15 +3,34 @@ import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "no
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { waitForExit } from "./testing/cleanup.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 it("offers DeepSeek thinking before a prompt and retains catalog and chosen effort across restart", async () => {
-  const fixture = await launchVerificationServer();
-  const { dataDir, url, logPath } = fixture.info;
-  const dump = join(dataDir, "deepseek-selection");
   const wireModels = ["deepseek-v4-flash", "deepseek-v4-pro"].map(model => JSON.stringify(["deepseek-official", model]));
   const variants = ["off", "low", "high", "max"];
+  const fixture = await launchConfiguredVerificationServer({
+    beforeStart: (prepared) => {
+      const dataDir = prepared.dataDir;
+      const dump = join(dataDir, "deepseek-selection");
+      editVerificationConfig(prepared, (config) => {
+        config.instances.deepseek = {
+          driver: "deepseekAgent", displayName: "DeepSeek fixture",
+          config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
+          environment: {
+            DEEPSEEK_API_KEY: "fixture-only", DSH_HOME: join(dataDir, "dsh"),
+            FAKE_ACP_MODELS: wireModels.join("\n"), FAKE_ACP_DUMP: dump,
+            FAKE_ACP_VARIANTS: JSON.stringify(Object.fromEntries(wireModels.map(model => [model, {
+              id: "reasoning_effort", currentValue: "high", options: variants.map(value => ({ value, name: value })),
+            }]))),
+          },
+        };
+      });
+    },
+  });
+  const { dataDir, url, logPath } = fixture.info;
+  const dump = join(dataDir, "deepseek-selection");
   let restarted: ChildProcess | undefined;
   const evidence: unknown[] = [];
   const api = async (method: string, path: string, body?: unknown) => {
@@ -41,22 +60,6 @@ it("offers DeepSeek thinking before a prompt and retains catalog and chosen effo
     }, { timeout: 25_000 }).toBe(true);
   };
   try {
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.deepseek = {
-      driver: "deepseekAgent", displayName: "DeepSeek fixture",
-      config: { cli: fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url)) },
-      environment: {
-        DEEPSEEK_API_KEY: "fixture-only", DSH_HOME: join(dataDir, "dsh"),
-        FAKE_ACP_MODELS: wireModels.join("\n"), FAKE_ACP_DUMP: dump,
-        FAKE_ACP_VARIANTS: JSON.stringify(Object.fromEntries(wireModels.map(model => [model, {
-          id: "reasoning_effort", currentValue: "high", options: variants.map(value => ({ value, name: value })),
-        }]))),
-      },
-    };
-    writeFileSync(configPath, JSON.stringify(config));
-    await restart();
     const refreshed = await api("POST", "/api/instances/deepseek/refresh-models", {});
     const engine = refreshed.instances.find((entry: any) => entry.instanceId === "deepseek");
     expect(engine.capabilities.modelVariants).toBe(true);

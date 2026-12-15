@@ -11,6 +11,7 @@ import { waitForExit } from "./testing/cleanup.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 import { openSse, type SseRecorder } from "./testing/sse.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 const STALLED = "No activity for 20 minutes — the routine was stopped";
 const SIGN_IN = "This bot's AI is signed out. Sign in again in Settings → AI.";
@@ -186,7 +187,14 @@ it("picks a run that a restart cut off up again once on the next start, and neve
 }, hostTimeout(120_000));
 
 it("keeps an ACP engine's run that a graceful shutdown cut off, and starts it once more on the next start", async () => {
-  fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, undefined, ["cline"]);
+  fixture = await launchConfiguredVerificationServer({
+    extraProviders: ["cline"],
+    beforeStart: (prepared) => {
+      editVerificationConfig(prepared, (config) => {
+        config.instances.cline.environment = { ...config.instances.cline.environment, FAKE_ACP_MODE: "hang" };
+      });
+    },
+  });
   const { url, dataDir, logPath } = fixture.info;
   const configPath = join(dataDir, "config.json");
   const acpMode = (mode: string) => {
@@ -205,9 +213,6 @@ it("keeps an ACP engine's run that a graceful shutdown cut off, and starts it on
   const api = async (method: string, path: string, body?: unknown) => (await fetch(url + path, {
     method, headers: { "content-type": "application/json", origin: url }, ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   })).json() as Promise<any>;
-  await waitForExit(fixture.child, { signal: "SIGTERM" });
-  acpMode("hang");
-  await restart();
   const { bot } = await cli("new-bot", "--name", "Inbox bot");
   await cli("set-model", "--bot", bot.id, "--instance", "cline", "--model", "cline-default");
   const { routine } = await api("POST", "/api/routines", { name: "Inbox brief", prompt: "Summarise my inbox.", botId: bot.id, enabled: false,
@@ -217,7 +222,7 @@ it("keeps an ACP engine's run that a graceful shutdown cut off, and starts it on
   await expect.poll(async () => (await read())?.status, { timeout: hostTimeout(15_000) }).toBe("running");
   await new Promise((resolve) => setTimeout(resolve, 1_000));
 
-  await waitForExit(restarted, { signal: "SIGTERM" });
+  await waitForExit(fixture.child, { signal: "SIGTERM" });
   expect(JSON.parse(readFileSync(join(dataDir, "routines.json"), "utf8")).runs).toMatchObject([{ id: run.id, status: "running" }]);
   acpMode("happy");
   await restart();

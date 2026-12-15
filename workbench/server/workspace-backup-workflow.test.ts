@@ -1,39 +1,40 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import type { ChildProcess } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { launchVerificationServer, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { verifyWorkspaceBackup } from "../scripts/verify-workspace-backup.ts";
-import { waitForExit } from "./testing/cleanup.ts";
 import { commitPendingWorkspaceRestore, createWorkspaceBackup, stageWorkspaceBackup } from "./workspace-backup.ts";
+import { launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 it("starts the server with the original workspace after an interrupted restore preparation", async () => {
-  const fixture = await launchVerificationServer({});
-  const source = mkdtempSync(join(tmpdir(), "omb-restore-prepare-"));
-  let restarted: ChildProcess | undefined;
+  let source = "";
+  const fixture = await launchConfiguredVerificationServer({
+    beforeStart: async (prepared) => {
+      source = mkdtempSync(join(tmpdir(), "omb-restore-prepare-"));
+      writeFileSync(join(source, "note.txt"), "new workspace");
+      const target = prepared.dataDir;
+      writeFileSync(join(target, "note.txt"), "original workspace");
+      const password = "fixture-backup-password-only";
+      const exported = await createWorkspaceBackup(source, { password });
+      const staged = await stageWorkspaceBackup(target, exported.path, { password });
+      commitPendingWorkspaceRestore(target, staged.id);
+      mkdirSync(join(target, ".backups", `safety-${staged.id}`, "data"), { recursive: true });
+      const env = verificationServerEnvironment({}, join(source, "home"), prepared.port);
+      env.OMB_DATA_DIR = target;
+      mkdirSync(env.TMPDIR!, { recursive: true });
+      prepared.env = env;
+    },
+  });
+  const restarted: ChildProcess = fixture.child;
   try {
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    writeFileSync(join(source, "note.txt"), "new workspace");
     const target = fixture.info.dataDir;
-    writeFileSync(join(target, "note.txt"), "original workspace");
-    const password = "fixture-backup-password-only";
-    const exported = await createWorkspaceBackup(source, { password });
-    const staged = await stageWorkspaceBackup(target, exported.path, { password });
-    commitPendingWorkspaceRestore(target, staged.id);
-    mkdirSync(join(target, ".backups", `safety-${staged.id}`, "data"), { recursive: true });
-    const env = verificationServerEnvironment({}, join(source, "home"), Number(new URL(fixture.info.url).port));
-    env.OMB_DATA_DIR = target;
-    mkdirSync(env.TMPDIR!, { recursive: true });
-    const log = openSync(fixture.info.logPath, "a", 0o600);
-    try {
-      restarted = spawn(process.execPath, verificationServerArgs(env), { env, stdio: ["ignore", log, log] });
-    } finally { closeSync(log); }
     await expect.poll(async () => {
       try {
         const response = await fetch(`${fixture.info.url}/api/health`, { signal: AbortSignal.timeout(1_000) });
         const health = await response.json() as { pid?: number };
-        return response.ok && health.pid === restarted!.pid;
+        return response.ok && health.pid === restarted.pid;
       } catch { return false; }
     }, { timeout: 20_000 }).toBe(true);
     const response = await fetch(`${fixture.info.url}/api/health`);
@@ -42,7 +43,6 @@ it("starts the server with the original workspace after an interrupted restore p
     expect(readFileSync(join(target, "note.txt"), "utf8")).toBe("original workspace");
     expect(existsSync(join(target, ".backups", "pending-restore.json"))).toBe(false);
   } finally {
-    if (restarted) await waitForExit(restarted, { signal: "SIGTERM" });
     await fixture.close();
     rmSync(source, { recursive: true, force: true });
   }

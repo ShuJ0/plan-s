@@ -1,14 +1,12 @@
 // A teammate's hand-off stopped by its AI's usage limit, with no backup AI: the Chief hears that it was the limit, when it
 // resets and what it can do, and with Continue by itself on it is woken in its own conversation once that limit resets.
 // The limit clock hook shortens the minute after a reset to a second, so the wake is watched without waiting.
-import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
-import { waitForExit } from "./testing/cleanup.ts";
+import { runControlOmb } from "../scripts/control-omb.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 const LIMIT_LINE = "stopped on a teammate's AI usage limit";
 const BRIEF = "CHECK_THE_FIXTURE_REPORT_7L";
@@ -22,12 +20,28 @@ async function withLimitedHandoff(setup: { continueAfterLimit: boolean; chief: u
   control: (...args: string[]) => Promise<any>;
   dataDir: string; chief: any; specialist: any; limit: () => number; lift: () => void; turns: () => any[];
 }) => Promise<void>) {
-  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true });
+  const fixture = await launchConfiguredVerificationServer({
+    scripted: true,
+    beforeStart: (prepared) => {
+      const dataDir = prepared.dataDir;
+      const limitedFile = join(dataDir, "helper-limited.json");
+      const usageFile = join(dataDir, "plan-usage.json");
+      editVerificationConfig(prepared, (config) => {
+        config.instances.helper = { ...config.instances.claude, displayName: "Helper Claude",
+          environment: { ...config.instances.claude.environment, FAKE_CLAUDE_LIMITED_FILE: limitedFile } };
+        if (setup.sameSubscriptionBackup) config.instances.helperWork = { ...config.instances.helper, displayName: "Second Helper sign-in" };
+        if (setup.continueAfterLimit) config.features = { ...config.features, continueAfterLimit: true };
+      });
+      // No engine reports usage here: what the server knows of the limit comes from the refusal itself.
+      writeFileSync(usageFile, JSON.stringify({ providers: [] }));
+      prepared.env.OMB_TEST_LIMIT_CLOCK = "1";
+      prepared.env.OMB_TEST_PLAN_USAGE_FILE = usageFile;
+      prepared.addImport(new URL("./testing/limit-clock-hooks.mjs", import.meta.url).href);
+    },
+  });
   const { dataDir, url, logPath } = fixture.info;
   const planPath = join(dataDir, "room-plan.json");
   const limitedFile = join(dataDir, "helper-limited.json");
-  const usageFile = join(dataDir, "plan-usage.json");
-  let server: ChildProcess | undefined;
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(url + path, {
       method, headers: { "content-type": "application/json", origin: url },
@@ -39,28 +53,6 @@ async function withLimitedHandoff(setup: { continueAfterLimit: boolean; chief: u
   };
   const control = async (...args: string[]) => await runControlOmb([...args, "--url", url]) as any;
   try {
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.helper = { ...config.instances.claude, displayName: "Helper Claude",
-      environment: { ...config.instances.claude.environment, FAKE_CLAUDE_LIMITED_FILE: limitedFile } };
-    if (setup.sameSubscriptionBackup) config.instances.helperWork = { ...config.instances.helper, displayName: "Second Helper sign-in" };
-    if (setup.continueAfterLimit) config.features = { ...config.features, continueAfterLimit: true };
-    writeFileSync(configPath, JSON.stringify(config));
-    // No engine reports usage here: what the server knows of the limit comes from the refusal itself.
-    writeFileSync(usageFile, JSON.stringify({ providers: [] }));
-    const log = openSync(logPath, "a", 0o600);
-    server = spawn(process.execPath, [
-      "--experimental-strip-types", "--import", new URL("./testing/limit-clock-hooks.mjs", import.meta.url).href, fileURLToPath(new URL("./index.ts", import.meta.url)),
-    ], {
-      cwd: fileURLToPath(new URL("..", import.meta.url)),
-      env: { ...verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), OMB_TEST_LIMIT_CLOCK: "1", OMB_TEST_PLAN_USAGE_FILE: usageFile },
-      stdio: ["ignore", log, log],
-    });
-    closeSync(log);
-    await expect.poll(async () => {
-      try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
-    }, { timeout: 30_000 }).toBe(true);
     // The starter Chief would answer a failed run with a turn of its own; stepped down, only the turns under test run.
     const { bots } = await api("GET", "/api/bots") as { bots: Array<{ id: string; chiefOfStaff?: boolean }> };
     await api("PATCH", `/api/bots/${bots.find((bot) => bot.chiefOfStaff)!.id}`, { chiefOfStaff: false });
@@ -86,7 +78,6 @@ async function withLimitedHandoff(setup: { continueAfterLimit: boolean; chief: u
     };
     await check({ api, control, dataDir, chief, specialist, limit, lift: () => rmSync(limitedFile, { force: true }), turns: () => jsonLines(`${planPath}.evidence.jsonl`) });
   } finally {
-    await waitForExit(server, { signal: "SIGTERM" });
     await fixture.close();
     console.info(JSON.stringify({ logPath, fixtureRemoved: !existsSync(dataDir) }));
   }

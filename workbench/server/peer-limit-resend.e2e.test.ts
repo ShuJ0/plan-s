@@ -1,12 +1,10 @@
 // A teammate's hand-off whose AI meets its usage limit before doing anything goes once to the bot's backup AI.
-import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
-import { waitForExit } from "./testing/cleanup.ts";
+import { runControlOmb } from "../scripts/control-omb.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 const LIMIT = "You've hit your weekly limit · resets Oct 12 at 2:30pm (Asia/Calcutta)";
 const BACKUP_REPLY = "done from fake codex";
@@ -25,12 +23,22 @@ async function withHandoffFixture(helperPlan: Record<string, unknown>, check: (f
   control: (...args: string[]) => Promise<any>;
   dataDir: string; codexTurns: () => any[]; turns: () => any[]; chief: any; specialist: any; brief: string; evidence: unknown[];
 }) => Promise<void>) {
-  const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true }, ["codex"]);
+  const fixture = await launchConfiguredVerificationServer({
+    scripted: true,
+    extraProviders: ["codex"],
+    beforeStart: (prepared) => {
+      const dataDir = prepared.dataDir;
+      const codexDump = join(dataDir, "codex-dump.json");
+      editVerificationConfig(prepared, (config) => {
+        config.instances.helper = { ...config.instances.claude, displayName: "Helper Claude" };
+        config.instances.codex.environment = { FAKE_CODEX_DUMP: codexDump, FAKE_CODEX_DUMP_TURNS_ONLY: "1" };
+      });
+    },
+  });
   const { dataDir, url, logPath } = fixture.info;
   const codexDump = join(dataDir, "codex-dump.json");
   const planPath = join(dataDir, "room-plan.json");
   const evidence: unknown[] = [{ url }];
-  let server: ChildProcess | undefined;
   const api = async (method: string, path: string, body?: unknown) => {
     const response = await fetch(url + path, {
       method, headers: { "content-type": "application/json", origin: url },
@@ -46,21 +54,6 @@ async function withHandoffFixture(helperPlan: Record<string, unknown>, check: (f
     return result;
   };
   try {
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.helper = { ...config.instances.claude, displayName: "Helper Claude" };
-    config.instances.codex.environment = { FAKE_CODEX_DUMP: codexDump, FAKE_CODEX_DUMP_TURNS_ONLY: "1" };
-    writeFileSync(configPath, JSON.stringify(config));
-    const log = openSync(logPath, "a", 0o600);
-    server = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
-      cwd: fileURLToPath(new URL("..", import.meta.url)),
-      env: verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), stdio: ["ignore", log, log],
-    });
-    closeSync(log);
-    await expect.poll(async () => {
-      try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
-    }, { timeout: 30_000 }).toBe(true);
     await expect.poll(async () => {
       const { instances } = await api("GET", "/api/instances") as { instances: any[] };
       return instances.find((instance) => instance.instanceId === "codex")?.models.options.length > 0;
@@ -90,7 +83,6 @@ async function withHandoffFixture(helperPlan: Record<string, unknown>, check: (f
   } finally {
     evidence.push({ nodes: readHandoffs(dataDir), turns: jsonLines(`${planPath}.evidence.jsonl`) });
     writeFileSync(`${logPath}.peer-limit-resend.json`, JSON.stringify(evidence, null, 2));
-    await waitForExit(server, { signal: "SIGTERM" });
     await fixture.close();
     console.info(JSON.stringify({ logPath, fixtureRemoved: !existsSync(dataDir) }));
   }

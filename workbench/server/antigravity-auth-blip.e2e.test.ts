@@ -1,22 +1,49 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { chmodSync, closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { runControlOmb } from "../scripts/control-omb.ts";
 import { antigravityTokenPath } from "./drivers/antigravity-acp.ts";
-import { waitForExit } from "./testing/cleanup.ts";
-import { waitForEnginesSettled } from "./testing/engine-settle.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 const codex = { instanceId: "codex", model: "gpt-fake-default" };
 const antigravity = { instanceId: "antigravity", model: "gemini-3.8-flash" };
 
 it("a sign-in Google cannot confirm for a moment is not a sign-out", async () => {
-  const fixture = await launchVerificationServer();
+  const fixture = await launchConfiguredVerificationServer({
+    beforeStart: (prepared) => {
+      const dataDir = prepared.dataDir;
+      const runtime = join(dataDir, "fake-antigravity");
+      const failureFile = join(dataDir, "authenticate-failure.json");
+      const rpcFile = join(dataDir, "antigravity-rpc.jsonl");
+      const codexLog = join(dataDir, "codex-launches.jsonl");
+      mkdirSync(runtime, { recursive: true });
+      const fakeAcp = fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url));
+      for (const name of ["agy.ts", process.platform === "win32" ? "localharness_external.exe" : "localharness_external"]) {
+        copyFileSync(fakeAcp, join(runtime, name));
+        chmodSync(join(runtime, name), 0o755);
+      }
+      const token = antigravityTokenPath(antigravity.instanceId, dataDir);
+      mkdirSync(dirname(token), { recursive: true });
+      writeFileSync(token, "{}", { mode: 0o600 });
+      editVerificationConfig(prepared, (config) => {
+        config.instances.antigravity = {
+          driver: "antigravityAgent",
+          config: { cli: join(runtime, "agy.ts") },
+          environment: {
+            FAKE_ACP_AUTH_METHOD: "oauth-personal", FAKE_ACP_MODELS: antigravity.model,
+            FAKE_ACP_RPC_FAILURE_METHOD: "authenticate", FAKE_ACP_RPC_FAILURE_FILE: failureFile, FAKE_ACP_RPC_APPEND_FILE: rpcFile,
+          },
+        };
+        config.instances.codex = {
+          driver: "codex", config: { cli: fileURLToPath(new URL("./testing/fake-codex-app-server.ts", import.meta.url)) },
+          environment: { FAKE_CODEX_STARTUP_LOG: codexLog },
+        };
+      });
+    },
+  });
   const { dataDir, url, logPath } = fixture.info;
-  let server: ChildProcess | undefined;
-  const runtime = join(dataDir, "fake-antigravity");
   const failureFile = join(dataDir, "authenticate-failure.json");
   const rpcFile = join(dataDir, "antigravity-rpc.jsonl");
   const codexLog = join(dataDir, "codex-launches.jsonl");
@@ -42,41 +69,6 @@ it("a sign-in Google cannot confirm for a moment is not a sign-out", async () =>
     ? readFileSync(codexLog, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line)).filter((entry) => entry.event === "turn/start")
     : [];
   try {
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    mkdirSync(runtime, { recursive: true });
-    const fakeAcp = fileURLToPath(new URL("./testing/fake-acp-cli.ts", import.meta.url));
-    for (const name of ["agy.ts", process.platform === "win32" ? "localharness_external.exe" : "localharness_external"]) {
-      copyFileSync(fakeAcp, join(runtime, name));
-      chmodSync(join(runtime, name), 0o755);
-    }
-    const token = antigravityTokenPath(antigravity.instanceId, dataDir);
-    mkdirSync(dirname(token), { recursive: true });
-    writeFileSync(token, "{}", { mode: 0o600 });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.antigravity = {
-      driver: "antigravityAgent",
-      config: { cli: join(runtime, "agy.ts") },
-      environment: {
-        FAKE_ACP_AUTH_METHOD: "oauth-personal", FAKE_ACP_MODELS: antigravity.model,
-        FAKE_ACP_RPC_FAILURE_METHOD: "authenticate", FAKE_ACP_RPC_FAILURE_FILE: failureFile, FAKE_ACP_RPC_APPEND_FILE: rpcFile,
-      },
-    };
-    config.instances.codex = {
-      driver: "codex", config: { cli: fileURLToPath(new URL("./testing/fake-codex-app-server.ts", import.meta.url)) },
-      environment: { FAKE_CODEX_STARTUP_LOG: codexLog },
-    };
-    writeFileSync(configPath, JSON.stringify(config));
-    const log = openSync(logPath, "a", 0o600);
-    server = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
-      cwd: fileURLToPath(new URL("..", import.meta.url)),
-      env: verificationServerEnvironment({}, dataDir, Number(new URL(url).port)), stdio: ["ignore", log, log],
-    });
-    closeSync(log);
-    await expect.poll(async () => {
-      try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
-    }, { timeout: 20_000 }).toBe(true);
-    await waitForEnginesSettled(url, { timeoutMs: 20_000 });
     const instance = async (id: string) => ((await api("GET", "/api/instances?fresh=1")).instances as any[]).find((entry) => entry.instanceId === id);
     await expect.poll(async () => (await instance("codex"))?.models.options.some((option: any) => option.id === codex.model), { timeout: 20_000 }).toBe(true);
     expect((await instance("antigravity"))?.snapshot.authenticated).toBe(true);
@@ -122,7 +114,6 @@ it("a sign-in Google cannot confirm for a moment is not a sign-out", async () =>
     try {
       writeFileSync(evidencePath, JSON.stringify(evidence, null, 2));
     } finally {
-      await waitForExit(server, { signal: "SIGTERM" });
       await fixture.close();
       console.info(JSON.stringify({ logPath, evidencePath, fixtureRemoved: !existsSync(dataDir) }));
     }

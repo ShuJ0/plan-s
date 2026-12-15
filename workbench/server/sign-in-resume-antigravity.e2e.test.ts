@@ -1,38 +1,28 @@
-import { spawn, type ChildProcess } from "node:child_process";
-import { closeSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { runControlOmb } from "../scripts/control-omb.ts";
 import { nativeFixture } from "./testing/antigravity-native-fixture.ts";
-import { waitForExit } from "./testing/cleanup.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 type Row = { id: string; parentId?: string | null; role: string; kind: string; text?: string; tool?: { name: string; ok: boolean; setup?: boolean } };
 
 it.skipIf(process.platform === "win32")("a bot on a signed-out Antigravity runs its stuck message again once Antigravity is signed in in the app", async () => {
   const cli = nativeFixture(mkdtempSync(join(tmpdir(), "omb-sign-in-resume-agy-")));
-  const fixture = await launchVerificationServer({});
-  const { url, dataDir, logPath } = fixture.info;
-  let server: ChildProcess | undefined;
+  const fixture = await launchConfiguredVerificationServer({
+    beforeStart: (prepared) => {
+      editVerificationConfig(prepared, (config) => {
+        config.instances.antigravity = { driver: "antigravityAgent", config: { cli: cli.executable }, environment: { FAKE_AGY_LOG: cli.log } };
+        config.automaticRecovery = { enabled: false };
+      });
+    },
+  });
+  const { url, logPath } = fixture.info;
   const evidence: unknown[] = [];
   try {
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.antigravity = { driver: "antigravityAgent", config: { cli: cli.executable }, environment: { FAKE_AGY_LOG: cli.log } };
-    config.automaticRecovery = { enabled: false };
-    writeFileSync(configPath, JSON.stringify(config));
-    const log = openSync(logPath, "a", 0o600);
-    server = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
-      cwd: fileURLToPath(new URL("..", import.meta.url)),
-      env: verificationServerEnvironment({}, dataDir, Number(new URL(url).port)),
-      stdio: ["ignore", log, log],
-    });
-    closeSync(log);
-
     const api = async (method: string, path: string, body?: unknown) => {
       const response = await fetch(url + path, { method, headers: { "content-type": "application/json", origin: url }, ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(60_000) });
       const result = await response.json() as any;
@@ -83,7 +73,6 @@ it.skipIf(process.platform === "win32")("a bot on a signed-out Antigravity runs 
       writeFileSync(`${logPath}.sign-in-resume-agy.json`, JSON.stringify(evidence, null, 2));
       console.info(JSON.stringify({ logPath, evidence: `${logPath}.sign-in-resume-agy.json` }));
     } finally {
-      await waitForExit(server, { signal: "SIGTERM" });
       await fixture.close();
     }
   }

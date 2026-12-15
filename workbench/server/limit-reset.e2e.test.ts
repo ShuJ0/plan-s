@@ -9,8 +9,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
-import { launchVerificationServer, runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
+import { runControlOmb, verificationServerEnvironment } from "../scripts/control-omb.ts";
 import { waitForExit } from "./testing/cleanup.ts";
+import { editVerificationConfig, launchConfiguredVerificationServer } from "./testing/verification-fixture.ts";
 
 const codex = { instanceId: "codex", model: "gpt-fake-default" };
 const jsonLines = (path: string): unknown[] => existsSync(path) ? readFileSync(path, "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line)) : [];
@@ -31,13 +32,33 @@ interface Fixture {
 }
 
 async function withLimitFixture(setup: { recovery?: unknown; features?: Record<string, boolean>; secondClaude?: boolean; codex?: false; signedOut?: boolean; claudeEnv?: Record<string, string> }, check: (fixture: Fixture) => Promise<void>) {
-  const fixture = await launchVerificationServer({});
+  let usageFile = "";
+  const fixture = await launchConfiguredVerificationServer({
+    beforeStart: (prepared) => {
+      const dataDir = prepared.dataDir;
+      const limitedFile = join(dataDir, "claude-limited.json");
+      const promptsFile = join(dataDir, "claude-prompts.jsonl");
+      usageFile = join(dataDir, "plan-usage.json");
+      editVerificationConfig(prepared, (config) => {
+        config.instances.claude.environment = { ...config.instances.claude.environment, FAKE_CLAUDE_LIMITED_FILE: limitedFile, FAKE_CLAUDE_PROMPTS: promptsFile, FAKE_CLAUDE_TOOL_CALLS: "[]",
+          ...(setup.signedOut ? { FAKE_CLAUDE_MODE: "not-logged-in" } : {}), ...setup.claudeEnv };
+        if (setup.codex !== false) config.instances.codex = { driver: "codex", config: { cli: fileURLToPath(new URL("./testing/fake-codex-app-server.ts", import.meta.url)) } };
+        if (setup.secondClaude) config.instances.claudeWork = { ...config.instances.claude, displayName: "Second Claude sign-in" };
+        if (setup.recovery) config.automaticRecovery = setup.recovery;
+        if (setup.features) config.features = { ...config.features, ...setup.features };
+      });
+      // No engine reports usage here: what the server knows of the limit comes from the refusal itself.
+      writeFileSync(usageFile, JSON.stringify({ providers: [] }));
+      prepared.env.OMB_TEST_LIMIT_CLOCK = "1";
+      prepared.env.OMB_TEST_PLAN_USAGE_FILE = usageFile;
+      prepared.addImport(new URL("./testing/limit-clock-hooks.mjs", import.meta.url).href);
+    },
+  });
   const { dataDir, url, logPath } = fixture.info;
   const limitedFile = join(dataDir, "claude-limited.json");
   const promptsFile = join(dataDir, "claude-prompts.jsonl");
-  const usageFile = join(dataDir, "plan-usage.json");
   const evidence: unknown[] = [{ url, setup }];
-  let server: ChildProcess | undefined;
+  let server: ChildProcess | undefined = fixture.child;
   const api = async (method: string, path: string, body?: unknown, expectedStatus?: number) => {
     const response = await fetch(url + path, {
       method, headers: { "content-type": "application/json", origin: url },
@@ -55,19 +76,14 @@ async function withLimitFixture(setup: { recovery?: unknown; features?: Record<s
     return result;
   };
   try {
-    await waitForExit(fixture.child, { signal: "SIGTERM" });
-    const configPath = join(dataDir, "config.json");
-    const config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.instances.claude.environment = { ...config.instances.claude.environment, FAKE_CLAUDE_LIMITED_FILE: limitedFile, FAKE_CLAUDE_PROMPTS: promptsFile, FAKE_CLAUDE_TOOL_CALLS: "[]",
-      ...(setup.signedOut ? { FAKE_CLAUDE_MODE: "not-logged-in" } : {}), ...setup.claudeEnv };
-    if (setup.codex !== false) config.instances.codex = { driver: "codex", config: { cli: fileURLToPath(new URL("./testing/fake-codex-app-server.ts", import.meta.url)) } };
-    if (setup.secondClaude) config.instances.claudeWork = { ...config.instances.claude, displayName: "Second Claude sign-in" };
-    if (setup.recovery) config.automaticRecovery = setup.recovery;
-    if (setup.features) config.features = { ...config.features, ...setup.features };
-    writeFileSync(configPath, JSON.stringify(config));
-    // No engine reports usage here: what the server knows of the limit comes from the refusal itself.
-    writeFileSync(usageFile, JSON.stringify({ providers: [] }));
-    const start = async () => {
+    const waitForCodex = async () => {
+      if (setup.codex !== false) await expect.poll(async () => {
+        const { instances } = await api("GET", "/api/instances") as { instances: any[] };
+        return instances.find((instance) => instance.instanceId === "codex")?.models.options.some((option: any) => option.id === codex.model);
+      }, { timeout: 20_000 }).toBe(true);
+    };
+    const restart = async () => {
+      await waitForExit(server, { signal: "SIGTERM" });
       const log = openSync(logPath, "a", 0o600);
       server = spawn(process.execPath, [
         "--experimental-strip-types", "--import", new URL("./testing/limit-clock-hooks.mjs", import.meta.url).href, fileURLToPath(new URL("./index.ts", import.meta.url)),
@@ -80,12 +96,9 @@ async function withLimitFixture(setup: { recovery?: unknown; features?: Record<s
       await expect.poll(async () => {
         try { return (await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) })).ok; } catch { return false; }
       }, { timeout: 20_000 }).toBe(true);
-      if (setup.codex !== false) await expect.poll(async () => {
-        const { instances } = await api("GET", "/api/instances") as { instances: any[] };
-        return instances.find((instance) => instance.instanceId === "codex")?.models.options.some((option: any) => option.id === codex.model);
-      }, { timeout: 20_000 }).toBe(true);
+      await waitForCodex();
     };
-    await start();
+    await waitForCodex();
     // Chief first makes the starter its team's Chief, which answers a teammate's failed run with a Problems to look at turn
     // of its own on Claude, whose prompts these tests count. Stepped down, only the conversations under test run.
     const { bots } = await api("GET", "/api/bots") as { bots: Array<{ id: string; chiefOfStaff?: boolean }> };
@@ -93,10 +106,7 @@ async function withLimitFixture(setup: { recovery?: unknown; features?: Record<s
     await api("PATCH", `/api/bots/${starter.id}`, { chiefOfStaff: false });
     await check({
       api, control, dataDir, evidence,
-      restart: async () => {
-        await waitForExit(server, { signal: "SIGTERM" });
-        await start();
-      },
+      restart,
       limit: (resetsAt) => writeFileSync(limitedFile, JSON.stringify({ status: "rejected", rateLimitType: "five_hour", resetsAt })),
       refuse: (info) => writeFileSync(limitedFile, JSON.stringify(info)),
       lift: () => rmSync(limitedFile, { force: true }),
