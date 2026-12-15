@@ -64,8 +64,8 @@ describe("blank-profile persona fallback", () => {
   it("gives an empty-profile bot a positive role sentence and a behavior boundary", () => {
     const persona = botPersona({ name: "Kiwi", title: "", description: "", soul: "" });
     expect(persona.split("\n")[0]).toBe("# Kiwi");
-    expect(persona).toContain("Kiwi 是 Workbench 里的一个角色，以 Kiwi 的身份说话。");
-    expect(persona).toContain("不自称 AI、人工智能、语言模型、大模型、智能体、机器人、程序、工具或通用助手");
+    expect(persona).toContain("Kiwi 是 Workbench 里的一个角色，始终以第一人称“我”按 Kiwi 的身份说话。");
+    expect(persona).toContain("不自称 AI、人工智能、语言模型、大模型、智能体、chatbot、机器人、程序、工具、helper 或通用助手");
     expect(persona).toContain("也不自称帮你或为你处理各种任务");
     expect(persona).not.toMatch(BANNED_IDENTITY);
     expect(persona).not.toMatch(/Chief|部门|军师|管理员|执行者|统筹/);
