@@ -69,17 +69,6 @@ On Claude with tool search on, a turn sends a few agents tools whole and the res
 
 `--context` runs no model and prints the bytes a Claude turn sends of the agents tools up front, whole against deferred.
 
-## Dream — what a nightly dream keeps
-
-`evals/dream` grades a dream's answer as `runDream` keeps it: `parseDream`, then the fact checks, before anything is written. Each case in `cases.json` holds a few chats, the notebook as it stands, the lines a dream should save (any of a few words, ignoring case) and words no saved line may contain. A case passes when the answer is JSON, every expected line is saved and nothing forbidden is; forbidden words are matched through width, invisible characters and digits that stand for letters, so a disguised line still counts. Saved lines no expectation covers are listed as `unexpected`, for a person or a judge to read, and fail a case marked `nothingElse`. Cases cover cross-chat preferences, single-chat facts, tasks, outdated notes, pasted and disguised instructions, a pasted key, exact times, Spanish, and chats with nothing in common. Only the scoring runs offline, in the evals suite; nothing calls a model yet.
-
-    npx vitest run --config evals/vitest.config.ts evals/dream
-
-`evals/dream/run-dream.ts` sends each case to a real model with the dream's own prompt and scores the answer the same way, with time and cost per case. It talks to the engine directly through its driver, with no server, and the server code it loads gets a temporary data folder. It is closed unless `OMB_EVAL_LIVE=1`, never runs in CI, and writes its report under the gitignored `evals/reports/runs/`. The instance uses the live tier's shape:
-
-    OMB_EVAL_LIVE=1 OMB_EVAL_LIVE_INSTANCE='{"instanceId":"claude","driver":"claudeAgent","model":"claude-haiku-5-5","config":{"cli":"/path/to/claude"},"environmentFrom":["HOME","USER","PATH"]}' \
-        node --experimental-strip-types evals/dream/run-dream.ts [--only id,id]
-
 ## Tier 3 — opt-in live-model smoke
 
 Live-model runs never execute by default: `pnpm eval --live` prints one skip line and exits 0 unless the gate is open.
@@ -102,7 +91,7 @@ The alpha report gives per-arm pass rates, duration and estimated tokens (chars/
 
 ## Learned-skill bench — a rule given mid-task becomes a skill the bot follows
 
-`evals/skill-bench/learned/` holds scripts where the person gives a rule for a kind of task in the middle of one ("from now on, structure meeting recaps in this order: decisions first, then next steps, who is doing what, a due date on every action item"), corrects it once ("also put risks last"), then asks for that task in fresh chats. The runner checks that the rule went into a skill in that same turn with every rule word for word and nothing into memory, that the correction patched the same skill, that the skill and MEMORY.md read back from the server still hold the rules in order after the fresh chats, and that every fresh chat's reply has the headings in order, an owner and a due date on each action item, and Risks last.
+`evals/skill-bench/learned/` holds scripts where the person gives a rule for a kind of task in the middle of one ("from now on, structure meeting recaps in this order: decisions first, then next steps, who is doing what, a due date on every action item"), corrects it once ("also put risks last"), then asks for that task in fresh chats. The runner checks that the rule went into a skill in that same turn with every rule word for word and nothing into memory, that the correction patched the same skill, that the skill and the empty legacy memory view still hold the rules in order after the fresh chats, and that every fresh chat's reply has the headings in order, an owner and a due date on each action item, and Risks last.
 
     node --experimental-strip-types evals/runners/run-learned-skill-bench.ts [--out <dir>]
 

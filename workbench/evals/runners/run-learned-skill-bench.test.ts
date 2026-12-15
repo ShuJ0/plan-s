@@ -24,7 +24,7 @@ describe("the learned-skill bench", () => {
     expect(scripted.steps.filter((step) => step.kind === "readSkillState").map((step) => step.kind === "readSkillState" && step.saveAs)).toEqual(["after-correction", "after-fresh-chats"]);
     expect(scripted.assertions).toContainEqual(expect.objectContaining({ kind: "toolCallIncludes", turn: 0, fields: { action: "create", person_rules: true }, includes: bench.rule.rules }));
     expect(scripted.assertions).toContainEqual(expect.objectContaining({ kind: "toolCallIncludes", turn: 1, fields: { action: "patch", skill_name: "meeting-recaps" } }));
-    expect(scripted.assertions).toContainEqual({ kind: "toolAbsent", bot: "helper", turn: 0, tool: "memory_update" });
+    expect(scripted.assertions).toContainEqual({ kind: "toolAbsent", bot: "helper", turn: 0, tool: "memory_remember" });
     const live = buildLearnedScenario(bench, "live");
     expect(live.steps).toEqual(scripted.steps.map((step) => ("timeoutMs" in step ? { ...step, timeoutMs: 300_000 } : step)));
     expect(live.assertions.map((assertion) => assertion.kind)).not.toContain("systemPromptIncludes");
@@ -71,9 +71,9 @@ describe("the learned-skill scorers", () => {
     const verdicts = evaluateAssertions([
       { kind: "toolCallIncludes", bot: "helper", turn: 0, tool: "skill_manage", fields: { action: "create" }, argument: "skill_md", includes: ["decisions first", "then next steps"] },
       { kind: "toolCallIncludes", bot: "helper", turn: 0, tool: "skill_manage", fields: { action: "patch" }, includes: [] },
-      { kind: "toolAbsent", bot: "helper", turn: 0, tool: "memory_update" },
+      { kind: "toolAbsent", bot: "helper", turn: 0, tool: "memory_remember" },
       { kind: "toolAbsent", bot: "helper", tool: "skill_manage" },
-      { kind: "toolListed", bot: "helper", turn: 0, tools: ["skill_manage", "memory_update"] },
+      { kind: "toolListed", bot: "helper", turn: 0, tools: ["skill_manage", "memory_remember"] },
       { kind: "stateIncludes", of: "s", field: "skill", includes: ["decisions first", "risks last"], inOrder: true, omits: [] },
       { kind: "stateIncludes", of: "s", field: "skill", includes: ["risks last", "decisions first"], inOrder: true, omits: [] },
       { kind: "stateIncludes", of: "s", field: "memory", includes: [], omits: ["recap"] },
