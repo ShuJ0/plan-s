@@ -28,5 +28,5 @@ $ OMB_DATA_DIR=/tmp/omb-233-perf-fixture node --experimental-strip-types ai-docs
 {"calls":200,"p50Ms":0.201,"p95Ms":0.233,"p99Ms":0.357,"maxMs":2.014}
 
 # Net code ledger:
-$ git diff --numstat 85fc47b1..235534d
-# see raw/numstat.txt; production non-golden +1312/-6022, goldens +524/-422, tests +306/-8988, evals +4/-4, total +2146/-15436 (net -13290)
+$ git diff --numstat 85fc47b1..fcc64a8
+# see raw/numstat.txt; production non-golden +1312/-6039, goldens +524/-422, tests +306/-8988, scripts/testing +4/-21, evals +4/-4, total +2150/-15474 (net -13324)

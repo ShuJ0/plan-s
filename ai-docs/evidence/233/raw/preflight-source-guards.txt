@@ -1,0 +1,54 @@
+
+ RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/5bf00aed-19a9-4a88-bcb8-f6a1bd3deb1f/plan-s/workbench
+
+············································---····stdout | scripts/testing/store-read-ratchet.test.ts > whole-store reads > no file calls useStore() more often than written here
+Fewer useStore() calls than written in scripts/testing/store-read-ratchet.test.ts; lower these numbers (or run node scripts/tighten-ratchets.mjs):
+src/components/ArchivedBotsPanel.tsx: 1 → 0
+src/components/AwakeBotsPicker.tsx: 2 → 0
+src/components/BrowserProfilesManager.tsx: 1 → 0
+src/components/ClaudeCodeSwitches.tsx: 2 → 0
+src/components/CommandAllowlistDialog.tsx: 1 → 0
+src/components/CompanyModels.tsx: 1 → 0
+src/components/ComputerPanel.tsx: 1 → 0
+src/components/ComputerSharingSettings.tsx: 1 → 0
+src/components/ConversationTurnLimit.tsx: 1 → 0
+src/components/FilePreviewPanel.tsx: 1 → 0
+src/components/FilesView.tsx: 2 → 0
+src/components/HelperIntro.tsx: 1 → 0
+src/components/HelperSetup.tsx: 3 → 0
+src/components/ManageMembersPanel.tsx: 1 → 0
+src/components/MausBotWelcome.tsx: 3 → 0
+src/components/MemberApps.tsx: 1 → 0
+src/components/NotificationsPanel.tsx: 3 → 0
+src/components/OllamaServer.tsx: 1 → 0
+src/components/RoutineCalendarPage.tsx: 3 → 0
+src/components/SimpleHelperIntro.tsx: 1 → 0
+src/components/TeamDialog.tsx: 1 → 0
+src/components/UsageCaps.tsx: 1 → 0
+src/components/UsageSection.tsx: 4 → 0
+src/components/VoiceEveryReplySetting.tsx: 1 → 0
+src/components/VoiceHearingSetting.tsx: 1 → 0
+src/components/VoiceSetupDialog.tsx: 1 → 0
+src/components/WebPanelPage.tsx: 2 → 0
+src/components/WebhookTrigger.tsx: 1 → 0
+src/components/browser/PasskeyNotice.tsx: 1 → 0
+src/components/conversation-share/ConversationShareDialogs.tsx: 1 → 0
+src/components/data/DataPanel.tsx: 1 → 0
+src/components/data/InlineDataChart.tsx: 1 → 0
+src/components/keys/KeyPanels.tsx: 3 → 0
+src/components/keys/KeyRow.tsx: 2 → 0
+src/components/onboarding/ConnectAi.tsx: 1 → 0
+src/components/onboarding/FirstConversationTour.tsx: 1 → 0
+src/components/onboarding/GuidedTour.tsx: 1 → 0
+src/components/onboarding/WelcomeGate.tsx: 1 → 0
+src/components/published-apps/AppPreviewPanel.tsx: 1 → 0
+src/components/published-apps/PublishedAppsPage.tsx: 1 → 0
+src/components/usage/TraceWaterfall.tsx: 2 → 0
+
+···························································
+
+ Test Files  29 passed (29)
+      Tests  107 passed | 3 todo (110)
+   Start at  02:52:43
+   Duration  12.00s (transform 374ms, setup 2.28s, import 1.92s, tests 6.26s, environment 1ms)
+

@@ -3,7 +3,7 @@
 - 日期：2026-12-16（Asia/Shanghai）
 - 基线：`main@85fc47b1faa9123b392531a175d32eeb197c2486`（H1–H4 已合并；旧引擎 tag `memory-v0-file-engine` 指向 `2b6ce9846f96fa561b7018c6bc9e84f28e0f78e6`）
 - 分支：`ticket/233-h5-writer-switch`
-- 实现 commit：`235534da88c31fa66683e740024d3b3ebaa8a4a9`（代码/测试；本证据与 README 在随后证据 commit 入库；PR head 以 PR 为准）
+- 实现 commit：`235534da88c31fa66683e740024d3b3ebaa8a4a9`（代码/测试）；预检修复 commit：`fcc64a838922ca8f6fe15d734ffec681c3c3c482`（对齐 ci-retry-list / shard-weights / 未用 locale key 守卫；证据与 README 随后入库；PR head 以 PR 为准）
 - 运行环境：macOS arm64、Node v24.22.3、Hindsight `1.3.2`（H4 venv，`/version` 回读 `api_version: 1.3.2`）、pg0-embedded PostgreSQL、H4 本地 LLM gateway 接**真实 DeepSeek 账号 grant**（`deepseek-flash`）
 - 数据：**全部为合成 fixture**（H3 `createMigrationFixture`；文本带 `（合成测试 #231）`/`（合成测试 #233）` 标记）；Hindsight 数据目录、HOME、runtime 状态目录均在临时目录/证据目录；**未读取、写入或迁移 live `~/.workbench` 或真实用户记忆**。
 - 边界：只开 PR，未合并不改 main；未改发布包；未对外发布（H6 2b 验收前保持闸门）。
@@ -43,20 +43,21 @@
 - `config.ts` 仍保留 `memory.captureQuietMs/tidyHour` 字段仅为旧配置兼容（不再有旧文件维护任务读取）；新增 `memory.hindsight.{baseUrl,token,autoRecallTimeoutMs,requestTimeoutMs}` 可选配置。
 - 前端 `MemorySection`/`MemoryPage` 旧文件编辑 UI 尚未重写（属 2b/2c）；其写请求现在全部收到 410 frozen；`NewBotDialog` 模板 memory 编辑器已替换为 Hindsight 说明；`create-configured-bot` 不再发旧 memory 文件写请求。`userProfileSystemPrompt` 的“About the user”段仍以只读方式读取旧 `config.profile.aboutMe`/people About me（写路径已改 Hindsight user bank）；完整 profile 注入迁移列入 2b/2c 未验项。
 
-## 3. 净代码账（`git diff --numstat 85fc47b1..235534d`）
+## 3. 净代码账（`git diff --numstat 85fc47b1..fcc64a8`，含预检修复 commit）
 
 原始输出见 [raw/numstat.txt](raw/numstat.txt)；按生产/测试/夹具分列（`git diff --numstat`）：
 
 | 类别 | 文件数 | 新增 | 删除 | 净 |
 |---|---:|---:|---:|---:|
-| 生产代码（`workbench/server|shared|src|electron` 非测试，**不含 golden JSON**） | 72 | +1,312 | -6,022 | **-4,710** |
+| 生产代码（`workbench/server|shared|src|electron` 非测试，**不含 golden JSON**） | 81 | +1,312 | -6,039 | **-4,727** |
 | 契约 golden 夹具（`agents-catalog-goldens/*.json`） | 5 | +524 | -422 | +102 |
-| 生产合计（含 golden） | 77 | +1,836 | -6,444 | **-4,608** |
+| 生产合计（含 golden） | 86 | +1,836 | -6,461 | **-4,625** |
 | 测试（`*.test.ts`/`*.test.tsx`） | 83 | +306 | -8,988 | **-8,682** |
+| scripts/testing 守卫与权重（预检修复） | 3 | +4 | -21 | -17 |
 | evals（工具名同步，4 行对调） | 2 | +4 | -4 | 0 |
-| **合计（主链路实现 commit）** | **162** | **+2,146** | **-15,436** | **-13,290** |
+| **合计（主链路实现 + 预检修复 commit）** | **174** | **+2,150** | **-15,474** | **-13,324** |
 
-- 本票新增的 memory runtime 接线本身：8 个非迁移文件 **+815 / -82**（`runtime.ts 597`、`prompt.ts 83`、`tool-definitions.ts 79`、`threads.ts 27`、`runtime-guard.ts 4`、`index.ts +2`、`policy.ts +4/-1`、`tools.ts +19/-81`）；同票删除旧模块 **20 个文件共 3,367 行**（含 `memory-upkeep 989`、`memory-journal 543`、`memory-store 343`、`memory-capture 362`、`memory-dream 224`、`memory-entries 126`、`memory-topics 188`、`memory-forget 124`、`memory-move 70`、`memory-organize 90`、`memory-tidy 140`、`memory-fact-checks 20`、`profile-learned 170`、`about-me 73`、`recall 207`、`recall-disclosure 37`、`thread-notes 263`、`message-db-memory-index 17`、`person-preference 40`、`memory-search-text 71`）；无旧新双层逻辑并存（静态守卫 + 单测）；删除行数远大于新增，净 -13,290 行。
+- 本票新增的 memory runtime 接线本身：8 个非迁移文件 **+815 / -82**（`runtime.ts 597`、`prompt.ts 83`、`tool-definitions.ts 79`、`threads.ts 27`、`runtime-guard.ts 4`、`index.ts +2`、`policy.ts +4/-1`、`tools.ts +19/-81`）；同票删除旧模块 **20 个文件共 3,367 行**（含 `memory-upkeep 989`、`memory-journal 543`、`memory-store 343`、`memory-capture 362`、`memory-dream 224`、`memory-entries 126`、`memory-topics 188`、`memory-forget 124`、`memory-move 70`、`memory-organize 90`、`memory-tidy 140`、`memory-fact-checks 20`、`profile-learned 170`、`about-me 73`、`recall 207`、`recall-disclosure 37`、`thread-notes 263`、`message-db-memory-index 17`、`person-preference 40`、`memory-search-text 71`）；无旧新双层逻辑并存（静态守卫 + 单测）；删除行数远大于新增，净 -13,324 行（实现 commit 时 -13,290 行）。
 - 证据脚本/README（`ai-docs/evidence/233/`）在随后证据 commit 单列，属测试证据工具，不计入主链路替代新增。
 
 ## 4. 性能与降级读数
@@ -75,7 +76,7 @@
 - **口径说明（不粉饰）**：H4 记录“auto-recall 无已记录基线”；本票补了同 fixture 200 次对比。旧文件引擎是进程内 SQLite FTS，p95 0.233ms；新链路每次经本地 HTTP 调 Hindsight + 本地 embedding/rerank，p95 103.08ms（含 2 bank 并行 recall + 渲染），**相对旧文件引擎是变慢的**（约两个数量级，但绝对仍 <0.11s，且 200/200 非空、远低于 2.5s 超时）。未声称“相对旧本地 FTS 零退化”；如把“不退化”解释为相对旧 FTS p95，则本票未达，需要 H6 进一步优化或用户裁定口径。
 - **挂起/超时降级**：本地挂起 HTTP server 测试：`autoRecall` 约 2.5s 返回 null（`timeoutAutoRecallBounded=true`），`memoryPrompt` <3.5s 返回空（`timeoutInjectionBounded=true`），指标 `timeouts>0` 且日志含 timeout（见 [timeout.json](raw/timeout.json)）。
 - **helper/gateway 死时真实聊天**：`degradation-chat.json` 记录 3 轮真实 DeepSeek 对话（`OMB_HINDSIGHT_URL/TOKEN` 指向关闭端口，`/health` 与 gateway URL 均 `fetch failed`）：回复均 `OK`，prompt→首帧 584 / 356 / 407 ms，wall 1667 / 830 / 828 ms；同一脚本 H4 基线（未配置 Hindsight）：首帧 1440 / 411 / 490 ms，wall 3733 / 834 / 834 ms。memory 降级日志显示每次 auto_recall/inject/chat retain 都 `fetch failed` 并记录指标，未阻断首字或回复。
-- 测试耗时：`server/memory` 12 files 57 tests + focused batch 54 files 1,493 tests 通过；typecheck/lint/ai-docs check 全绿（[typecheck.txt](raw/typecheck.txt)、[lint.txt](raw/lint.txt)、[ai-docs-check.txt](raw/ai-docs-check.txt)）。
+- 测试耗时：`server/memory` 12 files 57 tests + focused batch 54 files 1,493 tests 通过；CI preflight source guards 29 files / 107 passed + 3 todo（[preflight-source-guards.txt](raw/preflight-source-guards.txt)）；typecheck/lint/ai-docs check 全绿（[typecheck.txt](raw/typecheck.txt)、[lint.txt](raw/lint.txt)、[ai-docs-check.txt](raw/ai-docs-check.txt)）。
 
 ## 5. 真实 vs 模拟清单
 
@@ -118,5 +119,5 @@ OMB_DATA_DIR=/tmp/omb-233-fixture node --experimental-strip-types ai-docs/eviden
 git worktree remove --force /tmp/omb-233-base
 
 # 5) 净代码账
-git diff --numstat 85fc47b1..235534d
+git diff --numstat 85fc47b1..fcc64a8
 ```
