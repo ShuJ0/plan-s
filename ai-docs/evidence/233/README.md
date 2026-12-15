@@ -3,7 +3,7 @@
 - 日期：2026-12-16（Asia/Shanghai）
 - 基线：`main@85fc47b1faa9123b392531a175d32eeb197c2486`（H1–H4 已合并；旧引擎 tag `memory-v0-file-engine` 指向 `2b6ce9846f96fa561b7018c6bc9e84f28e0f78e6`）
 - 分支：`ticket/233-h5-writer-switch`
-- 实现 commit：`235534da88c31fa66683e740024d3b3ebaa8a4a9`（代码/测试）；预检修复 commit：`fcc64a838922ca8f6fe15d734ffec681c3c3c482`（对齐 ci-retry-list / shard-weights / 未用 locale key 守卫）；清理旧 dream eval commit：`af46068e79b6c0a6fc12fd0c06b1c4d324f5a2f0`；最终 CI 对齐 commit：`08816b890840f1189002abbad2698ca9d5037e34`；Windows 路径守卫修复 commit：`a27f75e4c2174ddb01a79eafa2eb6bf058588b5e`；证据与 README 随后入库；PR head 以 PR 为准
+- 实现 commit：`235534da88c31fa66683e740024d3b3ebaa8a4a9`（代码/测试）；预检修复 commit：`fcc64a838922ca8f6fe15d734ffec681c3c3c482`（对齐 ci-retry-list / shard-weights / 未用 locale key 守卫）；清理旧 dream eval commit：`af46068e79b6c0a6fc12fd0c06b1c4d324f5a2f0`；最终 CI 对齐 commit：`08816b890840f1189002abbad2698ca9d5037e34`；Windows 路径守卫修复 commit：`a27f75e4c2174ddb01a79aefa2eb6bf058588b5e；macOS smoke 对齐 commit：`d39121dc64b8a36cc7a0fac5cf03a0fd77f4a1e0``；证据与 README 随后入库；PR head 以 PR 为准
 - 运行环境：macOS arm64、Node v24.22.3、Hindsight `1.3.2`（H4 venv，`/version` 回读 `api_version: 1.3.2`）、pg0-embedded PostgreSQL、H4 本地 LLM gateway 接**真实 DeepSeek 账号 grant**（`deepseek-flash`）
 - 数据：**全部为合成 fixture**（H3 `createMigrationFixture`；文本带 `（合成测试 #231）`/`（合成测试 #233）` 标记）；Hindsight 数据目录、HOME、runtime 状态目录均在临时目录/证据目录；**未读取、写入或迁移 live `~/.workbench` 或真实用户记忆**。
 - 边界：只开 PR，未合并不改 main；未改发布包；未对外发布（H6 2b 验收前保持闸门）。
@@ -43,7 +43,7 @@
 - `config.ts` 仍保留 `memory.captureQuietMs/tidyHour` 字段仅为旧配置兼容（不再有旧文件维护任务读取）；新增 `memory.hindsight.{baseUrl,token,autoRecallTimeoutMs,requestTimeoutMs}` 可选配置。
 - 前端 `MemorySection`/`MemoryPage` 旧文件编辑 UI 尚未重写（属 2b/2c）；其写请求现在全部收到 410 frozen；`NewBotDialog` 模板 memory 编辑器已替换为 Hindsight 说明；`create-configured-bot` 不再发旧 memory 文件写请求。`userProfileSystemPrompt` 的“About the user”段仍以只读方式读取旧 `config.profile.aboutMe`/people About me（写路径已改 Hindsight user bank）；完整 profile 注入迁移列入 2b/2c 未验项。
 
-## 3. 净代码账（`git diff --numstat 85fc47b1..a27f75e4c2174ddb01a79eafa2eb6bf058588b5e`，含全部实现与 CI 对齐 commit）
+## 3. 净代码账（`git diff --numstat 85fc47b1..d39121dc64b8a36cc7a0fac5cf03a0fd77f4a1e0；macOS smoke 对齐 commit：`d39121dc64b8a36cc7a0fac5cf03a0fd77f4a1e0``，含全部实现与 CI 对齐 commit）
 
 原始输出见 [raw/numstat.txt](raw/numstat.txt)；按生产/测试/夹具分列（`git diff --numstat`）：
 
@@ -119,5 +119,5 @@ OMB_DATA_DIR=/tmp/omb-233-fixture node --experimental-strip-types ai-docs/eviden
 git worktree remove --force /tmp/omb-233-base
 
 # 5) 净代码账
-git diff --numstat 85fc47b1..a27f75e4c2174ddb01a79eafa2eb6bf058588b5e
+git diff --numstat 85fc47b1..d39121dc64b8a36cc7a0fac5cf03a0fd77f4a1e0；macOS smoke 对齐 commit：`d39121dc64b8a36cc7a0fac5cf03a0fd77f4a1e0`
 ```
