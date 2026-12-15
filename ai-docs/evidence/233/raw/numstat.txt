@@ -53,7 +53,7 @@
 6	0	ai-docs/evidence/233/raw/import-out/suppressed.json
 4	0	ai-docs/evidence/233/raw/inject.json
 4	0	ai-docs/evidence/233/raw/lint.txt
-264	0	ai-docs/evidence/233/raw/numstat.txt
+268	0	ai-docs/evidence/233/raw/numstat.txt
 66	0	ai-docs/evidence/233/raw/old-files-after-import.json
 66	0	ai-docs/evidence/233/raw/old-files-after.json
 66	0	ai-docs/evidence/233/raw/old-files-before.json
@@ -193,7 +193,7 @@
 0	989	workbench/server/memory-upkeep.ts
 1	1	workbench/server/{recall-disclosure.ts => memory/disclosure.ts}
 2	0	workbench/server/memory/index.ts
-9	4	workbench/server/memory/policy-performance.test.ts
+10	5	workbench/server/memory/policy-performance.test.ts
 4	1	workbench/server/memory/policy.ts
 83	0	workbench/server/memory/prompt.ts
 4	0	workbench/server/memory/runtime-guard.ts
