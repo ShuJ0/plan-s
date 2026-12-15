@@ -193,7 +193,7 @@ it("tells the model nothing about the person or their work, works in no folder o
   await expect.poll(() => { try { return JSON.stringify(read().prompt).includes("persons-own-work-marker"); } catch { return false; } }, { timeout: hostTimeout(20_000) }).toBe(true);
   await expect.poll(async () => ((await api("GET", "/api/bots")).bots as any[]).find((one) => one.id === bot.id).busy, { timeout: hostTimeout(20_000) }).toBeFalsy();
   const own = read();
-  // Legacy profile About-me no longer enters the system prompt (Hindsight user bank does); the API-fenced turn hides everything else.
+  // Legacy profile About-me does not enter the system prompt (Hindsight user bank provides it); the API-fenced turn hides everything else.
   expect(JSON.stringify(own.systemPrompt)).not.toContain("about-the-person-marker");
   expect(Object.keys(own.mcpConfig.mcpServers).length).toBeGreaterThan(1);
 
