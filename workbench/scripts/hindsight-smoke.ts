@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -104,7 +104,9 @@ async function waitFor<T>(fn: () => Promise<T | null>, timeoutMs: number, interv
       const value = await fn();
       if (value) return value;
     } catch (error) {
-      lastError = error instanceof Error ? error.message : String(error);
+      const message = error instanceof Error ? error.message : String(error);
+      if (message.startsWith("hindsight exited")) throw error;
+      lastError = message;
     }
     await new Promise((done) => setTimeout(done, intervalMs));
   }
@@ -168,7 +170,25 @@ async function main(): Promise<void> {
   const hfHome = env.HINDSIGHT_HF_HOME ?? join(workRoot, "hf");
   mkdirSync(hfHome, { recursive: true });
   hPort = await freePort();
+  const pgPort = await freePort();
   const bin = env.HINDSIGHT_API_BIN ?? "hindsight-api";
+  const siblingPython = join(dirname(bin), "python");
+  let pg0Bin = env.PG0_BIN;
+  if (!pg0Bin && existsSync(siblingPython)) {
+    try {
+      pg0Bin = execFileSync(siblingPython, ["-c", "from pg0 import _find_pg0; print(_find_pg0())"], { encoding: "utf8" }).trim();
+    } catch {}
+  }
+  if (!pg0Bin) pg0Bin = "pg0";
+  const pg0StartOutput = execFileSync(pg0Bin, [
+    "start",
+    "--name", "smoke232",
+    "--port", String(pgPort),
+    "--username", "hindsight",
+    "--password", "hindsight",
+    "--database", "hindsight",
+  ], { env: { ...env, HOME: tempHome }, encoding: "utf8", timeout: 120_000 });
+  const databaseUrl = `postgresql://hindsight:hindsight@127.0.0.1:${pgPort}/hindsight`;
 
   const gatewayStarted = Date.now();
   gateway = await startHindsightLlmGateway({
@@ -185,7 +205,7 @@ async function main(): Promise<void> {
     HUGGINGFACE_HUB_CACHE: join(hfHome, "hub"),
     HINDSIGHT_API_HOST: "127.0.0.1",
     HINDSIGHT_API_PORT: String(hPort),
-    HINDSIGHT_API_DATABASE_URL: "pg0",
+    HINDSIGHT_API_DATABASE_URL: databaseUrl,
     HINDSIGHT_API_LLM_PROVIDER: "openai",
     HINDSIGHT_API_LLM_BASE_URL: gateway.baseUrl,
     HINDSIGHT_API_LLM_API_KEY: gateway.token,
@@ -269,6 +289,11 @@ async function main(): Promise<void> {
   checks.health200 = health.status === 200 && (health.body as { status?: string }).status === "healthy";
   checks.loopbackOnly = loopbackOnly;
   result.health = { health, healthLive, version, lsof: listenOutput.trim().split("\n") };
+  result.storage = {
+    note: "pg0-embedded 0.18.1 / PostgreSQL 18.7.0 / pgvector cluster started by pg0 CLI; Hindsight connects via its PostgreSQL URL because pg0's status probe reports false in this sandbox.",
+    pg0StartOutput: pg0StartOutput.trim(),
+    port: pgPort,
+  };
   writeOutput("health.json", result.health);
 
   const createBank = await call("PUT", `/v1/default/banks/${BANK}`, {
@@ -391,6 +416,7 @@ async function main(): Promise<void> {
     }
   };
   const probes: Record<string, Record<string, unknown>> = {};
+  const directProbeLogStart = gatewayLogs.length;
   for (const model of ["deepseek-flash", "deepseek-v4-pro"]) {
     probes[model] = {};
     for (const formatName of Object.keys(formats) as Array<keyof typeof formats>) {
@@ -405,6 +431,7 @@ async function main(): Promise<void> {
       };
     }
   }
+  const directProbeLogEnd = gatewayLogs.length;
   checks.gatewayMatrixAll200AndParsed = Object.values(probes).every((byFormat) =>
     Object.values(byFormat).every((entry) => {
       const value = entry as { nonStreamSamples: Array<{ status: number; parsedOk: boolean }>; stream: { status: number; parsedOk: boolean } };
@@ -432,6 +459,9 @@ async function main(): Promise<void> {
     const metadata = item.metadata as Record<string, unknown> | undefined;
     return metadata?.expires_at === "2026-12-16";
   });
+  const metaDetail = metaItems[0]?.id
+    ? await call("GET", `/v1/default/banks/${BANK}/memories/${String(metaItems[0].id)}`)
+    : null;
   const retainTopLevel = await call("POST", `/v1/default/banks/${BANK}/memories`, {
     items: [{
       content: "（合成测试 #232）顶层 expires_at 字段探针：项目代号星桥。",
@@ -459,16 +489,16 @@ async function main(): Promise<void> {
       fields: [...new Set(metaItems.flatMap((item) => Object.keys(item)))],
       sample: metaItems[0] ? {
         id: metaItems[0].id,
-        type: metaItems[0].type,
+        fact_type: metaItems[0].fact_type,
         metadata: metaItems[0].metadata,
         tags: metaItems[0].tags,
-        observation_scopes: metaItems[0].observation_scopes,
         mentioned_at: metaItems[0].mentioned_at,
         occurred_start: metaItems[0].occurred_start,
         occurred_end: metaItems[0].occurred_end,
         date: metaItems[0].date,
       } : null,
     },
+    metaDetail: metaDetail ? { status: metaDetail.status, ms: metaDetail.ms, body: metaDetail.body } : null,
     retainTopLevel: { status: retainTopLevel.status, ms: retainTopLevel.ms, body: retainTopLevel.body },
     topItems,
     topLevelFieldLanded: topFieldsPresent,
@@ -668,28 +698,34 @@ async function main(): Promise<void> {
   const importDoc = await call("GET", `/v1/default/banks/${BANK}/documents/ext-232-doc-1`);
   const importList = await call("GET", `/v1/default/banks/${BANK}/memories/list?document_id=ext-232-doc-1&limit=50`);
   const importItems = ((importList.body as { items?: Array<Record<string, unknown>> }).items ?? []);
-  const importFactFields = importItems.map((item) => ({
-    id: item.id,
-    text: item.text,
-    type: item.type,
-    tags: item.tags,
-    observation_scopes: item.observation_scopes,
-    metadata: item.metadata,
-    mentioned_at: item.mentioned_at,
-    occurred_start: item.occurred_start,
-    occurred_end: item.occurred_end,
-    document_id: item.document_id,
-    chunk_id: item.chunk_id,
-    state: item.state,
+  const importDetails: Array<{ status: number; body: Record<string, unknown> }> = [];
+  for (const item of importItems) {
+    const detail = await call("GET", `/v1/default/banks/${BANK}/memories/${String(item.id)}`);
+    importDetails.push({ status: detail.status, body: detail.body as Record<string, unknown> });
+  }
+  const importFactFields = importDetails.map(({ body }) => ({
+    id: body.id,
+    text: body.text,
+    type: body.type ?? body.fact_type,
+    tags: body.tags,
+    observation_scopes: body.observation_scopes,
+    metadata: body.metadata,
+    mentioned_at: body.mentioned_at,
+    occurred_start: body.occurred_start,
+    occurred_end: body.occurred_end,
+    document_id: body.document_id,
+    chunk_id: body.chunk_id,
+    state: body.state,
   }));
   const importLanded = importSubmit.status === 202
     && importOp?.status === "completed"
-    && importItems.length === 2
-    && importItems.every((item) => {
-      const tags = item.tags as string[] | undefined;
-      const obs = item.observation_scopes as string[][] | undefined;
-      const metadata = item.metadata as Record<string, unknown> | undefined;
-      return Array.isArray(tags) && tags.includes("scope:import") && tags.includes("import:232")
+    && importDetails.length === 2
+    && importDetails.every(({ status, body }) => {
+      const tags = body.tags as string[] | undefined;
+      const obs = body.observation_scopes as string[][] | undefined;
+      const metadata = body.metadata as Record<string, unknown> | undefined;
+      return status === 200
+        && Array.isArray(tags) && tags.includes("scope:import") && tags.includes("import:232")
         && Array.isArray(obs) && obs.some((scope) => Array.isArray(scope) && scope.includes("scope:import") && scope.includes("import:232"))
         && metadata?.origin === "smoke-232-import";
     });
@@ -709,19 +745,6 @@ async function main(): Promise<void> {
     && (afterRestore?.body as { state?: string } | undefined)?.state === "valid");
   checks.patchMemoryStateRoundTrip = stateRoundTrip;
 
-  const observationSourceId = (() => {
-    for (const item of observationItems) {
-      const sources = item.source_memory_ids;
-      if (Array.isArray(sources) && typeof sources[0] === "string") return sources[0];
-    }
-    return metaFactId;
-  })();
-  const deleteObservations = observationSourceId
-    ? await call("DELETE", `/v1/default/banks/${BANK}/memories/${observationSourceId}/observations`)
-    : null;
-  checks.deleteMemoryObservations = Boolean(deleteObservations && deleteObservations.status === 200
-    && typeof (deleteObservations.body as { deleted_count?: unknown }).deleted_count === "number");
-
   const pageCreateStart = Date.now();
   const pageCreate = await call("POST", `/v1/default/banks/${BANK}/pages`, {
     name: "Smoke232 Core memory",
@@ -738,6 +761,18 @@ async function main(): Promise<void> {
     && pageBody?.id === pageCreateBody.page_id && typeof pageBody?.markdown === "string"
     && pageTree.status === 200 && JSON.stringify(pageTree.body).includes(String(pageCreateBody.page_id)));
   checks.pagesGet = pageGetOk;
+  const observationSourceId = (() => {
+    for (const item of observationItems) {
+      const sources = item.source_memory_ids;
+      if (Array.isArray(sources) && typeof sources[0] === "string") return sources[0];
+    }
+    return metaFactId;
+  })();
+  const deleteObservations = observationSourceId
+    ? await call("DELETE", `/v1/default/banks/${BANK}/memories/${observationSourceId}/observations`)
+    : null;
+  checks.deleteMemoryObservations = Boolean(deleteObservations && deleteObservations.status === 200
+    && typeof (deleteObservations.body as { deleted_count?: unknown }).deleted_count === "number");
   result.contractApi = {
     dayGlob: {
       retain: { status: dayRetain.status, ms: dayRetain.ms, body: dayRetain.body },
@@ -761,6 +796,7 @@ async function main(): Promise<void> {
       operation: importOp,
       totalMs: Date.now() - importStart,
       documentGet: { status: importDoc.status, ms: importDoc.ms, body: importDoc.body },
+      details: importDetails,
       factFields: importFactFields,
       landed: importLanded,
     },
@@ -833,6 +869,31 @@ async function main(): Promise<void> {
   const configLogText = hindsightLogs.join("\n");
   const resultText = JSON.stringify(result);
   const gatewayLogText = gatewayLogs.join("\n");
+  const summarizeCalls = (lines: string[]): Record<string, unknown> => {
+    const calls = lines.map((line) => {
+      const status = /\[hindsight-gateway\] \S+ \S+ (\d{3}) (\d+)ms/.exec(line);
+      const format = /format=(\w+)/.exec(line)?.[1] ?? "none";
+      return { status: status ? Number(status[1]) : 0, ms: status ? Number(status[2]) : 0, format };
+    });
+    const byFormat: Record<string, unknown> = {};
+    for (const format of new Set(calls.map((call) => call.format))) {
+      const group = calls.filter((call) => call.format === format);
+      byFormat[format] = {
+        count: group.length,
+        non200: group.filter((call) => call.status !== 200).length,
+        latencyMs: stats(group.map((call) => call.ms)),
+      };
+    }
+    return { total: calls.length, non200: calls.filter((call) => call.status !== 200).length, byFormat };
+  };
+  const directProbeCalls = summarizeCalls(gatewayLogs.slice(directProbeLogStart, directProbeLogEnd));
+  const hindsightCalls = summarizeCalls([
+    ...gatewayLogs.slice(0, directProbeLogStart),
+    ...gatewayLogs.slice(directProbeLogEnd),
+  ]);
+  checks.hindsightRealGatewayCallsAll200 = (hindsightCalls.total as number) > 0 && hindsightCalls.non200 === 0;
+  result.gatewayCallStats = { directProbeCalls, hindsightCalls };
+  timings.hindsightGatewayCalls = hindsightCalls;
   if ([configLogText, resultText, gatewayLogText].some((text) => text.includes(gateway.token) || text.includes(grant))) tokenLeak = true;
   checks.noTokenLeak = !tokenLeak;
   summary.result = result;
@@ -848,7 +909,7 @@ try {
 } finally {
   if (child && !child.killed) {
     child.kill("SIGTERM");
-    await new Promise((done) => setTimeout(done, 1500));
+    for (let i = 0; i < 10 && child.exitCode === null; i += 1) await new Promise((done) => setTimeout(done, 500));
     if (child.exitCode === null) child.kill("SIGKILL");
   }
   if (gateway) await gateway.close();
@@ -866,6 +927,15 @@ try {
     secretsRedacted: secrets.size,
   };
   writeOutput("summary.json", summary);
+  try {
+    const install = join(workRoot, "home", ".pg0", "installation");
+    const dataDir = join(workRoot, "home", ".pg0", "instances", "smoke232", "data");
+    if (existsSync(install) && existsSync(dataDir)) {
+      const version = readdirSync(install)[0];
+      const pgCtl = version ? join(install, version, "bin", "pg_ctl") : "";
+      if (pgCtl && existsSync(pgCtl)) execFileSync(pgCtl, ["-D", dataDir, "-m", "immediate", "stop"], { stdio: "ignore" });
+    }
+  } catch {}
   if (workRoot && existsSync(workRoot)) {
     try { rmSync(workRoot, { recursive: true, force: true }); } catch {}
   }
