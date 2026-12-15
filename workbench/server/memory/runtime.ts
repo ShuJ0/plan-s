@@ -445,7 +445,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
           corePageIds.set(bank, pageNode.id);
           page = await readCorePage(activeClient, suppressed, bank, pageNode.id);
         }
-        const body = (page?.markdown ?? page?.body ?? "").trim();
+        const body = (page?.body ?? page?.markdown ?? "").trim();
         if (body) sections[index] = `### Core memory — ${bank}\n${body}`;
       } catch (error) {
         corePageIds.delete(bank);
