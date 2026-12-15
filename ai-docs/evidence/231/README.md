@@ -1,6 +1,6 @@
 # #231 H3 迁移导入脚本 + fact 级 manifest + 备份/回滚准备
 
-- 日期：2026-12-16 01:13 – 01:35（Asia/Shanghai，约 22 分钟）
+- 日期：2026-12-16 01:13 – 01:30（Asia/Shanghai，约 17 分钟）
 - 基线：`main@2b6ce9846f96fa561b7018c6bc9e84f28e0f78e6`
 - 分支：`ticket/231-migration-manifest-backup`
 - 实现 commit：`b9474a9223f80d844fc2481524050ee7aa2b9a12`（证据/runbook 在其后的 docs commit 入库；下列命令均在该实现 commit 的代码上执行）
