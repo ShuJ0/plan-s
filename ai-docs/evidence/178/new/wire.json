@@ -1,0 +1,523 @@
+{
+  "schemaVersion": 1,
+  "source": "shared/wire.ts",
+  "sha256": "8374b936efa4beb2fe32563ecc367950f00b6a395b3a99370922e78820ee564b",
+  "caseCount": 56,
+  "cases": [
+    {
+      "name": "SHARED_CHAT_TITLE",
+      "result": "Shared chat"
+    },
+    {
+      "name": "MAIN_THREAD_TITLE",
+      "result": "Main"
+    },
+    {
+      "name": "EFFORT_LEVELS",
+      "result": [
+        "none",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max",
+        "ultra"
+      ]
+    },
+    {
+      "name": "MAUS_COLOR_NAMES",
+      "result": [
+        "green",
+        "blue",
+        "red",
+        "orange",
+        "purple",
+        "cyan",
+        "pink",
+        "yellow",
+        "teal",
+        "coral",
+        "silver",
+        "chrome"
+      ]
+    },
+    {
+      "name": "EXCERPT_SUMMARY_HEADER",
+      "result": "Historical excerpts in chronological order; newer corrections override older requests. These excerpts may omit earlier details."
+    },
+    {
+      "name": "VOICE_PLAYBACK_RATES",
+      "result": [
+        0.75,
+        1,
+        1.25,
+        1.5,
+        1.75,
+        2
+      ]
+    },
+    {
+      "name": "CONNECTOR_SLUG_PATTERN",
+      "input": "gmail",
+      "result": true
+    },
+    {
+      "name": "CONNECTOR_SLUG_PATTERN",
+      "input": "__proto__",
+      "result": false
+    },
+    {
+      "name": "CONNECTOR_SLUG_PATTERN",
+      "input": "_1password",
+      "result": true
+    },
+    {
+      "name": "CONNECTOR_SLUG_PATTERN",
+      "input": "Bad Slug",
+      "result": false
+    },
+    {
+      "name": "CONNECTOR_SLUG_PATTERN",
+      "input": "GMAIL_SEND_EMAIL",
+      "result": false
+    },
+    {
+      "name": "CONNECTOR_SLUG_PATTERN",
+      "input": "_1PASSWORD_GET_ITEM",
+      "result": false
+    },
+    {
+      "name": "CONNECTOR_SLUG_PATTERN",
+      "input": "bad-name",
+      "result": true
+    },
+    {
+      "name": "CONNECTOR_TOOL_NAME_PATTERN",
+      "input": "gmail",
+      "result": false
+    },
+    {
+      "name": "CONNECTOR_TOOL_NAME_PATTERN",
+      "input": "__proto__",
+      "result": false
+    },
+    {
+      "name": "CONNECTOR_TOOL_NAME_PATTERN",
+      "input": "_1password",
+      "result": false
+    },
+    {
+      "name": "CONNECTOR_TOOL_NAME_PATTERN",
+      "input": "Bad Slug",
+      "result": false
+    },
+    {
+      "name": "CONNECTOR_TOOL_NAME_PATTERN",
+      "input": "GMAIL_SEND_EMAIL",
+      "result": true
+    },
+    {
+      "name": "CONNECTOR_TOOL_NAME_PATTERN",
+      "input": "_1PASSWORD_GET_ITEM",
+      "result": true
+    },
+    {
+      "name": "CONNECTOR_TOOL_NAME_PATTERN",
+      "input": "bad-name",
+      "result": false
+    },
+    {
+      "name": "isEffortLevel",
+      "input": "none",
+      "result": true
+    },
+    {
+      "name": "isEffortLevel",
+      "input": "low",
+      "result": true
+    },
+    {
+      "name": "isEffortLevel",
+      "input": "ultra",
+      "result": true
+    },
+    {
+      "name": "isEffortLevel",
+      "input": "invalid",
+      "result": false
+    },
+    {
+      "name": "isEffortLevel",
+      "input": 1,
+      "result": false
+    },
+    {
+      "name": "isEffortLevel",
+      "input": null,
+      "result": false
+    },
+    {
+      "name": "isMausColor",
+      "input": "chrome",
+      "result": true
+    },
+    {
+      "name": "isMausColor",
+      "input": "silver",
+      "result": true
+    },
+    {
+      "name": "isMausColor",
+      "input": "black",
+      "result": false
+    },
+    {
+      "name": "isMausColor",
+      "input": 1,
+      "result": false
+    },
+    {
+      "name": "isMausColor",
+      "input": null,
+      "result": false
+    },
+    {
+      "name": "helperModelAllowed",
+      "input": {
+        "helperModel": {
+          "$type": "undefined"
+        }
+      },
+      "result": true
+    },
+    {
+      "name": "helperModelAllowed",
+      "input": {
+        "helperModel": true
+      },
+      "result": true
+    },
+    {
+      "name": "helperModelAllowed",
+      "input": {
+        "helperModel": false
+      },
+      "result": false
+    },
+    {
+      "name": "helperModelAllowed",
+      "input": {
+        "helperModel": 0
+      },
+      "result": false
+    },
+    {
+      "name": "helperModelAllowed",
+      "input": {
+        "helperModel": "true"
+      },
+      "result": false
+    },
+    {
+      "name": "movesThreadToTop",
+      "input": {
+        "role": "user"
+      },
+      "result": true
+    },
+    {
+      "name": "movesThreadToTop",
+      "input": {
+        "peerAsk": true,
+        "role": "user"
+      },
+      "result": false
+    },
+    {
+      "name": "movesThreadToTop",
+      "input": {
+        "kind": "text",
+        "role": "bot",
+        "turnTerminal": true
+      },
+      "result": true
+    },
+    {
+      "name": "movesThreadToTop",
+      "input": {
+        "kind": "text",
+        "role": "bot",
+        "turnId": "turn-1"
+      },
+      "result": false
+    },
+    {
+      "name": "movesThreadToTop",
+      "input": {
+        "kind": "text",
+        "role": "bot"
+      },
+      "result": true
+    },
+    {
+      "name": "movesThreadToTop",
+      "input": {
+        "kind": "notice",
+        "role": "bot"
+      },
+      "result": false
+    },
+    {
+      "name": "orderedThreadList",
+      "input": [
+        {
+          "createdAt": 1,
+          "id": "a"
+        },
+        {
+          "createdAt": 2,
+          "id": "b"
+        }
+      ],
+      "result": [
+        {
+          "createdAt": 2,
+          "id": "b"
+        },
+        {
+          "createdAt": 1,
+          "id": "a"
+        }
+      ]
+    },
+    {
+      "name": "orderedThreadList",
+      "input": [
+        {
+          "createdAt": 1,
+          "id": "a",
+          "pinned": true
+        },
+        {
+          "createdAt": 2,
+          "id": "b"
+        }
+      ],
+      "result": [
+        {
+          "createdAt": 1,
+          "id": "a",
+          "pinned": true
+        },
+        {
+          "createdAt": 2,
+          "id": "b"
+        }
+      ]
+    },
+    {
+      "name": "orderedThreadList",
+      "input": [
+        {
+          "id": "a",
+          "lastThreadOrderAt": 5
+        },
+        {
+          "createdAt": 10,
+          "id": "b",
+          "lastThreadOrderAt": 5
+        },
+        {
+          "createdAt": 4,
+          "id": "c"
+        }
+      ],
+      "result": [
+        {
+          "id": "a",
+          "lastThreadOrderAt": 5
+        },
+        {
+          "createdAt": 10,
+          "id": "b",
+          "lastThreadOrderAt": 5
+        },
+        {
+          "createdAt": 4,
+          "id": "c"
+        }
+      ]
+    },
+    {
+      "name": "isSnoozed",
+      "input": {
+        "now": 100,
+        "task": {}
+      },
+      "result": false
+    },
+    {
+      "name": "isSnoozed",
+      "input": {
+        "now": 100,
+        "task": {
+          "snoozedUntil": 0
+        }
+      },
+      "result": true
+    },
+    {
+      "name": "isSnoozed",
+      "input": {
+        "now": 100,
+        "task": {
+          "snoozedUntil": 101
+        }
+      },
+      "result": true
+    },
+    {
+      "name": "isSnoozed",
+      "input": {
+        "now": 100,
+        "task": {
+          "snoozedUntil": 100
+        }
+      },
+      "result": false
+    },
+    {
+      "name": "nextOpenThread",
+      "input": [
+        {
+          "createdAt": 3,
+          "threadId": "a"
+        },
+        {
+          "createdAt": 5,
+          "threadId": "b"
+        }
+      ],
+      "result": {
+        "createdAt": 5,
+        "threadId": "b"
+      }
+    },
+    {
+      "name": "nextOpenThread",
+      "input": [
+        {
+          "createdAt": 9,
+          "routineRunId": "r1",
+          "threadId": "a"
+        },
+        {
+          "createdAt": 1,
+          "threadId": "b"
+        }
+      ],
+      "result": {
+        "createdAt": 1,
+        "threadId": "b"
+      }
+    },
+    {
+      "name": "nextOpenThread",
+      "input": [
+        {
+          "archivedAt": 2,
+          "createdAt": 9,
+          "threadId": "a"
+        },
+        {
+          "closedBy": "x",
+          "createdAt": 8,
+          "threadId": "b"
+        },
+        {
+          "createdAt": 7,
+          "openedBy": "y",
+          "threadId": "c"
+        },
+        {
+          "createdAt": 1,
+          "threadId": "d"
+        }
+      ],
+      "result": {
+        "createdAt": 1,
+        "threadId": "d"
+      }
+    },
+    {
+      "name": "offeredEffortLevels",
+      "input": {
+        "instance": null,
+        "model": "m"
+      },
+      "result": []
+    },
+    {
+      "name": "offeredEffortLevels",
+      "input": {
+        "instance": {
+          "capabilities": {
+            "effortLevels": [
+              "low",
+              "high"
+            ]
+          }
+        },
+        "model": "m"
+      },
+      "result": [
+        "low",
+        "high"
+      ]
+    },
+    {
+      "name": "offeredEffortLevels",
+      "input": {
+        "instance": {
+          "capabilities": {
+            "effortLevels": [
+              "low"
+            ]
+          },
+          "models": {
+            "options": [
+              {
+                "effortLevels": [
+                  "high"
+                ],
+                "id": "m"
+              }
+            ]
+          }
+        },
+        "model": "m"
+      },
+      "result": [
+        "high"
+      ]
+    },
+    {
+      "name": "offeredEffortLevels",
+      "input": {
+        "instance": {
+          "adapter": {
+            "capabilities": {
+              "effortLevels": [
+                "max"
+              ]
+            }
+          }
+        },
+        "model": "other"
+      },
+      "result": [
+        "max"
+      ]
+    }
+  ]
+}

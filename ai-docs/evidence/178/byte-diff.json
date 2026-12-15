@@ -1,0 +1,50 @@
+{
+  "files": [
+    {
+      "name": "bridge.json",
+      "present": true,
+      "oldBytes": 60003,
+      "newBytes": 60003,
+      "oldSha256": "21432ed14798e934edb73c8a4b862bd518d99610817081eb0dfe92bb737da276",
+      "newSha256": "21432ed14798e934edb73c8a4b862bd518d99610817081eb0dfe92bb737da276",
+      "identical": true
+    },
+    {
+      "name": "http.json",
+      "present": true,
+      "oldBytes": 22672,
+      "newBytes": 22672,
+      "oldSha256": "7f987155059d9a1008f08912ff8b7d5c72e7f9bc265492555a7b787a000a0950",
+      "newSha256": "7f987155059d9a1008f08912ff8b7d5c72e7f9bc265492555a7b787a000a0950",
+      "identical": true
+    },
+    {
+      "name": "wire.json",
+      "present": true,
+      "oldBytes": 9509,
+      "newBytes": 9509,
+      "oldSha256": "a87c67415a73a4ab7b3f0b41aa45cd11c89d71f86eac274ca3bd02502ad6a9d6",
+      "newSha256": "a87c67415a73a4ab7b3f0b41aa45cd11c89d71f86eac274ca3bd02502ad6a9d6",
+      "identical": true
+    },
+    {
+      "name": "http-contract.json",
+      "present": true,
+      "oldBytes": 179027,
+      "newBytes": 179027,
+      "oldSha256": "3fca649b1cf56c6fb8c8adc36cda4b55b847e9e7da5d0db3fc85ac65163f3b6b",
+      "newSha256": "3fca649b1cf56c6fb8c8adc36cda4b55b847e9e7da5d0db3fc85ac65163f3b6b",
+      "identical": true
+    },
+    {
+      "name": "wire-contract.json",
+      "present": true,
+      "oldBytes": 22582,
+      "newBytes": 22582,
+      "oldSha256": "7a07bb6b25aab006e8e96dfb3b89ba05ebdeeb0d618c8680bb5de75ddd8f6fe5",
+      "newSha256": "7a07bb6b25aab006e8e96dfb3b89ba05ebdeeb0d618c8680bb5de75ddd8f6fe5",
+      "identical": true
+    }
+  ],
+  "identical": true
+}

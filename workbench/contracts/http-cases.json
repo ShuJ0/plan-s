@@ -1,0 +1,437 @@
+[
+  {
+    "endpoint": "/api/bots/:p",
+    "method": "PATCH",
+    "request": {
+      "method": "PATCH",
+      "path": "/api/bots/bot-1",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/instances/:p",
+    "method": "PATCH",
+    "request": {
+      "method": "PATCH",
+      "path": "/api/instances/probe",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/profile",
+    "method": "PATCH",
+    "request": {
+      "method": "PATCH",
+      "path": "/api/bots/bot-1/profile",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/mcp/servers/:p",
+    "method": "PATCH",
+    "request": {
+      "method": "PATCH",
+      "path": "/api/mcp/servers/probe",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/routines/:p",
+    "method": "PATCH",
+    "request": {
+      "method": "PATCH",
+      "path": "/api/routines/routine-1",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/auth/sessions",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/auth/sessions"
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/messages",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/bots/bot-1/messages",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/tasks/:p",
+    "method": "PATCH",
+    "request": {
+      "method": "PATCH",
+      "path": "/api/bots/bot-1/tasks/task-1",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/groups/:p",
+    "method": "PATCH",
+    "request": {
+      "method": "PATCH",
+      "path": "/api/groups/group-1",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/active-branch",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/bots/bot-1/active-branch",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/computer/provision",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/bots/bot-1/computer/provision",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/interrupt",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/bots/bot-1/interrupt",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/local-computer",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/bots/bot-1/local-computer"
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/skills",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/bots/bot-1/skills"
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/skills/:p",
+    "method": "PATCH",
+    "request": {
+      "method": "PATCH",
+      "path": "/api/bots/bot-1/skills/probe",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/skills/:p:p",
+    "method": "DELETE",
+    "request": {
+      "method": "DELETE",
+      "path": "/api/bots/bot-1/skills/probe",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/connectors",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/connectors"
+    }
+  },
+  {
+    "endpoint": "/api/connectors/:p/authorize",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/connectors/probe/authorize",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/email",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/email"
+    }
+  },
+  {
+    "endpoint": "/api/instances/:p",
+    "method": "DELETE",
+    "request": {
+      "method": "DELETE",
+      "path": "/api/instances/probe",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/instances/:p/install",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/instances/probe/install",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/instances/openai-compat",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/instances/openai-compat",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/keys/test",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/keys/test",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/mcp/servers",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/mcp/servers"
+    }
+  },
+  {
+    "endpoint": "/api/routines",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/routines"
+    }
+  },
+  {
+    "endpoint": "/api/search",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/search?q=probe"
+    }
+  },
+  {
+    "endpoint": "/api/settings/custom-domain",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/settings/custom-domain"
+    }
+  },
+  {
+    "endpoint": "/api/team/connection-scopes",
+    "method": "PUT",
+    "request": {
+      "method": "PUT",
+      "path": "/api/team/connection-scopes",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/threads/:p/respond",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/threads/thread-1/respond",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/auth/pairing",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/auth/pairing"
+    }
+  },
+  {
+    "endpoint": "/api/auth/pairing/:p",
+    "method": "DELETE",
+    "request": {
+      "method": "DELETE",
+      "path": "/api/auth/pairing/pair-1",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/auth/session",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/auth/session"
+    }
+  },
+  {
+    "endpoint": "/api/bots",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/bots?messages=0"
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/computer/control",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/bots/bot-1/computer/control",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/history",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/bots/bot-1/history?limit=100"
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/history/rollback",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/bots/bot-1/history/rollback",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/methods/draft",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/bots/bot-1/methods/draft",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/methods/draft/:p/cancel",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/bots/bot-1/methods/draft/draft-1/cancel",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/methods/draft/:p/confirm",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/bots/bot-1/methods/draft/draft-1/confirm",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/bots/:p/tasks/:p/title",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/bots/bot-1/tasks/task-1/title",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/browser-sites",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/browser-sites?bot=bot-1"
+    }
+  },
+  {
+    "endpoint": "/api/calendar-calls/:p",
+    "method": "PATCH",
+    "request": {
+      "method": "PATCH",
+      "path": "/api/calendar-calls/call-1",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/connectors/:p/accounts/:p",
+    "method": "DELETE",
+    "request": {
+      "method": "DELETE",
+      "path": "/api/connectors/probe/accounts/acc-1",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/connectors/suggestions",
+    "method": "GET",
+    "request": {
+      "method": "GET",
+      "path": "/api/connectors/suggestions"
+    }
+  },
+  {
+    "endpoint": "/api/groups/:p/tasks/:p",
+    "method": "PATCH",
+    "request": {
+      "method": "PATCH",
+      "path": "/api/groups/group-1/tasks/task-1",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/groups/:p/tasks/:p",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/groups/group-1/tasks/task-1",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/instances/:p/refresh-models",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/instances/probe/refresh-models",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/mcp/servers",
+    "method": "POST",
+    "request": {
+      "method": "POST",
+      "path": "/api/mcp/servers",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/mcp/servers/:p",
+    "method": "DELETE",
+    "request": {
+      "method": "DELETE",
+      "path": "/api/mcp/servers/probe",
+      "body": {}
+    }
+  },
+  {
+    "endpoint": "/api/mcp/servers/:p",
+    "method": "PUT",
+    "request": {
+      "method": "PUT",
+      "path": "/api/mcp/servers/probe",
+      "body": {}
+    }
+  }
+]
