@@ -80,6 +80,7 @@ test("offers Copilot models' efforts through OpenCode 2 and sends each turn's ch
   const address = upstream.address();
   if (!address || typeof address === "string") throw new Error("Fixture provider address missing");
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: (prepared) => {
       const dataDir = prepared.dataDir;
       const url = prepared.url;

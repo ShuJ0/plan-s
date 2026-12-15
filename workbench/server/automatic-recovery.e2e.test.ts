@@ -32,6 +32,7 @@ async function withRecoveryFixture(
   let rpcFile = "";
   let backupFile = "";
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     scripted: options.scripted,
     beforeStart: (prepared) => {
       const dataDir = prepared.dataDir;

@@ -50,6 +50,7 @@ async function conversation(name: string, ...used: number[]) {
 
 async function withAcpServer(run: () => Promise<void>): Promise<void> {
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: (prepared) => {
       const { dataDir } = prepared;
       usageFile = join(dataDir, "acp-usage.json");

@@ -15,6 +15,7 @@ const selection = (model: string, variant?: string): Selection => ({ instanceId:
 
 it("discovers custom ACP models and preserves independent bot and thread choices through native RPC and restart", async () => {
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: (prepared) => {
       const dataDir = prepared.dataDir;
       const nativeDir = join(dataDir, "custom-acp-models");

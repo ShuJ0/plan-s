@@ -45,7 +45,7 @@ const decided = async (requestId: string, level: "full" | "auto") => {
 };
 
 beforeAll(async () => {
-  fixture = await launchConfiguredVerificationServer({ env: { ...process.env, OMB_TEST_INTERNAL_CAPABILITY_KEY: key } });
+  fixture = await launchConfiguredVerificationServer({ env: { OMB_TEST_INTERNAL_CAPABILITY_KEY: key } });
   for (const name of ["Full Chief", "Auto Chief", "Full Mate", "Auto Mate"]) {
     const created = await api("POST", "/api/bots", { name, section: name.startsWith("Full") ? "Full team" : "Auto team" });
     expect(created.status, JSON.stringify(created.body)).toBe(201);

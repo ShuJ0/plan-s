@@ -10,6 +10,7 @@ import { editVerificationConfig, launchConfiguredVerificationServer } from "./te
 
 it("starts new bots and threads at Full access on each engine family, and keeps a person's Ask", async () => {
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     extraProviders: ["codex"],
     beforeStart: (prepared) => {
       const dataDir = prepared.dataDir;

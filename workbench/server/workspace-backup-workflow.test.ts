@@ -11,6 +11,7 @@ import { launchConfiguredVerificationServer } from "./testing/verification-fixtu
 it("starts the server with the original workspace after an interrupted restore preparation", async () => {
   let source = "";
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: async (prepared) => {
       source = mkdtempSync(join(tmpdir(), "omb-restore-prepare-"));
       writeFileSync(join(source, "note.txt"), "new workspace");

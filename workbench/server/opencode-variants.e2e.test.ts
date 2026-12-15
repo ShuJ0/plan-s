@@ -50,7 +50,9 @@ test("persists per-conversation OpenCode efforts and sends them through ACP afte
   await new Promise<void>((resolve) => upstream.listen(0, "127.0.0.1", resolve));
   const address = upstream.address();
   if (!address || typeof address === "string") throw new Error("Fixture provider address missing");
+  let isolatedEnv: NodeJS.ProcessEnv = {};
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: (prepared) => {
       const { dataDir } = prepared;
       const nativeDir = join(dataDir, "opencode-fixture");
@@ -85,6 +87,19 @@ test("persists per-conversation OpenCode efforts and sends them through ACP afte
       editVerificationConfig(prepared, (ombConfig) => {
         ombConfig.instances.opencodeGo = { driver: "opencodeGo", displayName: "OpenCode fixture", config: { cli: wrapper } };
       });
+      isolatedEnv = {
+        HOME: dataDir, USERPROFILE: dataDir, OMB_DATA_DIR: dataDir,
+        APPDATA: join(dataDir, "AppData", "Roaming"), LOCALAPPDATA: join(dataDir, "AppData", "Local"),
+        XDG_CONFIG_HOME: join(dataDir, ".config"), XDG_CACHE_HOME: join(dataDir, ".cache"),
+        XDG_DATA_HOME: join(dataDir, ".local", "share"), HERMES_HOME: join(dataDir, ".hermes"),
+        TEMP: join(dataDir, "tmp"), TMP: join(dataDir, "tmp"), TMPDIR: join(dataDir, "tmp"),
+        OMB_PORT: new URL(prepared.url).port, OMB_WEBHOOK_PORT: String(Number(new URL(prepared.url).port) + 1),
+        PATH: dirname(process.execPath), FAKE_CLAUDE_MODE: "happy",
+      };
+      for (const key of ["SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG", "LC_ALL", "TZ"]) {
+        if (process.env[key]) isolatedEnv[key] = process.env[key];
+      }
+      prepared.env = isolatedEnv;
     },
   }).catch(async (error) => {
     upstream.closeAllConnections();
@@ -108,18 +123,6 @@ test("persists per-conversation OpenCode efforts and sends them through ACP afte
     evidence.push({ command: args, result });
     return result;
   };
-  const isolatedEnv: NodeJS.ProcessEnv = {
-    HOME: dataDir, USERPROFILE: dataDir, OMB_DATA_DIR: dataDir,
-    APPDATA: join(dataDir, "AppData", "Roaming"), LOCALAPPDATA: join(dataDir, "AppData", "Local"),
-    XDG_CONFIG_HOME: join(dataDir, ".config"), XDG_CACHE_HOME: join(dataDir, ".cache"),
-    XDG_DATA_HOME: join(dataDir, ".local", "share"), HERMES_HOME: join(dataDir, ".hermes"),
-    TEMP: join(dataDir, "tmp"), TMP: join(dataDir, "tmp"), TMPDIR: join(dataDir, "tmp"),
-    OMB_PORT: new URL(url).port, OMB_WEBHOOK_PORT: String(Number(new URL(url).port) + 1),
-    PATH: dirname(process.execPath), FAKE_CLAUDE_MODE: "happy",
-  };
-  for (const key of ["SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG", "LC_ALL", "TZ"]) {
-    if (process.env[key]) isolatedEnv[key] = process.env[key];
-  }
   const restart = async () => {
     await waitForExit(restarted ?? fixture.child, { signal: "SIGTERM" });
     const log = openSync(logPath, "a", 0o600);

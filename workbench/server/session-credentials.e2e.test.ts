@@ -15,6 +15,7 @@ const itAutoThisComputer = process.platform === "linux" ? it.skip : it;
 
 async function fixture(test: (f: any) => Promise<void>, { thisComputer = false } = {}) {
   const session = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: (prepared) => {
       const dataDir = prepared.dataDir;
       const launchesPath = join(dataDir, "launches.jsonl");

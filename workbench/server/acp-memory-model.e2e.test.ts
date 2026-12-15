@@ -15,6 +15,7 @@ const jsonLines = <T>(path: string): T[] => existsSync(path)
 
 it("runs a bot's memory capture on the bot's own model when the engine picks the model in the session", async () => {
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: (prepared) => {
       const dump = join(prepared.dataDir, "fake-acp-dump.json");
       editVerificationConfig(prepared, (config) => {

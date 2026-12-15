@@ -188,6 +188,7 @@ it("picks a run that a restart cut off up again once on the next start, and neve
 
 it("keeps an ACP engine's run that a graceful shutdown cut off, and starts it once more on the next start", async () => {
   fixture = await launchConfiguredVerificationServer({
+    env: {},
     extraProviders: ["cline"],
     beforeStart: (prepared) => {
       editVerificationConfig(prepared, (config) => {

@@ -10,6 +10,7 @@ import { editVerificationConfig, launchConfiguredVerificationServer } from "./te
 
 it("ends a stopped turn with one quiet stop, keeps what it said, and a second Stop on it leaves the queued message running", async () => {
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: (prepared) => {
       const dataDir = prepared.dataDir;
       const held = join(dataDir, "first-prompt-held");

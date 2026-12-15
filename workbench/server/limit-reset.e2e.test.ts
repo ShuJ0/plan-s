@@ -34,6 +34,7 @@ interface Fixture {
 async function withLimitFixture(setup: { recovery?: unknown; features?: Record<string, boolean>; secondClaude?: boolean; codex?: false; signedOut?: boolean; claudeEnv?: Record<string, string> }, check: (fixture: Fixture) => Promise<void>) {
   let usageFile = "";
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: (prepared) => {
       const dataDir = prepared.dataDir;
       const limitedFile = join(dataDir, "claude-limited.json");

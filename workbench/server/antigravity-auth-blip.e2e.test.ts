@@ -12,6 +12,7 @@ const antigravity = { instanceId: "antigravity", model: "gemini-3.8-flash" };
 
 it("a sign-in Google cannot confirm for a moment is not a sign-out", async () => {
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: (prepared) => {
       const dataDir = prepared.dataDir;
       const runtime = join(dataDir, "fake-antigravity");

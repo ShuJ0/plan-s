@@ -8,6 +8,7 @@ import { editVerificationConfig, launchConfiguredVerificationServer } from "./te
 
 it("stops a room's turn once per stopId: a resent Stop leaves the turn that started since running", async () => {
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: (prepared) => {
       const dataDir = prepared.dataDir;
       const held = join(dataDir, "first-prompt-held");

@@ -30,6 +30,7 @@ it("retains a custom API's selected reasoning level and sends it after restart",
   const address = provider.address();
   if (!address || typeof address === "string") throw new Error("fixture did not bind TCP");
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: (prepared) => {
       editVerificationConfig(prepared, (config) => {
         config.instances.compatFixture = {

@@ -24,6 +24,7 @@ async function withHandoffFixture(helperPlan: Record<string, unknown>, check: (f
   dataDir: string; codexTurns: () => any[]; turns: () => any[]; chief: any; specialist: any; brief: string; evidence: unknown[];
 }) => Promise<void>) {
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     scripted: true,
     extraProviders: ["codex"],
     beforeStart: (prepared) => {

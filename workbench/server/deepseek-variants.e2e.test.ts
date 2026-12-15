@@ -11,6 +11,7 @@ it("offers DeepSeek thinking before a prompt and retains catalog and chosen effo
   const wireModels = ["deepseek-v4-flash", "deepseek-v4-pro"].map(model => JSON.stringify(["deepseek-official", model]));
   const variants = ["off", "low", "high", "max"];
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: (prepared) => {
       const dataDir = prepared.dataDir;
       const dump = join(dataDir, "deepseek-selection");

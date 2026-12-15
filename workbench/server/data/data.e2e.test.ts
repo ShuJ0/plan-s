@@ -10,7 +10,7 @@ const CAPABILITY_KEY = "data-surface-e2e-capability";
 
 it("loads, queries, shows, pages, renders and exports through the real server", async () => {
   const fixture = await launchConfiguredVerificationServer({
-    env: { ...process.env, OMB_TEST_INTERNAL_CAPABILITY_KEY: CAPABILITY_KEY },
+    env: { OMB_TEST_INTERNAL_CAPABILITY_KEY: CAPABILITY_KEY },
   });
   const { dataDir, url, logPath } = fixture.info;
   const api = async (method: string, path: string, body?: unknown, status = 200, headers: Record<string, string> = {}) => {

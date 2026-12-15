@@ -21,6 +21,7 @@ async function withLimitedHandoff(setup: { continueAfterLimit: boolean; chief: u
   dataDir: string; chief: any; specialist: any; limit: () => number; lift: () => void; turns: () => any[];
 }) => Promise<void>) {
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     scripted: true,
     beforeStart: (prepared) => {
       const dataDir = prepared.dataDir;

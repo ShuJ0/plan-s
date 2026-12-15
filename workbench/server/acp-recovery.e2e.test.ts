@@ -11,6 +11,7 @@ it.each([false, true])("recovers the same conversation after an ACP internal err
   let rpcFile = "";
   let dumpFile = "";
   const fixture = await launchConfiguredVerificationServer({
+    env: {},
     beforeStart: (prepared) => {
       failureFile = join(prepared.dataDir, "rpc-failure.json");
       rpcFile = join(prepared.dataDir, "rpc.jsonl");

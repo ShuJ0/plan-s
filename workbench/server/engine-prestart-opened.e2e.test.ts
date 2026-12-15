@@ -12,7 +12,7 @@ it("opening a conversation whose engine has closed starts it from the bot's last
   const realFetch = globalThis.fetch;
   globalThis.fetch = (input, init = {}) => realFetch(input, { ...init, headers: { ...Object.fromEntries(new Headers(init.headers)), "x-workbench-desktop-owner": owner } });
   const fixture = await launchConfiguredVerificationServer({
-    env: { ...process.env, OMB_TEST_DESKTOP_OWNER_TOKEN: owner },
+    env: { OMB_TEST_DESKTOP_OWNER_TOKEN: owner },
     beforeStart: (prepared) => {
       const dataDir = prepared.dataDir;
       const launchesFile = join(dataDir, "launches.jsonl");

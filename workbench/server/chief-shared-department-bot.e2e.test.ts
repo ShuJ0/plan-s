@@ -18,7 +18,7 @@ const api = async (method: string, path: string, body?: unknown, token?: string)
 const bot = async (name: string) => (await api("GET", "/api/bots")).body.bots.find((candidate: any) => candidate.name === name);
 
 beforeAll(async () => {
-  fixture = await launchConfiguredVerificationServer({ env: { ...process.env, OMB_TEST_INTERNAL_CAPABILITY_KEY: key } });
+  fixture = await launchConfiguredVerificationServer({ env: { OMB_TEST_INTERNAL_CAPABILITY_KEY: key } });
   for (const [name, section] of [["Dept Chief", "Work"], ["Editor", "Editing"], ["Desk", "Editing"], ["Payroll", "Private"]]) {
     const created = await api("POST", "/api/bots", { name, section });
     expect(created.status, JSON.stringify(created.body)).toBe(201);
