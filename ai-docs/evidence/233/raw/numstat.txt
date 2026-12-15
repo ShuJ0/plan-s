@@ -90,9 +90,11 @@
 3	3	workbench/evals/runners/run-learned-skill-bench.test.ts
 3	3	workbench/evals/runners/run-learned-skill-bench.ts
 1	1	workbench/evals/tool-choice/cases.json
+2	4	workbench/scripts/smoke-approval-modes.cjs
 1	1	workbench/scripts/testing/ci-retry-list.json
 3	3	workbench/scripts/testing/ci-retry-list.test.ts
 0	17	workbench/scripts/testing/vitest-shard-weights.json
+1	2	workbench/scripts/verify-qwen-models.ts
 0	73	workbench/server/about-me.ts
 0	60	workbench/server/acp-memory-model.e2e.test.ts
 4	2	workbench/server/activity.ts
@@ -239,6 +241,7 @@
 0	49	workbench/server/store.test.ts
 0	6	workbench/server/store.ts
 1	1	workbench/server/teammate-lines.test.ts
+2	2	workbench/server/testing/fake-acp-cli.ts
 0	351	workbench/server/testing/lending-memory-reference.ts
 0	153	workbench/server/thread-memory.e2e.test.ts
 0	256	workbench/server/thread-notes.test.ts

@@ -49,15 +49,15 @@
 
 | 类别 | 文件数 | 新增 | 删除 | 净 |
 |---|---:|---:|---:|---:|
-| 生产代码（`workbench/server|shared|src|electron` 非测试，**不含 golden JSON**） | 82 | +1,952 | -6,649 | **-4,697** |
+| 生产代码（`workbench/server|shared|src|electron` 非测试，**不含 golden JSON**；含 `http-contract.json` 路由清单重生） | 83 | +1,954 | -6,651 | **-4,697** |
 | 契约 golden 夹具（`agents-catalog-goldens/*.json`） | 5 | +524 | -422 | +102 |
-| 生产合计（含 golden） | 87 | +2,476 | -7,071 | **-4,595** |
+| 生产合计（含 golden） | 88 | +2,478 | -7,073 | **-4,595** |
 | 测试（`*.test.ts`/`*.test.tsx`） | 86 | +312 | -9,293 | **-8,981** |
-| scripts/testing 守卫与权重（预检修复） | 3 | +4 | -21 | -17 |
+| scripts/testing 守卫与权重（预检修复 + smoke 工具） | 5 | +7 | -27 | -20 |
 | evals（工具名同步 + 旧 dream eval 8 文件退役） | 10 | +8 | -657 | -649 |
-| **合计（主链路 + 全部 CI 对齐）** | **186** | **+2,800** | **-17,042** | **-14,242** |
+| **合计（主链路 + 全部 CI 对齐）** | **189** | **+2,805** | **-17,050** | **-14,245** |
 
-- 本票新增的 memory runtime 接线本身：8 个非迁移文件 **+815 / -82**（`runtime.ts 597`、`prompt.ts 83`、`tool-definitions.ts 79`、`threads.ts 27`、`runtime-guard.ts 4`、`index.ts +2`、`policy.ts +4/-1`、`tools.ts +19/-81`）；同票删除旧模块 **20 个文件共 3,367 行**（含 `memory-upkeep 989`、`memory-journal 543`、`memory-store 343`、`memory-capture 362`、`memory-dream 224`、`memory-entries 126`、`memory-topics 188`、`memory-forget 124`、`memory-move 70`、`memory-organize 90`、`memory-tidy 140`、`memory-fact-checks 20`、`profile-learned 170`、`about-me 73`、`recall 207`、`recall-disclosure 37`、`thread-notes 263`、`message-db-memory-index 17`、`person-preference 40`、`memory-search-text 71`）；无旧新双层逻辑并存（静态守卫 + 单测）；删除行数远大于新增，净 -14,242 行（实现 commit 时 -13,290 行；`raw/numstat.txt` 为最新）。
+- 本票新增的 memory runtime 接线本身：8 个非迁移文件 **+815 / -82**（`runtime.ts 597`、`prompt.ts 83`、`tool-definitions.ts 79`、`threads.ts 27`、`runtime-guard.ts 4`、`index.ts +2`、`policy.ts +4/-1`、`tools.ts +19/-81`）；同票删除旧模块 **20 个文件共 3,367 行**（含 `memory-upkeep 989`、`memory-journal 543`、`memory-store 343`、`memory-capture 362`、`memory-dream 224`、`memory-entries 126`、`memory-topics 188`、`memory-forget 124`、`memory-move 70`、`memory-organize 90`、`memory-tidy 140`、`memory-fact-checks 20`、`profile-learned 170`、`about-me 73`、`recall 207`、`recall-disclosure 37`、`thread-notes 263`、`message-db-memory-index 17`、`person-preference 40`、`memory-search-text 71`）；无旧新双层逻辑并存（静态守卫 + 单测）；删除行数远大于新增，净 -14,245 行（实现 commit 时 -13,290 行；`raw/numstat.txt` 为最新）。
 - 证据脚本/README（`ai-docs/evidence/233/`）在随后证据 commit 单列，属测试证据工具，不计入主链路替代新增。
 
 ## 4. 性能与降级读数
