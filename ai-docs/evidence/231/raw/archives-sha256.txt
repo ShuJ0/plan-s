@@ -1,0 +1,7 @@
+$ shasum -a 256 ai-docs/evidence/231/raw/dry-run-manifest.json
+b3b03e58c7efd726ed6c0c48f0b00620de62d1032216441feee90c58cbe7beec  /Users/shu/.workbench/task-workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/cbff1578-4497-419f-9c3a-4d74291f2689/plan-s/ai-docs/evidence/231/raw/dry-run-manifest.json
+$ shasum -a 256 dry-run/archives/*.zip (archived source run)
+e7b5ee2f27bab519ec6d141282e6996914d65bfe88dcd9611f877a3b3e163a79  mem-scout--room-r1.zip
+69724b4b2e597964784d5bed29706e3a803d67e86d9256ae81d532f3e5d2598f  mem-scout.zip
+fc36b2035e959f994ab00e0e5a85f6fc864abc966a9eede6a7130c0f9ace5381  user-owner.zip
+c3321360c24c6c069803aa55a796ea945beca0600e518b5303749efa1f3a0514  user-p_aaaaaaaaaaaaaaaaaaaaaa.zip

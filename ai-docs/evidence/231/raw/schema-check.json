@@ -1,0 +1,130 @@
+{
+  "schema_source": "hindsight_api 1.3.2 hindsight_api.engine.transfer.schema",
+  "transfer_document_fields": [
+    "chunks",
+    "created_at",
+    "facts",
+    "id",
+    "original_text",
+    "retain_params",
+    "tags"
+  ],
+  "transfer_fact_fields": [
+    "causal_relations",
+    "chunk_index",
+    "consolidated_at",
+    "consolidation_failed_at",
+    "context",
+    "created_at",
+    "entities",
+    "event_date",
+    "fact_type",
+    "mentioned_at",
+    "metadata",
+    "observation_scopes",
+    "occurred_end",
+    "occurred_start",
+    "source_id",
+    "tags",
+    "text"
+  ],
+  "archives": [
+    {
+      "archive": "mem-scout--room-r1.zip",
+      "manifest_ok": true,
+      "source_bank_id": "mem-scout--room-r1",
+      "manifest_document_count": 1,
+      "parsed_documents": 1,
+      "manifest_fact_count": 1,
+      "parsed_facts": 1,
+      "unknown_document_fields": [],
+      "unknown_fact_fields": [],
+      "document_metadata_present": false,
+      "fact_missing_text_or_type": [],
+      "manifest_keys": [
+        "archive_type",
+        "document_count",
+        "exported_at",
+        "fact_count",
+        "knowledge_page_count",
+        "mental_model_count",
+        "observation_count",
+        "schema_version",
+        "source_bank_id"
+      ]
+    },
+    {
+      "archive": "mem-scout.zip",
+      "manifest_ok": true,
+      "source_bank_id": "mem-scout",
+      "manifest_document_count": 5,
+      "parsed_documents": 5,
+      "manifest_fact_count": 9,
+      "parsed_facts": 9,
+      "unknown_document_fields": [],
+      "unknown_fact_fields": [],
+      "document_metadata_present": false,
+      "fact_missing_text_or_type": [],
+      "manifest_keys": [
+        "archive_type",
+        "document_count",
+        "exported_at",
+        "fact_count",
+        "knowledge_page_count",
+        "mental_model_count",
+        "observation_count",
+        "schema_version",
+        "source_bank_id"
+      ]
+    },
+    {
+      "archive": "user-owner.zip",
+      "manifest_ok": true,
+      "source_bank_id": "user-owner",
+      "manifest_document_count": 2,
+      "parsed_documents": 2,
+      "manifest_fact_count": 2,
+      "parsed_facts": 2,
+      "unknown_document_fields": [],
+      "unknown_fact_fields": [],
+      "document_metadata_present": false,
+      "fact_missing_text_or_type": [],
+      "manifest_keys": [
+        "archive_type",
+        "document_count",
+        "exported_at",
+        "fact_count",
+        "knowledge_page_count",
+        "mental_model_count",
+        "observation_count",
+        "schema_version",
+        "source_bank_id"
+      ]
+    },
+    {
+      "archive": "user-p_aaaaaaaaaaaaaaaaaaaaaa.zip",
+      "manifest_ok": true,
+      "source_bank_id": "user-p_aaaaaaaaaaaaaaaaaaaaaa",
+      "manifest_document_count": 1,
+      "parsed_documents": 1,
+      "manifest_fact_count": 1,
+      "parsed_facts": 1,
+      "unknown_document_fields": [],
+      "unknown_fact_fields": [],
+      "document_metadata_present": false,
+      "fact_missing_text_or_type": [],
+      "manifest_keys": [
+        "archive_type",
+        "document_count",
+        "exported_at",
+        "fact_count",
+        "knowledge_page_count",
+        "mental_model_count",
+        "observation_count",
+        "schema_version",
+        "source_bank_id"
+      ]
+    }
+  ],
+  "all_ok": true
+}

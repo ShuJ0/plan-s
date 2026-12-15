@@ -1,0 +1,100 @@
+{
+  "note": "H3 adds a new migration/backup path; no pre-H3 import/backup implementation exists to benchmark against. Timings use one synthetic fixture (9 docs / 13 facts / 4 banks) on this host, Node v24.22.3, macOS arm64, Hindsight 1.3.2 + local embedding, no LLM.",
+  "fixture": {
+    "files": 16,
+    "bytes": 14298,
+    "documents": 9,
+    "facts": 13,
+    "banks": 4
+  },
+  "dryRun": {
+    "totalMs": 11,
+    "buildMs": 5,
+    "manifestBytes": 24062,
+    "archiveBytes": 6103
+  },
+  "realImport": {
+    "totalMs": 4249,
+    "dryRunMs": 10,
+    "importMs": 4239,
+    "perBankFirstImportMs": [
+      {
+        "bank": "mem-scout",
+        "ms": 435,
+        "verifyMs": 36,
+        "secondImportMs": 628,
+        "secondVerifyMs": 61
+      },
+      {
+        "bank": "mem-scout--room-r1",
+        "ms": 425,
+        "verifyMs": 11,
+        "secondImportMs": 632,
+        "secondVerifyMs": 19
+      },
+      {
+        "bank": "user-owner",
+        "ms": 434,
+        "verifyMs": 21,
+        "secondImportMs": 629,
+        "secondVerifyMs": 29
+      },
+      {
+        "bank": "user-p_aaaaaaaaaaaaaaaaaaaaaa",
+        "ms": 433,
+        "verifyMs": 14,
+        "secondImportMs": 421,
+        "secondVerifyMs": 11
+      }
+    ]
+  },
+  "backup": {
+    "archiveBytes": 2897,
+    "timings": {
+      "stageMs": 6,
+      "tarMs": 4,
+      "compressMs": 2,
+      "sha256Ms": 0,
+      "totalMs": 13
+    },
+    "verifyTimings": {
+      "sha256Ms": 2,
+      "extractMs": 8,
+      "verifyFilesMs": 0,
+      "totalMs": 10
+    },
+    "sha256Ms": 0,
+    "verifySha256Ms": 2
+  },
+  "rollback": {
+    "rtoMs": 749,
+    "budgetMs": 900000,
+    "timings": {
+      "hindsightHealthFailed": true,
+      "hindsightHealthDetail": "fetch failed",
+      "hindsightDataRemoved": true,
+      "hindsightRemovalMs": 40,
+      "backupRestoreMs": 6,
+      "restore": {
+        "ok": true,
+        "archiveSha256": "8ba64a7f520b18843528c865ca8f6d3adae623cc6c953a5d1ee9602151903458",
+        "checksumMatches": true,
+        "restoredFiles": 15,
+        "restoredBytes": 14197,
+        "profileMerged": true,
+        "timings": {
+          "verifyMs": 3,
+          "copyMs": 2,
+          "totalMs": 5
+        }
+      },
+      "codeSwitchMs": 580,
+      "oldCodeReadMs": 120
+    },
+    "totalDrillMs": 1777
+  },
+  "measurementsUnverified": [
+    "No live production data size measured (this run uses a synthetic fixture only).",
+    "No cross-machine baseline; timings are single-host."
+  ]
+}

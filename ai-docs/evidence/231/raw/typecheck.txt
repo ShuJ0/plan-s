@@ -1,0 +1,2 @@
+$ cd workbench && node_modules/.bin/tsc -p tsconfig.server.json --noEmit
+exit=0

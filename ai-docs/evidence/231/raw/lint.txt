@@ -1,0 +1,4 @@
+$ cd workbench && node_modules/.bin/oxlint --deny-warnings server/memory server/testing/memory-migration-fixture.ts scripts/memory-migrate.ts scripts/memory-backup.ts scripts/memory-rollback-drill.ts scripts/memory-legacy-probe.ts
+Found 0 warnings and 0 errors.
+Finished in 16ms on 30 files with 98 rules using 12 threads.
+exit=0

@@ -1,0 +1,33 @@
+$ git diff --numstat 2b6ce9846f96fa561b7018c6bc9e84f28e0f78e6..b9474a9223f80d844fc2481524050ee7aa2b9a12 -- workbench/server workbench/scripts workbench/src
+66	0	workbench/scripts/memory-backup.ts
+142	0	workbench/scripts/memory-legacy-probe.ts
+108	0	workbench/scripts/memory-migrate.ts
+246	0	workbench/scripts/memory-rollback-drill.ts
+48	0	workbench/server/memory/http-client.ts
+138	0	workbench/server/memory/migration/backup.test.ts
+447	0	workbench/server/memory/migration/backup.ts
+280	0	workbench/server/memory/migration/import.test.ts
+467	0	workbench/server/memory/migration/import.ts
+901	0	workbench/server/memory/migration/legacy.ts
+293	0	workbench/server/memory/migration/migrate.test.ts
+430	0	workbench/server/memory/migration/plan.ts
+421	0	workbench/server/memory/migration/transfer.ts
+22	0	workbench/server/memory/types.ts
+86	0	workbench/server/testing/memory-migration-fixture.ts
+
+$ git diff --name-status 2b6ce9846f96fa561b7018c6bc9e84f28e0f78e6..b9474a9223f80d844fc2481524050ee7aa2b9a12 -- workbench/server workbench/scripts workbench/src
+A	workbench/scripts/memory-backup.ts
+A	workbench/scripts/memory-legacy-probe.ts
+A	workbench/scripts/memory-migrate.ts
+A	workbench/scripts/memory-rollback-drill.ts
+M	workbench/server/memory/http-client.ts
+A	workbench/server/memory/migration/backup.test.ts
+A	workbench/server/memory/migration/backup.ts
+A	workbench/server/memory/migration/import.test.ts
+A	workbench/server/memory/migration/import.ts
+A	workbench/server/memory/migration/legacy.ts
+A	workbench/server/memory/migration/migrate.test.ts
+A	workbench/server/memory/migration/plan.ts
+A	workbench/server/memory/migration/transfer.ts
+M	workbench/server/memory/types.ts
+A	workbench/server/testing/memory-migration-fixture.ts

@@ -1,0 +1,18 @@
+{
+  "ok": true,
+  "archiveFile": "memory-backup-20261216T010000Z.tar.zst",
+  "archiveSha256": "76354a4ade99652f1680091b4569f2d9a11728babe21449181f74fe8c317b4b7",
+  "checksumFile": "memory-backup-20261216T010000Z.tar.zst.sha256",
+  "checksumExpected": "76354a4ade99652f1680091b4569f2d9a11728babe21449181f74fe8c317b4b7",
+  "checksumMatches": true,
+  "archiveBytes": 2897,
+  "filesChecked": 15,
+  "filesExpected": 15,
+  "mismatches": [],
+  "timings": {
+    "sha256Ms": 2,
+    "extractMs": 8,
+    "verifyFilesMs": 0,
+    "totalMs": 10
+  }
+}

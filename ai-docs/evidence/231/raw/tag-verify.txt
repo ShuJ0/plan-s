@@ -1,0 +1,9 @@
+$ git ls-remote --tags origin memory-v0-file-engine
+e942ba515f28788fbd9cb95dc14e156b623040f5	refs/tags/memory-v0-file-engine
+2b6ce9846f96fa561b7018c6bc9e84f28e0f78e6	refs/tags/memory-v0-file-engine^{}
+$ git rev-parse memory-v0-file-engine^{commit}
+2b6ce9846f96fa561b7018c6bc9e84f28e0f78e6
+$ git cat-file -t memory-v0-file-engine
+tag
+$ git show-ref --tags memory-v0-file-engine
+e942ba515f28788fbd9cb95dc14e156b623040f5 refs/tags/memory-v0-file-engine

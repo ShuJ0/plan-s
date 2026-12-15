@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-16T01:00:00.000Z",
+  "label": "synthetic-fixture-231",
+  "archiveFile": "memory-backup-20261216T010000Z.tar.zst",
+  "archiveSha256": "76354a4ade99652f1680091b4569f2d9a11728babe21449181f74fe8c317b4b7",
+  "archiveBytes": 2897,
+  "checksumFile": "memory-backup-20261216T010000Z.tar.zst.sha256",
+  "manifestFile": "memory-backup-20261216T010000Z.report.json",
+  "files": [
+    {
+      "path": "config-profile.json",
+      "bytes": 222,
+      "sha256": "2700ce14d0ab7cecf6cf876e908300d9d583f1557e40518dc3265bc49efb6b33",
+      "source": "config.json#profile"
+    },
+    {
+      "path": "memory-capture-pending.json",
+      "bytes": 36,
+      "sha256": "6831a587b9bb407a0b53c66b5888a55dfb24bdd5e80f7b9ed98483457d8a9ab6",
+      "source": "memory-capture-pending.json"
+    },
+    {
+      "path": "memory-journal/scout.ndjson",
+      "bytes": 44,
+      "sha256": "806b6b81277d799c5155f044f8e76bed025a2ef6e654976044f775fa609dc54b",
+      "source": "memory-journal/scout.ndjson"
+    },
+    {
+      "path": "memory-upkeep.json",
+      "bytes": 33,
+      "sha256": "8088b6d49790d15342a1ecc5caf447a47fdf97eb9d64390ba680dedf725dbeb1",
+      "source": "memory-upkeep.json"
+    },
+    {
+      "path": "messages.db",
+      "bytes": 12288,
+      "sha256": "782ba57694f79d37363d533c017543ddd6bff05bece1e6824ab35aad0cfcef78",
+      "source": "messages.db"
+    },
+    {
+      "path": "people/p_aaaaaaaaaaaaaaaaaaaaaa/about.json",
+      "bytes": 77,
+      "sha256": "a70ef448b0a1cf3c6ad21eaea6a5831c395a557904c7a4c80499de6b894f82ce",
+      "source": "people/p_aaaaaaaaaaaaaaaaaaaaaa/about.json"
+    },
+    {
+      "path": "profile-learned.json",
+      "bytes": 388,
+      "sha256": "4f74ef8b453afdcee5ded5de386226e9a554e33946d406eb0b3b200f569fc254",
+      "source": "profile-learned.json"
+    },
+    {
+      "path": "workspaces/scout--room-r1/MEMORY.md",
+      "bytes": 55,
+      "sha256": "2124ec3e9e1e357953edc2bd5ac0ebd4c39b9476029c8c6a4c8418afc228fd74",
+      "source": "workspaces/scout--room-r1/MEMORY.md"
+    },
+    {
+      "path": "workspaces/scout/MEMORY.md",
+      "bytes": 382,
+      "sha256": "107f7ece295bd119efb64dc059c60eace224bbbfe3cb12215173d767128c6953",
+      "source": "workspaces/scout/MEMORY.md"
+    },
+    {
+      "path": "workspaces/scout/memory/archive.md",
+      "bytes": 78,
+      "sha256": "3d858085b2bdaf3d3b2212b55576a6d94081f960d81c63fd60d4131b9d232e7e",
+      "source": "workspaces/scout/memory/archive.md"
+    },
+    {
+      "path": "workspaces/scout/memory/log/2026-12-13.md",
+      "bytes": 106,
+      "sha256": "79b818d3918d95f1395e9dd79f9cc24c22208086ba9230fbdda9b6153246340b",
+      "source": "workspaces/scout/memory/log/2026-12-13.md"
+    },
+    {
+      "path": "workspaces/scout/memory/scratch.txt",
+      "bytes": 36,
+      "sha256": "bf4e77710578831f91b2b9b39f1ce1c284922f39118e2daf002bb218b763c856",
+      "source": "workspaces/scout/memory/scratch.txt"
+    },
+    {
+      "path": "workspaces/scout/memory/threads/t-1.md",
+      "bytes": 55,
+      "sha256": "b08fe2d05fd924166ad91b2454e6322d34ab4fce0b50679e4bf4f8db9e93a9dd",
+      "source": "workspaces/scout/memory/threads/t-1.md"
+    },
+    {
+      "path": "workspaces/scout/memory/travel.md",
+      "bytes": 186,
+      "sha256": "1d6b6735894a0c56d181b1131bca3b7520e3484e1aaac48a79a56bd1a87b23f5",
+      "source": "workspaces/scout/memory/travel.md"
+    },
+    {
+      "path": "workspaces/seed-bot/MEMORY.md",
+      "bytes": 211,
+      "sha256": "0fe2c93ec8a02a38458bf1ccc86aa01a726a213107eb422308d1aeba2e278bee",
+      "source": "workspaces/seed-bot/MEMORY.md"
+    }
+  ],
+  "counts": {
+    "bots": 2,
+    "layers": 3,
+    "workspaceFiles": 3,
+    "memoryFiles": 5,
+    "journalFiles": 1,
+    "upkeepFiles": 2,
+    "profileLearned": true,
+    "configProfile": true,
+    "aboutMeFiles": 1,
+    "messagesDb": true
+  },
+  "timings": {
+    "stageMs": 6,
+    "tarMs": 4,
+    "compressMs": 2,
+    "sha256Ms": 0,
+    "totalMs": 13
+  },
+  "secretsNote": "config.json is not copied wholesale; only config.json#profile is extracted into config-profile.json, so unrelated keys stay out of the backup archive."
+}
