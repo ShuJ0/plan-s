@@ -1,0 +1,226 @@
+{
+  "retainMeta": {
+    "status": 200,
+    "ms": 1888,
+    "body": {
+      "success": true,
+      "bank_id": "mem-smoke-232",
+      "items_count": 1,
+      "async": false,
+      "operation_id": null,
+      "operation_ids": null,
+      "usage": {
+        "input_tokens": 3628,
+        "output_tokens": 204,
+        "total_tokens": 3832,
+        "cached_tokens": 3328,
+        "thoughts_tokens": 223
+      }
+    }
+  },
+  "metaItems": [
+    {
+      "id": "7ab69ac1-5748-4e8d-ab8d-9118bd82025e",
+      "text": "偏好深色主题。 | Involving: user",
+      "context": "synthetic #232 metadata probe",
+      "date": "2026-12-15T10:00:00.010000+00:00",
+      "fact_type": "world",
+      "document_id": "smoke-232-meta",
+      "mentioned_at": "2026-12-15T10:00:00.010000+00:00",
+      "occurred_start": null,
+      "occurred_end": null,
+      "entities": "user, 深色主题",
+      "chunk_id": "mem-smoke-232_smoke-232-meta_0",
+      "proof_count": 1,
+      "tags": [
+        "scope:bot",
+        "synthetic:232"
+      ],
+      "metadata": {
+        "note": "metadata-expires-probe",
+        "origin": "smoke-232",
+        "expires_at": "2026-12-16"
+      },
+      "consolidated_at": null,
+      "consolidation_failed_at": null,
+      "state": "valid",
+      "invalidation_reason": null,
+      "invalidated_at": null,
+      "edited_at": null,
+      "updated_at": "2026-12-15T16:24:17.963060+00:00",
+      "source_memory_ids": []
+    },
+    {
+      "id": "efadf7b6-aa49-45c6-836f-9f2f1e6db484",
+      "text": "项目代号星桥，计划于 2026-12-20 完成。 | When: 2026年12月20日",
+      "context": "synthetic #232 metadata probe",
+      "date": "2026-12-20T00:00:00+00:00",
+      "fact_type": "world",
+      "document_id": "smoke-232-meta",
+      "mentioned_at": "2026-12-15T10:00:00+00:00",
+      "occurred_start": "2026-12-20T00:00:00+00:00",
+      "occurred_end": "2026-12-20T23:59:59+00:00",
+      "entities": "星桥, 项目代号",
+      "chunk_id": "mem-smoke-232_smoke-232-meta_0",
+      "proof_count": 1,
+      "tags": [
+        "scope:bot",
+        "synthetic:232"
+      ],
+      "metadata": {
+        "note": "metadata-expires-probe",
+        "origin": "smoke-232",
+        "expires_at": "2026-12-16"
+      },
+      "consolidated_at": null,
+      "consolidation_failed_at": null,
+      "state": "valid",
+      "invalidation_reason": null,
+      "invalidated_at": null,
+      "edited_at": null,
+      "updated_at": "2026-12-15T16:24:17.963060+00:00",
+      "source_memory_ids": []
+    }
+  ],
+  "metaFieldSummary": {
+    "count": 2,
+    "metadataExpiresLanded": true,
+    "metadataKeys": [
+      "note",
+      "origin",
+      "expires_at"
+    ],
+    "fields": [
+      "id",
+      "text",
+      "context",
+      "date",
+      "fact_type",
+      "document_id",
+      "mentioned_at",
+      "occurred_start",
+      "occurred_end",
+      "entities",
+      "chunk_id",
+      "proof_count",
+      "tags",
+      "metadata",
+      "consolidated_at",
+      "consolidation_failed_at",
+      "state",
+      "invalidation_reason",
+      "invalidated_at",
+      "edited_at",
+      "updated_at",
+      "source_memory_ids"
+    ],
+    "sample": {
+      "id": "7ab69ac1-5748-4e8d-ab8d-9118bd82025e",
+      "fact_type": "world",
+      "metadata": {
+        "note": "metadata-expires-probe",
+        "origin": "smoke-232",
+        "expires_at": "2026-12-16"
+      },
+      "tags": [
+        "scope:bot",
+        "synthetic:232"
+      ],
+      "mentioned_at": "2026-12-15T10:00:00.010000+00:00",
+      "occurred_start": null,
+      "occurred_end": null,
+      "date": "2026-12-15T10:00:00.010000+00:00"
+    }
+  },
+  "metaDetail": {
+    "status": 200,
+    "ms": 2,
+    "body": {
+      "id": "7ab69ac1-5748-4e8d-ab8d-9118bd82025e",
+      "text": "偏好深色主题。 | Involving: user",
+      "context": "synthetic #232 metadata probe",
+      "date": "2026-12-15T10:00:00.010000+00:00",
+      "type": "world",
+      "mentioned_at": "2026-12-15T10:00:00.010000+00:00",
+      "occurred_start": null,
+      "occurred_end": null,
+      "entities": [
+        "user",
+        "深色主题"
+      ],
+      "document_id": "smoke-232-meta",
+      "chunk_id": "mem-smoke-232_smoke-232-meta_0",
+      "tags": [
+        "scope:bot",
+        "synthetic:232"
+      ],
+      "metadata": {
+        "note": "metadata-expires-probe",
+        "origin": "smoke-232",
+        "expires_at": "2026-12-16"
+      },
+      "observation_scopes": [
+        [
+          "scope:bot"
+        ]
+      ],
+      "state": "valid",
+      "invalidation_reason": null,
+      "invalidated_at": null,
+      "edited_at": null,
+      "consolidated_at": null,
+      "consolidation_failed_at": null
+    }
+  },
+  "retainTopLevel": {
+    "status": 200,
+    "ms": 1453,
+    "body": {
+      "success": true,
+      "bank_id": "mem-smoke-232",
+      "items_count": 1,
+      "async": false,
+      "operation_id": null,
+      "operation_ids": null,
+      "usage": {
+        "input_tokens": 3597,
+        "output_tokens": 147,
+        "total_tokens": 3744,
+        "cached_tokens": 3328,
+        "thoughts_tokens": 201
+      }
+    }
+  },
+  "topItems": [
+    {
+      "id": "ecb88a15-82bc-4603-9709-cec50a10063e",
+      "text": "合成测试 #232 为顶层 expires_at 字段探针，其中项目代号为「星桥」。 | When: 2026年12月15日（星期二） | 用于验证顶层 expires_at 字段",
+      "context": "",
+      "date": "2026-12-15T10:05:00+00:00",
+      "fact_type": "world",
+      "document_id": "smoke-232-top-expires",
+      "mentioned_at": "2026-12-15T10:05:00+00:00",
+      "occurred_start": "2026-12-15T10:05:00+00:00",
+      "occurred_end": "2026-12-15T10:05:00+00:00",
+      "entities": "expires_at, 合成测试 #232, 星桥",
+      "chunk_id": "mem-smoke-232_smoke-232-top-expires_0",
+      "proof_count": 1,
+      "tags": [
+        "scope:bot",
+        "synthetic:232"
+      ],
+      "metadata": {
+        "origin": "smoke-232-top-expires"
+      },
+      "consolidated_at": null,
+      "consolidation_failed_at": null,
+      "state": "valid",
+      "invalidation_reason": null,
+      "invalidated_at": null,
+      "edited_at": null,
+      "updated_at": "2026-12-15T16:24:19.429242+00:00",
+      "source_memory_ids": []
+    }
+  ],
+  "topLevelFieldLanded": false
+}

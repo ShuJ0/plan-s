@@ -1,0 +1,199 @@
+{
+  "consolidate": {
+    "status": 200,
+    "ms": 1,
+    "body": {
+      "operation_id": "667f43d5-efb7-4e42-9122-35eeca67f852",
+      "deduplicated": true
+    }
+  },
+  "consolidateOperation": {
+    "operation_id": "667f43d5-efb7-4e42-9122-35eeca67f852",
+    "status": "completed",
+    "operation_type": "consolidation",
+    "id": "667f43d5-efb7-4e42-9122-35eeca67f852",
+    "task_type": "consolidation",
+    "mental_model_id": null,
+    "created_at": "2026-12-15T16:24:19.444001+00:00",
+    "updated_at": "2026-12-15T16:24:22.098768+00:00",
+    "started_at": "2026-12-15T16:24:19.468923+00:00",
+    "completed_at": "2026-12-15T16:24:22.098768+00:00",
+    "error_message": null,
+    "retry_count": 0,
+    "next_retry_at": null,
+    "progress": {
+      "stage": "refreshing_mental_models",
+      "at": "2026-12-15T16:24:22.094363+00:00",
+      "processed": 1,
+      "total": 1,
+      "detail": null
+    },
+    "result_metadata": {
+      "progress": {
+        "at": "2026-12-15T16:24:22.094363+00:00",
+        "stage": "refreshing_mental_models",
+        "total": 1,
+        "processed": 1
+      },
+      "document_events": [
+        {
+          "kind": "consolidation",
+          "fact_id": null,
+          "created_at": "2026-12-15T16:24:22.097208Z",
+          "document_id": "smoke-232-top-expires",
+          "facts_added": 0,
+          "facts_removed": 0,
+          "observations_created": {
+            "ids": [
+              "c82401cc-0625-419a-9ee9-0498fc95ea96"
+            ],
+            "count": 1
+          },
+          "observations_removed": {
+            "ids": [],
+            "count": 0
+          },
+          "observations_updated": {
+            "ids": [
+              "58113063-9948-4e5b-a01b-b18536c7f95f"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "kind": "consolidation",
+          "fact_id": null,
+          "created_at": "2026-12-15T16:24:22.097216Z",
+          "document_id": "smoke-232-meta",
+          "facts_added": 0,
+          "facts_removed": 0,
+          "observations_created": {
+            "ids": [],
+            "count": 0
+          },
+          "observations_removed": {
+            "ids": [],
+            "count": 0
+          },
+          "observations_updated": {
+            "ids": [
+              "58113063-9948-4e5b-a01b-b18536c7f95f"
+            ],
+            "count": 1
+          }
+        }
+      ]
+    },
+    "details": null,
+    "child_operations": null,
+    "task_payload": null,
+    "_elapsedMs": 3027
+  },
+  "consolidateTotalMs": 8140,
+  "observationsAfterMeta": {
+    "status": 200,
+    "ms": 7,
+    "items": [
+      {
+        "id": "c82401cc-0625-419a-9ee9-0498fc95ea96",
+        "text": "合成测试 #232 是顶层 expires_at 字段探针。",
+        "context": "",
+        "date": "2026-12-15T10:05:00+00:00",
+        "fact_type": "observation",
+        "document_id": null,
+        "mentioned_at": "2026-12-15T10:05:00+00:00",
+        "occurred_start": "2026-12-15T10:05:00+00:00",
+        "occurred_end": "2026-12-15T10:05:00+00:00",
+        "entities": "",
+        "chunk_id": null,
+        "proof_count": 1,
+        "tags": [
+          "scope:bot"
+        ],
+        "metadata": {},
+        "consolidated_at": null,
+        "consolidation_failed_at": null,
+        "state": "valid",
+        "invalidation_reason": null,
+        "invalidated_at": null,
+        "edited_at": null,
+        "updated_at": "2026-12-15T16:24:22.083203+00:00",
+        "source_memory_ids": [
+          "ecb88a15-82bc-4603-9709-cec50a10063e"
+        ]
+      },
+      {
+        "id": "58113063-9948-4e5b-a01b-b18536c7f95f",
+        "text": "项目代号星桥计划于 2026-12-20 完成。",
+        "context": "",
+        "date": "2026-12-15T10:05:00+00:00",
+        "fact_type": "observation",
+        "document_id": null,
+        "mentioned_at": "2026-12-15T10:05:00+00:00",
+        "occurred_start": "2026-12-15T10:05:00+00:00",
+        "occurred_end": "2026-12-20T23:59:59+00:00",
+        "entities": "",
+        "chunk_id": null,
+        "proof_count": 2,
+        "tags": [
+          "scope:bot"
+        ],
+        "metadata": {},
+        "consolidated_at": null,
+        "consolidation_failed_at": null,
+        "state": "valid",
+        "invalidation_reason": null,
+        "invalidated_at": null,
+        "edited_at": null,
+        "updated_at": "2026-12-15T16:24:22.083203+00:00",
+        "source_memory_ids": [
+          "efadf7b6-aa49-45c6-836f-9f2f1e6db484",
+          "ecb88a15-82bc-4603-9709-cec50a10063e"
+        ]
+      },
+      {
+        "id": "bf676490-a69c-4bdf-9c55-aabc6263d7ee",
+        "text": "用户偏好深色主题。",
+        "context": "",
+        "date": "2026-12-15T10:00:00.010000+00:00",
+        "fact_type": "observation",
+        "document_id": null,
+        "mentioned_at": "2026-12-15T10:00:00.010000+00:00",
+        "occurred_start": null,
+        "occurred_end": null,
+        "entities": "",
+        "chunk_id": null,
+        "proof_count": 1,
+        "tags": [
+          "scope:bot"
+        ],
+        "metadata": {},
+        "consolidated_at": null,
+        "consolidation_failed_at": null,
+        "state": "valid",
+        "invalidation_reason": null,
+        "invalidated_at": null,
+        "edited_at": null,
+        "updated_at": "2026-12-15T16:24:18.949386+00:00",
+        "source_memory_ids": [
+          "7ab69ac1-5748-4e8d-ab8d-9118bd82025e"
+        ]
+      }
+    ]
+  },
+  "reflect": {
+    "status": 200,
+    "ms": 5104,
+    "totalMs": 5104,
+    "text": "**项目代号「星桥」的截止日期：2026-12-20**\n\n- 记忆记录：项目代号星桥，计划于 **2026-12-20 完成**（对应时间窗口 2026-12-20 00:00 至 23:59）。\n- 该信息在 2026-12-15 10:05 的整合观察中也有同样表述（计划于 2026-12-20 完成），两条来源一致，无冲突。\n\n**一点澄清：** 相关元数据里另有一个 `expires_at: 2026-12-16` 的字段，但记录明确说明它是「顶层 expires_at 字段探针」的测试元数据，不是星桥项目的截止日期，不应与之混淆。",
+    "basedOnCount": 0,
+    "usage": {
+      "input_tokens": 19701,
+      "output_tokens": 332,
+      "total_tokens": 20033,
+      "cached_tokens": 16381,
+      "thoughts_tokens": 317
+    },
+    "basedOnIds": []
+  }
+}
