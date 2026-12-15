@@ -440,6 +440,15 @@ async function beginTurn(
   const commsDepth = opts?.commsDepth ?? 0;
   if (commsDepth > 0) markInternalTurn(threadId);
   else { clearInternalTurn(threadId); doneNotice.personTurnStarted(threadId); }
+  // Start filtered memory reads (and direct-turn auto-recall) before engine/tool/computer setup so their HTTP time
+  // overlaps that setup instead of sitting on the first-frame critical path. Coordinated and card returns keep their
+  // original timing because their conversation target is settled later.
+  const memoryPromptTask = memoryPromptFor(bot.id, threadId, { memoryEnabled: bot.memoryEnabled !== false });
+  void memoryPromptTask.catch(() => {});
+  const earlyRecallConversations = commsDepth === 0 && opts?.coordination === undefined && !opts?.automationSource && !opts?.unattended && !botApiThread(threadId);
+  const earlyRecallTask = opts?.coordination === undefined && !opts?.cardContinuation
+    ? autoRecallPrompt(bot, threadId, resolvedImages.text, { conversations: earlyRecallConversations, userName: userNameFor(threadId) }).catch(() => "")
+    : null;
   if (answer.quiet) quietTurnThreads.add(threadId);
   else quietTurnThreads.delete(threadId);
   const turnLineIds = new Set(opts?.excludeMessageIds ?? []);
@@ -957,8 +966,7 @@ async function beginTurn(
       const confined = proactive.fence.confines(threadId), apiFenced = botApiThread(threadId); if (confined || apiFenced) for (const key of Object.keys(integrations) as Array<keyof typeof integrations>) if (!(apiFenced ? BOT_API_TOOLS : READ_AND_DRAFT_TOOLS).has(key)) delete integrations[key];
       const selectionRulesStable = Boolean(integrations.agents) && bot.computer !== "off" && !inheritedTeamComputer(bot), memoryOpts = { managedWrites: Boolean(integrations.agents), fileTools: worksInWorkspace && !apiFenced, enabled: bot.memoryEnabled !== false, writesRefused: notesRefused };
       const recallConversations = commsDepth === 0 && !coordinationNode && !opts?.automationSource && !opts?.unattended && !apiFenced;
-      const memoryPromptTask = memoryPromptFor(bot.id, threadId, { memoryEnabled: bot.memoryEnabled !== false });
-      const autoRecallTask = autoRecallPrompt(bot, threadId, resolvedImages.text, {
+      const autoRecallTask = earlyRecallTask ?? autoRecallPrompt(bot, threadId, resolvedImages.text, {
         conversations: recallConversations,
         userName: userNameFor(threadId),
       }).catch(() => "");
