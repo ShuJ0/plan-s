@@ -202,7 +202,11 @@ function normalizeBody(body: string, context: { home: string; port: number }): s
     variants.add(JSON.stringify(path).slice(1, -1));
     variants.add(path.replace(/\\/g, "/"));
   }
-  for (const path of [...variants].sort((a, b) => b.length - a.length)) out = out.split(path).join("<data-dir>");
+  const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  for (const path of [...variants].sort((a, b) => b.length - a.length)) {
+    out = out.replace(new RegExp(escapeRegExp(path), "gi"), "<data-dir>");
+  }
+  out = out.split("<data-dir>\\\\").join("<data-dir>/").split("<data-dir>\\").join("<data-dir>/");
   out = out.replace(/"appPort":\d+/g, '"appPort":<port>');
   out = out.replace(/"webhookPort":\d+/g, '"webhookPort":<webhook-port>');
   out = out.replace(new RegExp(`(127\\.0\\.0\\.1|localhost):${context.port + 1}(?!\\d)`, "g"), "$1:<webhook-port>");
