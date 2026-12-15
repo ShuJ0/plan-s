@@ -141,6 +141,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
   const requestTimeoutMs = options.hindsight?.requestTimeoutMs ?? 30_000;
   const autoRecallTimeoutMs = options.hindsight?.autoRecallTimeoutMs ?? 2_500;
   const metrics: MemoryRuntimeMetrics = { httpCalls: 0, errors: 0, timeouts: 0, decisions: {} };
+  const corePageIds = new Map<string, string>();
   const memoryDir = join(options.dataDir, "hindsight");
   mkdirSync(memoryDir, { recursive: true, mode: 0o700 });
 
@@ -430,14 +431,24 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     };
     const pageTasks = scope.readBanks.map(async (bank, index) => {
       try {
-        const tree = await activeClient.pageTree(bank);
-        const flatten = (nodes: typeof tree.roots): typeof tree.roots => nodes.flatMap((node) => [node, ...(node.children ? flatten(node.children) : [])]);
-        const pageNode = flatten(tree.roots).find((node) => node.kind === "page" && (node.name === "Core memory" || (node.name.toLowerCase() === "core memory" && (node.tags ?? []).includes("scope:bot"))));
-        if (!pageNode) return;
-        const page = await readCorePage(activeClient, suppressed, bank, pageNode.id);
+        let page = null;
+        const cachedId = corePageIds.get(bank);
+        if (cachedId) {
+          page = await readCorePage(activeClient, suppressed, bank, cachedId);
+          if (!page) corePageIds.delete(bank);
+        }
+        if (!page) {
+          const tree = await activeClient.pageTree(bank);
+          const flatten = (nodes: typeof tree.roots): typeof tree.roots => nodes.flatMap((node) => [node, ...(node.children ? flatten(node.children) : [])]);
+          const pageNode = flatten(tree.roots).find((node) => node.kind === "page" && (node.name === "Core memory" || (node.name.toLowerCase() === "core memory" && (node.tags ?? []).includes("scope:bot"))));
+          if (!pageNode) return;
+          corePageIds.set(bank, pageNode.id);
+          page = await readCorePage(activeClient, suppressed, bank, pageNode.id);
+        }
         const body = (page?.markdown ?? page?.body ?? "").trim();
         if (body) sections[index] = `### Core memory — ${bank}\n${body}`;
       } catch (error) {
+        corePageIds.delete(bank);
         logReadError("inject_page", bank, error);
       }
     });
@@ -553,6 +564,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
       throw new Error("Hindsight page operation timed out");
     };
     if (existing) {
+      corePageIds.set(bank, existing.id);
       if (opts.refresh && existing.mental_model_id) {
         const refresh = await activeClient.refreshMentalModel(bank, existing.mental_model_id);
         await waitOp(refresh.operation_id);
@@ -566,6 +578,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
       max_tokens: 2000,
     });
     await waitOp(created.operation_id);
+    corePageIds.set(bank, created.page_id);
     if (opts.refresh && created.mental_model_id) {
       const refresh = await activeClient.refreshMentalModel(bank, created.mental_model_id);
       await waitOp(refresh.operation_id);
