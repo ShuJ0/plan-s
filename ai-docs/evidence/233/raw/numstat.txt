@@ -1,4 +1,4 @@
-122	0	ai-docs/evidence/233/README.md
+123	0	ai-docs/evidence/233/README.md
 39	0	ai-docs/evidence/233/perf-baseline.ts
 24	0	ai-docs/evidence/233/raw/ai-docs-check.txt
 122	0	ai-docs/evidence/233/raw/backup-before-switch/memory-backup-20261216T020000Z.report.json
@@ -53,7 +53,7 @@
 6	0	ai-docs/evidence/233/raw/import-out/suppressed.json
 4	0	ai-docs/evidence/233/raw/inject.json
 4	0	ai-docs/evidence/233/raw/lint.txt
-162	0	ai-docs/evidence/233/raw/numstat.txt
+255	0	ai-docs/evidence/233/raw/numstat.txt
 66	0	ai-docs/evidence/233/raw/old-files-after-import.json
 66	0	ai-docs/evidence/233/raw/old-files-after.json
 66	0	ai-docs/evidence/233/raw/old-files-before.json
@@ -61,6 +61,7 @@
 10	0	ai-docs/evidence/233/raw/perf-after-autorecall.json
 10	0	ai-docs/evidence/233/raw/perf-before-autorecall.json
 82	0	ai-docs/evidence/233/raw/preferences-document.json
+54	0	ai-docs/evidence/233/raw/preflight-source-guards.txt
 16	0	ai-docs/evidence/233/raw/reflect.json
 215	0	ai-docs/evidence/233/raw/rollback-drill.json
 -	-	ai-docs/evidence/233/raw/rollback-export/mem-scout--room-r1.zip
@@ -79,6 +80,14 @@
 318	0	ai-docs/evidence/233/raw/unit-tests.txt
 158	0	ai-docs/evidence/233/run-degradation-chat.mjs
 643	0	ai-docs/evidence/233/run-h5-e2e.ts
+1	12	workbench/evals/README.md
+0	224	workbench/evals/dream/cases.json
+0	47	workbench/evals/dream/live.test.ts
+0	57	workbench/evals/dream/live.ts
+0	64	workbench/evals/dream/run-dream.ts
+0	147	workbench/evals/dream/score.test.ts
+0	99	workbench/evals/dream/score.ts
+3	3	workbench/evals/runners/run-learned-skill-bench.test.ts
 3	3	workbench/evals/runners/run-learned-skill-bench.ts
 1	1	workbench/evals/tool-choice/cases.json
 1	1	workbench/scripts/testing/ci-retry-list.json
