@@ -1,0 +1,4 @@
+$ ./node_modules/.bin/oxlint --deny-warnings .
+Found 0 warnings and 0 errors.
+Finished in 141ms on 7593 files with 98 rules using 12 threads.
+[exit code: 0]
