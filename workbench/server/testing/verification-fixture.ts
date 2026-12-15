@@ -1,6 +1,6 @@
-// Launch a verification fixture with its disposable config and files edited before the one and only server boot.
-// Tests that used to boot the default fixture, stop it just to patch config.json or add a preload, and boot again
-// use this instead: the same fixture is started once with the final setup.
+// Launch a verification fixture after editing its disposable config, files and environment, so the server boots once
+// with its final setup. A test that needs a custom config or preload edits it in beforeStart rather than boot, stop
+// and boot the same fixture again.
 import { readFileSync, writeFileSync } from "node:fs";
 
 import {
