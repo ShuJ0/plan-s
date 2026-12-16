@@ -1,4 +1,5 @@
 import { chmod, lstat, readFile, readdir } from "node:fs/promises";
+import { statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { LICENSE_FILES } from "./cua-linux-release.mjs";
@@ -113,6 +114,52 @@ async function thinMacPlatformTools(resources, arch) {
   }
 }
 
+// The local Hindsight runtime helper: an independent, non-asar component in
+// Resources/hindsight-helper. Only macOS arm64 ships it in H8.
+async function validateHindsightHelper(resources, platform, arch, required) {
+  if (platform !== "darwin" || arch !== "arm64") return;
+  const root = path.join(resources, "hindsight-helper");
+  let present = true;
+  try {
+    await lstat(root);
+  } catch (error) {
+    if (error?.code === "ENOENT") present = false;
+    else throw error;
+  }
+  if (!present && !required) return;
+  if (!present) throw new Error(`Packaged macOS arm64 app is missing Resources/hindsight-helper`);
+  await requireRealDirectory(root, 0o755);
+  const manifest = JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8"));
+  if (manifest?.schemaVersion !== 1 || manifest?.hindsightVersion !== "1.3.2" || typeof manifest?.helperVersion !== "string") {
+    throw new Error(`Packaged hindsight-helper manifest is invalid: ${root}/manifest.json`);
+  }
+  const pythonEntries = await readdir(path.join(root, "python"));
+  const python = pythonEntries.map((entry) => path.join(root, "python", entry, "bin", "python3.12")).find((file) => fsExistsSync(file));
+  if (!python) throw new Error("Packaged hindsight-helper is missing its standalone python3.12 binary");
+  await requireRegularFile(python, 0o755);
+  await requireRealDirectory(path.join(root, "site"), 0o755);
+  await requireRealDirectory(path.join(root, "site", "hindsight_api"), 0o755);
+  await requireRealDirectory(path.join(root, "site", "pg0"), 0o755);
+  await requireRegularFile(path.join(root, "site", "pg0", "bin", "pg0"), 0o755);
+  await requireRegularFile(path.join(root, "bin", "uv"), 0o755);
+  for (const model of ["models--BAAI--bge-small-en-v1.5", "models--hindsight-ai--hs-rerank-1"]) {
+    const ref = path.join(root, "models", "hub", model, "refs", "main");
+    await requireRegularFile(ref, 0o644);
+    const revision = (await readFile(ref, "utf8")).trim();
+    if (!fsExistsSync(path.join(root, "models", "hub", model, "snapshots", revision, "config.json"))) {
+      throw new Error(`Packaged hindsight-helper model snapshot is unreadable: ${model}`);
+    }
+  }
+}
+
+function fsExistsSync(file) {
+  try {
+    return statSync(file).isFile();
+  } catch {
+    return false;
+  }
+}
+
 // electron-builder normalizes copied resource directories to 0775. That is
 // unsafe for a root-owned executable path after DEB/AppImage installation, so
 // repair and revalidate the exact tree after resources are copied and before
@@ -137,6 +184,7 @@ export default async function afterPack(context) {
     await verifyBrowserBundle(browserRoot, `${context.electronPlatformName}-${arch}`);
   }
   await validateDuckdb(resources, context.electronPlatformName, arch, Boolean(context.packager));
+  await validateHindsightHelper(resources, context.electronPlatformName, arch, Boolean(context.packager));
   if (context.electronPlatformName === "darwin") await thinMacPlatformTools(resources, arch);
 
   if (context.electronPlatformName !== "linux") return;

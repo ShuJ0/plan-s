@@ -355,6 +355,8 @@ const appConfigSchema = z.object({
     tidyHour: z.number().int().min(0).max(23).optional(),
     /** Hindsight 1.3.2 HTTP endpoint and bearer token (env OMB_HINDSIGHT_URL / OMB_HINDSIGHT_TOKEN override). */
     hindsight: z.object({
+      /** local: Workbench supervises the bundled runtime helper (default); remote: an endpoint the person filled in (advanced); off: memory tools disabled. */
+      mode: z.enum(["local", "remote", "off"]).optional(),
       baseUrl: z.string().url().optional(),
       token: z.string().min(1).optional(),
       autoRecallTimeoutMs: z.number().int().min(100).max(10_000).optional(),

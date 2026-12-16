@@ -130,6 +130,10 @@ mac:
     # node_modules entry of any tree it copies (app-builder-lib util/filter).
     - from: dist-native/duckdb/darwin-${arch}/node_modules
       to: duckdb/node_modules
+    # Local Hindsight runtime helper (H8 #236): standalone signed component outside app.asar.
+    # macOS arm64 only for now (prepare-hindsight stages the pinned uv/Python/Hindsight 1.3.2 tree).
+    - from: dist-native/hindsight/darwin-${arch}
+      to: hindsight-helper
   extendInfo:
     CFBundleDisplayName: 工作台
     NSMicrophoneUsageDescription: Workbench uses the microphone for voice dictation into the composer.
