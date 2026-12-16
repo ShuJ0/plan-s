@@ -430,7 +430,7 @@ describe("independent bot tasks through the isolated control surface", () => {
     const launched = await dump(models[0]);
     const token = launched.mcpConfig.mcpServers.agents.env.OMB_COMMS_TOKEN;
     expect((await internal(token, "POST", "/api/internal/memory", { action: "append", text: "A unique saved fact.", scope: "everywhere" })).status).toBe(404);
-    expect((await api("PUT", `/api/bots/${botId}/memory/file`, { path: "MEMORY.md", text: "legacy write" })).status).toBe(410);
+    expect((await api("PUT", `/api/bots/${botId}/memory/file`, { path: "MEMORY.md", text: "legacy write" })).status).toBe(404);
     const project = join(session.info.dataDir, "task-workspaces", botId, threadId, "result.txt");
     writeFileSync(project, "Generated project files are retained.");
     await control(["interrupt", "--bot", botId, "--task", threadId]);
@@ -531,7 +531,7 @@ describe("independent bot tasks through the isolated control surface", () => {
     ]);
     expect(newMemory.map((result) => result.status)).toEqual([200, 200]);
     expect((await api("GET", `/api/bots/${botId}/memory`)).body.backend).toBe("hindsight");
-    expect((await api("GET", `/api/bots/${botId}/memory`)).body.text).toBe("");
+    expect((await api("GET", `/api/bots/${botId}/memory`)).body.text).toBeUndefined();
 
     await tool("switch_task", { target_type: "bot", target_id: botId, task_id: taskA });
     await tool("switch_task", { target_type: "bot", target_id: botId, task_id: taskB });

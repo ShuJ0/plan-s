@@ -528,7 +528,7 @@ describe("isContextMessage", () => {
     expect(isContextMessage({
       kind: "digest",
       text: "[digest] · tools: Write ×1",
-      digest: { turnId: "t1", botId: "b1", threadId: "th1", at: 1, durationMs: 100, tools: [], memory: [], reply: "Done.", hookCoverage: "none" },
+      digest: { turnId: "t1", botId: "b1", threadId: "th1", at: 1, durationMs: 100, tools: [], reply: "Done.", hookCoverage: "none" },
     })).toBe(true);
     expect(isContextMessage({ kind: "digest", text: "[digest] · tools: Write ×1" })).toBe(false);
   });

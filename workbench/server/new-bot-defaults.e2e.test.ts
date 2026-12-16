@@ -31,8 +31,9 @@ it("applies independent creation templates through the real isolated HTTP routes
     expect(first.name.length).toBeGreaterThan(0);
     for (const bot of [first, second]) {
       expect(bot).toMatchObject({ title: "Template", soul: "Standing instructions", notifications: false, computer: "off" });
-      const memory = await api("GET", `/api/bots/${bot.id}/memory/file?path=MEMORY.md`);
-      expect(memory).toMatchObject({ path: "MEMORY.md", text: "", exists: false });
+      const memory = await api("GET", `/api/bots/${bot.id}/memory`);
+      expect(memory).toMatchObject({ backend: "hindsight", counts: { memories: 0, invalidated: 0, documents: 0 } });
+      await api("GET", `/api/bots/${bot.id}/memory/file?path=MEMORY.md`, undefined, 404);
       expect((await api("GET", `/api/bots/${bot.id}/skills`)).skills).toHaveLength(1);
     }
     const routines = (await api("GET", "/api/routines")).routines;

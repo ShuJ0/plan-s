@@ -66,7 +66,7 @@ export function createMemoryScanWorker({ stuckMs = STUCK_READ_MS, log = () => {}
         next();
       });
     },
-    /** The snapshot `kept` names, with MEMORY.md and memory/** as `memory` has them (mergedOver), read by nobody. */
+    /** The snapshot `kept` names, merged with freshly read entries (mergedOver), read by nobody. */
     merge(kept: number, memory: Record<string, string>): Promise<MemorySnapshot> {
       return new Promise((resolve, reject) => { queue.push({ message: { merge: kept, memory }, wanted: () => true, resolve, reject }); next(); });
     },

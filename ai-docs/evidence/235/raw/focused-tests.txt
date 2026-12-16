@@ -1,0 +1,19 @@
+
+ RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/1121b182-ed5c-4f9e-81d0-cfc203b72c16/f122e28e-2c90-4142-886e-60e9170ece2d/repo/workbench
+
+············································································stdout | server/memory/policy-performance.test.ts > policy performance and purity > keeps the full turn policy computation pure, lightweight and network-free
+policy microbench: iterations=10000 elapsed_ms=8.51 us_per_iteration=0.85 network_calls=0
+
+stdout | server/memory/policy-performance.test.ts > policy performance and purity > is imported only by the 2a wiring modules, and no deleted legacy memory module remains imported
+runtime import guard: files_scanned=1841 memory_adapter_importers=9
+
+·····································································································································
+
+ Test Files  23 passed (23)
+      Tests  209 passed (209)
+   Start at  18:55:58
+   Duration  32.85s (transform 2.51s, setup 1.97s, import 3.20s, tests 26.33s, environment 1ms)
+
+real 33.10
+user 31.31
+sys 4.64

@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Routine } from "@/lib/routines";
-import type { MemoryDoc } from "@/lib/memory";
 import type { Bot, BotSettingsSection, InstanceInfo } from "@/state/store";
 import { AVATAR_FOCUS_CENTER, AVATAR_ZOOM_MIN } from "../../shared/bot-avatar";
 import { EVERYDAY_BODY_IDS } from "../../shared/bot-body";
@@ -38,8 +37,6 @@ const fixture = vi.hoisted(() => {
       refresh: (() => Promise.resolve()) as () => Promise<void>,
       putAssignments: (() => Promise.resolve()) as (name: string, remove?: boolean) => Promise<void>,
     },
-    memory: { docs: null as MemoryDoc[] | null, thread: null as (MemoryDoc & { scoped: boolean }) | null, error: false, mine: false, setDoc: (() => {}) as (doc: MemoryDoc) => void, reload: () => Promise.resolve() },
-    saveMemory: (() => Promise.resolve({ ok: true })) as (...args: unknown[]) => Promise<unknown>,
     openExternal: (() => Promise.resolve()) as (url: string) => Promise<void>,
     derived: {} as Record<string, unknown>,
     apps: { phase: "ready", apps: [], connectedSlugs: [] } as BotApps,
@@ -72,10 +69,6 @@ vi.mock("@/lib/app-links", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/app-links")>()),
   openExternalLink: (url: string) => fixture.openExternal(url),
 }));
-vi.mock("@/lib/memory", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/memory")>()),
-  saveMemoryDoc: (...args: unknown[]) => fixture.saveMemory(...args),
-}));
 // The server renderer cannot portal; the dialog's props are what these tests read.
 vi.mock("./ConfirmDialog", () => ({ ConfirmDialog: () => null }));
 vi.mock("./bot-settings/useSlackManagement", () => ({ useSlackManagementUrl: () => fixture.slackUrl }));
@@ -97,7 +90,6 @@ vi.mock("./bot-settings/SkillsSection", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./bot-settings/SkillsSection")>()),
   useManagedSkills: () => ({ ...fixture.skills, setReviewing: () => {}, enableReviewed: () => Promise.resolve() }),
 }));
-vi.mock("./bot-panel/use-memory-doc", () => ({ useMemoryDoc: () => fixture.memory }));
 vi.mock("./PlaceChip", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./PlaceChip")>()),
   usePlaceViews: () => Object.fromEntries(Object.entries(fixture.places).map(([place, [policy, reachable, short]]) =>
@@ -246,7 +238,6 @@ const engine = (extra: Partial<InstanceInfo> & { capabilities?: Record<string, u
   instanceId: "claude", driverKind: "claudeAgent", snapshot: { state: "available", authenticated: true },
   capabilities: { effortLevels: ["low", "medium", "high", "max"] }, ...extra,
 });
-const memoryDoc = (text: string): MemoryDoc => ({ path: "MEMORY.md", text, hash: "h1", exists: true });
 const switches = (html: string) => html.match(/role="switch"/g)?.length ?? 0;
 const pressed = (html: string, attr: string) => [...html.matchAll(new RegExp(`${attr}="([\\w-]+)" aria-pressed="true"`, "g"))].map((match) => match[1]);
 
@@ -259,14 +250,12 @@ beforeEach(() => {
   fixture.index = 0;
   fixture.dispatch = vi.fn();
   fixture.api = vi.fn(() => Promise.resolve({}));
-  fixture.saveMemory = vi.fn((_bot: unknown, path: unknown, text: unknown) => Promise.resolve({ ok: true, doc: { path, text, hash: "h2", exists: true } }));
   fixture.openExternal = vi.fn(() => Promise.resolve());
   fixture.storeState = { settingsOpen: true, botSettingsSection: "overview", botSettingsExpandAccordion: false };
   fixture.skills = {
     skills: [], loading: false, working: "", error: "", reviewing: null, toggle: vi.fn(() => Promise.resolve()),
     setWorking: vi.fn(), setError: vi.fn(), refresh: vi.fn(() => Promise.resolve()), putAssignments: vi.fn(() => Promise.resolve()),
   };
-  fixture.memory = { docs: null, thread: null, error: false, mine: false, setDoc: vi.fn(), reload: vi.fn(() => Promise.resolve()) };
   patch.mockReset();
   onOpen.mockReset();
   onClose.mockReset();
@@ -1014,17 +1003,11 @@ describe("the Library tab", () => {
 });
 
 describe("what the bot keeps, on the Details tab", () => {
-  it("shows no count on What it remembers, only Nothing yet when it is empty or Off, and opens the memory page", () => {
-    expect(rowValue(keeps(makeBot()), "memory")).toBeUndefined();
-    fixture.memory.docs = [memoryDoc("# Notes\n- Likes short replies\n- Uses Resolve\n- Works nights\n")];
+  it("shows What it remembers without a count, opens the memory page, and says Off when memory is off", () => {
     const rendered = keeps(makeBot());
     expect(rowValue(rendered, "memory")).toBeUndefined();
     click(find(rendered, "data-panel-page", "memory"));
     expect(onOpen).toHaveBeenLastCalledWith("memory");
-    fixture.memory.docs = [memoryDoc("# Empty\n")];
-    expect(rowValue(keeps(makeBot()), "memory")).toBe("Nothing yet");
-    fixture.memory.thread = { ...memoryDoc("- Acme NDA: two years\n"), path: "memory/threads/t1.md", scoped: true };
-    expect(rowValue(keeps(makeBot()), "memory")).toBeUndefined();
     expect(rowValue(keeps(makeBot({ memoryEnabled: false })), "memory")).toBe("Off");
   });
 
@@ -1295,29 +1278,19 @@ describe("the drill-in pages", () => {
     expect(ofType(body("routines"), RoutineEditor)!.props).toMatchObject({ lockedBotId: "scout", routine: undefined });
   });
 
-  it("is MEMORY.md as plain text, with this conversation's notes above it when it keeps them, and nothing else", () => {
-    fixture.memory.docs = [memoryDoc("# Notes\n- Likes short replies\n\n- Uses Resolve Studio\n")];
+  it("shows the Hindsight memory pane with Core Page, facts, documents, About me and health, not legacy file editing", () => {
     const rendered = body("memory");
-    expect(rendered.html).toContain("# Notes\n- Likes short replies\n\n- Uses Resolve Studio");
-    expect(rendered.html).toContain('data-memory-scope="everywhere"');
-    expect(rendered.html).not.toContain('data-memory-scope="thread"');
-    expect(switches(rendered.html)).toBe(0);
+    for (const attr of ["data-memory-core", "data-memory-facts", "data-memory-docs", "data-memory-about", "data-memory-health"]) {
+      expect(rendered.html).toContain(attr);
+    }
     for (const text of ["Memory upkeep", "Tidy now", "Obsidian", "Daily logs", "Journal", "Edit as text", "Full window"]) expect(rendered.html).not.toContain(text);
     expect(has(rendered, "data-panel-form", "memory-add")).toBe(false);
-    fixture.memory.thread = { ...memoryDoc("- Acme NDA: two years\n"), path: "memory/threads/t1.md", scoped: true };
-    const scoped = body("memory").html;
-    expect(scoped.indexOf("This thread")).toBeGreaterThan(-1);
-    expect(scoped.indexOf("This thread")).toBeLessThan(scoped.indexOf("Everywhere"));
-    expect(scoped).toContain("- Acme NDA: two years");
   });
 
-  it("says when memory is off, empty or unreadable", () => {
-    expect(body("memory", makeBot({ memoryEnabled: false })).html).toContain("Memory is off for Scout.");
-    expect(body("memory", makeBot({ memoryEnabled: false })).html).not.toContain("textarea");
-    fixture.memory.docs = [memoryDoc("")];
-    expect(body("memory").html).toContain("Nothing remembered here yet. Write anything you want it to know.");
-    fixture.memory = { ...fixture.memory, docs: null, error: true };
-    expect(body("memory").html).toContain("Couldn&#x27;t read the memory file just now.");
+  it("says when memory is off", () => {
+    const off = body("memory", makeBot({ memoryEnabled: false }));
+    expect(off.html).toContain("Memory is off for Scout.");
+    expect(off.html).not.toContain("textarea");
   });
 
   it("switches skills, removes one, adds one from a link and browses the library or skills.sh", async () => {

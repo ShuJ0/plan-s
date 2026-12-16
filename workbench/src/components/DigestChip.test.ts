@@ -11,14 +11,14 @@ const message: Message = {
     turnId: "turn", botId: "bot", threadId: "thread", at: 1, durationMs: 100,
     tools: [{ name: "Bash", count: 12, failed: 1 }], toolsDropped: 2, toolCalls: 19,
     files: { changed: ["a.ts"], added: [], deleted: [], truncated: 4 },
-    memory: [], reply: "Finished this turn.", hookCoverage: "preview",
+    reply: "Finished this turn.", hookCoverage: "preview",
   },
 };
 
 describe("DigestChip", () => {
   it("draws only how long a reply with no recorded work took, with its trace beside it", () => {
     for (const files of [undefined, { changed: [], added: [], deleted: [] }]) {
-      const quiet = { ...message.digest!, tools: [], toolsDropped: 0, toolCalls: 0, files, memory: [], memoryDropped: 0 };
+      const quiet = { ...message.digest!, tools: [], toolsDropped: 0, toolCalls: 0, files };
       const html = renderToStaticMarkup(createElement(DigestChip, { message: { ...message, digest: { ...quiet, durationMs: 72_000 } } }));
       expect(html).toContain("Worked for 1m 12s");
       expect(html).toContain("View trace");
@@ -27,13 +27,11 @@ describe("DigestChip", () => {
     }
   });
 
-  it("keeps file, memory, and truncated work even without a sampled tool", () => {
-    const quiet = { ...message.digest!, tools: [], toolsDropped: 0, toolCalls: 0,
-      files: undefined, memory: [], memoryDropped: 0 };
+  it("keeps file and truncated work even without a sampled tool", () => {
+    const quiet = { ...message.digest!, tools: [], toolsDropped: 0, toolCalls: 0, files: undefined };
     for (const work of [
       { files: { changed: ["notes.txt"], added: [], deleted: [] } },
-      { memory: [{ kind: "updated" as const, path: "MEMORY.md" }] },
-      { toolsDropped: 2 }, { toolCalls: 2 }, { memoryDropped: 2 },
+      { toolsDropped: 2 }, { toolCalls: 2 },
       { files: { changed: [], added: [], deleted: [], truncated: 2 } },
     ]) {
       const html = renderToStaticMarkup(createElement(DigestChip, { message: { ...message, digest: { ...quiet, ...work } } }));

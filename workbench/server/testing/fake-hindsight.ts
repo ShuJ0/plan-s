@@ -260,6 +260,15 @@ export class FakeHindsight {
       this.json(res, 401, { detail: "unauthorized" });
       return;
     }
+    if (url.pathname === "/health" && method === "GET") {
+      this.json(res, 200, { status: "ok" });
+      return;
+    }
+    if (url.pathname.startsWith("/download/") && method === "GET") {
+      res.writeHead(200, { "content-type": "application/zip" });
+      res.end(Buffer.from("PK-fake-hindsight-export"));
+      return;
+    }
     const segments = url.pathname.split("/").filter(Boolean);
     if (segments[0] !== "v1" || segments[1] !== "default" || segments[2] !== "banks" || !segments[3]) {
       this.json(res, 404, { detail: "not found" });
@@ -290,6 +299,13 @@ export class FakeHindsight {
     }
     if (tail === "pages/tree" && method === "GET") return this.pageTree(bankId, res);
     if (tail === "pages" && method === "POST") return this.createPage(bankId, body, res);
+    if (tail === "transfer/export" && method === "POST") return this.json(res, 200, { operation_id: `export-${bankId}` });
+    if (tail === "transfer/import" && method === "POST") return this.json(res, 200, { operation_id: `import-${bankId}` });
+    if (rest[0] === "operations" && rest[1] && method === "GET") {
+      const id = rest[1];
+      if (id.startsWith("export-")) return this.json(res, 200, { id, status: "completed", result_metadata: { download_url: `/download/${id}` } });
+      return this.json(res, 200, { id, status: "completed", result_metadata: {} });
+    }
     if (rest[0] === "pages" && rest[1] && method === "GET") return this.getPage(bankId, rest[1], res);
     if (rest[0] === "mental-models" && rest[1] && rest[2] === "refresh" && method === "POST") return this.refreshPage(bankId, rest[1], res);
     this.json(res, 404, { detail: "not found" });

@@ -22,7 +22,6 @@ export interface BotPatchServiceDeps {
   sessions: Pick<SessionRegistry, "isLive">;
   browserRuntime: Pick<BrowserRuntime, "heldBy">;
   browserLive: Pick<BrowserLive, "closeForBot">;
-  memoryUpkeep: { dropBot(botId: string): void };
   cacheKeepWarm: Pick<CacheKeepWarm, "refresh">;
   hostedModels: ReturnType<typeof hostedModelPolicy>;
   supportsApprovalMode: ReturnType<typeof createApprovalModeSupport>;
@@ -119,7 +118,6 @@ export interface BotPatchRuntimeService {
   cancelGroupTurnOperations(groupId: string, threadId: string): void;
   revokeInternalCapabilitiesForThread(threadId: string): void;
   routines(): RoutineManager | null;
-  memoryUpkeep: { dropBot(botId: string): void };
   cacheKeepWarm: Pick<CacheKeepWarm, "refresh">;
   turnBots?: { values(): Iterable<BotRecord> };
 }
@@ -200,7 +198,6 @@ export function createBotPatchService(deps: BotPatchServiceDeps): BotPatchServic
       cancelGroupTurnOperations: deps.cancelGroupTurnOperations,
       revokeInternalCapabilitiesForThread: deps.revokeInternalCapabilitiesForThread,
       routines: deps.routines,
-      memoryUpkeep: deps.memoryUpkeep,
       cacheKeepWarm: deps.cacheKeepWarm,
       turnBots: deps.turnBots,
     },

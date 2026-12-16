@@ -34,8 +34,9 @@ export interface CloudTeamHostDeps {
   box?: { scopeAudiences(scope: BoxAudienceScope | null): void };
   /** The team's shared folder in each bot's boxes (server/host/team-files-host.ts). */
   teamFiles?: TeamBoxScopeDeps["teamFiles"];
-  /** About me writes go to the Hindsight user bank; legacy about.json is frozen read-only. */
+  /** About me reads and writes go to the Hindsight user bank; legacy about.json is frozen read-only. */
   writeAbout?(person: string, text: string): void;
+  readAbout?(person: string): string;
 }
 
 export interface TeamSessionInfo { id: string; name: string; role: TeamRole }
@@ -51,7 +52,10 @@ type MemberSession = { id: string; email?: string };
 
 export function createCloudTeamHost(deps: CloudTeamHostDeps) {
   const team = deps.team;
-  const people: PeopleAbout = createPeopleAbout(deps.dataDir, deps.writeAbout ? { writeAbout: deps.writeAbout } : {});
+  const people: PeopleAbout = createPeopleAbout(deps.dataDir, {
+    ...(deps.writeAbout ? { writeAbout: deps.writeAbout } : {}),
+    ...(deps.readAbout ? { readAbout: deps.readAbout } : {}),
+  });
   const audienceOf = (threadId: string): Audience => (team ? deps.shares?.audienceOf(threadId) : null)
     ?? threadAudienceFrom({ room: deps.store.groupByThread(threadId)?.id, starter: deps.starters.get(threadId), markers: deps.markers });
   /** The person an audience is private to; a conversation shared with one person is nobody's own. */

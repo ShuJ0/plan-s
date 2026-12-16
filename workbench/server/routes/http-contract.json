@@ -3,13 +3,13 @@
   "source": "server/index.ts assembled ROUTES table, read by booting the server with a recording hook",
   "top50Selection": "Distinct non-test client api(...) call sites under src/, path placeholders normalized to :p, matched to the 462 enumerable RouteEntry method-path rows; ordered by call sites descending, then path and method ascending. The 12 legacy handler rows keep a source hash and are not expanded into top50 candidates.",
   "counts": {
-    "routeTableRows": 471,
-    "routeEntries": 459,
+    "routeTableRows": 472,
+    "routeEntries": 460,
     "handlerRows": 12,
-    "methodPathEntries": 469,
-    "clientCallSites": 392,
-    "clientEndpoints": 277,
-    "matchedClientEndpoints": 210,
+    "methodPathEntries": 467,
+    "clientCallSites": 389,
+    "clientEndpoints": 275,
+    "matchedClientEndpoints": 208,
     "top50": 50
   },
   "routeTable": [
@@ -1342,16 +1342,16 @@
       "kind": "entry",
       "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?$",
         "flags": ""
       }
     },
     {
       "order": 173,
       "kind": "entry",
-      "method": "PUT",
+      "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/status$",
         "flags": ""
       }
     },
@@ -1360,7 +1360,7 @@
       "kind": "entry",
       "method": "POST",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/reviewed$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/core\\/refresh$",
         "flags": ""
       }
     },
@@ -1369,58 +1369,52 @@
       "kind": "entry",
       "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/file$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/items$",
         "flags": ""
       }
     },
     {
       "order": 176,
       "kind": "entry",
-      "method": [
-        "PUT",
-        "DELETE"
-      ],
+      "method": "PATCH",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/file$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/items\\/([^/]+)$",
         "flags": ""
       }
     },
     {
       "order": 177,
       "kind": "entry",
-      "method": "GET",
+      "method": "PUT",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/mine$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/items\\/([^/]+)$",
         "flags": ""
       }
     },
     {
       "order": 178,
       "kind": "entry",
-      "method": "GET",
+      "method": "DELETE",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/mine\\/file$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/items\\/([^/]+)$",
         "flags": ""
       }
     },
     {
       "order": 179,
       "kind": "entry",
-      "method": [
-        "PUT",
-        "DELETE"
-      ],
+      "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/mine\\/file$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/documents$",
         "flags": ""
       }
     },
     {
       "order": 180,
       "kind": "entry",
-      "method": "*",
+      "method": "POST",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/mine\\/file$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/documents$",
         "flags": ""
       }
     },
@@ -1429,48 +1423,66 @@
       "kind": "entry",
       "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/thread\\/([\\w-]+)$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/documents\\/([^/]+)$",
         "flags": ""
       }
     },
     {
       "order": 182,
       "kind": "entry",
-      "method": [
-        "PUT",
-        "DELETE"
-      ],
+      "method": "PUT",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/thread\\/([\\w-]+)$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/documents\\/([^/]+)$",
         "flags": ""
       }
     },
     {
       "order": 183,
       "kind": "entry",
-      "method": "GET",
+      "method": "DELETE",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/journal$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/documents\\/([^/]+)$",
         "flags": ""
       }
     },
     {
       "order": 184,
       "kind": "entry",
-      "method": "POST",
+      "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/journal\\/([\\w-]+)\\/revert$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/export$",
         "flags": ""
       }
     },
     {
       "order": 185,
       "kind": "entry",
+      "method": "POST",
+      "path": {
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/import$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 186,
+      "kind": "entry",
+      "method": "GET",
+      "path": "/api/profile/about-me"
+    },
+    {
+      "order": 187,
+      "kind": "entry",
+      "method": "PUT",
+      "path": "/api/profile/about-me"
+    },
+    {
+      "order": 188,
+      "kind": "entry",
       "method": "GET",
       "path": "/api/profile/learned"
     },
     {
-      "order": 186,
+      "order": 189,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -1479,87 +1491,60 @@
       }
     },
     {
-      "order": 187,
-      "kind": "entry",
-      "method": "GET",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/upkeep$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 188,
-      "kind": "entry",
-      "method": "POST",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/tidy$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 189,
-      "kind": "entry",
-      "method": "POST",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/open$",
-        "flags": ""
-      }
-    },
-    {
       "order": 190,
       "kind": "entry",
-      "method": "GET",
-      "path": "/api/memory/helper"
+      "method": "*",
+      "path": {
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?$",
+        "flags": ""
+      }
     },
     {
       "order": 191,
       "kind": "entry",
       "method": "GET",
-      "path": "/api/memory/helper/logs"
+      "path": "/api/memory/helper"
     },
     {
       "order": 192,
       "kind": "entry",
-      "method": "POST",
-      "path": "/api/memory/helper/start"
+      "method": "GET",
+      "path": "/api/memory/helper/logs"
     },
     {
       "order": 193,
       "kind": "entry",
       "method": "POST",
-      "path": "/api/memory/helper/stop"
+      "path": "/api/memory/helper/start"
     },
     {
       "order": 194,
       "kind": "entry",
       "method": "POST",
-      "path": "/api/memory/helper/restart"
+      "path": "/api/memory/helper/stop"
     },
     {
       "order": 195,
       "kind": "entry",
       "method": "POST",
-      "path": "/api/memory/helper/export"
+      "path": "/api/memory/helper/restart"
     },
     {
       "order": 196,
       "kind": "entry",
       "method": "POST",
-      "path": "/api/memory/helper/reset"
+      "path": "/api/memory/helper/export"
     },
     {
       "order": 197,
       "kind": "entry",
-      "method": "GET",
-      "path": {
-        "regex": "^\\/api\\/bot-moves\\/([\\w-]{1,128})$",
-        "flags": "u"
-      }
+      "method": "POST",
+      "path": "/api/memory/helper/reset"
     },
     {
       "order": 198,
       "kind": "entry",
-      "method": "DELETE",
+      "method": "GET",
       "path": {
         "regex": "^\\/api\\/bot-moves\\/([\\w-]{1,128})$",
         "flags": "u"
@@ -1568,7 +1553,7 @@
     {
       "order": 199,
       "kind": "entry",
-      "method": "POST",
+      "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/bot-moves\\/([\\w-]{1,128})$",
         "flags": "u"
@@ -1577,7 +1562,7 @@
     {
       "order": 200,
       "kind": "entry",
-      "method": "*",
+      "method": "POST",
       "path": {
         "regex": "^\\/api\\/bot-moves\\/([\\w-]{1,128})$",
         "flags": "u"
@@ -1586,106 +1571,106 @@
     {
       "order": 201,
       "kind": "entry",
-      "method": "GET",
-      "path": "/api/decider/models"
+      "method": "*",
+      "path": {
+        "regex": "^\\/api\\/bot-moves\\/([\\w-]{1,128})$",
+        "flags": "u"
+      }
     },
     {
       "order": 202,
       "kind": "entry",
-      "method": "POST",
-      "path": "/api/decider/test"
+      "method": "GET",
+      "path": "/api/decider/models"
     },
     {
       "order": 203,
       "kind": "entry",
       "method": "POST",
-      "path": "/api/bot-defaults/avatar"
+      "path": "/api/decider/test"
     },
     {
       "order": 204,
       "kind": "entry",
-      "method": "GET",
-      "path": "/api/images/openrouter-models"
+      "method": "POST",
+      "path": "/api/bot-defaults/avatar"
     },
     {
       "order": 205,
       "kind": "entry",
       "method": "GET",
-      "path": "/api/images/modelgo-models"
+      "path": "/api/images/openrouter-models"
     },
     {
       "order": 206,
+      "kind": "entry",
+      "method": "GET",
+      "path": "/api/images/modelgo-models"
+    },
+    {
+      "order": 207,
       "kind": "entry",
       "method": "POST",
       "path": "/api/images/test"
     },
     {
-      "order": 207,
+      "order": 208,
       "kind": "entry",
       "method": "GET",
       "path": "/api/videos/models"
     },
     {
-      "order": 208,
+      "order": 209,
       "kind": "entry",
       "method": "POST",
       "path": "/api/videos/test"
     },
     {
-      "order": 209,
+      "order": 210,
       "kind": "entry",
       "method": "GET",
       "path": "/api/media/models"
     },
     {
-      "order": 210,
+      "order": 211,
       "kind": "entry",
       "method": "POST",
       "path": "/api/tts/prepare"
     },
     {
-      "order": 211,
+      "order": 212,
       "kind": "entry",
       "method": "GET",
       "path": "/api/tts/voices"
     },
     {
-      "order": 212,
+      "order": 213,
       "kind": "entry",
       "method": "POST",
       "path": "/api/tts/voices/add"
     },
     {
-      "order": 213,
+      "order": 214,
       "kind": "entry",
       "method": "POST",
       "path": "/api/tts/speak"
     },
     {
-      "order": 214,
+      "order": 215,
       "kind": "entry",
       "method": "POST",
       "path": "/api/tts/transcribe"
     },
     {
-      "order": 215,
+      "order": 216,
       "kind": "entry",
       "method": "POST",
       "path": "/api/helpers/suggestion/not-now"
     },
     {
-      "order": 216,
-      "kind": "entry",
-      "method": "POST",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/setup-request$",
-        "flags": ""
-      }
-    },
-    {
       "order": 217,
       "kind": "entry",
-      "method": "DELETE",
+      "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/setup-request$",
         "flags": ""
@@ -1694,23 +1679,32 @@
     {
       "order": 218,
       "kind": "entry",
-      "method": "GET",
-      "path": "/api/notifications"
+      "method": "DELETE",
+      "path": {
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/setup-request$",
+        "flags": ""
+      }
     },
     {
       "order": 219,
       "kind": "entry",
-      "method": "POST",
-      "path": "/api/notifications/read-all"
+      "method": "GET",
+      "path": "/api/notifications"
     },
     {
       "order": 220,
       "kind": "entry",
       "method": "POST",
-      "path": "/api/notifications/clear"
+      "path": "/api/notifications/read-all"
     },
     {
       "order": 221,
+      "kind": "entry",
+      "method": "POST",
+      "path": "/api/notifications/clear"
+    },
+    {
+      "order": 222,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -1719,114 +1713,105 @@
       }
     },
     {
-      "order": 222,
-      "kind": "entry",
-      "method": "GET",
-      "path": "/api/updates/server"
-    },
-    {
       "order": 223,
       "kind": "entry",
-      "method": "POST",
+      "method": "GET",
       "path": "/api/updates/server"
     },
     {
       "order": 224,
       "kind": "entry",
-      "method": "GET",
-      "path": "/api/updates/check"
+      "method": "POST",
+      "path": "/api/updates/server"
     },
     {
       "order": 225,
       "kind": "entry",
       "method": "GET",
-      "path": "/api/seats"
+      "path": "/api/updates/check"
     },
     {
       "order": 226,
       "kind": "entry",
       "method": "GET",
-      "path": "/api/time-zone"
+      "path": "/api/seats"
     },
     {
       "order": 227,
       "kind": "entry",
-      "method": "PUT",
+      "method": "GET",
       "path": "/api/time-zone"
     },
     {
       "order": 228,
       "kind": "entry",
-      "method": "GET",
-      "path": "/api/needs-you"
+      "method": "PUT",
+      "path": "/api/time-zone"
     },
     {
       "order": 229,
       "kind": "entry",
       "method": "GET",
-      "path": "/api/today"
+      "path": "/api/needs-you"
     },
     {
       "order": 230,
       "kind": "entry",
-      "method": "*",
-      "path": "/api/needs-you"
+      "method": "GET",
+      "path": "/api/today"
     },
     {
       "order": 231,
       "kind": "entry",
       "method": "*",
-      "path": "/api/today"
+      "path": "/api/needs-you"
     },
     {
       "order": 232,
       "kind": "entry",
-      "method": "GET",
-      "path": "/api/inbox"
+      "method": "*",
+      "path": "/api/today"
     },
     {
       "order": 233,
       "kind": "entry",
-      "method": "*",
+      "method": "GET",
       "path": "/api/inbox"
     },
     {
       "order": 234,
       "kind": "entry",
-      "method": "GET",
-      "path": "/api/inbox/count"
+      "method": "*",
+      "path": "/api/inbox"
     },
     {
       "order": 235,
       "kind": "entry",
-      "method": "*",
+      "method": "GET",
       "path": "/api/inbox/count"
     },
     {
       "order": 236,
       "kind": "entry",
-      "method": "POST",
-      "path": "/api/inbox/read-all"
+      "method": "*",
+      "path": "/api/inbox/count"
     },
     {
       "order": 237,
       "kind": "entry",
-      "method": "*",
+      "method": "POST",
       "path": "/api/inbox/read-all"
     },
     {
       "order": 238,
       "kind": "entry",
-      "method": "POST",
-      "path": {
-        "regex": "^\\/api\\/inbox\\/([\\w-]+)\\/(read|unread|done)$",
-        "flags": ""
-      }
+      "method": "*",
+      "path": "/api/inbox/read-all"
     },
     {
       "order": 239,
       "kind": "entry",
-      "method": "*",
+      "method": "POST",
       "path": {
         "regex": "^\\/api\\/inbox\\/([\\w-]+)\\/(read|unread|done)$",
         "flags": ""
@@ -1835,133 +1820,142 @@
     {
       "order": 240,
       "kind": "entry",
+      "method": "*",
+      "path": {
+        "regex": "^\\/api\\/inbox\\/([\\w-]+)\\/(read|unread|done)$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 241,
+      "kind": "entry",
       "method": "GET",
       "path": "/api/section-context"
     },
     {
-      "order": 241,
+      "order": 242,
       "kind": "entry",
       "method": "PUT",
       "path": "/api/section-context"
     },
     {
-      "order": 242,
+      "order": 243,
       "kind": "handler",
       "name": "routes",
       "sourceSha256": "61a391469b0ba67741a00ae75c3bb01f52a2cd018c6cf67ad6469a29bd5051f1",
       "sourceLines": 12
     },
     {
-      "order": 243,
+      "order": 244,
       "kind": "entry",
       "method": "GET",
       "path": "/api/sidebar-sections"
     },
     {
-      "order": 244,
+      "order": 245,
       "kind": "entry",
       "method": "GET",
       "path": "/api/sidebar-sections/meta"
     },
     {
-      "order": 245,
+      "order": 246,
       "kind": "entry",
       "method": "PUT",
       "path": "/api/sidebar-sections/members"
     },
     {
-      "order": 246,
+      "order": 247,
       "kind": "entry",
       "method": "PUT",
       "path": "/api/sidebar-sections/defaults"
     },
     {
-      "order": 247,
+      "order": 248,
       "kind": "entry",
       "method": "PUT",
       "path": "/api/sidebar-sections/coordination"
     },
     {
-      "order": 248,
+      "order": 249,
       "kind": "entry",
       "method": "PUT",
       "path": "/api/sidebar-sections/order"
     },
     {
-      "order": 249,
+      "order": 250,
       "kind": "entry",
       "method": "PATCH",
       "path": "/api/sidebar-sections"
     },
     {
-      "order": 250,
-      "kind": "entry",
-      "method": "DELETE",
-      "path": "/api/sidebar-sections"
-    },
-    {
       "order": 251,
       "kind": "entry",
-      "method": "PUT",
+      "method": "DELETE",
       "path": "/api/sidebar-sections"
     },
     {
       "order": 252,
       "kind": "entry",
       "method": "PUT",
-      "path": "/api/sidebar-sections/bots"
+      "path": "/api/sidebar-sections"
     },
     {
       "order": 253,
+      "kind": "entry",
+      "method": "PUT",
+      "path": "/api/sidebar-sections/bots"
+    },
+    {
+      "order": 254,
       "kind": "entry",
       "method": "POST",
       "path": "/api/sidebar-sections"
     },
     {
-      "order": 254,
+      "order": 255,
       "kind": "handler",
       "name": "",
       "sourceSha256": "87b3c10a75f5e5a7b350469404fc66282043590ae2ed0222c4f818b3774c0c81",
       "sourceLines": 21
     },
     {
-      "order": 255,
+      "order": 256,
       "kind": "entry",
       "method": "POST",
       "path": "/api/presence/active"
     },
     {
-      "order": 256,
+      "order": 257,
       "kind": "entry",
       "method": "*",
       "path": "/api/me"
     },
     {
-      "order": 257,
+      "order": 258,
       "kind": "entry",
       "method": "*",
       "path": "/api/me/welcome"
     },
     {
-      "order": 258,
+      "order": 259,
       "kind": "entry",
       "method": "*",
       "path": "/api/share/addresses"
     },
     {
-      "order": 259,
+      "order": 260,
       "kind": "entry",
       "method": "*",
       "path": "/api/share/link"
     },
     {
-      "order": 260,
+      "order": 261,
       "kind": "entry",
       "method": "*",
       "path": "/api/team/connection-scopes"
     },
     {
-      "order": 261,
+      "order": 262,
       "kind": "entry",
       "method": "*",
       "path": {
@@ -1970,7 +1964,7 @@
       }
     },
     {
-      "order": 262,
+      "order": 263,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -1979,7 +1973,7 @@
       }
     },
     {
-      "order": 263,
+      "order": 264,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -1988,7 +1982,7 @@
       }
     },
     {
-      "order": 264,
+      "order": 265,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -1997,7 +1991,7 @@
       }
     },
     {
-      "order": 265,
+      "order": 266,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2006,7 +2000,7 @@
       }
     },
     {
-      "order": 266,
+      "order": 267,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2015,66 +2009,57 @@
       }
     },
     {
-      "order": 267,
+      "order": 268,
       "kind": "entry",
       "method": "GET",
       "path": "/api/connectors/suggestions"
     },
     {
-      "order": 268,
+      "order": 269,
       "kind": "entry",
       "method": "POST",
       "path": "/api/connectors/suggestions/pick"
     },
     {
-      "order": 269,
+      "order": 270,
       "kind": "entry",
       "method": "GET",
       "path": "/api/connectors/catalog"
     },
     {
-      "order": 270,
+      "order": 271,
       "kind": "entry",
       "method": "GET",
       "path": "/api/connectors/connected"
     },
     {
-      "order": 271,
-      "kind": "entry",
-      "method": "GET",
-      "path": "/api/connectors/composio-users"
-    },
-    {
       "order": 272,
       "kind": "entry",
-      "method": "POST",
+      "method": "GET",
       "path": "/api/connectors/composio-users"
     },
     {
       "order": 273,
       "kind": "entry",
-      "method": "GET",
-      "path": "/api/github/sign-in"
+      "method": "POST",
+      "path": "/api/connectors/composio-users"
     },
     {
       "order": 274,
       "kind": "entry",
-      "method": "*",
+      "method": "GET",
       "path": "/api/github/sign-in"
     },
     {
       "order": 275,
       "kind": "entry",
-      "method": "POST",
-      "path": {
-        "regex": "^\\/api\\/github\\/sign-in\\/(.*)$",
-        "flags": ""
-      }
+      "method": "*",
+      "path": "/api/github/sign-in"
     },
     {
       "order": 276,
       "kind": "entry",
-      "method": "*",
+      "method": "POST",
       "path": {
         "regex": "^\\/api\\/github\\/sign-in\\/(.*)$",
         "flags": ""
@@ -2082,13 +2067,22 @@
     },
     {
       "order": 277,
+      "kind": "entry",
+      "method": "*",
+      "path": {
+        "regex": "^\\/api\\/github\\/sign-in\\/(.*)$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 278,
       "kind": "handler",
       "name": "",
       "sourceSha256": "a28e8943fc0cff9998524a016bc2c442733b19f10063bdde511977dc98282e27",
       "sourceLines": 12
     },
     {
-      "order": 278,
+      "order": 279,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2097,25 +2091,25 @@
       }
     },
     {
-      "order": 279,
+      "order": 280,
       "kind": "entry",
       "method": "POST",
       "path": "/api/groups"
     },
     {
-      "order": 280,
+      "order": 281,
       "kind": "entry",
       "method": "POST",
       "path": "/api/groups/default"
     },
     {
-      "order": 281,
+      "order": 282,
       "kind": "entry",
       "method": "POST",
       "path": "/api/groups/cross-department"
     },
     {
-      "order": 282,
+      "order": 283,
       "kind": "entry",
       "method": "PATCH",
       "path": {
@@ -2124,7 +2118,7 @@
       }
     },
     {
-      "order": 283,
+      "order": 284,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2133,7 +2127,7 @@
       }
     },
     {
-      "order": 284,
+      "order": 285,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2142,7 +2136,7 @@
       }
     },
     {
-      "order": 285,
+      "order": 286,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -2151,7 +2145,7 @@
       }
     },
     {
-      "order": 286,
+      "order": 287,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2160,7 +2154,7 @@
       }
     },
     {
-      "order": 287,
+      "order": 288,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -2169,18 +2163,9 @@
       }
     },
     {
-      "order": 288,
-      "kind": "entry",
-      "method": "POST",
-      "path": {
-        "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
-        "flags": ""
-      }
-    },
-    {
       "order": 289,
       "kind": "entry",
-      "method": "PATCH",
+      "method": "POST",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
         "flags": ""
@@ -2189,7 +2174,7 @@
     {
       "order": 290,
       "kind": "entry",
-      "method": "DELETE",
+      "method": "PATCH",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
         "flags": ""
@@ -2198,6 +2183,15 @@
     {
       "order": 291,
       "kind": "entry",
+      "method": "DELETE",
+      "path": {
+        "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 292,
+      "kind": "entry",
       "method": "PATCH",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)$",
@@ -2205,7 +2199,7 @@
       }
     },
     {
-      "order": 292,
+      "order": 293,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2214,7 +2208,7 @@
       }
     },
     {
-      "order": 293,
+      "order": 294,
       "kind": "entry",
       "method": "DELETE",
       "path": {
@@ -2223,7 +2217,7 @@
       }
     },
     {
-      "order": 294,
+      "order": 295,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2232,7 +2226,7 @@
       }
     },
     {
-      "order": 295,
+      "order": 296,
       "kind": "entry",
       "method": "DELETE",
       "path": {
@@ -2241,7 +2235,7 @@
       }
     },
     {
-      "order": 296,
+      "order": 297,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2250,7 +2244,7 @@
       }
     },
     {
-      "order": 297,
+      "order": 298,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2259,7 +2253,7 @@
       }
     },
     {
-      "order": 298,
+      "order": 299,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2268,7 +2262,7 @@
       }
     },
     {
-      "order": 299,
+      "order": 300,
       "kind": "entry",
       "method": "PATCH",
       "path": {
@@ -2277,7 +2271,7 @@
       }
     },
     {
-      "order": 300,
+      "order": 301,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2286,18 +2280,9 @@
       }
     },
     {
-      "order": 301,
-      "kind": "entry",
-      "method": "PATCH",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/projects\\/([\\w-]+)$",
-        "flags": ""
-      }
-    },
-    {
       "order": 302,
       "kind": "entry",
-      "method": "DELETE",
+      "method": "PATCH",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/projects\\/([\\w-]+)$",
         "flags": ""
@@ -2306,9 +2291,9 @@
     {
       "order": 303,
       "kind": "entry",
-      "method": "POST",
+      "method": "DELETE",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)\\/forks$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/projects\\/([\\w-]+)$",
         "flags": ""
       }
     },
@@ -2317,7 +2302,7 @@
       "kind": "entry",
       "method": "POST",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)\\/forks$",
         "flags": ""
       }
     },
@@ -2326,7 +2311,7 @@
       "kind": "entry",
       "method": "POST",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/delete$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks$",
         "flags": ""
       }
     },
@@ -2335,14 +2320,14 @@
       "kind": "entry",
       "method": "POST",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/delete$",
         "flags": ""
       }
     },
     {
       "order": 307,
       "kind": "entry",
-      "method": "PATCH",
+      "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
         "flags": ""
@@ -2351,7 +2336,7 @@
     {
       "order": 308,
       "kind": "entry",
-      "method": "DELETE",
+      "method": "PATCH",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
         "flags": ""
@@ -2360,6 +2345,15 @@
     {
       "order": 309,
       "kind": "entry",
+      "method": "DELETE",
+      "path": {
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 310,
+      "kind": "entry",
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)\\/title$",
@@ -2367,13 +2361,13 @@
       }
     },
     {
-      "order": 310,
+      "order": 311,
       "kind": "entry",
       "method": "GET",
       "path": "/api/share/library"
     },
     {
-      "order": 311,
+      "order": 312,
       "kind": "entry",
       "method": "DELETE",
       "path": {
@@ -2382,36 +2376,27 @@
       }
     },
     {
-      "order": 312,
+      "order": 313,
       "kind": "entry",
       "method": "GET",
       "path": "/api/share/github"
     },
     {
-      "order": 313,
+      "order": 314,
       "kind": "entry",
       "method": "POST",
       "path": "/api/share/export"
     },
     {
-      "order": 314,
+      "order": 315,
       "kind": "entry",
       "method": "POST",
       "path": "/api/share/import"
     },
     {
-      "order": 315,
-      "kind": "entry",
-      "method": "GET",
-      "path": {
-        "regex": "^\\/api\\/share\\/([a-f0-9]{16})(\\/publish|\\/publish-repo|\\/library|\\/save|\\/download)?$",
-        "flags": ""
-      }
-    },
-    {
       "order": 316,
       "kind": "entry",
-      "method": "DELETE",
+      "method": "GET",
       "path": {
         "regex": "^\\/api\\/share\\/([a-f0-9]{16})(\\/publish|\\/publish-repo|\\/library|\\/save|\\/download)?$",
         "flags": ""
@@ -2420,7 +2405,7 @@
     {
       "order": 317,
       "kind": "entry",
-      "method": "POST",
+      "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/share\\/([a-f0-9]{16})(\\/publish|\\/publish-repo|\\/library|\\/save|\\/download)?$",
         "flags": ""
@@ -2429,17 +2414,26 @@
     {
       "order": 318,
       "kind": "entry",
+      "method": "POST",
+      "path": {
+        "regex": "^\\/api\\/share\\/([a-f0-9]{16})(\\/publish|\\/publish-repo|\\/library|\\/save|\\/download)?$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 319,
+      "kind": "entry",
       "method": "GET",
       "path": "/api/browser-sites"
     },
     {
-      "order": 319,
+      "order": 320,
       "kind": "entry",
       "method": "POST",
       "path": "/api/browser-sites/sign-out"
     },
     {
-      "order": 320,
+      "order": 321,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -2448,7 +2442,7 @@
       }
     },
     {
-      "order": 321,
+      "order": 322,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -2457,7 +2451,7 @@
       }
     },
     {
-      "order": 322,
+      "order": 323,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -2466,13 +2460,13 @@
       }
     },
     {
-      "order": 323,
+      "order": 324,
       "kind": "entry",
       "method": "*",
       "path": "/api/logins"
     },
     {
-      "order": 324,
+      "order": 325,
       "kind": "entry",
       "method": "*",
       "path": {
@@ -2481,13 +2475,13 @@
       }
     },
     {
-      "order": 325,
+      "order": 326,
       "kind": "entry",
       "method": "*",
       "path": "/api/vault"
     },
     {
-      "order": 326,
+      "order": 327,
       "kind": "entry",
       "method": "*",
       "path": {
@@ -2496,31 +2490,31 @@
       }
     },
     {
-      "order": 327,
+      "order": 328,
       "kind": "entry",
       "method": "GET",
       "path": "/api/published-apps"
     },
     {
-      "order": 328,
+      "order": 329,
       "kind": "entry",
       "method": "GET",
       "path": "/api/published-apps/framing"
     },
     {
-      "order": 329,
+      "order": 330,
       "kind": "entry",
       "method": "POST",
       "path": "/api/published-apps/delete"
     },
     {
-      "order": 330,
+      "order": 331,
       "kind": "entry",
       "method": "GET",
       "path": "/api/usage/traces"
     },
     {
-      "order": 331,
+      "order": 332,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -2529,25 +2523,25 @@
       }
     },
     {
-      "order": 332,
+      "order": 333,
       "kind": "entry",
       "method": "GET",
       "path": "/api/usage/insights"
     },
     {
-      "order": 333,
+      "order": 334,
       "kind": "entry",
       "method": "GET",
       "path": "/api/usage"
     },
     {
-      "order": 334,
+      "order": 335,
       "kind": "entry",
       "method": "GET",
       "path": "/api/usage.csv"
     },
     {
-      "order": 335,
+      "order": 336,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2556,7 +2550,7 @@
       }
     },
     {
-      "order": 336,
+      "order": 337,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2565,7 +2559,7 @@
       }
     },
     {
-      "order": 337,
+      "order": 338,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -2574,7 +2568,7 @@
       }
     },
     {
-      "order": 338,
+      "order": 339,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2583,104 +2577,104 @@
       }
     },
     {
-      "order": 339,
+      "order": 340,
       "kind": "entry",
       "method": "POST",
       "path": "/api/instances/antigravity-accounts"
     },
     {
-      "order": 340,
-      "kind": "entry",
-      "method": "GET",
-      "path": "/api/config"
-    },
-    {
       "order": 341,
       "kind": "entry",
-      "method": "PUT",
+      "method": "GET",
       "path": "/api/config"
     },
     {
       "order": 342,
       "kind": "entry",
-      "method": "PATCH",
+      "method": "PUT",
       "path": "/api/config"
     },
     {
       "order": 343,
       "kind": "entry",
-      "method": "POST",
-      "path": "/api/config/reload"
+      "method": "PATCH",
+      "path": "/api/config"
     },
     {
       "order": 344,
       "kind": "entry",
-      "method": "*",
+      "method": "POST",
       "path": "/api/config/reload"
     },
     {
       "order": 345,
       "kind": "entry",
-      "method": "GET",
-      "path": "/api/settings/custom-domain"
+      "method": "*",
+      "path": "/api/config/reload"
     },
     {
       "order": 346,
       "kind": "entry",
-      "method": "DELETE",
+      "method": "GET",
       "path": "/api/settings/custom-domain"
     },
     {
       "order": 347,
       "kind": "entry",
-      "method": "POST",
+      "method": "DELETE",
       "path": "/api/settings/custom-domain"
     },
     {
       "order": 348,
+      "kind": "entry",
+      "method": "POST",
+      "path": "/api/settings/custom-domain"
+    },
+    {
+      "order": 349,
       "kind": "handler",
       "name": "",
       "sourceSha256": "dc39a1cc25b8ff6a4907d6bc03776f898c3815fab43aa58a1de81e9a147b0b88",
       "sourceLines": 101
     },
     {
-      "order": 349,
+      "order": 350,
       "kind": "entry",
       "method": "GET",
       "path": "/api/instances/hidden"
     },
     {
-      "order": 350,
+      "order": 351,
       "kind": "entry",
       "method": "GET",
       "path": "/api/instances"
     },
     {
-      "order": 351,
+      "order": 352,
       "kind": "entry",
       "method": "GET",
       "path": "/api/instances/ollama"
     },
     {
-      "order": 352,
+      "order": 353,
       "kind": "entry",
       "method": "GET",
       "path": "/api/health/engines"
     },
     {
-      "order": 353,
+      "order": 354,
       "kind": "entry",
       "method": "GET",
       "path": "/api/cli-candidates"
     },
     {
-      "order": 354,
+      "order": 355,
       "kind": "entry",
       "method": "POST",
       "path": "/api/cli-test"
     },
     {
-      "order": 355,
+      "order": 356,
       "kind": "entry",
       "method": "*",
       "path": {
@@ -2689,19 +2683,19 @@
       }
     },
     {
-      "order": 356,
+      "order": 357,
       "kind": "entry",
       "method": "PUT",
       "path": "/api/window-prefs"
     },
     {
-      "order": 357,
+      "order": 358,
       "kind": "entry",
       "method": "GET",
       "path": "/api/mcp/servers"
     },
     {
-      "order": 358,
+      "order": 359,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -2710,7 +2704,7 @@
       }
     },
     {
-      "order": 359,
+      "order": 360,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -2719,7 +2713,7 @@
       }
     },
     {
-      "order": 360,
+      "order": 361,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2728,7 +2722,7 @@
       }
     },
     {
-      "order": 361,
+      "order": 362,
       "kind": "entry",
       "method": "*",
       "path": {
@@ -2737,19 +2731,19 @@
       }
     },
     {
-      "order": 362,
+      "order": 363,
       "kind": "entry",
       "method": "POST",
       "path": "/api/mcp/servers"
     },
     {
-      "order": 363,
+      "order": 364,
       "kind": "entry",
       "method": "POST",
       "path": "/api/mcp/servers/import"
     },
     {
-      "order": 364,
+      "order": 365,
       "kind": "entry",
       "method": [
         "PUT",
@@ -2762,19 +2756,19 @@
       }
     },
     {
-      "order": 365,
+      "order": 366,
       "kind": "entry",
       "method": "GET",
       "path": "/api/setup-import/grok"
     },
     {
-      "order": 366,
+      "order": 367,
       "kind": "entry",
       "method": "*",
       "path": "/api/setup-import/grok"
     },
     {
-      "order": 367,
+      "order": 368,
       "kind": "entry",
       "method": [
         "GET",
@@ -2784,37 +2778,37 @@
       "path": "/api/setup-import/grok/connector"
     },
     {
-      "order": 368,
+      "order": 369,
       "kind": "entry",
       "method": "*",
       "path": "/api/setup-import/grok/connector"
     },
     {
-      "order": 369,
-      "kind": "entry",
-      "method": "POST",
-      "path": "/api/setup-import/grok/history"
-    },
-    {
       "order": 370,
       "kind": "entry",
-      "method": "*",
+      "method": "POST",
       "path": "/api/setup-import/grok/history"
     },
     {
       "order": 371,
       "kind": "entry",
+      "method": "*",
+      "path": "/api/setup-import/grok/history"
+    },
+    {
+      "order": 372,
+      "kind": "entry",
       "method": "POST",
       "path": "/api/setup-import/grok/assets"
     },
     {
-      "order": 372,
+      "order": 373,
       "kind": "entry",
       "method": "*",
       "path": "/api/setup-import/grok/assets"
     },
     {
-      "order": 373,
+      "order": 374,
       "kind": "entry",
       "method": [
         "GET",
@@ -2823,43 +2817,43 @@
       "path": "/api/setup-import"
     },
     {
-      "order": 374,
+      "order": 375,
       "kind": "entry",
       "method": "*",
       "path": "/api/setup-import"
     },
     {
-      "order": 375,
+      "order": 376,
       "kind": "entry",
       "method": "GET",
       "path": "/api/computers/usage"
     },
     {
-      "order": 376,
+      "order": 377,
       "kind": "entry",
       "method": "GET",
       "path": "/api/computers/frames"
     },
     {
-      "order": 377,
+      "order": 378,
       "kind": "entry",
       "method": "GET",
       "path": "/api/computers/bots"
     },
     {
-      "order": 378,
+      "order": 379,
       "kind": "entry",
       "method": "GET",
       "path": "/api/computers/browsing"
     },
     {
-      "order": 379,
+      "order": 380,
       "kind": "entry",
       "method": "GET",
       "path": "/api/team-computers"
     },
     {
-      "order": 380,
+      "order": 381,
       "kind": "entry",
       "method": "*",
       "path": {
@@ -2868,13 +2862,13 @@
       }
     },
     {
-      "order": 381,
+      "order": 382,
       "kind": "entry",
       "method": "GET",
       "path": "/api/computers/boxes"
     },
     {
-      "order": 382,
+      "order": 383,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2883,13 +2877,13 @@
       }
     },
     {
-      "order": 383,
+      "order": 384,
       "kind": "entry",
       "method": "GET",
       "path": "/api/computers/vps"
     },
     {
-      "order": 384,
+      "order": 385,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2898,19 +2892,19 @@
       }
     },
     {
-      "order": 385,
+      "order": 386,
       "kind": "entry",
       "method": "GET",
       "path": "/api/local-computer"
     },
     {
-      "order": 386,
+      "order": 387,
       "kind": "entry",
       "method": "GET",
       "path": "/api/local-computer/instances"
     },
     {
-      "order": 387,
+      "order": 388,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2919,13 +2913,13 @@
       }
     },
     {
-      "order": 388,
+      "order": 389,
       "kind": "entry",
       "method": "POST",
       "path": "/api/local-computer/screenshot"
     },
     {
-      "order": 389,
+      "order": 390,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -2934,7 +2928,7 @@
       }
     },
     {
-      "order": 390,
+      "order": 391,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2943,7 +2937,7 @@
       }
     },
     {
-      "order": 391,
+      "order": 392,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2952,7 +2946,7 @@
       }
     },
     {
-      "order": 392,
+      "order": 393,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -2961,19 +2955,19 @@
       }
     },
     {
-      "order": 393,
+      "order": 394,
       "kind": "entry",
       "method": "GET",
       "path": "/api/health"
     },
     {
-      "order": 394,
+      "order": 395,
       "kind": "entry",
       "method": "POST",
       "path": "/api/browser-engine/install"
     },
     {
-      "order": 395,
+      "order": 396,
       "kind": "entry",
       "method": "*",
       "path": {
@@ -2982,19 +2976,19 @@
       }
     },
     {
-      "order": 396,
+      "order": 397,
       "kind": "entry",
       "method": "GET",
       "path": "/api/edition"
     },
     {
-      "order": 397,
+      "order": 398,
       "kind": "entry",
       "method": "GET",
       "path": "/api/brand"
     },
     {
-      "order": 398,
+      "order": 399,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -3003,43 +2997,43 @@
       }
     },
     {
-      "order": 399,
+      "order": 400,
       "kind": "entry",
       "method": "GET",
       "path": "/api/plan-usage"
     },
     {
-      "order": 400,
+      "order": 401,
       "kind": "entry",
       "method": "POST",
       "path": "/api/keys/test"
     },
     {
-      "order": 401,
+      "order": 402,
       "kind": "entry",
       "method": "GET",
       "path": "/api/decisions"
     },
     {
-      "order": 402,
+      "order": 403,
       "kind": "entry",
       "method": "GET",
       "path": "/api/admin-activity"
     },
     {
-      "order": 403,
+      "order": 404,
       "kind": "entry",
       "method": "GET",
       "path": "/api/admin-activity.csv"
     },
     {
-      "order": 404,
+      "order": 405,
       "kind": "entry",
       "method": "GET",
       "path": "/api/decisions.csv"
     },
     {
-      "order": 405,
+      "order": 406,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -3048,7 +3042,7 @@
       }
     },
     {
-      "order": 406,
+      "order": 407,
       "kind": "entry",
       "method": "*",
       "path": {
@@ -3057,18 +3051,9 @@
       }
     },
     {
-      "order": 407,
-      "kind": "entry",
-      "method": "GET",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(live|action)$",
-        "flags": ""
-      }
-    },
-    {
       "order": 408,
       "kind": "entry",
-      "method": "POST",
+      "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(live|action)$",
         "flags": ""
@@ -3077,7 +3062,7 @@
     {
       "order": 409,
       "kind": "entry",
-      "method": "*",
+      "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(live|action)$",
         "flags": ""
@@ -3086,16 +3071,16 @@
     {
       "order": 410,
       "kind": "entry",
-      "method": "GET",
+      "method": "*",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(stream|desktop)$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(live|action)$",
         "flags": ""
       }
     },
     {
       "order": 411,
       "kind": "entry",
-      "method": "*",
+      "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(stream|desktop)$",
         "flags": ""
@@ -3104,16 +3089,16 @@
     {
       "order": 412,
       "kind": "entry",
-      "method": "POST",
+      "method": "*",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/upload$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(stream|desktop)$",
         "flags": ""
       }
     },
     {
       "order": 413,
       "kind": "entry",
-      "method": "*",
+      "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/upload$",
         "flags": ""
@@ -3122,16 +3107,16 @@
     {
       "order": 414,
       "kind": "entry",
-      "method": "GET",
+      "method": "*",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/download\\/([\\w-]{1,64})$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/upload$",
         "flags": ""
       }
     },
     {
       "order": 415,
       "kind": "entry",
-      "method": "*",
+      "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/download\\/([\\w-]{1,64})$",
         "flags": ""
@@ -3140,16 +3125,16 @@
     {
       "order": 416,
       "kind": "entry",
-      "method": "POST",
+      "method": "*",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/hold$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/download\\/([\\w-]{1,64})$",
         "flags": ""
       }
     },
     {
       "order": 417,
       "kind": "entry",
-      "method": "*",
+      "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/hold$",
         "flags": ""
@@ -3158,90 +3143,99 @@
     {
       "order": 418,
       "kind": "entry",
+      "method": "*",
+      "path": {
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/hold$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 419,
+      "kind": "entry",
       "method": "GET",
       "path": "/api/x/status"
     },
     {
-      "order": 419,
+      "order": 420,
       "kind": "entry",
       "method": "*",
       "path": "/api/x/status"
     },
     {
-      "order": 420,
+      "order": 421,
       "kind": "handler",
       "name": "",
       "sourceSha256": "e20acde096285270c7dad4957a1ee67372a2f813a82d27981707983e721e9ebd",
       "sourceLines": 110
     },
     {
-      "order": 421,
+      "order": 422,
       "kind": "entry",
       "method": "POST",
       "path": "/api/live/session"
     },
     {
-      "order": 422,
+      "order": 423,
       "kind": "entry",
       "method": "POST",
       "path": "/api/live/call/end"
     },
     {
-      "order": 423,
+      "order": 424,
       "kind": "entry",
       "method": "GET",
       "path": "/api/live/call"
     },
     {
-      "order": 424,
+      "order": 425,
       "kind": "entry",
       "method": "POST",
       "path": "/api/live/relay"
     },
     {
-      "order": 425,
+      "order": 426,
       "kind": "entry",
       "method": "POST",
       "path": "/api/live/device-revoked"
     },
     {
-      "order": 426,
+      "order": 427,
       "kind": "entry",
       "method": "PATCH",
       "path": "/api/live/settings"
     },
     {
-      "order": 427,
+      "order": 428,
       "kind": "entry",
       "method": "GET",
       "path": "/api/auth/session"
     },
     {
-      "order": 428,
+      "order": 429,
       "kind": "entry",
       "method": "POST",
       "path": "/api/auth/stream-ticket"
     },
     {
-      "order": 429,
+      "order": 430,
       "kind": "entry",
       "method": "POST",
       "path": "/api/auth/logout"
     },
     {
-      "order": 430,
+      "order": 431,
       "kind": "entry",
       "method": "POST",
       "path": "/api/auth/pairing"
     },
     {
-      "order": 431,
+      "order": 432,
       "kind": "entry",
       "method": "GET",
       "path": "/api/auth/pairing"
     },
     {
-      "order": 432,
+      "order": 433,
       "kind": "entry",
       "method": "DELETE",
       "path": {
@@ -3250,19 +3244,19 @@
       }
     },
     {
-      "order": 433,
+      "order": 434,
       "kind": "entry",
       "method": "POST",
       "path": "/api/desktop/shared-computer-control"
     },
     {
-      "order": 434,
+      "order": 435,
       "kind": "entry",
       "method": "GET",
       "path": "/api/auth/sessions"
     },
     {
-      "order": 435,
+      "order": 436,
       "kind": "entry",
       "method": "DELETE",
       "path": {
@@ -3271,50 +3265,50 @@
       }
     },
     {
-      "order": 436,
+      "order": 437,
       "kind": "entry",
       "method": "POST",
       "path": "/api/testing/org-library"
     },
     {
-      "order": 437,
+      "order": 438,
       "kind": "entry",
       "method": "POST",
       "path": "/api/testing/internal-capability"
     },
     {
-      "order": 438,
+      "order": 439,
       "kind": "handler",
       "name": "",
       "sourceSha256": "0ed76df0df0cb6cc9f03a9c3d25cfa4795a83f3001f7ac7903904b1771e3bcee",
       "sourceLines": 75
     },
     {
-      "order": 439,
+      "order": 440,
       "kind": "entry",
       "method": "GET",
       "path": "/api/team-map"
     },
     {
-      "order": 440,
-      "kind": "entry",
-      "method": "GET",
-      "path": "/api/routines"
-    },
-    {
       "order": 441,
       "kind": "entry",
-      "method": "POST",
+      "method": "GET",
       "path": "/api/routines"
     },
     {
       "order": 442,
       "kind": "entry",
+      "method": "POST",
+      "path": "/api/routines"
+    },
+    {
+      "order": 443,
+      "kind": "entry",
       "method": "GET",
       "path": "/api/routines/wake"
     },
     {
-      "order": 443,
+      "order": 444,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -3323,18 +3317,9 @@
       }
     },
     {
-      "order": 444,
-      "kind": "entry",
-      "method": "PATCH",
-      "path": {
-        "regex": "^\\/api\\/routines\\/([\\w-]+)$",
-        "flags": ""
-      }
-    },
-    {
       "order": 445,
       "kind": "entry",
-      "method": "DELETE",
+      "method": "PATCH",
       "path": {
         "regex": "^\\/api\\/routines\\/([\\w-]+)$",
         "flags": ""
@@ -3343,11 +3328,20 @@
     {
       "order": 446,
       "kind": "entry",
+      "method": "DELETE",
+      "path": {
+        "regex": "^\\/api\\/routines\\/([\\w-]+)$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 447,
+      "kind": "entry",
       "method": "POST",
       "path": "/api/routine-runs/seen-all"
     },
     {
-      "order": 447,
+      "order": 448,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -3356,25 +3350,25 @@
       }
     },
     {
-      "order": 448,
+      "order": 449,
       "kind": "entry",
       "method": "GET",
       "path": "/api/events"
     },
     {
-      "order": 449,
+      "order": 450,
       "kind": "entry",
       "method": "GET",
       "path": "/api/bot-defaults"
     },
     {
-      "order": 450,
+      "order": 451,
       "kind": "entry",
       "method": "POST",
       "path": "/api/bot-defaults/skills/preview"
     },
     {
-      "order": 451,
+      "order": 452,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -3383,7 +3377,7 @@
       }
     },
     {
-      "order": 452,
+      "order": 453,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -3392,7 +3386,7 @@
       }
     },
     {
-      "order": 453,
+      "order": 454,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -3401,7 +3395,7 @@
       }
     },
     {
-      "order": 454,
+      "order": 455,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -3410,7 +3404,7 @@
       }
     },
     {
-      "order": 455,
+      "order": 456,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -3419,7 +3413,7 @@
       }
     },
     {
-      "order": 456,
+      "order": 457,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -3428,7 +3422,7 @@
       }
     },
     {
-      "order": 457,
+      "order": 458,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -3437,7 +3431,7 @@
       }
     },
     {
-      "order": 458,
+      "order": 459,
       "kind": "entry",
       "method": "PATCH",
       "path": {
@@ -3446,18 +3440,9 @@
       }
     },
     {
-      "order": 459,
-      "kind": "entry",
-      "method": "GET",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/requests\\/([A-Za-z0-9_-]{16,80})(\\/interrupt)?$",
-        "flags": ""
-      }
-    },
-    {
       "order": 460,
       "kind": "entry",
-      "method": "POST",
+      "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/requests\\/([A-Za-z0-9_-]{16,80})(\\/interrupt)?$",
         "flags": ""
@@ -3466,17 +3451,26 @@
     {
       "order": 461,
       "kind": "entry",
-      "method": "GET",
-      "path": "/api/connectors/tools"
+      "method": "POST",
+      "path": {
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/requests\\/([A-Za-z0-9_-]{16,80})(\\/interrupt)?$",
+        "flags": ""
+      }
     },
     {
       "order": 462,
       "kind": "entry",
       "method": "GET",
-      "path": "/api/connectors"
+      "path": "/api/connectors/tools"
     },
     {
       "order": 463,
+      "kind": "entry",
+      "method": "GET",
+      "path": "/api/connectors"
+    },
+    {
+      "order": 464,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -3485,7 +3479,7 @@
       }
     },
     {
-      "order": 464,
+      "order": 465,
       "kind": "entry",
       "method": "DELETE",
       "path": {
@@ -3494,7 +3488,7 @@
       }
     },
     {
-      "order": 465,
+      "order": 466,
       "kind": "entry",
       "method": "DELETE",
       "path": {
@@ -3503,7 +3497,7 @@
       }
     },
     {
-      "order": 466,
+      "order": 467,
       "kind": "entry",
       "method": "*",
       "path": {
@@ -3512,7 +3506,7 @@
       }
     },
     {
-      "order": 467,
+      "order": 468,
       "kind": "entry",
       "method": "GET",
       "path": {
@@ -3521,7 +3515,7 @@
       }
     },
     {
-      "order": 468,
+      "order": 469,
       "kind": "entry",
       "method": "*",
       "path": {
@@ -3530,7 +3524,7 @@
       }
     },
     {
-      "order": 469,
+      "order": 470,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -3539,7 +3533,7 @@
       }
     },
     {
-      "order": 470,
+      "order": 471,
       "kind": "entry",
       "method": "POST",
       "path": {
@@ -4850,16 +4844,16 @@
       "routeOrder": 172,
       "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?$",
         "flags": ""
       }
     },
     {
       "order": 169,
       "routeOrder": 173,
-      "method": "PUT",
+      "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/status$",
         "flags": ""
       }
     },
@@ -4868,7 +4862,7 @@
       "routeOrder": 174,
       "method": "POST",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/reviewed$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/core\\/refresh$",
         "flags": ""
       }
     },
@@ -4877,127 +4871,121 @@
       "routeOrder": 175,
       "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/file$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/items$",
         "flags": ""
       }
     },
     {
       "order": 172,
       "routeOrder": 176,
-      "method": "PUT",
+      "method": "PATCH",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/file$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/items\\/([^/]+)$",
         "flags": ""
       }
     },
     {
       "order": 173,
-      "routeOrder": 176,
-      "method": "DELETE",
+      "routeOrder": 177,
+      "method": "PUT",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/file$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/items\\/([^/]+)$",
         "flags": ""
       }
     },
     {
       "order": 174,
-      "routeOrder": 177,
-      "method": "GET",
+      "routeOrder": 178,
+      "method": "DELETE",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/mine$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/items\\/([^/]+)$",
         "flags": ""
       }
     },
     {
       "order": 175,
-      "routeOrder": 178,
+      "routeOrder": 179,
       "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/mine\\/file$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/documents$",
         "flags": ""
       }
     },
     {
       "order": 176,
-      "routeOrder": 179,
-      "method": "PUT",
+      "routeOrder": 180,
+      "method": "POST",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/mine\\/file$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/documents$",
         "flags": ""
       }
     },
     {
       "order": 177,
-      "routeOrder": 179,
-      "method": "DELETE",
+      "routeOrder": 181,
+      "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/mine\\/file$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/documents\\/([^/]+)$",
         "flags": ""
       }
     },
     {
       "order": 178,
-      "routeOrder": 180,
-      "method": "*",
+      "routeOrder": 182,
+      "method": "PUT",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/mine\\/file$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/documents\\/([^/]+)$",
         "flags": ""
       }
     },
     {
       "order": 179,
-      "routeOrder": 181,
-      "method": "GET",
+      "routeOrder": 183,
+      "method": "DELETE",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/thread\\/([\\w-]+)$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/documents\\/([^/]+)$",
         "flags": ""
       }
     },
     {
       "order": 180,
-      "routeOrder": 182,
-      "method": "PUT",
+      "routeOrder": 184,
+      "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/thread\\/([\\w-]+)$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/export$",
         "flags": ""
       }
     },
     {
       "order": 181,
-      "routeOrder": 182,
-      "method": "DELETE",
+      "routeOrder": 185,
+      "method": "POST",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/thread\\/([\\w-]+)$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?\\/import$",
         "flags": ""
       }
     },
     {
       "order": 182,
-      "routeOrder": 183,
+      "routeOrder": 186,
       "method": "GET",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/journal$",
-        "flags": ""
-      }
+      "path": "/api/profile/about-me"
     },
     {
       "order": 183,
-      "routeOrder": 184,
-      "method": "POST",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/journal\\/([\\w-]+)\\/revert$",
-        "flags": ""
-      }
+      "routeOrder": 187,
+      "method": "PUT",
+      "path": "/api/profile/about-me"
     },
     {
       "order": 184,
-      "routeOrder": 185,
+      "routeOrder": 188,
       "method": "GET",
       "path": "/api/profile/learned"
     },
     {
       "order": 185,
-      "routeOrder": 186,
+      "routeOrder": 189,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/profile\\/learned\\/([\\w-]+)\\/remove$",
@@ -5006,77 +4994,77 @@
     },
     {
       "order": 186,
-      "routeOrder": 187,
-      "method": "GET",
+      "routeOrder": 190,
+      "method": "*",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/upkeep$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory(\\/mine)?$",
         "flags": ""
       }
     },
     {
       "order": 187,
-      "routeOrder": 188,
-      "method": "POST",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/tidy$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 188,
-      "routeOrder": 189,
-      "method": "POST",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/memory\\/open$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 189,
-      "routeOrder": 190,
+      "routeOrder": 191,
       "method": "GET",
       "path": "/api/memory/helper"
     },
     {
-      "order": 190,
-      "routeOrder": 191,
+      "order": 188,
+      "routeOrder": 192,
       "method": "GET",
       "path": "/api/memory/helper/logs"
     },
     {
-      "order": 191,
-      "routeOrder": 192,
+      "order": 189,
+      "routeOrder": 193,
       "method": "POST",
       "path": "/api/memory/helper/start"
     },
     {
-      "order": 192,
-      "routeOrder": 193,
+      "order": 190,
+      "routeOrder": 194,
       "method": "POST",
       "path": "/api/memory/helper/stop"
     },
     {
-      "order": 193,
-      "routeOrder": 194,
+      "order": 191,
+      "routeOrder": 195,
       "method": "POST",
       "path": "/api/memory/helper/restart"
     },
     {
-      "order": 194,
-      "routeOrder": 195,
+      "order": 192,
+      "routeOrder": 196,
       "method": "POST",
       "path": "/api/memory/helper/export"
     },
     {
-      "order": 195,
-      "routeOrder": 196,
+      "order": 193,
+      "routeOrder": 197,
       "method": "POST",
       "path": "/api/memory/helper/reset"
     },
     {
-      "order": 196,
-      "routeOrder": 197,
+      "order": 194,
+      "routeOrder": 198,
       "method": "GET",
+      "path": {
+        "regex": "^\\/api\\/bot-moves\\/([\\w-]{1,128})$",
+        "flags": "u"
+      }
+    },
+    {
+      "order": 195,
+      "routeOrder": 199,
+      "method": "DELETE",
+      "path": {
+        "regex": "^\\/api\\/bot-moves\\/([\\w-]{1,128})$",
+        "flags": "u"
+      }
+    },
+    {
+      "order": 196,
+      "routeOrder": 200,
+      "method": "POST",
       "path": {
         "regex": "^\\/api\\/bot-moves\\/([\\w-]{1,128})$",
         "flags": "u"
@@ -5084,8 +5072,8 @@
     },
     {
       "order": 197,
-      "routeOrder": 198,
-      "method": "DELETE",
+      "routeOrder": 201,
+      "method": "*",
       "path": {
         "regex": "^\\/api\\/bot-moves\\/([\\w-]{1,128})$",
         "flags": "u"
@@ -5093,115 +5081,97 @@
     },
     {
       "order": 198,
-      "routeOrder": 199,
-      "method": "POST",
-      "path": {
-        "regex": "^\\/api\\/bot-moves\\/([\\w-]{1,128})$",
-        "flags": "u"
-      }
-    },
-    {
-      "order": 199,
-      "routeOrder": 200,
-      "method": "*",
-      "path": {
-        "regex": "^\\/api\\/bot-moves\\/([\\w-]{1,128})$",
-        "flags": "u"
-      }
-    },
-    {
-      "order": 200,
-      "routeOrder": 201,
+      "routeOrder": 202,
       "method": "GET",
       "path": "/api/decider/models"
     },
     {
-      "order": 201,
-      "routeOrder": 202,
+      "order": 199,
+      "routeOrder": 203,
       "method": "POST",
       "path": "/api/decider/test"
     },
     {
-      "order": 202,
-      "routeOrder": 203,
+      "order": 200,
+      "routeOrder": 204,
       "method": "POST",
       "path": "/api/bot-defaults/avatar"
     },
     {
-      "order": 203,
-      "routeOrder": 204,
+      "order": 201,
+      "routeOrder": 205,
       "method": "GET",
       "path": "/api/images/openrouter-models"
     },
     {
-      "order": 204,
-      "routeOrder": 205,
+      "order": 202,
+      "routeOrder": 206,
       "method": "GET",
       "path": "/api/images/modelgo-models"
     },
     {
-      "order": 205,
-      "routeOrder": 206,
+      "order": 203,
+      "routeOrder": 207,
       "method": "POST",
       "path": "/api/images/test"
     },
     {
-      "order": 206,
-      "routeOrder": 207,
+      "order": 204,
+      "routeOrder": 208,
       "method": "GET",
       "path": "/api/videos/models"
     },
     {
-      "order": 207,
-      "routeOrder": 208,
+      "order": 205,
+      "routeOrder": 209,
       "method": "POST",
       "path": "/api/videos/test"
     },
     {
-      "order": 208,
-      "routeOrder": 209,
+      "order": 206,
+      "routeOrder": 210,
       "method": "GET",
       "path": "/api/media/models"
     },
     {
-      "order": 209,
-      "routeOrder": 210,
+      "order": 207,
+      "routeOrder": 211,
       "method": "POST",
       "path": "/api/tts/prepare"
     },
     {
-      "order": 210,
-      "routeOrder": 211,
+      "order": 208,
+      "routeOrder": 212,
       "method": "GET",
       "path": "/api/tts/voices"
     },
     {
-      "order": 211,
-      "routeOrder": 212,
+      "order": 209,
+      "routeOrder": 213,
       "method": "POST",
       "path": "/api/tts/voices/add"
     },
     {
-      "order": 212,
-      "routeOrder": 213,
+      "order": 210,
+      "routeOrder": 214,
       "method": "POST",
       "path": "/api/tts/speak"
     },
     {
-      "order": 213,
-      "routeOrder": 214,
+      "order": 211,
+      "routeOrder": 215,
       "method": "POST",
       "path": "/api/tts/transcribe"
     },
     {
-      "order": 214,
-      "routeOrder": 215,
+      "order": 212,
+      "routeOrder": 216,
       "method": "POST",
       "path": "/api/helpers/suggestion/not-now"
     },
     {
-      "order": 215,
-      "routeOrder": 216,
+      "order": 213,
+      "routeOrder": 217,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/setup-request$",
@@ -5209,8 +5179,8 @@
       }
     },
     {
-      "order": 216,
-      "routeOrder": 217,
+      "order": 214,
+      "routeOrder": 218,
       "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/setup-request$",
@@ -5218,26 +5188,26 @@
       }
     },
     {
-      "order": 217,
-      "routeOrder": 218,
+      "order": 215,
+      "routeOrder": 219,
       "method": "GET",
       "path": "/api/notifications"
     },
     {
-      "order": 218,
-      "routeOrder": 219,
+      "order": 216,
+      "routeOrder": 220,
       "method": "POST",
       "path": "/api/notifications/read-all"
     },
     {
-      "order": 219,
-      "routeOrder": 220,
+      "order": 217,
+      "routeOrder": 221,
       "method": "POST",
       "path": "/api/notifications/clear"
     },
     {
-      "order": 220,
-      "routeOrder": 221,
+      "order": 218,
+      "routeOrder": 222,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/notifications\\/([\\w-]+)\\/read$",
@@ -5245,236 +5215,236 @@
       }
     },
     {
-      "order": 221,
-      "routeOrder": 222,
+      "order": 219,
+      "routeOrder": 223,
       "method": "GET",
       "path": "/api/updates/server"
     },
     {
-      "order": 222,
-      "routeOrder": 223,
+      "order": 220,
+      "routeOrder": 224,
       "method": "POST",
       "path": "/api/updates/server"
     },
     {
-      "order": 223,
-      "routeOrder": 224,
+      "order": 221,
+      "routeOrder": 225,
       "method": "GET",
       "path": "/api/updates/check"
     },
     {
-      "order": 224,
-      "routeOrder": 225,
+      "order": 222,
+      "routeOrder": 226,
       "method": "GET",
       "path": "/api/seats"
     },
     {
-      "order": 225,
-      "routeOrder": 226,
+      "order": 223,
+      "routeOrder": 227,
       "method": "GET",
       "path": "/api/time-zone"
     },
     {
-      "order": 226,
-      "routeOrder": 227,
+      "order": 224,
+      "routeOrder": 228,
       "method": "PUT",
       "path": "/api/time-zone"
     },
     {
-      "order": 227,
-      "routeOrder": 228,
+      "order": 225,
+      "routeOrder": 229,
       "method": "GET",
+      "path": "/api/needs-you"
+    },
+    {
+      "order": 226,
+      "routeOrder": 230,
+      "method": "GET",
+      "path": "/api/today"
+    },
+    {
+      "order": 227,
+      "routeOrder": 231,
+      "method": "*",
       "path": "/api/needs-you"
     },
     {
       "order": 228,
-      "routeOrder": 229,
-      "method": "GET",
+      "routeOrder": 232,
+      "method": "*",
       "path": "/api/today"
     },
     {
       "order": 229,
-      "routeOrder": 230,
-      "method": "*",
-      "path": "/api/needs-you"
+      "routeOrder": 233,
+      "method": "GET",
+      "path": "/api/inbox"
     },
     {
       "order": 230,
-      "routeOrder": 231,
+      "routeOrder": 234,
       "method": "*",
-      "path": "/api/today"
+      "path": "/api/inbox"
     },
     {
       "order": 231,
-      "routeOrder": 232,
+      "routeOrder": 235,
       "method": "GET",
-      "path": "/api/inbox"
+      "path": "/api/inbox/count"
     },
     {
       "order": 232,
-      "routeOrder": 233,
+      "routeOrder": 236,
       "method": "*",
-      "path": "/api/inbox"
+      "path": "/api/inbox/count"
     },
     {
       "order": 233,
-      "routeOrder": 234,
-      "method": "GET",
-      "path": "/api/inbox/count"
+      "routeOrder": 237,
+      "method": "POST",
+      "path": "/api/inbox/read-all"
     },
     {
       "order": 234,
-      "routeOrder": 235,
+      "routeOrder": 238,
       "method": "*",
-      "path": "/api/inbox/count"
+      "path": "/api/inbox/read-all"
     },
     {
       "order": 235,
-      "routeOrder": 236,
+      "routeOrder": 239,
       "method": "POST",
-      "path": "/api/inbox/read-all"
+      "path": {
+        "regex": "^\\/api\\/inbox\\/([\\w-]+)\\/(read|unread|done)$",
+        "flags": ""
+      }
     },
     {
       "order": 236,
-      "routeOrder": 237,
+      "routeOrder": 240,
       "method": "*",
-      "path": "/api/inbox/read-all"
+      "path": {
+        "regex": "^\\/api\\/inbox\\/([\\w-]+)\\/(read|unread|done)$",
+        "flags": ""
+      }
     },
     {
       "order": 237,
-      "routeOrder": 238,
-      "method": "POST",
-      "path": {
-        "regex": "^\\/api\\/inbox\\/([\\w-]+)\\/(read|unread|done)$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 238,
-      "routeOrder": 239,
-      "method": "*",
-      "path": {
-        "regex": "^\\/api\\/inbox\\/([\\w-]+)\\/(read|unread|done)$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 239,
-      "routeOrder": 240,
+      "routeOrder": 241,
       "method": "GET",
       "path": "/api/section-context"
     },
     {
-      "order": 240,
-      "routeOrder": 241,
+      "order": 238,
+      "routeOrder": 242,
       "method": "PUT",
       "path": "/api/section-context"
     },
     {
-      "order": 241,
-      "routeOrder": 243,
+      "order": 239,
+      "routeOrder": 244,
       "method": "GET",
       "path": "/api/sidebar-sections"
     },
     {
-      "order": 242,
-      "routeOrder": 244,
+      "order": 240,
+      "routeOrder": 245,
       "method": "GET",
       "path": "/api/sidebar-sections/meta"
     },
     {
-      "order": 243,
-      "routeOrder": 245,
+      "order": 241,
+      "routeOrder": 246,
       "method": "PUT",
       "path": "/api/sidebar-sections/members"
     },
     {
-      "order": 244,
-      "routeOrder": 246,
+      "order": 242,
+      "routeOrder": 247,
       "method": "PUT",
       "path": "/api/sidebar-sections/defaults"
     },
     {
-      "order": 245,
-      "routeOrder": 247,
+      "order": 243,
+      "routeOrder": 248,
       "method": "PUT",
       "path": "/api/sidebar-sections/coordination"
     },
     {
-      "order": 246,
-      "routeOrder": 248,
+      "order": 244,
+      "routeOrder": 249,
       "method": "PUT",
       "path": "/api/sidebar-sections/order"
     },
     {
-      "order": 247,
-      "routeOrder": 249,
+      "order": 245,
+      "routeOrder": 250,
       "method": "PATCH",
       "path": "/api/sidebar-sections"
     },
     {
-      "order": 248,
-      "routeOrder": 250,
+      "order": 246,
+      "routeOrder": 251,
       "method": "DELETE",
       "path": "/api/sidebar-sections"
     },
     {
-      "order": 249,
-      "routeOrder": 251,
+      "order": 247,
+      "routeOrder": 252,
       "method": "PUT",
       "path": "/api/sidebar-sections"
     },
     {
-      "order": 250,
-      "routeOrder": 252,
+      "order": 248,
+      "routeOrder": 253,
       "method": "PUT",
       "path": "/api/sidebar-sections/bots"
     },
     {
-      "order": 251,
-      "routeOrder": 253,
+      "order": 249,
+      "routeOrder": 254,
       "method": "POST",
       "path": "/api/sidebar-sections"
     },
     {
-      "order": 252,
-      "routeOrder": 255,
+      "order": 250,
+      "routeOrder": 256,
       "method": "POST",
       "path": "/api/presence/active"
     },
     {
-      "order": 253,
-      "routeOrder": 256,
+      "order": 251,
+      "routeOrder": 257,
       "method": "*",
       "path": "/api/me"
     },
     {
-      "order": 254,
-      "routeOrder": 257,
+      "order": 252,
+      "routeOrder": 258,
       "method": "*",
       "path": "/api/me/welcome"
     },
     {
-      "order": 255,
-      "routeOrder": 258,
+      "order": 253,
+      "routeOrder": 259,
       "method": "*",
       "path": "/api/share/addresses"
     },
     {
-      "order": 256,
-      "routeOrder": 259,
+      "order": 254,
+      "routeOrder": 260,
       "method": "*",
       "path": "/api/share/link"
     },
     {
-      "order": 257,
-      "routeOrder": 260,
+      "order": 255,
+      "routeOrder": 261,
       "method": "*",
       "path": "/api/team/connection-scopes"
     },
     {
-      "order": 258,
-      "routeOrder": 261,
+      "order": 256,
+      "routeOrder": 262,
       "method": "*",
       "path": {
         "regex": "^\\/api\\/team\\/my-connections(?:\\/.*)?$",
@@ -5482,8 +5452,8 @@
       }
     },
     {
-      "order": 259,
-      "routeOrder": 262,
+      "order": 257,
+      "routeOrder": 263,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/sign-in-cards\\/([\\w-]+)\\/save-login$",
@@ -5491,8 +5461,8 @@
       }
     },
     {
-      "order": 260,
-      "routeOrder": 263,
+      "order": 258,
+      "routeOrder": 264,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/sign-in-cards\\/([\\w-]+)\\/saved-logins$",
@@ -5500,8 +5470,8 @@
       }
     },
     {
-      "order": 261,
-      "routeOrder": 264,
+      "order": 259,
+      "routeOrder": 265,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/sign-in-cards\\/([\\w-]+)\\/save-login$",
@@ -5509,8 +5479,8 @@
       }
     },
     {
-      "order": 262,
-      "routeOrder": 265,
+      "order": 260,
+      "routeOrder": 266,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/sign-in-cards\\/([\\w-]+)\\/use-login$",
@@ -5518,8 +5488,8 @@
       }
     },
     {
-      "order": 263,
-      "routeOrder": 266,
+      "order": 261,
+      "routeOrder": 267,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/sign-in-cards\\/([\\w-]+)\\/(done|cancel)$",
@@ -5527,56 +5497,56 @@
       }
     },
     {
-      "order": 264,
-      "routeOrder": 267,
+      "order": 262,
+      "routeOrder": 268,
       "method": "GET",
       "path": "/api/connectors/suggestions"
     },
     {
-      "order": 265,
-      "routeOrder": 268,
+      "order": 263,
+      "routeOrder": 269,
       "method": "POST",
       "path": "/api/connectors/suggestions/pick"
     },
     {
-      "order": 266,
-      "routeOrder": 269,
+      "order": 264,
+      "routeOrder": 270,
       "method": "GET",
       "path": "/api/connectors/catalog"
     },
     {
-      "order": 267,
-      "routeOrder": 270,
+      "order": 265,
+      "routeOrder": 271,
       "method": "GET",
       "path": "/api/connectors/connected"
     },
     {
-      "order": 268,
-      "routeOrder": 271,
+      "order": 266,
+      "routeOrder": 272,
       "method": "GET",
       "path": "/api/connectors/composio-users"
+    },
+    {
+      "order": 267,
+      "routeOrder": 273,
+      "method": "POST",
+      "path": "/api/connectors/composio-users"
+    },
+    {
+      "order": 268,
+      "routeOrder": 274,
+      "method": "GET",
+      "path": "/api/github/sign-in"
     },
     {
       "order": 269,
-      "routeOrder": 272,
-      "method": "POST",
-      "path": "/api/connectors/composio-users"
+      "routeOrder": 275,
+      "method": "*",
+      "path": "/api/github/sign-in"
     },
     {
       "order": 270,
-      "routeOrder": 273,
-      "method": "GET",
-      "path": "/api/github/sign-in"
-    },
-    {
-      "order": 271,
-      "routeOrder": 274,
-      "method": "*",
-      "path": "/api/github/sign-in"
-    },
-    {
-      "order": 272,
-      "routeOrder": 275,
+      "routeOrder": 276,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/github\\/sign-in\\/(.*)$",
@@ -5584,8 +5554,8 @@
       }
     },
     {
-      "order": 273,
-      "routeOrder": 276,
+      "order": 271,
+      "routeOrder": 277,
       "method": "*",
       "path": {
         "regex": "^\\/api\\/github\\/sign-in\\/(.*)$",
@@ -5593,8 +5563,8 @@
       }
     },
     {
-      "order": 274,
-      "routeOrder": 278,
+      "order": 272,
+      "routeOrder": 279,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/holds$",
@@ -5602,26 +5572,26 @@
       }
     },
     {
-      "order": 275,
-      "routeOrder": 279,
+      "order": 273,
+      "routeOrder": 280,
       "method": "POST",
       "path": "/api/groups"
     },
     {
-      "order": 276,
-      "routeOrder": 280,
+      "order": 274,
+      "routeOrder": 281,
       "method": "POST",
       "path": "/api/groups/default"
     },
     {
-      "order": 277,
-      "routeOrder": 281,
+      "order": 275,
+      "routeOrder": 282,
       "method": "POST",
       "path": "/api/groups/cross-department"
     },
     {
-      "order": 278,
-      "routeOrder": 282,
+      "order": 276,
+      "routeOrder": 283,
       "method": "PATCH",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/setup$",
@@ -5629,8 +5599,8 @@
       }
     },
     {
-      "order": 279,
-      "routeOrder": 283,
+      "order": 277,
+      "routeOrder": 284,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/([\\w-]+)\\/forks$",
@@ -5638,8 +5608,8 @@
       }
     },
     {
-      "order": 280,
-      "routeOrder": 284,
+      "order": 278,
+      "routeOrder": 285,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks$",
@@ -5647,8 +5617,8 @@
       }
     },
     {
-      "order": 281,
-      "routeOrder": 285,
+      "order": 279,
+      "routeOrder": 286,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/threads\\/summary$",
@@ -5656,8 +5626,8 @@
       }
     },
     {
-      "order": 282,
-      "routeOrder": 286,
+      "order": 280,
+      "routeOrder": 287,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/delete$",
@@ -5665,8 +5635,8 @@
       }
     },
     {
-      "order": 283,
-      "routeOrder": 287,
+      "order": 281,
+      "routeOrder": 288,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/([\\w-]+)\\/owners$",
@@ -5674,9 +5644,27 @@
       }
     },
     {
-      "order": 284,
-      "routeOrder": 288,
+      "order": 282,
+      "routeOrder": 289,
       "method": "POST",
+      "path": {
+        "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 283,
+      "routeOrder": 290,
+      "method": "PATCH",
+      "path": {
+        "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 284,
+      "routeOrder": 291,
+      "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
         "flags": ""
@@ -5684,25 +5672,7 @@
     },
     {
       "order": 285,
-      "routeOrder": 289,
-      "method": "PATCH",
-      "path": {
-        "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 286,
-      "routeOrder": 290,
-      "method": "DELETE",
-      "path": {
-        "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 287,
-      "routeOrder": 291,
+      "routeOrder": 292,
       "method": "PATCH",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)$",
@@ -5710,8 +5680,8 @@
       }
     },
     {
-      "order": 288,
-      "routeOrder": 292,
+      "order": 286,
+      "routeOrder": 293,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/read$",
@@ -5719,8 +5689,8 @@
       }
     },
     {
-      "order": 289,
-      "routeOrder": 293,
+      "order": 287,
+      "routeOrder": 294,
       "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)$",
@@ -5728,8 +5698,8 @@
       }
     },
     {
-      "order": 290,
-      "routeOrder": 294,
+      "order": 288,
+      "routeOrder": 295,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/messages$",
@@ -5737,8 +5707,8 @@
       }
     },
     {
-      "order": 291,
-      "routeOrder": 295,
+      "order": 289,
+      "routeOrder": 296,
       "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/queue\\/([\\w-]+)$",
@@ -5746,8 +5716,8 @@
       }
     },
     {
-      "order": 292,
-      "routeOrder": 296,
+      "order": 290,
+      "routeOrder": 297,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/queue\\/([\\w-]+)\\/steer$",
@@ -5755,8 +5725,8 @@
       }
     },
     {
-      "order": 293,
-      "routeOrder": 297,
+      "order": 291,
+      "routeOrder": 298,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/members\\/([\\w-]+)\\/compact$",
@@ -5764,8 +5734,8 @@
       }
     },
     {
-      "order": 294,
-      "routeOrder": 298,
+      "order": 292,
+      "routeOrder": 299,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/groups\\/([\\w-]+)\\/interrupt$",
@@ -5773,8 +5743,8 @@
       }
     },
     {
-      "order": 295,
-      "routeOrder": 299,
+      "order": 293,
+      "routeOrder": 300,
       "method": "PATCH",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/projects\\/order$",
@@ -5782,8 +5752,8 @@
       }
     },
     {
-      "order": 296,
-      "routeOrder": 300,
+      "order": 294,
+      "routeOrder": 301,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/projects$",
@@ -5791,8 +5761,8 @@
       }
     },
     {
-      "order": 297,
-      "routeOrder": 301,
+      "order": 295,
+      "routeOrder": 302,
       "method": "PATCH",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/projects\\/([\\w-]+)$",
@@ -5800,8 +5770,8 @@
       }
     },
     {
-      "order": 298,
-      "routeOrder": 302,
+      "order": 296,
+      "routeOrder": 303,
       "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/projects\\/([\\w-]+)$",
@@ -5809,8 +5779,8 @@
       }
     },
     {
-      "order": 299,
-      "routeOrder": 303,
+      "order": 297,
+      "routeOrder": 304,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)\\/forks$",
@@ -5818,8 +5788,8 @@
       }
     },
     {
-      "order": 300,
-      "routeOrder": 304,
+      "order": 298,
+      "routeOrder": 305,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks$",
@@ -5827,8 +5797,8 @@
       }
     },
     {
-      "order": 301,
-      "routeOrder": 305,
+      "order": 299,
+      "routeOrder": 306,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/delete$",
@@ -5836,9 +5806,27 @@
       }
     },
     {
-      "order": 302,
-      "routeOrder": 306,
+      "order": 300,
+      "routeOrder": 307,
       "method": "POST",
+      "path": {
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 301,
+      "routeOrder": 308,
+      "method": "PATCH",
+      "path": {
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 302,
+      "routeOrder": 309,
+      "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
         "flags": ""
@@ -5846,25 +5834,7 @@
     },
     {
       "order": 303,
-      "routeOrder": 307,
-      "method": "PATCH",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 304,
-      "routeOrder": 308,
-      "method": "DELETE",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 305,
-      "routeOrder": 309,
+      "routeOrder": 310,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)\\/title$",
@@ -5872,14 +5842,14 @@
       }
     },
     {
-      "order": 306,
-      "routeOrder": 310,
+      "order": 304,
+      "routeOrder": 311,
       "method": "GET",
       "path": "/api/share/library"
     },
     {
-      "order": 307,
-      "routeOrder": 311,
+      "order": 305,
+      "routeOrder": 312,
       "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/share\\/library\\/([a-z0-9][a-z0-9-]{0,47})$",
@@ -5887,27 +5857,45 @@
       }
     },
     {
-      "order": 308,
-      "routeOrder": 312,
+      "order": 306,
+      "routeOrder": 313,
       "method": "GET",
       "path": "/api/share/github"
     },
     {
-      "order": 309,
-      "routeOrder": 313,
+      "order": 307,
+      "routeOrder": 314,
       "method": "POST",
       "path": "/api/share/export"
     },
     {
-      "order": 310,
-      "routeOrder": 314,
+      "order": 308,
+      "routeOrder": 315,
       "method": "POST",
       "path": "/api/share/import"
     },
     {
-      "order": 311,
-      "routeOrder": 315,
+      "order": 309,
+      "routeOrder": 316,
       "method": "GET",
+      "path": {
+        "regex": "^\\/api\\/share\\/([a-f0-9]{16})(\\/publish|\\/publish-repo|\\/library|\\/save|\\/download)?$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 310,
+      "routeOrder": 317,
+      "method": "DELETE",
+      "path": {
+        "regex": "^\\/api\\/share\\/([a-f0-9]{16})(\\/publish|\\/publish-repo|\\/library|\\/save|\\/download)?$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 311,
+      "routeOrder": 318,
+      "method": "POST",
       "path": {
         "regex": "^\\/api\\/share\\/([a-f0-9]{16})(\\/publish|\\/publish-repo|\\/library|\\/save|\\/download)?$",
         "flags": ""
@@ -5915,37 +5903,19 @@
     },
     {
       "order": 312,
-      "routeOrder": 316,
-      "method": "DELETE",
-      "path": {
-        "regex": "^\\/api\\/share\\/([a-f0-9]{16})(\\/publish|\\/publish-repo|\\/library|\\/save|\\/download)?$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 313,
-      "routeOrder": 317,
-      "method": "POST",
-      "path": {
-        "regex": "^\\/api\\/share\\/([a-f0-9]{16})(\\/publish|\\/publish-repo|\\/library|\\/save|\\/download)?$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 314,
-      "routeOrder": 318,
+      "routeOrder": 319,
       "method": "GET",
       "path": "/api/browser-sites"
     },
     {
-      "order": 315,
-      "routeOrder": 319,
+      "order": 313,
+      "routeOrder": 320,
       "method": "POST",
       "path": "/api/browser-sites/sign-out"
     },
     {
-      "order": 316,
-      "routeOrder": 320,
+      "order": 314,
+      "routeOrder": 321,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/threads\\/([\\w-]+)\\/evidence$",
@@ -5953,8 +5923,8 @@
       }
     },
     {
-      "order": 317,
-      "routeOrder": 321,
+      "order": 315,
+      "routeOrder": 322,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/threads\\/([\\w-]+)\\/evidence\\.tar$",
@@ -5962,8 +5932,8 @@
       }
     },
     {
-      "order": 318,
-      "routeOrder": 322,
+      "order": 316,
+      "routeOrder": 323,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/threads\\/([\\w-]+)\\/evidence\\/([A-Za-z0-9-]{8,64})\\/(step-\\d{6,12}\\.jpg)$",
@@ -5971,14 +5941,14 @@
       }
     },
     {
-      "order": 319,
-      "routeOrder": 323,
+      "order": 317,
+      "routeOrder": 324,
       "method": "*",
       "path": "/api/logins"
     },
     {
-      "order": 320,
-      "routeOrder": 324,
+      "order": 318,
+      "routeOrder": 325,
       "method": "*",
       "path": {
         "regex": "^\\/api\\/logins\\/",
@@ -5986,14 +5956,14 @@
       }
     },
     {
-      "order": 321,
-      "routeOrder": 325,
+      "order": 319,
+      "routeOrder": 326,
       "method": "*",
       "path": "/api/vault"
     },
     {
-      "order": 322,
-      "routeOrder": 326,
+      "order": 320,
+      "routeOrder": 327,
       "method": "*",
       "path": {
         "regex": "^\\/api\\/vault\\/",
@@ -6001,32 +5971,32 @@
       }
     },
     {
-      "order": 323,
-      "routeOrder": 327,
+      "order": 321,
+      "routeOrder": 328,
       "method": "GET",
       "path": "/api/published-apps"
     },
     {
-      "order": 324,
-      "routeOrder": 328,
+      "order": 322,
+      "routeOrder": 329,
       "method": "GET",
       "path": "/api/published-apps/framing"
     },
     {
-      "order": 325,
-      "routeOrder": 329,
+      "order": 323,
+      "routeOrder": 330,
       "method": "POST",
       "path": "/api/published-apps/delete"
     },
     {
-      "order": 326,
-      "routeOrder": 330,
+      "order": 324,
+      "routeOrder": 331,
       "method": "GET",
       "path": "/api/usage/traces"
     },
     {
-      "order": 327,
-      "routeOrder": 331,
+      "order": 325,
+      "routeOrder": 332,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/usage\\/traces\\/([^/]{1,600})$",
@@ -6034,26 +6004,26 @@
       }
     },
     {
-      "order": 328,
-      "routeOrder": 332,
+      "order": 326,
+      "routeOrder": 333,
       "method": "GET",
       "path": "/api/usage/insights"
     },
     {
-      "order": 329,
-      "routeOrder": 333,
+      "order": 327,
+      "routeOrder": 334,
       "method": "GET",
       "path": "/api/usage"
     },
     {
-      "order": 330,
-      "routeOrder": 334,
+      "order": 328,
+      "routeOrder": 335,
       "method": "GET",
       "path": "/api/usage.csv"
     },
     {
-      "order": 331,
-      "routeOrder": 335,
+      "order": 329,
+      "routeOrder": 336,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/threads\\/follow-model$",
@@ -6061,8 +6031,8 @@
       }
     },
     {
-      "order": 332,
-      "routeOrder": 336,
+      "order": 330,
+      "routeOrder": 337,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/threads\\/([\\w-]+)\\/undo$",
@@ -6070,8 +6040,8 @@
       }
     },
     {
-      "order": 333,
-      "routeOrder": 337,
+      "order": 331,
+      "routeOrder": 338,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/instances\\/([\\w.-]+)\\/leftover-files$",
@@ -6079,8 +6049,8 @@
       }
     },
     {
-      "order": 334,
-      "routeOrder": 338,
+      "order": 332,
+      "routeOrder": 339,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/instances\\/([\\w.-]+)\\/leftover-files\\/remove$",
@@ -6088,98 +6058,98 @@
       }
     },
     {
-      "order": 335,
-      "routeOrder": 339,
+      "order": 333,
+      "routeOrder": 340,
       "method": "POST",
       "path": "/api/instances/antigravity-accounts"
     },
     {
-      "order": 336,
-      "routeOrder": 340,
+      "order": 334,
+      "routeOrder": 341,
       "method": "GET",
       "path": "/api/config"
     },
     {
-      "order": 337,
-      "routeOrder": 341,
+      "order": 335,
+      "routeOrder": 342,
       "method": "PUT",
       "path": "/api/config"
     },
     {
-      "order": 338,
-      "routeOrder": 342,
+      "order": 336,
+      "routeOrder": 343,
       "method": "PATCH",
       "path": "/api/config"
     },
     {
-      "order": 339,
-      "routeOrder": 343,
+      "order": 337,
+      "routeOrder": 344,
       "method": "POST",
       "path": "/api/config/reload"
     },
     {
-      "order": 340,
-      "routeOrder": 344,
+      "order": 338,
+      "routeOrder": 345,
       "method": "*",
       "path": "/api/config/reload"
     },
     {
-      "order": 341,
-      "routeOrder": 345,
+      "order": 339,
+      "routeOrder": 346,
       "method": "GET",
       "path": "/api/settings/custom-domain"
     },
     {
-      "order": 342,
-      "routeOrder": 346,
+      "order": 340,
+      "routeOrder": 347,
       "method": "DELETE",
       "path": "/api/settings/custom-domain"
     },
     {
-      "order": 343,
-      "routeOrder": 347,
+      "order": 341,
+      "routeOrder": 348,
       "method": "POST",
       "path": "/api/settings/custom-domain"
     },
     {
-      "order": 344,
-      "routeOrder": 349,
+      "order": 342,
+      "routeOrder": 350,
       "method": "GET",
       "path": "/api/instances/hidden"
     },
     {
-      "order": 345,
-      "routeOrder": 350,
+      "order": 343,
+      "routeOrder": 351,
       "method": "GET",
       "path": "/api/instances"
     },
     {
-      "order": 346,
-      "routeOrder": 351,
+      "order": 344,
+      "routeOrder": 352,
       "method": "GET",
       "path": "/api/instances/ollama"
     },
     {
-      "order": 347,
-      "routeOrder": 352,
+      "order": 345,
+      "routeOrder": 353,
       "method": "GET",
       "path": "/api/health/engines"
     },
     {
-      "order": 348,
-      "routeOrder": 353,
+      "order": 346,
+      "routeOrder": 354,
       "method": "GET",
       "path": "/api/cli-candidates"
     },
     {
-      "order": 349,
-      "routeOrder": 354,
+      "order": 347,
+      "routeOrder": 355,
       "method": "POST",
       "path": "/api/cli-test"
     },
     {
-      "order": 350,
-      "routeOrder": 355,
+      "order": 348,
+      "routeOrder": 356,
       "method": "*",
       "path": {
         "regex": "^\\/api\\/instances\\/[\\s\\S]*$",
@@ -6187,20 +6157,20 @@
       }
     },
     {
-      "order": 351,
-      "routeOrder": 356,
+      "order": 349,
+      "routeOrder": 357,
       "method": "PUT",
       "path": "/api/window-prefs"
     },
     {
-      "order": 352,
-      "routeOrder": 357,
+      "order": 350,
+      "routeOrder": 358,
       "method": "GET",
       "path": "/api/mcp/servers"
     },
     {
-      "order": 353,
-      "routeOrder": 358,
+      "order": 351,
+      "routeOrder": 359,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tool-budget$",
@@ -6208,8 +6178,8 @@
       }
     },
     {
-      "order": 354,
-      "routeOrder": 359,
+      "order": 352,
+      "routeOrder": 360,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/mcp-servers$",
@@ -6217,8 +6187,8 @@
       }
     },
     {
-      "order": 355,
-      "routeOrder": 360,
+      "order": 353,
+      "routeOrder": 361,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/mcp\\/servers\\/([a-z][a-z0-9_-]{0,31})\\/test$",
@@ -6226,8 +6196,8 @@
       }
     },
     {
-      "order": 356,
-      "routeOrder": 361,
+      "order": 354,
+      "routeOrder": 362,
       "method": "*",
       "path": {
         "regex": "^\\/api\\/mcp\\/servers\\/([a-z][a-z0-9_-]{0,31})\\/(sign-in|sign-out)(?:\\/([0-9a-f-]{36}))?$",
@@ -6235,20 +6205,20 @@
       }
     },
     {
-      "order": 357,
-      "routeOrder": 362,
+      "order": 355,
+      "routeOrder": 363,
       "method": "POST",
       "path": "/api/mcp/servers"
     },
     {
-      "order": 358,
-      "routeOrder": 363,
+      "order": 356,
+      "routeOrder": 364,
       "method": "POST",
       "path": "/api/mcp/servers/import"
     },
     {
-      "order": 359,
-      "routeOrder": 364,
+      "order": 357,
+      "routeOrder": 365,
       "method": "PUT",
       "path": {
         "regex": "^\\/api\\/mcp\\/servers\\/([a-z][a-z0-9_-]{0,31})$",
@@ -6256,8 +6226,8 @@
       }
     },
     {
-      "order": 360,
-      "routeOrder": 364,
+      "order": 358,
+      "routeOrder": 365,
       "method": "PATCH",
       "path": {
         "regex": "^\\/api\\/mcp\\/servers\\/([a-z][a-z0-9_-]{0,31})$",
@@ -6265,8 +6235,8 @@
       }
     },
     {
-      "order": 361,
-      "routeOrder": 364,
+      "order": 359,
+      "routeOrder": 365,
       "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/mcp\\/servers\\/([a-z][a-z0-9_-]{0,31})$",
@@ -6274,116 +6244,116 @@
       }
     },
     {
-      "order": 362,
-      "routeOrder": 365,
+      "order": 360,
+      "routeOrder": 366,
       "method": "GET",
       "path": "/api/setup-import/grok"
     },
     {
-      "order": 363,
-      "routeOrder": 366,
+      "order": 361,
+      "routeOrder": 367,
       "method": "*",
       "path": "/api/setup-import/grok"
     },
     {
-      "order": 364,
-      "routeOrder": 367,
+      "order": 362,
+      "routeOrder": 368,
       "method": "GET",
       "path": "/api/setup-import/grok/connector"
     },
     {
-      "order": 365,
-      "routeOrder": 367,
+      "order": 363,
+      "routeOrder": 368,
       "method": "POST",
       "path": "/api/setup-import/grok/connector"
     },
     {
-      "order": 366,
-      "routeOrder": 367,
+      "order": 364,
+      "routeOrder": 368,
       "method": "DELETE",
       "path": "/api/setup-import/grok/connector"
     },
     {
-      "order": 367,
-      "routeOrder": 368,
+      "order": 365,
+      "routeOrder": 369,
       "method": "*",
       "path": "/api/setup-import/grok/connector"
     },
     {
-      "order": 368,
-      "routeOrder": 369,
+      "order": 366,
+      "routeOrder": 370,
       "method": "POST",
       "path": "/api/setup-import/grok/history"
+    },
+    {
+      "order": 367,
+      "routeOrder": 371,
+      "method": "*",
+      "path": "/api/setup-import/grok/history"
+    },
+    {
+      "order": 368,
+      "routeOrder": 372,
+      "method": "POST",
+      "path": "/api/setup-import/grok/assets"
     },
     {
       "order": 369,
-      "routeOrder": 370,
+      "routeOrder": 373,
       "method": "*",
-      "path": "/api/setup-import/grok/history"
+      "path": "/api/setup-import/grok/assets"
     },
     {
       "order": 370,
-      "routeOrder": 371,
-      "method": "POST",
-      "path": "/api/setup-import/grok/assets"
+      "routeOrder": 374,
+      "method": "GET",
+      "path": "/api/setup-import"
     },
     {
       "order": 371,
-      "routeOrder": 372,
-      "method": "*",
-      "path": "/api/setup-import/grok/assets"
+      "routeOrder": 374,
+      "method": "POST",
+      "path": "/api/setup-import"
     },
     {
       "order": 372,
-      "routeOrder": 373,
-      "method": "GET",
+      "routeOrder": 375,
+      "method": "*",
       "path": "/api/setup-import"
     },
     {
       "order": 373,
-      "routeOrder": 373,
-      "method": "POST",
-      "path": "/api/setup-import"
-    },
-    {
-      "order": 374,
-      "routeOrder": 374,
-      "method": "*",
-      "path": "/api/setup-import"
-    },
-    {
-      "order": 375,
-      "routeOrder": 375,
+      "routeOrder": 376,
       "method": "GET",
       "path": "/api/computers/usage"
     },
     {
-      "order": 376,
-      "routeOrder": 376,
+      "order": 374,
+      "routeOrder": 377,
       "method": "GET",
       "path": "/api/computers/frames"
     },
     {
-      "order": 377,
-      "routeOrder": 377,
+      "order": 375,
+      "routeOrder": 378,
       "method": "GET",
       "path": "/api/computers/bots"
     },
     {
-      "order": 378,
-      "routeOrder": 378,
+      "order": 376,
+      "routeOrder": 379,
       "method": "GET",
       "path": "/api/computers/browsing"
     },
     {
-      "order": 379,
-      "routeOrder": 379,
+      "order": 377,
+      "routeOrder": 380,
       "method": "GET",
       "path": "/api/team-computers"
     },
     {
-      "order": 380,
-      "routeOrder": 380,
+      "order": 378,
+      "routeOrder": 381,
       "method": "*",
       "path": {
         "regex": "^\\/api\\/team-computers(?:\\/([\\w-]+)(?:\\/(provision|join|sleep|control))?)?$",
@@ -6391,14 +6361,14 @@
       }
     },
     {
-      "order": 381,
-      "routeOrder": 381,
+      "order": 379,
+      "routeOrder": 382,
       "method": "GET",
       "path": "/api/computers/boxes"
     },
     {
-      "order": 382,
-      "routeOrder": 382,
+      "order": 380,
+      "routeOrder": 383,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/computers\\/boxes\\/([\\w-]+)\\/(sleep|delete)$",
@@ -6406,14 +6376,14 @@
       }
     },
     {
-      "order": 383,
-      "routeOrder": 383,
+      "order": 381,
+      "routeOrder": 384,
       "method": "GET",
       "path": "/api/computers/vps"
     },
     {
-      "order": 384,
-      "routeOrder": 384,
+      "order": 382,
+      "routeOrder": 385,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/computers\\/vps\\/([\\w-]+)\\/remove$",
@@ -6421,20 +6391,20 @@
       }
     },
     {
-      "order": 385,
-      "routeOrder": 385,
+      "order": 383,
+      "routeOrder": 386,
       "method": "GET",
       "path": "/api/local-computer"
     },
     {
-      "order": 386,
-      "routeOrder": 386,
+      "order": 384,
+      "routeOrder": 387,
       "method": "GET",
       "path": "/api/local-computer/instances"
     },
     {
-      "order": 387,
-      "routeOrder": 387,
+      "order": 385,
+      "routeOrder": 388,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/local-computer\\/(pull|run|start|stop|remove)$",
@@ -6442,14 +6412,14 @@
       }
     },
     {
-      "order": 388,
-      "routeOrder": 388,
+      "order": 386,
+      "routeOrder": 389,
       "method": "POST",
       "path": "/api/local-computer/screenshot"
     },
     {
-      "order": 389,
-      "routeOrder": 389,
+      "order": 387,
+      "routeOrder": 390,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/local-computer$",
@@ -6457,8 +6427,8 @@
       }
     },
     {
-      "order": 390,
-      "routeOrder": 390,
+      "order": 388,
+      "routeOrder": 391,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/local-computer\\/(run|start|stop|remove)$",
@@ -6466,8 +6436,8 @@
       }
     },
     {
-      "order": 391,
-      "routeOrder": 391,
+      "order": 389,
+      "routeOrder": 392,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/local-computer\\/screenshot$",
@@ -6475,8 +6445,8 @@
       }
     },
     {
-      "order": 392,
-      "routeOrder": 392,
+      "order": 390,
+      "routeOrder": 393,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/local-computer\\/join$",
@@ -6484,20 +6454,20 @@
       }
     },
     {
-      "order": 393,
-      "routeOrder": 393,
+      "order": 391,
+      "routeOrder": 394,
       "method": "GET",
       "path": "/api/health"
     },
     {
-      "order": 394,
-      "routeOrder": 394,
+      "order": 392,
+      "routeOrder": 395,
       "method": "POST",
       "path": "/api/browser-engine/install"
     },
     {
-      "order": 395,
-      "routeOrder": 395,
+      "order": 393,
+      "routeOrder": 396,
       "method": "*",
       "path": {
         "regex": "^\\/api\\/fleet(?:\\/(workspaces(?:\\/([a-z0-9-]+)(?:\\/(users|suspend|resume))?)?|upgrade))?$",
@@ -6505,20 +6475,20 @@
       }
     },
     {
-      "order": 396,
-      "routeOrder": 396,
+      "order": 394,
+      "routeOrder": 397,
       "method": "GET",
       "path": "/api/edition"
     },
     {
-      "order": 397,
-      "routeOrder": 397,
+      "order": 395,
+      "routeOrder": 398,
       "method": "GET",
       "path": "/api/brand"
     },
     {
-      "order": 398,
-      "routeOrder": 398,
+      "order": 396,
+      "routeOrder": 399,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/threads\\/([\\w-]+)\\/events$",
@@ -6526,44 +6496,44 @@
       }
     },
     {
-      "order": 399,
-      "routeOrder": 399,
+      "order": 397,
+      "routeOrder": 400,
       "method": "GET",
       "path": "/api/plan-usage"
     },
     {
-      "order": 400,
-      "routeOrder": 400,
+      "order": 398,
+      "routeOrder": 401,
       "method": "POST",
       "path": "/api/keys/test"
     },
     {
-      "order": 401,
-      "routeOrder": 401,
+      "order": 399,
+      "routeOrder": 402,
       "method": "GET",
       "path": "/api/decisions"
     },
     {
-      "order": 402,
-      "routeOrder": 402,
+      "order": 400,
+      "routeOrder": 403,
       "method": "GET",
       "path": "/api/admin-activity"
     },
     {
-      "order": 403,
-      "routeOrder": 403,
+      "order": 401,
+      "routeOrder": 404,
       "method": "GET",
       "path": "/api/admin-activity.csv"
     },
     {
-      "order": 404,
-      "routeOrder": 404,
+      "order": 402,
+      "routeOrder": 405,
       "method": "GET",
       "path": "/api/decisions.csv"
     },
     {
-      "order": 405,
-      "routeOrder": 405,
+      "order": 403,
+      "routeOrder": 406,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/activity$",
@@ -6571,8 +6541,8 @@
       }
     },
     {
-      "order": 406,
-      "routeOrder": 406,
+      "order": 404,
+      "routeOrder": 407,
       "method": "*",
       "path": {
         "regex": "^\\/api\\/desktop-viewer\\/(local\\/(?:shared|bot-[a-f0-9]{64}|pool-\\d+)|vps\\/[\\w-]+)(\\/websockify)?$",
@@ -6580,9 +6550,27 @@
       }
     },
     {
-      "order": 407,
-      "routeOrder": 407,
+      "order": 405,
+      "routeOrder": 408,
       "method": "GET",
+      "path": {
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(live|action)$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 406,
+      "routeOrder": 409,
+      "method": "POST",
+      "path": {
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(live|action)$",
+        "flags": ""
+      }
+    },
+    {
+      "order": 407,
+      "routeOrder": 410,
+      "method": "*",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(live|action)$",
         "flags": ""
@@ -6590,175 +6578,157 @@
     },
     {
       "order": 408,
-      "routeOrder": 408,
-      "method": "POST",
+      "routeOrder": 411,
+      "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(live|action)$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(stream|desktop)$",
         "flags": ""
       }
     },
     {
       "order": 409,
-      "routeOrder": 409,
+      "routeOrder": 412,
       "method": "*",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(live|action)$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(stream|desktop)$",
         "flags": ""
       }
     },
     {
       "order": 410,
-      "routeOrder": 410,
-      "method": "GET",
+      "routeOrder": 413,
+      "method": "POST",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(stream|desktop)$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/upload$",
         "flags": ""
       }
     },
     {
       "order": 411,
-      "routeOrder": 411,
+      "routeOrder": 414,
       "method": "*",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/(stream|desktop)$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/upload$",
         "flags": ""
       }
     },
     {
       "order": 412,
-      "routeOrder": 412,
-      "method": "POST",
+      "routeOrder": 415,
+      "method": "GET",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/upload$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/download\\/([\\w-]{1,64})$",
         "flags": ""
       }
     },
     {
       "order": 413,
-      "routeOrder": 413,
+      "routeOrder": 416,
       "method": "*",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/upload$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/download\\/([\\w-]{1,64})$",
         "flags": ""
       }
     },
     {
       "order": 414,
-      "routeOrder": 414,
-      "method": "GET",
+      "routeOrder": 417,
+      "method": "POST",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/download\\/([\\w-]{1,64})$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/hold$",
         "flags": ""
       }
     },
     {
       "order": 415,
-      "routeOrder": 415,
+      "routeOrder": 418,
       "method": "*",
       "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/download\\/([\\w-]{1,64})$",
+        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/hold$",
         "flags": ""
       }
     },
     {
       "order": 416,
-      "routeOrder": 416,
-      "method": "POST",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/hold$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 417,
-      "routeOrder": 417,
-      "method": "*",
-      "path": {
-        "regex": "^\\/api\\/bots\\/([\\w-]+)\\/browser\\/hold$",
-        "flags": ""
-      }
-    },
-    {
-      "order": 418,
-      "routeOrder": 418,
+      "routeOrder": 419,
       "method": "GET",
       "path": "/api/x/status"
     },
     {
-      "order": 419,
-      "routeOrder": 419,
+      "order": 417,
+      "routeOrder": 420,
       "method": "*",
       "path": "/api/x/status"
     },
     {
-      "order": 420,
-      "routeOrder": 421,
+      "order": 418,
+      "routeOrder": 422,
       "method": "POST",
       "path": "/api/live/session"
     },
     {
-      "order": 421,
-      "routeOrder": 422,
+      "order": 419,
+      "routeOrder": 423,
       "method": "POST",
       "path": "/api/live/call/end"
     },
     {
-      "order": 422,
-      "routeOrder": 423,
+      "order": 420,
+      "routeOrder": 424,
       "method": "GET",
       "path": "/api/live/call"
     },
     {
-      "order": 423,
-      "routeOrder": 424,
+      "order": 421,
+      "routeOrder": 425,
       "method": "POST",
       "path": "/api/live/relay"
     },
     {
-      "order": 424,
-      "routeOrder": 425,
+      "order": 422,
+      "routeOrder": 426,
       "method": "POST",
       "path": "/api/live/device-revoked"
     },
     {
-      "order": 425,
-      "routeOrder": 426,
+      "order": 423,
+      "routeOrder": 427,
       "method": "PATCH",
       "path": "/api/live/settings"
     },
     {
-      "order": 426,
-      "routeOrder": 427,
+      "order": 424,
+      "routeOrder": 428,
       "method": "GET",
       "path": "/api/auth/session"
     },
     {
-      "order": 427,
-      "routeOrder": 428,
+      "order": 425,
+      "routeOrder": 429,
       "method": "POST",
       "path": "/api/auth/stream-ticket"
     },
     {
-      "order": 428,
-      "routeOrder": 429,
+      "order": 426,
+      "routeOrder": 430,
       "method": "POST",
       "path": "/api/auth/logout"
     },
     {
-      "order": 429,
-      "routeOrder": 430,
+      "order": 427,
+      "routeOrder": 431,
       "method": "POST",
       "path": "/api/auth/pairing"
     },
     {
-      "order": 430,
-      "routeOrder": 431,
+      "order": 428,
+      "routeOrder": 432,
       "method": "GET",
       "path": "/api/auth/pairing"
     },
     {
-      "order": 431,
-      "routeOrder": 432,
+      "order": 429,
+      "routeOrder": 433,
       "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/auth\\/pairing\\/([\\w-]+)$",
@@ -6766,20 +6736,20 @@
       }
     },
     {
-      "order": 432,
-      "routeOrder": 433,
+      "order": 430,
+      "routeOrder": 434,
       "method": "POST",
       "path": "/api/desktop/shared-computer-control"
     },
     {
-      "order": 433,
-      "routeOrder": 434,
+      "order": 431,
+      "routeOrder": 435,
       "method": "GET",
       "path": "/api/auth/sessions"
     },
     {
-      "order": 434,
-      "routeOrder": 435,
+      "order": 432,
+      "routeOrder": 436,
       "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/auth\\/sessions\\/([\\w-]+)$",
@@ -6787,44 +6757,44 @@
       }
     },
     {
-      "order": 435,
-      "routeOrder": 436,
+      "order": 433,
+      "routeOrder": 437,
       "method": "POST",
       "path": "/api/testing/org-library"
     },
     {
-      "order": 436,
-      "routeOrder": 437,
+      "order": 434,
+      "routeOrder": 438,
       "method": "POST",
       "path": "/api/testing/internal-capability"
     },
     {
-      "order": 437,
-      "routeOrder": 439,
+      "order": 435,
+      "routeOrder": 440,
       "method": "GET",
       "path": "/api/team-map"
     },
     {
-      "order": 438,
-      "routeOrder": 440,
+      "order": 436,
+      "routeOrder": 441,
       "method": "GET",
       "path": "/api/routines"
     },
     {
-      "order": 439,
-      "routeOrder": 441,
+      "order": 437,
+      "routeOrder": 442,
       "method": "POST",
       "path": "/api/routines"
     },
     {
-      "order": 440,
-      "routeOrder": 442,
+      "order": 438,
+      "routeOrder": 443,
       "method": "GET",
       "path": "/api/routines/wake"
     },
     {
-      "order": 441,
-      "routeOrder": 443,
+      "order": 439,
+      "routeOrder": 444,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/routines\\/([\\w-]+)\\/run$",
@@ -6832,8 +6802,8 @@
       }
     },
     {
-      "order": 442,
-      "routeOrder": 444,
+      "order": 440,
+      "routeOrder": 445,
       "method": "PATCH",
       "path": {
         "regex": "^\\/api\\/routines\\/([\\w-]+)$",
@@ -6841,8 +6811,8 @@
       }
     },
     {
-      "order": 443,
-      "routeOrder": 445,
+      "order": 441,
+      "routeOrder": 446,
       "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/routines\\/([\\w-]+)$",
@@ -6850,14 +6820,14 @@
       }
     },
     {
-      "order": 444,
-      "routeOrder": 446,
+      "order": 442,
+      "routeOrder": 447,
       "method": "POST",
       "path": "/api/routine-runs/seen-all"
     },
     {
-      "order": 445,
-      "routeOrder": 447,
+      "order": 443,
+      "routeOrder": 448,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/routine-runs\\/([\\w-]+)\\/(cancel|seen)$",
@@ -6865,26 +6835,26 @@
       }
     },
     {
-      "order": 446,
-      "routeOrder": 448,
+      "order": 444,
+      "routeOrder": 449,
       "method": "GET",
       "path": "/api/events"
     },
     {
-      "order": 447,
-      "routeOrder": 449,
+      "order": 445,
+      "routeOrder": 450,
       "method": "GET",
       "path": "/api/bot-defaults"
     },
     {
-      "order": 448,
-      "routeOrder": 450,
+      "order": 446,
+      "routeOrder": 451,
       "method": "POST",
       "path": "/api/bot-defaults/skills/preview"
     },
     {
-      "order": 449,
-      "routeOrder": 451,
+      "order": 447,
+      "routeOrder": 452,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/soul$",
@@ -6892,8 +6862,8 @@
       }
     },
     {
-      "order": 450,
-      "routeOrder": 452,
+      "order": 448,
+      "routeOrder": 453,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/soul\\/apply-file$",
@@ -6901,8 +6871,8 @@
       }
     },
     {
-      "order": 451,
-      "routeOrder": 453,
+      "order": 449,
+      "routeOrder": 454,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/soul\\/discard-file$",
@@ -6910,8 +6880,8 @@
       }
     },
     {
-      "order": 452,
-      "routeOrder": 454,
+      "order": 450,
+      "routeOrder": 455,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/system-prompt$",
@@ -6919,8 +6889,8 @@
       }
     },
     {
-      "order": 453,
-      "routeOrder": 455,
+      "order": 451,
+      "routeOrder": 456,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/overview$",
@@ -6928,8 +6898,8 @@
       }
     },
     {
-      "order": 454,
-      "routeOrder": 456,
+      "order": 452,
+      "routeOrder": 457,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/history$",
@@ -6937,8 +6907,8 @@
       }
     },
     {
-      "order": 455,
-      "routeOrder": 457,
+      "order": 453,
+      "routeOrder": 458,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/history\\/rollback$",
@@ -6946,8 +6916,8 @@
       }
     },
     {
-      "order": 456,
-      "routeOrder": 458,
+      "order": 454,
+      "routeOrder": 459,
       "method": "PATCH",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/cards\\/([\\w-]+)$",
@@ -6955,8 +6925,8 @@
       }
     },
     {
-      "order": 457,
-      "routeOrder": 459,
+      "order": 455,
+      "routeOrder": 460,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/requests\\/([A-Za-z0-9_-]{16,80})(\\/interrupt)?$",
@@ -6964,8 +6934,8 @@
       }
     },
     {
-      "order": 458,
-      "routeOrder": 460,
+      "order": 456,
+      "routeOrder": 461,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/requests\\/([A-Za-z0-9_-]{16,80})(\\/interrupt)?$",
@@ -6973,20 +6943,20 @@
       }
     },
     {
-      "order": 459,
-      "routeOrder": 461,
+      "order": 457,
+      "routeOrder": 462,
       "method": "GET",
       "path": "/api/connectors/tools"
     },
     {
-      "order": 460,
-      "routeOrder": 462,
+      "order": 458,
+      "routeOrder": 463,
       "method": "GET",
       "path": "/api/connectors"
     },
     {
-      "order": 461,
-      "routeOrder": 463,
+      "order": 459,
+      "routeOrder": 464,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/connectors\\/([\\w-]+)\\/authorize$",
@@ -6994,8 +6964,8 @@
       }
     },
     {
-      "order": 462,
-      "routeOrder": 464,
+      "order": 460,
+      "routeOrder": 465,
       "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/connectors\\/([\\w-]+)\\/accounts\\/([A-Za-z0-9][A-Za-z0-9_-]{0,127})$",
@@ -7003,8 +6973,8 @@
       }
     },
     {
-      "order": 463,
-      "routeOrder": 465,
+      "order": 461,
+      "routeOrder": 466,
       "method": "DELETE",
       "path": {
         "regex": "^\\/api\\/connectors\\/([\\w-]+)$",
@@ -7012,8 +6982,8 @@
       }
     },
     {
-      "order": 464,
-      "routeOrder": 466,
+      "order": 462,
+      "routeOrder": 467,
       "method": "*",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/connector-cards\\/([\\w-]+)\\/(authorize|status|resume|dismiss)$",
@@ -7021,8 +6991,8 @@
       }
     },
     {
-      "order": 465,
-      "routeOrder": 467,
+      "order": 463,
+      "routeOrder": 468,
       "method": "GET",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/computer$",
@@ -7030,8 +7000,8 @@
       }
     },
     {
-      "order": 466,
-      "routeOrder": 468,
+      "order": 464,
+      "routeOrder": 469,
       "method": "*",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/computer\\/control$",
@@ -7039,8 +7009,8 @@
       }
     },
     {
-      "order": 467,
-      "routeOrder": 469,
+      "order": 465,
+      "routeOrder": 470,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/computer\\/viewer-close$",
@@ -7048,8 +7018,8 @@
       }
     },
     {
-      "order": 468,
-      "routeOrder": 470,
+      "order": 466,
+      "routeOrder": 471,
       "method": "POST",
       "path": {
         "regex": "^\\/api\\/bots\\/([\\w-]+)\\/computer\\/(provision|join|sleep|exec|screenshot|remove)$",
@@ -7060,7 +7030,7 @@
   "top50": [
     {
       "rank": 1,
-      "callSites": 10,
+      "callSites": 9,
       "method": "PATCH",
       "endpoint": "/api/bots/:p",
       "samples": [
@@ -7112,7 +7082,7 @@
         }
       ],
       "route": {
-        "order": 355,
+        "order": 356,
         "method": "*",
         "path": {
           "regex": "^\\/api\\/instances\\/[\\s\\S]*$",
@@ -7174,7 +7144,7 @@
         }
       ],
       "route": {
-        "order": 364,
+        "order": 365,
         "method": [
           "PUT",
           "PATCH",
@@ -7209,7 +7179,7 @@
         }
       ],
       "route": {
-        "order": 444,
+        "order": 445,
         "method": "PATCH",
         "path": {
           "regex": "^\\/api\\/routines\\/([\\w-]+)$",
@@ -7240,7 +7210,7 @@
         }
       ],
       "route": {
-        "order": 434,
+        "order": 435,
         "method": "GET",
         "path": "/api/auth/sessions"
       }
@@ -7299,7 +7269,7 @@
         }
       ],
       "route": {
-        "order": 307,
+        "order": 308,
         "method": "PATCH",
         "path": {
           "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
@@ -7330,7 +7300,7 @@
         }
       ],
       "route": {
-        "order": 291,
+        "order": 292,
         "method": "PATCH",
         "path": {
           "regex": "^\\/api\\/groups\\/([\\w-]+)$",
@@ -7392,7 +7362,7 @@
         }
       ],
       "route": {
-        "order": 470,
+        "order": 471,
         "method": "POST",
         "path": {
           "regex": "^\\/api\\/bots\\/([\\w-]+)\\/computer\\/(provision|join|sleep|exec|screenshot|remove)$",
@@ -7454,7 +7424,7 @@
         }
       ],
       "route": {
-        "order": 389,
+        "order": 390,
         "method": "GET",
         "path": {
           "regex": "^\\/api\\/bots\\/([\\w-]+)\\/local-computer$",
@@ -7511,7 +7481,7 @@
         },
         {
           "file": "src/lib/grok-move.ts",
-          "line": 254,
+          "line": 251,
           "raw": "/api/bots/:p/skills/:p"
         }
       ],
@@ -7532,7 +7502,7 @@
       "samples": [
         {
           "file": "src/components/bot-panel/pages.tsx",
-          "line": 254,
+          "line": 187,
           "raw": "/api/bots/:p/skills/:p:p"
         },
         {
@@ -7578,7 +7548,7 @@
         }
       ],
       "route": {
-        "order": 462,
+        "order": 463,
         "method": "GET",
         "path": "/api/connectors"
       }
@@ -7606,7 +7576,7 @@
         }
       ],
       "route": {
-        "order": 463,
+        "order": 464,
         "method": "POST",
         "path": {
           "regex": "^\\/api\\/connectors\\/([\\w-]+)\\/authorize$",
@@ -7665,7 +7635,7 @@
         }
       ],
       "route": {
-        "order": 355,
+        "order": 356,
         "method": "*",
         "path": {
           "regex": "^\\/api\\/instances\\/[\\s\\S]*$",
@@ -7696,7 +7666,7 @@
         }
       ],
       "route": {
-        "order": 355,
+        "order": 356,
         "method": "*",
         "path": {
           "regex": "^\\/api\\/instances\\/[\\s\\S]*$",
@@ -7727,7 +7697,7 @@
         }
       ],
       "route": {
-        "order": 355,
+        "order": 356,
         "method": "*",
         "path": {
           "regex": "^\\/api\\/instances\\/[\\s\\S]*$",
@@ -7758,7 +7728,7 @@
         }
       ],
       "route": {
-        "order": 400,
+        "order": 401,
         "method": "POST",
         "path": "/api/keys/test"
       }
@@ -7786,7 +7756,7 @@
         }
       ],
       "route": {
-        "order": 357,
+        "order": 358,
         "method": "GET",
         "path": "/api/mcp/servers"
       }
@@ -7814,7 +7784,7 @@
         }
       ],
       "route": {
-        "order": 440,
+        "order": 441,
         "method": "GET",
         "path": "/api/routines"
       }
@@ -7870,7 +7840,7 @@
         }
       ],
       "route": {
-        "order": 345,
+        "order": 346,
         "method": "GET",
         "path": "/api/settings/custom-domain"
       }
@@ -7898,7 +7868,7 @@
         }
       ],
       "route": {
-        "order": 260,
+        "order": 261,
         "method": "*",
         "path": "/api/team/connection-scopes"
       }
@@ -7952,7 +7922,7 @@
         }
       ],
       "route": {
-        "order": 431,
+        "order": 432,
         "method": "GET",
         "path": "/api/auth/pairing"
       }
@@ -7975,7 +7945,7 @@
         }
       ],
       "route": {
-        "order": 432,
+        "order": 433,
         "method": "DELETE",
         "path": {
           "regex": "^\\/api\\/auth\\/pairing\\/([\\w-]+)$",
@@ -8001,7 +7971,7 @@
         }
       ],
       "route": {
-        "order": 427,
+        "order": 428,
         "method": "GET",
         "path": "/api/auth/session"
       }
@@ -8047,7 +8017,7 @@
         }
       ],
       "route": {
-        "order": 468,
+        "order": 469,
         "method": "*",
         "path": {
           "regex": "^\\/api\\/bots\\/([\\w-]+)\\/computer\\/control$",
@@ -8068,12 +8038,12 @@
         },
         {
           "file": "src/lib/memory.ts",
-          "line": 136,
+          "line": 222,
           "raw": "/api/bots/:p/history?view=changes&limit=20"
         }
       ],
       "route": {
-        "order": 456,
+        "order": 457,
         "method": "GET",
         "path": {
           "regex": "^\\/api\\/bots\\/([\\w-]+)\\/history$",
@@ -8094,12 +8064,12 @@
         },
         {
           "file": "src/lib/memory.ts",
-          "line": 140,
+          "line": 226,
           "raw": "/api/bots/:p/history/rollback"
         }
       ],
       "route": {
-        "order": 457,
+        "order": 458,
         "method": "POST",
         "path": {
           "regex": "^\\/api\\/bots\\/([\\w-]+)\\/history\\/rollback$",
@@ -8203,7 +8173,7 @@
         }
       ],
       "route": {
-        "order": 309,
+        "order": 310,
         "method": "POST",
         "path": {
           "regex": "^\\/api\\/bots\\/([\\w-]+)\\/tasks\\/([\\w-]+)\\/title$",
@@ -8229,7 +8199,7 @@
         }
       ],
       "route": {
-        "order": 318,
+        "order": 319,
         "method": "GET",
         "path": "/api/browser-sites"
       }
@@ -8278,7 +8248,7 @@
         }
       ],
       "route": {
-        "order": 464,
+        "order": 465,
         "method": "DELETE",
         "path": {
           "regex": "^\\/api\\/connectors\\/([\\w-]+)\\/accounts\\/([A-Za-z0-9][A-Za-z0-9_-]{0,127})$",
@@ -8304,7 +8274,7 @@
         }
       ],
       "route": {
-        "order": 267,
+        "order": 268,
         "method": "GET",
         "path": "/api/connectors/suggestions"
       }
@@ -8327,7 +8297,7 @@
         }
       ],
       "route": {
-        "order": 289,
+        "order": 290,
         "method": "PATCH",
         "path": {
           "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
@@ -8353,7 +8323,7 @@
         }
       ],
       "route": {
-        "order": 288,
+        "order": 289,
         "method": "POST",
         "path": {
           "regex": "^\\/api\\/groups\\/([\\w-]+)\\/tasks\\/([\\w-]+)$",
@@ -8379,7 +8349,7 @@
         }
       ],
       "route": {
-        "order": 355,
+        "order": 356,
         "method": "*",
         "path": {
           "regex": "^\\/api\\/instances\\/[\\s\\S]*$",
@@ -8405,7 +8375,7 @@
         }
       ],
       "route": {
-        "order": 362,
+        "order": 363,
         "method": "POST",
         "path": "/api/mcp/servers"
       }
@@ -8428,7 +8398,7 @@
         }
       ],
       "route": {
-        "order": 364,
+        "order": 365,
         "method": [
           "PUT",
           "PATCH",
@@ -8458,7 +8428,7 @@
         }
       ],
       "route": {
-        "order": 364,
+        "order": 365,
         "method": [
           "PUT",
           "PATCH",

@@ -4,7 +4,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Bot } from "@/state/store";
-import type { MemoryJournalRow } from "@/lib/memory";
+import type { SoulChangeRow } from "@/lib/memory";
 
 const fixture = vi.hoisted(() => ({ api: vi.fn(), dispatch: vi.fn(), flushBotPatches: vi.fn(), rows: [] as unknown[] }));
 vi.mock("@/state/store", async (importOriginal) => ({
@@ -23,7 +23,7 @@ const bot: Bot = {
   id: "scout", threadId: "thread-scout", name: "Scout", title: "", description: "", soul: "Use metric units.",
   notifications: true, color: "green", unread: false, messages: [], modelSelection: { instanceId: "claude", model: "sonnet" },
 };
-const row = (patch: Partial<MemoryJournalRow>): MemoryJournalRow => ({
+const row = (patch: Partial<SoulChangeRow>): SoulChangeRow => ({
   id: "r1", at: Date.now() - 60_000, botId: "scout", path: "SOUL.md", actor: "person", via: "api", kind: "edited",
   beforeHash: null, afterHash: null, diff: "--- a/SOUL.md\n+++ b/SOUL.md\n@@ -1,0 +1,1 @@\n+Use metric units.", added: 1, removed: 0, canRevert: true, ...patch,
 });

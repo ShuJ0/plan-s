@@ -23,6 +23,8 @@ export interface MeRouteDeps {
   changed(): void;
   /** On a self-hosted server: the names people chose, and what each is called now (`shownAs`). Null anywhere else. */
   names?: { store: PersonNames; shownAs(session: SessionRecord): string } | null;
+  /** About me lives in the Hindsight user bank; team reads override the frozen about.json text. */
+  readAboutMe?(auth: RequestAuth): Promise<string>;
 }
 
 export function createMeRoutes(deps: MeRouteDeps): RouteEntry[] {
@@ -45,7 +47,11 @@ export function createMeRoutes(deps: MeRouteDeps): RouteEntry[] {
     const session = deps.session(auth);
     if (!session) return json(res, 403, { error: "Sign in to this team to have a profile." });
     const team = { id: deps.team.id, name: deps.team.name };
-    if (method === "GET") return json(res, 200, { team, ...deps.profile(session), seeded: deps.seeded(session) });
+    if (method === "GET") {
+      const profile = deps.profile(session);
+      const aboutMe = deps.readAboutMe ? await deps.readAboutMe(auth) : profile.aboutMe;
+      return json(res, 200, { team, ...profile, aboutMe, seeded: deps.seeded(session) });
+    }
     if (method !== "PUT") return json(res, 405, { error: "method not allowed" });
     const body = await readBody(req, 64 * 1024);
     const given = body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
@@ -68,7 +74,7 @@ export function createMeRoutes(deps: MeRouteDeps): RouteEntry[] {
     }
     const saved = deps.save(session, patch);
     deps.changed();
-    return json(res, 200, { team, ...saved });
+    return json(res, 200, { team, ...saved, ...(patch.aboutMe !== undefined ? { aboutMe: patch.aboutMe } : {}) });
   };
   return [
     { method: "*", path: "/api/me", handler: (ctx, match) => (deps.team || !deps.names ? teamMember(ctx, match) : selfHosted(ctx, match)) },

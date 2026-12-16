@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T15:38:45.550Z",
+  "generatedAt": "2026-12-16T11:02:30.038Z",
   "results": [
     {
       "id": "upstream-allowlist",
@@ -13,7 +13,7 @@
         "brand: 33 files / 75 lines (ADR expects 33/75)",
         "domains: 37 files"
       ],
-      "ms": 763.99
+      "ms": 1201.44
     },
     {
       "id": "adr-structure",
@@ -26,7 +26,7 @@
       "notes": [
         "6 ADRs, 6 distinct numbers"
       ],
-      "ms": 0.94
+      "ms": 1.03
     },
     {
       "id": "triage-labels",
@@ -39,7 +39,7 @@
       "notes": [
         "0 label strings in use"
       ],
-      "ms": 3.6
+      "ms": 3.49
     },
     {
       "id": "site-record-schema",
@@ -52,7 +52,7 @@
       "notes": [
         "2/2 example records valid"
       ],
-      "ms": 0.21
+      "ms": 0.25
     },
     {
       "id": "comment-policy",
@@ -117,13 +117,13 @@
         },
         {
           "file": "workbench/src/components/FirstReplyRescueRow.tsx",
-          "line": 14,
+          "line": 18,
           "rule": "comment/history",
-          "message": "Records history instead of state: \"* goes once the AI starts answering, and keeps no live buttons once its own turn\""
+          "message": "Records history instead of state: \"* the AI starts answering, and keeps no live buttons once its own turn is no lon\""
         },
         {
           "file": "workbench/src/components/FirstReplyRescueRow.tsx",
-          "line": 15,
+          "line": 19,
           "rule": "comment/history",
           "message": "Records history instead of state: \"* `text` is the row's stored sentence, for a bot this client no longer has; `at`\""
         },
@@ -159,7 +159,7 @@
         },
         {
           "file": "workbench/src/components/PluginsPanel.tsx",
-          "line": 156,
+          "line": 158,
           "rule": "comment/history",
           "message": "Records history instead of state: \"A connection that finished or failed since a request no newer than this one no l\""
         },
@@ -939,7 +939,7 @@
         },
         {
           "file": "workbench/server/drivers/acp/session-model-controls.ts",
-          "line": 138,
+          "line": 151,
           "rule": "comment/history",
           "message": "Records history instead of state: \"* onto the session's catalog, or the driver's fallback for a model the session n\""
         },
@@ -1197,7 +1197,7 @@
         },
         {
           "file": "workbench/server/host/conversation-folder-cleanup.ts",
-          "line": 526,
+          "line": 514,
           "rule": "comment/history",
           "message": "Records history instead of state: \"* that is no longer the folder it was when listed (a link swapped in) is left fo\""
         },
@@ -1329,7 +1329,7 @@
         },
         {
           "file": "workbench/server/host/skills-library.ts",
-          "line": 122,
+          "line": 125,
           "rule": "comment/history",
           "message": "Records history instead of state: \"Private wins collisions: a private skill that no longer verifies must not fall t\""
         },
@@ -1365,7 +1365,7 @@
         },
         {
           "file": "workbench/server/host/turn-runner.ts",
-          "line": 658,
+          "line": 666,
           "rule": "comment/history",
           "message": "Records history instead of state: \"The driver may fall back to one fresh session when the provider no longer honour\""
         },
@@ -1401,19 +1401,19 @@
         },
         {
           "file": "workbench/server/index.ts",
-          "line": 4418,
+          "line": 4483,
           "rule": "comment/history",
           "message": "Records history instead of state: \"A revoked owner device no longer vouches for its lines (cloudOwnerPerson).\""
         },
         {
           "file": "workbench/server/index.ts",
-          "line": 6420,
+          "line": 6340,
           "rule": "comment/history",
           "message": "Records history instead of state: \"steer() awaits the adapter: re-check ownership before appending, or a late ackno\""
         },
         {
           "file": "workbench/server/index.ts",
-          "line": 8822,
+          "line": 8744,
           "rule": "comment/suppression",
           "message": "Suppresses lint: \"oxlint-disable-next-line unicorn/no-useless-spread\""
         },
@@ -1815,13 +1815,13 @@
         },
         {
           "file": "workbench/server/store.ts",
-          "line": 155,
+          "line": 154,
           "rule": "comment/history",
           "message": "Records history instead of state: \"It cannot be reached now: the link is off or its place is unlinked (\"off\"), or i\""
         },
         {
           "file": "workbench/server/system-prompt.ts",
-          "line": 245,
+          "line": 247,
           "rule": "comment/suppression",
           "message": "Suppresses lint: \"eslint-disable-next-line no-control-regex\""
         },
@@ -1953,7 +1953,7 @@
         },
         {
           "file": "workbench/shared/first-reply-rescue.ts",
-          "line": 19,
+          "line": 24,
           "rule": "comment/history",
           "message": "Records history instead of state: \"The AI has started answering: the row no longer asks anything of the person.\""
         },
@@ -2013,7 +2013,7 @@
         },
         {
           "file": "workbench/shared/runtime-events.ts",
-          "line": 215,
+          "line": 217,
           "rule": "comment/history",
           "message": "Records history instead of state: \"* example, a saved model the engine no longer offers was replaced.\""
         },
@@ -2049,13 +2049,13 @@
         },
         {
           "file": "workbench/shared/wire.ts",
-          "line": 785,
+          "line": 781,
           "rule": "comment/history",
           "message": "Records history instead of state: \"* card; it no longer offers Done or Cancel.\""
         },
         {
           "file": "workbench/shared/wire.ts",
-          "line": 854,
+          "line": 850,
           "rule": "comment/history",
           "message": "Records history instead of state: \"The room's members that live in another of the person's places: who each is, whe\""
         },
@@ -2204,22 +2204,22 @@
           "message": "Records history instead of state: \"no \"ready\" card for a file that no longer exists\""
         }
       ],
-      "scanned": 7108,
+      "scanned": 7124,
       "notes": [
-        "46697 comments scanned in 7108 files"
+        "46504 comments scanned in 7124 files"
       ],
-      "ms": 546.17
+      "ms": 503.4
     },
     {
       "id": "design-tokens",
       "title": "DESIGN.md colour, type, radius and weight rules as a lint",
       "ok": true,
-      "current": 409,
+      "current": 408,
       "baseline": 411,
       "findings": [
         {
           "file": "workbench/src/App.tsx",
-          "line": 358,
+          "line": 360,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"absolute inset-0 z-30 bg-black/50 md:hidden\""
         },
@@ -2228,6 +2228,12 @@
           "line": 54,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"fixed inset-0 z-50 flex items-center justify-center bg-black\""
+        },
+        {
+          "file": "workbench/src/components/AccessKeyPanel.tsx",
+          "line": 102,
+          "rule": "design/palette-class",
+          "message": "Tailwind palette class: \"ui-button flex items-center gap-1.5 rounded-lg bg-accent px-\""
         },
         {
           "file": "workbench/src/components/AppGrantPrompt.tsx",
@@ -2495,13 +2501,13 @@
         },
         {
           "file": "workbench/src/components/ChatView.tsx",
-          "line": 423,
+          "line": 426,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"rounded-[18px]\""
         },
         {
           "file": "workbench/src/components/ChatView.tsx",
-          "line": 458,
+          "line": 461,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"mt-2 max-h-48 overflow-auto rounded-lg border border-hairlin\""
         },
@@ -2567,31 +2573,31 @@
         },
         {
           "file": "workbench/src/components/Composer.tsx",
-          "line": 741,
+          "line": 753,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"mb-2 overflow-hidden rounded-[18px]\""
         },
         {
           "file": "workbench/src/components/Composer.tsx",
-          "line": 790,
+          "line": 802,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"rounded-[18px]\""
         },
         {
           "file": "workbench/src/components/Composer.tsx",
-          "line": 790,
+          "line": 802,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"rounded-[22px]\""
         },
         {
           "file": "workbench/src/components/Composer.tsx",
-          "line": 790,
+          "line": 802,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"rounded-[18px] px-2 pb-2 pt-2.5\""
         },
         {
           "file": "workbench/src/components/Composer.tsx",
-          "line": 791,
+          "line": 803,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"min-w-0 flex-1 rounded-[26px] px-3 py-1.5\""
         },
@@ -2711,31 +2717,31 @@
         },
         {
           "file": "workbench/src/components/ComputerPanel.tsx",
-          "line": 1325,
+          "line": 1327,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"pointer-events-none absolute right-2 top-2 flex items-center\""
         },
         {
           "file": "workbench/src/components/ComputerPanel.tsx",
-          "line": 1406,
+          "line": 1408,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"mt-1 flex items-center gap-1.5 rounded-lg bg-accent px-3 py-\""
         },
         {
           "file": "workbench/src/components/ComputerPanel.tsx",
-          "line": 1415,
+          "line": 1417,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"mt-1 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-mediu\""
         },
         {
           "file": "workbench/src/components/ComputerPanel.tsx",
-          "line": 1466,
+          "line": 1468,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"mt-1 rounded-lg bg-accent px-3 py-1.5 text-[12px] font-mediu\""
         },
         {
           "file": "workbench/src/components/ComputerPanel.tsx",
-          "line": 1524,
+          "line": 1526,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"mt-2 flex w-full items-center justify-center gap-2 rounded-l\""
         },
@@ -3215,19 +3221,19 @@
         },
         {
           "file": "workbench/src/components/NewBotDialog.tsx",
-          "line": 175,
+          "line": 174,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"fixed inset-0 z-[70] flex items-center justify-center bg-bla\""
         },
         {
           "file": "workbench/src/components/NewBotDialog.tsx",
-          "line": 230,
+          "line": 229,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"ui-button-primary flex items-center gap-2 rounded-lg bg-acce\""
         },
         {
           "file": "workbench/src/components/NewBotDialog.tsx",
-          "line": 404,
+          "line": 392,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"rounded-lg bg-accent px-3 py-2 text-[13px] text-white\""
         },
@@ -3521,49 +3527,49 @@
         },
         {
           "file": "workbench/src/components/RoutineCalendarPage.tsx",
-          "line": 627,
+          "line": 619,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"bg-accent text-white\""
         },
         {
           "file": "workbench/src/components/RoutineCalendarPage.tsx",
-          "line": 724,
+          "line": 716,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"bg-accent text-white\""
         },
         {
           "file": "workbench/src/components/RoutineCalendarPage.tsx",
-          "line": 853,
+          "line": 845,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"fixed inset-0 z-50 flex items-center justify-center bg-black\""
         },
         {
           "file": "workbench/src/components/RoutineCalendarPage.tsx",
-          "line": 997,
+          "line": 992,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"flex items-center gap-2 rounded-lg bg-accent px-5 py-2 text-\""
         },
         {
           "file": "workbench/src/components/RoutineCalendarPage.tsx",
-          "line": 1110,
+          "line": 1105,
           "rule": "design/type-size",
           "message": "16/18px body text is off the scale: \"w-full border-b border-hairline/60 bg-transparent pb-2 text-\""
         },
         {
           "file": "workbench/src/components/RoutineCalendarPage.tsx",
-          "line": 1146,
+          "line": 1141,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 tex\""
         },
         {
           "file": "workbench/src/components/RoutineCalendarPage.tsx",
-          "line": 1404,
+          "line": 1401,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"fixed inset-0 z-50 flex items-center justify-center bg-black\""
         },
         {
           "file": "workbench/src/components/RoutineCalendarPage.tsx",
-          "line": 1406,
+          "line": 1403,
           "rule": "design/type-size",
           "message": "16/18px body text is off the scale: \"text-[16px] font-semibold text-ink\""
         },
@@ -3893,7 +3899,7 @@
         },
         {
           "file": "workbench/src/components/automations/AutomationsCalendar.tsx",
-          "line": 170,
+          "line": 171,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"fixed inset-0 z-40 bg-black/25\""
         },
@@ -3941,91 +3947,79 @@
         },
         {
           "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 411,
+          "line": 408,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"pointer-events-none absolute overflow-hidden rounded-[8px] b\""
         },
         {
           "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 429,
+          "line": 426,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"h-1.5 w-1.5 shrink-0 rounded-full bg-white/80\""
         },
         {
           "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 430,
+          "line": 427,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"min-w-0 flex-1 truncate text-[12px] font-medium text-white\""
         },
         {
           "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 431,
-          "rule": "design/palette-class",
-          "message": "Tailwind palette class: \"shrink-0 rounded-full bg-white px-1.5 text-[10px] leading-4 \""
-        },
-        {
-          "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 432,
-          "rule": "design/palette-class",
-          "message": "Tailwind palette class: \"shrink-0 rounded-full bg-white/25 px-1.5 text-[10px] leading\""
-        },
-        {
-          "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 434,
+          "line": 429,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"shrink-0 rounded-full bg-white/20 px-1.5 text-[10px] leading\""
         },
         {
           "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 436,
+          "line": 431,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"shrink-0 rounded-full bg-white/15 px-1.5 text-[10px] leading\""
         },
         {
           "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 447,
+          "line": 442,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"pointer-events-auto h-full w-full resize-none rounded-[6px] \""
         },
         {
           "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 463,
+          "line": 458,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"pointer-events-auto h-[78px] w-full resize-none rounded-[6px\""
         },
         {
           "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 491,
+          "line": 486,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"h-2.5 w-2.5 rounded-full border-2 border-white bg-card shado\""
         },
         {
           "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 503,
+          "line": 498,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"h-2.5 w-2.5 rounded-full border-2 border-white shadow-sm\""
         },
         {
           "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 1151,
+          "line": 1092,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"pointer-events-none absolute rounded-[12px] border-2 border-\""
         },
         {
           "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 1175,
+          "line": 1116,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"pointer-events-auto absolute w-[236px] overflow-hidden round\""
         },
         {
           "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 1178,
+          "line": 1119,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"min-w-0 flex-1 truncate text-[12px] font-medium text-white\""
         },
         {
           "file": "workbench/src/components/bot-panel/CanvasPage.tsx",
-          "line": 1179,
+          "line": 1120,
           "rule": "design/palette-class",
           "message": "Tailwind palette class: \"shrink-0 rounded-full bg-white/20 px-1.5 text-[10px] leading\""
         },
@@ -4043,27 +4037,27 @@
         },
         {
           "file": "workbench/src/components/bot-panel/DetailsTab.tsx",
-          "line": 32,
+          "line": 33,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"w-full rounded-[8px] text-left enabled:hover:bg-ink/[0.04] d\""
         },
         {
           "file": "workbench/src/components/bot-panel/DetailsTab.tsx",
-          "line": 69,
+          "line": 93,
+          "rule": "design/arbitrary-radius",
+          "message": "In-between radius: \"rounded-[12px] bg-composer px-3 py-1 ring-1 ring-inset ring-\""
+        },
+        {
+          "file": "workbench/src/components/bot-panel/DetailsTab.tsx",
+          "line": 100,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"rounded-[8px]\""
         },
         {
           "file": "workbench/src/components/bot-panel/DetailsTab.tsx",
-          "line": 83,
+          "line": 114,
           "rule": "design/arbitrary-radius",
           "message": "In-between radius: \"min-w-0 flex-1 rounded-[8px]\""
-        },
-        {
-          "file": "workbench/src/components/bot-panel/MemoryText.tsx",
-          "line": 92,
-          "rule": "design/arbitrary-radius",
-          "message": "In-between radius: \"chat-text block w-full resize-none overflow-hidden rounded-[\""
         },
         {
           "file": "workbench/src/components/bot-panel/PanelHero.tsx",
@@ -4672,9 +4666,9 @@
           "message": "16/18px body text is off the scale: \"max-w-[420px] text-[16px]\""
         }
       ],
-      "scanned": 688,
+      "scanned": 692,
       "notes": [],
-      "ms": 43.06
+      "ms": 45
     },
     {
       "id": "skill-contract",
@@ -4687,7 +4681,7 @@
       "notes": [
         "10 skills"
       ],
-      "ms": 0.75
+      "ms": 0.73
     },
     {
       "id": "docs-rot",
@@ -4700,7 +4694,7 @@
       "notes": [
         "37 documents"
       ],
-      "ms": 7.75
+      "ms": 8.04
     },
     {
       "id": "issue-target",
@@ -4713,7 +4707,7 @@
       "notes": [
         "https://github.com/ShuJ0/plan-s.git"
       ],
-      "ms": 7.41
+      "ms": 9.23
     },
     {
       "id": "directive-registry",
@@ -4726,7 +4720,7 @@
       "notes": [
         "42 directives registered"
       ],
-      "ms": 2.27
+      "ms": 2.52
     }
   ]
 }

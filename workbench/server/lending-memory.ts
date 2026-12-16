@@ -126,16 +126,9 @@ export interface HarnessSkillLinks {
   imported: ReadonlyMap<string, string>;
 }
 
-/** MEMORY.md and memory/**: the only entries the harness writes for the owner (trustedWrite), named relative to the workspace. */
-export const isMemoryEntry = (name: string) => name === "MEMORY.md" || name === "memory" || name.startsWith("memory/");
-
-export function workspaceMemoryFiles(_workspace: string): Record<string, string> {
-  // Legacy MEMORY.md and memory/** are frozen read-only and omitted from snapshots; Hindsight owns memory now.
-  return {};
-}
-
 export function memoryFiles(workspace: string, workingFolders: readonly string[] = [], alsoAbove: readonly string[] = [], skillLinks?: HarnessSkillLinks): Record<string, string> {
-  const files: Record<string, string> = workspaceMemoryFiles(workspace);
+  // Legacy memory files are frozen and never part of lending snapshots; Hindsight owns memory.
+  const files: Record<string, string> = {};
   const add = (name: string, file: string) => {
     const described = describe(file);
     if (described !== undefined) files[name] = described;
@@ -247,13 +240,10 @@ function digests(files: Record<string, string>): Record<string, string> {
 export type MemorySnapshot = { files: Record<string, string>; hash: string; described?: Record<string, string>; kept?: number };
 export const snapshotOf = (files: Record<string, string>, keep = false): MemorySnapshot =>
   ({ files: digests(files), hash: fingerprintOf(files), ...(keep ? { described: files } : {}) });
-/** The snapshot after a trusted write: MEMORY.md and memory/** as read at once after it, every other entry as it was
- * before, since the write makes nothing else. Security invariant: whatever someone else changes outside memory while the
- * write runs, or while the snapshot after it waits for the worker, is never adopted as the owner's. */
-export const mergedOver = (before: Record<string, string>, memory: Record<string, string>): Record<string, string> => Object.fromEntries([
-  ...Object.entries(before).filter(([name]) => !isMemoryEntry(name)),
-  ...Object.entries(memory).filter(([name]) => isMemoryEntry(name)),
-]);
+/** The snapshot after a trusted write: freshly read entries over the earlier snapshot. Security invariant: whatever
+ * someone else changes while the write runs, or while the snapshot after it waits for the worker, is never adopted as
+ * the owner's. Snapshots hold working-folder files only. */
+export const mergedOver = (before: Record<string, string>, memory: Record<string, string>): Record<string, string> => ({ ...before, ...memory });
 
 /** A skill in a bot's own or a conversation's folder. Its going away plants nothing: the harness takes back a link it no
  * longer wants this way, a thread's folder goes with the thread, and older records list the harness's own links. */
@@ -395,24 +385,17 @@ export function createLendingMemory(deps: LendingMemoryDeps) {
     return snap;
   };
   const fresh = (botId: string) => { readHere++; return remember(botId, snapshotOf(read(botId), true)); };
-  /** MEMORY.md and memory/** as they are now. */
-  /** Reads MEMORY.md and memory/** as they are at each call. */
   const memoryOf = (botId: string): (() => Record<string, string>) => {
     if (deps.files) return () => deps.files(botId);
-    const inputs = deps.inputs(botId);
-    return () => inputs ? workspaceMemoryFiles(inputs.workspace) : {};
+    return () => ({});
   };
-  const memoryEntries = (files: Record<string, string>) => Object.fromEntries(Object.entries(files).filter(([name]) => isMemoryEntry(name)));
-  const sameMemory = (snap: MemorySnapshot, memory: Record<string, string>) => {
-    const was = memoryEntries(snap.files), now = digests(memoryEntries(memory));
-    return Object.keys(was).length === Object.keys(now).length && Object.entries(was).every(([name, digest]) => now[name] === digest);
-  };
+  const sameMemory = (_snap: MemorySnapshot, _memory: Record<string, string>) => true;
   /** mergedOver read here. Before a snapshot from the worker its entries are known only by digest: the record then holds a
    * fingerprint of its own, which no snapshot matches, so what is there is compared entry by entry. */
   const mergedHere = ({ before, memory }: Merge): MemorySnapshot => {
     if (before.kept !== undefined) deps.drop?.(before.kept);
     if (before.described) return snapshotOf(mergedOver(before.described, memory));
-    const files = { ...mergedOver(before.files, {}), ...digests(memoryEntries(memory)) };
+    const files = mergedOver(before.files, digests(memory));
     return { files, hash: createHash("sha256").update(`merged\u0000${fingerprintOf(files)}`).digest("hex") };
   };
   const now = (botId: string, cached = false) => (cached && memo.get(botId)) || fresh(botId);

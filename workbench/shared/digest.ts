@@ -29,8 +29,6 @@ export interface TurnDigest {
   /** Tools beyond the busiest MAX_TOOLS, dropped from `tools`. */
   toolsDropped?: number;
   files?: DigestFiles;
-  memory: Array<{ path: string; kind: "created" | "updated" | "deleted" }>;
-  memoryDropped?: number;
   /** First sentence of the terminal assistant text, at most REPLY_CHARS. */
   reply: string;
   /** Why a failed turn ended (the provider's status and message, redacted), at most ERROR_CHARS. */

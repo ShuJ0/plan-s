@@ -255,7 +255,6 @@ describe("a folder something remaining still uses", () => {
       ["routines.json", JSON.stringify({ routines: [{ prompt: "run node /data/task-workspaces/scout/t1/app/server.js" }] })],
       ["published-pages.json", JSON.stringify([{ path: "C:\\data\\task-workspaces\\scout\\t1\\site" }])],
       [join("bots", "scout", "SOUL.md"), "My project lives in task-workspaces/scout/t1."],
-      [join("workspaces", "scout", "memory", "projects.md"), "- app: task-workspaces/scout/t1/app"],
     ] as const) {
       const f = fixture();
       const tree = f.work("scout", "t1").fill();

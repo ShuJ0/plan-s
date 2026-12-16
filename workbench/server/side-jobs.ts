@@ -4,9 +4,6 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 
 import { helperModelAllowed } from "../shared/wire.ts";
-import type { MemoryModelFailure, MemoryModelOutcome, MemoryModelRun, MemoryModelSelection, MemoryModelStatus } from "../shared/memory-model.ts";
-import { ChatCompletionError, ChatHttpError } from "./drivers/openai-chat-refusals.ts";
-import { openRouterModelUnavailable } from "./drivers/openrouter-free.ts";
 import { backgroundTextSlots, type JobSlots } from "./job-slots.ts";
 import type { ModelSelection, ProviderAdapter, ProviderInstance, SmallModelFallback, TextGenerationOptions } from "./contracts.ts";
 import { refusesModel } from "./quick-model-fallback.ts";
@@ -55,13 +52,11 @@ export interface SideJobBot {
   /** Where a spend alert a call raises is shown. */
   threadId: string;
   modelSelection: { instanceId: string; model?: string };
-  memoryModel?: MemoryModelSelection;
   helperModel?: boolean;
 }
 
 export interface SideJobText {
   via: "engine" | "helper";
-  memoryModel?: MemoryModelStatus;
   generateText: (prompt: string, options?: SideJobTextOptions) => Promise<string>;
 }
 
@@ -70,7 +65,6 @@ export interface SideJobText {
 export type SideJobTextOptions = Pick<TextGenerationOptions, "signal" | "timeoutMs" | "maxOutputTokens" | "finalTextOnly"> & {
   waiting?(): void;
   started?(): void;
-  onMemoryModel?(result: MemoryModelRun): void;
 };
 
 export interface SideJobsDeps {
@@ -120,20 +114,6 @@ const NEVER_QUEUED: ReadonlySet<SideJob> = new Set(["compaction", "representativ
 /** A person sees these soon (a new bot's suggestions card): they wait ahead of memory upkeep and skill review. */
 const SEEN_SOON: ReadonlySet<SideJob> = new Set(["setup-suggestions", "skill-burger", "suggested-reply"]);
 
-function memoryModelFailure(error: unknown): MemoryModelFailure {
-  if (error instanceof DOMException && error.name === "TimeoutError") return "timeout";
-  if (error instanceof Error && "code" in error && error.code === "spend_cap") return "budget";
-  if (error instanceof ChatHttpError || error instanceof ChatCompletionError) {
-    switch (error.status) {
-      case 401: return "authentication";
-      case 402: return "credits";
-      case 403: return "forbidden";
-      case 408: return "timeout";
-      case 429: return "rateLimit";
-    }
-  }
-  return "request";
-}
 
 export function createSideJobs(deps: SideJobsDeps): SideJobs {
   // Logged once per change, not once per call.
@@ -218,49 +198,6 @@ export function createSideJobs(deps: SideJobsDeps): SideJobs {
     return { via: "engine", generateText: rememberRefusal(booked("suggested-reply", bot, own, call, { kind: "bot", botId: bot.id }, () => pinned), own, light.model) };
   };
 
-  const writeMemory = (bot: SideJobBot, own: SideJobInstance, call: TextCall, selected: MemoryModelSelection): SideJobText["generateText"] =>
-    async (prompt, { onMemoryModel, ...options } = {}) => {
-      const report = (result: MemoryModelOutcome) => onMemoryModel?.({ ...selected, ...result });
-      const allowed = (model: string) => deps.modelAllowed?.({ instanceId: own.instanceId, model }) !== false;
-      const stillSelected = () => {
-        const current = deps.bot(bot.id);
-        return current?.modelSelection.instanceId === own.instanceId && current.memoryModel?.instanceId === own.instanceId &&
-          current.memoryModel.model === selected.model && deps.instance(own.instanceId) === own && !deps.refusal(own);
-      };
-      const trigger: UsageTrigger = { kind: "bot", botId: bot.id };
-      options.signal?.throwIfAborted();
-      if (!stillSelected()) throw new Error("The memory model selection changed.");
-      if (!allowed(selected.model)) {
-        report({ state: "failed", reason: "forbidden" });
-        throw new Error("The memory model is not assigned to this workspace.");
-      }
-      try {
-        const answer = await booked("memory", bot, own, call, trigger, () => ({ model: selected.model }))(prompt, options);
-        if (!options.signal?.aborted) report({ state: "selected" });
-        return answer;
-      } catch (error) {
-        options.signal?.throwIfAborted();
-        if (!openRouterModelUnavailable(error, selected.model)) {
-          report({ state: "failed", reason: memoryModelFailure(error) });
-          throw error;
-        }
-        let used: string | undefined;
-        try {
-          const answer = await booked("memory", bot, own, call, trigger, () => ({
-            checkModel: (model) => {
-              if (!stillSelected() || !model || model === selected.model || !allowed(model)) throw error;
-              used = model;
-            },
-            onUsage: (usage) => { used = usage.model; },
-          }))(prompt, options);
-          if (!options.signal?.aborted && used) report({ state: "fallback", used });
-          return answer;
-        } catch (fallbackError) {
-          if (!options.signal?.aborted) report({ state: "failed", reason: fallbackError === error ? "unavailable" : memoryModelFailure(fallbackError) });
-          throw fallbackError;
-        }
-      }
-    };
 
   /** Whatever the lookup throws reads as no helper: a helper never fails a job or the turn waiting on one. */
   function usableHelper(): { instance: SideJobInstance; call: TextCall; model?: string } | null {
@@ -327,8 +264,6 @@ export function createSideJobs(deps: SideJobsDeps): SideJobs {
       if (own.driverKind === "claudeAgent" && ownTitleModel && !ONE_OFF_MODEL_ID.test(ownTitleModel)) return null;
     }
     if (job === "suggested-reply") return lightText(bot, own);
-    const selectedMemory = job === "memory" && bot.memoryModel?.instanceId === own.instanceId ? bot.memoryModel : undefined;
-    if (selectedMemory && (!own.openRouter || !own.enabled || !own.generateText)) return null;
     // The review's changes are written with the bot's own skill tools, whoever read the conversation.
     if (job === "skill-review" && own.adapter.capabilities.agentsMcp !== true) return null;
     const call = ownCall(job, own);
@@ -339,13 +274,6 @@ export function createSideJobs(deps: SideJobsDeps): SideJobs {
         const quick = quickModel(bot, own);
         const write = booked(job, bot, own, call, { kind: "bot", botId: bot.id }, () => ({ fallback: ownFallback(bot, own), ...quick }));
         return { via: "engine", generateText: quick.model ? rememberRefusal(write, own, quick.model) : write };
-      }
-      if (job === "memory" && own.openRouter && own.enabled && own.generateText) {
-        return {
-          via: "engine",
-          memoryModel: selectedMemory ?? { instanceId: own.instanceId },
-          generateText: selectedMemory ? writeMemory(bot, own, call, selectedMemory) : booked(job, bot, own, call, { kind: "bot", botId: bot.id }, () => ({})),
-        };
       }
       return { via: "engine", generateText: booked(job, bot, own, call, { kind: "bot", botId: bot.id }, () => job === "thread-title" ? { model: ownTitleModel } : { fallback: ownFallback(bot, own) }) };
     }

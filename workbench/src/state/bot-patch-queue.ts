@@ -45,7 +45,6 @@ export type BotUpdatePatch = Partial<
     | "composio"
     | "browser"
     | "browserProfile"
-    | "memoryUpkeep"
     | "memoryLearnAboutMe"
     | "cacheKeepWarm"
     | "checkWork"
