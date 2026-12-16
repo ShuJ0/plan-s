@@ -2,6 +2,7 @@
 
 - 日期：2026-12-16（Asia/Shanghai）
 - 分支：`ticket/235-h7-ui-rewrite-legacy-delete`（基于 `main@a1e222c6`，H6 #234 已合并关票）
+- PR：https://github.com/ShuJ0/plan-s/pull/247
 - 范围：前端 Hindsight 记忆 UI 重写；旧路由/设置/环境/消费者收尾；只读备份迁移脚本；旧测试替换与新测试。只开 PR，不合并不改 main，不改发布包，不对外发布。
 - 基线：`a1e222c6`（H6 合并后）；规格 LOC 基线引用 `498,336`（spec §7.1 口径）。
 - 数据：全部为合成 fixture / 合成文本；未读写 live `~/.workbench` 或真实用户记忆；未对外发布。
@@ -56,7 +57,7 @@
 | 生产（server/src/shared 非测试，不含 locale/evidence） | 40 | +1,575 | -1,717 | **-142** |
 | 测试（`*.test.*` + `server/testing`） | 37 | +906 | -1,055 | **-149** |
 | locale（`src/locales/en.json`） | 1 | +47 | -1 | +46 |
-| evidence（`ai-docs/evidence/235/`） | 3 | +204 | -90 | +114 |
+| evidence（`ai-docs/evidence/235/`） | 16 | +1,573 | -0 | +1,573 |
 
 - 生产删除 > 新增（净 -142），测试删除 > 新增（净 -149）；无双层逻辑复活：旧路由/旧设置/旧工具/旧消费方已删或改指 Hindsight，旧文件只有只读备份迁移脚本，无运行时 import migration。
 - 完整删除模块清单（H5 已删 + H7 确认不存在）见 [raw/grep-legacy.txt](raw/grep-legacy.txt)。
