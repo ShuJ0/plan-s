@@ -11017,23 +11017,27 @@ describe("bot memory API", () => {
     try {
       const fresh = await api("GET", `/api/bots/${bot.id}/memory`);
       expect(fresh.status).toBe(200);
-      expect(fresh.body).toMatchObject({ text: "", truncated: false, topics: [], logs: [] });
+      expect(fresh.body).toMatchObject({ botId: bot.id, backend: "hindsight", counts: { memories: 0, invalidated: 0, documents: 0 }, corePage: null });
+      expect(fresh.body).not.toHaveProperty("text");
+      expect(fresh.body).not.toHaveProperty("topics");
       expect((await api("GET", "/api/bots/does-not-exist/memory")).status).toBe(404);
     } finally {
       await api("DELETE", `/api/bots/${bot.id}`);
     }
   });
 
-  it("freezes legacy memory file writes and never creates a legacy MEMORY.md seed", async () => {
+  it("removes legacy memory file routes and never creates a legacy MEMORY.md seed", async () => {
     const bot = (await api("POST", "/api/bots")).body.bot;
     try {
-      const saved = await api("PUT", `/api/bots/${bot.id}/memory`, { text: "# Memory\n- prefers pnpm\n" });
-      expect(saved.status).toBe(410);
-      expect(saved.body.code).toBe("frozen");
-      expect((await api("PUT", `/api/bots/${bot.id}/memory/file`, { path: "MEMORY.md", text: "x" })).status).toBe(410);
+      expect((await api("PUT", `/api/bots/${bot.id}/memory`, { text: "# Memory\n- prefers pnpm\n" })).status).toBe(404);
+      expect((await api("PUT", `/api/bots/${bot.id}/memory/file`, { path: "MEMORY.md", text: "x" })).status).toBe(404);
+      expect((await api("GET", `/api/bots/${bot.id}/memory/file`)).status).toBe(404);
+      expect((await api("GET", `/api/bots/${bot.id}/memory/journal`)).status).toBe(404);
+      expect((await api("GET", `/api/bots/${bot.id}/memory/upkeep`)).status).toBe(404);
+      expect((await api("POST", `/api/bots/${bot.id}/memory/tidy`)).status).toBe(404);
       expect(existsSync(join(workspaceOf(bot.id), "MEMORY.md"))).toBe(false);
       const read = await api("GET", `/api/bots/${bot.id}/memory`);
-      expect(read.body).toMatchObject({ text: "", backend: "hindsight", topics: [], logs: [] });
+      expect(read.body).toMatchObject({ backend: "hindsight", counts: { memories: 0, invalidated: 0, documents: 0 } });
       expect((await api("GET", "/api/bots/does-not-exist/memory")).status).toBe(404);
     } finally {
       await api("DELETE", `/api/bots/${bot.id}`);
@@ -11047,9 +11051,10 @@ describe("bot memory API", () => {
       mkdirSync(memDir, { recursive: true });
       writeFileSync(join(memDir, "deploys.md"), "- deploy = pnpm ship\n");
       const listed = await api("GET", `/api/bots/${bot.id}/memory`);
-      expect(listed.body.topics).toEqual([]);
+      expect(listed.body.topics).toBeUndefined();
       expect(listed.body.backend).toBe("hindsight");
-      expect((await api("GET", `/api/bots/${bot.id}/memory/thread/t1`)).body).toMatchObject({ text: "", exists: false, frozen: true });
+      expect(listed.body.counts).toEqual({ memories: 0, invalidated: 0, documents: 0 });
+      expect((await api("GET", `/api/bots/${bot.id}/memory/thread/t1`)).status).toBe(404);
     } finally {
       await api("DELETE", `/api/bots/${bot.id}`);
     }

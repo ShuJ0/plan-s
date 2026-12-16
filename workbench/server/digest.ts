@@ -73,7 +73,6 @@ export function buildTurnDigest(input: DigestInput): TurnDigest {
     toolCalls: ranked.reduce((sum, tool) => sum + tool.count, 0),
     ...(toolsDropped > 0 ? { toolsDropped } : {}),
     ...(input.files ? { files: boundFiles(input.files) } : {}),
-    memory: [],
     // The digest's copy of the reply is stored and replayed like the reply itself, so it is scrubbed the same way.
     reply: firstSentence(redactSecretsInText(input.reply)),
     ...(input.error?.trim() ? { error: toolResultPrefix(redactSecretsInText(input.error).replace(/\s+/g, " ").trim(), ERROR_CHARS) } : {}),
@@ -124,8 +123,6 @@ export function renderDigest(d: TurnDigest): string {
     if (d.files.truncated) files.push(`+${d.files.truncated} more paths`);
     parts.push(files.length ? `files: ${files.join("; ")}` : "files: none changed");
   }
-  if (d.memory.length) parts.push(`memory: ${d.memory.map((m) => `${m.kind} ${m.path}`).join(", ")}`);
-  if (d.memoryDropped) parts.push(`+${d.memoryDropped} more memory changes`);
   if (d.reply) parts.push(`reply: ${d.reply}`);
   return fitBytes(parts.join(" · "), RENDER_BYTES);
 }

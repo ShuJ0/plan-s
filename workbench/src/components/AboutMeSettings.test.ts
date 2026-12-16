@@ -22,7 +22,11 @@ let root: Root;
 beforeEach(() => {
   fixture.dispatch = vi.fn();
   fixture.api.mockReset();
-  fixture.api.mockImplementation(async (path: string) => path === "/api/profile/learned" ? { learned: [] } : { aboutMe: "Likes durian" });
+  fixture.api.mockImplementation(async (path: string, init?: RequestInit) => {
+    if (path === "/api/profile/learned") return { learned: [] };
+    if (init?.method === "PUT") return { aboutMe: JSON.parse(String(init.body)).aboutMe };
+    return { aboutMe: "" };
+  });
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -51,11 +55,10 @@ it("saves a Team Cloud person's About me to their own profile, also when Setting
   expect(puts).toEqual(["/api/me"]);
 });
 
-it("saves the server's one profile with /api/config off a team", async () => {
-  fixture.config = { profile: { name: "Ada", email: "", aboutMe: "" } };
-  fixture.api.mockImplementation(async (path: string) => path === "/api/profile/learned" ? { learned: [] } : { profile: { aboutMe: "Likes durian" } });
+it("saves the personal About me to the Hindsight user bank, not config.json", async () => {
+  fixture.config = { profile: { name: "Ada", email: "", aboutMe: "legacy text" } };
   await act(async () => root.render(createElement(AboutMeSettings)));
   await type("Likes durian");
   const puts = fixture.api.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === "PUT").map(([path]) => path);
-  expect(puts).toEqual(["/api/config"]);
+  expect(puts).toEqual(["/api/profile/about-me"]);
 });

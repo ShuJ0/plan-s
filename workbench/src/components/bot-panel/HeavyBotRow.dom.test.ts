@@ -1,15 +1,15 @@
 // @vitest-environment happy-dom
-// The one "loads a lot" line in simple Bot settings: shown only when the server says the bot is heavy, with Tidy memory.
+// The one "loads a lot" line in simple Bot settings: shown only when the server says the bot is heavy.
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { Bot } from "@/state/store";
 
-const fixture = vi.hoisted(() => ({ api: vi.fn(), dispatch: vi.fn(), heavy: [] as boolean[] }));
+const fixture = vi.hoisted(() => ({ api: vi.fn(), heavy: [] as boolean[] }));
 vi.mock("@/state/store", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/state/store")>()),
   api: (...args: unknown[]) => fixture.api(...args),
-  useStore: () => ({ dispatch: fixture.dispatch }),
+  useStore: () => ({ dispatch: vi.fn() }),
 }));
 vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => false, readAdvancedMode: () => false, setAdvancedMode: vi.fn() }));
 
@@ -25,10 +25,9 @@ const bot = (patch: Partial<Bot> = {}): Bot => ({
 const render = async (patch?: Partial<Bot>) => { await act(async () => root.render(createElement(HeavyBotRow, { bot: bot(patch) }))); };
 
 beforeEach(() => {
-  fixture.dispatch = vi.fn();
   fixture.heavy = [];
   fixture.api.mockReset();
-  fixture.api.mockImplementation(async (path: string) => path.endsWith("/system-prompt") ? { heavy: fixture.heavy.shift() ?? false } : { report: {} });
+  fixture.api.mockImplementation(async () => ({ heavy: fixture.heavy.shift() ?? false }));
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -45,20 +44,15 @@ it("stays out of the way while the bot is light", async () => {
   expect(host.querySelector("[data-panel-row=heavy]")).toBeNull();
 });
 
-it("says the bot loads a lot, tidies its memory, and goes once it is light again", async () => {
-  fixture.heavy = [true, false];
+it("says the bot loads a lot and shows no legacy tidy action", async () => {
+  fixture.heavy = [true];
   await render();
   expect(host.querySelector("[data-panel-row=heavy]")?.textContent).toContain("This bot loads a lot every turn.");
-  const tidy = host.querySelector<HTMLButtonElement>("[data-panel-action=tidy-memory]")!;
-  expect(tidy.textContent).toBe("Tidy memory");
-  await act(async () => { tidy.click(); });
-  expect(fixture.api).toHaveBeenCalledWith("/api/bots/scout/memory/tidy", { method: "POST" });
-  expect(host.querySelector("[data-panel-row=heavy]")).toBeNull();
+  expect(host.querySelector("[data-panel-action=tidy-memory]")).toBeNull();
 });
 
-it("asks nothing when memory or its upkeep is off, since a tidy-up could not run", async () => {
-  fixture.heavy = [true, true];
-  await render({ memoryUpkeep: false });
+it("asks nothing when memory is off", async () => {
+  fixture.heavy = [true];
   await render({ memoryEnabled: false });
   expect(fixture.api).not.toHaveBeenCalled();
   expect(host.querySelector("[data-panel-row=heavy]")).toBeNull();

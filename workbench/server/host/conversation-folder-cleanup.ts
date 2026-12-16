@@ -317,7 +317,7 @@ export function createConversationFolderCleanup(deps: FolderCleanupDeps) {
   type View = ReturnType<typeof batchView>;
 
   /** The saved definitions and instructions, which name paths in settings and prose: every JSON file at the top of the
-   * data folder, each bot's SOUL.md and its memory files. Null when one cannot be read. */
+   * data folder and each bot's SOUL.md; legacy memory files are not read here. Null when one cannot be read. */
   async function savedText(): Promise<string | null> {
     const parts: string[] = [];
     const take = async (path: string) => {
@@ -329,18 +329,6 @@ export function createConversationFolderCleanup(deps: FolderCleanupDeps) {
     const names = async (dir: string) => (realFolder(dir) ? readdir(dir).catch(() => [] as string[]) : []);
     for (const name of await names(dataDir)) if (name.endsWith(".json") && !await take(join(dataDir, name))) return null;
     for (const bot of await names(join(dataDir, "bots"))) if (!await take(join(dataDir, "bots", bot, "SOUL.md"))) return null;
-    const walk = async (dir: string, depth: number): Promise<boolean> => {
-      for (const name of await names(dir)) {
-        const path = join(dir, name);
-        if (realFolder(path)) { if (depth < 4 && !await walk(path, depth + 1)) return false; }
-        else if (name.endsWith(".md") && !await take(path)) return false;
-      }
-      return true;
-    };
-    for (const workspace of await names(join(dataDir, "workspaces"))) {
-      if (!await take(join(dataDir, "workspaces", workspace, "MEMORY.md"))) return null;
-      if (!await walk(join(dataDir, "workspaces", workspace, "memory"), 0)) return null;
-    }
     return parts.join("\n");
   }
 

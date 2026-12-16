@@ -89,21 +89,15 @@ function fixture(extra: Partial<BotPatchServiceDeps> = {}) {
   return { store, bot, activeVpsThreads, privateThreads, patch };
 }
 
-describe("PATCH /api/bots/:id memory model", () => {
-  it("saves a model from the bot's OpenRouter connection and restores Automatic on null", async () => {
-    const memoryModel = { instanceId: "router", model: "vendor/memory" };
-    const provider = { openRouter: true, enabled: true, models: { options: [{ id: memoryModel.model }] } } as ProviderInstance;
-    const { store, bot, patch } = fixture({ registry: { get: () => provider } });
-    const chatModel = { instanceId: "router", model: "vendor/chat" };
-    store.patchBot(bot.id, { modelSelection: chatModel });
-
-    expect((await patch(bot.id, { memoryModel: { ...memoryModel, instanceId: "other" } })).status).toBe(400);
-    expect((await patch(bot.id, { memoryModel: { ...memoryModel, model: "vendor/unknown" } })).status).toBe(400);
-    expect((await patch(bot.id, { memoryModel }, { headers: { "x-openmausbot-companion": "1" } })).status).toBe(403);
-    expect(await patch(bot.id, { memoryModel })).toMatchObject({ status: 200, body: { bot: { modelSelection: chatModel, memoryModel } } });
-    expect(new Store(() => sonnet).bot(bot.id)?.memoryModel).toEqual(memoryModel);
-    expect((await patch(bot.id, { memoryModel: null })).status).toBe(200);
-    expect(new Store(() => sonnet).bot(bot.id)?.memoryModel).toBeUndefined();
+describe("PATCH /api/bots/:id legacy memory settings", () => {
+  it("rejects the retired memoryModel and memoryUpkeep fields", async () => {
+    const { bot, patch } = fixture();
+    const model = await patch(bot.id, { memoryModel: { instanceId: "router", model: "vendor/memory" } });
+    expect(model.status).toBe(400);
+    expect(String((model.body as { error?: string }).error)).toContain("memoryModel");
+    const upkeep = await patch(bot.id, { memoryUpkeep: false });
+    expect(upkeep.status).toBe(400);
+    expect(String((upkeep.body as { error?: string }).error)).toContain("memoryUpkeep");
   });
 });
 

@@ -51,7 +51,7 @@ describe("repairing paths a move to My Cloud left behind", () => {
     movedFromWindows(dataDir);
 
     expect(repairMovedWorkspacePaths(dataDir)).toEqual([
-      "bots.json", "groups.json", "routines.json", "bots/bot/SOUL.md", "workspaces/bot/MEMORY.md",
+      "bots.json", "groups.json", "routines.json", "bots/bot/SOUL.md",
     ]);
 
     const [bot] = readJson(join(dataDir, "bots.json"));
@@ -63,23 +63,25 @@ describe("repairing paths a move to My Cloud left behind", () => {
       { id: "on", botId: "bot", enabled: true, prompt: `Each morning read ${dataDir}/files/brief.md and C:\\Users\\Ada\\Desktop\\x.docx.` },
       { id: "off", botId: "bot", enabled: false, prompt: `Save the summary to ${dataDir}/files/out.` },
     ]);
+    // Legacy memory files are frozen read-only and left untouched by the repair.
     expect(text(join(dataDir, "workspaces", "bot", "MEMORY.md")))
-      .toBe(`- The register: ${dataDir}/files/register.xlsx\n- C:\\Users\\Ada\\.openmausbot-old\\notes.md is an old copy\n`);
+      .toBe(`- The register: c:\\users\\ada\\.openmausbot\\files\\register.xlsx\n- C:\\Users\\Ada\\.openmausbot-old\\notes.md is an old copy\n`);
     expect(text(join(dataDir, "workspaces", "bot", "memory", "people.md"))).toBe("Ada prefers short replies.\n");
     expect(text(join(dataDir, "bots", "bot", "SOUL.md"))).toBe(bot.soul);
   });
 
-  it("keeps the earlier copy of every file it changes", () => {
+  it("keeps the earlier copy of every file it changes and leaves legacy memory untouched", () => {
     const dataDir = directory();
     receipt(dataDir);
     movedFromWindows(dataDir);
-    const before = text(join(dataDir, "workspaces", "bot", "MEMORY.md"));
+    const before = text(join(dataDir, "routines.json"));
 
     repairMovedWorkspacePaths(dataDir);
 
     const kept = join(dataDir, ".backups", `path-repair-${RESTORE_ID}`);
-    expect(text(join(kept, "workspaces", "bot", "MEMORY.md"))).toBe(before);
-    expect(readJson(join(kept, "routines.json")).routines[0].prompt).toContain(`${WINDOWS}\\files\\brief.md`);
+    expect(text(join(kept, "routines.json"))).toBe(before);
+    expect(existsSync(join(kept, "workspaces"))).toBe(false);
+    expect(text(join(dataDir, "workspaces", "bot", "MEMORY.md"))).toContain("c:\\users\\ada\\.openmausbot\\files\\register.xlsx");
     expect(existsSync(join(kept, "workspaces", "bot", "memory", "people.md"))).toBe(false);
   });
 
@@ -118,7 +120,9 @@ describe("repairing paths a move to My Cloud left behind", () => {
     const dataDir = directory();
     const path = receipt(dataDir);
     movedFromWindows(dataDir);
-    writeFileSync(join(dataDir, "workspaces", "bot", "memory", "people.md"), "Bob's notes are in C:\\Users\\Bob\\.openmausbot\\files.\n");
+    json(join(dataDir, "routines.json"), { version: 1, routines: [
+      { id: "r", botId: "bot", enabled: true, prompt: `Read ${WINDOWS}\\files\\brief.md and C:\\Users\\Bob\\.openmausbot\\notes.md.` },
+    ], runs: [] });
     const before = text(join(dataDir, "routines.json"));
 
     expect(repairMovedWorkspacePaths(dataDir)).toEqual([]);

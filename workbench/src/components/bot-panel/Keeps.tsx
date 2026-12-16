@@ -1,13 +1,14 @@
+import { useEffect, useState } from "react";
 import { Brain, Folder } from "lucide-react";
 
 import { t } from "@/lib/i18n";
 import { shortPath } from "@/lib/short-path";
 import type { Bot } from "@/state/store";
 import { useDesktopCapabilities } from "../DesktopCapabilities";
-import { panelMemoryNotes } from "./memory-notes";
 import type { SimplePageId } from "./page-registry";
 import { NavRow } from "./rows";
-import { useMemoryDoc } from "./use-memory-doc";
+import { fetchMemoryOverview } from "@/lib/memory";
+import { useStoreSelector } from "@/state/store-select";
 
 /** The base the bot keeps itself: its memory and its working folder. `part` lets Details place each under its own
  * heading; with no part it draws both, as older callers expect. */
@@ -17,10 +18,20 @@ export function BotKeeps({ bot, onOpen, part = "all" }: {
   part?: "all" | "memory" | "folder";
 }) {
   const { capabilities } = useDesktopCapabilities();
-  const memory = useMemoryDoc(bot);
-  const remembers = memory.docs ? panelMemoryNotes(memory.docs).length > 0 || Boolean(memory.thread?.text.trim()) : null;
+  const mine = useStoreSelector((state) => Boolean(state.config?.team));
+  const [remembers, setRemembers] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (bot.memoryEnabled === false) { setRemembers(null); return; }
+    let live = true;
+    setRemembers(null);
+    fetchMemoryOverview(bot.id, mine).then((overview) => {
+      const counts = overview?.counts;
+      if (live) setRemembers(counts ? counts.memories + counts.documents > 0 : null);
+    }, () => { if (live) setRemembers(null); });
+    return () => { live = false; };
+  }, [bot.id, bot.memoryEnabled, bot.busy, mine]);
   const memoryValue = bot.memoryEnabled === false ? t("botPanel.memory.off")
-    : remembers === false || (remembers === null && memory.error) ? t("botPanel.memory.nothingYet") : undefined;
+    : remembers === false ? t("botPanel.memory.nothingYet") : undefined;
   return (
     <section data-panel-card="keeps">
       {part !== "folder" && (

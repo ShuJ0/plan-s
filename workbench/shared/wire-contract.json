@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "source": "shared/wire.ts",
-  "sha256": "8374b936efa4beb2fe32563ecc367950f00b6a395b3a99370922e78820ee564b",
-  "lineCount": 1025,
+  "sha256": "fa72ed9ad29ffa5b1edb94959cf8ae9f94ca01a0db147e18855381aa1fb6e086",
+  "lineCount": 1021,
   "exports": [
     {
       "name": "SHARED_CHAT_TITLE",
@@ -522,195 +522,195 @@
       "name": "WireBot",
       "kind": "interface",
       "line": 263,
-      "declarationSha256": "3d41e64359317759bc7314150d4d6b64abb865048f9cbba0f301c19d51c56cdb"
+      "declarationSha256": "dbb98fb820402d3e5423a2b39ded2597be3ceecbc31233999ac0a3656616625b"
     },
     {
       "name": "BotVisibility",
       "kind": "type",
-      "line": 408,
+      "line": 404,
       "declarationSha256": "5e06c28b6dcef042ed4f0f52cd2a5200ac2e1782953af5558e2a837c38d5d09e"
     },
     {
       "name": "ResolvedSender",
       "kind": "interface",
-      "line": 415,
+      "line": 411,
       "declarationSha256": "34c63530dfb90cccd208e1240301c9455c8e6d63c2b3212e42e981d2c4138038"
     },
     {
       "name": "CardAnswerer",
       "kind": "type",
-      "line": 423,
+      "line": 419,
       "declarationSha256": "2d8ea4d2a82afc9942bc6af57d4a4f712ee42d7edd694ed50b4dd9d5a545f15f"
     },
     {
       "name": "EXCERPT_SUMMARY_HEADER",
       "kind": "const",
-      "line": 436,
+      "line": 432,
       "declarationSha256": "d47656deb8b616eea88167bc84d56d89b1c515a4a5743993d2e6ed4969c72e1b"
     },
     {
       "name": "WireMessage",
       "kind": "interface",
-      "line": 439,
+      "line": 435,
       "declarationSha256": "8c9c9fc8abc4e3d1888dc5f3ac553611801703de8cfdc7c33190e5d8a8f23847"
     },
     {
       "name": "movesThreadToTop",
       "kind": "const",
-      "line": 606,
+      "line": 602,
       "declarationSha256": "caabb195b8f5280199919f2cd8d3008f0e29c85fad6c74bc7ac4e370b0d663c2"
     },
     {
       "name": "orderedThreadList",
       "kind": "function",
-      "line": 609,
+      "line": 605,
       "declarationSha256": "2a09cf13a4d5e5c04c560ef38a3395ae1dd7956c2c9f083ff5d680be46973caa"
     },
     {
       "name": "isSnoozed",
       "kind": "const",
-      "line": 623,
+      "line": 619,
       "declarationSha256": "6265e905d8803fc291c27d9b6190b503cdfbead0075fe8132763f31192f60526"
     },
     {
       "name": "nextOpenThread",
       "kind": "function",
-      "line": 629,
+      "line": 625,
       "declarationSha256": "348cbf91939150c987b9a510f18eff4e1da884737a556d05a354ec03e972b43f"
     },
     {
       "name": "OptionCardData",
       "kind": "interface",
-      "line": 636,
+      "line": 632,
       "declarationSha256": "73b7daf5f90129fcc814761032c7a1eefaec9addc8572cb1b7b102789658f059"
     },
     {
       "name": "QuotaSwitchCardData",
       "kind": "interface",
-      "line": 709,
+      "line": 705,
       "declarationSha256": "8cd6239914aeaa0a194d35d4767ca2371cb3539e0a4d67dedfa0961b7eef66fd"
     },
     {
       "name": "SecretRequestCardData",
       "kind": "interface",
-      "line": 715,
+      "line": 711,
       "declarationSha256": "c1fa93d9315f274e64d6aa16db5a3c3a6b6e49d6f3971f6a51d15abd8d85efaf"
     },
     {
       "name": "HandoffNeed",
       "kind": "type",
-      "line": 754,
+      "line": 750,
       "declarationSha256": "9ac82631a89aa085edb1ed8d4e816ea09fcad0668fb58972ed9657069ce98e94"
     },
     {
       "name": "HandoffCardFields",
       "kind": "interface",
-      "line": 757,
+      "line": 753,
       "declarationSha256": "c9529bdca30ecf1766dd31930832cfeb78a793103353c5bba57ac69452c9b977"
     },
     {
       "name": "SignInRequestCardData",
       "kind": "interface",
-      "line": 773,
+      "line": 769,
       "declarationSha256": "6972e657d562840ec1d5d6a8db72d32236fd50fbc4409ffad87e10de1880431f"
     },
     {
       "name": "ComputerHelpRef",
       "kind": "interface",
-      "line": 803,
+      "line": 799,
       "declarationSha256": "d7f08d22ebc4003284198c00fa6c658d2039e5b21769dfd6fd39cbc7f93c0893"
     },
     {
       "name": "GroupDefaultResponder",
       "kind": "type",
-      "line": 816,
+      "line": 812,
       "declarationSha256": "b24c2cfba4f0d0885f9f1a557adb03d84b6654c7782fa15e65bd811571e925cc"
     },
     {
       "name": "GroupTask",
       "kind": "interface",
-      "line": 823,
+      "line": 819,
       "declarationSha256": "63467d548b01230ffb8c5c224a24e86fd9601fb3ba9bf1631749d95da193718d"
     },
     {
       "name": "WireGroup",
       "kind": "interface",
-      "line": 852,
+      "line": 848,
       "declarationSha256": "db136e66f658fcf8029ef26c21963c6cb48d1db05457b00ceedbdbc161d009ec"
     },
     {
       "name": "RoomQueueEntry",
       "kind": "interface",
-      "line": 912,
+      "line": 908,
       "declarationSha256": "6f99336943e933ec4979d862982f94f4be6ff76e8da4c829d85260a4a0c7adaf"
     },
     {
       "name": "RoomHold",
       "kind": "interface",
-      "line": 926,
+      "line": 922,
       "declarationSha256": "09ec0f9b92a35d15aaf197896cadbfe3ed2999b6b930d217a582a5700953a7fd"
     },
     {
       "name": "RoomHeldMessage",
       "kind": "interface",
-      "line": 932,
+      "line": 928,
       "declarationSha256": "4e6d5a5a005ab78a85bd0a88bc7b83fbcb0eda4c280ec25915f1b7a70dff2266"
     },
     {
       "name": "SteerQueueReason",
       "kind": "type",
-      "line": 939,
+      "line": 935,
       "declarationSha256": "ad3baf0494c903922961b2d7d3957b0848a29cef82df76dd344aa1809c5c5806"
     },
     {
       "name": "BotQueuedMessages",
       "kind": "type",
-      "line": 942,
+      "line": 938,
       "declarationSha256": "50e929052f482a684523c75b992d0f09c3342492b7055c5d5b1cc13a9911f291"
     },
     {
       "name": "SkillsLibrarySkillWire",
       "kind": "interface",
-      "line": 947,
+      "line": 943,
       "declarationSha256": "2a06f18e56294c08e99fa92fbe085b0bd80083f97b57b95c6d8632c5e356fd2e"
     },
     {
       "name": "BotAssignedSkillsWire",
       "kind": "interface",
-      "line": 964,
+      "line": 960,
       "declarationSha256": "386bad0599f341bd46833a15f698f20497d1ccd5e6009d95344efe917cee1bf5"
     },
     {
       "name": "ServerFrame",
       "kind": "type",
-      "line": 968,
+      "line": 964,
       "declarationSha256": "31e17c3e59a5ff66444a64810244ed03ec0b470d7e9f4dc473e3da0af2bee31f"
     },
     {
       "name": "* from ./effort-levels.ts",
       "kind": "reexport-all",
-      "line": 1017,
+      "line": 1013,
       "declarationSha256": "607da99a4ea14bdbcad3e3745166227466efcfcff3184b1f0402e38a7275caeb",
       "target": "./effort-levels.ts"
     },
     {
       "name": "VOICE_PLAYBACK_RATES",
       "kind": "reexport",
-      "line": 1018,
+      "line": 1014,
       "declarationSha256": "f0cf985523c75b1e5c547a5207d697787fce9cf9b9f68d2a023bddc58957d871",
       "target": "./voice-playback.ts"
     },
     {
       "name": "VoicePlaybackRate",
       "kind": "reexport-type",
-      "line": 1019,
+      "line": 1015,
       "declarationSha256": "52576694ab53fec15fae5e71976dd2d5fb2167c72bf965007b12d906245069e0",
       "target": "./voice-playback.ts"
     },
     {
       "name": "EventFeedMessage",
       "kind": "interface",
-      "line": 1022,
+      "line": 1018,
       "declarationSha256": "2a674fbcfe5a63001f33f3ed02225e1ab030ef11e9ed9728a0b073b3c1c143cf"
     }
   ]

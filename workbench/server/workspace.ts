@@ -19,7 +19,7 @@ export function ensureTaskWorkspace(botId: string, threadId: string): string {
   return dir;
 }
 
-/** The bot's own folder. Legacy MEMORY.md and memory/ are not seeded here; old files stay read-only until removed by H7. */
+/** The bot's own folder. Old memory files are never created or read here. */
 export function ensureWorkspace(botId: string, _language?: string): string {
   const dir = workspaceDir(botId);
   mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -37,11 +37,6 @@ export function botSettingsFile(bot: { id: string; cwd?: string }): string {
 
 /** On a Cloud home legacy reads were limited to regular files; Hindsight reads are HTTP-only. Kept as a no-op for callers. */
 export function readMemoryOnlyFromRegularFiles(): void {}
-
-export function memoryDate(now: Date = new Date()): string {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
 
 export function workspaceLocationsPrompt(botId: string, cwd: string | undefined, botCwd?: string, opts: { attachFile?: boolean } = {}): string {
   return "\n\nFile locations for this bot (absolute paths): " + JSON.stringify({

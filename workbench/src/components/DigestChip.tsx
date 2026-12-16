@@ -22,7 +22,7 @@ export const DigestChip = memoInLocale(function DigestChip({ message }: { messag
   const digest = message.digest;
   if (!digest) return null;
   const files = digest.files ? digest.files.changed.length + digest.files.added.length + digest.files.deleted.length + (digest.files.truncated ?? 0) : null;
-  const worked = digest.tools.length || digest.toolCalls || digest.toolsDropped || files || digest.memory.length || digest.memoryDropped;
+  const worked = digest.tools.length || digest.toolCalls || digest.toolsDropped || files;
   const tools = digest.toolCalls ?? `${digest.tools.reduce((n, tool) => n + tool.count, 0)}${digest.toolsDropped ? "+" : ""}`;
   const label = [
     digest.durationMs > 0 ? t("trace.workedFor", { duration: formatDuration(digest.durationMs) }) : null,

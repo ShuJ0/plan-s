@@ -1,0 +1,42 @@
+# Deleted legacy server modules and legacy UI files
+absent workbench/server/memory-upkeep.ts
+absent workbench/server/memory-capture.ts
+absent workbench/server/memory-dream.ts
+absent workbench/server/memory-tidy.ts
+absent workbench/server/memory-organize.ts
+absent workbench/server/memory-store.ts
+absent workbench/server/memory-entries.ts
+absent workbench/server/memory-topics.ts
+absent workbench/server/memory-forget.ts
+absent workbench/server/memory-move.ts
+absent workbench/server/memory-journal.ts
+absent workbench/server/memory-fact-checks.ts
+absent workbench/server/profile-learned.ts
+absent workbench/server/about-me.ts
+absent workbench/server/recall.ts
+absent workbench/server/recall-disclosure.ts
+absent workbench/server/thread-notes.ts
+absent workbench/server/message-db-memory-index.ts
+absent workbench/src/components/bot-panel/MemoryText.tsx
+absent workbench/src/components/bot-panel/use-memory-doc.ts
+absent workbench/src/components/bot-panel/memory-notes.ts
+absent workbench/src/components/bot-settings/MemoryModelSetting.tsx
+absent workbench/src/components/bot-settings/use-memory-upkeep-status.ts
+
+# Deleted legacy module imports in production (excluding migration/testing/evidence)
+(none)
+
+# Retired memory settings in production (only bot-patch rejection strings are expected)
+workbench/server/routes/bot-patch.ts:370:      if (Object.hasOwn(body, "memoryUpkeep")) {
+workbench/server/routes/bot-patch.ts:371:        return json(res, 400, { error: "memoryUpkeep is no longer supported; long-term memory is managed by Hindsight" });
+workbench/server/routes/bot-patch.ts:377:      if (Object.hasOwn(body, "memoryModel")) {
+workbench/server/routes/bot-patch.ts:378:        return json(res, 400, { error: "memoryModel is no longer supported; Hindsight uses the bot's configured engine" });
+
+# Legacy memory file paths in runtime entry points
+(none)
+
+# Legacy model tools in prompts/skills/production
+(none)
+
+# Migration scripts imported by runtime
+(none)
