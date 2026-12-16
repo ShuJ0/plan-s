@@ -155,7 +155,7 @@ function readManifest(root: string): HindsightHelperManifest | null {
 function findPg0ViaPython(python: string): string | null {
   if (!existsSync(python)) return null;
   try {
-    const path = execFileSync(python, ["-c", "from pg0 import _find_pg0; print(_find_pg0())"], { encoding: "utf8", timeout: 10_000 }).trim();
+    const path = execFileSync(python, ["-c", "from pg0 import _find_pg0; print(_find_pg0())"], { encoding: "utf8", timeout: 10_000, windowsHide: true }).trim();
     return path && existsSync(path) ? path : null;
   } catch {
     return null;
@@ -521,7 +521,7 @@ export function createHindsightHelper(options: HindsightHelperOptions): Hindsigh
     if (existsSync(data) && pgCtl) {
       for (const mode of ["fast", "immediate"]) {
         await new Promise<void>((resolveStop) => {
-          execFile(pgCtl, ["-D", data, "-m", mode, "stop"], { timeout: 10_000, env: { HOME: homeDir, PATH: env.PATH ?? "/usr/bin:/bin" } }, () => resolveStop());
+          execFile(pgCtl, ["-D", data, "-m", mode, "stop"], { timeout: 10_000, windowsHide: true, env: { HOME: homeDir, PATH: env.PATH ?? "/usr/bin:/bin" } }, () => resolveStop());
         });
         if (!existsSync(join(data, "postmaster.pid"))) return;
       }
@@ -553,6 +553,7 @@ export function createHindsightHelper(options: HindsightHelperOptions): Hindsigh
     await new Promise<void>((resolveStart, rejectStart) => {
       execFile(layout.pg0Bin, args, {
         timeout: 180_000,
+        windowsHide: true,
         env: {
           HOME: homeDir,
           PATH: env.PATH ?? "/usr/bin:/bin:/usr/sbin:/sbin",
@@ -578,7 +579,7 @@ export function createHindsightHelper(options: HindsightHelperOptions): Hindsigh
       ? ["-c", "import sys; from hindsight_api.main import main; sys.exit(main())"]
       : [];
     const file = layout.kind === "bundle" ? layout.python! : layout.hindsightBin!;
-    const child = spawn(file, args, { cwd: layout.root, env: childEnv, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(file, args, { cwd: layout.root, env: childEnv, stdio: ["ignore", "pipe", "pipe"], windowsHide: true });
     hindsightChild = child;
     writeStateFile(layout.manifest.helperVersion);
     const capture = (stream: string) => (chunk: Buffer) => {
@@ -840,7 +841,7 @@ export function createHindsightHelper(options: HindsightHelperOptions): Hindsigh
         "--exclude", "hindsight/exports",
         "--exclude", "hindsight/logs",
         "-C", options.dataDir, "hindsight",
-      ], { timeout: 600_000 }, (error) => {
+      ], { timeout: 600_000, windowsHide: true }, (error) => {
         if (error) rejectTar(new Error(`export archive failed: ${error.message}`));
         else resolveTar();
       });
