@@ -1,0 +1,34 @@
+# #250 evidence commands (2026-12-17, Asia/Shanghai)
+# Fix base for before run: plan-s main 64271699 (before-tree clean)
+# Hindsight runtime: bundled darwin-arm64 helper tree, hindsight 1.3.2, pg0 0.18.1,
+# local BAAI/bge-small-en-v1.5 + hindsight-ai/hs-rerank-1 (models at default revision;
+# HF_HUB_OFFLINE=1 with refs/main added to the HF cache snapshot for offline load).
+# Real copy: stage-real-data.mjs $HOME/.workbench $TMP/omb-250-real-copy $TMP/omb-250-source-before.json
+#   counts: 3 workspaces / 3 MEMORY.md / 35 memory files / 3 journal files; sourceTreeHash 753c263a...
+#   deleted after tests: 2026-12-17 01:18:04 CST
+
+# before (main@64271699; Hindsight default local reranker):
+HINDSIGHT_API_BIN=$TMP/hindsight-bin/hindsight-api \
+HINDSIGHT_HF_HOME=$BUNDLE/models PG0_BIN=$BUNDLE/site/pg0/bin/pg0 HF_HUB_OFFLINE=1 \
+node --experimental-strip-types ai-docs/evidence/250/run-chat-perf.ts \
+  --out $TMP/chat-perf-before.json --real-copy $TMP/omb-250-real-copy \
+  --rounds 100 --dead-helper-rounds 20 --hang-helper-rounds 20 --dead-gateway-rounds 20 --hang-gateway-rounds 20
+
+# after (this PR worktree; helper now sets ONNX reranker / max_tokens=64):
+HINDSIGHT_API_BIN=$TMP/hindsight-bin/hindsight-api \
+HINDSIGHT_HF_HOME=$BUNDLE/models PG0_BIN=$BUNDLE/site/pg0/bin/pg0 HF_HUB_OFFLINE=1 \
+HINDSIGHT_API_RERANKER_PROVIDER=onnx HINDSIGHT_API_RERANKER_ONNX_MAX_TOKENS=64 \
+node --experimental-strip-types ai-docs/evidence/250/run-chat-perf.ts \
+  --out $TMP/chat-perf-after.json --real-copy $TMP/omb-250-real-copy \
+  --rounds 100 --dead-helper-rounds 20 --hang-helper-rounds 20 --dead-gateway-rounds 20 --hang-gateway-rounds 20
+
+# recall latency probe (10 calls; default local vs ONNX64):
+node --experimental-strip-types ai-docs/evidence/250/measure-recall.ts --real-copy $TMP/omb-250-real-copy --calls 10
+HINDSIGHT_API_RERANKER_PROVIDER=onnx HINDSIGHT_API_RERANKER_ONNX_MAX_TOKENS=64 \
+node --experimental-strip-types ai-docs/evidence/250/measure-recall.ts --real-copy $TMP/omb-250-real-copy --calls 10
+
+# Code diff fingerprint captured before commit:
+# git diff -- workbench/server | shasum -a 256
+# 9ae284a30f67b843d5bdbcba100eeba7ec70528a01dbeda7045c549f55735ea9
+# run-chat-perf before/after JSON "commit" field records base HEAD 64271699 because after run
+# executed on the fixed working tree before commit.
