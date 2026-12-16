@@ -30,6 +30,7 @@ import { localizedRelativeTime } from "@/lib/relative-time";
 import { activeLocale, t } from "@/lib/i18n";
 import { useAdvancedMode } from "@/lib/interface-mode";
 import { type Bot } from "@/state/store";
+import { Select } from "../Select";
 import { Switch } from "../SettingsPrimitives";
 import { inputCls } from "./field";
 import { useStoreDispatch } from "@/state/store-select";
@@ -338,11 +339,11 @@ export function MemorySection({ bot, active = true, onToggle, mine = false, embe
               onChange={(event) => setFilter(event.target.value)}
             />
           </div>
-          <select className={cn(inputCls, "w-auto py-1.5 text-[13px]")} aria-label={t("memory.admin.stateFilter")} value={stateFilter} onChange={(event) => setStateFilter(event.target.value as "" | "valid" | "invalidated")}>
+          <Select size="sm" className="w-auto" aria-label={t("memory.admin.stateFilter")} value={stateFilter} onChange={(event) => setStateFilter(event.target.value as "" | "valid" | "invalidated")}>
             <option value="">{t("memory.admin.allStates")}</option>
             <option value="valid">{t("memory.admin.stateActive")}</option>
             <option value="invalidated">{t("memory.admin.stateInvalidated")}</option>
-          </select>
+          </Select>
         </div>
         <div data-memory-facts="" className="mt-3 flex flex-col gap-2">
           {items === null ? <div className="text-[13px] text-ink-secondary">{t("memory.loading")}</div>
