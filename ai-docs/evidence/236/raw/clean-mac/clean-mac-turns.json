@@ -3,219 +3,221 @@
     "text": "请只回复 OK",
     "reply": "OK",
     "ms": 2317,
-    "perf": "[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 355 ms, session new 558 ms, config 0 calls 0 ms, prompt to first update 1098 ms, total 2100 ms, ended end_turn",
+    "perf": "[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 340 ms, session new 508 ms, config 0 calls 0 ms, prompt to first update 1251 ms, total 2169 ms, ended end_turn",
     "memoryLogs": [
-      "[memory] op=inject_page decision=error bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d error=Hindsight GET /v1/default/banks/mem-dfc39cac-8662-4174-a702-dc085e6b531d/pages/tree failed with HTTP 404: Bank 'mem-dfc3",
-      "[memory] op=auto_recall decision=bank_error bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d error=Hindsight POST /v1/default/banks/mem-dfc39cac-8662-4174-a702-dc085e6b531d/memories/recall failed with HTTP 404: Bank 'me",
+      "[memory] op=inject_page decision=error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=Hindsight GET /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/pages/tree failed with HTTP 404: Bank 'mem-350c",
+      "[memory] op=auto_recall decision=bank_error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=Hindsight POST /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/memories/recall failed with HTTP 404: Bank 'me",
       "[memory] op=auto_recall decision=bank_error bank=user-owner error=Hindsight POST /v1/default/banks/user-owner/memories/recall failed with HTTP 404: Bank 'user-owner' not found",
-      "[memory] op=auto_recall decision=error ms=31 banks=2 failures=2",
+      "[memory] op=auto_recall decision=error ms=32 banks=2 failures=2",
       "[memory] op=inject decision=empty banks=1 about=1"
     ]
   },
   {
     "text": "请调用 memory_remember 工具记住这个偏好：我最喜欢喝的茶是乌龙茶（合成测试 #236）。只回复已记住。",
     "reply": "已记住",
-    "ms": 4642,
-    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 2638 ms, total 4282 ms, ended end_turn",
+    "ms": 3323,
+    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1300 ms, total 2989 ms, ended end_turn",
     "memoryLogs": [
       "[memory] op=inject decision=empty banks=1 about=1",
       "[memory] op=auto_recall decision=bank_error bank=user-owner error=Hindsight POST /v1/default/banks/user-owner/memories/recall failed with HTTP 404: Bank 'user-owner' not found",
-      "[memory] op=auto_recall decision=empty ms=194 banks=2 failures=1",
-      "[memory] chat_retain chat retain: bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d retained=2 skipped=0 blocked=0",
-      "[memory] op=chat_retain decision=ok ms=960 retained=2 skipped=0 blocked=0",
+      "[memory] op=auto_recall decision=empty ms=269 banks=2 failures=1",
+      "[memory] chat_retain chat retain: bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce retained=2 skipped=0 blocked=0",
+      "[memory] op=chat_retain decision=ok ms=1473 retained=2 skipped=0 blocked=0",
       "[memory] remember: bank=user-owner document=preferences scope=user kind=preference",
-      "[memory] op=remember decision=ok ms=905"
+      "[memory] op=remember decision=ok ms=1221"
     ]
   },
   {
     "text": "我最喜欢喝什么茶？请先用 memory_recall 工具回忆，然后只回答茶名。",
     "reply": "乌龙茶",
-    "ms": 1803,
-    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 955 ms, total 1648 ms, ended end_turn",
+    "ms": 1801,
+    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 771 ms, total 1746 ms, ended end_turn",
     "memoryLogs": [
       "[memory] op=inject decision=ok banks=1 about=1 sections=1",
-      "[memory] op=auto_recall decision=ok ms=43 banks=2 notes=1 conversations=1 failures=0",
+      "[memory] op=auto_recall decision=ok ms=42 banks=2 notes=1 conversations=1 failures=0",
       "[memory] recall: banks=2 results=2",
-      "[memory] op=recall decision=ok ms=50 results=2"
+      "[memory] op=recall decision=ok ms=47 results=2"
     ]
   },
   {
     "text": "我改主意了：现在我最喜欢喝的茶是红茶（合成测试 #236），不喜欢乌龙茶了。请用 memory_remember 工具记住这个变化，只回复已记住。",
     "reply": "已记住",
-    "ms": 3339,
-    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1613 ms, total 3049 ms, ended end_turn",
+    "ms": 4385,
+    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1433 ms, total 4206 ms, ended end_turn",
     "memoryLogs": [
       "[memory] op=inject decision=ok banks=1 about=1 sections=1",
-      "[memory] op=auto_recall decision=ok ms=56 banks=2 notes=1 conversations=1 failures=0",
-      "[memory] chat_retain chat retain: bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d retained=2 skipped=0 blocked=0",
-      "[memory] op=chat_retain decision=ok ms=1101 retained=2 skipped=0 blocked=0",
+      "[memory] op=auto_recall decision=ok ms=51 banks=2 notes=1 conversations=1 failures=0",
+      "[memory] chat_retain chat retain: bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce retained=2 skipped=0 blocked=0",
+      "[memory] op=chat_retain decision=ok ms=1041 retained=2 skipped=0 blocked=0",
       "[memory] remember: bank=user-owner document=preferences scope=user kind=preference",
-      "[memory] op=remember decision=ok ms=921"
+      "[memory] op=remember decision=ok ms=1429"
     ]
   },
   {
     "text": "我现在最喜欢喝什么茶？请先用 memory_recall 工具回忆，然后回答。",
-    "reply": "你现在最喜欢喝的是红茶，之前喜欢的乌龙茶已不再是最爱。",
-    "ms": 1808,
-    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 988 ms, total 1561 ms, ended end_turn",
+    "reply": "红茶",
+    "ms": 2583,
+    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1685 ms, total 2377 ms, ended end_turn",
     "memoryLogs": [
       "[memory] op=inject decision=ok banks=1 about=1 sections=1",
-      "[memory] op=auto_recall decision=ok ms=71 banks=2 notes=1 conversations=2 failures=0",
-      "[memory] recall: banks=2 results=2",
-      "[memory] op=recall decision=ok ms=60 results=2"
+      "[memory] op=auto_recall decision=ok ms=75 banks=2 notes=1 conversations=3 failures=0",
+      "[memory] recall: banks=2 results=4",
+      "[memory] op=recall decision=ok ms=51 results=4"
     ]
   },
   {
     "text": "请用 memory_forget 工具忘掉：乌龙茶（合成测试 #236）。只回复已忘记。",
     "reply": "已忘记",
-    "ms": 1791,
-    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 926 ms, total 1690 ms, ended end_turn",
+    "ms": 1280,
+    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 606 ms, total 1195 ms, ended end_turn",
     "memoryLogs": [
       "[memory] op=inject decision=ok banks=1 about=1 sections=1",
-      "[memory] op=auto_recall decision=ok ms=47 banks=2 notes=1 conversations=1 failures=0",
+      "[memory] op=auto_recall decision=ok ms=48 banks=2 notes=1 conversations=3 failures=0",
       "[memory] forget: documents=2 invalidated=0 refreshed=2 verified=true",
-      "[memory] op=forget decision=ok ms=146 verified=1",
-      "[memory] chat_retain chat retain: bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d retained=2 skipped=0 blocked=0",
-      "[memory] op=chat_retain decision=ok ms=1658 retained=2 skipped=0 blocked=0"
+      "[memory] op=forget decision=ok ms=147 verified=1",
+      "[memory] chat_retain chat retain: bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce retained=2 skipped=0 blocked=0",
+      "[memory] op=chat_retain decision=ok ms=1235 retained=2 skipped=0 blocked=0"
     ]
   },
   {
     "text": "我现在最喜欢喝什么茶？请先用 memory_recall 工具回忆，然后回答。",
-    "reply": "你现在最喜欢喝的是红茶。",
-    "ms": 2842,
-    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 742 ms, total 2538 ms, ended end_turn",
+    "reply": "红茶",
+    "ms": 1556,
+    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 606 ms, total 1287 ms, ended end_turn",
     "memoryLogs": [
       "[memory] op=inject decision=empty banks=1 about=1",
-      "[memory] op=auto_recall decision=ok ms=70 banks=2 notes=0 conversations=1 failures=0",
-      "[memory] recall: banks=2 results=1",
-      "[memory] op=recall decision=ok ms=55 results=1"
+      "[memory] op=auto_recall decision=ok ms=65 banks=2 notes=0 conversations=2 failures=0",
+      "[memory] recall: banks=2 results=2",
+      "[memory] op=recall decision=ok ms=49 results=2"
     ]
   },
   {
     "text": "关于我的 About me 写了什么？请先回忆，再只根据记忆回答。",
-    "reply": "关于我写的是：“我是合成测试用户阿澈，晚上不看工作消息（合成测试 #236）。”",
-    "ms": 1829,
-    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 819 ms, total 1502 ms, ended end_turn",
+    "reply": "根据记忆，关于你的信息有：你叫阿澈，是合成测试用户（合成测试 #236）；习惯是晚上不看工作消息；最喜欢喝红茶。",
+    "ms": 4650,
+    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 834 ms, total 4558 ms, ended end_turn",
     "memoryLogs": [
-      "[memory] op=inject decision=ok banks=1 about=1 sections=1",
-      "[memory] op=auto_recall decision=ok ms=80 banks=2 notes=2 conversations=2 failures=0",
-      "[memory] recall: banks=2 results=3",
-      "[memory] op=recall decision=ok ms=64 results=3"
+      "[memory] op=inject decision=empty banks=1 about=1",
+      "[memory] op=auto_recall decision=ok ms=76 banks=2 notes=0 conversations=2 failures=0",
+      "[memory] recall: banks=2 results=4",
+      "[memory] op=recall decision=ok ms=55 results=4",
+      "[memory] recall: banks=2 results=5",
+      "[memory] op=recall decision=ok ms=38 results=5"
     ]
   },
   {
     "text": "请只回复 OK",
     "reply": "OK",
-    "ms": 1285,
-    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1149 ms, total 1217 ms, ended end_turn",
+    "ms": 777,
+    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 583 ms, total 649 ms, ended end_turn",
     "memoryLogs": [
-      "[memory] op=auto_recall decision=bank_error bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d error=fetch failed",
-      "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed",
-      "[memory] op=auto_recall decision=error ms=16 banks=2 failures=2",
-      "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
       "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
-      "[memory] op=inject_page decision=error bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d error=fetch failed",
+      "[memory] op=inject_page decision=error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed",
+      "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
       "[memory] op=inject decision=empty banks=1 about=1",
-      "[memory] op=chat_retain decision=error ms=4 error=fetch failed"
+      "[memory] op=auto_recall decision=bank_error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed",
+      "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed",
+      "[memory] op=auto_recall decision=error ms=20 banks=2 failures=2",
+      "[memory] op=chat_retain decision=error ms=5 error=fetch failed"
     ]
   },
   {
     "text": "请调用 memory_recall 工具回忆我最喜欢喝什么茶，只回复工具结果或错误信息。",
     "reply": "Error: Hindsight memory is unavailable: fetch failed",
-    "ms": 2287,
-    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 941 ms, total 2214 ms, ended end_turn",
+    "ms": 1280,
+    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 696 ms, total 1232 ms, ended end_turn",
     "memoryLogs": [
-      "[memory] op=inject_page decision=error bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d error=fetch failed",
+      "[memory] op=inject_page decision=error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed",
       "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
       "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
       "[memory] op=inject decision=empty banks=1 about=1",
-      "[memory] op=auto_recall decision=bank_error bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d error=fetch failed",
+      "[memory] op=auto_recall decision=bank_error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed",
       "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed",
-      "[memory] op=auto_recall decision=error ms=5 banks=2 failures=2",
-      "[memory] op=recall decision=error ms=0 results=0",
-      "[memory] op=chat_retain decision=error ms=4 error=fetch failed"
+      "[memory] op=auto_recall decision=error ms=6 banks=2 failures=2",
+      "[memory] op=recall decision=error ms=1 results=0",
+      "[memory] op=chat_retain decision=error ms=6 error=fetch failed"
     ]
   },
   {
     "text": "请先用 memory_recall 工具回忆我最喜欢喝什么茶，然后回答。",
-    "reply": "你现在最喜欢喝的是红茶。",
-    "ms": 2048,
-    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1065 ms, total 1868 ms, ended end_turn",
+    "reply": "红茶",
+    "ms": 2325,
+    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 718 ms, total 2119 ms, ended end_turn",
     "memoryLogs": [
       "[memory] op=inject decision=ok banks=1 about=1 sections=1",
-      "[memory] op=auto_recall decision=ok ms=89 banks=2 notes=2 conversations=1 failures=0",
-      "[memory] recall: banks=2 results=4",
-      "[memory] op=recall decision=ok ms=52 results=4"
+      "[memory] op=auto_recall decision=ok ms=90 banks=2 notes=3 conversations=2 failures=0",
+      "[memory] recall: banks=2 results=5",
+      "[memory] op=recall decision=ok ms=60 results=5"
     ]
   },
   {
     "text": "请只回复 OK",
     "reply": "OK",
-    "ms": 781,
-    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 468 ms, total 524 ms, ended end_turn",
+    "ms": 524,
+    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 343 ms, total 401 ms, ended end_turn",
     "memoryLogs": [
-      "[memory] op=inject_page decision=error bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d error=fetch failed",
+      "[memory] op=inject_page decision=error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed",
       "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
       "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
       "[memory] op=inject decision=empty banks=1 about=1",
-      "[memory] op=auto_recall decision=bank_error bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d error=fetch failed",
+      "[memory] op=auto_recall decision=bank_error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed",
       "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed",
-      "[memory] op=auto_recall decision=error ms=11 banks=2 failures=2",
-      "[memory] op=chat_retain decision=error ms=11 error=fetch failed"
+      "[memory] op=auto_recall decision=error ms=9 banks=2 failures=2",
+      "[memory] op=chat_retain decision=error ms=10 error=fetch failed"
     ]
   },
   {
     "text": "请调用 memory_recall 工具回忆我最喜欢喝什么茶；如果工具报错，请原样回复错误信息。",
     "reply": "Error: Hindsight memory is unavailable: fetch failed",
-    "ms": 1306,
-    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 531 ms, total 1091 ms, ended end_turn",
+    "ms": 2332,
+    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 664 ms, total 2237 ms, ended end_turn",
     "memoryLogs": [
-      "[memory] op=inject_page decision=error bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d error=fetch failed",
+      "[memory] op=inject_page decision=error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed",
       "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
       "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
       "[memory] op=inject decision=empty banks=1 about=1",
-      "[memory] op=auto_recall decision=bank_error bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d error=fetch failed",
+      "[memory] op=auto_recall decision=bank_error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed",
       "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed",
       "[memory] op=auto_recall decision=error ms=16 banks=2 failures=2",
-      "[memory] op=recall decision=error ms=1 results=0",
+      "[memory] op=recall decision=error ms=2 results=0",
       "[memory] op=chat_retain decision=error ms=28 error=fetch failed"
     ]
   },
   {
     "text": "请只回复 OK",
     "reply": "OK",
-    "ms": 2562,
-    "perf": "[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 566 ms, session resume 474 ms, config 0 calls 0 ms, prompt to first update 1115 ms, total 2214 ms, ended end_turn",
+    "ms": 2066,
+    "perf": "[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 570 ms, session resume 477 ms, config 0 calls 0 ms, prompt to first update 800 ms, total 1909 ms, ended end_turn",
     "memoryLogs": [
       "[memory] op=inject decision=ok banks=1 about=1 sections=1",
-      "[memory] op=auto_recall decision=ok ms=98 banks=2 notes=3 conversations=2 failures=0"
+      "[memory] op=auto_recall decision=ok ms=89 banks=2 notes=3 conversations=3 failures=0"
     ]
   },
   {
     "text": "请调用 memory_remember 工具记住：我最喜欢的水果是青柠（合成测试 #236）。如果工具报错，请原样回复错误信息。",
     "reply": "Error: Hindsight POST /v1/default/banks/user-owner/memories failed with HTTP 500: Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: APIConnectionError: Connection error.",
-    "ms": 2845,
-    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 786 ms, total 2585 ms, ended end_turn",
+    "ms": 2830,
+    "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 674 ms, total 2555 ms, ended end_turn",
     "memoryLogs": [
       "[memory] op=inject decision=ok banks=1 about=1 sections=1",
-      "[memory] op=auto_recall decision=ok ms=66 banks=2 notes=3 conversations=2 failures=0",
-      "[memory] op=chat_retain decision=error ms=1280 error=Hindsight POST /v1/default/banks/mem-dfc39cac-8662-4174-a702-dc085e6b531d/memories failed with HTTP 500: Fact extraction",
-      "[memory] op=remember decision=error ms=1045"
+      "[memory] op=auto_recall decision=ok ms=230 banks=2 notes=3 conversations=3 failures=0",
+      "[memory] op=chat_retain decision=error ms=1283 error=Hindsight POST /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/memories failed with HTTP 500: Fact extraction",
+      "[memory] op=remember decision=error ms=1053"
     ]
   },
   {
     "text": "请调用 memory_remember 工具记住：升级测试偏好是喜欢青柠茶（合成测试 #236）。只回复已记住。",
     "reply": "已记住",
-    "ms": 5156,
-    "perf": "[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 564 ms, session resume 496 ms, config 0 calls 0 ms, prompt to first update 1409 ms, total 4840 ms, ended end_turn",
+    "ms": 4917,
+    "perf": "[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 568 ms, session resume 649 ms, config 0 calls 0 ms, prompt to first update 1612 ms, total 4710 ms, ended end_turn",
     "memoryLogs": [
-      "[memory] op=inject_page decision=error bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d error=Hindsight GET /v1/default/banks/mem-dfc39cac-8662-4174-a702-dc085e6b531d/pages/tree failed with HTTP 404: Bank 'mem-dfc3",
-      "[memory] op=inject decision=empty banks=1 about=1",
-      "[memory] op=auto_recall decision=bank_error bank=mem-dfc39cac-8662-4174-a702-dc085e6b531d error=Hindsight POST /v1/default/banks/mem-dfc39cac-8662-4174-a702-dc085e6b531d/memories/recall failed with HTTP 404: Bank 'me",
+      "[memory] op=inject_page decision=error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=Hindsight GET /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/pages/tree failed with HTTP 404: Bank 'mem-350c",
+      "[memory] op=auto_recall decision=bank_error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=Hindsight POST /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/memories/recall failed with HTTP 404: Bank 'me",
       "[memory] op=auto_recall decision=bank_error bank=user-owner error=Hindsight POST /v1/default/banks/user-owner/memories/recall failed with HTTP 404: Bank 'user-owner' not found",
-      "[memory] op=auto_recall decision=error ms=48 banks=2 failures=2",
+      "[memory] op=auto_recall decision=error ms=27 banks=2 failures=2",
+      "[memory] op=inject decision=empty banks=1 about=1",
       "[memory] remember: bank=user-owner document=preferences scope=user kind=preference",
-      "[memory] op=remember decision=ok ms=1624"
+      "[memory] op=remember decision=ok ms=1434"
     ]
   }
 ]
