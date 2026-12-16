@@ -1,4 +1,4 @@
-// Local Hindsight runtime helper (H8 #236): supervises the bundled Python runtime
+// Local Hindsight runtime helper: supervises the bundled Python runtime
 // (hindsight-api 1.3.2 + pg0 embedded PostgreSQL + local embedding/rerank models),
 // puts a loopback-only bearer-token auth proxy in front of it, and exposes a small
 // state machine for Workbench (start / health / stop / auto-restart / export / reset).

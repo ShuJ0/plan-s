@@ -1,4 +1,4 @@
-// Onboarding and diagnostics routes for the local Hindsight runtime helper (H8 #236).
+// Onboarding and diagnostics routes for the local Hindsight runtime helper.
 // The helper bearer token is never returned; only configured-or-not and the loopback baseUrl.
 import type { HindsightHelper, HindsightHelperStatus } from "../hindsight/helper.ts";
 import { HINDSIGHT_HELPER_PRIVACY } from "../hindsight/helper.ts";

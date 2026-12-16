@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/state/store";
+import { sendConfig } from "@/state/config-write-store";
 
 interface HelperStatus {
   mode: "local" | "remote" | "off";
@@ -33,7 +34,7 @@ interface HelperStatus {
 const fieldCls = "rounded-md border border-edge bg-app px-2 py-1 text-[13px] text-ink outline-none focus-visible:outline-2 focus-visible:outline-focus";
 const buttonCls = "rounded-md border border-edge px-2.5 py-1 text-[13px] font-medium text-ink hover:bg-menu-hover disabled:opacity-50";
 
-/** Local Hindsight runtime helper status, lifecycle, diagnostics, export/delete and privacy (H8 #236). */
+/** Local Hindsight runtime helper status, lifecycle, diagnostics, export/delete and privacy. */
 export function MemoryHelperSettings() {
   const [status, setStatus] = useState<HelperStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -124,7 +125,7 @@ export function MemoryHelperSettings() {
         if (remoteUrl.trim()) hindsight.baseUrl = remoteUrl.trim();
         if (remoteToken.trim()) hindsight.token = remoteToken.trim();
       }
-      await api("/api/config", { method: "PATCH", body: JSON.stringify({ memory: { hindsight } }) });
+      await sendConfig({ patch: { memory: { hindsight } }, timeoutMs: 10_000 });
       if (mounted.current) { setRemoteToken(""); setSavedNote("Saved. Restart Workbench to apply the new memory mode."); setError(null); }
       void refresh();
     } catch (reason) {
