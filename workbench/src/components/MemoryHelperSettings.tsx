@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Select } from "@/components/Select";
 import { api } from "@/state/store";
 import { sendConfig } from "@/state/config-write-store";
 
@@ -187,11 +188,11 @@ export function MemoryHelperSettings() {
         <summary className="cursor-pointer">Advanced: memory service</summary>
         <div className="mt-2 flex flex-col gap-2">
           <label className="flex items-center gap-2">Mode
-            <select className={fieldCls} value={mode} onChange={(event) => { setMode(event.target.value as "local" | "remote" | "off"); setSavedNote(null); }}>
+            <Select value={mode} onChange={(event) => { setMode(event.target.value as "local" | "remote" | "off"); setSavedNote(null); }}>
               <option value="local">Local helper (default)</option>
               <option value="remote">Remote Hindsight (advanced / team)</option>
               <option value="off">Off</option>
-            </select>
+            </Select>
           </label>
           {mode === "remote" && (
             <>
