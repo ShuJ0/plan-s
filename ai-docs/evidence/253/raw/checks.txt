@@ -1,0 +1,102 @@
+--- typecheck ---
+typecheck-ok
+--- i18n ---
+zh-tw.json: 94% (12536/13299)
+zh.json: 95% (12599/13299)
+locale catalogs valid (19 languages, 13299 English strings)
+--- lint ---
+> oxlint --deny-warnings .
+
+Found 0 warnings and 0 errors.
+Finished in 140ms on 7592 files with 98 rules using 12 threads.
+--- ai-docs ---
+ok    issue-target           current=0     baseline=0/0          10.68ms  https://github.com/ShuJ0/plan-s.git
+ok    directive-registry     current=0     baseline=0/0          2.25ms  42 directives registered
+
+10 checks, 0 failing, 1292.4ms
+--- static guards ---
+
+ RUN  v4.1.11 workbench
+
+ ✓ src/locales/vocabulary.test.ts (5 tests) 2191ms
+     ✓ hard-coded strings in src, server, electron and shared use the same words  2079ms
+ ✓ scripts/testing/ci-retry-list.test.ts (12 tests) 1512ms
+     ✓ reads its own list in a happy-dom test file, where the global URL is the DOM's  335ms
+ ✓ src/locales/server-lines.test.ts (8 tests) 720ms
+     ✓ every server line has German words, and the server uses each one  668ms
+ ✓ scripts/testing/duration-sequencer.test.ts (16 tests) 461ms
+ ✓ scripts/testing/comment-history.test.ts (1 test) 235ms
+stdout | scripts/testing/store-read-ratchet.test.ts > whole-store reads > no file calls useStore() more often than written here
+Fewer useStore() calls than written in scripts/testing/store-read-ratchet.test.ts; lower these numbers (or run node scripts/tighten-ratchets.mjs):
+src/components/ArchivedBotsPanel.tsx: 1 → 0
+src/components/AwakeBotsPicker.tsx: 2 → 0
+src/components/BrowserProfilesManager.tsx: 1 → 0
+src/components/ClaudeCodeSwitches.tsx: 2 → 0
+src/components/CommandAllowlistDialog.tsx: 1 → 0
+src/components/CompanyModels.tsx: 1 → 0
+src/components/ComputerPanel.tsx: 1 → 0
+src/components/ComputerSharingSettings.tsx: 1 → 0
+src/components/ConversationTurnLimit.tsx: 1 → 0
+src/components/FilePreviewPanel.tsx: 1 → 0
+src/components/FilesView.tsx: 2 → 0
+src/components/HelperIntro.tsx: 1 → 0
+src/components/HelperSetup.tsx: 3 → 0
+src/components/ManageMembersPanel.tsx: 1 → 0
+src/components/MausBotWelcome.tsx: 3 → 0
+src/components/MemberApps.tsx: 1 → 0
+src/components/NotificationsPanel.tsx: 3 → 0
+src/components/OllamaServer.tsx: 1 → 0
+src/components/RoutineCalendarPage.tsx: 3 → 0
+src/components/SimpleHelperIntro.tsx: 1 → 0
+src/components/TeamDialog.tsx: 1 → 0
+src/components/UsageCaps.tsx: 1 → 0
+src/components/UsageSection.tsx: 4 → 0
+src/components/VoiceEveryReplySetting.tsx: 1 → 0
+src/components/VoiceHearingSetting.tsx: 1 → 0
+src/components/VoiceSetupDialog.tsx: 1 → 0
+src/components/WebPanelPage.tsx: 2 → 0
+src/components/WebhookTrigger.tsx: 1 → 0
+src/components/browser/PasskeyNotice.tsx: 1 → 0
+src/components/conversation-share/ConversationShareDialogs.tsx: 1 → 0
+src/components/data/DataPanel.tsx: 1 → 0
+src/components/data/InlineDataChart.tsx: 1 → 0
+src/components/keys/KeyPanels.tsx: 3 → 0
+src/components/keys/KeyRow.tsx: 2 → 0
+src/components/onboarding/ConnectAi.tsx: 1 → 0
+src/components/onboarding/FirstConversationTour.tsx: 1 → 0
+src/components/onboarding/GuidedTour.tsx: 1 → 0
+src/components/onboarding/WelcomeGate.tsx: 1 → 0
+src/components/published-apps/AppPreviewPanel.tsx: 1 → 0
+src/components/published-apps/PublishedAppsPage.tsx: 1 → 0
+src/components/usage/TraceWaterfall.tsx: 2 → 0
+
+ ✓ scripts/testing/store-read-ratchet.test.ts (1 test) 83ms
+ ✓ scripts/testing/file-size-ratchet.test.ts (1 test) 136ms
+ ✓ scripts/testing/lazy-server-modules.test.ts (1 test) 105ms
+ ✓ src/locales/sent-keys.test.ts (2 tests) 79ms
+ ✓ src/locales/data-keys.test.ts (1 test) 76ms
+ ✓ scripts/testing/config-api-ratchet.test.ts (1 test) 76ms
+ ✓ scripts/testing/window-ogb-ratchet.test.ts (1 test) 75ms
+ ✓ src/locales/settings-words.test.ts (19 tests) 60ms
+ ✓ scripts/testing/host-e2e.test.ts (5 tests) 56ms
+ ✓ src/locales/native-keys.test.ts (4 tests) 45ms
+ ✓ src/locales/trial-days.test.ts (3 tests) 44ms
+ ✓ src/locales/credential-store-words.test.ts (1 test) 43ms
+ ✓ src/locales/normal-mode-vocabulary.test.ts (4 tests) 18ms
+ ✓ src/locales/everyday-words.test.ts (6 tests | 3 todo) 16ms
+ ✓ src/locales/words.test.ts (3 tests) 12ms
+ ✓ src/lib/copy-text.guard.test.ts (2 tests) 7ms
+ ✓ src/locales/departments.test.ts (2 tests) 6ms
+ ✓ src/locales/welcome-words.test.ts (1 test) 4ms
+ ✓ src/locales/command-words.test.ts (2 tests) 3ms
+ ✓ scripts/testing/index-route-ratchet.test.ts (1 test) 2ms
+ ✓ src/components/Select.guard.test.ts (2 tests) 2ms
+ ✓ scripts/testing/tighten-ratchets.test.ts (3 tests) 2ms
+ ✓ src/locales/screen-words.test.ts (1 test) 1ms
+ ✓ src/locales/vm-confirm.test.ts (1 test) 1ms
+
+ Test Files  29 passed (29)
+      Tests  107 passed | 3 todo (110)
+   Start at  03:42:07
+   Duration  11.82s (transform 370ms, setup 2.24s, import 1.96s, tests 6.07s, environment 1ms)
+

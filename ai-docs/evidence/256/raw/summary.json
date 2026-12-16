@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "ticket": 256,
+  "syntheticOnly": true,
+  "marker": "（合成测试 #256）",
+  "startedAt": "2026-12-16T21:40:18.715Z",
+  "realVsMock": {
+    "real": [
+      "Hindsight 1.3.2 daemon from the packaged-shaped bundle (pg0 PostgreSQL 0.18.1, local bge-small-en-v1.5 embedding + hs-rerank-1 rerank)",
+      "H4 loopback LLM gateway with the real DeepSeek account grant (retain extraction, consolidation, reflect via real DeepSeek)",
+      "Memory runtime real HTTP (baseUrl + Authorization: Bearer) for all matrix scenarios",
+      "Hindsight process restart against the same pg0 database, plus fresh runtime instances"
+    ],
+    "nonReal": [
+      "All texts are synthetic and marked 合成测试 #256; no live ~/.workbench or real user memory",
+      "Fake Hindsight HTTP double only in unit tests (separately recorded in unit-tests.txt)"
+    ]
+  },
+  "checks": {
+    "hindsightHealthy": true,
+    "deepSeekGatewayUp": true,
+    "H256-S1:oldWriteOkAndInjected": true,
+    "H256-S1:newWriteOkAndSupersedes": true,
+    "H256-S1:documentOnlyNew": true,
+    "H256-S1:promptOnlyNewBothBots": true,
+    "H256-S1:autoRecallOnlyNewBothBots": true,
+    "H256-S1:recallPreferenceOnlyNew": true,
+    "H256-S1:memoriesNoStaleOld": true,
+    "H256-S1:reflectRealDeepSeekSaysNew": true,
+    "H256-S1:restartPersistsNew": true,
+    "H256-S2:differentTopicCoexists": true,
+    "H256-S2:sameTopicSupersededAcrossBots": true,
+    "H256-S2:changeOfMindABCCorrect": true,
+    "H256-S2:finalDocOnlyCurrentLines": true,
+    "H256-S2:bothBotsPromptCurrentOnly": true,
+    "H256-S2:idempotentRepeatNoWrite": true,
+    "H256-S2:idempotentDocUnchanged": true,
+    "H256-S3:emptyRejected": true,
+    "H256-S3:secretRedacted": true,
+    "H256-S3:forgetDeletedDocAndVerified": true,
+    "H256-S3:suppressedBlocksRelearn": true,
+    "H256-S3:suppressedNoPromptOrRecall": true,
+    "H256-S3:suppressedPersistsAfterRestart": true,
+    "H256-S3:longPreferenceAcceptedNoNewCap": true,
+    "H256-S4:zeroHttpCalls": true,
+    "H256-S4:everyEntryExplicitlyDisabled": true,
+    "H256-S4:nothingWrittenToPreferences": true,
+    "H256-S4:skippedMetricsRecorded": true
+  },
+  "tests": [
+    {
+      "id": "H256-S1",
+      "name": "preferences 同主题改口 A→B：文档/有效视图/prompt/autoRecall/recall/reflect 仅 B 当前，跨 bot 即时且重启持久（真实 Hindsight + 真实 DeepSeek）",
+      "passed": true,
+      "assertions": {
+        "oldWriteOkAndInjected": true,
+        "newWriteOkAndSupersedes": true,
+        "documentOnlyNew": true,
+        "promptOnlyNewBothBots": true,
+        "autoRecallOnlyNewBothBots": true,
+        "recallPreferenceOnlyNew": true,
+        "memoriesNoStaleOld": true,
+        "reflectRealDeepSeekSaysNew": true,
+        "restartPersistsNew": true
+      },
+      "artifact": "s1-supersede.json"
+    },
+    {
+      "id": "H256-S2",
+      "name": "不同主题偏好并存（饮食+回复语言+回复风格）、同值幂等无写、A→B→C 仅 C 有效（真实 Hindsight + 真实 DeepSeek）",
+      "passed": true,
+      "assertions": {
+        "differentTopicCoexists": true,
+        "sameTopicSupersededAcrossBots": true,
+        "changeOfMindABCCorrect": true,
+        "finalDocOnlyCurrentLines": true,
+        "bothBotsPromptCurrentOnly": true,
+        "idempotentRepeatNoWrite": true,
+        "idempotentDocUnchanged": true
+      },
+      "artifact": "s2-matrix.json"
+    },
+    {
+      "id": "H256-S3",
+      "name": "preferences 保留 suppressed/forget 硬闸门（跨重启），空/敏感/超长按现有规则处理（真实 Hindsight）",
+      "passed": true,
+      "assertions": {
+        "emptyRejected": true,
+        "secretRedacted": true,
+        "forgetDeletedDocAndVerified": true,
+        "suppressedBlocksRelearn": true,
+        "suppressedNoPromptOrRecall": true,
+        "suppressedPersistsAfterRestart": true,
+        "longPreferenceAcceptedNoNewCap": true
+      },
+      "artifact": "s3-gates.json"
+    },
+    {
+      "id": "H256-S4",
+      "name": "memoryEnabled=false 全部记忆入口零 HTTP 调用且明确 disabled（含 kind=preference / prompt / autoRecall）",
+      "passed": true,
+      "assertions": {
+        "zeroHttpCalls": true,
+        "everyEntryExplicitlyDisabled": true,
+        "nothingWrittenToPreferences": true,
+        "skippedMetricsRecorded": true
+      },
+      "artifact": "s4-disabled.json"
+    }
+  ],
+  "details": {},
+  "finishedAt": "2026-12-16T21:41:08.961Z"
+}

@@ -51,6 +51,19 @@ describe("the fixture's connected-apps service", () => {
   });
 });
 
+describe("the fixture's Hindsight stand-in", () => {
+  it("is a loopback one only, with its token and helper-disable switch", () => {
+    expect(childEnv({ OMB_HINDSIGHT_URL: "http://127.0.0.1:4010", OMB_HINDSIGHT_TOKEN: "t", OMB_HINDSIGHT_HELPER_DISABLE: "1" }))
+      .toMatchObject({ OMB_HINDSIGHT_URL: "http://127.0.0.1:4010", OMB_HINDSIGHT_TOKEN: "t", OMB_HINDSIGHT_HELPER_DISABLE: "1" });
+    for (const url of ["https://hindsight.example", "http://localhost:4010", "http://127.0.0.1:4010/v1", "http://192.0.2.1:4010", ""]) {
+      const env = childEnv({ OMB_HINDSIGHT_URL: url, OMB_HINDSIGHT_TOKEN: "t", OMB_HINDSIGHT_HELPER_DISABLE: "1" });
+      expect(env, url).not.toHaveProperty("OMB_HINDSIGHT_URL");
+      expect(env, url).not.toHaveProperty("OMB_HINDSIGHT_TOKEN");
+      expect(env, url).not.toHaveProperty("OMB_HINDSIGHT_HELPER_DISABLE");
+    }
+  });
+});
+
 describe("the fixture's Netlify stand-in", () => {
   it("lets only a loopback stand-in's API address cross, so a fixture never lists or deletes on Netlify", () => {
     expect(childEnv({ OMB_NETLIFY_API_URL: " http://127.0.0.1:4010/api/v1 " }).OMB_NETLIFY_API_URL).toBe("http://127.0.0.1:4010/api/v1");

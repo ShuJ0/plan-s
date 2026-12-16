@@ -193,4 +193,54 @@ describe("Hindsight memory routes", () => {
     await dispatchRoutes(offline, probe.ctx);
     expect(probe.get()).toMatchObject({ status: 200, body: { configured: false, health: { ok: false }, counts: { memories: 0, invalidated: 0, documents: 0 }, corePage: null } });
   });
+
+  it("returns a clear healthy-down overview while the helper is unavailable and recovers to ready", async () => {
+    const bank = "mem-scout";
+    fake.seedMemory(bank, { id: "m1", text: "Synthetic lime tea", tags: ["scope:bot"], document_id: "notes" });
+    fake.seedPage(bank, { name: "Core memory", tags: ["scope:bot"], body: "- lime tea" });
+    let offline = true;
+    const offlineDir = mkdtempSync(join(tmpdir(), "memory-routes-offline-"));
+    const flaky = createMemoryRuntime({
+      dataDir: offlineDir,
+      host: host(),
+      bots: () => [{ id: "scout", memoryEnabled: true }],
+      hindsight: { baseUrl: fake.baseUrl, token: fake.token, requestTimeoutMs: 3_000 },
+      fetch: async (input, init) => {
+        if (offline) throw new TypeError("fetch failed");
+        return fetch(input, init);
+      },
+      now: () => new Date("2026-12-16T10:00:00.000Z"),
+      log: () => {},
+    });
+    routes = createBotMemoryRoutes({
+      bot: (id) => (id === "scout" ? { id, memoryEnabled: true } : undefined),
+      memoryRuntime: flaky,
+      ownLayer: () => mineLayer,
+      learnedBank: () => learnedBank,
+    });
+    try {
+      const down = await call("GET", "/api/bots/scout/memory");
+      expect(down.status).toBe(200);
+      expect(down.body).toMatchObject({
+        configured: true, health: { ok: false },
+        counts: { memories: 0, invalidated: 0, documents: 0 }, corePage: null,
+      });
+      expect((down.body as { health: { error: string } }).health.error).toContain("Hindsight memory is unavailable");
+
+      const status = await call("GET", "/api/bots/scout/memory/status");
+      expect(status.status).toBe(200);
+      expect(status.body).toMatchObject({ health: { ok: false } });
+      expect((status.body as { health: { error: string } }).health.error).toContain("Hindsight memory is unavailable");
+
+      offline = false;
+      const recovered = await call("GET", "/api/bots/scout/memory");
+      expect(recovered.status).toBe(200);
+      expect(recovered.body).toMatchObject({
+        configured: true, health: { ok: true, status: "ok" },
+        counts: { memories: 1, invalidated: 0, documents: 1 }, corePage: { body: "- lime tea" },
+      });
+    } finally {
+      rmSync(offlineDir, { recursive: true, force: true });
+    }
+  });
 });
