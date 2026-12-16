@@ -1,0 +1,41 @@
+== windows-hide + bot-box env ==
+
+ RUN  v4.1.11 /Users/shu/.workbench/workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/t-236/workbench
+
+ ✓ server/windows-hide.test.ts (25 tests) 243ms
+ ✓ server/bot-box/env.test.ts (10 tests) 113ms
+
+ Test Files  2 passed (2)
+      Tests  35 passed (35)
+   Start at  20:35:29
+   Duration  976ms (transform 267ms, setup 405ms, import 85ms, tests 356ms, environment 0ms)
+
+EXIT=0
+== proactive-routines e2e ==
+
+ RUN  v4.1.11 /Users/shu/.workbench/workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/t-236/workbench
+
+ ✓ server/proactive-routines.e2e.test.ts (11 tests) 5036ms
+     ✓ refuses sends, other apps and drafts to anyone but the thread's sender, outright and with no card; one reply draft gets through once  1544ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  20:35:30
+   Duration  5.92s (transform 612ms, setup 333ms, import 480ms, tests 5.04s, environment 0ms)
+
+EXIT=0
+== acp quiet watch ==
+
+ RUN  v4.1.11 /Users/shu/.workbench/workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/t-236/workbench
+
+stdout | server/drivers/acp/acp.test.ts > ACP turns (fake CLI) > opt-in startup recovery > a prompt that never reached its model > stops the prompt's quiet watch when it hands the turn to recovery
+[perf] engine turn unreachedModelTest: new process, models waited 0 ms, spawn to initialize 51 ms, session new 0 ms, config 0 calls 0 ms, prompt to first update none, total 147 ms, ended not-started
+
+ ✓ server/drivers/acp/acp.test.ts (216 tests | 215 skipped) 151ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 215 skipped (216)
+   Start at  20:35:36
+   Duration  1.23s (transform 800ms, setup 329ms, import 677ms, tests 151ms, environment 0ms)
+
+EXIT=0

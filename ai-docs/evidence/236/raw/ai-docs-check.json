@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T12:16:36.641Z",
+  "generatedAt": "2026-12-16T12:35:21.680Z",
   "results": [
     {
       "id": "upstream-allowlist",
@@ -13,7 +13,7 @@
         "brand: 33 files / 75 lines (ADR expects 33/75)",
         "domains: 37 files"
       ],
-      "ms": 1317.02
+      "ms": 871.62
     },
     {
       "id": "adr-structure",
@@ -26,7 +26,7 @@
       "notes": [
         "6 ADRs, 6 distinct numbers"
       ],
-      "ms": 1.36
+      "ms": 1.14
     },
     {
       "id": "triage-labels",
@@ -39,7 +39,7 @@
       "notes": [
         "0 label strings in use"
       ],
-      "ms": 4.31
+      "ms": 3.68
     },
     {
       "id": "site-record-schema",
@@ -2208,7 +2208,7 @@
       "notes": [
         "46554 comments scanned in 7133 files"
       ],
-      "ms": 660.65
+      "ms": 523.97
     },
     {
       "id": "design-tokens",
@@ -4674,7 +4674,7 @@
       ],
       "scanned": 695,
       "notes": [],
-      "ms": 59.46
+      "ms": 43.06
     },
     {
       "id": "skill-contract",
@@ -4687,7 +4687,7 @@
       "notes": [
         "10 skills"
       ],
-      "ms": 1.06
+      "ms": 0.78
     },
     {
       "id": "docs-rot",
@@ -4700,7 +4700,7 @@
       "notes": [
         "37 documents"
       ],
-      "ms": 7.92
+      "ms": 7.59
     },
     {
       "id": "issue-target",
@@ -4713,7 +4713,7 @@
       "notes": [
         "https://github.com/ShuJ0/plan-s.git"
       ],
-      "ms": 10.31
+      "ms": 8.83
     },
     {
       "id": "directive-registry",
@@ -4726,7 +4726,7 @@
       "notes": [
         "42 directives registered"
       ],
-      "ms": 3.14
+      "ms": 2.52
     }
   ]
 }
