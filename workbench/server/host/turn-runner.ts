@@ -93,6 +93,7 @@ import { ownRequest, quotaSwitchEnabled } from "../quota-switch.ts";
 import { withReactionNotes } from "../reactions.ts";
 import { READ_AND_DRAFT_PARTS, READ_AND_DRAFT_TOOLS } from "../read-and-draft.ts";
 import { withRecalled, memoryRulesPrompt, SESSION_SEARCH_SYSTEM_PROMPT } from "../memory/prompt.ts";
+import { prepareRecalledForTurn } from "../memory/recall-inject.ts";
 import { recentWork, recentWorkPrompt } from "../recent-work.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { promptWithReply } from "../replies.ts";
@@ -1025,7 +1026,14 @@ async function beginTurn(
       turnPromptBytes.set(threadId, { stable: Buffer.byteLength(prompt.stable), volatile: Buffer.byteLength(prompt.volatile) });
       // Recall rides in front of this turn's message, never the system prompt, whose volatile half is re-sent whole on any change.
       // It runs in parallel with prompt assembly and the filtered Memory reads above.
-      const recalled = await memoryWait.within(autoRecallTask, "");
+      const rawRecalled = await memoryWait.within(autoRecallTask, "");
+      const recallInject = prepareRecalledForTurn(rawRecalled, {
+        botId: bot.id, threadId,
+        sessionReset: dispatchContext.sessionReset === true,
+        ...(typeof dispatchContext.resumeCursor === "string" ? { sessionKey: dispatchContext.resumeCursor } : {}),
+      });
+      const recalled = recallInject.text;
+      if (rawRecalled) console.log(`[memory] op=recall_inject decision=${recalled ? "ok" : "deduped"} injected=${recallInject.injected} skipped=${recallInject.skipped} bytes=${Buffer.byteLength(recalled)}`);
       if (!directTurnClaimIsCurrent(bot.id, dispatchClaimId, threadId)) {
         throw new DirectTurnSetupCancelled("turn stopped before dispatch");
       }

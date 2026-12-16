@@ -1,0 +1,20 @@
+# #252 主要命令（时间 Asia/Shanghai 2026-12-17）
+# 根因诊断（dev 三路探针 + Hindsight recall trace；临时文件已清理）
+node --experimental-strip-types ai-docs/evidence/250/measure-recall.ts --real-copy /tmp/omb-252-real-copy --calls 25   # onnx/64 baseline + trace
+HINDSIGHT_API_RERANKER_ONNX_MAX_CONCURRENT=2 ... measure-recall.ts --calls 20
+# 修复后 auto-recall 200（真实副本，打包 helper 同配置 onnx/64 max_concurrent=2）
+HINDSIGHT_API_BIN=/tmp/omb-252-hindsight-api HINDSIGHT_HF_HOME=<dist-native/hindsight/darwin-arm64/models> PG0_BIN=<dist-native/hindsight/darwin-arm64/site/pg0/bin/pg0> \
+  node --experimental-strip-types ai-docs/evidence/252/measure-recall.ts --real-copy /tmp/omb-252-real-copy --calls 200
+# 打包应用 600 轮（旧 tag Workbench.app vs 修复后新 main Workbench.app）
+HINDSIGHT_API_BIN=/tmp/omb-252-hindsight-api HINDSIGHT_HF_HOME=<...> PG0_BIN=<...> \
+  node --experimental-strip-types ai-docs/evidence/252/run-chat-perf.ts --out ai-docs/evidence/252/raw/chat-perf.json --real-copy /tmp/omb-252-real-copy \
+  --old-server-entry /tmp/omb-252-old-src/workbench/release/mac-arm64/Workbench.app/Contents/Resources/server/index.js \
+  --new-server-entry <workspace>/t-252/workbench/release/mac-arm64/Workbench.app/Contents/Resources/server/index.js \
+  --old-runtime-bin /tmp/omb-252-old-src/workbench/release/mac-arm64/Workbench.app/Contents/MacOS/Workbench \
+  --runtime-bin <workspace>/t-252/workbench/release/mac-arm64/Workbench.app/Contents/MacOS/Workbench \
+  --electron-run-as-node 1 --rounds 200 --dead-helper-rounds 50 --hang-helper-rounds 50 --gateway-off-rounds 50 --hang-gateway-rounds 50
+# 回归/静态检查
+vitest run server/memory server/host/turn-memory-wait.test.ts server/host/turn-runner.test.ts server/hindsight/helper.test.ts server/message-db.test.ts server/message-search-unicode.test.ts server/message-search-worker.test.ts server/system-prompt.test.ts server/shared-user-profile.e2e.test.ts server/bot-api.e2e.test.ts server/routes/table.inventory.test.ts --reporter=dot
+tsc -p tsconfig.server.json --noEmit && tsc -b
+oxlint --deny-warnings .
+node --experimental-strip-types ai-docs/cli.ts check
