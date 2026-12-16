@@ -1,0 +1,100 @@
+{
+  "realThreadNoteSource": "real migrated thread note",
+  "tnoteSnippetSha256": "6e63191249c42bdb4629c2a3287f7b11df726f7b76c5091360a3463b2df3d46a",
+  "tnoteFactSha256": "3a056220129ab8b2b81449f7fd394a7639d916bd99cad5a25e5401ce8f46105e",
+  "threadIdSha256": "ee556dca9055c5d3ccd0d2791373ea1606b20689b0bb9a743594ca0bb97d9378",
+  "positive": {
+    "recallFound": true,
+    "autoFound": true,
+    "recallCount": 2
+  },
+  "matrix": [
+    {
+      "context": "same-bot-thread-B",
+      "recallLeak": false,
+      "autoLeak": false,
+      "sessionSearchLeak": false,
+      "promptLeak": false,
+      "resultCounts": {
+        "recall": 1,
+        "sessionSearch": 0,
+        "promptLen": 0
+      }
+    },
+    {
+      "context": "other-bot",
+      "recallLeak": false,
+      "autoLeak": false,
+      "sessionSearchLeak": false,
+      "promptLeak": false,
+      "resultCounts": {
+        "recall": 8,
+        "sessionSearch": 0,
+        "promptLen": 0
+      }
+    },
+    {
+      "context": "room-layer",
+      "recallLeak": false,
+      "autoLeak": false,
+      "sessionSearchLeak": false,
+      "promptLeak": false,
+      "resultCounts": {
+        "recall": 1,
+        "sessionSearch": 0,
+        "promptLen": 0
+      }
+    },
+    {
+      "context": "member-layer",
+      "recallLeak": false,
+      "autoLeak": false,
+      "sessionSearchLeak": false,
+      "promptLeak": false,
+      "resultCounts": {
+        "recall": 1,
+        "sessionSearch": 0,
+        "promptLen": 0
+      }
+    },
+    {
+      "context": "peer-bot-room",
+      "recallLeak": false,
+      "autoLeak": false,
+      "sessionSearchLeak": false,
+      "promptLeak": false,
+      "resultCounts": {
+        "recall": 8,
+        "sessionSearch": 0,
+        "promptLen": 0
+      }
+    }
+  ],
+  "explicitAllowedChatLeak": false,
+  "checkedTagGroupsForThreadB": [
+    {
+      "or": [
+        {
+          "tags": [
+            "scope:bot"
+          ],
+          "match": "any_strict"
+        },
+        {
+          "tags": [
+            "scope:thread",
+            "tnote:h9-thread-B"
+          ],
+          "match": "all_strict"
+        },
+        {
+          "tags": [
+            "scope:chat",
+            "chat:be8b73b5-9f17-40b5-b01f-9f7f92b2df4b"
+          ],
+          "match": "all_strict"
+        }
+      ]
+    }
+  ]
+}

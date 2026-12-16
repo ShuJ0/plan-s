@@ -1,0 +1,29 @@
+{
+  "scan": {
+    "logLines": 465,
+    "secretsTracked": 3,
+    "secretHits": [
+      {
+        "secretSha256": "6487d053698da4f7d1ed0aa5071aeebbd1682aefb5651a4f014108291632caf9",
+        "hits": 0
+      },
+      {
+        "secretSha256": "3453f9b4043de08bb4e912bef8138df947907eb096b2c839b0f0eb52b48c439a",
+        "hits": 0
+      },
+      {
+        "secretSha256": "764707a43d6f748ea84494b6b3114e397ec3b44f7219dd24b4d1a9a2271cc96b",
+        "hits": 0
+      }
+    ],
+    "secretFileHits": [],
+    "promptChars": 2231,
+    "promptHasSecret": false,
+    "suppressedInPrompt": false,
+    "suppressedInMission": false,
+    "suppressedInRawLogs": false,
+    "baseSuppressedCount": 0
+  },
+  "gatewayLogsNoBody": true,
+  "configDocContainsNoGatewaySecrets": true
+}

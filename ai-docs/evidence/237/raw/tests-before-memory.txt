@@ -1,0 +1,25 @@
+
+ RUN  v4.1.11 /private/tmp/omb-237-preh5/workbench
+
+·····································································································································stderr | server/memory-journal.test.ts > journalMemoryWrite / readMemoryJournal > never throws when the journal cannot be written
+memory-journal: could not append for journal-bot-21601-9: EISDIR: illegal operation on a directory, open '/var/folders/jk/_s_vpjs129g19x_lz_55nrxr0000gn/T/omb-test-home-bErFAV/.workbench/memory-journal/journal-bot-21601-9.ndjson'
+
+······stderr | server/memory-journal.test.ts > turn boundary > hands back the write's own result when the journal cannot read the file
+memory-journal: could not read memory/log/2026-10-13.md for bad/id: invalid bot id
+
+····························································stdout | server/memory/policy-performance.test.ts > policy performance and purity > keeps the full turn policy computation pure, lightweight and network-free
+policy microbench: iterations=10000 elapsed_ms=9.40 us_per_iteration=0.94 network_calls=0
+
+stdout | server/memory/policy-performance.test.ts > policy performance and purity > is not imported by existing runtime modules, so no dual writer or reader is active
+runtime import guard: files_scanned=1860 memory_adapter_importers=0
+
+·························································································································
+
+ Test Files  36 passed (36)
+      Tests  320 passed (320)
+   Start at  21:47:04
+   Duration  56.39s (transform 1.57s, setup 3.03s, import 2.51s, tests 48.71s, environment 1ms)
+
+real 56.62
+user 40.70
+sys 6.71

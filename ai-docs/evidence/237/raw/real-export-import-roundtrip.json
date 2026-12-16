@@ -1,0 +1,176 @@
+[
+  {
+    "source": "mem-bot-a",
+    "target": "mem-bot-a-h9rt",
+    "archiveBytes": 129943,
+    "archiveSha256": "b6d4984d50e0bb37750e9771f33105dc627d79e37d95647536bfefefe1e4c3a5",
+    "sourceDocuments": 10,
+    "targetDocuments": 10,
+    "sourceRawFacts": 172,
+    "targetRawFacts": 172,
+    "sourceDerivedObservations": 0,
+    "targetDerivedObservations": 0,
+    "sourceTypeCounts": {
+      "experience": 163,
+      "world": 9
+    },
+    "targetTypeCounts": {
+      "experience": 163,
+      "world": 9
+    },
+    "mismatches": 0,
+    "documentMismatches": 0,
+    "fieldsChecked": [
+      "document original_text",
+      "document tags",
+      "document created_at",
+      "fact document_id",
+      "fact text",
+      "fact type",
+      "fact state",
+      "fact tags",
+      "fact observation_scopes",
+      "fact metadata",
+      "fact mentioned_at",
+      "fact occurred_start",
+      "fact occurred_end",
+      "fact context"
+    ],
+    "sampleDiffKeys": [],
+    "recallQuerySha256": "2ae9b42d1481f5856bf68926cc3ebdcef940b40151711a863935c75b2460e633",
+    "sourceRecallCount": 8,
+    "targetRecallCount": 8,
+    "recallEqual": true,
+    "note": "Hindsight transfer/export excludes derived observations by default (include_observations=false); raw facts/documents roundtrip verbatim and targets re-derive observations. Counts/diff compare raw facts (world/experience)."
+  },
+  {
+    "source": "mem-bot-b",
+    "target": "mem-bot-b-h9rt",
+    "archiveBytes": 30763,
+    "archiveSha256": "d073d93197f8e5bdf69373e4cf9464ae780db0edc740fb71575b23decb33b0c3",
+    "sourceDocuments": 6,
+    "targetDocuments": 6,
+    "sourceRawFacts": 64,
+    "targetRawFacts": 64,
+    "sourceDerivedObservations": 0,
+    "targetDerivedObservations": 0,
+    "sourceTypeCounts": {
+      "experience": 62,
+      "world": 2
+    },
+    "targetTypeCounts": {
+      "experience": 62,
+      "world": 2
+    },
+    "mismatches": 0,
+    "documentMismatches": 0,
+    "fieldsChecked": [
+      "document original_text",
+      "document tags",
+      "document created_at",
+      "fact document_id",
+      "fact text",
+      "fact type",
+      "fact state",
+      "fact tags",
+      "fact observation_scopes",
+      "fact metadata",
+      "fact mentioned_at",
+      "fact occurred_start",
+      "fact occurred_end",
+      "fact context"
+    ],
+    "sampleDiffKeys": [],
+    "recallQuerySha256": "eb29726ad947f23860439b32366df2cb16b476b832b485be40c4eff15e49f2ca",
+    "sourceRecallCount": 1,
+    "targetRecallCount": 1,
+    "recallEqual": true,
+    "note": "Hindsight transfer/export excludes derived observations by default (include_observations=false); raw facts/documents roundtrip verbatim and targets re-derive observations. Counts/diff compare raw facts (world/experience)."
+  },
+  {
+    "source": "mem-bot-c",
+    "target": "mem-bot-c-h9rt",
+    "archiveBytes": 123553,
+    "archiveSha256": "000219c78c6753148bca2cd8cb76253c648950631708d3a1deaaf2401c6f98a2",
+    "sourceDocuments": 21,
+    "targetDocuments": 21,
+    "sourceRawFacts": 138,
+    "targetRawFacts": 138,
+    "sourceDerivedObservations": 0,
+    "targetDerivedObservations": 0,
+    "sourceTypeCounts": {
+      "experience": 119,
+      "world": 19
+    },
+    "targetTypeCounts": {
+      "experience": 119,
+      "world": 19
+    },
+    "mismatches": 0,
+    "documentMismatches": 0,
+    "fieldsChecked": [
+      "document original_text",
+      "document tags",
+      "document created_at",
+      "fact document_id",
+      "fact text",
+      "fact type",
+      "fact state",
+      "fact tags",
+      "fact observation_scopes",
+      "fact metadata",
+      "fact mentioned_at",
+      "fact occurred_start",
+      "fact occurred_end",
+      "fact context"
+    ],
+    "sampleDiffKeys": [],
+    "recallQuerySha256": "c1acbc7cbbff46946509bcdc9fe06c56578b39655297a9d34ed587cc55389415",
+    "sourceRecallCount": 9,
+    "targetRecallCount": 9,
+    "recallEqual": true,
+    "note": "Hindsight transfer/export excludes derived observations by default (include_observations=false); raw facts/documents roundtrip verbatim and targets re-derive observations. Counts/diff compare raw facts (world/experience)."
+  },
+  {
+    "source": "user-owner",
+    "target": "user-owner-h9rt",
+    "archiveBytes": 7361,
+    "archiveSha256": "578070dedb09016e60ef86ede406440553aa91b1e3fc98000713f5eb2bdbcef1",
+    "sourceDocuments": 6,
+    "targetDocuments": 6,
+    "sourceRawFacts": 6,
+    "targetRawFacts": 6,
+    "sourceDerivedObservations": 0,
+    "targetDerivedObservations": 0,
+    "sourceTypeCounts": {
+      "world": 6
+    },
+    "targetTypeCounts": {
+      "world": 6
+    },
+    "mismatches": 0,
+    "documentMismatches": 0,
+    "fieldsChecked": [
+      "document original_text",
+      "document tags",
+      "document created_at",
+      "fact document_id",
+      "fact text",
+      "fact type",
+      "fact state",
+      "fact tags",
+      "fact observation_scopes",
+      "fact metadata",
+      "fact mentioned_at",
+      "fact occurred_start",
+      "fact occurred_end",
+      "fact context"
+    ],
+    "sampleDiffKeys": [],
+    "recallQuerySha256": "2ae9b42d1481f5856bf68926cc3ebdcef940b40151711a863935c75b2460e633",
+    "sourceRecallCount": 6,
+    "targetRecallCount": 6,
+    "recallEqual": true,
+    "note": "Hindsight transfer/export excludes derived observations by default (include_observations=false); raw facts/documents roundtrip verbatim and targets re-derive observations. Counts/diff compare raw facts (world/experience)."
+  }
+]

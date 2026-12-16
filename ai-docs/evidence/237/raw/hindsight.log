@@ -1,0 +1,2 @@
+OUT 2026-12-16 22:56:26,934 - WARNING - hindsight_api.engine.llm_wrapper - [reflect_tool_call] reply broke the response schema, asking once more: the reply names no function; reply as {"call": {"name": <function name>, "arguments": {...}}}
+OUT 2026-12-16 22:56:43,011 - WARNING - hindsight_api.engine.llm_wrapper - [reflect_tool_call] reply broke the response schema, asking once more: `done` can't be called on this turn; call one of `search_observations`, `answer_ready`

@@ -1,0 +1,4 @@
+tsc server: PASS
+tsc build: PASS
+oxlint: PASS (Finished in 127ms on 7588 files with 98 rules using 12 threads.)
+ai-docs check: 10 checks, 0 failing, 1358.1ms

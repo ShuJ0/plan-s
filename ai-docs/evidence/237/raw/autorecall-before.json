@@ -1,0 +1,14 @@
+{
+  "baseline": "main@85fc47b1 old file engine buildRecall (before H5)",
+  "calls": 200,
+  "nonEmpty": 200,
+  "querySha256": "02d0fbe22c0079285d5483a5f98e2008418986d206c24657a0b8bffd65b6462b",
+  "botIdSha256": "f13da02633c0869bec3afb07cf68cce06a154e46c8bef31817d0e00c782f57e3",
+  "firstResponseSha256": "3167b3e2c55b9783d7267571ed20a4747f310f24d773f7e6afe6e863fdec6489",
+  "p50Ms": 0.46,
+  "p95Ms": 0.697,
+  "p99Ms": 0.872,
+  "maxMs": 1.008,
+  "meanMs": 0.489,
+  "fixture": "same isolated real-data copy as H9-P1 (read-only), old file engine"
+}

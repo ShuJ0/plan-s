@@ -1,0 +1,56 @@
+{
+  "expFact": "（H9真实副本探针 S3）临时到期事实：青鸾H9S3项目下周三评审，负责人阿澈。",
+  "expRemember": {
+    "ok": true,
+    "expiresAt": {
+      "raw": "2026-12-16",
+      "valid": true,
+      "date": "2026-12-16"
+    },
+    "documentId": "bot:946de4deedbf2f35"
+  },
+  "expDetail": {
+    "state": "valid",
+    "expiresAt": "2026-12-16"
+  },
+  "pageEvidenceToken": "青鸾H9S3",
+  "pageBeforeLength": 634,
+  "pageAttempts": 1,
+  "recallDayHas": true,
+  "autoDayFencedHas": true,
+  "sweep": {
+    "invalidatedCount": 1,
+    "refreshedBanks": [
+      "mem-h9-s3"
+    ],
+    "warnings": []
+  },
+  "afterFactState": "invalidated",
+  "derivedAfter": {
+    "stillObserved": false,
+    "pageHas": false,
+    "recallHas": false,
+    "autoHas": false,
+    "pageNowLength": 708,
+    "pageEvidenceToken": "青鸾H9S3"
+  },
+  "restore": {
+    "restored": true,
+    "state": "valid",
+    "recallVisible": true,
+    "autoVisible": true
+  },
+  "invalidRemember": {
+    "ok": true,
+    "expiresAt": {
+      "raw": "2026-02-31",
+      "valid": false,
+      "warning": "expires_at is not a real calendar date; kept as written and not scheduled"
+    },
+    "warning": "expires_at is not a real calendar date; kept as written and not scheduled",
+    "stateBefore": "valid",
+    "stateAfter": "valid",
+    "documentKept": true,
+    "recallStillVisible": true
+  }
+}

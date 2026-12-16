@@ -1,0 +1,27 @@
+{
+  "archiveBytes": 17862027,
+  "archiveSha256": "55e76b74fb7901ea0cf558a1dd4315f0dfc3c603c6865f7795bdccbf03dd26fd",
+  "computedSha256": "55e76b74fb7901ea0cf558a1dd4315f0dfc3c603c6865f7795bdccbf03dd26fd",
+  "verifyOk": true,
+  "counts": {
+    "bots": 3,
+    "layers": 3,
+    "workspaceFiles": 3,
+    "memoryFiles": 34,
+    "journalFiles": 3,
+    "upkeepFiles": 1,
+    "profileLearned": true,
+    "configProfile": true,
+    "aboutMeFiles": 0,
+    "messagesDb": true
+  },
+  "files": 44,
+  "timings": {
+    "stageMs": 65,
+    "tarMs": 20,
+    "compressMs": 166,
+    "sha256Ms": 8,
+    "totalMs": 260
+  },
+  "totalMs": 448
+}
