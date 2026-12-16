@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T11:40:06.884Z",
+  "generatedAt": "2026-12-16T11:50:24.977Z",
   "results": [
     {
       "id": "upstream-allowlist",
@@ -13,7 +13,7 @@
         "brand: 33 files / 75 lines (ADR expects 33/75)",
         "domains: 37 files"
       ],
-      "ms": 1621.4
+      "ms": 1927.04
     },
     {
       "id": "adr-structure",
@@ -26,7 +26,7 @@
       "notes": [
         "6 ADRs, 6 distinct numbers"
       ],
-      "ms": 1.14
+      "ms": 1.58
     },
     {
       "id": "triage-labels",
@@ -39,7 +39,7 @@
       "notes": [
         "0 label strings in use"
       ],
-      "ms": 4.03
+      "ms": 3.85
     },
     {
       "id": "site-record-schema",
@@ -52,7 +52,7 @@
       "notes": [
         "2/2 example records valid"
       ],
-      "ms": 0.28
+      "ms": 0.22
     },
     {
       "id": "comment-policy",
@@ -2208,7 +2208,7 @@
       "notes": [
         "46554 comments scanned in 7133 files"
       ],
-      "ms": 644.6
+      "ms": 555.19
     },
     {
       "id": "design-tokens",
@@ -4674,7 +4674,7 @@
       ],
       "scanned": 695,
       "notes": [],
-      "ms": 87.9
+      "ms": 44.55
     },
     {
       "id": "skill-contract",
@@ -4687,7 +4687,7 @@
       "notes": [
         "10 skills"
       ],
-      "ms": 0.94
+      "ms": 0.74
     },
     {
       "id": "docs-rot",
@@ -4700,7 +4700,7 @@
       "notes": [
         "37 documents"
       ],
-      "ms": 6.76
+      "ms": 9.24
     },
     {
       "id": "issue-target",
@@ -4713,7 +4713,7 @@
       "notes": [
         "https://github.com/ShuJ0/plan-s.git"
       ],
-      "ms": 14.19
+      "ms": 9.3
     },
     {
       "id": "directive-registry",
@@ -4726,7 +4726,7 @@
       "notes": [
         "42 directives registered"
       ],
-      "ms": 4.45
+      "ms": 2.72
     }
   ]
 }

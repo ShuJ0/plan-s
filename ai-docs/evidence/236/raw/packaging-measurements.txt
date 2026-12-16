@@ -1,9 +1,9 @@
 == compressed artifacts (bytes) ==
-workbench/release/Workbench-0.1.196-arm64.dmg 1111704216 bytes
-workbench/release/Workbench-0.1.196-arm64.zip 1143288230 bytes
+workbench/release/Workbench-0.1.196-arm64.dmg 1111776782 bytes
+workbench/release/Workbench-0.1.196-arm64.zip 1143288235 bytes
 == sha256 ==
-7e146c37d668f4e3f503a7fccc5965aeb5e730c8350105d0e6e49ea751c5bbdc  workbench/release/Workbench-0.1.196-arm64.dmg
-625651953fb47e94a95729e835df125c474fe88778247e850c1eb506153c4b21  workbench/release/Workbench-0.1.196-arm64.zip
+e02de5cf8d02dd65a2597bf6da79ab5bceda1385887095f6128ce1163b911c7b  workbench/release/Workbench-0.1.196-arm64.dmg
+b41e530f7f38f3712d57a006602c59f27651e906dd4325844e2f14d23dbf6864  workbench/release/Workbench-0.1.196-arm64.zip
 == installed app ==
 3042520	workbench/release/mac-arm64/Workbench.app
 2.1G	workbench/release/mac-arm64/Workbench.app/Contents/Resources/hindsight-helper
