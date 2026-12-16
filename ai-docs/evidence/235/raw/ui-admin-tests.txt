@@ -1,0 +1,158 @@
+
+ RUN  v4.1.11 /Users/shu/.workbench/task-workspaces/1121b182-ed5c-4f9e-81d0-cfc203b72c16/f122e28e-2c90-4142-886e-60e9170ece2d/repo/workbench
+
+ ✓ server/memory/cleanup.test.ts > H7 legacy memory cleanup guards > deletes the legacy server modules and legacy UI files 1ms
+ ✓ server/memory/cleanup.test.ts > H7 legacy memory cleanup guards > has no imports of deleted memory modules or legacy model settings in production sources 400ms
+ ✓ server/memory/cleanup.test.ts > H7 legacy memory cleanup guards > runtime entry points do not read or write legacy memory files 4ms
+ ✓ server/memory/cleanup.test.ts > H7 legacy memory cleanup guards > keeps migration scripts out of the runtime import graph 128ms
+ ✓ src/components/bot-settings/MemorySection.dom.test.ts > shows health, counts, Core Page, facts, documents and About me from the Hindsight routes 29ms
+ ✓ src/components/bot-settings/MemorySection.dom.test.ts > searches, edits, invalidates, restores and deletes facts 95ms
+ ✓ src/components/bot-settings/MemorySection.dom.test.ts > opens, edits, creates and deletes documents 85ms
+ ✓ src/components/bot-settings/MemorySection.dom.test.ts > refreshes the Core Page, saves About me, removes learned facts, exports and imports archives 75ms
+ ✓ src/components/bot-settings/MemorySection.dom.test.ts > uses the signed-in person's own layer routes when mine is set 12ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > has Share and a close button on top, the hero, and three tabs: Details, Library, Computer 9ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > switches tabs 6ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > drills into a page with its intro and back, naming where Back goes 13ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > goes back on Escape from a page, and leaves Escape to the dialog on a tab 5ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > holds the Instructions editor open on Bot settings until the panel leaves it 8ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > opens the avatar editor from the avatar and closes it with Escape 8ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to overview on details › undefined 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to identity on details › undefined 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to slack on details › undefined 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to soul on details › settings 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to skills on details › skills 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to memory on details › memory 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to routines on details › routines 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to access on computer › undefined 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to model on details › undefined 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to permissions on details › settings 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to voice on details › undefined 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to visibility on details › undefined 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to history on details › undefined 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands a deep link to usage on details › undefined 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > opens Bot settings with the Instructions editor for a soul link, and scrolls Model and Before it acts into view 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands an Access link naming apps on apps 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands an Access link naming folder on folder 3ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands an Access link naming mcp on apps 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > lands an Access link naming tools on undefined 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot panel in Simple mode > shows no switch on any tab, and on Bot settings only Notifications and Bot API's: memory, upkeep, browser, record steps and Work until done live elsewhere 4ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the hero > labels the avatar Edit avatar and shows whether the editor is open 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the hero > renames inline: Enter saves the trimmed name, a blank name saves nothing 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the hero > saves a rename on blur and puts the old name back on Escape 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the hero > sets the name at 17px, and shows the title line only once one is set 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the hero > edits the title inline 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the avatar editor > shows the shapes and objects and twelve colors, with the festival bodies and the faces behind More looks 4ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the avatar editor > opens More looks at once for a festival body or a chosen face 6ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the avatar editor > switches back to the mascot when a body is picked over a picture 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the avatar editor > resets the mascot as the Advanced card does 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the avatar editor > picks a custom body color after the swatches, and a named swatch clears it 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the avatar editor > edits facial feature color without changing body color or expression 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the avatar editor > offers the finishes only on an engine-drawn body, and Flat clears one 3ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the avatar editor > generates with the shared generator, and uploads with shape and framing 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the avatar editor > closes on Escape without letting the dialog close settings 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Details tab > starts with what I have, where it works and what it remembers, keeps engine details folded last, and has no switch or Thinking row 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Details tab > the Model and Reasoning rows > shows the open conversation's model, not the bot's default 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Details tab > the Model and Reasoning rows > keeps a reasoning pick in a conversation on another engine to that conversation, whatever the bot's approval level 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Details tab > the Model and Reasoning rows > sets the reasoning level on the open conversation only, whatever its model (owner: true) 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Details tab > the Model and Reasoning rows > sets the reasoning level on the open conversation only, whatever its model (owner: false) 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Details tab > the Model and Reasoning rows > sets the reasoning level on the open conversation only, whatever its model (owner: null) 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Details tab > the Model and Reasoning rows > while a blank chat is open > sets the reasoning level on the blank chat, not the conversation it covers (owner: true) 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Details tab > the Model and Reasoning rows > while a blank chat is open > sets the reasoning level on the blank chat, not the conversation it covers (owner: false) 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Details tab > the Model and Reasoning rows > while a blank chat is open > sets the reasoning level on the blank chat, not the conversation it covers (owner: null) 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Details tab > the Model and Reasoning rows > while a blank chat is open > shows the blank chat's choices in both rows, and a held level as picked 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Details tab > the Model and Reasoning rows > while a blank chat is open > hands a model-variant engine's row the blank chat too 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Details tab > the Model and Reasoning rows > while a blank chat is open > leaves another bot's blank chat alone 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Details tab > lists Find, Activity and the Inspector for this conversation as rows that run them, leaving Copy and Download to Share 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > migrates the full SOUL while retaining only 整理文件。 as the description 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > migrates the full SOUL while retaining only 整理檔案。 as the description 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > holds Instructions, Before it acts, Backup AIs, Call mode, Reply style, Notifications, Apps, Job and Hide, with every title on one edge 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > lists what the bot may do without asking under Before it acts, each with a button that takes it off 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > chooses the reply style from two pills, the hint in each one's tooltip 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > turns this bot's notifications off and on, asking the system for permission only when turning them on 2ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > opens Who can see it for an owner or admin of a self-hosted web workspace, once its config is in, and for nobody on a team 3ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > links to the bot's own Slack app once it has one 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > says Sending on your behalf and app access live in Advanced mode, and opens them there 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > shows the first line of the instructions, or how to start, and edits them in place with Done 3ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > offers Ask for approval and Full access, as Advanced mode names them, with no hint text, and writes either for every conversation 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > shows a bot in auto mode as a third, selected pill it cannot pick again, beside the two choices 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > shows a bot in edits mode as a third, selected pill it cannot pick again, beside the two choices 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > shows a bot in custom mode as a third, selected pill it cannot pick again, beside the two choices 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > shows legacy Antigravity Auto as Ask without a third pill or a change to the saved mode 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > lets the approval level change while the bot is busy and says from when 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > holds the conversation's approval level, the composer's choice, beside the bot's own 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > chooses the call mode, Take turns or Live 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > values the Apps row with the apps switched on, or None yet, and opens the apps page 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > lists the MCP servers the bot can use after its apps, and None yet when there are neither 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Bot settings page > edits the bot's job: saved on blur, Enter leaves the field, Escape puts it back 3ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Library tab > says what it will hold while the bot has made nothing, and holds nothing else 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > what the bot keeps, on the Details tab > shows What it remembers without a count, opens the memory page, and says Off when memory is off 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > what the bot keeps, on the Details tab > values Working folder as Private or the folder's short name, and opens the folder page 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Computer tab > shows the screen as one button that opens the full view, the caption, and where it works 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Computer tab > values Where it works with the place chosen, and says where it works right now when that differs 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Computer tab > leads to the signed-in sites, and opens the full view from the screen 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Where it works page > does not offer a hosted backend for a bot kept on local 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Where it works page > does not offer a hosted backend for a bot kept on browser 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Where it works page > does not offer a hosted backend for a bot kept on vm 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Where it works page > does not offer a hosted backend for a bot kept on off 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Where it works page > does not offer a hosted backend on a Cloud home 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Where it works page > offers Let it choose, this computer, the bot's browser and the Cloud desktop, with the chosen one checked 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Where it works page > offers the private desktop only in Advanced mode 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Where it works page > saves each place through the bot patch, and sends nothing for the place already chosen 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Where it works page > shows a bot kept Off as a last, checked choice it cannot pick again 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Where it works page > holds a place the bot cannot use with the reason as its hint, and leaves out the Cloud desktop when none is offered 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Where it works page > names the browser My Chrome when the bot's profile is the person's own Chrome 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Where it works page > says where the bot works right now when that is not the place chosen 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the Where it works page > warns before this computer for a bot that decides alone 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > draws one component per Simple page 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > gives each connected app one switch that writes the same scopes as Access, with no scopes or tool grants 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > switching an app on while apps are off for the bot turns them on with only that app 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > says what it knows about the apps: checking, unreadable, empty or unusable, and leads to the catalog 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > lists connected services with a switch each under a plain label in Simple 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > shows a server that is off everywhere or for this bot as a disabled switch with why, and ignores it while busy 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > draws no Connected services card while loading or when the bot has no server, and says so when the list cannot load 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > lists routines with switches, adds one locked to this bot, and says to ask in chat; no logs page, no schedules link 2ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > shows the Hindsight memory pane with Core Page, facts, documents, About me and health, not legacy file editing 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > says when memory is off 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > switches skills, removes one, adds one from a link and browses the library or skills.sh 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > passes the desktop picker's skill files to the bot import route and keeps cancellation a no-op 2ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > says on Bot settings where an installed bot came from 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > keeps the bot's own private folder, or a folder chosen with the native picker, saved through the bot route 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > takes a typed path where there is no native picker 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the drill-in pages > shows only the signed-in sites on the browser page, with no browser or record-steps switch 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot settings dialog > opens on the Simple panel without the accordion, and hands it the deep-linked section 2ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot settings dialog > a stored section never moves the Simple panel 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot settings dialog > leaves Advanced mode on the full accordion 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot settings dialog > a stored section opens expanded in the full view 2ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot settings dialog > one click on a remembered-expanded row collapses it 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the bot settings dialog > shows Switch them too in the full Model section, and its button switches them 1ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the panel's switches > are the shared switch, in the bot's own color when on 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the hero while an input method is composing > keeps the name field open, and the panel where it is, when Enter or Escape belongs to the input method 0ms
+ ✓ src/components/BotSettingsDialog.simple.test.ts > the hero while an input method is composing > keeps the label field open, and the panel where it is, when Enter or Escape belongs to the input method 0ms
+ ✓ server/memory/admin.test.ts > Hindsight memory admin operations > lists facts and documents with search and state filters, counts them, and reads the Core Page 15ms
+ ✓ server/memory/admin.test.ts > Hindsight memory admin operations > invalidates, restores, edits and deletes facts through Hindsight with derived refresh 11ms
+ ✓ server/memory/admin.test.ts > Hindsight memory admin operations > creates, edits and deletes documents without reviving legacy files 5ms
+ ✓ server/memory/admin.test.ts > Hindsight memory admin operations > creates and refreshes the Core Page, and exports/imports archives 5ms
+ ✓ server/memory/admin.test.ts > Hindsight memory admin operations > reads and writes About me through the user bank cache and clears it when empty 2ms
+ ✓ server/routes/bot-memory.test.ts > Hindsight memory routes > serves overview, status, Core Page refresh, facts and documents CRUD 25ms
+ ✓ server/routes/bot-memory.test.ts > Hindsight memory routes > exports a zip and imports base64 archives 4ms
+ ✓ server/routes/bot-memory.test.ts > Hindsight memory routes > serves About me and learned facts from the user bank and removes a learned fact 4ms
+ ✓ server/routes/bot-memory.test.ts > Hindsight memory routes > keeps the person's own layer behind the mine permission and no longer serves legacy memory routes 2ms
+ ✓ server/routes/bot-memory.test.ts > Hindsight memory routes > returns 404 for an unknown bot and handles disabled Hindsight without throwing 0ms
+ ✓ src/components/bot-panel/SoulChanges.dom.test.ts > shows nothing before the instructions ever changed 6ms
+ ✓ src/components/bot-panel/SoulChanges.dom.test.ts > says who changed the instructions, the bot, an outside edit or a team setup, and Undo puts the old text back 6ms
+ ✓ src/components/bot-panel/Keeps.dom.test.ts > lists what the bot keeps itself — its memory and its folder — and each opens its page 11ms
+ ✓ src/components/AboutMeSettings.test.ts > saves a Team Cloud person's About me to their own profile, also when Settings opened before the config arrived 9ms
+ ✓ src/components/AboutMeSettings.test.ts > saves the personal About me to the Hindsight user bank, not config.json 1ms
+ ✓ src/components/bot-panel/HeavyBotRow.dom.test.ts > stays out of the way while the bot is light 5ms
+ ✓ src/components/bot-panel/HeavyBotRow.dom.test.ts > says the bot loads a lot and shows no legacy tidy action 4ms
+ ✓ src/components/bot-panel/HeavyBotRow.dom.test.ts > asks nothing when memory is off 0ms
+ ✓ server/memory/migration/legacy-backup.test.ts > H7 legacy memory backup move > moves legacy memory files into a read-only backup tree and leaves workspace files alone 4ms
+
+ Test Files  10 passed (10)
+      Tests  146 passed (146)
+   Start at  18:56:54
+   Duration  5.80s (transform 2.18s, setup 1.25s, import 2.43s, tests 1.12s, environment 408ms)
+
+real 6.09
+user 6.27
+sys 1.23

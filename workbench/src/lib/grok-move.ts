@@ -1,10 +1,10 @@
 import { t } from "@/lib/i18n";
-import { deleteMemoryDoc, fetchMemoryDoc, MEMORY_INDEX, saveMemoryDoc } from "@/lib/memory";
+import { createMemoryDocument } from "@/lib/memory";
 import { addTemplate } from "@/lib/template-add";
 import { api, type Action, type Bot } from "@/state/store";
 import type { LocaleKey } from "@/locales";
 import { takeImportName } from "../../shared/import-name";
-import { GROK_HANDOVER_FILE, GROK_HISTORY_REASONS, GrokImportError, grokMovePlan, mergeGrokBots, parseGrokExportWithConflicts, withGrokHandover, type GrokAssetsAnswer, type GrokBot, type GrokHandover, type GrokHistoryReason, type GrokMergeConflict, type GrokMovePlan } from "../../shared/grok-import";
+import { GROK_HISTORY_REASONS, GrokImportError, grokMovePlan, mergeGrokBots, parseGrokExportWithConflicts, type GrokAssetsAnswer, type GrokBot, type GrokHandover, type GrokHistoryReason, type GrokMergeConflict, type GrokMovePlan } from "../../shared/grok-import";
 
 /** What the desktop app found on this computer. */
 export interface GrokLook {
@@ -197,15 +197,12 @@ async function bringAssets(botId: string, grokName: string): Promise<GrokBrought
 }
 
 async function bringHandover(botId: string, handover: GrokHandover): Promise<"written" | "failed"> {
-  if (handover.whole) await saveMemoryDoc(botId, GROK_HANDOVER_FILE, handover.whole, undefined);
-  else await deleteMemoryDoc(botId, GROK_HANDOVER_FILE);
-  let doc: { text: string; hash: string } = await fetchMemoryDoc(botId, MEMORY_INDEX);
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    const saved = await saveMemoryDoc(botId, MEMORY_INDEX, withGrokHandover(doc.text, handover.section), doc.hash);
-    if (saved.ok) return "written";
-    doc = { text: saved.current, hash: saved.currentHash };
+  try {
+    await createMemoryDocument(botId, "grok-handover", handover.whole ?? handover.section);
+    return "written";
+  } catch {
+    return "failed";
   }
-  return "failed";
 }
 
 export interface GrokMovedBot {

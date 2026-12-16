@@ -23,28 +23,16 @@ vi.mock("@/state/store", () => ({
   }),
 }));
 
-const memory = vi.hoisted(() => ({ files: new Map<string, string>(), writesBeforeNextSave: [] as Array<() => void>, broken: false }));
+const memory = vi.hoisted(() => ({ files: new Map<string, string>(), broken: false }));
 vi.mock("@/lib/memory", () => ({
-  MEMORY_INDEX: "MEMORY.md",
-  fetchMemoryDoc: async (botId: string, path: string) => {
-    const text = memory.files.get(`${botId}/${path}`) ?? "";
-    return { path, text, hash: `#${text}`, exists: memory.files.has(`${botId}/${path}`) };
-  },
-  saveMemoryDoc: async (botId: string, path: string, text: string, expectedHash: string | undefined) => {
+  createMemoryDocument: async (botId: string, documentId: string, text: string) => {
     if (memory.broken) throw new Error("offline");
-    memory.writesBeforeNextSave.shift()?.();
-    const current = memory.files.get(`${botId}/${path}`) ?? "";
-    if (expectedHash !== undefined && expectedHash !== `#${current}`) return { ok: false, conflict: true, current, currentHash: `#${current}` };
-    memory.files.set(`${botId}/${path}`, text);
-    return { ok: true, doc: { path, text, hash: `#${text}`, exists: true }, overview: {} };
-  },
-  deleteMemoryDoc: async (botId: string, path: string) => {
-    memory.files.delete(`${botId}/${path}`);
-    return { overview: {} };
+    memory.files.set(`${botId}/${documentId}`, text);
+    return { id: documentId, text, tags: ["scope:bot"], memoryCount: 1 };
   },
 }));
 
-import { GROK_EXPORT_FORMAT, GROK_HANDOVER_FILE, parseGrokExport } from "../../shared/grok-import";
+import { GROK_EXPORT_FORMAT, parseGrokExport } from "../../shared/grok-import";
 import { foundExports, previewGrokMove, runGrokMove, type GrokAsset, type GrokPreviewFacts } from "./grok-move";
 
 const bots = (...list: unknown[]) => parseGrokExport(JSON.stringify({ format: GROK_EXPORT_FORMAT, bots: list }));
@@ -65,7 +53,6 @@ beforeEach(() => {
   fixture.history = {};
   fixture.assets = {};
   memory.files.clear();
-  memory.writesBeforeNextSave.length = 0;
   memory.broken = false;
 });
 
@@ -219,7 +206,7 @@ describe("each Bot's handover note", () => {
   const here = (packageId: string) => facts({ bots: [{ id: "here-Desk", name: "Desk", installedPackage: { id: packageId, name: "Desk" } as never }] });
   const DESK_ID = previewGrokMove(bots(DESK), facts()).plans[0]!.packageId;
   const moveAgain = (handover: unknown, local = false) => runGrokMove(previewGrokMove(bots({ ...DESK, handover }), here(DESK_ID)), vi.fn(), local);
-  const index = () => memory.files.get("here-Desk/MEMORY.md")!;
+  const note = () => memory.files.get("here-Desk/grok-handover") ?? "";
 
   it("comes with a new bot inside its package, and is counted", async () => {
     const report = await runGrokMove(previewGrokMove(bots({ ...DESK, handover: "Drafting the deck." }), facts()), vi.fn());
@@ -228,43 +215,36 @@ describe("each Bot's handover note", () => {
     expect(report.bots[0]!.handover).toBe(true);
   });
 
-  it("goes into the memory of a Bot moved before, anywhere the move runs: first, and its own lines stay as they were", async () => {
+  it("goes into a Hindsight document for a Bot moved before, anywhere the move runs, without touching legacy MEMORY.md", async () => {
     memory.files.set("here-Desk/MEMORY.md", MINE);
     const report = await moveAgain("Drafting the deck.");
     expect(report.moved).toEqual([{ name: "Desk", handover: "written" }]);
-    expect(index().indexOf("Drafting the deck.")).toBeLessThan(index().indexOf("# Notes from Grok Bot"));
-    expect(index().endsWith(MINE)).toBe(true);
+    expect(note()).toContain("Drafting the deck.");
+    expect(memory.files.get("here-Desk/MEMORY.md")).toBe(MINE);
     expect(fixture.requests.map(([path]) => path)).not.toContain("/api/teams/import?mode=add");
   });
 
-  it("moved again, replaces the earlier note instead of adding a second, and the same note again changes nothing", async () => {
-    memory.files.set("here-Desk/MEMORY.md", MINE);
+  it("moved again replaces the same document instead of adding a second, and the same note again changes nothing", async () => {
     await moveAgain("Drafting the deck.");
     await moveAgain("Deck sent; waiting on legal.");
-    expect(index()).not.toContain("Drafting the deck.");
-    expect(index().match(/## Where things stand/g)).toHaveLength(1);
-    expect(index().endsWith(MINE)).toBe(true);
-    const once = index();
+    expect(note()).not.toContain("Drafting the deck.");
+    expect(note()).toContain("Deck sent; waiting on legal.");
+    expect([...memory.files.keys()]).toEqual(["here-Desk/grok-handover"]);
+    const once = note();
     await moveAgain("Deck sent; waiting on legal.", true);
-    expect(index()).toBe(once);
+    expect(note()).toBe(once);
   });
 
-  it("keeps a long note whole beside MEMORY.md, and lets that go when a later note fits", async () => {
+  it("keeps a long note whole in its document, and lets it go when a later note is shorter", async () => {
     await moveAgain(Array.from({ length: 150 }, (_, i) => `Line ${i + 1}: a step.`));
-    expect(memory.files.get(`here-Desk/${GROK_HANDOVER_FILE}`)).toContain("Line 150: a step.");
-    expect(index()).toContain(GROK_HANDOVER_FILE);
+    expect(note()).toContain("Line 150: a step.");
     await moveAgain("Done: all steps.");
-    expect(memory.files.has(`here-Desk/${GROK_HANDOVER_FILE}`)).toBe(false);
-    expect(index()).not.toContain(GROK_HANDOVER_FILE);
+    expect(note()).toContain("Done: all steps.");
+    expect(note()).not.toContain("Line 150: a step.");
+    expect([...memory.files.keys()]).toEqual(["here-Desk/grok-handover"]);
   });
 
-  it("keeps a note the bot writes to its memory meanwhile, and is named as failed when it can't be saved", async () => {
-    memory.files.set("here-Desk/MEMORY.md", MINE);
-    memory.writesBeforeNextSave.push(() => memory.files.set("here-Desk/MEMORY.md", `${MINE}- 2026-11-21 · from chat · Prefers mornings\n`));
-    expect((await moveAgain("Drafting the deck.")).moved).toEqual([{ name: "Desk", handover: "written" }]);
-    expect(index()).toContain("Drafting the deck.");
-    expect(index()).toContain("Prefers mornings");
-
+  it("is named as failed when the Hindsight document cannot be saved", async () => {
     memory.broken = true;
     expect((await moveAgain("Deck sent.")).moved).toEqual([{ name: "Desk", handover: "failed" }]);
   });
@@ -272,7 +252,8 @@ describe("each Bot's handover note", () => {
   it("is not asked for when the Bot wrote none", async () => {
     memory.files.set("here-Desk/MEMORY.md", MINE);
     expect((await moveAgain(undefined)).moved).toEqual([{ name: "Desk" }]);
-    expect(index()).toBe(MINE);
+    expect(memory.files.get("here-Desk/MEMORY.md")).toBe(MINE);
+    expect(memory.files.has("here-Desk/grok-handover")).toBe(false);
   });
 });
 

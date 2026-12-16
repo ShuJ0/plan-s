@@ -1,4 +1,4 @@
-// A person on a Team Cloud: their "About you" (people/<person>/about.json) and their profile (people/<person>/profile.json:
+// A person on a Team Cloud: their "About you" (in the Hindsight user bank) and their profile (people/<person>/profile.json:
 // the name and picture they chose, and the address of their verified sign-in). Each is that person's own, read into their
 // own turns and shown to them as "you". The server's one profile (config.json's profile) describes the owner of a My
 // Cloud, and on a team never anyone.
@@ -11,7 +11,6 @@ import { writeFileAtomic } from "./atomic.ts";
 export const ABOUT_ME_MAX = 4_000;
 export const PERSON_NAME_MAX = 120;
 const PERSON = /^p_[\w-]{22}$/;
-const record = z.object({ version: z.literal(1), aboutMe: z.string().max(ABOUT_ME_MAX * 2) }).strict();
 export const SEED_FIELDS = ["name", "avatarUrl"] as const;
 export type SeedField = (typeof SEED_FIELDS)[number];
 const profileRecord = z.object({
@@ -42,7 +41,7 @@ export interface PeopleAbout {
   saveProfile(person: string, patch: PersonProfilePatch): PersonProfile;
 }
 
-export function createPeopleAbout(dataDir: string, options: { writeAbout?: (person: string, text: string) => void } = {}): PeopleAbout {
+export function createPeopleAbout(dataDir: string, options: { writeAbout?: (person: string, text: string) => void; readAbout?: (person: string) => string } = {}): PeopleAbout {
   const folder = (person: string) => {
     if (!PERSON.test(person)) throw new Error("not a person key");
     return join(dataDir, "people", person);
@@ -61,18 +60,13 @@ export function createPeopleAbout(dataDir: string, options: { writeAbout?: (pers
   };
   return {
     read(person) {
-      try {
-        const path = join(folder(person), "about.json");
-        if (!existsSync(path)) return "";
-        return record.parse(JSON.parse(readFileSync(path, "utf8"))).aboutMe.slice(0, ABOUT_ME_MAX);
-      } catch {
-        return "";
-      }
+      if (!PERSON.test(person)) return "";
+      return (options.readAbout?.(person) ?? "").slice(0, ABOUT_ME_MAX);
     },
     write(person, aboutMe) {
       if (!PERSON.test(person)) throw new Error("not a person key");
       const text = aboutMe.replace(/\r\n/g, "\n").trim().slice(0, ABOUT_ME_MAX);
-      // About me lives in the Hindsight user bank; the legacy about.json file is frozen read-only.
+      // About me lives in the Hindsight user bank; legacy about files are frozen read-only.
       options.writeAbout?.(person, text);
       return text;
     },

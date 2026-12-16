@@ -170,23 +170,23 @@ describe("Move from Grok Bot", () => {
     const plan = (await import("@/lib/grok-move")).previewGrokMove;
     const { plans } = plan(JSON.parse(QUIET).bots.map((bot: object) => ({ ...bot, title: "", description: "", memories: [], userFacts: [], skills: [], routines: [], apps: [], handover: "" })), { bots: [], servers: new Set(), timeZone: "UTC" });
     f.state = { config: {}, bots: [{ id: "here-Quiet", name: "Quiet", installedPackage: { id: plans[0]!.packageId, name: "Quiet" } }] };
-    const saved: Array<{ path: string; text: string }> = [];
-    vi.stubGlobal("fetch", vi.fn(async (_url: string, init: { body: string }) => {
-      const body = JSON.parse(init.body) as { path: string; text: string };
-      saved.push(body);
-      return new Response(JSON.stringify({ ok: true, ...body, hash: "h2", exists: true, overview: {} }), { status: 200 });
-    }));
-    f.api.mockImplementation(async (path: string) => (path.startsWith("/api/bots/here-Quiet/memory/file?path=MEMORY.md")
-      ? { path: "MEMORY.md", text: "- The door sticks\n", hash: "h1", exists: true }
-      : path === "/api/mcp/servers" ? { servers: [] } : {}));
+    const saved: Array<{ documentId: string; text: string }> = [];
+    f.api.mockImplementation(async (path: string, init?: { method?: string; body?: string }) => {
+      if (path === "/api/bots/here-Quiet/memory/documents" && init?.method === "POST") {
+        const body = JSON.parse(init.body ?? "{}") as { documentId: string; text: string };
+        saved.push(body);
+        return { document: { id: body.documentId, text: body.text, tags: ["scope:bot"], memoryCount: 1 } };
+      }
+      return path === "/api/mcp/servers" ? { servers: [] } : {};
+    });
     await open();
     await paste(JSON.stringify({ format: GROK_EXPORT_FORMAT, bots: [{ name: "Quiet", instructions: "Just chat.", handover: "Drafting the deck." }] }));
     expect(shown()).toContain("Already here: Quiet");
     expect(shown()).toContain("Quiet: its handover note comes over into its memory, in place of an earlier one.");
     expect(button("Import")!.disabled).toBe(false);
     await importIt();
-    expect(saved.map((write) => write.path)).toEqual(["MEMORY.md"]);
-    expect(saved[0]!.text).toMatch(/Drafting the deck\.[\s\S]*- The door sticks\n$/);
+    expect(saved.map((write) => write.documentId)).toEqual(["grok-handover"]);
+    expect(saved[0]!.text).toContain("Drafting the deck.");
     expect(shown()).toContain("Quiet: its handover note is in its memory now.");
     expect(shown()).not.toContain("Already here");
     expect(f.api.mock.calls.map(([path]) => path)).not.toContain("/api/teams/import?mode=add");

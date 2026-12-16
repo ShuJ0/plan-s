@@ -5,7 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { Bot } from "@/state/store";
 
-vi.mock("./use-memory-doc", () => ({ useMemoryDoc: () => ({ docs: null, error: false }) }));
+vi.mock("@/state/store-select", () => ({ useStoreSelector: () => false }));
+vi.mock("@/lib/memory", () => ({ fetchMemoryOverview: async () => ({ counts: { memories: 0, invalidated: 0, documents: 0 } }) }));
 
 const { BotKeeps } = await import("./Keeps");
 

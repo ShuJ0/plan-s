@@ -115,6 +115,8 @@ export interface HindsightClient {
   createPage(bank: string, request: CreatePageRequest): Promise<CreatePageResponse>;
   refreshDerived(bank: string, memoryIds: readonly string[]): Promise<RefreshDerivedResult>;
   importTransfer(bank: string, archive: Uint8Array, options?: { documentConflict?: TransferConflictMode }): Promise<{ status: number; operationId: string }>;
+  exportTransfer(bank: string): Promise<Uint8Array>;
+  health(): Promise<{ status?: string; [key: string]: unknown }>;
   getOperation(bank: string, operationId: string): Promise<HindsightOperation>;
 }
 
@@ -331,6 +333,47 @@ export function createHindsightClient(options: HindsightClientOptions): Hindsigh
       const operationId = (payload as TransferImportSubmitResponse | null)?.operation_id;
       if (typeof operationId !== "string" || !operationId.trim()) throw new HindsightRequestError("transfer import response is missing operation_id");
       return { status: response.status, operationId };
+    },
+    async exportTransfer(bank) {
+      const path = `${bankPath(bank)}/transfer/export`;
+      const submitted = await request<{ operation_id?: string }>("POST", path, {
+        query: { include_data: true, include_bank_config: true, include_history: false },
+        body: {},
+      });
+      const operationId = submitted.operation_id;
+      if (typeof operationId !== "string" || !operationId.trim()) throw new HindsightRequestError("transfer export response is missing operation_id");
+      const deadline = Date.now() + 120_000;
+      let downloadUrl = "";
+      while (Date.now() < deadline) {
+        const operation = await client.getOperation(bank, operationId);
+        if (operation.status === "completed") {
+          const meta = (operation.result_metadata ?? {}) as Record<string, unknown>;
+          const url = typeof meta.download_url === "string" ? meta.download_url : typeof meta.archive_url === "string" ? meta.archive_url : "";
+          if (!url) throw new HindsightRequestError("transfer export completed without download_url");
+          downloadUrl = url;
+          break;
+        }
+        if (operation.status === "failed" || operation.status === "cancelled") {
+          throw new HindsightHttpError(502, "POST", path, `export ${operation.status}: ${operation.error_message ?? ""}`.trim());
+        }
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+      if (!downloadUrl) throw new HindsightRequestError("transfer export timed out");
+      const url = downloadUrl.startsWith("http") ? downloadUrl : `${baseUrl}${downloadUrl}`;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 120_000);
+      timer.unref?.();
+      let response: Response;
+      try {
+        response = await fetchImpl(url, { headers: { Authorization: `Bearer ${token}`, Accept: "application/zip" }, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+      if (!response.ok) throw new HindsightHttpError(response.status, "GET", "/transfer/export/download", "");
+      return new Uint8Array(await response.arrayBuffer());
+    },
+    async health() {
+      return request<{ status?: string; [key: string]: unknown }>("GET", "/health");
     },
     async getOperation(bank, operationId) {
       return request<HindsightOperation>("GET", `${bankPath(bank)}/operations/${one(operationId, "operationId")}`);

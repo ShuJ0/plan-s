@@ -41,7 +41,7 @@ function world() {
   const digest = (threadId: string, botId: string, time: number, turnId: string, reply: string, succeeded: boolean, requestMessageId?: string) =>
     say(threadId, {
       role: "bot", kind: "digest", at: time, turnId, turnSucceeded: succeeded, ...(requestMessageId ? { requestMessageId } : {}),
-      digest: { turnId, botId, threadId, at: time, durationMs: 1_000, tools: [], memory: [], reply, hookCoverage: "none" },
+      digest: { turnId, botId, threadId, at: time, durationMs: 1_000, tools: [], reply, hookCoverage: "none" },
     });
   const fail = (threadId: string, time: number, cause: string, flags: Parameters<typeof failedTurnTool>[1] = {}, turnId?: string) =>
     say(threadId, { role: "bot", kind: "activity", at: time, tool: failedTurnTool(cause, flags), ...(turnId ? { turnId } : {}) });

@@ -149,7 +149,7 @@ describe("a deleted conversation's uploads", () => {
     expect([existsSync(dirname(mine)), existsSync(others)]).toEqual([false, true]);
   });
 
-  it("take the conversation's own notes, and leave the bot's memory and its other conversations' notes", async () => {
+  it("leave frozen legacy memory files untouched when a conversation is deleted", async () => {
     const { dataDir, bots, deleteThreads } = fixture();
     bots.push({ id: "counsel", tasks: [{ threadId: "t1" }, { threadId: "t2" }] });
     const memory = join(dataDir, "workspaces", "counsel");
@@ -157,7 +157,7 @@ describe("a deleted conversation's uploads", () => {
     const others = put(join(memory, "memory", "threads", "t2.md"));
     const index = put(join(memory, "MEMORY.md"));
     await deleteThreads("t1");
-    expect([existsSync(mine), existsSync(others), existsSync(index)]).toEqual([false, true, true]);
+    expect([existsSync(mine), existsSync(others), existsSync(index)]).toEqual([true, true, true]);
   });
 });
 

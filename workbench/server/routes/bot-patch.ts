@@ -6,7 +6,6 @@ import { isBotLiveVoice } from "../../shared/live-call.ts";
 import { normalizeOutboundPolicy } from "../../shared/outbound.ts";
 import { sameModelSelection } from "../../shared/thread-model.ts";
 import { parseToolScope, toolScopeWidens } from "../../shared/tool-scope.ts";
-import type { MemoryModelSelection } from "../../shared/memory-model.ts";
 import { parseToolsOff, TOOL_GROUPS } from "../../shared/tool-groups.ts";
 import { isMausColor, MAUS_COLOR_NAMES, type BotUpdateResponse } from "../../shared/wire.ts";
 import { dropRemovedGrants, MAX_ALWAYS_ALLOW } from "../always-allow.ts";
@@ -53,7 +52,7 @@ export function createBotPatchRoutes(service: BotPatchService): RouteEntry[] {
     runtime: {
       sessions, threadBusy, activeGroupTurnForBot, groupTurnsForBot, runningTurnInstance, closeOpenApprovals,
       interruptAllDirectThreads, cancelGroupTurnOperations, revokeInternalCapabilitiesForThread, routines: readRoutines,
-      memoryUpkeep, cacheKeepWarm, turnBots,
+      cacheKeepWarm, turnBots,
     },
     computers: { activeThreads: activeVpsThreads, assertChangeIdle: assertTeamComputerChangeIdle, serverSwitched: vpsServerSwitched },
     wire: { broadcast, bot: wireBot, publicGroup: publicGroupState, audienceChanged },
@@ -368,23 +367,15 @@ export function createBotPatchRoutes(service: BotPatchService): RouteEntry[] {
         }
         patch.mcpServers = requestedMcpServers;
       }
-      if (body.memoryUpkeep !== undefined) {
-        if (typeof body.memoryUpkeep !== "boolean") return json(res, 400, { error: "memoryUpkeep must be true or false" });
-        patch.memoryUpkeep = body.memoryUpkeep;
+      if (Object.hasOwn(body, "memoryUpkeep")) {
+        return json(res, 400, { error: "memoryUpkeep is no longer supported; long-term memory is managed by Hindsight" });
       }
       if (body.memoryLearnAboutMe !== undefined) {
         if (typeof body.memoryLearnAboutMe !== "boolean") return json(res, 400, { error: "memoryLearnAboutMe must be true or false" });
         patch.memoryLearnAboutMe = body.memoryLearnAboutMe;
       }
-      let memoryModel: MemoryModelSelection | undefined;
-      if (body.memoryModel !== undefined) {
-        const parsed = z.object({
-          instanceId: z.string().min(1).max(200),
-          model: z.string().min(1).max(500).regex(/^[A-Za-z0-9][\x21-\x7e]*$/),
-        }).strict().nullable().safeParse(body.memoryModel);
-        if (!parsed.success) return json(res, 400, { error: "memoryModel must name a connection and model, or be null for Automatic" });
-        memoryModel = parsed.data ?? undefined;
-        patch.memoryModel = memoryModel;
+      if (Object.hasOwn(body, "memoryModel")) {
+        return json(res, 400, { error: "memoryModel is no longer supported; Hindsight uses the bot's configured engine" });
       }
       // true/false overrides the workspace, null follows it.
       if (body.cacheKeepWarm !== undefined) {
@@ -680,15 +671,6 @@ export function createBotPatchRoutes(service: BotPatchService): RouteEntry[] {
         sectionKey(existingBot?.section) !== sectionKey(section);
       let bot: BotRecord | null;
       const freshBrowserBot = store.bot(m[1]);
-      if (memoryModel && freshBrowserBot) {
-        const { instanceId, model } = memoryModel;
-        const instance = registry.get(instanceId);
-        if (instanceId !== (normalizedSelection ?? freshBrowserBot.modelSelection).instanceId || !instance?.openRouter ||
-            !instance.enabled || !instance.models.options.some((option) => option.id === model) ||
-            hostedModels?.allows({ instanceId, model }) === false) {
-          return json(res, 400, { error: "Choose a model from this bot's current OpenRouter connection." });
-        }
-      }
       // Rechecked: the awaits above can yield after the first memory check.
       if (freshBrowserBot && body.memoryEnabled !== undefined &&
           body.memoryEnabled !== (freshBrowserBot.memoryEnabled !== false) &&
@@ -763,7 +745,6 @@ export function createBotPatchRoutes(service: BotPatchService): RouteEntry[] {
         else if (!bot.tasks?.length) bot = store.patchBot(bot.id, { unread: body.unread }) ?? bot;
       }
       if (body.applyToAllThreads === true && requestedApprovalMode !== "custom") store.setAllThreadApprovalMode(bot.id, requestedApprovalMode);
-      if (body.memoryUpkeep === false || body.memoryEnabled === false) memoryUpkeep.dropBot(bot.id);
       if (body.cacheKeepWarm !== undefined) cacheKeepWarm.refresh();
       if (computerSpecified && requestedComputer !== undefined) store.clearAutoSurfacePins(m[1], requestedComputer);
       if (normalizedSelection && movedTask) store.patchTask(bot.id, movedTask.threadId, { modelSelection: undefined,

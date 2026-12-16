@@ -159,7 +159,6 @@ describe("renderDigest", () => {
       { name: "Edit", count: 3, failed: 0, sample: "src/retry.ts" },
     ],
     files: { changed: ["src/retry.ts"], added: [], deleted: ["src/old.ts"] },
-    memory: [],
     reply: "Raised the staging retry limit to 5.",
     usage: { input: 20_000, output: 900, cachedInput: 18_000 },
   };
@@ -191,7 +190,7 @@ describe("renderDigest", () => {
 
 describe("digestPromptLine", () => {
   it("is one bracketed line attributed to the bot, for context rebuilds", () => {
-    const line = digestPromptLine({ ...base, tools: [{ name: "Bash", count: 2, failed: 0 }], memory: [], reply: "Done." }, "Dev");
+    const line = digestPromptLine({ ...base, tools: [{ name: "Bash", count: 2, failed: 0 }], reply: "Done." }, "Dev");
     expect(line.startsWith("[What Dev did in an earlier turn:")).toBe(true);
     expect(line.endsWith("]")).toBe(true);
     expect(line).not.toContain("\n");

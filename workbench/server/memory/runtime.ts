@@ -11,6 +11,7 @@ import { createTurnMemoryScope, memBank, memoryTagGroups, userBank, userTagGroup
 import { readCorePage, readUserDocument } from "./read.ts";
 import { renderRecall, recallQuery, type RecallLine } from "./prompt.ts";
 import { createSuppressedFileStore, createSuppressedPolicy, type SuppressedPolicy } from "./suppressed.ts";
+import { createMemoryAdmin } from "./admin.ts";
 import { createMemoryTools, type ForgetArgs, type ForgetResult, type MemoryToolContext, type MessageStore, type RecallArgs, type RecallResult, type ReflectResult, type RememberArgs, type RememberResult, type SessionSearchArgs, type SessionSearchResult } from "./tools.ts";
 import type { MemoryUnit, RecallRequest, RetainItem, TagGroup } from "./types.ts";
 
@@ -142,6 +143,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
   const autoRecallTimeoutMs = options.hindsight?.autoRecallTimeoutMs ?? 2_500;
   const metrics: MemoryRuntimeMetrics = { httpCalls: 0, errors: 0, timeouts: 0, decisions: {} };
   const corePageIds = new Map<string, string>();
+  const userDocCache = new Map<string, string>();
   const memoryDir = join(options.dataDir, "hindsight");
   mkdirSync(memoryDir, { recursive: true, mode: 0o700 });
 
@@ -595,6 +597,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
       } catch (error) {
         if (!(error instanceof HindsightHttpError && error.status === 404)) throw error;
       }
+      userDocCache.set(`${bank}\u0000${documentId}`, "");
       return true;
     }
     const item: RetainItem = {
@@ -607,6 +610,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
       update_mode: "replace",
     };
     await client.retain(bank, { items: [item] });
+    userDocCache.set(`${bank}\u0000${documentId}`, clean);
     return true;
   }
 
@@ -614,10 +618,16 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     if (!configured || !client) return "";
     try {
       const document = await readUserDocument(client, suppressed, bank, documentId);
-      return document?.original_text ?? "";
+      const text = document?.original_text ?? "";
+      userDocCache.set(`${bank}\u0000${documentId}`, text);
+      return text;
     } catch {
       return "";
     }
+  }
+
+  function cachedUserText(bank: string, documentId: string): string {
+    return userDocCache.get(`${bank}\u0000${documentId}`) ?? "";
   }
 
   interface LearnedFact { id: string; text: string; botName: string; at: number }
@@ -690,9 +700,12 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     };
   }
 
+  const admin = configured && client ? createMemoryAdmin(client, suppressed) : null;
+
   return {
     configured,
     client,
+    admin,
     suppressed,
     ledger,
     expiryIndex: persistentExpiryIndex,
@@ -709,6 +722,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     ensureCorePage,
     writeUserDocument,
     readUserText,
+    cachedUserText,
     listLearned,
     removeLearned,
     status,

@@ -22,8 +22,8 @@ it("persists shared user context and never injects legacy About-me text into pre
     await api("/api/config", "PUT", { profile: { name: "Fixture user", email: "fixture@example.invalid" } });
     const aboutMe = "I prefer concise answers. My work week begins on Tuesday.";
     const saved = await api("/api/config", "PUT", { profile: { aboutMe } });
-    expect(saved.profile).toMatchObject({ name: "Fixture user", email: "fixture@example.invalid", aboutMe });
-    expect((await api("/api/config")).profile.aboutMe).toBe(aboutMe);
+    expect(saved.profile).toMatchObject({ name: "Fixture user", email: "fixture@example.invalid", aboutMe: "" });
+    expect((await api("/api/config")).profile.aboutMe).toBe("");
     expect(JSON.parse(readFileSync(join(fixture.info.dataDir, "config.json"), "utf8")).profile.aboutMe).toBe(aboutMe);
     expect(JSON.stringify(await api(`/api/bots/${bot.id}/system-prompt`))).not.toContain(aboutMe);
     await control("send", "--bot", bot.id, "--task", bot.threadId, "--text", "Hello.");
@@ -36,9 +36,9 @@ it("persists shared user context and never injects legacy About-me text into pre
     expect(sentSystem()).not.toContain(aboutMe);
 
     await api("/api/config", "PUT", { profile: { name: "Renamed fixture" } });
-    expect((await api("/api/config")).profile.aboutMe).toBe(aboutMe);
+    expect((await api("/api/config")).profile.aboutMe).toBe("");
     await api("/api/config", "PUT", { profile: { aboutMe: "x".repeat(24_001) } }, 400);
-    expect((await api("/api/config")).profile.aboutMe).toBe(aboutMe);
+    expect((await api("/api/config")).profile.aboutMe).toBe("");
     await api("/api/config", "PUT", { profile: { aboutMe: "" } });
     expect(JSON.stringify(await api(`/api/bots/${bot.id}/system-prompt`))).not.toContain(aboutMe);
     await control("send", "--bot", bot.id, "--task", bot.threadId, "--text", "Hello again.");
