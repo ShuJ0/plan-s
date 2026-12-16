@@ -75,7 +75,7 @@ H9 #249 `raw/final-chat-perf.json` 的配对样本按轮次分四段看（p50，
 - `tsc -p tsconfig.server.json --noEmit` 通过；`tsc -b` 通过（raw/typecheck.txt、typecheck-build.txt）。
 - `oxlint --deny-warnings .`：0 warnings / 0 errors（raw/lint.txt）。
 - `node --experimental-strip-types ai-docs/cli.ts check`：10 checks / 0 failing（raw/ai-docs-check.txt）。
-- CI 终态见本 PR checks（待推送后补记）。
+- CI（PR #255，head `f63b7851`，run [49898082046](https://github.com/ShuJ0/plan-s/actions/runs/49898082046)）：aggregate `CI` **pass**；typecheck+build、vitest 8 shards、behavior evals、packaged server smoke、macOS smokes、package+smoke (Ubuntu)、renderer smoke、browser identity、policy/preflight 等 **全部 pass**，Windows CUA host smoke skip。唯一非绿为 advisory `browser driver S4 (ubuntu-latest)`：在 `docker build --target runtime` 的 `FROM node:24-bookworm-slim` 拉取阶段被 `auth.docker.io` 返回 `401 Unauthorized: incorrect username or password`（20:37Z 首跑、20:52Z 重跑同一外部 Docker 镜像认证错误，测试尚未开始；同 repo 19:52Z run 的该 job 为 success），与本次改动无关；终态以 PR checks 为准。
 
 ## 复跑命令
 
