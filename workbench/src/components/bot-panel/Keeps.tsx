@@ -25,7 +25,8 @@ export function BotKeeps({ bot, onOpen, part = "all" }: {
     let live = true;
     setRemembers(null);
     fetchMemoryOverview(bot.id, mine).then((overview) => {
-      if (live) setRemembers(overview.counts.memories + overview.counts.documents > 0);
+      const counts = overview?.counts;
+      if (live) setRemembers(counts ? counts.memories + counts.documents > 0 : null);
     }, () => { if (live) setRemembers(null); });
     return () => { live = false; };
   }, [bot.id, bot.memoryEnabled, bot.busy, mine]);
