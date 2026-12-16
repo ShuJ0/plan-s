@@ -1,3 +1,3 @@
 Found 0 warnings and 0 errors.
-Finished in 27ms on 9 files with 98 rules using 12 threads.
+Finished in 48ms on 9 files with 98 rules using 12 threads.
 EXIT=0

@@ -526,7 +526,7 @@ dist/assets/th-B_CF2d5C.js                                      1,560.32 kB │ 
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 10.98s
+✓ built in 10.93s
 
 > @shuj0/workbench@0.1.196 build:server /Users/shu/.workbench/workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/t-236/workbench
 > tsc -p tsconfig.server.build.json && node scripts/bundle-server.mjs
@@ -554,7 +554,7 @@ dist/assets/th-B_CF2d5C.js                                      1,560.32 kB │ 
   dist-server/main-BWNXNBDZ.js                 107.2kb
   ...and 113 more output files...
 
-⚡ Done in 341ms
+⚡ Done in 344ms
 
   dist-server/meetings/meetbot.js    33.8kb
   dist-server/bot-box/box-probe.js    8.6kb

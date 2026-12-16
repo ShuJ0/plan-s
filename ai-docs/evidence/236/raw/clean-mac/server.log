@@ -1,19 +1,19 @@
 
-=== server start 2026-12-16T11:54:14.929Z ===
+=== server start 2026-12-16T12:13:19.580Z ===
 [doctor] first start of 0.1.196: 9 checks, 0 fixed, 0 need a person.
 bot box: off (not-cloud)
-[hindsight-helper] models staged from bundle in 76ms
+[hindsight-helper] models staged from bundle in 89ms
 [hindsight-helper] starting helper version=1.0.0 hindsight=1.3.2 kind=bundle
-[hindsight-helper] LLM gateway listening port=52907
+[hindsight-helper] LLM gateway listening port=54032
 openmausbot webhook receiver on http://127.0.0.1:8800
 openmausbot open-source edition
 local requests: owner trust (self-hosted default)
 brand: default
 openmausbot server on http://127.0.0.1:8799
-[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:52908/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
-[hindsight-helper] pg0 started port=52908
-[hindsight-helper] started hindsight-api pid=25003 port=52926
-[hindsight-helper] waiting for health (port=52926)
+[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:54033/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
+[hindsight-helper] pg0 started port=54033
+[hindsight-helper] started hindsight-api pid=28063 port=54051
+[hindsight-helper] waiting for health (port=54051)
 [hindsight-helper] OUT   ▄▄       ▄▄
 [hindsight-helper] OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
 [hindsight-helper] OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
@@ -24,151 +24,152 @@ browser: Chrome for Testing 158 (installed by agent-browser)
 [hindsight-helper] OUT uvloop available, will use for event loop
 [hindsight-helper] OUT Starting Hindsight API...
 [hindsight-helper] OUT   Version: v1.3.2
-[hindsight-helper] OUT   URL: http://127.0.0.1:52926
-[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:52908/hindsight
+[hindsight-helper] OUT   URL: http://127.0.0.1:54051
+[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:54033/hindsight
 [hindsight-helper] OUT   LLM: openai / deepseek-flash
 [hindsight-helper] OUT   Embeddings: local
 [hindsight-helper] OUT   Reranker: local
 [hindsight-helper] OUT   Extensions: pgvector (vector) / native (text)
 [hindsight-helper] OUT   MCP: enabled at /mcp
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 381ms mode=deepseek-grant model=deepseek-flash
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 594ms mode=deepseek-grant model=deepseek-flash
 [hindsight-helper] ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
 [hindsight-helper] ERR   return torch._C._mps_is_available()
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-[hindsight-helper] OUT 2026-12-16 19:54:25,079 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+[hindsight-helper] OUT 2026-12-16 20:13:30,037 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 20591.76it/s]
+[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 15606.79it/s]
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-[hindsight-helper] OUT 2026-12-16 19:54:25,191 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+[hindsight-helper] OUT 2026-12-16 20:13:30,155 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 2441.55it/s]
-[hindsight-helper] healthy in 11220ms (health latency=37ms)
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="请只回复 OK" images=0 depth=0 card=false
-[memory] op=inject_page decision=error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=Hindsight GET /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/pages/tree failed with HTTP 404: Bank 'mem-350c
-[memory] op=auto_recall decision=bank_error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=Hindsight POST /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/memories/recall failed with HTTP 404: Bank 'me
+[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 2286.97it/s]
+[hindsight-helper] healthy in 11272ms (health latency=14ms)
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="请只回复 OK" images=0 depth=0 card=false
+[memory] op=inject_page decision=error bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 error=Hindsight GET /v1/default/banks/mem-638ecdc9-2874-42c8-bceb-35b54081b684/pages/tree failed with HTTP 404: Bank 'mem-638e
+[memory] op=auto_recall decision=bank_error bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 error=Hindsight POST /v1/default/banks/mem-638ecdc9-2874-42c8-bceb-35b54081b684/memories/recall failed with HTTP 404: Bank 'me
 [memory] op=auto_recall decision=bank_error bank=user-owner error=Hindsight POST /v1/default/banks/user-owner/memories/recall failed with HTTP 404: Bank 'user-owner' not found
-[memory] op=auto_recall decision=error ms=32 banks=2 failures=2
+[memory] op=auto_recall decision=error ms=31 banks=2 failures=2
 [memory] op=inject decision=empty banks=1 about=1
-[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 340 ms, session new 508 ms, config 0 calls 0 ms, prompt to first update 1251 ms, total 2169 ms, ended end_turn
+[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 346 ms, session new 470 ms, config 0 calls 0 ms, prompt to first update 514 ms, total 1399 ms, ended end_turn
 title generation: model-unavailable
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="请调用 memory_remember 工具记住这个偏好：我最喜欢喝的茶是乌龙茶（合成测试 #236）。只回复已记住。" images=0 depth=0 card=false
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="请调用 memory_remember 工具记住这个偏好：我最喜欢喝的茶是乌龙茶（合成测试 #236）。只回复已记住。" images=0 depth=0 card=false
 [memory] op=inject decision=empty banks=1 about=1
 [memory] op=auto_recall decision=bank_error bank=user-owner error=Hindsight POST /v1/default/banks/user-owner/memories/recall failed with HTTP 404: Bank 'user-owner' not found
-[memory] op=auto_recall decision=empty ms=269 banks=2 failures=1
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 555ms mode=deepseek-grant model=deepseek-flash format=json_object
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1148ms mode=deepseek-grant model=deepseek-flash format=json_object
-[memory] chat_retain chat retain: bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce retained=2 skipped=0 blocked=0
-[memory] op=chat_retain decision=ok ms=1473 retained=2 skipped=0 blocked=0
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1127ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] op=auto_recall decision=empty ms=283 banks=2 failures=1
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 589ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 599ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] chat_retain chat retain: bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 retained=2 skipped=0 blocked=0
+[memory] op=chat_retain decision=ok ms=936 retained=2 skipped=0 blocked=0
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1383ms mode=deepseek-grant model=deepseek-flash format=json_object
 [memory] remember: bank=user-owner document=preferences scope=user kind=preference
-[memory] op=remember decision=ok ms=1221
-[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1300 ms, total 2989 ms, ended end_turn
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 447ms mode=deepseek-grant model=deepseek-flash format=json_object
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 504ms mode=deepseek-grant model=deepseek-flash format=json_object
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 847ms mode=deepseek-grant model=deepseek-flash format=json_object
-[memory] chat_retain chat retain: bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce retained=2 skipped=0 blocked=0
-[memory] op=chat_retain decision=ok ms=931 retained=2 skipped=0 blocked=0
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1234ms mode=deepseek-grant model=deepseek-flash format=json_object
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="我最喜欢喝什么茶？请先用 memory_recall 工具回忆，然后只回答茶名。" images=0 depth=0 card=false
+[memory] op=remember decision=ok ms=1480
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1169 ms, total 3202 ms, ended end_turn
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 477ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 654ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 836ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] chat_retain chat retain: bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 retained=2 skipped=0 blocked=0
+[memory] op=chat_retain decision=ok ms=739 retained=2 skipped=0 blocked=0
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1149ms mode=deepseek-grant model=deepseek-flash format=json_object
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="我最喜欢喝什么茶？请先用 memory_recall 工具回忆，然后只回答茶名。" images=0 depth=0 card=false
 [memory] op=inject decision=ok banks=1 about=1 sections=1
-[memory] op=auto_recall decision=ok ms=42 banks=2 notes=1 conversations=1 failures=0
-auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 1 note and 1 conversation passage(s) in 0f4115f0-d2ee-4aa4-8d24-d06ddce31f1c
+[memory] op=auto_recall decision=ok ms=61 banks=2 notes=1 conversations=1 failures=0
+auto-recall: Workbench (638ecdc9-2874-42c8-bceb-35b54081b684) got 1 note and 1 conversation passage(s) in 2aa2c28b-f84d-4120-bffb-4612e04f2772
 [memory] recall: banks=2 results=2
-[memory] op=recall decision=ok ms=47 results=2
-[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 771 ms, total 1746 ms, ended end_turn
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="我改主意了：现在我最喜欢喝的茶是红茶（合成测试 #236），不喜欢乌龙茶了。请用 memory_remember 工具记住这个变化，只回复已" images=0 depth=0 card=false
+[memory] op=recall decision=ok ms=51 results=2
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 360 ms, total 1612 ms, ended end_turn
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="我改主意了：现在我最喜欢喝的茶是红茶（合成测试 #236），不喜欢乌龙茶了。请用 memory_remember 工具记住这个变化，只回复已" images=0 depth=0 card=false
 [memory] op=inject decision=ok banks=1 about=1 sections=1
-[memory] op=auto_recall decision=ok ms=51 banks=2 notes=1 conversations=1 failures=0
-auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 1 note and 1 conversation passage(s) in 0f4115f0-d2ee-4aa4-8d24-d06ddce31f1c
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 993ms mode=deepseek-grant model=deepseek-flash format=json_object
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 992ms mode=deepseek-grant model=deepseek-flash format=json_object
-[memory] chat_retain chat retain: bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce retained=2 skipped=0 blocked=0
-[memory] op=chat_retain decision=ok ms=1041 retained=2 skipped=0 blocked=0
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1352ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] op=auto_recall decision=ok ms=75 banks=2 notes=1 conversations=1 failures=0
+auto-recall: Workbench (638ecdc9-2874-42c8-bceb-35b54081b684) got 1 note and 1 conversation passage(s) in 2aa2c28b-f84d-4120-bffb-4612e04f2772
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 979ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1711ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] chat_retain chat retain: bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 retained=2 skipped=0 blocked=0
+[memory] op=chat_retain decision=ok ms=1796 retained=2 skipped=0 blocked=0
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 2343ms mode=deepseek-grant model=deepseek-flash format=json_object
 [memory] remember: bank=user-owner document=preferences scope=user kind=preference
-[memory] op=remember decision=ok ms=1429
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 834ms mode=deepseek-grant model=deepseek-flash format=json_object
-[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1433 ms, total 4206 ms, ended end_turn
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 684ms mode=deepseek-grant model=deepseek-flash format=json_object
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 2043ms mode=deepseek-grant model=deepseek-flash format=json_object
-[memory] chat_retain chat retain: bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce retained=2 skipped=0 blocked=0
-[memory] op=chat_retain decision=ok ms=2140 retained=2 skipped=0 blocked=0
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="我现在最喜欢喝什么茶？请先用 memory_recall 工具回忆，然后回答。" images=0 depth=0 card=false
+[memory] op=remember decision=ok ms=2462
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1329ms mode=deepseek-grant model=deepseek-flash format=json_object
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 731 ms, total 3733 ms, ended end_turn
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 703ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1292ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 2045ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] chat_retain chat retain: bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 retained=2 skipped=0 blocked=0
+[memory] op=chat_retain decision=ok ms=2127 retained=2 skipped=0 blocked=0
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="我现在最喜欢喝什么茶？请先用 memory_recall 工具回忆，然后回答。" images=0 depth=0 card=false
 [memory] op=inject decision=ok banks=1 about=1 sections=1
-[memory] op=auto_recall decision=ok ms=75 banks=2 notes=1 conversations=3 failures=0
-auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 1 note and 3 conversation passage(s) in 0f4115f0-d2ee-4aa4-8d24-d06ddce31f1c
-[memory] recall: banks=2 results=4
-[memory] op=recall decision=ok ms=51 results=4
-[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1685 ms, total 2377 ms, ended end_turn
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="请用 memory_forget 工具忘掉：乌龙茶（合成测试 #236）。只回复已忘记。" images=0 depth=0 card=false
-[memory] op=inject decision=ok banks=1 about=1 sections=1
-[memory] op=auto_recall decision=ok ms=48 banks=2 notes=1 conversations=3 failures=0
-auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 1 note and 3 conversation passage(s) in 0f4115f0-d2ee-4aa4-8d24-d06ddce31f1c
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 762ms mode=deepseek-grant model=deepseek-flash format=json_object
-[memory] forget: documents=2 invalidated=0 refreshed=2 verified=true
-[memory] op=forget decision=ok ms=147 verified=1
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 4779ms mode=deepseek-grant model=deepseek-flash format=json_object
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1209ms mode=deepseek-grant model=deepseek-flash format=json_object
-[memory] chat_retain chat retain: bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce retained=2 skipped=0 blocked=0
-[memory] op=chat_retain decision=ok ms=1235 retained=2 skipped=0 blocked=0
-[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 606 ms, total 1195 ms, ended end_turn
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 618ms mode=deepseek-grant model=deepseek-flash format=json_object
-[memory] chat_retain chat retain: bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce retained=1 skipped=0 blocked=1
-[memory] op=chat_retain decision=ok ms=656 retained=1 skipped=0 blocked=1
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1016ms mode=deepseek-grant model=deepseek-flash format=json_object
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="我现在最喜欢喝什么茶？请先用 memory_recall 工具回忆，然后回答。" images=0 depth=0 card=false
-[memory] op=inject decision=empty banks=1 about=1
-[memory] op=auto_recall decision=ok ms=65 banks=2 notes=0 conversations=2 failures=0
-auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 0 note and 2 conversation passage(s) in 0f4115f0-d2ee-4aa4-8d24-d06ddce31f1c
-[memory] recall: banks=2 results=2
-[memory] op=recall decision=ok ms=49 results=2
-[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 606 ms, total 1287 ms, ended end_turn
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 652ms mode=deepseek-grant model=deepseek-flash format=json_object
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1283ms mode=deepseek-grant model=deepseek-flash format=json_object
-[memory] chat_retain chat retain: bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce retained=2 skipped=0 blocked=0
-[memory] op=chat_retain decision=ok ms=1325 retained=2 skipped=0 blocked=0
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="关于我的 About me 写了什么？请先回忆，再只根据记忆回答。" images=0 depth=0 card=false
-[memory] op=inject decision=empty banks=1 about=1
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 2544ms mode=deepseek-grant model=deepseek-flash format=json_object
-[memory] op=auto_recall decision=ok ms=76 banks=2 notes=0 conversations=2 failures=0
-auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 0 note and 2 conversation passage(s) in 0f4115f0-d2ee-4aa4-8d24-d06ddce31f1c
-[memory] recall: banks=2 results=4
-[memory] op=recall decision=ok ms=55 results=4
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 716ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] op=auto_recall decision=ok ms=112 banks=2 notes=2 conversations=3 failures=0
+auto-recall: Workbench (638ecdc9-2874-42c8-bceb-35b54081b684) got 2 note and 3 conversation passage(s) in 2aa2c28b-f84d-4120-bffb-4612e04f2772
 [memory] recall: banks=2 results=5
-[memory] op=recall decision=ok ms=38 results=5
-[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 834 ms, total 4558 ms, ended end_turn
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 499 40ms mode=deepseek-grant model=deepseek-flash format=json_object
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 499 41ms mode=deepseek-grant model=deepseek-flash format=json_object
-[hindsight-helper] hindsight exited unexpectedly (code=null signal=SIGKILL)
-[hindsight-helper] auto-restart in 500ms (restart #1)
-[memory] op=chat_retain decision=error ms=73 error=Hindsight POST /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/memories failed with HTTP 503: Hindsight runti
+[memory] op=recall decision=ok ms=54 results=5
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 2561ms mode=deepseek-grant model=deepseek-flash format=json_object
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 894 ms, total 1904 ms, ended end_turn
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="请用 memory_forget 工具忘掉：乌龙茶（合成测试 #236）。只回复已忘记。" images=0 depth=0 card=false
+[memory] op=inject decision=ok banks=1 about=1 sections=1
+[memory] op=auto_recall decision=ok ms=58 banks=2 notes=2 conversations=2 failures=0
+auto-recall: Workbench (638ecdc9-2874-42c8-bceb-35b54081b684) got 2 note and 2 conversation passage(s) in 2aa2c28b-f84d-4120-bffb-4612e04f2772
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 694ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 831ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] chat_retain chat retain: bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 retained=2 skipped=0 blocked=0
+[memory] op=chat_retain decision=ok ms=872 retained=2 skipped=0 blocked=0
+[memory] forget: documents=2 invalidated=0 refreshed=2 verified=true
+[memory] op=forget decision=ok ms=144 verified=1
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 977 ms, total 1601 ms, ended end_turn
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1165ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1349ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] chat_retain chat retain: bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 retained=1 skipped=0 blocked=1
+[memory] op=chat_retain decision=ok ms=1429 retained=1 skipped=0 blocked=1
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="我现在最喜欢喝什么茶？请先用 memory_recall 工具回忆，然后回答。" images=0 depth=0 card=false
+[memory] op=inject decision=empty banks=1 about=1
+[memory] op=auto_recall decision=ok ms=87 banks=2 notes=0 conversations=3 failures=0
+auto-recall: Workbench (638ecdc9-2874-42c8-bceb-35b54081b684) got 0 note and 3 conversation passage(s) in 2aa2c28b-f84d-4120-bffb-4612e04f2772
+[memory] recall: banks=2 results=3
+[memory] op=recall decision=ok ms=65 results=3
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 2393ms mode=deepseek-grant model=deepseek-flash format=json_object
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 821 ms, total 2059 ms, ended end_turn
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 985ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 2026ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 2209ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] chat_retain chat retain: bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 retained=2 skipped=0 blocked=0
+[memory] op=chat_retain decision=ok ms=2290 retained=2 skipped=0 blocked=0
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="关于我的 About me 写了什么？请先回忆，再只根据记忆回答。" images=0 depth=0 card=false
+[memory] op=inject decision=ok banks=1 about=1 sections=1
+[memory] op=auto_recall decision=ok ms=91 banks=2 notes=2 conversations=5 failures=0
+auto-recall: Workbench (638ecdc9-2874-42c8-bceb-35b54081b684) got 2 note and 5 conversation passage(s) in 2aa2c28b-f84d-4120-bffb-4612e04f2772
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1438ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] recall: banks=2 results=8
+[memory] op=recall decision=ok ms=83 results=8
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 640 ms, total 1289 ms, ended end_turn
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 247ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 249ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1769ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] op=chat_retain decision=error ms=275 error=Hindsight POST /v1/default/banks/mem-638ecdc9-2874-42c8-bceb-35b54081b684/memories failed with HTTP 503: Hindsight runti
 [hindsight-helper] ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/python/cpython-3.12.16-macos-aarch64-none/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
 [hindsight-helper] ERR   warnings.warn('resource_tracker: There appear to be %d '
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="请只回复 OK" images=0 depth=0 card=false
-[memory] op=inject_about decision=error bank=user-owner error=fetch failed
-[memory] op=inject_page decision=error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed
-[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed
-[memory] op=inject decision=empty banks=1 about=1
-[memory] op=auto_recall decision=bank_error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed
+[hindsight-helper] hindsight exited unexpectedly (code=null signal=SIGKILL)
+[hindsight-helper] auto-restart in 500ms (restart #1)
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="请只回复 OK" images=0 depth=0 card=false
+[memory] op=auto_recall decision=bank_error bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 error=fetch failed
 [memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed
-[memory] op=auto_recall decision=error ms=20 banks=2 failures=2
+[memory] op=auto_recall decision=error ms=14 banks=2 failures=2
+[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed
+[memory] op=inject_about decision=error bank=user-owner error=fetch failed
+[memory] op=inject_page decision=error bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 error=fetch failed
+[memory] op=inject decision=empty banks=1 about=1
 [hindsight-helper] restarting helper
-[hindsight-helper] LLM gateway listening port=53051
-[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:53052/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
-[hindsight-helper] pg0 started port=53052
-[hindsight-helper] started hindsight-api pid=25116 port=53056
-[hindsight-helper] waiting for health (port=53056)
-[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 583 ms, total 649 ms, ended end_turn
+[hindsight-helper] LLM gateway listening port=54165
+[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:54166/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
+[hindsight-helper] pg0 started port=54166
+[hindsight-helper] started hindsight-api pid=28402 port=54170
+[hindsight-helper] waiting for health (port=54170)
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 422 ms, total 519 ms, ended end_turn
 [memory] op=chat_retain decision=error ms=5 error=fetch failed
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="请调用 memory_recall 工具回忆我最喜欢喝什么茶，只回复工具结果或错误信息。" images=0 depth=0 card=false
-[memory] op=inject_page decision=error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="请调用 memory_recall 工具回忆我最喜欢喝什么茶，只回复工具结果或错误信息。" images=0 depth=0 card=false
+[memory] op=inject_page decision=error bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 error=fetch failed
 [memory] op=inject_about decision=error bank=user-owner error=fetch failed
 [memory] op=inject_preferences decision=error bank=user-owner error=fetch failed
 [memory] op=inject decision=empty banks=1 about=1
-[memory] op=auto_recall decision=bank_error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed
+[memory] op=auto_recall decision=bank_error bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 error=fetch failed
 [memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed
-[memory] op=auto_recall decision=error ms=6 banks=2 failures=2
+[memory] op=auto_recall decision=error ms=7 banks=2 failures=2
 [hindsight-helper] OUT   ▄▄       ▄▄
 [hindsight-helper] OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
 [hindsight-helper] OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
@@ -176,72 +177,73 @@ auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 0 note and 2 c
 [hindsight-helper] OUT  ▄▀ ▀▀▄▄▄▀  ▀▄ 
 [hindsight-helper] OUT   Hindsight: Agent Memory That Learns
 [memory] op=recall decision=error ms=1 results=0
-[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 696 ms, total 1232 ms, ended end_turn
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 533 ms, total 1164 ms, ended end_turn
 [memory] op=chat_retain decision=error ms=6 error=fetch failed
 [hindsight-helper] OUT uvloop available, will use for event loop
 [hindsight-helper] OUT Starting Hindsight API...
 [hindsight-helper] OUT   Version: v1.3.2
-[hindsight-helper] OUT   URL: http://127.0.0.1:53056
-[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:53052/hindsight
+[hindsight-helper] OUT   URL: http://127.0.0.1:54170
+[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:54166/hindsight
 [hindsight-helper] OUT   LLM: openai / deepseek-flash
 [hindsight-helper] OUT   Embeddings: local
 [hindsight-helper] OUT   Reranker: local
 [hindsight-helper] OUT   Extensions: pgvector (vector) / native (text)
 [hindsight-helper] OUT   MCP: enabled at /mcp
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 410ms mode=deepseek-grant model=deepseek-flash
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 428ms mode=deepseek-grant model=deepseek-flash
 [hindsight-helper] ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
 [hindsight-helper] ERR   return torch._C._mps_is_available()
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-[hindsight-helper] OUT 2026-12-16 19:55:06,780 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+[hindsight-helper] OUT 2026-12-16 20:14:08,234 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 18257.25it/s]
+[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 19469.71it/s]
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-[hindsight-helper] OUT 2026-12-16 19:55:06,863 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+[hindsight-helper] OUT 2026-12-16 20:14:08,315 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3385.59it/s]
-[hindsight-helper] healthy in 8346ms (health latency=37ms)
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="请先用 memory_recall 工具回忆我最喜欢喝什么茶，然后回答。" images=0 depth=0 card=false
+[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3344.25it/s]
+[hindsight-helper] healthy in 8354ms (health latency=33ms)
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="请先用 memory_recall 工具回忆我最喜欢喝什么茶，然后回答。" images=0 depth=0 card=false
 [memory] op=inject decision=ok banks=1 about=1 sections=1
-[memory] op=auto_recall decision=ok ms=90 banks=2 notes=3 conversations=2 failures=0
-auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 3 note and 2 conversation passage(s) in 0f4115f0-d2ee-4aa4-8d24-d06ddce31f1c
-[memory] recall: banks=2 results=5
-[memory] op=recall decision=ok ms=60 results=5
-[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 718 ms, total 2119 ms, ended end_turn
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 941ms mode=deepseek-grant model=deepseek-flash format=json_object
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1409ms mode=deepseek-grant model=deepseek-flash format=json_object
-[memory] chat_retain chat retain: bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce retained=2 skipped=0 blocked=0
-[memory] op=chat_retain decision=ok ms=1741 retained=2 skipped=0 blocked=0
+[memory] op=auto_recall decision=ok ms=353 banks=2 notes=3 conversations=5 failures=0
+auto-recall: Workbench (638ecdc9-2874-42c8-bceb-35b54081b684) got 3 note and 5 conversation passage(s) in 2aa2c28b-f84d-4120-bffb-4612e04f2772
+[memory] recall: banks=2 results=8
+[memory] op=recall decision=ok ms=86 results=8
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1220 ms, total 1812 ms, ended end_turn
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 3248ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1430ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1522ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] chat_retain chat retain: bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 retained=2 skipped=0 blocked=0
+[memory] op=chat_retain decision=ok ms=1598 retained=2 skipped=0 blocked=0
 [hindsight-helper] OUT Received signal 15, shutting down...
 [hindsight-helper] hindsight exited code=0 signal=none
 [hindsight-helper] hindsight stopped
 [hindsight-helper] helper stopped
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="请只回复 OK" images=0 depth=0 card=false
-[memory] op=inject_page decision=error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="请只回复 OK" images=0 depth=0 card=false
+[memory] op=inject_about decision=error bank=user-owner error=fetch failed
+[memory] op=inject_page decision=error bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 error=fetch failed
+[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed
+[memory] op=inject decision=empty banks=1 about=1
+[memory] op=auto_recall decision=bank_error bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 error=fetch failed
+[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed
+[memory] op=auto_recall decision=error ms=10 banks=2 failures=2
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 593 ms, total 646 ms, ended end_turn
+[memory] op=chat_retain decision=error ms=4 error=fetch failed
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="请调用 memory_recall 工具回忆我最喜欢喝什么茶；如果工具报错，请原样回复错误信息。" images=0 depth=0 card=false
+[memory] op=inject_page decision=error bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 error=fetch failed
 [memory] op=inject_about decision=error bank=user-owner error=fetch failed
 [memory] op=inject_preferences decision=error bank=user-owner error=fetch failed
 [memory] op=inject decision=empty banks=1 about=1
-[memory] op=auto_recall decision=bank_error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed
+[memory] op=auto_recall decision=bank_error bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 error=fetch failed
 [memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed
-[memory] op=auto_recall decision=error ms=9 banks=2 failures=2
-[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 343 ms, total 401 ms, ended end_turn
-[memory] op=chat_retain decision=error ms=10 error=fetch failed
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="请调用 memory_recall 工具回忆我最喜欢喝什么茶；如果工具报错，请原样回复错误信息。" images=0 depth=0 card=false
-[memory] op=inject_page decision=error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed
-[memory] op=inject_about decision=error bank=user-owner error=fetch failed
-[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed
-[memory] op=inject decision=empty banks=1 about=1
-[memory] op=auto_recall decision=bank_error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=fetch failed
-[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed
-[memory] op=auto_recall decision=error ms=16 banks=2 failures=2
+[memory] op=auto_recall decision=error ms=12 banks=2 failures=2
 [memory] op=recall decision=error ms=2 results=0
-[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 664 ms, total 2237 ms, ended end_turn
-[memory] op=chat_retain decision=error ms=28 error=fetch failed
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 743 ms, total 1156 ms, ended end_turn
+[memory] op=chat_retain decision=error ms=5 error=fetch failed
 [hindsight-helper] starting helper version=1.0.0 hindsight=1.3.2 kind=bundle
-[hindsight-helper] LLM gateway listening port=53131
-[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:53132/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
-[hindsight-helper] pg0 started port=53132
-[hindsight-helper] started hindsight-api pid=25167 port=53136
-[hindsight-helper] waiting for health (port=53136)
+[hindsight-helper] LLM gateway listening port=54246
+[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:54247/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
+[hindsight-helper] pg0 started port=54247
+[hindsight-helper] started hindsight-api pid=28452 port=54251
+[hindsight-helper] waiting for health (port=54251)
 [hindsight-helper] OUT   ▄▄       ▄▄
 [hindsight-helper] OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
 [hindsight-helper] OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
@@ -251,32 +253,32 @@ auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 3 note and 2 c
 [hindsight-helper] OUT uvloop available, will use for event loop
 [hindsight-helper] OUT Starting Hindsight API...
 [hindsight-helper] OUT   Version: v1.3.2
-[hindsight-helper] OUT   URL: http://127.0.0.1:53136
-[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:53132/hindsight
+[hindsight-helper] OUT   URL: http://127.0.0.1:54251
+[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:54247/hindsight
 [hindsight-helper] OUT   LLM: openai / deepseek-flash
 [hindsight-helper] OUT   Embeddings: local
 [hindsight-helper] OUT   Reranker: local
 [hindsight-helper] OUT   Extensions: pgvector (vector) / native (text)
 [hindsight-helper] OUT   MCP: enabled at /mcp
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 301ms mode=deepseek-grant model=deepseek-flash
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 371ms mode=deepseek-grant model=deepseek-flash
 [hindsight-helper] ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
 [hindsight-helper] ERR   return torch._C._mps_is_available()
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-[hindsight-helper] OUT 2026-12-16 19:55:23,105 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+[hindsight-helper] OUT 2026-12-16 20:14:22,874 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 20918.96it/s]
+[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 19107.35it/s]
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-[hindsight-helper] OUT 2026-12-16 19:55:23,186 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+[hindsight-helper] OUT 2026-12-16 20:14:22,956 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3032.68it/s]
-[hindsight-helper] healthy in 7829ms (health latency=139ms)
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1083ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3102.04it/s]
+[hindsight-helper] healthy in 7674ms (health latency=11ms)
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1964ms mode=deepseek-grant model=deepseek-flash format=json_object
 [hindsight-helper] OUT Received signal 15, shutting down...
 [hindsight-helper] hindsight exited code=0 signal=none
 [hindsight-helper] hindsight stopped
 [hindsight-helper] helper stopped
 
-=== server start 2026-12-16T11:55:26.234Z ===
+=== server start 2026-12-16T12:14:26.867Z ===
 bot box: off (not-cloud)
 [hindsight-helper] starting helper version=1.0.0 hindsight=1.3.2 kind=bundle
 [hindsight-helper] LLM gateway disabled (test/fault mode)
@@ -286,10 +288,10 @@ local requests: owner trust (self-hosted default)
 brand: default
 openmausbot server on http://127.0.0.1:8799
 browser: Chrome for Testing 158 (installed by agent-browser)
-[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:53224/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
-[hindsight-helper] pg0 started port=53224
-[hindsight-helper] started hindsight-api pid=25512 port=53228
-[hindsight-helper] waiting for health (port=53228)
+[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:54339/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
+[hindsight-helper] pg0 started port=54339
+[hindsight-helper] started hindsight-api pid=28798 port=54343
+[hindsight-helper] waiting for health (port=54343)
 [hindsight-helper] OUT   ▄▄       ▄▄
 [hindsight-helper] OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
 [hindsight-helper] OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
@@ -299,49 +301,48 @@ browser: Chrome for Testing 158 (installed by agent-browser)
 [hindsight-helper] OUT uvloop available, will use for event loop
 [hindsight-helper] OUT Starting Hindsight API...
 [hindsight-helper] OUT   Version: v1.3.2
-[hindsight-helper] OUT   URL: http://127.0.0.1:53228
-[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:53224/hindsight
+[hindsight-helper] OUT   URL: http://127.0.0.1:54343
+[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:54339/hindsight
 [hindsight-helper] OUT   LLM: openai / deepseek-flash
 [hindsight-helper] OUT   Embeddings: local
 [hindsight-helper] OUT   Reranker: local
 [hindsight-helper] OUT   Extensions: pgvector (vector) / native (text)
 [hindsight-helper] OUT   MCP: enabled at /mcp
-[hindsight-helper] OUT 2026-12-16 19:55:29,204 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 1: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:29,712 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 2: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:30,716 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 3: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:30,716 - ERROR - hindsight_api.engine.providers.openai_compatible_llm - Connection error after 3 attempts: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:30,716 - WARNING - hindsight_api.engine.memory_engine - LLM connection verification failed for 'default' config: Connection verification failed for openai/deepseek-flash: Connection error.. Server will start but LLM-dependent operations may fail until the provider is available.
+[hindsight-helper] OUT 2026-12-16 20:14:29,837 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 1: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:30,342 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 2: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:31,349 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 3: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:31,349 - ERROR - hindsight_api.engine.providers.openai_compatible_llm - Connection error after 3 attempts: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:31,349 - WARNING - hindsight_api.engine.memory_engine - LLM connection verification failed for 'default' config: Connection verification failed for openai/deepseek-flash: Connection error.. Server will start but LLM-dependent operations may fail until the provider is available.
 [hindsight-helper] ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
 [hindsight-helper] ERR   return torch._C._mps_is_available()
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-[hindsight-helper] OUT 2026-12-16 19:55:33,408 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+[hindsight-helper] OUT 2026-12-16 20:14:34,009 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 20985.23it/s]
+[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 20054.46it/s]
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-[hindsight-helper] OUT 2026-12-16 19:55:33,490 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+[hindsight-helper] OUT 2026-12-16 20:14:34,090 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3145.38it/s]
-[hindsight-helper] healthy in 7813ms (health latency=21ms)
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="请只回复 OK" images=0 depth=0 card=false
+[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3266.59it/s]
+[hindsight-helper] healthy in 7809ms (health latency=21ms)
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="请只回复 OK" images=0 depth=0 card=false
 [memory] op=inject decision=ok banks=1 about=1 sections=1
-[memory] op=auto_recall decision=ok ms=89 banks=2 notes=3 conversations=3 failures=0
-auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 3 note and 3 conversation passage(s) in 0f4115f0-d2ee-4aa4-8d24-d06ddce31f1c
-[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 570 ms, session resume 477 ms, config 0 calls 0 ms, prompt to first update 800 ms, total 1909 ms, ended end_turn
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="请调用 memory_remember 工具记住：我最喜欢的水果是青柠（合成测试 #236）。如果工具报错，请原样回复错误信息。" images=0 depth=0 card=false
-[hindsight-helper] OUT 2026-12-16 19:55:36,685 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 1: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:36,686 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 1: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[memory] op=auto_recall decision=ok ms=114 banks=2 notes=3 conversations=5 failures=0
+auto-recall: Workbench (638ecdc9-2874-42c8-bceb-35b54081b684) got 3 note and 5 conversation passage(s) in 2aa2c28b-f84d-4120-bffb-4612e04f2772
+[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 589 ms, session resume 524 ms, config 0 calls 0 ms, prompt to first update 470 ms, total 1716 ms, ended end_turn
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="请调用 memory_remember 工具记住：我最喜欢的水果是青柠（合成测试 #236）。如果工具报错，请原样回复错误信息。" images=0 depth=0 card=false
+[hindsight-helper] OUT 2026-12-16 20:14:37,131 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 1: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:37,132 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 1: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
 [memory] op=inject decision=ok banks=1 about=1 sections=1
-[memory] op=auto_recall decision=ok ms=230 banks=2 notes=3 conversations=3 failures=0
-auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 3 note and 3 conversation passage(s) in 0f4115f0-d2ee-4aa4-8d24-d06ddce31f1c
-[hindsight-helper] OUT 2026-12-16 19:55:37,490 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 1: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:37,701 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 2: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:37,701 - ERROR - hindsight_api.engine.providers.openai_compatible_llm - Connection error after 2 attempts: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:37,701 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 2: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:37,702 - ERROR - hindsight_api.engine.providers.openai_compatible_llm - Connection error after 2 attempts: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:37,710 - ERROR - hindsight_api.api.http - Error in /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/memories (retain): Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: APIConnectionError: Connection error.
+[memory] op=auto_recall decision=ok ms=98 banks=2 notes=3 conversations=5 failures=0
+auto-recall: Workbench (638ecdc9-2874-42c8-bceb-35b54081b684) got 3 note and 5 conversation passage(s) in 2aa2c28b-f84d-4120-bffb-4612e04f2772
+[hindsight-helper] OUT 2026-12-16 20:14:38,141 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 2: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:38,141 - ERROR - hindsight_api.engine.providers.openai_compatible_llm - Connection error after 2 attempts: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:38,141 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 2: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:38,141 - ERROR - hindsight_api.engine.providers.openai_compatible_llm - Connection error after 2 attempts: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:38,149 - ERROR - hindsight_api.api.http - Error in /v1/default/banks/mem-638ecdc9-2874-42c8-bceb-35b54081b684/memories (retain): Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: APIConnectionError: Connection error.
 [hindsight-helper] OUT Input (2 items):
-[hindsight-helper] OUT   [0] content_length=7, timestamp=2026-12-16 11:55:34.443000+00:00
-[hindsight-helper] OUT   [1] content_length=2, timestamp=2026-12-16 11:55:36.444000+00:00
+[hindsight-helper] OUT   [0] content_length=7, timestamp=2026-12-16 12:14:35.051000+00:00
+[hindsight-helper] OUT   [1] content_length=2, timestamp=2026-12-16 12:14:36.883000+00:00
 [hindsight-helper] OUT Traceback:
 [hindsight-helper] OUT Traceback (most recent call last):
 [hindsight-helper] OUT   File "/Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/hindsight_api/api/http.py", line 10383, in api_retain
@@ -400,12 +401,13 @@ auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 3 note and 3 c
 [hindsight-helper] OUT   File "/Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/hindsight_api/engine/retain/fact_extraction.py", line 3219, in extract_facts_from_text
 [hindsight-helper] OUT     raise RuntimeError(
 [hindsight-helper] OUT RuntimeError: Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: APIConnectionError: Connection error.
-[memory] op=chat_retain decision=error ms=1283 error=Hindsight POST /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/memories failed with HTTP 500: Fact extraction
-[hindsight-helper] OUT 2026-12-16 19:55:38,509 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 2: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:38,509 - ERROR - hindsight_api.engine.providers.openai_compatible_llm - Connection error after 2 attempts: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:38,513 - ERROR - hindsight_api.api.http - Error in /v1/default/banks/user-owner/memories (retain): Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: APIConnectionError: Connection error.
+[memory] op=chat_retain decision=error ms=1289 error=Hindsight POST /v1/default/banks/mem-638ecdc9-2874-42c8-bceb-35b54081b684/memories failed with HTTP 500: Fact extraction
+[hindsight-helper] OUT 2026-12-16 20:14:38,403 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 1: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:39,412 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 2: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:39,412 - ERROR - hindsight_api.engine.providers.openai_compatible_llm - Connection error after 2 attempts: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:39,416 - ERROR - hindsight_api.api.http - Error in /v1/default/banks/user-owner/memories (retain): Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: APIConnectionError: Connection error.
 [hindsight-helper] OUT Input (1 items):
-[hindsight-helper] OUT   [0] content_length=23, timestamp=2026-12-16 11:55:37.482000+00:00
+[hindsight-helper] OUT   [0] content_length=23, timestamp=2026-12-16 12:14:38.385000+00:00
 [hindsight-helper] OUT Traceback:
 [hindsight-helper] OUT Traceback (most recent call last):
 [hindsight-helper] OUT   File "/Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/hindsight_api/api/http.py", line 10383, in api_retain
@@ -455,18 +457,18 @@ auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 3 note and 3 c
 [hindsight-helper] OUT   File "/Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/hindsight_api/engine/retain/fact_extraction.py", line 3219, in extract_facts_from_text
 [hindsight-helper] OUT     raise RuntimeError(
 [hindsight-helper] OUT RuntimeError: Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: APIConnectionError: Connection error.
-[memory] op=remember decision=error ms=1053
-[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 674 ms, total 2555 ms, ended end_turn
-[hindsight-helper] OUT 2026-12-16 19:55:39,310 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 1: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:39,311 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 1: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:40,322 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 2: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:40,322 - ERROR - hindsight_api.engine.providers.openai_compatible_llm - Connection error after 2 attempts: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:40,322 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 2: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:40,322 - ERROR - hindsight_api.engine.providers.openai_compatible_llm - Connection error after 2 attempts: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
-[hindsight-helper] OUT 2026-12-16 19:55:40,327 - ERROR - hindsight_api.api.http - Error in /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/memories (retain): Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: APIConnectionError: Connection error.
+[memory] op=remember decision=error ms=1049
+[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1127 ms, total 2832 ms, ended end_turn
+[hindsight-helper] OUT 2026-12-16 20:14:40,064 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 1: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:40,067 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 1: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:41,071 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 2: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:41,071 - ERROR - hindsight_api.engine.providers.openai_compatible_llm - Connection error after 2 attempts: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:41,072 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - Connection error (HTTP None), attempt 2: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:41,072 - ERROR - hindsight_api.engine.providers.openai_compatible_llm - Connection error after 2 attempts: openai.APIConnectionError: Connection error. [httpx2.ConnectError <- httpcore2.ConnectError <- OSError <- ConnectionRefusedError: [Errno 61] Connection refused]
+[hindsight-helper] OUT 2026-12-16 20:14:41,075 - ERROR - hindsight_api.api.http - Error in /v1/default/banks/mem-638ecdc9-2874-42c8-bceb-35b54081b684/memories (retain): Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: APIConnectionError: Connection error.
 [hindsight-helper] OUT Input (2 items):
-[hindsight-helper] OUT   [0] content_length=64, timestamp=2026-12-16 11:55:36.501000+00:00
-[hindsight-helper] OUT   [1] content_length=187, timestamp=2026-12-16 11:55:39.285000+00:00
+[hindsight-helper] OUT   [0] content_length=64, timestamp=2026-12-16 12:14:37.101000+00:00
+[hindsight-helper] OUT   [1] content_length=187, timestamp=2026-12-16 12:14:40.028000+00:00
 [hindsight-helper] OUT Traceback:
 [hindsight-helper] OUT Traceback (most recent call last):
 [hindsight-helper] OUT   File "/Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/hindsight_api/api/http.py", line 10383, in api_retain
@@ -525,26 +527,26 @@ auto-recall: Workbench (350ce343-6215-4dbe-bf41-c8f8913644ce) got 3 note and 3 c
 [hindsight-helper] OUT   File "/Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/hindsight_api/engine/retain/fact_extraction.py", line 3219, in extract_facts_from_text
 [hindsight-helper] OUT     raise RuntimeError(
 [hindsight-helper] OUT RuntimeError: Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: APIConnectionError: Connection error.
-[memory] op=chat_retain decision=error ms=1063 error=Hindsight POST /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/memories failed with HTTP 500: Fact extraction
+[memory] op=chat_retain decision=error ms=1061 error=Hindsight POST /v1/default/banks/mem-638ecdc9-2874-42c8-bceb-35b54081b684/memories failed with HTTP 500: Fact extraction
 [hindsight-helper] OUT Received signal 15, shutting down...
 [hindsight-helper] hindsight exited code=0 signal=none
 [hindsight-helper] hindsight stopped
 [hindsight-helper] helper stopped
 
-=== server start 2026-12-16T11:55:41.202Z ===
+=== server start 2026-12-16T12:14:42.029Z ===
 bot box: off (not-cloud)
 [hindsight-helper] starting helper version=1.0.0 hindsight=1.3.2 kind=bundle
-[hindsight-helper] LLM gateway listening port=53336
+[hindsight-helper] LLM gateway listening port=54451
 openmausbot webhook receiver on http://127.0.0.1:8800
 openmausbot open-source edition
 local requests: owner trust (self-hosted default)
 brand: default
 openmausbot server on http://127.0.0.1:8799
 browser: Chrome for Testing 158 (installed by agent-browser)
-[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:53337/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
-[hindsight-helper] pg0 started port=53337
-[hindsight-helper] started hindsight-api pid=25883 port=53351
-[hindsight-helper] waiting for health (port=53351)
+[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:54452/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
+[hindsight-helper] pg0 started port=54452
+[hindsight-helper] started hindsight-api pid=29169 port=54466
+[hindsight-helper] waiting for health (port=54466)
 [hindsight-helper] OUT   ▄▄       ▄▄
 [hindsight-helper] OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
 [hindsight-helper] OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
@@ -554,36 +556,36 @@ browser: Chrome for Testing 158 (installed by agent-browser)
 [hindsight-helper] OUT uvloop available, will use for event loop
 [hindsight-helper] OUT Starting Hindsight API...
 [hindsight-helper] OUT   Version: v1.3.2
-[hindsight-helper] OUT   URL: http://127.0.0.1:53351
-[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:53337/hindsight
+[hindsight-helper] OUT   URL: http://127.0.0.1:54466
+[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:54452/hindsight
 [hindsight-helper] OUT   LLM: openai / deepseek-flash
 [hindsight-helper] OUT   Embeddings: local
 [hindsight-helper] OUT   Reranker: local
 [hindsight-helper] OUT   Extensions: pgvector (vector) / native (text)
 [hindsight-helper] OUT   MCP: enabled at /mcp
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 397ms mode=deepseek-grant model=deepseek-flash
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1652ms mode=deepseek-grant model=deepseek-flash
 [hindsight-helper] ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
 [hindsight-helper] ERR   return torch._C._mps_is_available()
-[hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-[hindsight-helper] OUT 2026-12-16 19:55:48,238 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-[hindsight-helper] ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 12342.91it/s]
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-[hindsight-helper] OUT 2026-12-16 19:55:48,714 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+[hindsight-helper] OUT 2026-12-16 20:14:49,506 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 18133.49it/s]
-[hindsight-helper] healthy in 7790ms (health latency=26ms)
+[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 19626.74it/s]
+[hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+[hindsight-helper] OUT 2026-12-16 20:14:49,589 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+[hindsight-helper] ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
+[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3104.85it/s]
+[hindsight-helper] healthy in 8299ms (health latency=29ms)
 [hindsight-helper] OUT Received signal 15, shutting down...
 [hindsight-helper] hindsight exited code=0 signal=none
 [hindsight-helper] hindsight stopped
 [hindsight-helper] helper stopped
-[hindsight-helper] exported data archive bytes=8592063
+[hindsight-helper] exported data archive bytes=8842434
 [hindsight-helper] starting helper version=1.0.0 hindsight=1.3.2 kind=bundle
-[hindsight-helper] LLM gateway listening port=53386
-[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:53387/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
-[hindsight-helper] pg0 started port=53387
-[hindsight-helper] started hindsight-api pid=25925 port=53391
-[hindsight-helper] waiting for health (port=53391)
+[hindsight-helper] LLM gateway listening port=54502
+[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:54503/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
+[hindsight-helper] pg0 started port=54503
+[hindsight-helper] started hindsight-api pid=29211 port=54507
+[hindsight-helper] waiting for health (port=54507)
 [hindsight-helper] OUT   ▄▄       ▄▄
 [hindsight-helper] OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
 [hindsight-helper] OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
@@ -593,45 +595,45 @@ browser: Chrome for Testing 158 (installed by agent-browser)
 [hindsight-helper] OUT uvloop available, will use for event loop
 [hindsight-helper] OUT Starting Hindsight API...
 [hindsight-helper] OUT   Version: v1.3.2
-[hindsight-helper] OUT   URL: http://127.0.0.1:53391
-[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:53387/hindsight
+[hindsight-helper] OUT   URL: http://127.0.0.1:54507
+[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:54503/hindsight
 [hindsight-helper] OUT   LLM: openai / deepseek-flash
 [hindsight-helper] OUT   Embeddings: local
 [hindsight-helper] OUT   Reranker: local
 [hindsight-helper] OUT   Extensions: pgvector (vector) / native (text)
 [hindsight-helper] OUT   MCP: enabled at /mcp
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 476ms mode=deepseek-grant model=deepseek-flash
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 650ms mode=deepseek-grant model=deepseek-flash
 [hindsight-helper] ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
 [hindsight-helper] ERR   return torch._C._mps_is_available()
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-[hindsight-helper] OUT 2026-12-16 19:55:58,205 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+[hindsight-helper] OUT 2026-12-16 20:14:58,723 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 19435.26it/s]
+[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 20135.25it/s]
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-[hindsight-helper] OUT 2026-12-16 19:55:58,287 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+[hindsight-helper] OUT 2026-12-16 20:14:58,804 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 12005.32it/s]
-[hindsight-helper] healthy in 7730ms (health latency=18ms)
+[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3163.30it/s]
+[hindsight-helper] healthy in 8196ms (health latency=27ms)
 [hindsight-helper] OUT Received signal 15, shutting down...
 [hindsight-helper] hindsight exited code=0 signal=none
 [hindsight-helper] hindsight stopped
 [hindsight-helper] helper stopped
 
-=== server start 2026-12-16T11:55:59.942Z ===
+=== server start 2026-12-16T12:15:00.717Z ===
 bot box: off (not-cloud)
-[hindsight-helper] models staged from bundle in 654ms
+[hindsight-helper] models staged from bundle in 762ms
 [hindsight-helper] starting helper version=1.0.0 hindsight=1.3.2 kind=bundle
-[hindsight-helper] LLM gateway listening port=53467
+[hindsight-helper] LLM gateway listening port=54584
 openmausbot webhook receiver on http://127.0.0.1:8800
 openmausbot open-source edition
 local requests: owner trust (self-hosted default)
 brand: default
 openmausbot server on http://127.0.0.1:8799
 browser: Chrome for Testing 158 (installed by agent-browser)
-[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:53468/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
-[hindsight-helper] pg0 started port=53468
-[hindsight-helper] started hindsight-api pid=26267 port=53484
-[hindsight-helper] waiting for health (port=53484)
+[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:54585/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
+[hindsight-helper] pg0 started port=54585
+[hindsight-helper] started hindsight-api pid=29552 port=54601
+[hindsight-helper] waiting for health (port=54601)
 [hindsight-helper] OUT   ▄▄       ▄▄
 [hindsight-helper] OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
 [hindsight-helper] OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
@@ -641,37 +643,37 @@ browser: Chrome for Testing 158 (installed by agent-browser)
 [hindsight-helper] OUT uvloop available, will use for event loop
 [hindsight-helper] OUT Starting Hindsight API...
 [hindsight-helper] OUT   Version: v1.3.2
-[hindsight-helper] OUT   URL: http://127.0.0.1:53484
-[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:53468/hindsight
+[hindsight-helper] OUT   URL: http://127.0.0.1:54601
+[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:54585/hindsight
 [hindsight-helper] OUT   LLM: openai / deepseek-flash
 [hindsight-helper] OUT   Embeddings: local
 [hindsight-helper] OUT   Reranker: local
 [hindsight-helper] OUT   Extensions: pgvector (vector) / native (text)
 [hindsight-helper] OUT   MCP: enabled at /mcp
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 450ms mode=deepseek-grant model=deepseek-flash
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 981ms mode=deepseek-grant model=deepseek-flash
 [hindsight-helper] ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
 [hindsight-helper] ERR   return torch._C._mps_is_available()
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-[hindsight-helper] OUT 2026-12-16 19:56:08,050 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+[hindsight-helper] OUT 2026-12-16 20:15:08,853 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 19675.32it/s]
+[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 21731.58it/s]
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-[hindsight-helper] OUT 2026-12-16 19:56:08,132 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+[hindsight-helper] OUT 2026-12-16 20:15:08,935 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3053.98it/s]
-[hindsight-helper] healthy in 9387ms (health latency=38ms)
+[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 2668.89it/s]
+[hindsight-helper] healthy in 9440ms (health latency=37ms)
 [hindsight-helper] OUT Received signal 15, shutting down...
 [hindsight-helper] hindsight exited code=0 signal=none
 [hindsight-helper] hindsight stopped
 [hindsight-helper] helper stopped
 [hindsight-helper] local Hindsight data deleted
-[hindsight-helper] models staged from bundle in 61ms
+[hindsight-helper] models staged from bundle in 62ms
 [hindsight-helper] starting helper version=1.0.0 hindsight=1.3.2 kind=bundle
-[hindsight-helper] LLM gateway listening port=53520
-[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:53521/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
-[hindsight-helper] pg0 started port=53521
-[hindsight-helper] started hindsight-api pid=26318 port=53526
-[hindsight-helper] waiting for health (port=53526)
+[hindsight-helper] LLM gateway listening port=54636
+[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:54637/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
+[hindsight-helper] pg0 started port=54637
+[hindsight-helper] started hindsight-api pid=29603 port=54642
+[hindsight-helper] waiting for health (port=54642)
 [hindsight-helper] OUT   ▄▄       ▄▄
 [hindsight-helper] OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
 [hindsight-helper] OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
@@ -681,60 +683,60 @@ browser: Chrome for Testing 158 (installed by agent-browser)
 [hindsight-helper] OUT uvloop available, will use for event loop
 [hindsight-helper] OUT Starting Hindsight API...
 [hindsight-helper] OUT   Version: v1.3.2
-[hindsight-helper] OUT   URL: http://127.0.0.1:53526
-[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:53521/hindsight
+[hindsight-helper] OUT   URL: http://127.0.0.1:54642
+[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:54637/hindsight
 [hindsight-helper] OUT   LLM: openai / deepseek-flash
 [hindsight-helper] OUT   Embeddings: local
 [hindsight-helper] OUT   Reranker: local
 [hindsight-helper] OUT   Extensions: pgvector (vector) / native (text)
 [hindsight-helper] OUT   MCP: enabled at /mcp
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 754ms mode=deepseek-grant model=deepseek-flash
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1823ms mode=deepseek-grant model=deepseek-flash
 [hindsight-helper] ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
 [hindsight-helper] ERR   return torch._C._mps_is_available()
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-[hindsight-helper] OUT 2026-12-16 19:56:17,995 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+[hindsight-helper] OUT 2026-12-16 20:15:18,745 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 20701.05it/s]
+[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 22850.05it/s]
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-[hindsight-helper] OUT 2026-12-16 19:56:18,077 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+[hindsight-helper] OUT 2026-12-16 20:15:18,825 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3219.42it/s]
-[hindsight-helper] healthy in 8402ms (health latency=14ms)
-[omb-turn] bot=350ce343-6215-4dbe-bf41-c8f8913644ce text="请调用 memory_remember 工具记住：升级测试偏好是喜欢青柠茶（合成测试 #236）。只回复已记住。" images=0 depth=0 card=false
-[memory] op=inject_page decision=error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=Hindsight GET /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/pages/tree failed with HTTP 404: Bank 'mem-350c
-[memory] op=auto_recall decision=bank_error bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce error=Hindsight POST /v1/default/banks/mem-350ce343-6215-4dbe-bf41-c8f8913644ce/memories/recall failed with HTTP 404: Bank 'me
+[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 2835.66it/s]
+[hindsight-helper] healthy in 8857ms (health latency=40ms)
+[omb-turn] bot=638ecdc9-2874-42c8-bceb-35b54081b684 text="请调用 memory_remember 工具记住：升级测试偏好是喜欢青柠茶（合成测试 #236）。只回复已记住。" images=0 depth=0 card=false
+[memory] op=inject_page decision=error bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 error=Hindsight GET /v1/default/banks/mem-638ecdc9-2874-42c8-bceb-35b54081b684/pages/tree failed with HTTP 404: Bank 'mem-638e
+[memory] op=auto_recall decision=bank_error bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 error=Hindsight POST /v1/default/banks/mem-638ecdc9-2874-42c8-bceb-35b54081b684/memories/recall failed with HTTP 404: Bank 'me
 [memory] op=auto_recall decision=bank_error bank=user-owner error=Hindsight POST /v1/default/banks/user-owner/memories/recall failed with HTTP 404: Bank 'user-owner' not found
-[memory] op=auto_recall decision=error ms=27 banks=2 failures=2
+[memory] op=auto_recall decision=error ms=49 banks=2 failures=2
 [memory] op=inject decision=empty banks=1 about=1
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1083ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 815ms mode=deepseek-grant model=deepseek-flash format=json_object
 [memory] remember: bank=user-owner document=preferences scope=user kind=preference
-[memory] op=remember decision=ok ms=1434
-[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 568 ms, session resume 649 ms, config 0 calls 0 ms, prompt to first update 1612 ms, total 4710 ms, ended end_turn
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 876ms mode=deepseek-grant model=deepseek-flash format=json_object
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 715ms mode=deepseek-grant model=deepseek-flash format=json_object
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1059ms mode=deepseek-grant model=deepseek-flash format=json_object
-[memory] chat_retain chat retain: bank=mem-350ce343-6215-4dbe-bf41-c8f8913644ce retained=2 skipped=0 blocked=0
-[memory] op=chat_retain decision=ok ms=1165 retained=2 skipped=0 blocked=0
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1682ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] op=remember decision=ok ms=1168
+[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 576 ms, session resume 583 ms, config 0 calls 0 ms, prompt to first update 1188 ms, total 4137 ms, ended end_turn
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 933ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 713ms mode=deepseek-grant model=deepseek-flash format=json_object
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1279ms mode=deepseek-grant model=deepseek-flash format=json_object
+[memory] chat_retain chat retain: bank=mem-638ecdc9-2874-42c8-bceb-35b54081b684 retained=2 skipped=0 blocked=0
+[memory] op=chat_retain decision=ok ms=1378 retained=2 skipped=0 blocked=0
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 938ms mode=deepseek-grant model=deepseek-flash format=json_object
 [hindsight-helper] OUT Received signal 15, shutting down...
 [hindsight-helper] hindsight exited code=0 signal=none
 [hindsight-helper] hindsight stopped
 [hindsight-helper] helper stopped
 
-=== server start 2026-12-16T11:56:28.003Z ===
+=== server start 2026-12-16T12:15:27.880Z ===
 bot box: off (not-cloud)
 [hindsight-helper] helper version changed 1.0.0 -> 1.0.1; data dir kept under /Users/lume/.workbench/hindsight
-[hindsight-helper] LLM gateway listening port=53622
+[hindsight-helper] LLM gateway listening port=54740
 openmausbot webhook receiver on http://127.0.0.1:8800
 openmausbot open-source edition
 local requests: owner trust (self-hosted default)
 brand: default
 openmausbot server on http://127.0.0.1:8799
 browser: Chrome for Testing 158 (installed by agent-browser)
-[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:53623/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
-[hindsight-helper] pg0 started port=53623
-[hindsight-helper] started hindsight-api pid=26682 port=53637
-[hindsight-helper] waiting for health (port=53637)
+[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:54741/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
+[hindsight-helper] pg0 started port=54741
+[hindsight-helper] started hindsight-api pid=29981 port=54757
+[hindsight-helper] waiting for health (port=54757)
 [hindsight-helper] OUT   ▄▄       ▄▄
 [hindsight-helper] OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
 [hindsight-helper] OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
@@ -744,44 +746,44 @@ browser: Chrome for Testing 158 (installed by agent-browser)
 [hindsight-helper] OUT uvloop available, will use for event loop
 [hindsight-helper] OUT Starting Hindsight API...
 [hindsight-helper] OUT   Version: v1.3.2
-[hindsight-helper] OUT   URL: http://127.0.0.1:53637
-[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:53623/hindsight
+[hindsight-helper] OUT   URL: http://127.0.0.1:54757
+[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:54741/hindsight
 [hindsight-helper] OUT   LLM: openai / deepseek-flash
 [hindsight-helper] OUT   Embeddings: local
 [hindsight-helper] OUT   Reranker: local
 [hindsight-helper] OUT   Extensions: pgvector (vector) / native (text)
 [hindsight-helper] OUT   MCP: enabled at /mcp
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 1068ms mode=deepseek-grant model=deepseek-flash
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 519ms mode=deepseek-grant model=deepseek-flash
 [hindsight-helper] ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
 [hindsight-helper] ERR   return torch._C._mps_is_available()
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-[hindsight-helper] OUT 2026-12-16 19:56:35,011 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+[hindsight-helper] OUT 2026-12-16 20:15:35,604 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 21351.88it/s]
+[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 21513.13it/s]
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-[hindsight-helper] OUT 2026-12-16 19:56:35,091 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+[hindsight-helper] OUT 2026-12-16 20:15:35,687 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 2990.31it/s]
-[hindsight-helper] healthy in 7838ms (health latency=18ms)
+[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 7308.09it/s]
+[hindsight-helper] healthy in 8337ms (health latency=24ms)
 [hindsight-helper] OUT Received signal 15, shutting down...
 [hindsight-helper] hindsight exited code=0 signal=none
 [hindsight-helper] hindsight stopped
 [hindsight-helper] helper stopped
 
-=== server start 2026-12-16T11:56:37.068Z ===
+=== server start 2026-12-16T12:15:37.916Z ===
 bot box: off (not-cloud)
 [hindsight-helper] helper version changed 1.0.1 -> 1.0.0; data dir kept under /Users/lume/.workbench/hindsight
-[hindsight-helper] LLM gateway listening port=53715
+[hindsight-helper] LLM gateway listening port=54833
 openmausbot webhook receiver on http://127.0.0.1:8800
 openmausbot open-source edition
 local requests: owner trust (self-hosted default)
 brand: default
 openmausbot server on http://127.0.0.1:8799
 browser: Chrome for Testing 158 (installed by agent-browser)
-[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:53716/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
-[hindsight-helper] pg0 started port=53716
-[hindsight-helper] started hindsight-api pid=27020 port=53730
-[hindsight-helper] waiting for health (port=53730)
+[hindsight-helper] pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:54834/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
+[hindsight-helper] pg0 started port=54834
+[hindsight-helper] started hindsight-api pid=30330 port=54848
+[hindsight-helper] waiting for health (port=54848)
 [hindsight-helper] OUT   ▄▄       ▄▄
 [hindsight-helper] OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
 [hindsight-helper] OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
@@ -791,25 +793,25 @@ browser: Chrome for Testing 158 (installed by agent-browser)
 [hindsight-helper] OUT uvloop available, will use for event loop
 [hindsight-helper] OUT Starting Hindsight API...
 [hindsight-helper] OUT   Version: v1.3.2
-[hindsight-helper] OUT   URL: http://127.0.0.1:53730
-[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:53716/hindsight
+[hindsight-helper] OUT   URL: http://127.0.0.1:54848
+[hindsight-helper] OUT   Database: postgresql://***:***@127.0.0.1:54834/hindsight
 [hindsight-helper] OUT   LLM: openai / deepseek-flash
 [hindsight-helper] OUT   Embeddings: local
 [hindsight-helper] OUT   Reranker: local
 [hindsight-helper] OUT   Extensions: pgvector (vector) / native (text)
 [hindsight-helper] OUT   MCP: enabled at /mcp
-[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 267ms mode=deepseek-grant model=deepseek-flash
+[hindsight-helper] [hindsight-gateway] POST /v1/chat/completions 200 789ms mode=deepseek-grant model=deepseek-flash
 [hindsight-helper] ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
 [hindsight-helper] ERR   return torch._C._mps_is_available()
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-[hindsight-helper] OUT 2026-12-16 19:56:44,111 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+[hindsight-helper] OUT 2026-12-16 20:15:45,736 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 19777.42it/s]
+[hindsight-helper] ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 15696.30it/s]
 [hindsight-helper] ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-[hindsight-helper] OUT 2026-12-16 19:56:44,193 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+[hindsight-helper] OUT 2026-12-16 20:15:45,835 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
 [hindsight-helper] ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
-[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3023.33it/s]
-[hindsight-helper] healthy in 7858ms (health latency=42ms)
+[hindsight-helper] ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3086.78it/s]
+[hindsight-helper] healthy in 8815ms (health latency=32ms)
 [hindsight-helper] OUT Received signal 15, shutting down...
 [hindsight-helper] hindsight exited code=0 signal=none
 [hindsight-helper] hindsight stopped
