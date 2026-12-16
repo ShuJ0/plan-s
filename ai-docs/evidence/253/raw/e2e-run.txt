@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 /Users/shu/.workbench/workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/t-253/workbench
+
+ ✓ server/memory-health.ui.e2e.test.ts > shows a clear unavailable state while Hindsight is unreachable and returns to ready after refresh 1015ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  03:41:03
+   Duration  3.80s (transform 701ms, setup 373ms, import 593ms, tests 2.75s, environment 0ms)
+

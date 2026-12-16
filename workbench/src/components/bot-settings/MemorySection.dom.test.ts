@@ -282,3 +282,66 @@ it("uses the signed-in person's own layer routes when mine is set", async () => 
   expect(calls.some((call) => call.path === "/api/bots/scout/memory/mine/documents")).toBe(true);
   expect(calls.every((call) => !call.path.endsWith("/memory/items") && !call.path.endsWith("/memory/documents") || call.path.includes("/mine/"))).toBe(true);
 });
+
+it("shows a clear Hindsight unavailable state after a fetch failure and recovers to ready on refresh", async () => {
+  let offline = true;
+  calls = [];
+  vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+    const url = new URL(input, "http://localhost");
+    calls.push({ method: "GET", path: url.pathname });
+    if (url.pathname === "/api/bots/scout/memory") {
+      if (offline) return reply(500, { error: "fetch failed" });
+      return reply(200, {
+        botId: "scout", bank: "mem-scout", backend: "hindsight", memoryEnabled: true, configured: true,
+        status: null, health: { ok: true, status: "ok" },
+        counts: { memories: 1, invalidated: 0, documents: 0 },
+        corePage: { id: "page-1", name: "Core memory", body: "- lime tea" },
+      });
+    }
+    if (url.pathname === "/api/bots/scout/memory/items" || url.pathname === "/api/bots/scout/memory/documents") return reply(200, { items: [] });
+    if (url.pathname === "/api/profile/about-me") return reply(200, { aboutMe: "" });
+    if (url.pathname === "/api/profile/learned") return reply(200, { learned: [] });
+    return reply(404, { error: `unexpected ${url.pathname}` });
+  }));
+  await render();
+  const badge = host.querySelector("[data-memory-health]")!;
+  expect(badge.getAttribute("data-memory-health")).toBe("down");
+  expect(badge.textContent).toContain("Hindsight unavailable");
+  expect(host.querySelector("[data-memory-unavailable]")?.getAttribute("role")).toBe("alert");
+  expect(host.querySelector("[data-memory-unavailable]")?.textContent).toContain("Hindsight memory service is unavailable");
+  expect(host.querySelector("[data-memory-core-unavailable]")?.textContent).toContain("Hindsight memory service is unavailable");
+  expect(host.textContent).not.toContain("Checking…");
+  expect(host.textContent).not.toContain("fetch failed");
+  expect(calls.some((call) => call.path.endsWith("/memory/items") || call.path.endsWith("/memory/documents"))).toBe(false);
+
+  offline = false;
+  await click(host.querySelector('[data-memory-action="refresh-memory"]'));
+  expect(host.querySelector("[data-memory-health]")?.getAttribute("data-memory-health")).toBe("ok");
+  expect(host.querySelector("[data-memory-health]")?.textContent).toContain("Hindsight ready");
+  expect(host.querySelector("[data-memory-unavailable]")).toBeNull();
+  expect(host.querySelector("[data-memory-core-body]")?.textContent).toContain("- lime tea");
+});
+
+it("shows unavailable from a health-down overview without fetching memory lists", async () => {
+  calls = [];
+  vi.stubGlobal("fetch", vi.fn(async (input: string) => {
+    const url = new URL(input, "http://localhost");
+    calls.push({ method: "GET", path: url.pathname });
+    if (url.pathname === "/api/bots/scout/memory") {
+      return reply(200, {
+        botId: "scout", bank: "mem-scout", backend: "hindsight", memoryEnabled: true, configured: true,
+        status: null, health: { ok: false, error: "Hindsight memory is unavailable: fetch failed" },
+        counts: { memories: 0, invalidated: 0, documents: 0 }, corePage: null,
+      });
+    }
+    if (url.pathname === "/api/profile/about-me") return reply(200, { aboutMe: "" });
+    if (url.pathname === "/api/profile/learned") return reply(200, { learned: [] });
+    return reply(404, { error: `unexpected ${url.pathname}` });
+  }));
+  await render();
+  expect(host.querySelector("[data-memory-health]")?.getAttribute("data-memory-health")).toBe("down");
+  expect(host.querySelector("[data-memory-health]")?.textContent).toContain("Hindsight unavailable");
+  expect(host.querySelector("[data-memory-unavailable]")?.textContent).toContain("Hindsight memory service is unavailable");
+  expect(host.textContent).not.toContain("fetch failed");
+  expect(calls.some((call) => call.path.endsWith("/memory/items") || call.path.endsWith("/memory/documents"))).toBe(false);
+});

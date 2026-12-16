@@ -1,7 +1,7 @@
 // Hindsight-only memory routes: admin UI reads/writes the mem-* and user-* banks through the adapter.
 // No legacy memory files are read or written here.
 import { HindsightHttpError } from "../memory/http-client.ts";
-import { MemoryAdminError } from "../memory/admin.ts";
+import { MemoryAdminError, memoryHealthError, type CorePageView, type MemoryOverviewCounts } from "../memory/admin.ts";
 import { isHindsightRuntime } from "../memory/runtime-guard.ts";
 import { memBank } from "../memory/policy.ts";
 import type { MemoryRuntime } from "../memory/runtime.ts";
@@ -80,7 +80,16 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteEntry[] {
             corePage: null,
           });
         }
-        const [health, counts, corePage] = await Promise.all([admin.health(), admin.counts(target.bank), admin.corePage(target.bank)]);
+        let health = await admin.health();
+        let counts: MemoryOverviewCounts = { memories: 0, invalidated: 0, documents: 0 };
+        let corePage: CorePageView | null = null;
+        if (health.ok) {
+          try {
+            [counts, corePage] = await Promise.all([admin.counts(target.bank), admin.corePage(target.bank)]);
+          } catch (error) {
+            health = { ok: false, error: memoryHealthError(error) };
+          }
+        }
         return ctx.json(ctx.res, 200, { ...statusPayload(target.botId, target.bank, bot), health, counts, corePage });
       }),
     },

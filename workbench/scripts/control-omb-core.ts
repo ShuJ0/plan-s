@@ -222,6 +222,13 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
     childEnv.OMB_COMPOSIO_BROKER_URL = brokerUrl;
     if (parentEnv.OMB_COMPOSIO_BROKER_TOKEN) childEnv.OMB_COMPOSIO_BROKER_TOKEN = parentEnv.OMB_COMPOSIO_BROKER_TOKEN;
   }
+  // A loopback Hindsight stand-in only (server/testing/fake-hindsight.ts): its token never reaches a real helper.
+  const hindsightUrl = parentEnv.OMB_HINDSIGHT_URL?.trim() ?? "";
+  if (/^http:\/\/127\.0\.0\.1:\d{1,5}$/.test(hindsightUrl)) {
+    childEnv.OMB_HINDSIGHT_URL = hindsightUrl;
+    if (parentEnv.OMB_HINDSIGHT_TOKEN) childEnv.OMB_HINDSIGHT_TOKEN = parentEnv.OMB_HINDSIGHT_TOKEN;
+    if (parentEnv.OMB_HINDSIGHT_HELPER_DISABLE === "1") childEnv.OMB_HINDSIGHT_HELPER_DISABLE = "1";
+  }
   // Research against loopback stubs only (server/x-research.e2e.test.ts): the relay token crosses only with its stub,
   // and a treg stand-in replaces treg.to, so no test reaches a real relay or treg.
   const xUrl = parentEnv.OMB_CLOUD_X_URL?.trim() ?? "";

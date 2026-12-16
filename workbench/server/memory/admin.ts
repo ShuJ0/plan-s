@@ -60,6 +60,13 @@ export class MemoryAdminError extends Error {
   }
 }
 
+export function memoryHealthError(error: unknown): string {
+  const message = error instanceof Error ? error.message : String(error);
+  return /fetch failed|ECONNREFUSED|ECONNRESET|ENOTFOUND|ETIMEDOUT|aborted|timeout|socket hang up/i.test(message)
+    ? `Hindsight memory is unavailable: ${message}`
+    : message;
+}
+
 function flattenPages(nodes: readonly PageTreeResponse["roots"][number][], out: PageTreeResponse["roots"] = []): PageTreeResponse["roots"] {
   for (const node of nodes) {
     out.push(node);
@@ -368,7 +375,7 @@ export function createMemoryAdmin(client: HindsightClient, suppressed: Suppresse
       const status = typeof result.status === "string" ? result.status : typeof result.health === "string" ? result.health : "ok";
       return { ok: !/down|error|unhealthy/i.test(status), status };
     } catch (error) {
-      return { ok: false, error: error instanceof Error ? error.message : String(error) };
+      return { ok: false, error: memoryHealthError(error) };
     }
   }
 

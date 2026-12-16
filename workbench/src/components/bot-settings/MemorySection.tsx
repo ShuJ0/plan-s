@@ -74,24 +74,31 @@ export function MemorySection({ bot, active = true, onToggle, mine = false, embe
   const [busy, setBusy] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     if (!active) return;
     setLoading(true);
+    setLoadError(null);
     setError(null);
     try {
-      const [nextOverview, nextItems, nextDocuments] = await Promise.all([
-        fetchMemoryOverview(bot.id, mine),
-        fetchMemoryItems(bot.id, { q: filter, ...(stateFilter ? { state: stateFilter } : {}), limit: 200 }, mine),
-        fetchMemoryDocuments(bot.id, { q: docFilter, limit: 200 }, mine),
-      ]);
+      const nextOverview = await fetchMemoryOverview(bot.id, mine);
       setOverview(nextOverview);
-      setItems(nextItems.items);
-      setDocuments(nextDocuments.items);
+      if (nextOverview.health?.ok) {
+        const [nextItems, nextDocuments] = await Promise.all([
+          fetchMemoryItems(bot.id, { q: filter, ...(stateFilter ? { state: stateFilter } : {}), limit: 200 }, mine),
+          fetchMemoryDocuments(bot.id, { q: docFilter, limit: 200 }, mine),
+        ]);
+        setItems(nextItems.items);
+        setDocuments(nextDocuments.items);
+      } else {
+        setItems([]);
+        setDocuments([]);
+      }
     } catch (e) {
-      setError(errorText(e));
+      setLoadError(errorText(e));
     } finally {
       setLoading(false);
     }
@@ -231,18 +238,34 @@ export function MemorySection({ bot, active = true, onToggle, mine = false, embe
   const memoryOn = bot.memoryEnabled !== false;
   const health = overview?.health;
   const status = overview?.status;
+  const unavailable = loadError !== null || (health ? !health.ok : false);
+  const healthState = unavailable ? "down" : health?.ok ? "ok" : overview ? "down" : "loading";
 
   return (
     <div data-panel-memory={embedded ? "" : undefined} className={cn("flex flex-col gap-4", embedded ? "px-1 pt-2" : "")}>
       <div className="rounded-xl bg-card p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="text-[15px] font-medium text-ink">{t("memory.title")}</div>
-          <span
-            data-memory-health={health ? (health.ok ? "ok" : "down") : overview ? "down" : "loading"}
-            className={cn("rounded-full px-2 py-0.5 text-[12px]", health?.ok ? "bg-success/10 text-success" : "bg-warning/10 text-warning")}
-          >
-            {overview ? (health?.ok ? t("memory.admin.healthOk") : t("memory.admin.healthDown")) : t("common.checking")}
-          </span>
+          <div className="flex items-center gap-2">
+            {unavailable && (
+              <button
+                type="button"
+                data-memory-action="refresh-memory"
+                className={cn(quietButtonCls, "inline-flex items-center gap-1")}
+                disabled={loading}
+                onClick={() => { void load(); void loadAbout(); }}
+              >
+                <RefreshCw size={13} />
+                {loading ? t("memory.loading") : t("memory.admin.refreshStatus")}
+              </button>
+            )}
+            <span
+              data-memory-health={healthState}
+              className={cn("rounded-full px-2 py-0.5 text-[12px]", healthState === "ok" ? "bg-success/10 text-success" : "bg-warning/10 text-warning")}
+            >
+              {healthState === "ok" ? t("memory.admin.healthOk") : healthState === "down" ? t("memory.admin.healthDown") : t("common.checking")}
+            </span>
+          </div>
         </div>
         {onToggle && (
           <>
@@ -256,7 +279,13 @@ export function MemorySection({ bot, active = true, onToggle, mine = false, embe
             </p>
           </>
         )}
-        {!overview && !error && <p className="mt-2 text-[13px] text-ink-secondary">{t("common.checking")}</p>}
+        {unavailable && (
+          <div data-memory-unavailable="" role="alert" className="mt-2 rounded-lg bg-warning/10 px-3 py-2 text-[13px] leading-relaxed text-warning">
+            <div>{t("memory.admin.unavailable")}</div>
+            <p className="mt-0.5 text-[12px] text-ink-secondary">{t("memory.admin.unavailableHint")}</p>
+          </div>
+        )}
+        {!overview && !loadError && !error && <p className="mt-2 text-[13px] text-ink-secondary">{t("common.checking")}</p>}
         {overview && (
           <div data-memory-status="" className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[12px] text-ink-secondary sm:grid-cols-3">
             <span>{t("memory.admin.bank", { bank: overview.bank })}</span>
@@ -267,7 +296,6 @@ export function MemorySection({ bot, active = true, onToggle, mine = false, embe
             <span>{t("memory.admin.suppressed", { count: status?.suppressedTerms ?? 0 })}</span>
             <span>{t("memory.admin.expiry", { count: status?.expiryEntries ?? 0 })}</span>
             <span>{t("memory.admin.chatLedger", { count: status?.chatLedgerEntries ?? 0 })}</span>
-            {health?.error && <span className="col-span-full text-danger" role="alert">{health.error}</span>}
           </div>
         )}
         {advanced && onToggle && (
@@ -297,7 +325,9 @@ export function MemorySection({ bot, active = true, onToggle, mine = false, embe
           </button>
         </div>
         <p className="mt-1 text-[12px] text-ink-secondary">{t("memory.admin.coreHint")}</p>
-        {core?.body ? (
+        {unavailable ? (
+          <p data-memory-core-unavailable="" className="mt-2 text-[13px] text-ink-secondary">{t("memory.admin.unavailable")}</p>
+        ) : core?.body ? (
           <pre data-memory-core-body="" className="mt-2 max-h-[240px] overflow-auto whitespace-pre-wrap rounded-lg border border-hairline/40 bg-inset p-3 font-mono text-[12px] leading-relaxed text-ink">{core.body}</pre>
         ) : (
           <p className="mt-2 text-[13px] text-ink-secondary">{t("memory.admin.coreEmpty")}</p>
@@ -346,7 +376,8 @@ export function MemorySection({ bot, active = true, onToggle, mine = false, embe
           </Select>
         </div>
         <div data-memory-facts="" className="mt-3 flex flex-col gap-2">
-          {items === null ? <div className="text-[13px] text-ink-secondary">{t("memory.loading")}</div>
+          {unavailable ? <div className="text-[13px] text-ink-secondary">{t("memory.admin.unavailable")}</div>
+            : items === null ? <div className="text-[13px] text-ink-secondary">{t("memory.loading")}</div>
             : items.length === 0 ? <div className="text-[13px] text-ink-secondary">{filter ? t("memory.admin.noMatches") : t("memory.noneYet")}</div>
               : items.map((item) => (
                 <div key={item.id} data-memory-item={item.id} className="rounded-lg border border-hairline/40 px-3 py-2">
@@ -448,7 +479,8 @@ export function MemorySection({ bot, active = true, onToggle, mine = false, embe
           </div>
         )}
         <div className="mt-3 flex flex-col gap-2">
-          {documents === null ? <div className="text-[13px] text-ink-secondary">{t("memory.loading")}</div>
+          {unavailable ? <div className="text-[13px] text-ink-secondary">{t("memory.admin.unavailable")}</div>
+            : documents === null ? <div className="text-[13px] text-ink-secondary">{t("memory.loading")}</div>
             : documents.length === 0 ? <div className="text-[13px] text-ink-secondary">{docFilter ? t("memory.admin.noMatches") : t("memory.noneYet")}</div>
               : documents.map((doc) => (
                 <div key={doc.id} data-memory-doc={doc.id} className="flex items-center gap-2 rounded-lg border border-hairline/40 px-3 py-2">
