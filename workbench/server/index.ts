@@ -478,6 +478,9 @@ import { createBotComputerConsoleRoutes } from "./routes/bot-computer-console.ts
 import { createHostedSlackRoutes } from "./routes/hosted-slack.ts";
 import { createBotPresetRoutes } from "./routes/bot-presets.ts"; import { createWorkspaceBannerRoutes, workspaceBannerStore, workspaceBannerSummary } from "./routes/workspace-banner.ts";
 import { createBotMemoryRoutes } from "./routes/bot-memory.ts"; import { createBotLibraryRoutes } from "./routes/bot-library.ts";
+import { createMemoryHelperRoutes } from "./routes/memory-helper.ts";
+import { createHindsightHelper, resolveHindsightHelperLayout, type HindsightHelper } from "./hindsight/helper.ts";
+import { resolveGatewayUpstream } from "./hindsight/llm-gateway.ts";
 import { createMethodRoutes } from "./routes/methods.ts"; import { createMethodDraft, confirmMethodDraft, cancelMethodDraft, createMethodShelf } from "./methods.ts";
 import { createCalendarCallRoutes } from "./routes/calendar-calls.ts";
 import { createBotCreateRoutes, createBotCreateService } from "./routes/bots-create.ts"; import { privateUntilShared } from "./new-bot-sharing.ts"; import { memberDeleteRefusal } from "./host/member-bots.ts";
@@ -2605,14 +2608,66 @@ const memoryHost = {
   ownerOf: (threadId: string) => teamHost.ownerOf(threadId),
   hasAboutMe: (threadId: string) => !teamHost.team ? !store.groupByThread(threadId) : teamHost.ownerOf(threadId) !== null,
 };
+const externalHindsightUrl = process.env.OMB_HINDSIGHT_URL?.trim() || "";
+const externalHindsightToken = process.env.OMB_HINDSIGHT_TOKEN?.trim() || "";
+const savedHindsight = cfg.memory?.hindsight;
+const memoryHelperMode = (): "local" | "remote" | "off" => externalHindsightUrl ? "remote" : savedHindsight?.mode ?? "local";
+function resolveHindsightModel(): string {
+  const explicit = process.env.OMB_HINDSIGHT_LLM_MODEL?.trim();
+  if (explicit) return explicit;
+  const selection = cfg.defaultModelSelection ?? store.bots[0]?.modelSelection;
+  const raw = selection?.model?.trim() ?? "";
+  const bare = raw.includes("/") ? raw.slice(raw.lastIndexOf("/") + 1) : raw;
+  if (/v4[-_.]?pro/i.test(bare)) return "deepseek-v4-pro";
+  if (bare) return bare;
+  if (cfg.openaiCompat?.url && cfg.openaiCompat.model?.trim()) return cfg.openaiCompat.model.trim();
+  return "deepseek-flash";
+}
+const hindsightHelperLayout = memoryHelperMode() === "local" && !externalHindsightUrl
+  ? resolveHindsightHelperLayout(process.env, process.env.OMB_RESOURCES_PATH || (process as unknown as { resourcesPath?: string }).resourcesPath)
+  : null;
+const hindsightHelper: HindsightHelper | null = hindsightHelperLayout
+  ? createHindsightHelper({
+      dataDir: DATA_DIR,
+      env: process.env,
+      log: (line) => console.log(line),
+      existingBaseUrl: savedHindsight?.baseUrl,
+      existingToken: savedHindsight?.token,
+      gatewayUpstream: () => resolveGatewayUpstream({ env: process.env, dataDir: DATA_DIR, config: cfg }),
+      llmModel: resolveHindsightModel(),
+      persistEndpoint: (endpoint) => {
+        if (savedHindsight?.mode === endpoint.mode && savedHindsight.baseUrl === endpoint.baseUrl && savedHindsight.token === endpoint.token) return;
+        saveConfig({ memory: { hindsight: { ...savedHindsight, ...endpoint } } });
+        Object.assign(cfg, loadConfig());
+      },
+    })
+  : null;
+if (hindsightHelper) await hindsightHelper.prepare();
+const runtimeHindsight = externalHindsightUrl
+  ? { ...savedHindsight, baseUrl: externalHindsightUrl, token: externalHindsightToken }
+  : hindsightHelper
+    ? { ...savedHindsight, mode: "local" as const, baseUrl: hindsightHelper.baseUrl, token: hindsightHelper.token }
+    : savedHindsight;
 const memoryRuntime = createMemoryRuntime({
   dataDir: DATA_DIR,
   host: memoryHost,
   bots: () => store.bots,
   banks: () => [...store.bots.map((bot) => `mem-${bot.id}`), "user-owner"],
-  ...(cfg.memory?.hindsight ? { hindsight: cfg.memory.hindsight } : {}),
+  ...(runtimeHindsight ? {
+    hindsight: {
+      ...(runtimeHindsight.baseUrl ? { baseUrl: runtimeHindsight.baseUrl } : {}),
+      ...(runtimeHindsight.token ? { token: runtimeHindsight.token } : {}),
+      ...(runtimeHindsight.autoRecallTimeoutMs !== undefined ? { autoRecallTimeoutMs: runtimeHindsight.autoRecallTimeoutMs } : {}),
+      ...(runtimeHindsight.requestTimeoutMs !== undefined ? { requestTimeoutMs: runtimeHindsight.requestTimeoutMs } : {}),
+    },
+  } : {}),
   log: (line) => console.log(line),
 });
+if (hindsightHelper) {
+  void hindsightHelper.start().catch((error: unknown) => {
+    console.warn(`[hindsight-helper] background start failed: ${error instanceof Error ? error.message : String(error)}`);
+  });
+}
 memoryRuntimeRef = memoryRuntime;
 if (memoryRuntime.configured) void memoryRuntime.readUserText("user-owner", "about-me").catch(() => undefined);
 onConfigSaved((before, after) => {
@@ -9021,6 +9076,13 @@ ROUTES.push(...createBotMemoryRoutes({
     learnedBank: (auth: RequestAuth) => auth.kind === "session" ? `user-${personKey(auth.session)}` : "user-owner" } : {}),
   memoryRuntime,
 }));
+ROUTES.push(...createMemoryHelperRoutes({
+  helper: hindsightHelper,
+  mode: memoryHelperMode,
+  runtimeStatus: () => memoryRuntime.status(),
+  remoteBaseUrl: () => externalHindsightUrl || (cfg.memory?.hindsight?.mode === "remote" ? cfg.memory.hindsight.baseUrl : undefined),
+  remoteTokenConfigured: () => Boolean(externalHindsightToken || (cfg.memory?.hindsight?.mode === "remote" && cfg.memory.hindsight.token)),
+}));
 const cloudSendOwner = (auth: RequestAuth) => (CLOUD_HOME && auth.kind === "session" && auth.scopes.includes("admin")) || ownHome.owner(auth) ? { person: actorKey(auth as RequestAuth & { kind: "session" }), name: cfg.profile?.name?.trim() || "User" } : desktopMainMover(auth, { desktopManaged: DESKTOP_MANAGED, managed: Boolean(CLOUD_HOME || HOSTED_WORKSPACE) }) ? thisComputerOwner(cfg.profile?.name) : null; const botMoves = CLOUD_PERSONAL || DESKTOP_MANAGED ? createBotMoves({ store, routines: () => routines, webhooks: () => webhooks, appEvents: () => appTriggers.manager, waits: () => botWaits, busy: (id) => botHasActiveTurn(id) || Boolean(routines?.activeRunForBot(id)), computer: !CLOUD_HOME, mcp: (id) => mcpServersHere(cfg, id), arrivals: arrivalsFile(DATA_DIR), stays: (id) => staysOnCloud(store.bot(id), { logins: logins.changes().length, secrets: logins.listSecrets(TEAM_READER).length, onePassword: logins.onePasswordConnectedAt() !== null, mcpServers: Object.keys(cfg.mcpServers ?? {}) }), lapseCheckMs: 15_000, log: (line) => console.error(line) }) : null; ROUTES.push(...createBotMoveRoutes({ moves: botMoves, enabled: Boolean(botMoves) })); ROUTES.push(...createDeciderRoutes({ decider, extractor, config: () => cfg }), ...createImageSettingsRoutes({ config: () => cfg }), ...createVideoSettingsRoutes({ config: () => cfg, providers: videoProviders }), ...createMediaModelRoutes({ config: () => cfg, providers: videoProviders }), ...createTtsRoutes({ config: () => cfg }), ...createHelperSuggestionRoutes({ notNow: proactive.suggestionNotNow }), ...createSetupRequestRoutes({ store, language: personLanguages.forPlace, sendRefusal: cloudGuestSendRefusal, presser: (auth) => setupPresser(sharedMembership(), auth, messageSender(auth)), canSetUp: (botId, threadId) => registry.get(store.projectBotForTask(botId, threadId)?.modelSelection.instanceId ?? "")?.adapter.capabilities.agentsMcp === true, send: (auth, botId, threadId, text) => acceptDirectSend({ botId, threadId, text, sender: messageSender(auth), trigger: usageTriggerFor(auth), personPresent: auth.kind === "session" || DESKTOP_MANAGED }) }), ...createNotificationRoutes(undefined, notificationListed), ...createUpdateCheckRoutes(updateRouteDeps({ desktopManaged: DESKTOP_MANAGED, managed: Boolean(CLOUD_HOME || HOSTED_WORKSPACE), dataDir: DATA_DIR, activeTurns: () => liveTurnByThread.size, actor: adminActorFor })), ...createSeatsRoutes({ signInList: signInAllowList, sessions: () => sessions.list() }), ...createTimeZoneRoutes({ adopts: Boolean(CLOUD_HOME), dataDir: DATA_DIR, changed: () => routines?.rescheduleLocalTimes() }), ...createTodayRoutes({ visibleFor: (auth) => visibleTo(viewerFor(auth)), ...(teamOwners.asks ? { asks: teamOwners.asks, messages: teamMessages.needsYou } : {}), sources: () => ({ bots: store.bots, groups: store.groups, routines, parked: coordinator.active(), webhooks, engines: registry.instances().map((instance) => ({ instanceId: instance.instanceId, snapshot: registry.lastSnapshot(instance.instanceId) })) }) }), ...createInboxRoutes(teamMessages));
 if (CLOUD_TEAM) teamHost.adoptServerProfile(sessions.list().flatMap((session) => session.email ? [session.email] : []));
 const defaultGroupsDeps: DefaultGroupsDeps = { store, roomAudienceConflict, afterChange: (group) => broadcast({ kind: "group", group: publicGroupState(group) }) }; const sidebarRoutes = createSidebarSectionRoutes({ store, teamComputers, maxBots: MAX_WORKSPACE_BOTS, assertTeamComputerChangeIdle, wireBot, visibleFor: (auth) => visibleTo(viewerFor(auth)), renamed: (from, to) => (to ? botHolds.rename(from, to) : botHolds.forget("department", from)), broadcastDepartmentMeta: () => broadcast({ kind: "departmentMeta", departmentMeta: readDepartmentMeta() }), mayManage: mayManageDepartment, mayEditBot: (auth, botId) => ownerOrAdmin(auth) || levelOf(auth, botId) === "edit", peopleChanged: (section) => { if (!CLOUD_TEAM) return; forgetVisibility(); for (const bot of store.bots) if (sectionContextKey(bot.section) === section && !bot.hidden) broadcast({ kind: "bot", bot: wireBot(bot) }); for (const group of store.groups) if (sectionContextKey(group.section) === section) broadcast({ kind: "group", group: publicGroupState(group) }); broadcast({ kind: "sections", sections: store.sections }); audienceChanged(); }, syncDefaultGroups: (section) => syncExistingDefaultGroups(defaultGroupsDeps, section) }); ROUTES.push(...createSectionContextRoutes({ store, mayManage: mayManageDepartment }), teamPresence.routes, ...sidebarRoutes, signInBackupRoutes, ...createPresenceRoutes({ isOwner: ownerOrAdmin, heard: (auth, language) => personLanguages.heard(auth.kind === "session" ? actorKey(auth) : THIS_COMPUTER, language), sawChat: (_auth, threadId, typing) => { if (!store.botByThread(threadId)) return; if (typing) enginePrestart.typedIn(threadId); sawThread(threadId); }, active: async (source, zone, language) => { const answer = await proactive.brief.active(source, zone, language); return answer; }, ...(CLOUD_TEAM ? { member: (auth) => teamMessages.arrived(auth) } : {}) }), ...createMeRoutes({ team: CLOUD_TEAM, session: (auth) => (auth.kind === "session" ? auth.session : null), profile: teamHost.memberProfile, save: teamHost.saveMemberProfile, seed: teamHost.seedMemberProfile, seeded: teamHost.seededFields, changed: () => broadcast({ kind: "config", ...configStatus() }), names: SELF_HOSTED ? { store: personNames, shownAs: sessionPersonName } : null, readAboutMe: (auth) => memoryRuntime.readUserText(auth.kind === "session" && CLOUD_TEAM ? userBank(personKey(auth.session)) : "user-owner", "about-me") }), ...createShareComputerRoutes({ port: PORT, sessions, lan: lanShare, tailnetOrigin: () => tailnetShare.origin(), lanAddresses: () => reachableAddresses().lan, lanAllowed: !CLOUD_HOME && !HOSTED_WORKSPACE && !CLOUD_TEAM, remoteRefusal: () => managedPolicy.remoteAccessRefusal() ?? null }),
@@ -10025,6 +10087,7 @@ const gracefulShutdown = createGracefulShutdown({
     () => flushAdminActivity(DATA_DIR), () => perf.stop(),
     () => bus.flush(),
     () => closeMessageSearch(),
+    () => hindsightHelper?.close(),
   ],
   // Release only after the concurrent cleanup jobs settle, right before exit, so no new server overlaps a still-mutating old one.
   exit: (code) => {

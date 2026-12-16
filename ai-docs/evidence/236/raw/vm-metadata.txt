@@ -1,0 +1,8 @@
+VM hostname: Apple-Virtual-Machine-1.local
+macOS: 27.2.1 26B131
+arch: arm64
+CPU: Apple M6 (Virtual)
+disk: /dev/disk4s1s1    55Gi    13Gi    12Gi    52%    487k  128M    0%   /
+uv: absent
+python3: Python 3.9.6
+node: v26.15.0

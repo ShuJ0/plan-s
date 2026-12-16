@@ -1,0 +1,7 @@
+date: Wed Dec 16 19:39:45 CST 2026
+host platform: Darwin Mac 27.2.0 Darwin Kernel Version 27.2.0: Wed Oct 14 23:45:26 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T8152 arm64
+macOS: 27.2.1 26B131
+node: v24.22.3
+pnpm: 12.26.0
+vitest: vitest/4.1.11 darwin-arm64 node-v24.22.3
+electron-builder: 26.15.3

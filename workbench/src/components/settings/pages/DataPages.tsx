@@ -2,6 +2,7 @@ import { t } from "@/lib/i18n";
 import { ActivitySection } from "../../ActivitySection";
 import { AdminOnly } from "../../AdminOnly";
 import { AttachmentStorageSettings } from "../../AttachmentStorageSettings";
+import { MemoryHelperSettings } from "../../MemoryHelperSettings";
 import { SettingsGroup, SettingsRows } from "../../SettingsPrimitives";
 import { ThreadCleanupSettings } from "../../ThreadCleanupSettings";
 import { UsageSection } from "../../UsageSection";
@@ -21,6 +22,7 @@ export function SpendingPage() {
 export function DataPage() {
   const { ctx } = useSettingsShell();
   return <>
+    <SettingsGroup label="Memory runtime" block="memory-helper"><SettingsRows><MemoryHelperSettings /></SettingsRows></SettingsGroup>
     <AdvancedPagePart anchor="storage"><SettingsGroup label={t("settings.data.storage")} block="storage">
       <SettingsRows><AttachmentStorageSettings /></SettingsRows>
     </SettingsGroup></AdvancedPagePart>

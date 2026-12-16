@@ -1,0 +1,75 @@
+
+ RUN  v4.1.11 /Users/shu/.workbench/workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/t-236/workbench
+
+ ✓ server/proactive-routines.e2e.test.ts (11 tests) 7277ms
+     ✓ refuses sends, other apps and drafts to anyone but the thread's sender, outright and with no card; one reply draft gets through once  1809ms
+ ✓ scripts/contract-golden.test.ts (5 tests) 1901ms
+     ✓ replays the HTTP route inventory, top 50 cases and coverage  1845ms
+stdout | server/config.test.ts > legacy feature flag migration > carries a legacy skillRecorder opt-in over to skillAuthoring once, at startup
+[config] features.skillRecorder renamed to features.skillAuthoring (true)
+
+stdout | server/config.test.ts > legacy feature flag migration > keeps a legacy opt-out off and removes the old key
+[config] features.skillRecorder renamed to features.skillAuthoring (false)
+
+stdout | server/config.test.ts > legacy feature flag migration > lets an explicit skillAuthoring value win over the legacy key
+[config] features.skillRecorder renamed to features.skillAuthoring (false)
+
+stdout | server/config.test.ts > legacy feature flag migration > treats a non-boolean legacy value as off and a null features block as absent
+[config] features.skillRecorder renamed to features.skillAuthoring (false)
+
+stderr | server/config.test.ts > legacy feature flag migration > does not create a config file or throw on a fresh or unreadable install
+[config] could not rename features.skillRecorder: Expected property name or '}' in JSON at position 1 (line 1 column 2)
+
+stderr | server/config.test.ts > customMcpServers > skips reserved names — a custom entry can never shadow a built-in
+mcpServers."ogb" skipped — That name is reserved by Workbench. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+mcpServers."computer" skipped — That name is reserved by Workbench. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+mcpServers."agents" skipped — That name is reserved by Workbench. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+
+stderr | server/config.test.ts > customMcpServers > skips names that could not survive every driver's namespace
+mcpServers."Bad.Name" skipped — Use 1–32 lowercase letters, numbers, underscores, or hyphens, starting with a letter. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+mcpServers."1leading-digit" skipped — Use 1–32 lowercase letters, numbers, underscores, or hyphens, starting with a letter. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+mcpServers."way-too-long-name-way-too-long-name-x" skipped — Use 1–32 lowercase letters, numbers, underscores, or hyphens, starting with a letter. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+
+stderr | server/config.test.ts > customMcpServers > skips malformed entries without dropping the valid ones
+mcpServers."broken" skipped — Invalid input: expected string, received undefined Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+mcpServers."alsoBad" skipped — Use 1–32 lowercase letters, numbers, underscores, or hyphens, starting with a letter. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+
+stderr | server/config.test.ts > customMcpServers with url entries > passes remote servers through in the engines' shape, next to commands
+mcpServers."broken" skipped — Use a full address, like https://example.com/mcp. Expected { "command": "npx", "args": [...], "env": { ... } } or { "type": "http", "url": "https://…", "headers": { ... } }
+
+ ✓ server/config.test.ts (247 tests) 923ms
+ ✓ server/memory/runtime.test.ts (6 tests) 267ms
+ ✓ server/windows-hide.test.ts (25 tests) 714ms
+     ✓ every child_process spawn in server/ and electron/ hides its console on Windows or is allowlisted  705ms
+ ✓ server/memory/cleanup.test.ts (4 tests) 380ms
+ ✓ scripts/after-pack.test.mjs (11 tests) 522ms
+stdout | server/memory/policy-performance.test.ts > policy performance and purity > keeps the full turn policy computation pure, lightweight and network-free
+policy microbench: iterations=10000 elapsed_ms=9.47 us_per_iteration=0.95 network_calls=0
+
+stdout | server/memory/policy-performance.test.ts > policy performance and purity > is imported only by the 2a wiring modules, and no deleted legacy memory module remains imported
+runtime import guard: files_scanned=1843 memory_adapter_importers=10
+
+ ✓ server/memory/policy-performance.test.ts (4 tests) 145ms
+ ✓ server/bot-box/env.test.ts (10 tests) 143ms
+ ✓ server/memory/migration/backup.test.ts (4 tests) 94ms
+ ✓ server/memory/migration/migrate.test.ts (4 tests) 184ms
+ ✓ server/hindsight/llm-gateway.test.ts (7 tests) 47ms
+ ✓ server/memory/admin.test.ts (5 tests) 46ms
+ ✓ server/memory/migration/import.test.ts (4 tests) 35ms
+ ✓ server/memory/forget.test.ts (3 tests) 29ms
+ ✓ server/memory/tools.test.ts (7 tests) 34ms
+ ✓ server/memory/negative.test.ts (3 tests) 23ms
+ ✓ server/memory/expiry.test.ts (5 tests) 28ms
+ ✓ server/hindsight/helper.test.ts (4 tests) 20ms
+ ✓ server/memory/http-client.test.ts (4 tests) 19ms
+ ✓ server/memory/chat.test.ts (4 tests) 19ms
+ ✓ server/memory/migration/legacy-backup.test.ts (1 test) 6ms
+ ✓ server/memory/policy.test.ts (11 tests) 4ms
+ ✓ server/memory-freeze-restart.test.ts (5 tests) 3ms
+
+ Test Files  24 passed (24)
+      Tests  394 passed (394)
+   Start at  20:59:03
+   Duration  19.99s (transform 1.39s, setup 2.47s, import 3.00s, tests 12.86s, environment 1ms)
+
+EXIT=0
