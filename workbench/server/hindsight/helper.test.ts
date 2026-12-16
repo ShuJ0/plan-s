@@ -40,8 +40,8 @@ describe("Hindsight helper layout", () => {
     expect(layout?.kind).toBe("bundle");
     expect(layout?.root).toBe(root);
     expect(layout?.manifest.hindsightVersion).toBe("1.3.2");
-    expect(layout?.python).toMatch(/python3\.12$/);
-    expect(layout?.pg0Bin).toMatch(/pg0\/bin\/pg0$/);
+    expect(layout?.python?.endsWith("python3.12")).toBe(true);
+    expect(layout?.pg0Bin.endsWith(join("pg0", "bin", "pg0"))).toBe(true);
     expect(layout?.modelsDir).toBe(join(root, "models"));
   });
 
