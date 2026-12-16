@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "ticket": 237,
+  "ranAt": "2026-12-16T18:24:59.100Z",
+  "mock": false,
+  "mode": "real Workbench server process + real Hindsight 1.3.2 + real DeepSeek; test-only clock/timer compression",
+  "serverKind": "packaged-app",
+  "serverEntry": "/Users/shu/.workbench/workspaces/[workspace-id]/t-237/workbench/release/mac-arm64/Workbench.app/Contents/Resources/server/index.js",
+  "clockCompression": {
+    "realHourlyIntervalMs": 3600000,
+    "compressedIntervalMs": 1500,
+    "reason": "no real 24h wall-clock wait; product server code unmodified, preload only maps Date.now and 1h setInterval"
+  },
+  "checks": {
+    "dayDVisibleAndNotExpired": true,
+    "scheduledTickInvalidatedFact": true,
+    "expiredNotRecalledOrInjected": true,
+    "expiredObservationNotLive": true,
+    "corePageRebuiltWithoutTerm": true,
+    "invalidDateKeptValidWithWarning": true,
+    "restoreVisibleAgain": true,
+    "closedMidnightRestartCatchupInvalidated": true,
+    "noManualSweepOrPatchUsed": true,
+    "noFailures": true
+  },
+  "timings": {
+    "crossMidnightTickObservedMs": 1511,
+    "stopBeforeMidnightMs": 103,
+    "restartToCatchupSweepMeasuredMs": 1918,
+    "restartBootMs": 410
+  },
+  "evidence": {
+    "botIdSha256": "1e8ed9bb6aa276cbd60a42d3d8e16faf2634670ae3cf50ab8ee5154b07b7a0db",
+    "dayD": {
+      "factAState": "valid",
+      "recallVisible": true,
+      "promptHasExpiryToken": false,
+      "expiresAt": "2026-12-16",
+      "scheduledTickAtDayD": "[memory] op=expiry decision=ok ms=0 banks=2 invalidated=0 warnings=1",
+      "factStateAfterDayDTick": "valid",
+      "invalidatedTooEarly": false
+    },
+    "dayDPlus1": {
+      "expiryLogs": [
+        "[memory] expiry_warning bank=mem-h9-expiry-bot memory=[fact-id] raw=2026-02-31",
+        "[memory] op=expiry decision=ok ms=0 banks=2 invalidated=0 warnings=1",
+        "[memory] expiry_warning bank=mem-h9-expiry-bot memory=[fact-id] raw=2026-02-31",
+        "[memory] op=expiry decision=ok ms=0 banks=2 invalidated=1 warnings=1"
+      ],
+      "factStateAfterScheduledSweep": "invalidated",
+      "recallHasTerm": false,
+      "autoRecallHasTerm": false,
+      "promptHasTerm": false,
+      "observationsMentioningTerm": [],
+      "corePageHasTermAfterRebuild": false,
+      "invalidDateFactState": "valid",
+      "invalidDateWarningLogged": true
+    },
+    "restore": {
+      "restored": true,
+      "recallVisible": true
+    },
+    "closedMidnight": {
+      "factBStateBeforeClose": "valid",
+      "expiresAt": "2026-12-17"
+    },
+    "restartCatchup": {
+      "factStateAfterRestartSweep": "invalidated",
+      "recallHasTermAfterRestartSweep": false,
+      "expiryLogLines": [
+        "[memory] op=expiry decision=ok ms=0 banks=2 invalidated=1 warnings=1"
+      ],
+      "note": "Product timer is a 1h setInterval with in-memory expiryDay reset on boot; catch-up sweep thus happens on the first hourly tick after restart (up to ~1h in production), not immediately at boot. Test compressed 1h->1500ms."
+    }
+  },
+  "status": "PASS"
+}

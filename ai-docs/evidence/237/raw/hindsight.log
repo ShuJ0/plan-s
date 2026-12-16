@@ -1,2 +1,3 @@
-OUT 2026-12-16 22:56:26,934 - WARNING - hindsight_api.engine.llm_wrapper - [reflect_tool_call] reply broke the response schema, asking once more: the reply names no function; reply as {"call": {"name": <function name>, "arguments": {...}}}
-OUT 2026-12-16 22:56:43,011 - WARNING - hindsight_api.engine.llm_wrapper - [reflect_tool_call] reply broke the response schema, asking once more: `done` can't be called on this turn; call one of `search_observations`, `answer_ready`
+OUT 2026-12-17 01:52:40,583 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - JSON parse error from LLM response (attempt 1/2): Extra data: line 3 column 1 (char 109)
+OUT   Content preview: [redacted]
+OUT 2026-12-17 01:53:05,489 - WARNING - hindsight_api.engine.llm_wrapper - [reflect_tool_call] reply broke the response schema, asking once more: the reply names no function; reply as {"call": {"name": <function name>, "arguments": {...}}}

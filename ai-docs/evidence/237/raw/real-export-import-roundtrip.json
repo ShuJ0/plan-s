@@ -2,20 +2,20 @@
   {
     "source": "mem-bot-a",
     "target": "mem-bot-a-h9rt",
-    "archiveBytes": 129943,
-    "archiveSha256": "b6d4984d50e0bb37750e9771f33105dc627d79e37d95647536bfefefe1e4c3a5",
-    "sourceDocuments": 10,
-    "targetDocuments": 10,
-    "sourceRawFacts": 172,
-    "targetRawFacts": 172,
+    "archiveBytes": 129788,
+    "archiveSha256": "02d582afdc8df98a867f8de0fb29e8fbd70926c92d9099b5e009564ae2e9b564",
+    "sourceDocuments": 11,
+    "targetDocuments": 11,
+    "sourceRawFacts": 176,
+    "targetRawFacts": 176,
     "sourceDerivedObservations": 0,
     "targetDerivedObservations": 0,
     "sourceTypeCounts": {
-      "experience": 163,
+      "experience": 167,
       "world": 9
     },
     "targetTypeCounts": {
-      "experience": 163,
+      "experience": 167,
       "world": 9
     },
     "mismatches": 0,
@@ -37,29 +37,49 @@
       "fact context"
     ],
     "sampleDiffKeys": [],
+    "documentFieldComparison": {
+      "sourceDocs": 11,
+      "targetDocs": 11,
+      "fieldMismatches": {
+        "tags": 0,
+        "created_at": 0,
+        "chunks": 0,
+        "retain_params": 0,
+        "original_text": 0
+      },
+      "missingInTarget": 0,
+      "extraInTarget": 0,
+      "fieldsChecked": [
+        "tags",
+        "created_at",
+        "chunks",
+        "retain_params",
+        "original_text"
+      ]
+    },
     "recallQuerySha256": "2ae9b42d1481f5856bf68926cc3ebdcef940b40151711a863935c75b2460e633",
-    "sourceRecallCount": 8,
-    "targetRecallCount": 8,
+    "sourceRecallCount": 6,
+    "targetRecallCount": 6,
     "recallEqual": true,
     "note": "Hindsight transfer/export excludes derived observations by default (include_observations=false); raw facts/documents roundtrip verbatim and targets re-derive observations. Counts/diff compare raw facts (world/experience)."
   },
   {
     "source": "mem-bot-b",
     "target": "mem-bot-b-h9rt",
-    "archiveBytes": 30763,
-    "archiveSha256": "d073d93197f8e5bdf69373e4cf9464ae780db0edc740fb71575b23decb33b0c3",
-    "sourceDocuments": 6,
-    "targetDocuments": 6,
-    "sourceRawFacts": 64,
-    "targetRawFacts": 64,
+    "archiveBytes": 32447,
+    "archiveSha256": "d2bd1473b009b2fcb57526be57d6981cf875eeb5760a81528d526c4f55964bd5",
+    "sourceDocuments": 7,
+    "targetDocuments": 7,
+    "sourceRawFacts": 67,
+    "targetRawFacts": 67,
     "sourceDerivedObservations": 0,
     "targetDerivedObservations": 0,
     "sourceTypeCounts": {
-      "experience": 62,
+      "experience": 65,
       "world": 2
     },
     "targetTypeCounts": {
-      "experience": 62,
+      "experience": 65,
       "world": 2
     },
     "mismatches": 0,
@@ -81,6 +101,26 @@
       "fact context"
     ],
     "sampleDiffKeys": [],
+    "documentFieldComparison": {
+      "sourceDocs": 7,
+      "targetDocs": 7,
+      "fieldMismatches": {
+        "tags": 0,
+        "created_at": 0,
+        "chunks": 0,
+        "retain_params": 0,
+        "original_text": 0
+      },
+      "missingInTarget": 0,
+      "extraInTarget": 0,
+      "fieldsChecked": [
+        "tags",
+        "created_at",
+        "chunks",
+        "retain_params",
+        "original_text"
+      ]
+    },
     "recallQuerySha256": "eb29726ad947f23860439b32366df2cb16b476b832b485be40c4eff15e49f2ca",
     "sourceRecallCount": 1,
     "targetRecallCount": 1,
@@ -90,8 +130,8 @@
   {
     "source": "mem-bot-c",
     "target": "mem-bot-c-h9rt",
-    "archiveBytes": 123553,
-    "archiveSha256": "000219c78c6753148bca2cd8cb76253c648950631708d3a1deaaf2401c6f98a2",
+    "archiveBytes": 124238,
+    "archiveSha256": "de7880b0c542459d0bf9d9f18f89c42542dff8a5412ed52946cbbb859b05bdae",
     "sourceDocuments": 21,
     "targetDocuments": 21,
     "sourceRawFacts": 138,
@@ -125,6 +165,26 @@
       "fact context"
     ],
     "sampleDiffKeys": [],
+    "documentFieldComparison": {
+      "sourceDocs": 21,
+      "targetDocs": 21,
+      "fieldMismatches": {
+        "tags": 0,
+        "created_at": 0,
+        "chunks": 0,
+        "retain_params": 0,
+        "original_text": 0
+      },
+      "missingInTarget": 0,
+      "extraInTarget": 0,
+      "fieldsChecked": [
+        "tags",
+        "created_at",
+        "chunks",
+        "retain_params",
+        "original_text"
+      ]
+    },
     "recallQuerySha256": "c1acbc7cbbff46946509bcdc9fe06c56578b39655297a9d34ed587cc55389415",
     "sourceRecallCount": 9,
     "targetRecallCount": 9,
@@ -135,7 +195,7 @@
     "source": "user-owner",
     "target": "user-owner-h9rt",
     "archiveBytes": 7361,
-    "archiveSha256": "578070dedb09016e60ef86ede406440553aa91b1e3fc98000713f5eb2bdbcef1",
+    "archiveSha256": "c08bb648bad52a1ab4e6aec423f1212219f9b05e8f2c4cdb1f0a337fd7b26590",
     "sourceDocuments": 6,
     "targetDocuments": 6,
     "sourceRawFacts": 6,
@@ -167,6 +227,26 @@
       "fact context"
     ],
     "sampleDiffKeys": [],
+    "documentFieldComparison": {
+      "sourceDocs": 6,
+      "targetDocs": 6,
+      "fieldMismatches": {
+        "tags": 0,
+        "created_at": 0,
+        "chunks": 0,
+        "retain_params": 0,
+        "original_text": 0
+      },
+      "missingInTarget": 0,
+      "extraInTarget": 0,
+      "fieldsChecked": [
+        "tags",
+        "created_at",
+        "chunks",
+        "retain_params",
+        "original_text"
+      ]
+    },
     "recallQuerySha256": "2ae9b42d1481f5856bf68926cc3ebdcef940b40151711a863935c75b2460e633",
     "sourceRecallCount": 6,
     "targetRecallCount": 6,

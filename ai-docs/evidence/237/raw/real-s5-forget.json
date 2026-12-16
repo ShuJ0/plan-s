@@ -34,12 +34,12 @@
   },
   "page": {
     "present": true,
-    "pageId": "kp-e6940abcd7dc41c8988cc6fe4557874e",
-    "beforeLen": 764
+    "pageId": "kp-de23040f660d4b4984e595e45c58d391",
+    "beforeLen": 856
   },
   "beforeRecall": {
     "ok": true,
-    "count": 20
+    "count": 21
   },
   "forget": {
     "ok": true,
@@ -62,7 +62,7 @@
     "recallJsonHasTerm": false,
     "autoHas": false,
     "promptHas": false,
-    "pageLen": 822
+    "pageLen": 702
   },
   "reRemember": {
     "ok": false,
@@ -77,6 +77,21 @@
   "runtimeLogHasTerm": false,
   "missionHasTerm": true,
   "missionsContainTerm": false,
+  "suppressedAudit": {
+    "term": "琥珀鲸H9S5",
+    "allLogsTextHits": 0,
+    "memoryLogFilesScanned": 0,
+    "logBodyHasTerm": false,
+    "suppressedLedgerContainsTermByDesign": true,
+    "suppressedLedgerExcludedFromLogBodyScan": true,
+    "observationsScanned": 19,
+    "obsHasTerm": false,
+    "corePageHasTerm": false,
+    "botArchiveSourceHasTerm": false,
+    "botArchiveTargetHasTerm": false,
+    "userArchiveSourceHasTerm": false,
+    "userArchiveTargetHasTerm": false
+  },
   "freshRuntimeBlocked": true,
   "roundtrip": [
     {
@@ -93,6 +108,8 @@
       "targetRecallCount": 2,
       "sourceHasTerm": false,
       "targetHasTerm": false,
+      "sourceArchiveHasTerm": false,
+      "targetArchiveHasTerm": false,
       "sourceTermPaths": [],
       "targetTermPaths": [],
       "sourceEntityResidue": [],
@@ -112,6 +129,8 @@
       "targetRecallCount": 7,
       "sourceHasTerm": false,
       "targetHasTerm": false,
+      "sourceArchiveHasTerm": false,
+      "targetArchiveHasTerm": false,
       "sourceTermPaths": [],
       "targetTermPaths": [],
       "sourceEntityResidue": [],

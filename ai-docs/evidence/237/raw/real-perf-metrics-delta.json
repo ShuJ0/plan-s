@@ -78,87 +78,87 @@
     {
       "metric": "hindsight_llm_calls_total",
       "labels": "model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\"",
-      "delta": 4
+      "delta": 1
     },
     {
       "metric": "hindsight_llm_duration_seconds_bucket",
       "labels": "le=\"2.0\",model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\"",
-      "delta": 3
+      "delta": 1
     },
     {
       "metric": "hindsight_llm_duration_seconds_bucket",
       "labels": "le=\"3.0\",model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\"",
-      "delta": 4
+      "delta": 1
     },
     {
       "metric": "hindsight_llm_duration_seconds_bucket",
       "labels": "le=\"5.0\",model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\"",
-      "delta": 4
+      "delta": 1
     },
     {
       "metric": "hindsight_llm_duration_seconds_bucket",
       "labels": "le=\"10.0\",model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\"",
-      "delta": 4
+      "delta": 1
     },
     {
       "metric": "hindsight_llm_duration_seconds_bucket",
       "labels": "le=\"15.0\",model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\"",
-      "delta": 4
+      "delta": 1
     },
     {
       "metric": "hindsight_llm_duration_seconds_bucket",
       "labels": "le=\"30.0\",model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\"",
-      "delta": 4
+      "delta": 1
     },
     {
       "metric": "hindsight_llm_duration_seconds_bucket",
       "labels": "le=\"60.0\",model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\"",
-      "delta": 4
+      "delta": 1
     },
     {
       "metric": "hindsight_llm_duration_seconds_bucket",
       "labels": "le=\"120.0\",model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\"",
-      "delta": 4
+      "delta": 1
     },
     {
       "metric": "hindsight_llm_duration_seconds_bucket",
       "labels": "le=\"+Inf\",model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\"",
-      "delta": 4
+      "delta": 1
     },
     {
       "metric": "hindsight_llm_duration_seconds_count",
       "labels": "model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\"",
-      "delta": 4
+      "delta": 1
     },
     {
       "metric": "hindsight_llm_duration_seconds_sum",
       "labels": "model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\"",
-      "delta": 7.06
+      "delta": 1.92
     },
     {
       "metric": "hindsight_llm_tokens_cached_input_tokens_total",
       "labels": "model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\",token_bucket=\"1k-5k\"",
-      "delta": 18432
+      "delta": 4480
     },
     {
       "metric": "hindsight_llm_tokens_input_tokens_total",
       "labels": "model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\",token_bucket=\"5k-10k\"",
-      "delta": 22431
+      "delta": 5616
     },
     {
       "metric": "hindsight_llm_tokens_output_tokens_total",
       "labels": "model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\",token_bucket=\"100-500\"",
-      "delta": 446
+      "delta": 124
     },
     {
       "metric": "hindsight_llm_tokens_thoughts_tokens_total",
       "labels": "model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\",token_bucket=\"100-500\"",
-      "delta": 299
+      "delta": 297
     },
     {
-      "metric": "hindsight_llm_tokens_thoughts_tokens_total",
-      "labels": "model=\"deepseek-flash\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",provider=\"openai\",scope=\"consolidation\",success=\"true\",token_bucket=\"0-100\"",
-      "delta": 197
+      "metric": "hindsight_operation_duration_seconds_bucket",
+      "labels": "budget=\"\",le=\"10.0\",max_tokens=\"\",operation=\"consolidation\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",source=\"worker\",success=\"true\"",
+      "delta": 1
     },
     {
       "metric": "hindsight_operation_duration_seconds_bucket",
@@ -272,6 +272,11 @@
     },
     {
       "metric": "hindsight_operation_duration_seconds_bucket",
+      "labels": "budget=\"mid\",le=\"0.1\",max_tokens=\"1400\",operation=\"recall\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",source=\"api\",success=\"true\"",
+      "delta": 200
+    },
+    {
+      "metric": "hindsight_operation_duration_seconds_bucket",
       "labels": "budget=\"mid\",le=\"0.25\",max_tokens=\"1400\",operation=\"recall\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",source=\"api\",success=\"true\"",
       "delta": 200
     },
@@ -363,17 +368,17 @@
     {
       "metric": "hindsight_operation_duration_seconds_sum",
       "labels": "budget=\"\",max_tokens=\"\",operation=\"consolidation\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",source=\"worker\",success=\"true\"",
-      "delta": 13.74
+      "delta": 8.34
     },
     {
       "metric": "hindsight_operation_duration_seconds_sum",
       "labels": "budget=\"mid\",max_tokens=\"1000\",operation=\"recall\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",source=\"api\",success=\"true\"",
-      "delta": 11.54
+      "delta": 6.08
     },
     {
       "metric": "hindsight_operation_duration_seconds_sum",
       "labels": "budget=\"mid\",max_tokens=\"1400\",operation=\"recall\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",source=\"api\",success=\"true\"",
-      "delta": 42.54
+      "delta": 10.59
     },
     {
       "metric": "hindsight_operation_operations_total",
@@ -393,12 +398,12 @@
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"http_to_handler\"",
-      "delta": 375
+      "delta": 396
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"http_to_handler\"",
-      "delta": 398
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
@@ -553,1627 +558,1582 @@
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 3
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 379
+      "delta": 394
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 376
+      "delta": 399
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 353
+      "delta": 399
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 376
+      "delta": 399
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 3
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 3
+      "delta": 200
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 203
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 203
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 203
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 3
+      "delta": 93
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 237
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 383
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 402
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"true\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"true\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 3
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 3
+      "delta": 200
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 203
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 203
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 403
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"true\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"true\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 3
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 3
+      "delta": 200
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 203
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 203
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 403
+      "delta": 400
+    },
+    {
+      "metric": "hindsight_recall_phase_duration_seconds_bucket",
+      "labels": "diagnostic=\"true\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_call\"",
+      "delta": 200
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_call\"",
-      "delta": 200
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"true\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_call\"",
-      "delta": 200
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
@@ -2218,12 +2178,12 @@
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.001\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"post_engine\"",
-      "delta": 217
+      "delta": 395
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
       "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"post_engine\"",
-      "delta": 383
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_bucket",
@@ -2296,81 +2256,6 @@
       "delta": 400
     },
     {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.0025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.005\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.01\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.025\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.05\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.075\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.1\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.25\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"0.75\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"1.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"2.5\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"5.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"10.0\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_bucket",
-      "labels": "diagnostic=\"false\",le=\"+Inf\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"http_to_handler\"",
       "delta": 400
@@ -2383,107 +2268,107 @@
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_auth\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"fuzzy_tags\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"bank_config\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_acquire\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"backend_acquisition\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"true\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"true\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_temporal_extraction\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"true\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"rrf_merge\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"hydrate_results\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"combined_scoring\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"result_serialization\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"true\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"semaphore_wait\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"true\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
       "labels": "diagnostic=\"true\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 403
+      "delta": 400
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_count",
@@ -2496,14 +2381,9 @@
       "delta": 400
     },
     {
-      "metric": "hindsight_recall_phase_duration_seconds_count",
-      "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 3
-    },
-    {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"http_to_handler\"",
-      "delta": 0.29
+      "delta": 0.26
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
@@ -2538,22 +2418,22 @@
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"swr_prelude\"",
-      "delta": 0.01
+      "delta": 0
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"generate_query_embedding\"",
-      "delta": 3.76
+      "delta": 3.57
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
       "labels": "diagnostic=\"true\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"store_recall\"",
-      "delta": 1.73
+      "delta": 1.58
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"parallel_retrieval\"",
-      "delta": 1.77
+      "delta": 1.62
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
@@ -2563,7 +2443,7 @@
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
       "labels": "diagnostic=\"true\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"retrieval_store_recall\"",
-      "delta": 1.73
+      "delta": 1.58
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
@@ -2578,7 +2458,7 @@
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"reranking\"",
-      "delta": 47.16
+      "delta": 10.77
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
@@ -2588,7 +2468,7 @@
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"token_filtering\"",
-      "delta": 0.04
+      "delta": 0.03
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
@@ -2598,7 +2478,7 @@
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"entity_build\"",
-      "delta": 1.08
+      "delta": 0.45
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
@@ -2608,27 +2488,22 @@
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
       "labels": "diagnostic=\"true\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"search_with_retries\"",
-      "delta": 53.96
+      "delta": 16.57
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
       "labels": "diagnostic=\"true\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"recall_async_body\"",
-      "delta": 54.01
+      "delta": 16.62
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
       "labels": "diagnostic=\"true\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"engine_call\"",
-      "delta": 54.07
+      "delta": 16.67
     },
     {
       "metric": "hindsight_recall_phase_duration_seconds_sum",
       "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"post_engine\"",
-      "delta": 0.43
-    },
-    {
-      "metric": "hindsight_recall_phase_duration_seconds_sum",
-      "labels": "diagnostic=\"false\",otel_scope_name=\"hindsight_api.metrics\",otel_scope_schema_url=\"\",otel_scope_version=\"\",phase=\"source_fact_fetch\"",
-      "delta": 0
+      "delta": 0.29
     },
     {
       "metric": "http_server_request_duration_seconds_bucket",
@@ -2711,6 +2586,6 @@
       "delta": 0.01
     }
   ],
-  "beforeMetricsBytes": 446694,
-  "afterMetricsBytes": 446957
+  "beforeMetricsBytes": 447175,
+  "afterMetricsBytes": 447205
 }

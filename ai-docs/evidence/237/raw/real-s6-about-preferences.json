@@ -23,5 +23,8 @@
       "mem-h9-s6a--room-r1",
       "mem-h9-s6a"
     ]
-  }
+  },
+  "unclosed": [
+    "preferences 文档历史行自动取代未实现（H6 自报），prefer 场景不计为真实数据通过"
+  ]
 }

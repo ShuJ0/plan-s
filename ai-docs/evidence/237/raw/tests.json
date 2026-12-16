@@ -45,6 +45,7 @@
       "allFourBanksRoundtripped": true,
       "countsEqual": true,
       "factLevelZeroDiff": true,
+      "documentFieldsZeroDiff": true,
       "recallEqual": true,
       "totalRawFactsPreserved": true
     },
@@ -137,6 +138,9 @@
       "hardGateBlocksRelearn": true,
       "suppressedPersistedAndScrubbed": true,
       "suppressedNotInPromptOrMission": true,
+      "suppressedNotInLogsOrMemoryLogs": true,
+      "suppressedNotInObservationsOrCorePage": true,
+      "suppressedNotInExportArchives": true,
       "exportImportCountsEqual": true,
       "exportImportRecallEqual": true,
       "exportImportNoForgottenTerm": true,
@@ -147,12 +151,13 @@
   {
     "id": "H9-S6",
     "name": "§4.2-6 真实 learned 删除不再学 + About me/prefer 跨 bot 即时可见（真实副本）",
-    "passed": true,
+    "passed": false,
     "assertions": {
       "realProfileLearnedListedBefore": true,
       "betweenBotsAboutImmediate": true,
       "autoRecallAboutCrossBot": true,
       "preferencesCrossBotImmediate": true,
+      "preferencesHistoryAutoSupersedeImplemented": false,
       "autoRecallPreferenceCrossBot": true,
       "legacyAboutMeNotInjected": true,
       "realLearnedRemoved": true,

@@ -1,122 +1,112 @@
 [memory] remember: bank=mem-h9-s1 document=bot:f8b64a5f2c7b6877 scope=everywhere kind=fact
-[memory] op=remember decision=ok ms=1427
+[memory] op=remember decision=ok ms=1519
 [memory] recall: banks=2 results=16
-[memory] op=recall decision=ok ms=162 results=16
-[memory] op=auto_recall decision=ok ms=362 banks=2 notes=16 conversations=0 failures=0
+[memory] op=recall decision=ok ms=80 results=16
+[memory] op=auto_recall decision=ok ms=109 banks=2 notes=16 conversations=0 failures=0
 [memory] reflect: banks=2
-[memory] op=reflect decision=ok ms=5905
+[memory] op=reflect decision=ok ms=4319
 [memory] remember: bank=mem-h9-s2 document=bot:f719c2fdbabdd998 scope=everywhere kind=fact
-[memory] op=remember decision=ok ms=1441
-[memory] recall: banks=2 results=9
-[memory] op=recall decision=ok ms=69 results=9
-[memory] op=auto_recall decision=ok ms=51 banks=2 notes=9 conversations=0 failures=0
+[memory] op=remember decision=ok ms=1019
+[memory] recall: banks=2 results=10
+[memory] op=recall decision=ok ms=62 results=10
+[memory] op=auto_recall decision=ok ms=48 banks=2 notes=10 conversations=0 failures=0
 [memory] remember: bank=mem-h9-s2 document=bot:d88eee257850f53d scope=everywhere kind=fact
-[memory] op=remember decision=ok ms=1854
-[memory] recall: banks=2 results=9
-[memory] op=recall decision=ok ms=76 results=9
-[memory] op=auto_recall decision=ok ms=51 banks=2 notes=9 conversations=0 failures=0
+[memory] op=remember decision=ok ms=1692
+[memory] recall: banks=2 results=10
+[memory] op=recall decision=ok ms=77 results=10
+[memory] op=auto_recall decision=ok ms=50 banks=2 notes=10 conversations=0 failures=0
 [memory] reflect: banks=2
-[memory] op=reflect decision=ok ms=6051
+[memory] op=reflect decision=ok ms=3984
 [memory] remember: bank=mem-h9-s3 document=bot:946de4deedbf2f35 scope=everywhere kind=fact
-[memory] op=remember decision=ok ms=1323
+[memory] op=remember decision=ok ms=1182
 [memory] recall: banks=2 results=9
-[memory] op=recall decision=ok ms=72 results=9
-[memory] op=auto_recall decision=ok ms=54 banks=2 notes=9 conversations=0 failures=0
+[memory] op=recall decision=ok ms=73 results=9
+[memory] op=auto_recall decision=ok ms=48 banks=2 notes=9 conversations=0 failures=0
 [memory] op=inject decision=ok banks=1 about=1 sections=1
 [memory] expiry sweep 2026-12-17: invalidated=1 warnings=0
-[memory] op=expiry decision=ok ms=31 banks=1 invalidated=1 warnings=0
+[memory] op=expiry decision=ok ms=27 banks=1 invalidated=1 warnings=0
 [memory] recall: banks=2 results=7
-[memory] op=recall decision=ok ms=45 results=7
-[memory] op=auto_recall decision=ok ms=48 banks=2 notes=7 conversations=0 failures=0
+[memory] op=recall decision=ok ms=39 results=7
+[memory] op=auto_recall decision=ok ms=38 banks=2 notes=7 conversations=0 failures=0
 [memory] recall: banks=2 results=7
-[memory] op=recall decision=ok ms=68 results=7
-[memory] op=auto_recall decision=ok ms=44 banks=2 notes=7 conversations=0 failures=0
+[memory] op=recall decision=ok ms=63 results=7
+[memory] op=auto_recall decision=ok ms=39 banks=2 notes=7 conversations=0 failures=0
 [memory] recall: banks=2 results=7
-[memory] op=recall decision=ok ms=67 results=7
-[memory] op=auto_recall decision=ok ms=44 banks=2 notes=7 conversations=0 failures=0
+[memory] op=recall decision=ok ms=66 results=7
+[memory] op=auto_recall decision=ok ms=40 banks=2 notes=7 conversations=0 failures=0
 [memory] recall: banks=2 results=7
-[memory] op=recall decision=ok ms=71 results=7
-[memory] op=auto_recall decision=ok ms=44 banks=2 notes=7 conversations=0 failures=0
-[memory] recall: banks=2 results=7
-[memory] op=recall decision=ok ms=69 results=7
-[memory] op=auto_recall decision=ok ms=44 banks=2 notes=7 conversations=0 failures=0
-[memory] recall: banks=2 results=7
-[memory] op=recall decision=ok ms=69 results=7
-[memory] op=auto_recall decision=ok ms=44 banks=2 notes=7 conversations=0 failures=0
-[memory] expiry restore: bank=mem-h9-s3 memory=438a7c35-4649-4ee5-a6ac-6527c21a2e43
+[memory] op=recall decision=ok ms=64 results=7
+[memory] op=auto_recall decision=ok ms=40 banks=2 notes=7 conversations=0 failures=0
+[memory] expiry restore: bank=mem-h9-s3 memory=0e1c5738-8b96-4b70-b841-267d6a6ff491
 [memory] recall: banks=2 results=8
-[memory] op=recall decision=ok ms=46 results=8
-[memory] op=auto_recall decision=ok ms=45 banks=2 notes=8 conversations=0 failures=0
+[memory] op=recall decision=ok ms=41 results=8
+[memory] op=auto_recall decision=ok ms=42 banks=2 notes=8 conversations=0 failures=0
 [memory] remember: bank=mem-h9-s3 document=bot:904d8d4a598d7ef5 scope=everywhere kind=fact
-[memory] op=remember decision=ok ms=2571
-[memory] expiry_warning bank=mem-h9-s3 memory=844bb5dc-2f0e-4db8-ad0b-6e5cedea39e4 raw=2026-02-31
+[memory] op=remember decision=ok ms=2604
+[memory] expiry_warning bank=mem-h9-s3 memory=6d400562-635e-488b-87f6-7e4cb4156d9e raw=2026-02-31
 [memory] expiry sweep 2026-12-17: invalidated=1 warnings=1
-[memory] op=expiry decision=ok ms=23 banks=1 invalidated=1 warnings=1
+[memory] op=expiry decision=ok ms=21 banks=1 invalidated=1 warnings=1
 [memory] recall: banks=2 results=8
-[memory] op=recall decision=ok ms=48 results=8
+[memory] op=recall decision=ok ms=42 results=8
 [memory] recall: banks=1 results=2
-[memory] op=recall decision=ok ms=36 results=2
-[memory] op=auto_recall decision=ok ms=35 banks=1 notes=2 conversations=0 failures=0
+[memory] op=recall decision=ok ms=20 results=2
+[memory] op=auto_recall decision=ok ms=20 banks=1 notes=2 conversations=0 failures=0
 [memory] recall: banks=1 results=1
-[memory] op=recall decision=ok ms=25 results=1
-[memory] op=auto_recall decision=ok ms=25 banks=1 notes=1 conversations=0 failures=0
+[memory] op=recall decision=ok ms=17 results=1
+[memory] op=auto_recall decision=ok ms=17 banks=1 notes=1 conversations=0 failures=0
 [memory] session_search: threads=1 hits=0
-[memory] op=session_search decision=ok ms=11 hits=0
+[memory] op=session_search decision=ok ms=9 hits=0
 [memory] op=inject decision=empty banks=1 about=0
-[memory] recall: banks=1 results=8
-[memory] op=recall decision=ok ms=219 results=8
-[memory] op=auto_recall decision=ok ms=207 banks=1 notes=8 conversations=0 failures=0
+[memory] recall: banks=1 results=6
+[memory] op=recall decision=ok ms=37 results=6
+[memory] op=auto_recall decision=ok ms=38 banks=1 notes=6 conversations=0 failures=0
 [memory] session_search: threads=1 hits=0
 [memory] op=session_search decision=ok ms=10 hits=0
 [memory] op=inject decision=empty banks=1 about=0
 [memory] recall: banks=2 results=1
-[memory] op=recall decision=ok ms=26 results=1
-[memory] op=auto_recall decision=ok ms=25 banks=2 notes=1 conversations=0 failures=0
-[memory] session_search: threads=1 hits=0
-[memory] op=session_search decision=ok ms=14 hits=0
-[memory] op=inject decision=empty banks=2 about=0
-[memory] recall: banks=3 results=1
-[memory] op=recall decision=ok ms=37 results=1
-[memory] op=auto_recall decision=ok ms=31 banks=3 notes=1 conversations=0 failures=0
+[memory] op=recall decision=ok ms=20 results=1
+[memory] op=auto_recall decision=ok ms=20 banks=2 notes=1 conversations=0 failures=0
 [memory] session_search: threads=1 hits=0
 [memory] op=session_search decision=ok ms=13 hits=0
-[memory] op=inject decision=empty banks=2 about=1
-[memory] recall: banks=2 results=8
-[memory] op=recall decision=ok ms=210 results=8
-[memory] op=auto_recall decision=ok ms=206 banks=2 notes=8 conversations=0 failures=0
-[memory] session_search: threads=1 hits=0
-[memory] op=session_search decision=ok ms=14 hits=0
 [memory] op=inject decision=empty banks=2 about=0
-[memory] op=auto_recall decision=ok ms=23 banks=1 notes=1 conversations=0 failures=0
+[memory] recall: banks=3 results=1
+[memory] op=recall decision=ok ms=26 results=1
+[memory] op=auto_recall decision=ok ms=35 banks=3 notes=1 conversations=0 failures=0
+[memory] session_search: threads=1 hits=0
+[memory] op=session_search decision=ok ms=16 hits=0
+[memory] op=inject decision=empty banks=2 about=1
+[memory] recall: banks=2 results=6
+[memory] op=recall decision=ok ms=40 results=6
+[memory] op=auto_recall decision=ok ms=39 banks=2 notes=6 conversations=0 failures=0
+[memory] session_search: threads=1 hits=0
+[memory] op=session_search decision=ok ms=13 hits=0
+[memory] op=inject decision=empty banks=2 about=0
+[memory] op=auto_recall decision=ok ms=16 banks=1 notes=1 conversations=0 failures=0
 [memory] remember: bank=mem-h9-s5 document=bot:963cc9ce31fab9eb scope=everywhere kind=fact
-[memory] op=remember decision=ok ms=1987
+[memory] op=remember decision=ok ms=1270
 [memory] remember: bank=mem-h9-s5 document=bot:b31d69c767969897 scope=everywhere kind=fact
-[memory] op=remember decision=ok ms=1780
+[memory] op=remember decision=ok ms=2461
 [memory] remember: bank=mem-h9-s5 document=bot:844c18480a73d873 scope=everywhere kind=fact
-[memory] op=remember decision=ok ms=2663
+[memory] op=remember decision=ok ms=844
 [memory] remember: bank=user-h9s5person document=user:fact:e5f0c75bcf3a4e6b scope=user kind=fact
-[memory] op=remember decision=ok ms=1119
+[memory] op=remember decision=ok ms=874
 [memory] remember: bank=user-h9s5person document=user:fact:7d5168cc64f173c4 scope=user kind=fact
-[memory] op=remember decision=ok ms=1031
-[memory] recall: banks=2 results=20
-[memory] op=recall decision=ok ms=236 results=20
+[memory] op=remember decision=ok ms=919
+[memory] recall: banks=2 results=21
+[memory] op=recall decision=ok ms=90 results=21
 [memory] forget: documents=3 invalidated=0 refreshed=2 verified=true
-[memory] op=forget decision=ok ms=461 verified=1
-[memory] recall: banks=2 results=16
-[memory] op=recall decision=ok ms=168 results=16
-[memory] op=auto_recall decision=ok ms=152 banks=2 notes=16 conversations=0 failures=0
-[memory] op=inject decision=ok banks=1 about=1 sections=1
-[memory] recall: banks=2 results=16
-[memory] op=recall decision=ok ms=177 results=16
-[memory] op=auto_recall decision=ok ms=155 banks=2 notes=16 conversations=0 failures=0
+[memory] op=forget decision=ok ms=214 verified=1
+[memory] recall: banks=2 results=17
+[memory] op=recall decision=ok ms=62 results=17
+[memory] op=auto_recall decision=ok ms=65 banks=2 notes=17 conversations=0 failures=0
 [memory] op=inject decision=ok banks=1 about=1 sections=1
 [memory] recall: banks=2 results=17
-[memory] op=recall decision=ok ms=177 results=17
-[memory] op=auto_recall decision=ok ms=162 banks=2 notes=17 conversations=0 failures=0
+[memory] op=recall decision=ok ms=83 results=17
+[memory] op=auto_recall decision=ok ms=62 banks=2 notes=17 conversations=0 failures=0
 [memory] op=inject decision=ok banks=1 about=1 sections=1
 [memory] recall: banks=2 results=17
-[memory] op=recall decision=ok ms=179 results=17
-[memory] op=auto_recall decision=ok ms=160 banks=2 notes=17 conversations=0 failures=0
+[memory] op=recall decision=ok ms=80 results=17
+[memory] op=auto_recall decision=ok ms=63 banks=2 notes=17 conversations=0 failures=0
 [memory] op=inject decision=ok banks=1 about=1 sections=1
 [memory] op=remember decision=error ms=0 blocked=1
 [memory] chat_retain chat retain skipped: bank=mem-h9-s5 skipped=0 blocked=1
@@ -125,224 +115,224 @@
 [memory] op=remember decision=error ms=0 blocked=1
 [memory] op=inject decision=ok banks=1 about=1 sections=1
 [memory] op=inject decision=ok banks=1 about=1 sections=1
-[memory] op=auto_recall decision=ok ms=52 banks=2 notes=10 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=44 banks=2 notes=10 conversations=0 failures=0
 [memory] remember: bank=user-h9s6person document=preferences scope=user kind=preference
-[memory] op=remember decision=ok ms=862
+[memory] op=remember decision=ok ms=1064
 [memory] op=inject decision=ok banks=1 about=1 sections=2
 [memory] op=inject decision=ok banks=1 about=1 sections=2
-[memory] op=auto_recall decision=ok ms=54 banks=2 notes=11 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=66 banks=2 notes=10 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=47 banks=2 notes=11 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=71 banks=2 notes=10 conversations=0 failures=0
 [memory] op=inject decision=ok banks=1 about=1 sections=2
 [memory] recall: banks=2 results=10
-[memory] op=recall decision=ok ms=48 results=10
+[memory] op=recall decision=ok ms=43 results=10
 [memory] op=remember decision=error ms=0 blocked=1
 [memory] op=inject decision=ok banks=1 about=1 sections=1
 [memory] op=inject decision=ok banks=1 about=1 sections=1
-[memory] op=auto_recall decision=ok ms=234 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=223 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=219 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=218 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=220 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=217 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=222 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=217 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=222 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=217 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=220 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=218 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=222 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=224 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=219 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=220 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=217 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=220 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=221 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=218 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=222 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=220 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=218 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=223 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=212 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=223 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=217 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=217 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=217 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=223 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=213 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=222 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=219 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=215 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=216 banks=2 notes=12 conversations=0 failures=0
-[memory] op=auto_recall decision=ok ms=214 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=89 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=57 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=57 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=58 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=57 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=58 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=57 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=54 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=55 banks=2 notes=12 conversations=0 failures=0
 [memory] op=remember decision=skipped reason=disabled
 [memory] op=recall decision=skipped reason=disabled
 [memory] op=reflect decision=skipped reason=disabled
@@ -352,4 +342,4 @@
 [memory] op=inject decision=skipped reason=disabled
 [memory] op=chat_retain decision=skipped reason=disabled
 [memory] op=inject decision=ok banks=1 about=1 sections=1
-[memory] op=auto_recall decision=ok ms=167 banks=2 notes=17 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=82 banks=2 notes=19 conversations=0 failures=0

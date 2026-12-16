@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-16T13:44:11.852Z",
+  "generatedAt": "2026-12-16T17:54:36.713Z",
   "base": "6962612 (spec v4 baseline main)",
-  "head": "642716999a98808bf3d58696986842c127c3dae1",
+  "head": "35fd095315d9fa7500c1a4af5a39797be7426a65",
   "classification": {
     "production": "workbench/{server,src,shared,electron,scripts} non-test code + workbench/package.json + electron-builder.yml",
     "tests": "test/spec/node-test files and tests/testing dirs",

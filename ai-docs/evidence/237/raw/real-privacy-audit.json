@@ -1,6 +1,6 @@
 {
   "scan": {
-    "logLines": 465,
+    "logLines": 456,
     "secretsTracked": 3,
     "secretHits": [
       {
@@ -8,16 +8,16 @@
         "hits": 0
       },
       {
-        "secretSha256": "3453f9b4043de08bb4e912bef8138df947907eb096b2c839b0f0eb52b48c439a",
+        "secretSha256": "b75440ef2bb3c0e72e40f1a67d7a77eecfc69bca5e0025a77e9f8509203eb887",
         "hits": 0
       },
       {
-        "secretSha256": "764707a43d6f748ea84494b6b3114e397ec3b44f7219dd24b4d1a9a2271cc96b",
+        "secretSha256": "daac7f6e577f1705dcb4d22d0c58571de937e364285b4c1a5f7f6d4cf5fb46ab",
         "hits": 0
       }
     ],
     "secretFileHits": [],
-    "promptChars": 2231,
+    "promptChars": 2446,
     "promptHasSecret": false,
     "suppressedInPrompt": false,
     "suppressedInMission": false,

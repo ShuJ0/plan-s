@@ -1,5 +1,6 @@
 {
   "realThreadNoteSource": "real migrated thread note",
+  "realThreadNoteFacts": 1,
   "tnoteSnippetSha256": "6e63191249c42bdb4629c2a3287f7b11df726f7b76c5091360a3463b2df3d46a",
   "tnoteFactSha256": "3a056220129ab8b2b81449f7fd394a7639d916bd99cad5a25e5401ce8f46105e",
   "threadIdSha256": "ee556dca9055c5d3ccd0d2791373ea1606b20689b0bb9a743594ca0bb97d9378",
@@ -28,7 +29,7 @@
       "sessionSearchLeak": false,
       "promptLeak": false,
       "resultCounts": {
-        "recall": 8,
+        "recall": 6,
         "sessionSearch": 0,
         "promptLen": 0
       }
@@ -64,7 +65,7 @@
       "sessionSearchLeak": false,
       "promptLeak": false,
       "resultCounts": {
-        "recall": 8,
+        "recall": 6,
         "sessionSearch": 0,
         "promptLen": 0
       }

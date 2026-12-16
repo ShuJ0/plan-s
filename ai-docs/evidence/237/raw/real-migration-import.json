@@ -2,11 +2,11 @@
   "allOk": true,
   "manifestSummary": {
     "banks": 4,
-    "documents": 43,
-    "facts": 380,
+    "documents": 45,
+    "facts": 387,
     "memoryMdLines": 9,
     "topics": 21,
-    "logs": 12,
+    "logs": 14,
     "threadNotes": 1,
     "archiveDocs": 0,
     "aboutMe": 0,
@@ -17,21 +17,21 @@
     "skippedFiles": 1
   },
   "timings": {
-    "dryRunMs": 130,
-    "importMs": 10911,
-    "totalMs": 11042
+    "dryRunMs": 134,
+    "importMs": 10610,
+    "totalMs": 10746
   },
-  "totalMs": 11043,
+  "totalMs": 10746,
   "banks": [
     {
       "bank": "mem-bot-a",
-      "expectedDocuments": 10,
-      "expectedFacts": 172,
+      "expectedDocuments": 11,
+      "expectedFacts": 176,
       "firstStatus": "completed",
       "countsMatch": true,
       "actual": {
-        "documentsImported": 10,
-        "factsImported": 172,
+        "documentsImported": 11,
+        "factsImported": 176,
         "documentsSkipped": 0
       },
       "verificationOk": true,
@@ -54,58 +54,58 @@
       "verificationAfterReimport": {
         "bank": "mem-bot-a",
         "ok": true,
-        "expectedDocuments": 10,
-        "actualDocuments": 10,
-        "expectedFacts": 172,
-        "actualFacts": 172,
+        "expectedDocuments": 11,
+        "actualDocuments": 11,
+        "expectedFacts": 176,
+        "actualFacts": 176,
         "checks": {
           "documents": {
-            "expected": 10,
-            "actual": 10,
+            "expected": 11,
+            "actual": 11,
             "mismatches": 0
           },
           "originalTextHash": {
-            "checked": 10,
+            "checked": 11,
             "mismatches": 0
           },
           "factsCount": {
-            "checked": 10,
+            "checked": 11,
             "mismatches": 0
           },
           "tags": {
-            "checked": 172,
+            "checked": 176,
             "mismatches": 0
           },
           "observationScopes": {
-            "checked": 172,
+            "checked": 176,
             "mismatches": 0
           },
           "metadata": {
-            "checked": 172,
+            "checked": 176,
             "mismatches": 0
           },
           "dates": {
-            "checked": 172,
+            "checked": 176,
             "mismatches": 0
           },
           "factType": {
-            "checked": 172,
+            "checked": 176,
             "mismatches": 0
           },
           "factStateValid": {
-            "checked": 172,
+            "checked": 176,
             "mismatches": 0
           },
           "documentTags": {
-            "checked": 10,
+            "checked": 11,
             "mismatches": 0
           },
           "documentMetadataNull": {
-            "checked": 10,
+            "checked": 11,
             "mismatches": 0
           },
           "documentCreatedAt": {
-            "checked": 10,
+            "checked": 11,
             "mismatches": 0
           }
         },
@@ -115,13 +115,13 @@
     },
     {
       "bank": "mem-bot-b",
-      "expectedDocuments": 6,
-      "expectedFacts": 64,
+      "expectedDocuments": 7,
+      "expectedFacts": 67,
       "firstStatus": "completed",
       "countsMatch": true,
       "actual": {
-        "documentsImported": 6,
-        "factsImported": 64,
+        "documentsImported": 7,
+        "factsImported": 67,
         "documentsSkipped": 0
       },
       "verificationOk": true,
@@ -144,58 +144,58 @@
       "verificationAfterReimport": {
         "bank": "mem-bot-b",
         "ok": true,
-        "expectedDocuments": 6,
-        "actualDocuments": 6,
-        "expectedFacts": 64,
-        "actualFacts": 64,
+        "expectedDocuments": 7,
+        "actualDocuments": 7,
+        "expectedFacts": 67,
+        "actualFacts": 67,
         "checks": {
           "documents": {
-            "expected": 6,
-            "actual": 6,
+            "expected": 7,
+            "actual": 7,
             "mismatches": 0
           },
           "originalTextHash": {
-            "checked": 6,
+            "checked": 7,
             "mismatches": 0
           },
           "factsCount": {
-            "checked": 6,
+            "checked": 7,
             "mismatches": 0
           },
           "tags": {
-            "checked": 64,
+            "checked": 67,
             "mismatches": 0
           },
           "observationScopes": {
-            "checked": 64,
+            "checked": 67,
             "mismatches": 0
           },
           "metadata": {
-            "checked": 64,
+            "checked": 67,
             "mismatches": 0
           },
           "dates": {
-            "checked": 64,
+            "checked": 67,
             "mismatches": 0
           },
           "factType": {
-            "checked": 64,
+            "checked": 67,
             "mismatches": 0
           },
           "factStateValid": {
-            "checked": 64,
+            "checked": 67,
             "mismatches": 0
           },
           "documentTags": {
-            "checked": 6,
+            "checked": 7,
             "mismatches": 0
           },
           "documentMetadataNull": {
-            "checked": 6,
+            "checked": 7,
             "mismatches": 0
           },
           "documentCreatedAt": {
-            "checked": 6,
+            "checked": 7,
             "mismatches": 0
           }
         },

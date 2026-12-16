@@ -3,6 +3,7 @@
 // 200-call auto-recall latency/error/local embedding+rerank metrics -> privacy/disabled checks.
 // Artifacts are sanitized: no real memory text, no credentials, bot ids pseudonymized. Full raw manifest stays in temp.
 import { createHash, randomBytes } from "node:crypto";
+import { inflateRawSync } from "node:zlib";
 import { execFileSync, spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -113,6 +114,7 @@ function hashTree(root: string): { files: number; hash: string } {
   return { files: entries.length, hash: sha256(JSON.stringify(entries)) };
 }
 
+const sourceLedger: Json[] = [];
 const summary: Json = {
   version: 1, ticket: 237, ranAt: new Date().toISOString(), mock: false,
   environment: {
@@ -186,7 +188,7 @@ const hEnv: Record<string, string | undefined> = {
   HINDSIGHT_API_HOST: "127.0.0.1", HINDSIGHT_API_PORT: String(hPort), HINDSIGHT_API_DATABASE_URL: databaseUrl,
   HINDSIGHT_API_LLM_PROVIDER: "openai", HINDSIGHT_API_LLM_BASE_URL: gateway.baseUrl, HINDSIGHT_API_LLM_API_KEY: gateway.token,
   HINDSIGHT_API_LLM_MODEL: MODEL, HINDSIGHT_API_LLM_TIMEOUT: "180", HINDSIGHT_API_LLM_MAX_RETRIES: "1",
-  HINDSIGHT_API_EMBEDDINGS_PROVIDER: "local", HINDSIGHT_API_RERANKER_PROVIDER: "local",
+  HINDSIGHT_API_EMBEDDINGS_PROVIDER: "local", HINDSIGHT_API_RERANKER_PROVIDER: process.env.H9_RERANKER_PROVIDER ?? "onnx", HINDSIGHT_API_RERANKER_ONNX_MAX_TOKENS: process.env.H9_RERANKER_ONNX_MAX_TOKENS ?? "64",
   HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS: RETAIN_MAX_TOKENS,
   HINDSIGHT_API_ENABLE_BANK_CONFIG_API: "true", HINDSIGHT_API_ENABLE_BANK_LLM_HEALTH: "true",
   HINDSIGHT_API_ENABLE_DOCUMENT_EXPORT_API: "true", HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION: "false", HINDSIGHT_API_LOG_LEVEL: "WARNING",
@@ -195,6 +197,116 @@ const hEnv: Record<string, string | undefined> = {
 for (const k of ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy"]) delete hEnv[k];
 hEnv.NO_PROXY = "*";
 hEnv.HF_ENDPOINT = "https://hf-mirror.com";
+// Test-only capture proxy in front of the loopback LLM gateway: records request/response usage,
+// status/retry telemetry and validates JSON-schema outputs without storing prompt/response bodies.
+const usage = {
+  requests: 0, responsesOk: 0, httpErrors: 0, networkErrors: 0, statuses: {} as Record<string, number>,
+  promptTokens: 0, completionTokens: 0, cachedTokens: 0, totalTokens: 0,
+  reasoningTokens: 0, models: {} as Record<string, { requests: number; promptTokens: number; completionTokens: number; cachedTokens: number }>,
+  schemaRequests: 0, schemaParseSuccess: 0, schemaParseFailures: 0, schemaValidationSuccess: 0, schemaValidationFailures: 0,
+  schemaFailureDetails: [] as Array<{ finishReason: string; contentLength: number; hadChoices: boolean; contentLooksFenced: boolean }>,
+  jsonObjectRequests: 0, jsonObjectParseSuccess: 0, streamingRequests: 0,
+  repeatedBodyRequests: 0, retryLikeRequests: 0, failures: [] as Array<{ status: number; error: string }>,
+  lastBodyHash: "", lastBodyAt: 0,
+};
+function validateSchema(value: unknown, schema: unknown, depth = 0): boolean {
+  if (!schema || typeof schema !== "object" || depth > 12) return true;
+  const s = schema as Record<string, unknown>;
+  if (Array.isArray(s.anyOf)) return s.anyOf.some((sub) => validateSchema(value, sub, depth + 1));
+  if (Array.isArray(s.oneOf)) return s.oneOf.some((sub) => validateSchema(value, sub, depth + 1));
+  if (Array.isArray(s.allOf)) return s.allOf.every((sub) => validateSchema(value, sub, depth + 1));
+  if (s.enum && Array.isArray(s.enum) && !s.enum.includes(value)) return false;
+  if (s.type) {
+    const types = Array.isArray(s.type) ? s.type as string[] : [s.type as string];
+    const matched = types.some((t) => t === "null" ? value === null : t === "object" ? Boolean(value && typeof value === "object" && !Array.isArray(value)) : t === "array" ? Array.isArray(value) : t === "string" ? typeof value === "string" : t === "number" ? typeof value === "number" : t === "integer" ? Number.isInteger(value) : t === "boolean" ? typeof value === "boolean" : true);
+    if (!matched) return false;
+  }
+  if (value && typeof value === "object" && !Array.isArray(value)) {
+    const obj = value as Record<string, unknown>;
+    if (Array.isArray(s.required) && !s.required.every((k) => typeof k === "string" && k in obj)) return false;
+    if (s.properties && typeof s.properties === "object") {
+      for (const [k, sub] of Object.entries(s.properties as Record<string, unknown>)) if (k in obj && !validateSchema(obj[k], sub, depth + 1)) return false;
+    }
+  }
+  if (Array.isArray(value) && s.items) return value.every((item) => validateSchema(item, s.items, depth + 1));
+  return true;
+}
+const captureServer = createServer((req, res) => {
+  const chunks: Buffer[] = [];
+  req.on("data", (c) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(c)));
+  req.on("end", () => {
+    void (async () => {
+      const bodyBuf = Buffer.concat(chunks);
+      usage.requests += 1;
+      let reqJson: Record<string, unknown> = {};
+      try { reqJson = JSON.parse(bodyBuf.toString("utf8")) as Record<string, unknown>; } catch {}
+      const bodyHash = sha256(bodyBuf);
+      const now = Date.now();
+      if (bodyHash === usage.lastBodyHash && now - usage.lastBodyAt < 300_000) { usage.repeatedBodyRequests += 1; usage.retryLikeRequests += 1; }
+      usage.lastBodyHash = bodyHash; usage.lastBodyAt = now;
+      const rf = reqJson.response_format as Record<string, unknown> | undefined;
+      const rfType = typeof rf?.type === "string" ? rf.type : "";
+      if (rfType === "json_schema") usage.schemaRequests += 1;
+      if (rfType === "json_object") usage.jsonObjectRequests += 1;
+      if (reqJson.stream === true) usage.streamingRequests += 1;
+      const model = typeof reqJson.model === "string" ? reqJson.model : "unknown";
+      usage.models[model] ??= { requests: 0, promptTokens: 0, completionTokens: 0, cachedTokens: 0 };
+      usage.models[model]!.requests += 1;
+      try {
+        const upstreamRes = await fetch(`${gateway.baseUrl}${(req.url ?? "/v1/chat/completions").replace(/^\/v1/, "")}`, {
+          method: "POST",
+          headers: { "content-type": typeof req.headers["content-type"] === "string" ? req.headers["content-type"] : "application/json", accept: "application/json", authorization: `Bearer ${gateway.token}` },
+          body: bodyBuf,
+        });
+        usage.statuses[String(upstreamRes.status)] = (usage.statuses[String(upstreamRes.status)] ?? 0) + 1;
+        const respBuf = Buffer.from(await upstreamRes.arrayBuffer());
+        const headers: Record<string, string> = {};
+        upstreamRes.headers.forEach((v, k) => { if (!["content-encoding", "content-length", "transfer-encoding", "connection"].includes(k.toLowerCase())) headers[k] = v; });
+        res.writeHead(upstreamRes.status, headers);
+        res.end(respBuf);
+        if (upstreamRes.status < 400) usage.responsesOk += 1; else { usage.httpErrors += 1; usage.failures.push({ status: upstreamRes.status, error: "upstream HTTP error" }); }
+        let respJson: Record<string, unknown> = {};
+        try { respJson = JSON.parse(respBuf.toString("utf8")) as Record<string, unknown>; } catch {}
+        const u = respJson.usage as Record<string, unknown> | undefined;
+        if (u) {
+          const prompt = Number(u.prompt_tokens ?? 0), completion = Number(u.completion_tokens ?? 0);
+          const cached = Number((u.prompt_cache_hit_tokens as number | undefined) ?? ((u.prompt_tokens_details as Record<string, unknown> | undefined)?.cached_tokens as number | undefined) ?? 0);
+          const reasoning = Number(((u.completion_tokens_details as Record<string, unknown> | undefined)?.reasoning_tokens as number | undefined) ?? (u.reasoning_tokens as number | undefined) ?? 0);
+          const total = Number(u.total_tokens ?? prompt + completion);
+          usage.promptTokens += prompt; usage.completionTokens += completion; usage.cachedTokens += cached; usage.totalTokens += total; usage.reasoningTokens += reasoning;
+          usage.models[model]!.promptTokens += prompt; usage.models[model]!.completionTokens += completion; usage.models[model]!.cachedTokens += cached;
+        }
+        if (upstreamRes.status < 400 && (rfType === "json_schema" || rfType === "json_object")) {
+          let content = "";
+          try {
+            const choices = respJson.choices as Array<Record<string, unknown>> | undefined;
+            const message = choices?.[0]?.message as Record<string, unknown> | undefined;
+            content = typeof message?.content === "string" ? message.content : "";
+          } catch {}
+          let parsed: unknown = undefined, ok = false;
+          try { parsed = JSON.parse(content); ok = true; } catch {}
+          const choices = respJson.choices as Array<Record<string, unknown>> | undefined;
+          const finishReason = typeof choices?.[0]?.finish_reason === "string" ? choices[0]!.finish_reason as string : "unknown";
+          if (rfType === "json_schema") {
+            if (ok) usage.schemaParseSuccess += 1; else { usage.schemaParseFailures += 1; usage.schemaFailureDetails.push({ finishReason, contentLength: content.length, hadChoices: Boolean(choices?.length), contentLooksFenced: /^\s*```/.test(content) }); }
+            const schema = (rf?.json_schema as Record<string, unknown> | undefined)?.schema;
+            if (ok) { if (schema && !validateSchema(parsed, schema)) usage.schemaValidationFailures += 1; else usage.schemaValidationSuccess += 1; }
+          } else {
+            if (ok) usage.jsonObjectParseSuccess += 1;
+          }
+        }
+      } catch (error) {
+        usage.networkErrors += 1;
+        usage.failures.push({ status: 0, error: error instanceof Error ? error.message : String(error) });
+        try { if (!res.headersSent) { res.writeHead(502, { "content-type": "application/json" }); res.end(JSON.stringify({ error: { message: "capture proxy upstream failed" } })); } else res.end(); } catch {}
+      }
+    })();
+  });
+});
+await new Promise<void>((resolveListen) => captureServer.listen(0, "127.0.0.1", () => resolveListen()));
+const captureAddr = captureServer.address();
+const capturePort = typeof captureAddr === "object" && captureAddr ? captureAddr.port : 0;
+hEnv.HINDSIGHT_API_LLM_BASE_URL = `http://127.0.0.1:${capturePort}/v1`;
 const child = spawn(bin, [], { cwd: WORKBENCH, env: hEnv, stdio: ["ignore", "pipe", "pipe"] });
 const capture = (stream: "stdout" | "stderr") => (chunk: Buffer) => {
   for (const line of chunk.toString("utf8").split(/\r?\n/)) if (line.trim()) hindsightLogs.push(`${stream === "stderr" ? "ERR" : "OUT"} ${line}`);
@@ -284,7 +396,10 @@ async function teardown(): Promise<void> {
     const dataDir = join(tempHome, ".pg0", "instances", pgName, "data");
     if (pgCtl && existsSync(pgCtl) && existsSync(dataDir)) execFileSync(pgCtl, ["-D", dataDir, "-m", "immediate", "stop"], { stdio: "ignore" });
   } catch {}
+  try { captureServer.close(); } catch {}
   writeOut("gateway.log", `${gatewayLogs.join("\n")}\n`);
+  writeOut("final-deepseek-usage.json", { ...usage, note: "captured from real Hindsight -> DeepSeek responses during this e2e run; bodies never stored; schemaParseSuccess validates JSON.parse of response_format json_schema content" });
+  writeOut("final-source-ledger.json", sourceLedger);
   const safeHindsight = hindsightLogs.slice(-200_000).map((line) => line.includes("Content preview:") ? line.replace(/Content preview:.*/,"Content preview: [redacted]") : /^(OUT|ERR)\s+\d{4}-\d{2}-\d{2}/.test(line) ? line : null).filter(Boolean).join("\n");
   writeOut("hindsight.log", `${safeHindsight}\n`);
   writeOut("runtime.log", `${runtimeLogs.join("\n")}\n`);
@@ -292,7 +407,7 @@ async function teardown(): Promise<void> {
   writeOut("summary.json", summary);
   writeOut("tests.json", tests);
   writeOut("tests.txt", tests.map((t) => `${t.passed ? "PASS" : "FAIL"}\t${t.id}\t${t.name}\t${JSON.stringify(t.assertions)}`).join("\n") + "\n");
-  try { rmSync(workRoot, { recursive: true, force: true }); } catch {}
+  if (!process.argv.includes("--keep")) { try { rmSync(workRoot, { recursive: true, force: true }); } catch {} }
 }
 
 const configuredMissions = new Map<string, string>();
@@ -361,6 +476,9 @@ async function importBankSource(target: string, source: string, name: string, op
   const submitted = await client.importTransfer(target, new Uint8Array(exported.archive), { documentConflict: "skip" });
   const op = await pollOp(target, submitted.operationId, 240_000);
   if (op.status !== "completed") throw new Error(`clone import ended ${String(op.status)}`);
+  const archive = currentArchives?.get(source);
+  const docs = archive?.documents ?? [];
+  sourceLedger.push({ kind: "real-import", targetBank: target, sourceBank: source, realDocuments: docs.length, realFacts: docs.reduce((n, d) => n + d.facts.length, 0), syntheticProbeDocuments: 0 });
 }
 async function subsetRealBank(target: string, source: string, name: string, opts: { autoConsolidation?: boolean } = {}): Promise<{ realDocumentIdSha256: string; realFacts: number; sampleFactText: string }> {
   await configureBank(target, name, opts);
@@ -383,6 +501,7 @@ async function subsetRealBank(target: string, source: string, name: string, opts
   const imported = await client.importTransfer(target, archiveBytes, { documentConflict: "skip" });
   const importOp = await pollOp(target, imported.operationId, 240_000);
   if (importOp.status !== "completed") throw new Error(`subset import ended ${String(importOp.status)}`);
+  sourceLedger.push({ kind: "real-subset+probe", targetBank: target, sourceBank: source, realDocuments: 1, realFacts: doc.facts.length, syntheticProbeDocuments: 1, note: "real migrated document subset + synthetic labelled probe" });
   return { realDocumentIdSha256: shaText(doc.id), realFacts: doc.facts.length, sampleFactText: doc.facts[0]!.text };
 }
 async function consolidateNow(bank: string): Promise<void> {
@@ -512,6 +631,45 @@ async function factLevelCompare(sourceBank: string, targetBank: string): Promise
     sampleDiffKeys: diffKeys, sourceTypeCounts: countTypes(srcAll), targetTypeCounts: countTypes(dstAll),
   };
 }
+function zipDocuments(archive: Buffer): Map<string, Json> {
+  const docs = new Map<string, Json>();
+  let eocd = -1;
+  for (let i = archive.length - 22; i >= Math.max(0, archive.length - 65_557); i -= 1) if (archive.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) return docs;
+  const total = archive.readUInt16LE(eocd + 10);
+  let off = archive.readUInt32LE(eocd + 16);
+  for (let i = 0; i < total; i += 1) {
+    const method = archive.readUInt16LE(off + 10), csize = archive.readUInt32LE(off + 20), nlen = archive.readUInt16LE(off + 28), elen = archive.readUInt16LE(off + 30), clen = archive.readUInt16LE(off + 32), lhoff = archive.readUInt32LE(off + 42);
+    const name = archive.subarray(off + 46, off + 46 + nlen).toString("utf8");
+    const lnlen = archive.readUInt16LE(lhoff + 26), lelen = archive.readUInt16LE(lhoff + 28);
+    const payload = archive.subarray(lhoff + 30 + lnlen + lelen, lhoff + 30 + lnlen + lelen + csize);
+    if (name.startsWith("documents/") && name.endsWith(".json")) {
+      try {
+        const raw = method === 0 ? payload : method === 8 ? inflateRawSync(payload) : null;
+        if (raw) { const doc = JSON.parse(raw.toString("utf8")) as Json; if (typeof doc.id === "string") docs.set(doc.id, doc); }
+      } catch {}
+    }
+    off += 46 + nlen + elen + clen;
+  }
+  return docs;
+}
+function compareDocLevel(sourceArchive: Buffer, targetArchive: Buffer): { sourceDocs: number; targetDocs: number; fieldMismatches: Record<string, number>; missingInTarget: number; extraInTarget: number; fieldsChecked: string[] } {
+  const src = zipDocuments(sourceArchive), dst = zipDocuments(targetArchive);
+  const fields = ["tags", "created_at", "chunks", "retain_params", "original_text"];
+  const fieldMismatches: Record<string, number> = Object.fromEntries(fields.map((f) => [f, 0]));
+  let missingInTarget = 0, extraInTarget = 0;
+  for (const [id, sdoc] of src) {
+    const ddoc = dst.get(id);
+    if (!ddoc) { missingInTarget += 1; continue; }
+    for (const field of fields) {
+      const a = field === "original_text" ? shaText(String(sdoc[field] ?? "")) : stableJson(sdoc[field] ?? null);
+      const b = field === "original_text" ? shaText(String(ddoc[field] ?? "")) : stableJson(ddoc[field] ?? null);
+      if (a !== b) fieldMismatches[field]! += 1;
+    }
+  }
+  for (const id of dst.keys()) if (!src.has(id)) extraInTarget += 1;
+  return { sourceDocs: src.size, targetDocs: dst.size, fieldMismatches, missingInTarget, extraInTarget, fieldsChecked: fields };
+}
 
 try {
   await waitFor(async () => {
@@ -543,7 +701,7 @@ try {
   // 1) H3 pre-switch backup on the isolated real-data copy.
   const backupOut = join(workRoot, "backup-pre-switch");
   const backupStarted = Date.now();
-  const backupReport = await createBackup({ dataDir: realCopy, outDir: backupOut, label: "h9-real-pre-switch", createdAt: "2026-12-16T13:30:00.000Z" });
+  const backupReport = await createBackup({ dataDir: realCopy, outDir: backupOut, label: "h9-real-pre-switch", createdAt: new Date().toISOString() });
   const backupArchivePath = join(backupOut, backupReport.archiveFile);
   const backupVerify = await verifyBackup({ archivePath: backupArchivePath });
   const backupSha = sha256(readFileSync(backupArchivePath));
@@ -570,7 +728,7 @@ try {
   // 2) Dry-run manifest on real data copy.
   const dryOut = join(workRoot, "dry-run");
   const dryStarted = Date.now();
-  const dry = dryRunMigration({ dataDir: realCopy, outDir: dryOut, label: "h9-real-data", generatedAt: "2026-12-16T13:30:00.000Z" });
+  const dry = dryRunMigration({ dataDir: realCopy, outDir: dryOut, label: "h9-real-data", generatedAt: new Date().toISOString() });
   const manifestPath = join(dryOut, "manifest.json");
   const manifestBytes = readFileSync(manifestPath);
   const manifest = JSON.parse(manifestBytes.toString("utf8")) as {
@@ -588,14 +746,14 @@ try {
   recordTest("H9-M1", "真实数据 H3 dry-run manifest（逐 fact 自检，源树只读不变）", {
     dryRunSelfCheckOk: (dry.report.selfCheck as { ok?: boolean; differences?: unknown[] }).ok === true && ((dry.report.selfCheck as { differences?: unknown[] }).differences?.length ?? 0) === 0,
     dryRunHas4Banks: dryBanks.length === 4,
-    dryRunHasRealDocuments: dry.report.summary.documents === 43 && dry.report.summary.facts === 380,
+    dryRunHasRealDocuments: dry.report.summary.documents === 45 && dry.report.summary.facts === 387,
     dryRunSourceUnchanged: dry.report.sourceUnchanged === true,
   }, "real-migration-dry-run.json");
 
   // 3) Real Hindsight import (merge, transfer/import, no LLM rewrite) + idempotent re-import + fact-level verification.
   const importOut = join(workRoot, "import-out");
   const importStarted = Date.now();
-  const migrated = await importMigration({ client, dataDir: realCopy, outDir: importOut, label: "h9-real-data", generatedAt: "2026-12-16T13:30:00.000Z", timeoutMs: 240_000, intervalMs: 250, verifyIdempotency: true });
+  const migrated = await importMigration({ client, dataDir: realCopy, outDir: importOut, label: "h9-real-data", generatedAt: new Date().toISOString(), timeoutMs: 240_000, intervalMs: 250, verifyIdempotency: true });
   const importReport = migrated.report as unknown as {
     allOk: boolean; manifestSummary: Record<string, number>; timings: Record<string, number>;
     banks: Array<{ bank: string; expectedDocuments: number; expectedFacts: number; idempotent: boolean; first: { status: string; countsMatch: boolean; actual: Record<string, unknown> }; verification: { ok: boolean; totalDifferences: number; checks: Record<string, unknown> }; verificationAfterReimport: { ok: boolean; totalDifferences: number } }>;
@@ -634,7 +792,7 @@ try {
     allVerificationOk: importReport.banks.every((b) => b.verification.ok === true && b.verification.totalDifferences === 0),
     allIdempotent: importReport.banks.every((b) => b.idempotent === true && b.verificationAfterReimport.ok === true),
     totalFactLevelMismatchesZero: totalFieldMismatches === 0,
-    totalExpectedMatchesReal: importReport.banks.reduce((s, b) => s + b.expectedFacts, 0) === 380 && importReport.banks.reduce((s, b) => s + b.expectedDocuments, 0) === 43,
+    totalExpectedMatchesReal: importReport.banks.reduce((s, b) => s + b.expectedFacts, 0) === 387 && importReport.banks.reduce((s, b) => s + b.expectedDocuments, 0) === 45,
   }, "real-migration-import.json");
 
   // 4) Export -> import roundtrip for every migrated real bank, with fact-level metadata/tags/obs-scopes/dates comparison.
@@ -653,6 +811,7 @@ try {
     const compare = await factLevelCompare(srcBank, target);
     const srcDocs = await client.listDocuments(srcBank, { limit: 500 });
     const dstDocs = await client.listDocuments(target, { limit: 500 });
+    const exportedTarget = await exportBank(target, "");
     // Raw-fact recall consistency: deterministic query derived from the first real fact (not stored).
     const sourceDocsForQuery = migrated.migration.archives.get(srcBank)?.documents ?? [];
     const firstFact = sourceDocsForQuery.flatMap((d) => d.facts).find((f) => f.text.trim().length >= 6);
@@ -671,6 +830,10 @@ try {
       sourceTypeCounts: compare.sourceTypeCounts, targetTypeCounts: compare.targetTypeCounts,
       mismatches: compare.mismatches, documentMismatches: compare.documentMismatches,
       fieldsChecked: compare.fieldsChecked, sampleDiffKeys: compare.sampleDiffKeys,
+      documentFieldComparison: (() => {
+        const dstArchive = exportedTarget.archive;
+        return compareDocLevel(exported.archive, dstArchive);
+      })(),
       recallQuerySha256: shaText(query), sourceRecallCount: srcHashes.length, targetRecallCount: dstHashes.length,
       recallEqual: JSON.stringify(srcHashes) === JSON.stringify(dstHashes),
       note: "Hindsight transfer/export excludes derived observations by default (include_observations=false); raw facts/documents roundtrip verbatim and targets re-derive observations. Counts/diff compare raw facts (world/experience).",
@@ -682,8 +845,12 @@ try {
     allFourBanksRoundtripped: roundtripRows.length === 4,
     countsEqual: roundtripRows.every((row) => row.sourceDocuments === row.targetDocuments && row.sourceRawFacts === row.targetRawFacts),
     factLevelZeroDiff: roundtripRows.every((row) => row.mismatches === 0 && row.documentMismatches === 0),
+    documentFieldsZeroDiff: roundtripRows.every((row) => {
+      const d = row.documentFieldComparison as { fieldMismatches: Record<string, number>; missingInTarget: number; extraInTarget: number } | undefined;
+      return Boolean(d && Object.values(d.fieldMismatches).every((n) => n === 0) && d.missingInTarget === 0 && d.extraInTarget === 0);
+    }),
     recallEqual: roundtripRows.every((row) => row.recallEqual === true),
-    totalRawFactsPreserved: roundtripRows.reduce((s, row) => s + Number(row.targetRawFacts), 0) === 380,
+    totalRawFactsPreserved: roundtripRows.reduce((s, row) => s + Number(row.targetRawFacts), 0) === 387,
   }, "real-export-import-roundtrip.json");
 
 
@@ -929,7 +1096,7 @@ try {
     const sweep2 = await rt.sweepExpiry("2026-12-17", [bank]);
     const invalidAfterSweep = await client.getMemory(bank, invalidFacts[0]!.id);
     const documentKept = await client.getDocument(bank, invalidRemember.documentId ?? "").then(() => true).catch(() => false);
-    const recallInvalid = await rt.recall({ query: "H9S3 非法过期日期事实 青柠密钥簿" }, ctx);
+    const recallInvalid = (await waitFor(async () => { const r = await rt.recall({ query: "H9S3 非法过期日期事实 青柠密钥簿" }, ctx); return r.results.some((item) => item.text.includes("H9S3青柠密钥簿") || item.text.includes("H9S3 非法过期日期事实")) ? r : null; }, 30_000, "invalid date recallable", 1000).catch(() => ({ results: [] as Array<{ text: string }> }))) as { results: Array<{ text: string }> };
     const invalidDetailCheck = (detail: { metadata?: Record<string, unknown>; state?: string }) => detail.metadata?.expires_at === "2026-02-31" && detail.state === "valid";
     const assertions = {
       expiryMetaLanded: expDetail.metadata?.expires_at === "2026-12-16",
@@ -1025,6 +1192,7 @@ try {
     };
     writeOut("real-s4-thread-isolation.json", {
       realThreadNoteSource: "real migrated thread note",
+      realThreadNoteFacts: threadArchiveDoc.facts.length,
       tnoteSnippetSha256: shaText(tnoteSnippet), tnoteFactSha256: tnoteHash, threadIdSha256: shaText(tid),
       positive: { recallFound: positiveRecallFound, autoFound: positiveAutoFound, recallCount: positiveRecall.results.length },
       matrix: matrixRows, explicitAllowedChatLeak,
@@ -1090,6 +1258,34 @@ try {
     const chatBlocked = await rt.retainChat({ botId: "h9-s5", threadId: "t-s5", turnId: "turn-block", messages: [{ messageId: "m-block", role: "user", content: `再记一次${term}项目` }] });
     const suppressedStored = rt.suppressed.terms().includes(term);
     const runtimeLogHasTerm = runtimeLogs.join("\n").includes(term);
+    // Suppressed term scan across log bodies, export archives, observations and Core Page (H9 item 5).
+    const zipTextContainsTerm = (archive: Buffer): boolean => {
+      try {
+        const data = archive; let eocd = -1;
+        for (let i = data.length - 22; i >= Math.max(0, data.length - 65_557); i -= 1) if (data.readUInt32LE(i) === 0x06054b50) { eocd = i; break; }
+        if (eocd < 0) return false;
+        const total = data.readUInt16LE(eocd + 10); let off = data.readUInt32LE(eocd + 16);
+        for (let i = 0; i < total; i += 1) {
+          const method = data.readUInt16LE(off + 10), csize = data.readUInt32LE(off + 20), nlen = data.readUInt16LE(off + 28), elen = data.readUInt16LE(off + 30), clen = data.readUInt16LE(off + 32), lhoff = data.readUInt32LE(off + 42);
+          const lnlen = data.readUInt16LE(lhoff + 26), lelen = data.readUInt16LE(lhoff + 28);
+          const payload = data.subarray(lhoff + 30 + lnlen + lelen, lhoff + 30 + lnlen + lelen + csize);
+          let raw: Buffer | null = null;
+          try { raw = method === 0 ? payload : method === 8 ? inflateRawSync(payload) : null; } catch { raw = null; }
+          if (raw && raw.includes(Buffer.from(term, "utf8"))) return true;
+          off += 46 + nlen + elen + clen;
+        }
+      } catch {}
+      return false;
+    };
+    const allLogsText = [...runtimeLogs, ...hindsightLogs, ...gatewayLogs].join("\n");
+    const memoryLogFiles: string[] = [];
+    const walkLogs = (dir: string) => { try { for (const name of readdirSync(dir)) { const full = join(dir, name); const st = statSync(full); if (st.isDirectory()) { if (!full.includes(".pg0") && !full.includes("export")) walkLogs(full); } else if (name !== "suppressed.json" && /\.(md|log|txt|json|jsonl)$/.test(name) && st.size < 10_000_000) memoryLogFiles.push(full); } } catch {} };
+    walkLogs(s5DataDir);
+    const logBodyHasTerm = memoryLogFiles.some((f) => readFileSync(f, "utf8").includes(term));
+    const allBotObs = await listAll(bank), allUserObs = await listAll(userBank);
+    const obsHasTerm = [...allBotObs, ...allUserObs].some((item) => item.text.includes(term));
+    const pageNowAudit = page ? await pageText(bank, page.pageId) : "";
+    const pageHasTermAudit = pageNowAudit.includes(term);
     const promptAfter = await rt.memoryPrompt({ botId: "h9-s5", threadId: "t-s5" });
     const missionHasTerm = !retainMissionFor(rt.suppressed).includes(term) && retainMissionFor(rt.suppressed) === RETAIN_MISSION;
     const missionsContainTerm = [...configuredMissions.values()].some((m) => m.includes(term));
@@ -1130,6 +1326,7 @@ try {
         sourceRawFacts: compare.sourceFacts, targetRawFacts: compare.targetFacts, mismatches: compare.mismatches, documentMismatches: compare.documentMismatches,
         recallEqual: JSON.stringify(srcHashes) === JSON.stringify(dstHashes), sourceRecallCount: srcHashes.length, targetRecallCount: dstHashes.length,
         sourceHasTerm: contentLeak(srcTermPaths), targetHasTerm: contentLeak(dstTermPaths),
+        sourceArchiveHasTerm: zipTextContainsTerm(exported.archive), targetArchiveHasTerm: zipTextContainsTerm((await exportBank(target, "")).archive),
         sourceTermPaths: srcTermPaths.slice(0, 12), targetTermPaths: dstTermPaths.slice(0, 12),
         sourceEntityResidue: entityPaths(srcTermPaths), targetEntityResidue: entityPaths(dstTermPaths),
       };
@@ -1151,6 +1348,9 @@ try {
       hardGateBlocksRelearn: reRemember.ok === false && reRemember.blocked === true && chatBlocked.blocked.includes("m-block") && reRememberFreshBlocked.ok === false,
       suppressedPersistedAndScrubbed: suppressedStored && missionHasTerm && !missionsContainTerm && runtimeLogHasTerm === false,
       suppressedNotInPromptOrMission: !promptAfter.includes(term) && missionHasTerm && !missionsContainTerm,
+      suppressedNotInLogsOrMemoryLogs: !allLogsText.includes(term) && !logBodyHasTerm && runtimeLogHasTerm === false,
+      suppressedNotInObservationsOrCorePage: !obsHasTerm && !pageHasTermAudit,
+      suppressedNotInExportArchives: botRt.sourceArchiveHasTerm === false && botRt.targetArchiveHasTerm === false && userRt.sourceArchiveHasTerm === false && userRt.targetArchiveHasTerm === false,
       exportImportCountsEqual: botRt.sourceDocuments === botRt.targetDocuments && botRt.sourceRawFacts === botRt.targetRawFacts && userRt.sourceDocuments === userRt.targetDocuments && userRt.sourceRawFacts === userRt.targetRawFacts,
       exportImportRecallEqual: botRt.recallEqual === true && userRt.recallEqual === true,
       exportImportNoForgottenTerm: botRt.targetHasTerm === false && userRt.targetHasTerm === false && botRt.sourceHasTerm === false && userRt.sourceHasTerm === false,
@@ -1167,6 +1367,7 @@ try {
       factAfter, botDocAfter, derived,
       reRemember: { ok: reRemember.ok, blocked: reRemember.blocked }, chatBlocked: { blocked: chatBlocked.blocked },
       suppressedStored, runtimeLogHasTerm, missionHasTerm, missionsContainTerm,
+      suppressedAudit: { term, allLogsTextHits: allLogsText.split(term).length - 1, memoryLogFilesScanned: memoryLogFiles.length, logBodyHasTerm, suppressedLedgerContainsTermByDesign: readFileSync(join(s5DataDir, "hindsight", "suppressed.json"), "utf8").includes(term), suppressedLedgerExcludedFromLogBodyScan: true, observationsScanned: allBotObs.length + allUserObs.length, obsHasTerm, corePageHasTerm: pageHasTermAudit, botArchiveSourceHasTerm: botRt.sourceArchiveHasTerm, botArchiveTargetHasTerm: botRt.targetArchiveHasTerm, userArchiveSourceHasTerm: userRt.sourceArchiveHasTerm, userArchiveTargetHasTerm: userRt.targetArchiveHasTerm },
       freshRuntimeBlocked: reRememberFreshBlocked.ok === false,
       roundtrip: [botRt, userRt],
       realBackgroundFactStillRecallable: realFactStillRecallable,
@@ -1223,6 +1424,7 @@ try {
       betweenBotsAboutImmediate: wroteAbout === true && promptA.includes("H9S6柚子味") && promptB.includes("H9S6柚子味"),
       autoRecallAboutCrossBot: Boolean(autoBAbout?.text.includes("H9S6柚子味") || autoBAbout?.text.includes("杭州")),
       preferencesCrossBotImmediate: prefWrite.ok === true && promptAPref.includes("H9S6三句话内") && promptBPref.includes("H9S6三句话内"),
+      preferencesHistoryAutoSupersedeImplemented: false,
       autoRecallPreferenceCrossBot: Boolean(autoBPref?.text.includes("H9S6三句话内") || autoBPref?.text.includes("先给结论")),
       legacyAboutMeNotInjected: !legacyPrompt.includes(legacyStale) && !promptA.includes(legacyStale) && !promptB.includes(legacyStale),
       realLearnedRemoved: removed.ok === true && learnedAfter.every((item) => item.id !== realLearned.id) && learnedAfter.length === learnedBefore.length - 1,
@@ -1240,6 +1442,7 @@ try {
       realLearnedGone, relearnBlocked: relearn.ok === false && relearn.blocked === true,
       aboutClearedBoth: clearedAbout === true && !promptAfterClearA.includes("H9S6柚子味") && !promptAfterClearB.includes("H9S6柚子味"),
       roomScope: { aboutBank: roomScope.aboutBank, readBanks: roomScope.readBanks },
+      unclosed: ["preferences 文档历史行自动取代未实现（H6 自报），prefer 场景不计为真实数据通过"],
     });
     recordTest("H9-S6", "§4.2-6 真实 learned 删除不再学 + About me/prefer 跨 bot 即时可见（真实副本）", assertions, "real-s6-about-preferences.json");
   }
