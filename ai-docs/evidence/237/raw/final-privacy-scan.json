@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "scannedAt": "2026-12-16T23:14:38.321Z",
+  "evidenceDir": "ai-docs/evidence/237 (committed candidate)",
+  "copyPath": "/tmp/omb-237-final-copy",
+  "copyPermissions": "700",
+  "evidence": {
+    "filesScanned": 59,
+    "realBotIdsTracked": 3,
+    "memorySnippetsTracked": 923,
+    "secretsTracked": 1,
+    "botIdHits": [],
+    "memorySnippetHits": [],
+    "credentialHits": [],
+    "credentialPatternHits": []
+  },
+  "localTemp": {
+    "filesScanned": 26,
+    "textFilesScanned": 14,
+    "credentialHits": 0,
+    "credentialPatternHits": 0,
+    "logOrBodyMemorySnippetHits": 0,
+    "logOrBodyMemorySnippetFiles": [],
+    "zipArchivesScanned": 9,
+    "zipCredentialHits": 0,
+    "zipArchivesContainingRealMemoryAsExpected": 9,
+    "note": "export archives/backup contain real memory by design and stay local only; credentials must be 0 everywhere"
+  },
+  "pass": {
+    "evidenceNoBotIds": true,
+    "evidenceNoMemorySnippets": true,
+    "evidenceNoCredentials": true,
+    "localNoCredentials": true,
+    "localLogsNoRealMemoryBody": true
+  },
+  "allPass": true
+}

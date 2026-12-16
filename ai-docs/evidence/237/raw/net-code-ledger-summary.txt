@@ -1,0 +1,472 @@
+{
+  "stages": [
+    {
+      "stage": "H1",
+      "issue": 229,
+      "production": {
+        "files": 12,
+        "add": 52,
+        "del": 71,
+        "net": -19
+      },
+      "tests": {
+        "files": 21,
+        "add": 271,
+        "del": 51,
+        "net": 220
+      },
+      "evidence": {
+        "files": 16,
+        "add": 5065,
+        "del": 44,
+        "net": 5021
+      },
+      "productionNet": -19,
+      "testsNet": 220
+    },
+    {
+      "stage": "H2",
+      "issue": 230,
+      "production": {
+        "files": 9,
+        "add": 1941,
+        "del": 0,
+        "net": 1941
+      },
+      "tests": {
+        "files": 9,
+        "add": 1990,
+        "del": 0,
+        "net": 1990
+      },
+      "evidence": {
+        "files": 6,
+        "add": 212,
+        "del": 0,
+        "net": 212
+      },
+      "productionNet": 1941,
+      "testsNet": 1990
+    },
+    {
+      "stage": "H4",
+      "issue": 232,
+      "production": {
+        "files": 2,
+        "add": 1267,
+        "del": 0,
+        "net": 1267
+      },
+      "tests": {
+        "files": 1,
+        "add": 289,
+        "del": 0,
+        "net": 289
+      },
+      "evidence": {
+        "files": 18,
+        "add": 7429,
+        "del": 0,
+        "net": 7429
+      },
+      "productionNet": 1267,
+      "testsNet": 289
+    },
+    {
+      "stage": "H3",
+      "issue": 231,
+      "production": {
+        "files": 11,
+        "add": 3298,
+        "del": 0,
+        "net": 3298
+      },
+      "tests": {
+        "files": 4,
+        "add": 797,
+        "del": 0,
+        "net": 797
+      },
+      "evidence": {
+        "files": 26,
+        "add": 3543,
+        "del": 0,
+        "net": 3543
+      },
+      "productionNet": 3298,
+      "testsNet": 797
+    },
+    {
+      "stage": "H5",
+      "issue": 233,
+      "production": {
+        "files": 71,
+        "add": 1311,
+        "del": 5672,
+        "net": -4361
+      },
+      "tests": {
+        "files": 93,
+        "add": 321,
+        "del": 9864,
+        "net": -9543
+      },
+      "fixtures": {
+        "files": 12,
+        "add": 1166,
+        "del": 1484,
+        "net": -318
+      },
+      "evidence": {
+        "files": 69,
+        "add": 15479,
+        "del": 12,
+        "net": 15467
+      },
+      "productionNet": -4361,
+      "testsNet": -9543
+    },
+    {
+      "stage": "H6",
+      "issue": 234,
+      "production": {
+        "files": 13,
+        "add": 212,
+        "del": 228,
+        "net": -16
+      },
+      "tests": {
+        "files": 6,
+        "add": 255,
+        "del": 131,
+        "net": 124
+      },
+      "evidence": {
+        "files": 62,
+        "add": 12154,
+        "del": 0,
+        "net": 12154
+      },
+      "productionNet": -16,
+      "testsNet": 124
+    },
+    {
+      "stage": "H7",
+      "issue": 235,
+      "production": {
+        "files": 41,
+        "add": 1582,
+        "del": 1717,
+        "net": -135
+      },
+      "tests": {
+        "files": 37,
+        "add": 908,
+        "del": 1055,
+        "net": -147
+      },
+      "fixtures": {
+        "files": 4,
+        "add": 984,
+        "del": 1014,
+        "net": -30
+      },
+      "evidence": {
+        "files": 17,
+        "add": 1658,
+        "del": 90,
+        "net": 1568
+      },
+      "productionNet": -135,
+      "testsNet": -147
+    },
+    {
+      "stage": "H8",
+      "issue": 236,
+      "production": {
+        "files": 9,
+        "add": 1587,
+        "del": 3,
+        "net": 1584
+      },
+      "tests": {
+        "files": 2,
+        "add": 95,
+        "del": 1,
+        "net": 94
+      },
+      "fixtures": {
+        "files": 1,
+        "add": 948,
+        "del": 864,
+        "net": 84
+      },
+      "evidence": {
+        "files": 28,
+        "add": 8619,
+        "del": 0,
+        "net": 8619
+      },
+      "productionNet": 1584,
+      "testsNet": 94
+    }
+  ],
+  "grandTotal": {
+    "production": {
+      "files": 168,
+      "add": 11250,
+      "del": 7691,
+      "net": 3559
+    },
+    "tests": {
+      "files": 173,
+      "add": 4926,
+      "del": 11102,
+      "net": -6176
+    },
+    "fixtures_goldens": {
+      "files": 17,
+      "add": 3098,
+      "del": 3362,
+      "net": -264
+    },
+    "evidence_docs": {
+      "files": 242,
+      "add": 54159,
+      "del": 146,
+      "net": 54013
+    },
+    "config_locale": {
+      "files": 13,
+      "add": 57,
+      "del": 19,
+      "net": 38
+    },
+    "other": {
+      "files": 0,
+      "add": 0,
+      "del": 0,
+      "net": 0
+    }
+  },
+  "followups": [
+    {
+      "stage": "followup-250",
+      "issue": 250,
+      "prs": [
+        251
+      ],
+      "commits": [
+        "35fd0953"
+      ],
+      "note": "120ms turn memory budget + ONNX/64 rerank",
+      "categories": {
+        "evidence_docs": {
+          "files": 12,
+          "add": 6625,
+          "del": 0,
+          "net": 6625
+        },
+        "production": {
+          "files": 8,
+          "add": 90,
+          "del": 39,
+          "net": 51
+        },
+        "tests": {
+          "files": 2,
+          "add": 133,
+          "del": 0,
+          "net": 133
+        }
+      },
+      "productionNet": 51,
+      "testsNet": 133,
+      "allCodeNet": 184
+    },
+    {
+      "stage": "followup-253",
+      "issue": 253,
+      "prs": [
+        254
+      ],
+      "commits": [
+        "e196c431"
+      ],
+      "note": "clear Hindsight unavailable state + refresh",
+      "categories": {
+        "evidence_docs": {
+          "files": 5,
+          "add": 335,
+          "del": 0,
+          "net": 335
+        },
+        "production": {
+          "files": 4,
+          "add": 77,
+          "del": 22,
+          "net": 55
+        },
+        "tests": {
+          "files": 5,
+          "add": 324,
+          "del": 0,
+          "net": 324
+        },
+        "config_locale": {
+          "files": 2,
+          "add": 8,
+          "del": 0,
+          "net": 8
+        }
+      },
+      "productionNet": 55,
+      "testsNet": 324,
+      "allCodeNet": 379
+    },
+    {
+      "stage": "followup-252",
+      "issue": 252,
+      "prs": [
+        255
+      ],
+      "commits": [
+        "402099d8"
+      ],
+      "note": "recall injection budget/dedupe + ONNX rerank concurrency",
+      "categories": {
+        "evidence_docs": {
+          "files": 13,
+          "add": 7775,
+          "del": 0,
+          "net": 7775
+        },
+        "production": {
+          "files": 4,
+          "add": 117,
+          "del": 2,
+          "net": 115
+        },
+        "tests": {
+          "files": 1,
+          "add": 82,
+          "del": 0,
+          "net": 82
+        }
+      },
+      "productionNet": 115,
+      "testsNet": 82,
+      "allCodeNet": 197
+    },
+    {
+      "stage": "followup-256",
+      "issue": 256,
+      "prs": [
+        257
+      ],
+      "commits": [
+        "053cc018"
+      ],
+      "note": "same-topic preferences document supersede",
+      "categories": {
+        "evidence_docs": {
+          "files": 19,
+          "add": 2206,
+          "del": 0,
+          "net": 2206
+        },
+        "tests": {
+          "files": 3,
+          "add": 236,
+          "del": 0,
+          "net": 236
+        },
+        "production": {
+          "files": 2,
+          "add": 293,
+          "del": 3,
+          "net": 290
+        }
+      },
+      "productionNet": 290,
+      "testsNet": 236,
+      "allCodeNet": 526
+    }
+  ],
+  "followupGrandTotal": {
+    "production": {
+      "files": 18,
+      "add": 577,
+      "del": 66,
+      "net": 511
+    },
+    "tests": {
+      "files": 11,
+      "add": 775,
+      "del": 0,
+      "net": 775
+    },
+    "fixtures_goldens": {
+      "files": 0,
+      "add": 0,
+      "del": 0,
+      "net": 0
+    },
+    "evidence_docs": {
+      "files": 49,
+      "add": 16941,
+      "del": 0,
+      "net": 16941
+    },
+    "config_locale": {
+      "files": 2,
+      "add": 8,
+      "del": 0,
+      "net": 8
+    },
+    "other": {
+      "files": 0,
+      "add": 0,
+      "del": 0,
+      "net": 0
+    }
+  },
+  "h1h8PlusFollowups": {
+    "production": {
+      "files": 186,
+      "add": 11827,
+      "del": 7757,
+      "net": 4070
+    },
+    "tests": {
+      "files": 184,
+      "add": 5701,
+      "del": 11102,
+      "net": -5401
+    },
+    "fixtures_goldens": {
+      "files": 17,
+      "add": 3098,
+      "del": 3362,
+      "net": -264
+    },
+    "evidence_docs": {
+      "files": 291,
+      "add": 71100,
+      "del": 146,
+      "net": 70954
+    },
+    "config_locale": {
+      "files": 15,
+      "add": 65,
+      "del": 19,
+      "net": 46
+    },
+    "other": {
+      "files": 0,
+      "add": 0,
+      "del": 0,
+      "net": 0
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "methodology": "workbench/server + workbench/src; .ts/.tsx/.js/.jsx/.mjs/.cjs; exclude tests/testing/.test.*/.spec.*/.node-test.*/.d.ts/locales/locale/generated/third_party/node_modules/dist; wc -l newline count",
+  "files": 3158,
+  "loc": 500654,
+  "byArea": {
+    "server": {
+      "files": 1868,
+      "loc": 332542
+    },
+    "src": {
+      "files": 1290,
+      "loc": 168112
+    }
+  }
+}

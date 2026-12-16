@@ -1,0 +1,4926 @@
+{
+  "generatedAt": "2026-12-16T22:44:44.705Z",
+  "base": "6962612 (spec v4 baseline main)",
+  "head": "053cc01823d3ee9fe24b488d780642cd1b2919fe",
+  "classification": {
+    "production": "workbench/{server,src,shared,electron,scripts} non-test code + workbench/package.json + electron-builder.yml",
+    "tests": "test/spec/node-test files and tests/testing dirs",
+    "fixtures_goldens": "workbench/evals, workbench/contracts, golden/contract JSON",
+    "evidence_docs": "ai-docs/**, docs/**, *.md, server/memory/evidence",
+    "config_locale": "locales and other config/lock files",
+    "other": "outside workbench"
+  },
+  "stages": [
+    {
+      "stage": "H1",
+      "issue": 229,
+      "prs": [
+        239,
+        240,
+        241
+      ],
+      "commits": [
+        "67d0ccdd",
+        "374cb57b",
+        "77a4c298"
+      ],
+      "categories": {
+        "tests": {
+          "files": 21,
+          "add": 271,
+          "del": 51,
+          "net": 220
+        },
+        "production": {
+          "files": 12,
+          "add": 52,
+          "del": 71,
+          "net": -19
+        },
+        "evidence_docs": {
+          "files": 16,
+          "add": 5065,
+          "del": 44,
+          "net": 5021
+        }
+      },
+      "productionNet": -19,
+      "testsNet": 220,
+      "allCodeNet": 201
+    },
+    {
+      "stage": "H2",
+      "issue": 230,
+      "prs": [
+        238
+      ],
+      "commits": [
+        "29ce16e3"
+      ],
+      "categories": {
+        "tests": {
+          "files": 9,
+          "add": 1990,
+          "del": 0,
+          "net": 1990
+        },
+        "production": {
+          "files": 9,
+          "add": 1941,
+          "del": 0,
+          "net": 1941
+        },
+        "evidence_docs": {
+          "files": 6,
+          "add": 212,
+          "del": 0,
+          "net": 212
+        }
+      },
+      "productionNet": 1941,
+      "testsNet": 1990,
+      "allCodeNet": 3931
+    },
+    {
+      "stage": "H4",
+      "issue": 232,
+      "prs": [
+        242
+      ],
+      "commits": [
+        "2b6ce984"
+      ],
+      "categories": {
+        "evidence_docs": {
+          "files": 18,
+          "add": 7429,
+          "del": 0,
+          "net": 7429
+        },
+        "production": {
+          "files": 2,
+          "add": 1267,
+          "del": 0,
+          "net": 1267
+        },
+        "tests": {
+          "files": 1,
+          "add": 289,
+          "del": 0,
+          "net": 289
+        }
+      },
+      "productionNet": 1267,
+      "testsNet": 289,
+      "allCodeNet": 1556
+    },
+    {
+      "stage": "H3",
+      "issue": 231,
+      "prs": [
+        244
+      ],
+      "commits": [
+        "85fc47b1"
+      ],
+      "categories": {
+        "evidence_docs": {
+          "files": 26,
+          "add": 3543,
+          "del": 0,
+          "net": 3543
+        },
+        "production": {
+          "files": 11,
+          "add": 3298,
+          "del": 0,
+          "net": 3298
+        },
+        "tests": {
+          "files": 4,
+          "add": 797,
+          "del": 0,
+          "net": 797
+        }
+      },
+      "productionNet": 3298,
+      "testsNet": 797,
+      "allCodeNet": 4095
+    },
+    {
+      "stage": "H5",
+      "issue": 233,
+      "prs": [
+        245
+      ],
+      "commits": [
+        "c352d416"
+      ],
+      "categories": {
+        "evidence_docs": {
+          "files": 69,
+          "add": 15479,
+          "del": 12,
+          "net": 15467
+        },
+        "fixtures_goldens": {
+          "files": 12,
+          "add": 1166,
+          "del": 1484,
+          "net": -318
+        },
+        "tests": {
+          "files": 93,
+          "add": 321,
+          "del": 9864,
+          "net": -9543
+        },
+        "production": {
+          "files": 71,
+          "add": 1311,
+          "del": 5672,
+          "net": -4361
+        },
+        "config_locale": {
+          "files": 11,
+          "add": 6,
+          "del": 18,
+          "net": -12
+        }
+      },
+      "productionNet": -4361,
+      "testsNet": -9543,
+      "allCodeNet": -14222
+    },
+    {
+      "stage": "H6",
+      "issue": 234,
+      "prs": [
+        246
+      ],
+      "commits": [
+        "a1e222c6"
+      ],
+      "categories": {
+        "evidence_docs": {
+          "files": 62,
+          "add": 12154,
+          "del": 0,
+          "net": 12154
+        },
+        "tests": {
+          "files": 6,
+          "add": 255,
+          "del": 131,
+          "net": 124
+        },
+        "production": {
+          "files": 13,
+          "add": 212,
+          "del": 228,
+          "net": -16
+        }
+      },
+      "productionNet": -16,
+      "testsNet": 124,
+      "allCodeNet": 108
+    },
+    {
+      "stage": "H7",
+      "issue": 235,
+      "prs": [
+        247
+      ],
+      "commits": [
+        "3abdb512"
+      ],
+      "categories": {
+        "evidence_docs": {
+          "files": 17,
+          "add": 1658,
+          "del": 90,
+          "net": 1568
+        },
+        "fixtures_goldens": {
+          "files": 4,
+          "add": 984,
+          "del": 1014,
+          "net": -30
+        },
+        "production": {
+          "files": 41,
+          "add": 1582,
+          "del": 1717,
+          "net": -135
+        },
+        "tests": {
+          "files": 37,
+          "add": 908,
+          "del": 1055,
+          "net": -147
+        },
+        "config_locale": {
+          "files": 1,
+          "add": 47,
+          "del": 1,
+          "net": 46
+        }
+      },
+      "productionNet": -135,
+      "testsNet": -147,
+      "allCodeNet": -312
+    },
+    {
+      "stage": "H8",
+      "issue": 236,
+      "prs": [
+        248
+      ],
+      "commits": [
+        "64271699"
+      ],
+      "categories": {
+        "evidence_docs": {
+          "files": 28,
+          "add": 8619,
+          "del": 0,
+          "net": 8619
+        },
+        "config_locale": {
+          "files": 1,
+          "add": 4,
+          "del": 0,
+          "net": 4
+        },
+        "production": {
+          "files": 9,
+          "add": 1587,
+          "del": 3,
+          "net": 1584
+        },
+        "tests": {
+          "files": 2,
+          "add": 95,
+          "del": 1,
+          "net": 94
+        },
+        "fixtures_goldens": {
+          "files": 1,
+          "add": 948,
+          "del": 864,
+          "net": 84
+        }
+      },
+      "productionNet": 1584,
+      "testsNet": 94,
+      "allCodeNet": 1762
+    }
+  ],
+  "grandTotal": {
+    "production": {
+      "files": 168,
+      "add": 11250,
+      "del": 7691,
+      "net": 3559
+    },
+    "tests": {
+      "files": 173,
+      "add": 4926,
+      "del": 11102,
+      "net": -6176
+    },
+    "fixtures_goldens": {
+      "files": 17,
+      "add": 3098,
+      "del": 3362,
+      "net": -264
+    },
+    "evidence_docs": {
+      "files": 242,
+      "add": 54159,
+      "del": 146,
+      "net": 54013
+    },
+    "config_locale": {
+      "files": 13,
+      "add": 57,
+      "del": 19,
+      "net": 38
+    },
+    "other": {
+      "files": 0,
+      "add": 0,
+      "del": 0,
+      "net": 0
+    }
+  },
+  "followups": [
+    {
+      "stage": "followup-250",
+      "issue": 250,
+      "prs": [
+        251
+      ],
+      "commits": [
+        "35fd0953"
+      ],
+      "note": "120ms turn memory budget + ONNX/64 rerank",
+      "categories": {
+        "evidence_docs": {
+          "files": 12,
+          "add": 6625,
+          "del": 0,
+          "net": 6625
+        },
+        "production": {
+          "files": 8,
+          "add": 90,
+          "del": 39,
+          "net": 51
+        },
+        "tests": {
+          "files": 2,
+          "add": 133,
+          "del": 0,
+          "net": 133
+        }
+      },
+      "productionNet": 51,
+      "testsNet": 133,
+      "allCodeNet": 184
+    },
+    {
+      "stage": "followup-253",
+      "issue": 253,
+      "prs": [
+        254
+      ],
+      "commits": [
+        "e196c431"
+      ],
+      "note": "clear Hindsight unavailable state + refresh",
+      "categories": {
+        "evidence_docs": {
+          "files": 5,
+          "add": 335,
+          "del": 0,
+          "net": 335
+        },
+        "production": {
+          "files": 4,
+          "add": 77,
+          "del": 22,
+          "net": 55
+        },
+        "tests": {
+          "files": 5,
+          "add": 324,
+          "del": 0,
+          "net": 324
+        },
+        "config_locale": {
+          "files": 2,
+          "add": 8,
+          "del": 0,
+          "net": 8
+        }
+      },
+      "productionNet": 55,
+      "testsNet": 324,
+      "allCodeNet": 379
+    },
+    {
+      "stage": "followup-252",
+      "issue": 252,
+      "prs": [
+        255
+      ],
+      "commits": [
+        "402099d8"
+      ],
+      "note": "recall injection budget/dedupe + ONNX rerank concurrency",
+      "categories": {
+        "evidence_docs": {
+          "files": 13,
+          "add": 7775,
+          "del": 0,
+          "net": 7775
+        },
+        "production": {
+          "files": 4,
+          "add": 117,
+          "del": 2,
+          "net": 115
+        },
+        "tests": {
+          "files": 1,
+          "add": 82,
+          "del": 0,
+          "net": 82
+        }
+      },
+      "productionNet": 115,
+      "testsNet": 82,
+      "allCodeNet": 197
+    },
+    {
+      "stage": "followup-256",
+      "issue": 256,
+      "prs": [
+        257
+      ],
+      "commits": [
+        "053cc018"
+      ],
+      "note": "same-topic preferences document supersede",
+      "categories": {
+        "evidence_docs": {
+          "files": 19,
+          "add": 2206,
+          "del": 0,
+          "net": 2206
+        },
+        "tests": {
+          "files": 3,
+          "add": 236,
+          "del": 0,
+          "net": 236
+        },
+        "production": {
+          "files": 2,
+          "add": 293,
+          "del": 3,
+          "net": 290
+        }
+      },
+      "productionNet": 290,
+      "testsNet": 236,
+      "allCodeNet": 526
+    }
+  ],
+  "followupGrandTotal": {
+    "production": {
+      "files": 18,
+      "add": 577,
+      "del": 66,
+      "net": 511
+    },
+    "tests": {
+      "files": 11,
+      "add": 775,
+      "del": 0,
+      "net": 775
+    },
+    "fixtures_goldens": {
+      "files": 0,
+      "add": 0,
+      "del": 0,
+      "net": 0
+    },
+    "evidence_docs": {
+      "files": 49,
+      "add": 16941,
+      "del": 0,
+      "net": 16941
+    },
+    "config_locale": {
+      "files": 2,
+      "add": 8,
+      "del": 0,
+      "net": 8
+    },
+    "other": {
+      "files": 0,
+      "add": 0,
+      "del": 0,
+      "net": 0
+    }
+  },
+  "h1h8PlusFollowups": {
+    "production": {
+      "files": 186,
+      "add": 11827,
+      "del": 7757,
+      "net": 4070
+    },
+    "tests": {
+      "files": 184,
+      "add": 5701,
+      "del": 11102,
+      "net": -5401
+    },
+    "fixtures_goldens": {
+      "files": 17,
+      "add": 3098,
+      "del": 3362,
+      "net": -264
+    },
+    "evidence_docs": {
+      "files": 291,
+      "add": 71100,
+      "del": 146,
+      "net": 70954
+    },
+    "config_locale": {
+      "files": 15,
+      "add": 65,
+      "del": 19,
+      "net": 46
+    },
+    "other": {
+      "files": 0,
+      "add": 0,
+      "del": 0,
+      "net": 0
+    }
+  },
+  "files": {
+    "H1": [
+      {
+        "path": "ai-docs/evidence/229/after-91467ac.json",
+        "add": 1008,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/229/after-b22aeb5.json",
+        "add": 1010,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/229/ai-docs-check.txt",
+        "add": 12,
+        "del": 12,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/229/attempts/positive-only.json",
+        "add": 1021,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/229/attempts/prohibition-basic.json",
+        "add": 1014,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/229/before-242ae17.json",
+        "add": 613,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/229/lint.txt",
+        "add": 2,
+        "del": 2,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/229/README.md",
+        "add": 17,
+        "del": 16,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/229/run-real-deepseek-first-turn.mjs",
+        "add": 195,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/229/targeted-tests.txt",
+        "add": 13,
+        "del": 13,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/229/typecheck.txt",
+        "add": 1,
+        "del": 1,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/server/bot-folder.test.ts",
+        "add": 3,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/bot-folder.ts",
+        "add": 4,
+        "del": 4,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/chief-of-staff.test.ts",
+        "add": 3,
+        "del": 3,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/chief-of-staff.ts",
+        "add": 3,
+        "del": 3,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/default-bot.e2e.test.ts",
+        "add": 2,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/default-bot.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/engine-hints.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/host/linked-roster.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/host/turn-runner.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/index.test.ts",
+        "add": 12,
+        "del": 10,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/index.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/live-call.test.ts",
+        "add": 9,
+        "del": 8,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/live-call.ts",
+        "add": 3,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/live-fish.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/new-bot-defaults.e2e.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/peer-roster-owners.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/persona-guard.test.ts",
+        "add": 2,
+        "del": 2,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/prompt-cache-prefix.e2e.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/routes/bots-create-service.ts",
+        "add": 0,
+        "del": 6,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/setup-mode.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/setup-mode.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/setup-request.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/system-prompt.test.ts",
+        "add": 13,
+        "del": 7,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/system-prompt.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/testing/fixtures/real-souls.ts",
+        "add": 37,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/turn-prompt-budget.test.ts",
+        "add": 6,
+        "del": 5,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/lib/ready-bots.test.ts",
+        "add": 23,
+        "del": 6,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/lib/ready-bots.ts",
+        "add": 22,
+        "del": 40,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/locales/server-lines.test.ts",
+        "add": 0,
+        "del": 1,
+        "category": "tests"
+      }
+    ],
+    "H2": [
+      {
+        "path": "workbench/server/memory/chat.test.ts",
+        "add": 138,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/chat.ts",
+        "add": 137,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/evidence/H2-230/01-memory-contract-tests.txt",
+        "add": 58,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/server/memory/evidence/H2-230/02-negative-tests.txt",
+        "add": 15,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/server/memory/evidence/H2-230/03-typecheck-lint-repo.txt",
+        "add": 39,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/server/memory/evidence/H2-230/04-old-memory-regression.txt",
+        "add": 18,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/server/memory/evidence/H2-230/05-policy-purity-performance.txt",
+        "add": 21,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/server/memory/evidence/H2-230/06-net-code-ledger.txt",
+        "add": 61,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/server/memory/expiry.test.ts",
+        "add": 179,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/expiry.ts",
+        "add": 174,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/forget.test.ts",
+        "add": 185,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/http-client.test.ts",
+        "add": 109,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/http-client.ts",
+        "add": 292,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/index.ts",
+        "add": 8,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/negative.test.ts",
+        "add": 161,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/policy-performance.test.ts",
+        "add": 81,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/policy.test.ts",
+        "add": 281,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/policy.ts",
+        "add": 220,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/read.ts",
+        "add": 42,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/suppressed.ts",
+        "add": 142,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/tools.test.ts",
+        "add": 328,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/tools.ts",
+        "add": 705,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/types.ts",
+        "add": 221,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/testing/fake-hindsight.ts",
+        "add": 528,
+        "del": 0,
+        "category": "tests"
+      }
+    ],
+    "H4": [
+      {
+        "path": "ai-docs/evidence/232/raw/ai-docs-check.txt",
+        "add": 22,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/bank-config.json",
+        "add": 254,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/consolidation-reflect.json",
+        "add": 199,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/contract-api-smoke.json",
+        "add": 928,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/degradation-chat.json",
+        "add": 69,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/gateway-probes.json",
+        "add": 324,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/gateway.log",
+        "add": 47,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/health.json",
+        "add": 53,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/hindsight.log",
+        "add": 2402,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/lint.txt",
+        "add": 4,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/net-code-ledger.txt",
+        "add": 23,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/recall-latency-200.json",
+        "add": 216,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/retain-metadata-expires.json",
+        "add": 226,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/summary.json",
+        "add": 2389,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/typecheck.txt",
+        "add": 3,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/raw/unit-tests.txt",
+        "add": 10,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/README.md",
+        "add": 110,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/232/run-degradation-chat.mjs",
+        "add": 150,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/scripts/hindsight-smoke.ts",
+        "add": 950,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/hindsight/llm-gateway.test.ts",
+        "add": 289,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/hindsight/llm-gateway.ts",
+        "add": 317,
+        "del": 0,
+        "category": "production"
+      }
+    ],
+    "H3": [
+      {
+        "path": "ai-docs/evidence/231/make-fixture.ts",
+        "add": 7,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/ai-docs-check.txt",
+        "add": 24,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/archives-sha256.txt",
+        "add": 7,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/backup-create.json",
+        "add": 122,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/backup-sha256-check.txt",
+        "add": 4,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/backup-verify.json",
+        "add": 18,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/backup/memory-backup-20261216T010000Z.tar.zst",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/backup/memory-backup-20261216T010000Z.tar.zst.sha256",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/dry-run-manifest.json",
+        "add": 768,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/dry-run-report.json",
+        "add": 68,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/dry-run-suppressed.json",
+        "add": 6,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/hindsight-health-version.json",
+        "add": 28,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/hindsight-readback.json",
+        "add": 359,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/import-report.json",
+        "add": 844,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/import-summary.json",
+        "add": 466,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/lint.txt",
+        "add": 4,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/net-code-ledger.txt",
+        "add": 33,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/perf.json",
+        "add": 100,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/rollback-drill.json",
+        "add": 215,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/schema-check.json",
+        "add": 130,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/scripts-typecheck.txt",
+        "add": 2,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/tag-verify.txt",
+        "add": 9,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/typecheck.txt",
+        "add": 2,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/raw/unit-tests.txt",
+        "add": 68,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/README.md",
+        "add": 135,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/ROLLBACK-RUNBOOK.md",
+        "add": 52,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/231/validate-schema.py",
+        "add": 71,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/scripts/memory-backup.ts",
+        "add": 66,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/scripts/memory-legacy-probe.ts",
+        "add": 142,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/scripts/memory-migrate.ts",
+        "add": 108,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/scripts/memory-rollback-drill.ts",
+        "add": 246,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/http-client.ts",
+        "add": 48,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/migration/backup.test.ts",
+        "add": 138,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/migration/backup.ts",
+        "add": 447,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/migration/import.test.ts",
+        "add": 280,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/migration/import.ts",
+        "add": 467,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/migration/legacy.ts",
+        "add": 901,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/migration/migrate.test.ts",
+        "add": 293,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/migration/plan.ts",
+        "add": 430,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/migration/transfer.ts",
+        "add": 421,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/types.ts",
+        "add": 22,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/testing/memory-migration-fixture.ts",
+        "add": 86,
+        "del": 0,
+        "category": "tests"
+      }
+    ],
+    "H5": [
+      {
+        "path": "ai-docs/evidence/233/perf-baseline.ts",
+        "add": 39,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/ai-docs-check.txt",
+        "add": 24,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/backup-before-switch/memory-backup-20261216T020000Z.report.json",
+        "add": 122,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/backup-before-switch/memory-backup-20261216T020000Z.tar.zst",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/backup-before-switch/memory-backup-20261216T020000Z.tar.zst.sha256",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/backup-create.json",
+        "add": 125,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/backup-sha256.txt",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/backup-verify.json",
+        "add": 129,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/chat-retain.json",
+        "add": 198,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/commands.txt",
+        "add": 32,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/core-page.json",
+        "add": 47,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/degradation-chat.json",
+        "add": 81,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/disabled.json",
+        "add": 162,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/dry-run-report.json",
+        "add": 68,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/dry-run/archives/mem-scout--room-r1.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/dry-run/archives/mem-scout.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/dry-run/archives/user-owner.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/dry-run/archives/user-p_aaaaaaaaaaaaaaaaaaaaaa.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/dry-run/dry-run-report.json",
+        "add": 68,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/dry-run/manifest.json",
+        "add": 768,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/dry-run/suppressed.json",
+        "add": 6,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/e2e-tests-summary.txt",
+        "add": 17,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/expiry.json",
+        "add": 770,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/export-before-rollback.json",
+        "add": 133,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/bots.json",
+        "add": 6,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/config.json",
+        "add": 9,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/memory-capture-pending.json",
+        "add": 4,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/memory-journal/scout.ndjson",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/memory-upkeep.json",
+        "add": 4,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/messages.db",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/people/p_aaaaaaaaaaaaaaaaaaaaaa/about.json",
+        "add": 4,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/profile-learned.json",
+        "add": 18,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/workspaces/scout--room-r1/MEMORY.md",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/workspaces/scout/MEMORY.md",
+        "add": 7,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/workspaces/scout/memory/archive.md",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/workspaces/scout/memory/log/2026-12-13.md",
+        "add": 2,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/workspaces/scout/memory/scratch.txt",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/workspaces/scout/memory/threads/t-1.md",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/workspaces/scout/memory/travel.md",
+        "add": 9,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/fixture/workspaces/seed-bot/MEMORY.md",
+        "add": 5,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/forget.json",
+        "add": 186,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/gateway.log",
+        "add": 57,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/health.json",
+        "add": 41,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/hindsight.log",
+        "add": 6772,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/import-out/archives/mem-scout--room-r1.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/import-out/archives/mem-scout.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/import-out/archives/user-owner.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/import-out/archives/user-p_aaaaaaaaaaaaaaaaaaaaaa.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/import-out/dry-run-report.json",
+        "add": 68,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/import-out/import-report.json",
+        "add": 844,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/import-out/manifest.json",
+        "add": 768,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/import-out/suppressed.json",
+        "add": 6,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/inject.json",
+        "add": 4,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/lint.txt",
+        "add": 4,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/numstat.txt",
+        "add": 271,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/old-files-after-import.json",
+        "add": 66,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/old-files-after.json",
+        "add": 66,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/old-files-before.json",
+        "add": 66,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/old-files-diff.json",
+        "add": 6,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/perf-after-autorecall.json",
+        "add": 10,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/perf-before-autorecall.json",
+        "add": 10,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/preferences-document.json",
+        "add": 82,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/preflight-source-guards.txt",
+        "add": 54,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/reflect.json",
+        "add": 16,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/rollback-drill.json",
+        "add": 215,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/rollback-export/mem-scout--room-r1.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/rollback-export/mem-scout.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/rollback-export/user-owner.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/rollback-export/user-p_aaaaaaaaaaaaaaaaaaaaaa.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/runtime-data/hindsight/expiry-index.json",
+        "add": 12,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/runtime-data/hindsight/ledger.json",
+        "add": 4,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/runtime-data/hindsight/suppressed.json",
+        "add": 6,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/runtime.log",
+        "add": 251,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/summary.json",
+        "add": 325,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/switch-import.json",
+        "add": 844,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/timeout.json",
+        "add": 24,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/tools-recall-remember.json",
+        "add": 292,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/typecheck.txt",
+        "add": 2,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/raw/unit-tests.txt",
+        "add": 318,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/README.md",
+        "add": 123,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/run-degradation-chat.mjs",
+        "add": 158,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/233/run-h5-e2e.ts",
+        "add": 643,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/evals/dream/cases.json",
+        "add": 0,
+        "del": 224,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/evals/dream/live.test.ts",
+        "add": 0,
+        "del": 47,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/evals/dream/live.ts",
+        "add": 0,
+        "del": 57,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/evals/dream/run-dream.ts",
+        "add": 0,
+        "del": 64,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/evals/dream/score.test.ts",
+        "add": 0,
+        "del": 147,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/evals/dream/score.ts",
+        "add": 0,
+        "del": 99,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/evals/README.md",
+        "add": 1,
+        "del": 12,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/evals/runners/run-learned-skill-bench.test.ts",
+        "add": 3,
+        "del": 3,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/evals/runners/run-learned-skill-bench.ts",
+        "add": 3,
+        "del": 3,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/evals/tool-choice/cases.json",
+        "add": 1,
+        "del": 1,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/scripts/smoke-approval-modes.cjs",
+        "add": 2,
+        "del": 4,
+        "category": "production"
+      },
+      {
+        "path": "workbench/scripts/testing/ci-retry-list.json",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/scripts/testing/ci-retry-list.test.ts",
+        "add": 3,
+        "del": 3,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/scripts/testing/vitest-shard-weights.json",
+        "add": 0,
+        "del": 17,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/scripts/verify-qwen-models.ts",
+        "add": 1,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/{recall-disclosure.ts => memory/disclosure.ts}",
+        "add": 1,
+        "del": 1,
+        "category": "config_locale"
+      },
+      {
+        "path": "workbench/server/about-me.ts",
+        "add": 0,
+        "del": 73,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/acp-memory-model.e2e.test.ts",
+        "add": 0,
+        "del": 60,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/activity.ts",
+        "add": 4,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/agent-tool-policy.test.ts",
+        "add": 2,
+        "del": 2,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/agents-bridge-names.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/agents-bridge-switch.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/agents-bridge.e2e.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/bot-box/env.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/bot-link/far-side.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/bot-link/far-side.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/bot-visibility.e2e.test.ts",
+        "add": 3,
+        "del": 3,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/chief-of-staff.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/chief-of-staff.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/cjk-search.test.ts",
+        "add": 1,
+        "del": 61,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/config.ts",
+        "add": 9,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/delete-bot-memory.e2e.test.ts",
+        "add": 0,
+        "del": 60,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/digest.test.ts",
+        "add": 17,
+        "del": 41,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/digest.ts",
+        "add": 1,
+        "del": 10,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/drivers/agents-blank-arguments.ts",
+        "add": 2,
+        "del": 4,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/drivers/agents-bridge-wire.test.ts",
+        "add": 37,
+        "del": 37,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/drivers/agents-bridge.test.ts",
+        "add": 7,
+        "del": 9,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/drivers/agents-bridge.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/drivers/agents-call.test.ts",
+        "add": 1,
+        "del": 183,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/drivers/agents-call.ts",
+        "add": 67,
+        "del": 89,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/drivers/agents-catalog-goldens/antigravity-cli.tools-list.json",
+        "add": 69,
+        "del": 45,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/server/drivers/agents-catalog-goldens/bridged.profiles.json",
+        "add": 108,
+        "del": 108,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/server/drivers/agents-catalog-goldens/bridged.tools-list.json",
+        "add": 18,
+        "del": 27,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/server/drivers/agents-catalog-goldens/full.tools-list.json",
+        "add": 87,
+        "del": 72,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/server/drivers/agents-catalog-goldens/profiles.json",
+        "add": 242,
+        "del": 170,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/server/drivers/agents-catalog-wire.test.ts",
+        "add": 36,
+        "del": 36,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/drivers/agents-catalog.ts",
+        "add": 3,
+        "del": 59,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/drivers/agents-claude-defer.test.ts",
+        "add": 8,
+        "del": 8,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/drivers/agents-claude-defer.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/drivers/agents-options-card.test.ts",
+        "add": 3,
+        "del": 3,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/drivers/agents-proxy.test.ts",
+        "add": 75,
+        "del": 191,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/drivers/agents-tool-groups.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/drivers/agents-tool-groups.ts",
+        "add": 3,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/drivers/memory-search-text.ts",
+        "add": 0,
+        "del": 71,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/external-runtime.e2e.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/grok-move.test.ts",
+        "add": 0,
+        "del": 5,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/helper-model.e2e.test.ts",
+        "add": 0,
+        "del": 304,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/host/cloud-team-host.ts",
+        "add": 6,
+        "del": 6,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/delete-leftovers.many-uploads.test.ts",
+        "add": 0,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/host/delete-leftovers.test.ts",
+        "add": 2,
+        "del": 3,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/host/delete-leftovers.ts",
+        "add": 3,
+        "del": 7,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/lending-lifts.ts",
+        "add": 1,
+        "del": 6,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/outside-fence.test.ts",
+        "add": 2,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/host/outside-fence.ts",
+        "add": 1,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/outside-writes.ts",
+        "add": 2,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/person-preference.test.ts",
+        "add": 0,
+        "del": 39,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/host/person-preference.ts",
+        "add": 0,
+        "del": 40,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/room-turn-runner.ts",
+        "add": 8,
+        "del": 9,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/team-messages.ts",
+        "add": 1,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/turn-runner.ts",
+        "add": 8,
+        "del": 10,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/independent-threads-api.test.ts",
+        "add": 16,
+        "del": 22,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/index.test.ts",
+        "add": 11,
+        "del": 261,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/index.ts",
+        "add": 112,
+        "del": 224,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/learned-skill-prompts.test.ts",
+        "add": 8,
+        "del": 7,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/lending-memory-scan.test.ts",
+        "add": 0,
+        "del": 769,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/lending-memory.test.ts",
+        "add": 25,
+        "del": 621,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/lending-memory.ts",
+        "add": 3,
+        "del": 16,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/main-thread.e2e.test.ts",
+        "add": 3,
+        "del": 6,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-append-forgotten.test.ts",
+        "add": 0,
+        "del": 61,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-capture-calls.test.ts",
+        "add": 0,
+        "del": 509,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-capture-restart.e2e.test.ts",
+        "add": 0,
+        "del": 70,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-capture.ts",
+        "add": 0,
+        "del": 362,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory-dream-timeout.test.ts",
+        "add": 0,
+        "del": 65,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-dream.ts",
+        "add": 0,
+        "del": 224,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory-entries.test.ts",
+        "add": 0,
+        "del": 162,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-entries.ts",
+        "add": 0,
+        "del": 126,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory-entry-continuations.test.ts",
+        "add": 0,
+        "del": 62,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-evidence-repeat.e2e.test.ts",
+        "add": 0,
+        "del": 60,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-fact-checks.test.ts",
+        "add": 0,
+        "del": 52,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-fact-checks.ts",
+        "add": 0,
+        "del": 20,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory-forget-details.test.ts",
+        "add": 0,
+        "del": 40,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-forget.test.ts",
+        "add": 0,
+        "del": 60,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-forget.ts",
+        "add": 0,
+        "del": 124,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory-journal.test.ts",
+        "add": 0,
+        "del": 459,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-journal.ts",
+        "add": 0,
+        "del": 543,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory-layer.e2e.test.ts",
+        "add": 0,
+        "del": 171,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-move.test.ts",
+        "add": 0,
+        "del": 62,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-move.ts",
+        "add": 0,
+        "del": 70,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory-order.e2e.test.ts",
+        "add": 0,
+        "del": 126,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-organize.ts",
+        "add": 0,
+        "del": 90,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory-room-capture.e2e.test.ts",
+        "add": 0,
+        "del": 120,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-room-prompt.e2e.test.ts",
+        "add": 0,
+        "del": 55,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-routes.test.ts",
+        "add": 0,
+        "del": 206,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-store.opener.test.ts",
+        "add": 0,
+        "del": 38,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-store.test.ts",
+        "add": null,
+        "del": null,
+        "category": "tests",
+        "binary": true
+      },
+      {
+        "path": "workbench/server/memory-store.ts",
+        "add": 0,
+        "del": 343,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory-task-rules.test.ts",
+        "add": 0,
+        "del": 111,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-tidy.ts",
+        "add": 0,
+        "del": 140,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory-topic-corrections.test.ts",
+        "add": 0,
+        "del": 56,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-topics.ts",
+        "add": 0,
+        "del": 188,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory-upkeep-lifecycle.test.ts",
+        "add": 0,
+        "del": 224,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-upkeep-writes.test.ts",
+        "add": 0,
+        "del": 159,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-upkeep.test.ts",
+        "add": 0,
+        "del": 1003,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-upkeep.ts",
+        "add": 0,
+        "del": 989,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/index.ts",
+        "add": 2,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/policy-performance.test.ts",
+        "add": 10,
+        "del": 5,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/policy.ts",
+        "add": 4,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/prompt.ts",
+        "add": 83,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/runtime-guard.ts",
+        "add": 4,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/runtime.ts",
+        "add": 597,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/threads.ts",
+        "add": 27,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/tool-definitions.ts",
+        "add": 79,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/tools.ts",
+        "add": 19,
+        "del": 81,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/message-db-memory-index.ts",
+        "add": 0,
+        "del": 17,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/message-db-sql.ts",
+        "add": 0,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/message-db.test.ts",
+        "add": 0,
+        "del": 25,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/message-db.ts",
+        "add": 0,
+        "del": 52,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/openai-tools.e2e.test.ts",
+        "add": 5,
+        "del": 11,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/org-library.test.ts",
+        "add": 0,
+        "del": 2,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/package-import.test.ts",
+        "add": 1,
+        "del": 4,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/package-import.ts",
+        "add": 1,
+        "del": 9,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/people-about.ts",
+        "add": 4,
+        "del": 4,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/persona-guard.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/presets.e2e.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/presets.test.ts",
+        "add": 2,
+        "del": 6,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/presets.ts",
+        "add": 2,
+        "del": 11,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/proactive-routines.e2e.test.ts",
+        "add": 3,
+        "del": 2,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/profile-learned.ts",
+        "add": 0,
+        "del": 170,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/profile-versions.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/recall-disclosure.test.ts",
+        "add": 0,
+        "del": 54,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/recall.test.ts",
+        "add": 0,
+        "del": 246,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/recall.ts",
+        "add": 0,
+        "del": 207,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/recent-work.e2e.test.ts",
+        "add": 2,
+        "del": 29,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/reply-behaviour.e2e.test.ts",
+        "add": 0,
+        "del": 147,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/routes/bot-memory.test.ts",
+        "add": 0,
+        "del": 297,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/routes/bot-memory.ts",
+        "add": 65,
+        "del": 269,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/bot-page.ts",
+        "add": 2,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/bot-patch-service.ts",
+        "add": 2,
+        "del": 3,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/bots-create-service.ts",
+        "add": 0,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/http-contract.json",
+        "add": 638,
+        "del": 614,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/server/routes/internal/checks.ts",
+        "add": 46,
+        "del": 40,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/internal/deps.ts",
+        "add": 2,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/internal/tools.ts",
+        "add": 41,
+        "del": 34,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/table.inventory.test.ts",
+        "add": 6,
+        "del": 3,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/setup-suggestions.ts",
+        "add": 2,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/shared-computers.e2e.test.ts",
+        "add": 3,
+        "del": 2,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/side-jobs.test.ts",
+        "add": 1,
+        "del": 95,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/spend-cap-api.test.ts",
+        "add": 0,
+        "del": 308,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/store.test.ts",
+        "add": 0,
+        "del": 49,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/store.ts",
+        "add": 0,
+        "del": 6,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/teammate-lines.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/testing/fake-acp-cli.ts",
+        "add": 2,
+        "del": 2,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/testing/lending-memory-reference.ts",
+        "add": 0,
+        "del": 351,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/thread-memory.e2e.test.ts",
+        "add": 0,
+        "del": 153,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/thread-notes.test.ts",
+        "add": 0,
+        "del": 256,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/thread-notes.ts",
+        "add": 0,
+        "del": 263,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/thread-search-short-terms.e2e.test.ts",
+        "add": 0,
+        "del": 41,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/thread-search-short-terms.test.ts",
+        "add": 0,
+        "del": 39,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/tool-list-budget.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/turn-outcome.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/turn-prompt-budget.test.ts",
+        "add": 3,
+        "del": 3,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/unified-diff.ts",
+        "add": 67,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/workspace-links.test.ts",
+        "add": 0,
+        "del": 68,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/workspace.test.ts",
+        "add": 0,
+        "del": 756,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/workspace.ts",
+        "add": 14,
+        "del": 605,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/NewBotDialog.tsx",
+        "add": 3,
+        "del": 15,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/lib/bot-presets.test.ts",
+        "add": 2,
+        "del": 2,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/lib/create-configured-bot.test.ts",
+        "add": 6,
+        "del": 15,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/lib/create-configured-bot.ts",
+        "add": 1,
+        "del": 8,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/locales/de.json",
+        "add": 0,
+        "del": 1,
+        "category": "config_locale"
+      },
+      {
+        "path": "workbench/src/locales/en.json",
+        "add": 5,
+        "del": 1,
+        "category": "config_locale"
+      },
+      {
+        "path": "workbench/src/locales/id.json",
+        "add": 0,
+        "del": 1,
+        "category": "config_locale"
+      },
+      {
+        "path": "workbench/src/locales/it.json",
+        "add": 0,
+        "del": 1,
+        "category": "config_locale"
+      },
+      {
+        "path": "workbench/src/locales/ja.json",
+        "add": 0,
+        "del": 1,
+        "category": "config_locale"
+      },
+      {
+        "path": "workbench/src/locales/pt-br.json",
+        "add": 0,
+        "del": 1,
+        "category": "config_locale"
+      },
+      {
+        "path": "workbench/src/locales/source-hashes.json",
+        "add": 0,
+        "del": 8,
+        "category": "config_locale"
+      },
+      {
+        "path": "workbench/src/locales/th.json",
+        "add": 0,
+        "del": 1,
+        "category": "config_locale"
+      },
+      {
+        "path": "workbench/src/locales/zh-tw.json",
+        "add": 0,
+        "del": 1,
+        "category": "config_locale"
+      },
+      {
+        "path": "workbench/src/locales/zh.json",
+        "add": 0,
+        "del": 1,
+        "category": "config_locale"
+      }
+    ],
+    "H6": [
+      {
+        "path": "ai-docs/evidence/234/legacy-readback.ts",
+        "add": 78,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/a1-team-dual-layer.json",
+        "add": 272,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/a2-disabled.json",
+        "add": 59,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/a3-degradation.json",
+        "add": 87,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/ai-docs-check.txt",
+        "add": 22,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/chat-perf.json",
+        "add": 3431,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/commands.txt",
+        "add": 36,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/gateway.log",
+        "add": 114,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/health.json",
+        "add": 41,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/hindsight.log",
+        "add": 46,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/lint.txt",
+        "add": 2,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/mem-h6-s5-roundtrip.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/numstat.txt",
+        "add": 88,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/p1-perf-autorecall.json",
+        "add": 19,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-before-autorecall.json",
+        "add": 10,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-dry-run/archives/mem-scout--room-r1.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-dry-run/archives/mem-scout.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-dry-run/archives/user-owner.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-dry-run/archives/user-p_aaaaaaaaaaaaaaaaaaaaaa.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-dry-run/dry-run-report.json",
+        "add": 68,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-dry-run/manifest.json",
+        "add": 768,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-dry-run/suppressed.json",
+        "add": 6,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/bots.json",
+        "add": 6,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/config.json",
+        "add": 9,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/memory-capture-pending.json",
+        "add": 4,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/memory-journal/scout.ndjson",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/memory-upkeep.json",
+        "add": 4,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/messages.db",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/people/p_aaaaaaaaaaaaaaaaaaaaaa/about.json",
+        "add": 4,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/profile-learned.json",
+        "add": 18,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/workspaces/scout--room-r1/MEMORY.md",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/workspaces/scout/MEMORY.md",
+        "add": 7,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/workspaces/scout/memory/archive.md",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/workspaces/scout/memory/log/2026-12-13.md",
+        "add": 2,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/workspaces/scout/memory/scratch.txt",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/workspaces/scout/memory/threads/t-1.md",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/workspaces/scout/memory/travel.md",
+        "add": 9,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-fixture/workspaces/seed-bot/MEMORY.md",
+        "add": 5,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-import-out/archives/mem-scout--room-r1.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-import-out/archives/mem-scout.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-import-out/archives/user-owner.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-import-out/archives/user-p_aaaaaaaaaaaaaaaaaaaaaa.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-import-out/dry-run-report.json",
+        "add": 68,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-import-out/import-report.json",
+        "add": 844,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-import-out/manifest.json",
+        "add": 768,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/perf-import-out/suppressed.json",
+        "add": 6,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/rollback-closed-loop-export/mem-scout.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/rollback-closed-loop-export/user-owner.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/rollback-closed-loop-tests.txt",
+        "add": 21,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/rollback-closed-loop.json",
+        "add": 256,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/runtime-data/a3-dead/hindsight/suppressed.json",
+        "add": 7,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/runtime-data/s3-3/hindsight/expiry-index.json",
+        "add": 7,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/runtime-data/s4-solo-4/hindsight/ledger.json",
+        "add": 3,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/runtime-data/s5/hindsight/suppressed.json",
+        "add": 6,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/runtime-data/s6a-7/hindsight/suppressed.json",
+        "add": 6,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/runtime.log",
+        "add": 501,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/s1-preference.json",
+        "add": 213,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/s2-change-mind.json",
+        "add": 194,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/s3-expiry.json",
+        "add": 482,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/s4-thread-isolation.json",
+        "add": 209,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/s5-forget.json",
+        "add": 343,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/s6-about-preferences.json",
+        "add": 76,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/static-guards.json",
+        "add": 13,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/summary.json",
+        "add": 340,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/test-duration.json",
+        "add": 42,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/tests.json",
+        "add": 197,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/tests.txt",
+        "add": 11,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/typecheck-build.txt",
+        "add": 0,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/typecheck-server.txt",
+        "add": 0,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/unit-tests.txt",
+        "add": 214,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/raw/user-p_O30rWcJbr-wqgNAZDY_c_r-roundtrip.zip",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/234/README.md",
+        "add": 195,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/run-h6-chat-perf.ts",
+        "add": 372,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/run-h6-e2e.ts",
+        "add": 1077,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/234/run-rollback-drill.ts",
+        "add": 463,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/server/bot-api.e2e.test.ts",
+        "add": 2,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/host/cloud-team-host.ts",
+        "add": 3,
+        "del": 3,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/room-turn-runner.ts",
+        "add": 4,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/turn-runner.ts",
+        "add": 18,
+        "del": 7,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/index.ts",
+        "add": 2,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/chat.ts",
+        "add": 1,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/policy-performance.test.ts",
+        "add": 12,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/prompt.ts",
+        "add": 3,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/runtime.test.ts",
+        "add": 221,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/runtime.ts",
+        "add": 155,
+        "del": 33,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/types.ts",
+        "add": 2,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/message-db.test.ts",
+        "add": 7,
+        "del": 110,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/message-db.ts",
+        "add": 1,
+        "del": 165,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/bot-memory.ts",
+        "add": 17,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/internal/checks.ts",
+        "add": 1,
+        "del": 4,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/internal/tools.ts",
+        "add": 2,
+        "del": 4,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/shared-user-profile.e2e.test.ts",
+        "add": 4,
+        "del": 4,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/system-prompt.test.ts",
+        "add": 9,
+        "del": 16,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/system-prompt.ts",
+        "add": 3,
+        "del": 5,
+        "category": "production"
+      }
+    ],
+    "H7": [
+      {
+        "path": "ai-docs/evidence/235/raw/ai-docs-check.txt",
+        "add": 22,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/baseline-build.txt",
+        "add": 524,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/baseline-focused-test.txt",
+        "add": 19,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/baseline-memory-test.txt",
+        "add": 19,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/baseline-typecheck.txt",
+        "add": 3,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/build.txt",
+        "add": 524,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/focused-tests.txt",
+        "add": 19,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/grep-legacy.txt",
+        "add": 42,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/i18n-check.txt",
+        "add": 19,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/lint.txt",
+        "add": 2,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/memory-tests.txt",
+        "add": 19,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/numstat.txt",
+        "add": 78,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/typecheck-build.txt",
+        "add": 3,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/typecheck-server.txt",
+        "add": 3,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/raw/ui-admin-tests.txt",
+        "add": 158,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/235/README.md",
+        "add": 120,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/checks.json",
+        "add": 84,
+        "del": 90,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/contracts/golden/coverage.json",
+        "add": 1,
+        "del": 1,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/contracts/golden/wire.json",
+        "add": 1,
+        "del": 1,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/scripts/ci-scope.mjs",
+        "add": 1,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/app-settings/registry-bots.ts",
+        "add": 0,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/delta-context.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/digest.test.ts",
+        "add": 1,
+        "del": 2,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/digest.ts",
+        "add": 0,
+        "del": 3,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/drivers/openrouter-free.test.ts",
+        "add": 0,
+        "del": 142,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/host/cloud-team-host.ts",
+        "add": 6,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/conversation-folder-cleanup.test.ts",
+        "add": 0,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/host/conversation-folder-cleanup.ts",
+        "add": 1,
+        "del": 13,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/delete-leftovers.test.ts",
+        "add": 2,
+        "del": 2,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/host/delete-leftovers.ts",
+        "add": 0,
+        "del": 7,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/room-transcript.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/independent-threads-api.test.ts",
+        "add": 2,
+        "del": 2,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/index.test.ts",
+        "add": 14,
+        "del": 9,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/index.ts",
+        "add": 6,
+        "del": 5,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/lending-memory-worker.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/lending-memory.ts",
+        "add": 9,
+        "del": 26,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/admin.test.ts",
+        "add": 126,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/admin.ts",
+        "add": 394,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/cleanup.test.ts",
+        "add": 81,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/http-client.ts",
+        "add": 43,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/migration/legacy-backup.test.ts",
+        "add": 65,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/migration/legacy-backup.ts",
+        "add": 105,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/runtime.ts",
+        "add": 15,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/moved-paths-repair.test.ts",
+        "add": 11,
+        "del": 7,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/moved-paths-repair.ts",
+        "add": 0,
+        "del": 11,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/new-bot-defaults.e2e.test.ts",
+        "add": 3,
+        "del": 2,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/people-about.ts",
+        "add": 5,
+        "del": 11,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/presets.e2e.test.ts",
+        "add": 2,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/routes/bot-memory.test.ts",
+        "add": 196,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/routes/bot-memory.ts",
+        "add": 253,
+        "del": 85,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/bot-patch-service.ts",
+        "add": 0,
+        "del": 3,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/bot-patch.test.ts",
+        "add": 9,
+        "del": 15,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/routes/bot-patch.ts",
+        "add": 5,
+        "del": 24,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/http-contract.json",
+        "add": 948,
+        "del": 978,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/server/routes/me.ts",
+        "add": 8,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/table.inventory.test.ts",
+        "add": 17,
+        "del": 16,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/shared-user-profile.e2e.test.ts",
+        "add": 4,
+        "del": 4,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/side-jobs.ts",
+        "add": 0,
+        "del": 72,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/testing/fake-hindsight.ts",
+        "add": 16,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/thread-title-regenerate.e2e.test.ts",
+        "add": 0,
+        "del": 2,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/today.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/workspace-backup-team-private.ts",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/workspace.ts",
+        "add": 1,
+        "del": 6,
+        "category": "production"
+      },
+      {
+        "path": "workbench/shared/digest.ts",
+        "add": 0,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/shared/memory-model.ts",
+        "add": 0,
+        "del": 19,
+        "category": "production"
+      },
+      {
+        "path": "workbench/shared/wire-contract.json",
+        "add": 34,
+        "del": 34,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/shared/wire.ts",
+        "add": 1,
+        "del": 5,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/AboutMeSettings.test.ts",
+        "add": 8,
+        "del": 5,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/components/AboutMeSettings.tsx",
+        "add": 88,
+        "del": 88,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/bot-panel/HeavyBotRow.dom.test.ts",
+        "add": 9,
+        "del": 15,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/components/bot-panel/HeavyBotRow.tsx",
+        "add": 5,
+        "del": 25,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/bot-panel/Keeps.dom.test.ts",
+        "add": 2,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/components/bot-panel/Keeps.tsx",
+        "add": 16,
+        "del": 5,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/bot-panel/memory-notes.test.ts",
+        "add": 0,
+        "del": 26,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/components/bot-panel/memory-notes.ts",
+        "add": 0,
+        "del": 45,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/bot-panel/MemoryPage.dom.test.ts",
+        "add": 0,
+        "del": 135,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/components/bot-panel/MemoryPage.team.test.ts",
+        "add": 0,
+        "del": 110,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/components/bot-panel/MemoryText.tsx",
+        "add": 0,
+        "del": 124,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/bot-panel/pages.tsx",
+        "add": 7,
+        "del": 74,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/bot-panel/SoulChanges.dom.test.ts",
+        "add": 2,
+        "del": 2,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/components/bot-panel/SoulChanges.tsx",
+        "add": 40,
+        "del": 5,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/bot-panel/use-memory-doc.ts",
+        "add": 0,
+        "del": 63,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/bot-settings/MemoryModelSetting.dom.test.ts",
+        "add": 0,
+        "del": 70,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/components/bot-settings/MemoryModelSetting.tsx",
+        "add": 0,
+        "del": 68,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/bot-settings/MemorySection.dom.test.ts",
+        "add": 284,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/components/bot-settings/MemorySection.test.ts",
+        "add": 0,
+        "del": 221,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/components/bot-settings/MemorySection.tsx",
+        "add": 401,
+        "del": 648,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/bot-settings/use-memory-upkeep-status.ts",
+        "add": 0,
+        "del": 34,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/BotSettingsDialog.simple.test.ts",
+        "add": 11,
+        "del": 38,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/components/DigestChip.test.ts",
+        "add": 5,
+        "del": 7,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/components/DigestChip.tsx",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/GrokMoveDialog.test.ts",
+        "add": 11,
+        "del": 11,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/lib/control-scale.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/lib/grok-move.test.ts",
+        "add": 23,
+        "del": 42,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/lib/grok-move.ts",
+        "add": 7,
+        "del": 10,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/lib/memory.test.ts",
+        "add": 0,
+        "del": 163,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/lib/memory.ts",
+        "add": 161,
+        "del": 225,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/locales/en.json",
+        "add": 47,
+        "del": 1,
+        "category": "config_locale"
+      },
+      {
+        "path": "workbench/src/state/bot-patch-queue.ts",
+        "add": 0,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/state/store.tsx",
+        "add": 1,
+        "del": 1,
+        "category": "production"
+      }
+    ],
+    "H8": [
+      {
+        "path": "ai-docs/evidence/236/raw/ai-docs-check.json",
+        "add": 4726,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/ai-docs-check.txt",
+        "add": 23,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/build-dmg-zip.log",
+        "add": 20,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/build-mac-dir.log",
+        "add": 640,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/clean-mac/clean-mac-summary.json",
+        "add": 520,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/clean-mac/clean-mac-tests.json",
+        "add": 223,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/clean-mac/clean-mac-turns.json",
+        "add": 221,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/clean-mac/helper-log-sanitized.txt",
+        "add": 117,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/clean-mac/loopback-listeners.txt",
+        "add": 6,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/clean-mac/run.log",
+        "add": 100,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/clean-mac/server.log",
+        "add": 817,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/codesign-identities.txt",
+        "add": 2,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/cross-platform-guards.txt",
+        "add": 41,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/dev-fallback.json",
+        "add": 60,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/dev-fallback.txt",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/host-metadata.txt",
+        "add": 7,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/i18n-check.txt",
+        "add": 20,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/lint.txt",
+        "add": 3,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/net-code-ledger.txt",
+        "add": 19,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/packaging-measurements.txt",
+        "add": 54,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/source-guards.txt",
+        "add": 87,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/typecheck-build.txt",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/typecheck-server.txt",
+        "add": 1,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/unit-tests.txt",
+        "add": 75,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/raw/vm-metadata.txt",
+        "add": 8,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/README.md",
+        "add": 181,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/run-clean-mac.mjs",
+        "add": 595,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/236/run-dev-fallback.mts",
+        "add": 51,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/electron-builder.yml",
+        "add": 4,
+        "del": 0,
+        "category": "config_locale"
+      },
+      {
+        "path": "workbench/package.json",
+        "add": 3,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/scripts/after-pack.mjs",
+        "add": 48,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/scripts/prepare-hindsight.mjs",
+        "add": 194,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/bot-box/env.test.ts",
+        "add": 1,
+        "del": 1,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/config.ts",
+        "add": 2,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/hindsight/helper.test.ts",
+        "add": 94,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/hindsight/helper.ts",
+        "add": 919,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/index.ts",
+        "add": 64,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/http-contract.json",
+        "add": 948,
+        "del": 864,
+        "category": "fixtures_goldens"
+      },
+      {
+        "path": "workbench/server/routes/memory-helper.ts",
+        "add": 140,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/MemoryHelperSettings.tsx",
+        "add": 215,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/settings/pages/DataPages.tsx",
+        "add": 2,
+        "del": 0,
+        "category": "production"
+      }
+    ]
+  },
+  "followupFiles": {
+    "followup-250": [
+      {
+        "path": "ai-docs/evidence/250/measure-recall.ts",
+        "add": 240,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/250/raw/ai-docs-check.txt",
+        "add": 22,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/250/raw/build-typecheck.txt",
+        "add": 0,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/250/raw/chat-perf.after.json",
+        "add": 2798,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/250/raw/chat-perf.before.json",
+        "add": 2798,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/250/raw/commands.txt",
+        "add": 34,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/250/raw/lint.txt",
+        "add": 2,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/250/raw/recall-latency.json",
+        "add": 99,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/250/raw/tests.txt",
+        "add": 16,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/250/raw/typecheck.txt",
+        "add": 0,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/250/README.md",
+        "add": 110,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/250/run-chat-perf.ts",
+        "add": 506,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/server/hindsight/helper.ts",
+        "add": 2,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/room-turn-runner.ts",
+        "add": 6,
+        "del": 4,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/turn-memory-wait.test.ts",
+        "add": 54,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/host/turn-memory-wait.ts",
+        "add": 32,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/turn-runner.ts",
+        "add": 9,
+        "del": 5,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/index.ts",
+        "add": 4,
+        "del": 3,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/http-client.ts",
+        "add": 19,
+        "del": 14,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/read.ts",
+        "add": 5,
+        "del": 3,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/runtime.ts",
+        "add": 13,
+        "del": 9,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/turn-read-budget.test.ts",
+        "add": 79,
+        "del": 0,
+        "category": "tests"
+      }
+    ],
+    "followup-253": [
+      {
+        "path": "ai-docs/evidence/253/raw/checks.txt",
+        "add": 102,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/253/raw/e2e-run.txt",
+        "add": 10,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/253/raw/helper-recovered.png",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/253/raw/helper-unavailable.png",
+        "add": null,
+        "del": null,
+        "category": "evidence_docs",
+        "binary": true
+      },
+      {
+        "path": "ai-docs/evidence/253/raw/memory-health-ui.json",
+        "add": 109,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/253/raw/unit-tests.txt",
+        "add": 50,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/253/README.md",
+        "add": 64,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/scripts/control-omb-core.ts",
+        "add": 7,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/scripts/control-omb.test.ts",
+        "add": 13,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory-health.ui.e2e.test.ts",
+        "add": 191,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/admin.test.ts",
+        "add": 7,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/admin.ts",
+        "add": 8,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/routes/bot-memory.test.ts",
+        "add": 50,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/routes/bot-memory.ts",
+        "add": 11,
+        "del": 2,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/components/bot-settings/MemorySection.dom.test.ts",
+        "add": 63,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/src/components/bot-settings/MemorySection.tsx",
+        "add": 51,
+        "del": 19,
+        "category": "production"
+      },
+      {
+        "path": "workbench/src/locales/en.json",
+        "add": 3,
+        "del": 0,
+        "category": "config_locale"
+      },
+      {
+        "path": "workbench/src/locales/zh.json",
+        "add": 5,
+        "del": 0,
+        "category": "config_locale"
+      }
+    ],
+    "followup-252": [
+      {
+        "path": "ai-docs/evidence/252/measure-recall.ts",
+        "add": 245,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/252/raw/ai-docs-check.txt",
+        "add": 22,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/252/raw/autorecall-200.json",
+        "add": 152,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/252/raw/chat-perf-summary.json",
+        "add": 497,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/252/raw/chat-perf.json",
+        "add": 6138,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/252/raw/commands.txt",
+        "add": 20,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/252/raw/lint.txt",
+        "add": 2,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/252/raw/source-copy-summary.json",
+        "add": 17,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/252/raw/tests.txt",
+        "add": 16,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/252/raw/typecheck-build.txt",
+        "add": 0,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/252/raw/typecheck.txt",
+        "add": 0,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/252/README.md",
+        "add": 110,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/252/run-chat-perf.ts",
+        "add": 556,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/server/hindsight/helper.ts",
+        "add": 1,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/host/turn-runner.ts",
+        "add": 9,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/prompt.ts",
+        "add": 7,
+        "del": 1,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/recall-inject.test.ts",
+        "add": 82,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/recall-inject.ts",
+        "add": 100,
+        "del": 0,
+        "category": "production"
+      }
+    ],
+    "followup-256": [
+      {
+        "path": "ai-docs/evidence/256/raw/ai-docs-check.txt",
+        "add": 22,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/commands.txt",
+        "add": 28,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/e2e-console.txt",
+        "add": 4,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/gateway.log",
+        "add": 37,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/health.json",
+        "add": 41,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/hindsight.log",
+        "add": 50,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/lint.txt",
+        "add": 2,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/runtime.log",
+        "add": 50,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/s1-supersede.json",
+        "add": 225,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/s2-matrix.json",
+        "add": 300,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/s3-gates.json",
+        "add": 67,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/s4-disabled.json",
+        "add": 70,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/summary.json",
+        "add": 113,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/tests.json",
+        "add": 61,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/typecheck-build.txt",
+        "add": 0,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/typecheck-server.txt",
+        "add": 0,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/raw/unit-tests.txt",
+        "add": 520,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/README.md",
+        "add": 83,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "ai-docs/evidence/256/run-256-e2e.ts",
+        "add": 533,
+        "del": 0,
+        "category": "evidence_docs"
+      },
+      {
+        "path": "workbench/server/memory/preferences.test.ts",
+        "add": 105,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/preferences.ts",
+        "add": 247,
+        "del": 0,
+        "category": "production"
+      },
+      {
+        "path": "workbench/server/memory/runtime.test.ts",
+        "add": 55,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/tools.test.ts",
+        "add": 76,
+        "del": 0,
+        "category": "tests"
+      },
+      {
+        "path": "workbench/server/memory/tools.ts",
+        "add": 46,
+        "del": 3,
+        "category": "production"
+      }
+    ]
+  }
+}

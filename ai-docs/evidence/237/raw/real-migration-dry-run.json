@@ -1,0 +1,59 @@
+{
+  "summary": {
+    "banks": 4,
+    "documents": 46,
+    "facts": 398,
+    "memoryMdLines": 9,
+    "topics": 21,
+    "logs": 15,
+    "threadNotes": 1,
+    "archiveDocs": 0,
+    "aboutMe": 0,
+    "learned": 6,
+    "removed": 0,
+    "forgotten": 0,
+    "excludedFiles": 5,
+    "skippedFiles": 1
+  },
+  "manifestSha256": "3bfbaa2590f26b27b2db7f151abee2aef00092d1fd0af709e120a6307045bd67",
+  "suppressedSha256": "8b3ffd06eb6d85596f3198cc7df705ec57055cbea9ba19ecb75131e03461b022",
+  "selfCheck": {
+    "ok": true,
+    "banks": 4,
+    "documents": 46,
+    "facts": 398,
+    "differences": []
+  },
+  "dryRunTotalMs": 145,
+  "banks": [
+    {
+      "bank": "mem-bot-a",
+      "sha256": "eb596f5fa7597d85a3cfedb889984e2cfaefbf6e0f18710bf6e62af7ac31ee7a",
+      "bytes": 128694,
+      "documents": 11,
+      "facts": 182
+    },
+    {
+      "bank": "mem-bot-b",
+      "sha256": "65bb3605506e9790c0e041e3091f5de36490888f60a8d80ced52dec20b850b7e",
+      "bytes": 28626,
+      "documents": 7,
+      "facts": 71
+    },
+    {
+      "bank": "mem-bot-c",
+      "sha256": "b0cb4d71a8d081f4c4fac971a1fe709caeed3a2ad56e5ab502ff07890cde124f",
+      "bytes": 124234,
+      "documents": 22,
+      "facts": 139
+    },
+    {
+      "bank": "user-owner",
+      "sha256": "477ea4e19fa508cf2839018990bf3a971067ac236e1cfca3db900e93ce204a6b",
+      "bytes": 3973,
+      "documents": 6,
+      "facts": 6
+    }
+  ],
+  "sourceUnchangedWithinDryRun": true
+}

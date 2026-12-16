@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "ticket": 237,
+  "ranAt": "2026-12-16T22:59:59.469Z",
+  "mock": false,
+  "productCodeCommit": "053cc01823d3ee9fe24b488d780642cd1b2919fe",
+  "headless": true,
+  "desktopVisibleWindowOperations": 0,
+  "appPath": "[workspace]/t-237/workbench/release/mac-arm64/Workbench.app",
+  "checks": {
+    "coreMemoryPageOpened": true,
+    "healthOkShown": true,
+    "corePageRefreshShown": true,
+    "factSearchWorks": true,
+    "factEditWorks": true,
+    "factInvalidateWorks": true,
+    "factRestoreWorks": true,
+    "factDeleteWorks": true,
+    "documentEditWorks": true,
+    "documentDeleteWorks": true,
+    "documentCreateWorks": true,
+    "exportUiWorks": true,
+    "importUiWorks": true,
+    "aboutMeUiWorks": true,
+    "documentSearchWorks": true,
+    "helperUnavailableBadgeClear": true,
+    "helperUnavailableAlertClear": true,
+    "helperUnavailableOverview200": true,
+    "helperUnavailableRefreshButton": true,
+    "refreshWhileDownStaysExplicit": true,
+    "helperRecoveredToReadyAfterRefresh": true,
+    "helperUnavailableDeadEndpointClear": true,
+    "headlessNoDesktopOps": true,
+    "coreMemoryPageAllPass": true
+  },
+  "details": {
+    "helper": {
+      "state": "ready",
+      "helperKind": "bundle",
+      "hindsightVersion": "1.3.2",
+      "tokenConfigured": true
+    },
+    "openBot": {
+      "clicked": "profile",
+      "aria": "打开 Workbench 的资料"
+    },
+    "health": {
+      "attr": "ok",
+      "text": "Hindsight 已就绪"
+    },
+    "importInputNodeId": 691,
+    "screenshotHealthy": {
+      "path": "ai-docs/evidence/237/raw/final-ui-memory-healthy.png",
+      "bytes": 236311,
+      "sanitizedBeforeCapture": true
+    },
+    "helperStop": {
+      "httpStatus": 200,
+      "state": "stopped"
+    },
+    "helperUnavailableRealProcess": {
+      "healthAttr": "down",
+      "healthText": "Hindsight 记忆服务不可用",
+      "alertText": "Hindsight 记忆服务不可用请确认本地 Hindsight helper 已启动，然后刷新状态。",
+      "hasRefresh": true,
+      "coreUnavailableText": "Hindsight 记忆服务不可用",
+      "overviewStatus": 200,
+      "overviewHealth": {
+        "ok": false,
+        "error": "Hindsight memory is unavailable: fetch failed"
+      }
+    },
+    "screenshotHelperUnavailable": {
+      "path": "ai-docs/evidence/237/raw/final-ui-helper-unavailable.png",
+      "bytes": 213188,
+      "sanitizedBeforeCapture": true
+    },
+    "helperRestart": {
+      "httpStatus": 200,
+      "state": "ready",
+      "apiReady": true
+    },
+    "helperRecoveryClick": {
+      "panelStillOpen": true,
+      "reopened": false,
+      "attr": "down",
+      "hasRefresh": true
+    },
+    "helperRecovered": {
+      "healthAttr": "ok",
+      "healthText": "Hindsight 已就绪",
+      "alertCount": 0,
+      "coreBody": 254
+    },
+    "screenshotHelperRecovered": {
+      "path": "ai-docs/evidence/237/raw/final-ui-helper-recovered.png",
+      "bytes": 279853,
+      "sanitizedBeforeCapture": true
+    },
+    "helperUnavailableDeadEndpoint": {
+      "healthAttr": "down",
+      "healthText": "Hindsight 记忆服务不可用",
+      "alerts": [
+        "Hindsight 记忆服务不可用请确认本地 Hindsight helper 已启动，然后刷新状态。"
+      ],
+      "alertText": "Hindsight 记忆服务不可用请确认本地 Hindsight helper 已启动，然后刷新状态。",
+      "visibleAlerts": [
+        "Hindsight 记忆服务不可用请确认本地 Hindsight helper 已启动，然后刷新状态。"
+      ],
+      "expanded": "true",
+      "overviewStatus": 200,
+      "overviewHealth": {
+        "ok": false,
+        "error": "Hindsight memory is unavailable: fetch failed"
+      }
+    }
+  },
+  "status": "PASS"
+}

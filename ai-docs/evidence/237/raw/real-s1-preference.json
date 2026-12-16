@@ -1,0 +1,112 @@
+{
+  "bankSource": "real copy of migrated bot bank + user bank",
+  "probeFact": "（H9真实副本探针 S1）中文偏好：我最喜欢喝的茶是乌龙茶，尤其是清香型，不喝咖啡。",
+  "remembered": {
+    "ok": true,
+    "documentId": "bot:f8b64a5f2c7b6877"
+  },
+  "recall": {
+    "ok": true,
+    "resultCount": 16,
+    "containsOolong": true,
+    "resultHashes": [
+      "68f35df14a7727dabeb4fcd64ab679117189b569220dc98fd8fc127310b1db65",
+      "1ed247ca49571a1ce5f1c75198c15194d2251ad00ca0c754662f518b51df71f8",
+      "6c09ffb30ae8978aa02e34e3993dea8dd189052e751fb18985d994ae5565b8a8",
+      "d898831cd8bda6845d92e6857e55379397c5ab8483a47c9992f8ebcda5dfae48",
+      "4c77700e5277e6c064815d776fad8d1d3a58242aa769b9a7d7d6b9d3ff553ddd",
+      "93549c84f4dc6d211ac4d6424d87852bf7e588281d3e42c6840d5f75642c902c",
+      "334129636cb467fd6a3669289e3083e9d27638c8b4243441e8c701a7be3d9070",
+      "096e271381b809138052bf3af95e274efb8f20ccdc386317805c1735a1824534",
+      "3cee3532e0b9c9a4eff98a57afd2c36ce1c7ffac08e2b34403156c5e51074fee",
+      "ce5f69a6ab55ef5f6e575cc8351435a1611754d3b3db337a093c6d013ef65261",
+      "2423156f147bef5c35f5b4e3058cac25227e534b052187b1c831825fae0a8500",
+      "4e251c45a47c79000c544ab1d3038687ec2de331156845b9f153dfcfbf8ebd4e",
+      "02b9b2a274e0ce1a36d821d8d2b507c42c54eef89f0ab1e26607e5a534561e26",
+      "10409f5343dcc575dc4bf7012699969ab1cd53b2e5ba17a765cf0b161059f7c6",
+      "5d68e64ebdcb013abfdd9bfd83cd7bf824830e53a2adc63a8369b058a4ce5cd3",
+      "68bf6544072fa22693bdb5c948258a32ead8e1b54deecfed3e659b4bc34d86b2"
+    ]
+  },
+  "auto": {
+    "present": true,
+    "fenced": true,
+    "textLength": 738,
+    "textSha256": "5f6b538810176baec1d1c0aa11764195473f0317c21025ee9562358fa247c7b7"
+  },
+  "reflected": {
+    "ok": true,
+    "textLength": 258,
+    "textSha256": "2f38a6878ab9d5a453512e39fc88511bcd3ecb9d46a6c0151acd84ec0d2db5ee"
+  },
+  "requestAudit": {
+    "recallCount": 2,
+    "autoRecallCount": 2,
+    "memRecall": {
+      "query": "我最喜欢喝什么茶？",
+      "max_tokens": 1400,
+      "prefer_observations": true,
+      "query_timestamp": "2026-12-16T10:00:00.000Z",
+      "tag_groups": [
+        {
+          "or": [
+            {
+              "tags": [
+                "scope:bot"
+              ],
+              "match": "any_strict"
+            },
+            {
+              "tags": [
+                "scope:thread",
+                "tnote:t-s1"
+              ],
+              "match": "all_strict"
+            },
+            {
+              "tags": [
+                "scope:chat",
+                "chat:t-s1"
+              ],
+              "match": "all_strict"
+            }
+          ]
+        }
+      ],
+      "types": [
+        "world",
+        "experience",
+        "observation"
+      ]
+    },
+    "userRecall": {
+      "query": "我最喜欢喝什么茶？",
+      "max_tokens": 1000,
+      "prefer_observations": true,
+      "query_timestamp": "2026-12-16T10:00:00.000Z",
+      "tag_groups": [
+        {
+          "or": [
+            {
+              "tags": [
+                "scope:user"
+              ],
+              "match": "all_strict"
+            }
+          ]
+        }
+      ],
+      "types": [
+        "world",
+        "experience",
+        "observation"
+      ]
+    },
+    "autoQuerySha256": "ca21bd8cdfa2925d772d485f6cfe87551491792dd91f40ba62f9e659d0971d72"
+  },
+  "realFactRecall": {
+    "expectedFactSha256": "776afe12e252d1a85154b2f8548d3f0a4225f09df34a39993e77251e5f34fd90",
+    "resultCount": 2,
+    "matched": true
+  }
+}

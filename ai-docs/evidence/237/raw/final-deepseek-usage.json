@@ -1,0 +1,56 @@
+{
+  "requests": 86,
+  "responsesOk": 86,
+  "httpErrors": 0,
+  "networkErrors": 0,
+  "statuses": {
+    "200": 86
+  },
+  "promptTokens": 387814,
+  "completionTokens": 21346,
+  "cachedTokens": 330496,
+  "totalTokens": 409160,
+  "reasoningTokens": 12278,
+  "models": {
+    "deepseek-flash": {
+      "requests": 86,
+      "promptTokens": 387814,
+      "completionTokens": 21346,
+      "cachedTokens": 330496
+    }
+  },
+  "schemaRequests": 58,
+  "schemaParseSuccess": 55,
+  "schemaParseFailures": 3,
+  "schemaValidationSuccess": 55,
+  "schemaValidationFailures": 0,
+  "schemaFailureDetails": [
+    {
+      "finishReason": "stop",
+      "contentLength": 1499,
+      "hadChoices": true,
+      "contentLooksFenced": false
+    },
+    {
+      "finishReason": "stop",
+      "contentLength": 877,
+      "hadChoices": true,
+      "contentLooksFenced": false
+    },
+    {
+      "finishReason": "stop",
+      "contentLength": 368,
+      "hadChoices": true,
+      "contentLooksFenced": false
+    }
+  ],
+  "jsonObjectRequests": 27,
+  "jsonObjectParseSuccess": 27,
+  "streamingRequests": 0,
+  "repeatedBodyRequests": 1,
+  "retryLikeRequests": 1,
+  "failures": [],
+  "lastBodyHash": "c8eb552edcf36a08e78a81db5a1d1c8341ba9703703ec52fb3d1cc53a5c2b07a",
+  "lastBodyAt": 1797461806094,
+  "note": "captured from real Hindsight -> DeepSeek responses during this e2e run; bodies never stored; schemaParseSuccess validates JSON.parse of response_format json_schema content"
+}

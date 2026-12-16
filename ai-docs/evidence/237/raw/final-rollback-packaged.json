@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "ticket": 237,
+  "ranAt": "2026-12-16T22:49:27.771Z",
+  "mock": false,
+  "productCodeCommit": "053cc01823d3ee9fe24b488d780642cd1b2919fe",
+  "rtoBoundary": {
+    "oldTagArtifact": "old tag memory-v0-file-engine prebuilt packaged Workbench.app used as-is; RTO excludes time to rebuild the old tag from source",
+    "pre2cArtifact": "pre-2c package referenced when supplied; otherwise pre-2c source runtime path is recorded in scenarios.rollback2c.mode"
+  },
+  "packagedApps": {
+    "newEntry": "[workspace]/t-237/workbench/release/mac-arm64/Workbench.app/Contents/Resources/server/index.js",
+    "newRuntime": "[workspace]/t-237/workbench/release/mac-arm64/Workbench.app/Contents/MacOS/Workbench",
+    "oldEntry": "/tmp/omb-237-old-src/workbench/release/mac-arm64/Workbench.app/Contents/Resources/server/index.js",
+    "oldRuntime": "/tmp/omb-237-old-src/workbench/release/mac-arm64/Workbench.app/Contents/MacOS/Workbench",
+    "pre2cEntry": "/tmp/omb-237-pre2c-src/workbench/release/mac-arm64/Workbench.app/Contents/Resources/server/index.js",
+    "oldTag": "memory-v0-file-engine",
+    "oldCommit": "2b6ce9846f96fa561b7018c6bc9e84f28e0f78e6"
+  },
+  "rtoBudgetMs": 900000,
+  "checks": {
+    "rollback2aPass": true,
+    "rollback2bPass": true,
+    "rollback2cPass": true,
+    "realScaleBackupUsed": true,
+    "allRollbackPass": true
+  },
+  "scenarios": {
+    "rollback2a": {
+      "t0": "decision to rollback",
+      "totalMs": 3775,
+      "rtoBudgetMs": 900000,
+      "segmentsMs": {
+        "stopNewServerMs": 103,
+        "exportWindowWritesMs": 928,
+        "stopHindsightRemoveStoreMs": 1700,
+        "restoreAndShaVerifyMs": 238,
+        "copyBotsMetadataMs": 5,
+        "backfillMs": 0
+      },
+      "restore": {
+        "ok": true,
+        "restoredFiles": 49,
+        "restoredBytes": 111935494,
+        "hashChecked": 48,
+        "expectedFiles": 49,
+        "profileMerged": true
+      },
+      "oldPackagedServer": {
+        "healthStatus": 200,
+        "botFound": true,
+        "memoryQueryStatus": 200,
+        "memoryQueryBytes": 986
+      },
+      "export": {
+        "botDocs": 13,
+        "botBytes": 133073,
+        "userDocs": 8,
+        "userBytes": 8380
+      },
+      "records": {
+        "botFactsExpected": 2,
+        "botFactsMissing": 0,
+        "userFactsExpected": 1,
+        "userFactsMissing": 0,
+        "aboutMeMatches": true,
+        "lossRecords": 0
+      }
+    },
+    "rollback2b": {
+      "totalMs": 2648,
+      "segmentsMs": {
+        "stopNewServerMs": 102,
+        "exportBackfillMs": 929,
+        "restoreAndShaVerifyMs": 230,
+        "backfillMs": 1
+      },
+      "oldPackagedServer": {
+        "healthStatus": 200,
+        "memoryQueryStatus": 200,
+        "memoryQueryBytes": 994
+      },
+      "records": {
+        "botFactsExpected": 2,
+        "botFactsMissing": 0,
+        "userFactsExpected": 1,
+        "userFactsMissing": 0,
+        "aboutMeMatches": true,
+        "lossRecords": 0
+      },
+      "note": "2b: Hindsight read disabled in old tag code; old files restored/frozen from backup, window writes exported then backfilled"
+    },
+    "rollback2c": {
+      "mode": "pre2c-packaged-app",
+      "totalMs": 602,
+      "segmentsMs": {
+        "stopNewServerMs": 100,
+        "startPre2cPackagedMs": 478
+      },
+      "oldPackagedServer": {
+        "healthStatus": 200,
+        "botsCount": 1,
+        "memoryOverviewStatus": 200
+      },
+      "counts": {
+        "before": 182,
+        "after": 182
+      }
+    }
+  },
+  "backup": {
+    "archivePath": "/tmp/omb-237-final-backup/memory-backup-20261216T223902Z.tar.zst",
+    "archiveBytes": 19990953,
+    "archiveSha256": "be967729dd63f884a7c27c07eb06833f4711b5429faf6ef3c518a6932ec1fe49",
+    "files": 49,
+    "verifyOk": true
+  },
+  "status": "PASS",
+  "observationPeriod": {
+    "name": "§4.3 first-launch 48h rollback observation window (planned, NOT completed)",
+    "monitorOwner": "天一（主验）与用户本人；每日核对健康/指标与回滚触发条件",
+    "rollbackTriggers": [
+      "chat first-frame/client wall p95 degradation beyond H6 gate (>10% and >150ms vs baseline) for 3 consecutive 1h windows",
+      "memory tool unavailable/error rate >1% or auto-recall p95 >500ms for 3 consecutive windows",
+      "any secret leak or real memory corruption/data-loss incident",
+      "real-data hard scenario failure in post-release smoke"
+    ],
+    "backupRetention": "48h 观察期开始时另行从 live 生成一份新的预发布 H3 备份并保留至少 7 天（跨整个 48h 窗口不删除）；不是本轮已删除的测试副本/归档",
+    "signingScope": "H9 签字最多为预发布验收签认；48 小时观察期尚未走完，不得表述为已完成或直接对外发布"
+  }
+}

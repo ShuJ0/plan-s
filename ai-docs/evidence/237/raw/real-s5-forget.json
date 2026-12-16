@@ -1,0 +1,141 @@
+{
+  "bankSource": "real copy bot + user banks",
+  "termPresentInDetails": true,
+  "term": "琥珀鲸H9S5",
+  "probeFacts": {
+    "botFact": "（H9真实副本探针 S5）项目代号琥珀鲸H9S5，核心成员是阿澈。",
+    "botFact2": "（H9真实副本探针 S5）琥珀鲸H9S5项目在周三评审。",
+    "safeFact": "（H9真实副本探针 S5）安全事实：阿澈喜欢H9S5青柠茶。",
+    "userFact": "（H9真实副本探针 S5）用户说最喜欢琥珀鲸H9S5项目。",
+    "userSafeFact": "（H9真实副本探针 S5）用户偏好：晚上不看H9S5工作消息。"
+  },
+  "remembered": {
+    "r1": {
+      "ok": true,
+      "documentId": "bot:963cc9ce31fab9eb"
+    },
+    "r2": {
+      "ok": true
+    },
+    "rSafe": {
+      "ok": true
+    },
+    "userRemembered": {
+      "ok": true,
+      "documentId": "user:fact:e5f0c75bcf3a4e6b"
+    },
+    "userSafeRemembered": {
+      "ok": true
+    }
+  },
+  "observations": {
+    "botObs": true,
+    "safeObs": true
+  },
+  "page": {
+    "present": true,
+    "pageId": "kp-cf15c29720ce48df9b08a6b5b8a29564",
+    "beforeLen": 888
+  },
+  "beforeRecall": {
+    "ok": true,
+    "count": 20
+  },
+  "forget": {
+    "ok": true,
+    "verified": true,
+    "invalidatedMemories": 0,
+    "deletedDocuments": 3,
+    "refreshedBanks": 2
+  },
+  "factAfter": {
+    "state": "deleted"
+  },
+  "botDocAfter": {
+    "exists": false
+  },
+  "derived": {
+    "liveMention": false,
+    "userLive": false,
+    "pageHas": false,
+    "recallHas": false,
+    "recallJsonHasTerm": false,
+    "autoHas": false,
+    "promptHas": false,
+    "pageLen": 852
+  },
+  "reRemember": {
+    "ok": false,
+    "blocked": true
+  },
+  "chatBlocked": {
+    "blocked": [
+      "m-block"
+    ]
+  },
+  "suppressedStored": true,
+  "runtimeLogHasTerm": false,
+  "missionHasTerm": true,
+  "missionsContainTerm": false,
+  "suppressedAudit": {
+    "term": "琥珀鲸H9S5",
+    "allLogsTextHits": 0,
+    "memoryLogFilesScanned": 0,
+    "logBodyHasTerm": false,
+    "suppressedLedgerContainsTermByDesign": true,
+    "suppressedLedgerExcludedFromLogBodyScan": true,
+    "observationsScanned": 26,
+    "obsHasTerm": false,
+    "corePageHasTerm": false,
+    "botArchiveSourceHasTerm": false,
+    "botArchiveTargetHasTerm": false,
+    "userArchiveSourceHasTerm": false,
+    "userArchiveTargetHasTerm": false
+  },
+  "freshRuntimeBlocked": true,
+  "roundtrip": [
+    {
+      "source": "mem-h9-s5",
+      "target": "mem-h9-s5-h9rt",
+      "sourceDocuments": 2,
+      "targetDocuments": 2,
+      "sourceRawFacts": 2,
+      "targetRawFacts": 2,
+      "mismatches": 0,
+      "documentMismatches": 0,
+      "recallEqual": true,
+      "sourceRecallCount": 2,
+      "targetRecallCount": 2,
+      "sourceHasTerm": false,
+      "targetHasTerm": false,
+      "sourceArchiveHasTerm": false,
+      "targetArchiveHasTerm": false,
+      "sourceTermPaths": [],
+      "targetTermPaths": [],
+      "sourceEntityResidue": [],
+      "targetEntityResidue": []
+    },
+    {
+      "source": "user-h9s5person",
+      "target": "user-h9s5person-h9rt",
+      "sourceDocuments": 7,
+      "targetDocuments": 7,
+      "sourceRawFacts": 7,
+      "targetRawFacts": 7,
+      "mismatches": 0,
+      "documentMismatches": 0,
+      "recallEqual": true,
+      "sourceRecallCount": 7,
+      "targetRecallCount": 7,
+      "sourceHasTerm": false,
+      "targetHasTerm": false,
+      "sourceArchiveHasTerm": false,
+      "targetArchiveHasTerm": false,
+      "sourceTermPaths": [],
+      "targetTermPaths": [],
+      "sourceEntityResidue": [],
+      "targetEntityResidue": []
+    }
+  ],
+  "realBackgroundFactStillRecallable": true
+}

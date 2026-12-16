@@ -1,0 +1,112 @@
+[
+  {
+    "kind": "real-subset+probe",
+    "targetBank": "mem-h9-s1",
+    "sourceBank": "mem-bot-a",
+    "realDocuments": 1,
+    "realFacts": 1,
+    "syntheticProbeDocuments": 1,
+    "note": "real migrated document subset + synthetic labelled probe"
+  },
+  {
+    "kind": "real-import",
+    "targetBank": "user-h9s1person",
+    "sourceBank": "user-owner",
+    "realDocuments": 6,
+    "realFacts": 6,
+    "syntheticProbeDocuments": 0
+  },
+  {
+    "kind": "real-subset+probe",
+    "targetBank": "mem-h9-s2",
+    "sourceBank": "mem-bot-b",
+    "realDocuments": 1,
+    "realFacts": 1,
+    "syntheticProbeDocuments": 1,
+    "note": "real migrated document subset + synthetic labelled probe"
+  },
+  {
+    "kind": "real-import",
+    "targetBank": "user-h9s2person",
+    "sourceBank": "user-owner",
+    "realDocuments": 6,
+    "realFacts": 6,
+    "syntheticProbeDocuments": 0
+  },
+  {
+    "kind": "real-subset+probe",
+    "targetBank": "mem-h9-s3",
+    "sourceBank": "mem-bot-c",
+    "realDocuments": 1,
+    "realFacts": 1,
+    "syntheticProbeDocuments": 1,
+    "note": "real migrated document subset + synthetic labelled probe"
+  },
+  {
+    "kind": "real-import",
+    "targetBank": "user-h9s3person",
+    "sourceBank": "user-owner",
+    "realDocuments": 6,
+    "realFacts": 6,
+    "syntheticProbeDocuments": 0
+  },
+  {
+    "kind": "real-subset+probe",
+    "targetBank": "mem-h9-s5",
+    "sourceBank": "mem-bot-a",
+    "realDocuments": 1,
+    "realFacts": 1,
+    "syntheticProbeDocuments": 1,
+    "note": "real migrated document subset + synthetic labelled probe"
+  },
+  {
+    "kind": "real-import",
+    "targetBank": "user-h9s5person",
+    "sourceBank": "user-owner",
+    "realDocuments": 6,
+    "realFacts": 6,
+    "syntheticProbeDocuments": 0
+  },
+  {
+    "kind": "real-subset+probe",
+    "targetBank": "mem-h9-s6a",
+    "sourceBank": "mem-bot-a",
+    "realDocuments": 1,
+    "realFacts": 1,
+    "syntheticProbeDocuments": 1,
+    "note": "real migrated document subset + synthetic labelled probe"
+  },
+  {
+    "kind": "real-subset+probe",
+    "targetBank": "mem-h9-s6b",
+    "sourceBank": "mem-bot-c",
+    "realDocuments": 1,
+    "realFacts": 1,
+    "syntheticProbeDocuments": 1,
+    "note": "real migrated document subset + synthetic labelled probe"
+  },
+  {
+    "kind": "real-import",
+    "targetBank": "user-h9s6person",
+    "sourceBank": "user-owner",
+    "realDocuments": 6,
+    "realFacts": 6,
+    "syntheticProbeDocuments": 0
+  },
+  {
+    "kind": "real-import",
+    "targetBank": "mem-h9-perf",
+    "sourceBank": "mem-bot-a",
+    "realDocuments": 11,
+    "realFacts": 182,
+    "syntheticProbeDocuments": 0
+  },
+  {
+    "kind": "real-import",
+    "targetBank": "user-h9perfperson",
+    "sourceBank": "user-owner",
+    "realDocuments": 6,
+    "realFacts": 6,
+    "syntheticProbeDocuments": 0
+  }
+]

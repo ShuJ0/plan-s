@@ -1,0 +1,32 @@
+{
+  "fetchedAt": "2026-12-17T07:02:00+08:00",
+  "source": "https://api-docs.deepseek.com/quick_start/pricing",
+  "model": "deepseek-flash (DeepSeek-V4.1-Flash-1214 per page)",
+  "testTimeLocal": "2026-12-17 06:53-06:57 Asia/Shanghai (2026-12-16 22:53-22:57 UTC, Wednesday)",
+  "peakRuleFromPage": "Peak hours 01:00-04:00 and 06:00-10:00 UTC Mon-Fri excluding Chinese public holidays; all other hours off-peak. Test window 22:53-22:57 UTC is off-peak.",
+  "rates_usd_per_1m_tokens": {
+    "cache_hit_usd_per_1m": 0.003,
+    "cache_miss_usd_per_1m": 0.15,
+    "output_usd_per_1m": 0.6,
+    "peak_cache_hit_usd_per_1m": 0.006,
+    "peak_cache_miss_usd_per_1m": 0.3,
+    "peak_output_usd_per_1m": 1.2
+  },
+  "tokens": {
+    "requests": 86,
+    "promptTokens": 387814,
+    "cachedInputTokens": 330496,
+    "cacheMissInputTokens": 57318,
+    "completionTokens": 21346,
+    "reasoningTokens": 12278,
+    "totalTokens": 409160
+  },
+  "cost_usd": {
+    "cacheHitInput": 0.000991488,
+    "cacheMissInput": 0.0085977,
+    "output": 0.0128076,
+    "total": 0.022396788,
+    "totalPeakIfPeakRates": 0.044793576
+  },
+  "note": "Local embedding/rerank external API cost $0; only DeepSeek chat completion API tokens are costed here. Pricing page checked on test date (re-fetched 2026-12-17 07:02 CST); rates may change."
+}

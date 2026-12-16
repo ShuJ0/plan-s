@@ -1,0 +1,60 @@
+{
+  "httpCallsBefore": 0,
+  "httpCallsAfter": 0,
+  "auditedCalls": 0,
+  "results": {
+    "remember": {
+      "ok": false,
+      "disabled": true,
+      "error": "memory is disabled"
+    },
+    "recall": {
+      "ok": false,
+      "error": "memory is disabled",
+      "results": [],
+      "count": 0,
+      "disabled": true
+    },
+    "reflect": {
+      "ok": false,
+      "error": "memory is disabled",
+      "banks": [],
+      "disabled": true
+    },
+    "forget": {
+      "ok": false,
+      "error": "memory is disabled",
+      "deletedDocuments": [],
+      "invalidatedMemories": [],
+      "refreshedBanks": [],
+      "verified": false,
+      "disabled": true
+    },
+    "sessionSearch": {
+      "ok": false,
+      "error": "memory is disabled",
+      "hits": [],
+      "count": 0,
+      "disabled": true
+    },
+    "autoRecall": null,
+    "inject": "",
+    "retainChat": {
+      "retained": 0,
+      "skipped": 0,
+      "blocked": [],
+      "disabled": true,
+      "documentIds": []
+    }
+  },
+  "logs": [
+    "[memory] op=remember decision=skipped reason=disabled",
+    "[memory] op=recall decision=skipped reason=disabled",
+    "[memory] op=reflect decision=skipped reason=disabled",
+    "[memory] op=forget decision=skipped reason=disabled",
+    "[memory] op=session_search decision=skipped reason=disabled",
+    "[memory] op=auto_recall decision=skipped reason=disabled",
+    "[memory] op=inject decision=skipped reason=disabled",
+    "[memory] op=chat_retain decision=skipped reason=disabled"
+  ]
+}
