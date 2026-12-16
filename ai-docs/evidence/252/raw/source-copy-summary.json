@@ -1,0 +1,17 @@
+{
+  "generatedAt": "2026-12-16T19:42:54.637Z",
+  "sourceReadOnly": true,
+  "copiedMessagesDb": "sqlite-backup",
+  "counts": {
+    "workspaces": 3,
+    "memoryMd": 3,
+    "memoryFiles": 37,
+    "journalFiles": 3,
+    "aboutMeFiles": 0,
+    "hasConfigProfile": true,
+    "hasProfileLearned": true,
+    "messagesDbBytes": 97599488
+  },
+  "sourceFilesTracked": 46,
+  "sourceTreeHash": "c5533806e2aaa65741baace2be5ab914dbc17514b018c22559806eb3bd570422"
+}
