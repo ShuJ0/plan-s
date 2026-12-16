@@ -3,7 +3,7 @@
 - 日期：2026-12-16（Asia/Shanghai）
 - 基线：`main@a1e222c`（H6 已合并；H4/H3/H5/H6 均在基线内）
 - 分支：`ticket/236-h8-local-runtime-helper`（只开 PR，**未合并、未改 main、未改 H7 分支/工作树、未对外发布**）
-- 代码 commit：`67c9ceb0fe3e80f6144010484bf9dbbe48cd3023`（主体实现 `1514bd7` + CI source-guard/e2e 回归修复 `6b6eb5a`、`ee58adb`、`4e64a7b`、`67c9ceb`；clean-mac 重跑与压缩包构建在 `4e64a7b` 上，后续 `67c9ceb` 仅加 `windowsHide: true`（macOS no-op）并登记 bot-box 测试的 server-only env 白名单，不改变 macOS 运行行为；证据随本目录后续 commit）
+- 代码 commit：`a479263e6ed707d8889c6da3562e99f56e60e69e`（主体实现 `1514bd7` + CI source-guard/e2e 回归修复 `6b6eb5a`、`ee58adb`、`4e64a7b`、`67c9ceb`、`a479263`；clean-mac 重跑与压缩包构建在 `4e64a7b` 上，后续 `67c9ceb` 仅加 `windowsHide: true`（macOS no-op）+ bot-box 测试白名单，`a479263` 仅改 helper 测试路径断言与 HTTP 契约 golden JSON，均不改变 macOS 运行行为；证据随本目录后续 commit）
 - 构建环境：macOS 27.2.1（26B131）arm64、Node v24.22.3、pnpm 12.26.0、electron-builder 26.15.3
 - clean-mac 环境：Lume VM `botmac`（macOS 27.2.1 26B131、Apple M6 Virtual、arm64、4 vCPU / 12 GB），**无 uv、系统 Python 3.9.6 无 `hindsight_api`、无 `~/.workbench` / `~/.workbench/hindsight`**；预装 DeepSeek Harness `/usr/local/bin/dsh` 0.3.0-rc.2 并复用本机已登录 `.dsh` 凭据（模拟已登录用户；未装 uv/Python/Hindsight）
 - 无头验收：不打开可见桌面/GUI，不操作桌面。通过 Electron 自带 Node 运行打包后的 `Workbench.app/Contents/Resources/server/index.js`（`ELECTRON_RUN_AS_NODE=1`，`OMB_RESOURCES_PATH/OMB_STATIC_DIR/OMB_SKILLS_DIR` 指向 app 内资源），所有操作经本地 HTTP API/CLI/脚本完成。
@@ -13,7 +13,7 @@
 - **可装、可起、可监督、可停的最小成品已打通**：clean-mac VM 上打包后的 app 首次启动自动拉起独立 `Resources/hindsight-helper`（uv 0.13.15 + standalone Python 3.12.16 + `hindsight-api`/`hindsight-embed` **1.3.2** + pg0 0.18.1 嵌入式 PostgreSQL 18.7 + 本地 `BAAI/bge-small-en-v1.5` / `hindsight-ai/hs-rerank-1` 模型），落到 `~/.workbench/hindsight/`，仅监听 `127.0.0.1` + 随机 bearer token；真实 DeepSeek dsh 聊天链路完成记忆写入/召回/改口/遗忘/About me 全链路，**72/72 clean-mac 断言 PASS**（[raw/clean-mac/clean-mac-tests.json](raw/clean-mac/clean-mac-tests.json)、[raw/clean-mac/run.log](raw/clean-mac/run.log)）。
 - **降级与生命周期**：helper 被 `SIGKILL` 后聊天照常、记忆工具明确报 `Hindsight memory is unavailable: fetch failed`，约 8.9s 自动重启恢复；API 停止/启动实测；网关关闭（`OMB_HINDSIGHT_GATEWAY_OFF=1` 故障注入）时聊天照常、依赖 LLM 的 `memory_remember` 明确报 HTTP 500；导出/恢复/删除/升级回退/卸载闭环可复现。
 - **真实未闭合项（见 §6）**：**签名/公证外部阻塞**（本机仅有 Apple Development 证书，无 Developer ID Application/notary 凭据；本地产物 `CSC_IDENTITY_AUTO_DISCOVERY=false`，`codesign -dv` 为 ad-hoc/linker-signed，不是可分发签名包）；监督是 Workbench server 进程内父子进程监督而非独立 LaunchAgent plist；macOS arm64 之外的架构/Windows 未做；远端模式 UI/配置未在 clean VM 连真实远端 Hindsight 实测；OS 级断网未直接切换（用网关关闭 + 离线模型/本地存储在 VM 中验证）；升级回退用 manifest helperVersion `1.0.0 ↔ 1.0.1` 验证数据兼容，未跨 Hindsight 二进制大版本迁移；UI 以打包 UI bundle 包含 onboarding 组件 + 服务端 API 验证，无 GUI 点击/截图（遵循无头约束）。
-- **净代码账（见 §5）**：`git diff --numstat a1e222c..67c9ceb` 生产 +1591 / -3（净 +1588），测试 +95 / -1（净 +94），合计 +1686 / -4（净 +1682）。H8 是纯新增 helper 工具链 + UI/打包接线，没有旧代码可删；**不满足「不得只增不减」的字面净删要求**，如实记录阶段缺口与理由，未擅删无关旧码（是否需另立删减票由天一/顾问裁定）。
+- **净代码账（见 §5）**：`git diff --numstat a1e222c..a479263` 生产 +2539 / -867（净 +1672），测试 +95 / -1（净 +94），合计 +2634 / -868（净 +1766）。其中 `server/routes/http-contract.json` 因新增 7 条路由并重排 order/source hash 为 +950/-866；H8 是纯新增 helper 工具链 + UI/打包接线，没有旧代码可删；**不满足「不得只增不减」的字面净删要求**，如实记录阶段缺口与理由，未擅删无关旧码（是否需另立删减票由天一/顾问裁定）。
 
 ## 1. 实现内容
 
@@ -36,7 +36,7 @@
 
 ## 2. 验收矩阵（命令 + commit + 原始输出 + 真实/模拟）
 
-clean-mac 实测与压缩包构建代码 commit 为 `4e64a7ba2afcc3ab3d7a7bbce4483b557de44816`（行为同最终 head `67c9ceb`；差异仅 macOS no-op 的 `windowsHide` 与测试白名单）；运行命令为在 clean VM 上执行 `node run-clean-mac.mjs ~/h8-test/out`（脚本见本目录 [run-clean-mac.mjs](run-clean-mac.mjs)）。原始输出：[raw/clean-mac/clean-mac-tests.json](raw/clean-mac/clean-mac-tests.json)（**72/72 PASS**）、[raw/clean-mac/clean-mac-summary.json](raw/clean-mac/clean-mac-summary.json)、[raw/clean-mac/clean-mac-turns.json](raw/clean-mac/clean-mac-turns.json)、[raw/clean-mac/server.log](raw/clean-mac/server.log)、[raw/clean-mac/helper-log-sanitized.txt](raw/clean-mac/helper-log-sanitized.txt)、[raw/clean-mac/loopback-listeners.txt](raw/clean-mac/loopback-listeners.txt)、[raw/clean-mac/run.log](raw/clean-mac/run.log)。
+clean-mac 实测与压缩包构建代码 commit 为 `4e64a7ba2afcc3ab3d7a7bbce4483b557de44816`（行为同最终 head `a479263`；差异仅 macOS no-op 的 `windowsHide`、测试白名单/断言与 HTTP 契约 golden JSON）；运行命令为在 clean VM 上执行 `node run-clean-mac.mjs ~/h8-test/out`（脚本见本目录 [run-clean-mac.mjs](run-clean-mac.mjs)）。原始输出：[raw/clean-mac/clean-mac-tests.json](raw/clean-mac/clean-mac-tests.json)（**72/72 PASS**）、[raw/clean-mac/clean-mac-summary.json](raw/clean-mac/clean-mac-summary.json)、[raw/clean-mac/clean-mac-turns.json](raw/clean-mac/clean-mac-turns.json)、[raw/clean-mac/server.log](raw/clean-mac/server.log)、[raw/clean-mac/helper-log-sanitized.txt](raw/clean-mac/helper-log-sanitized.txt)、[raw/clean-mac/loopback-listeners.txt](raw/clean-mac/loopback-listeners.txt)、[raw/clean-mac/run.log](raw/clean-mac/run.log)。
 
 | 验收项 | 断言/读数（全部在 clean-mac 脚本内） | 真实/模拟 | 原始输出 | 结果 |
 |---|---|---|---|---|
@@ -116,13 +116,13 @@ clean-mac 实测与压缩包构建代码 commit 为 `4e64a7ba2afcc3ab3d7a7bbce44
 
 ## 5. 净代码账
 
-原始：`git diff --numstat a1e222c..67c9ceb -- workbench/server workbench/scripts workbench/src workbench/package.json workbench/electron-builder.yml`（[raw/net-code-ledger.txt](raw/net-code-ledger.txt)）。
+原始：`git diff --numstat a1e222c..a479263 -- workbench/server workbench/scripts workbench/src workbench/package.json workbench/electron-builder.yml`（[raw/net-code-ledger.txt](raw/net-code-ledger.txt)）。
 
 | 类别 | 文件数 | 新增 | 删除 | 净 |
 |---|---:|---:|---:|---:|
-| 生产（server/routes/helper/scripts/UI/配置） | 10 | +1591 | -3 | **+1588** |
+| 生产（server/routes/helper/scripts/UI/配置/路由契约 golden） | 11 | +2539 | -867 | **+1672** |
 | 测试（helper.test.ts + bot-box/env.test.ts 白名单） | 2 | +95 | -1 | **+94** |
-| **合计（主链路代码）** | **12** | **+1686** | **-4** | **+1682** |
+| **合计（主链路代码）** | **13** | **+2634** | **-868** | **+1766** |
 
 - 删除仅 3 行：`package.json` 2 行脚本替换 + `server/index.ts` 1 行被集成替换；**没有旧模块/旧测试可删**（H8 是纯新增 helper 工具链 + 监督/UI/打包接线，H3–H6 已删除旧记忆路径；不复活双层逻辑/不双读双写）。
 - **阶段缺口**：不满足「不得只增不减」字面要求；未擅删无关旧代码（H4/H6 允许范围内的旧码已删净；helper 为纯新增系统组件）。是否要求另立删减票（例如删减 dev-only 脚本或 UI 旧设置）需要天一/顾问明确范围。

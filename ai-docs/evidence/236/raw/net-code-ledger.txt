@@ -1,4 +1,4 @@
-# git diff --numstat a1e222c..67c9ceb -- workbench/server workbench/scripts workbench/src workbench/package.json workbench/electron-builder.yml
+# git diff --numstat a1e222c..HEAD -- workbench/server workbench/scripts workbench/src workbench/package.json workbench/electron-builder.yml
 4	0	workbench/electron-builder.yml
 3	2	workbench/package.json
 48	0	workbench/scripts/after-pack.mjs
@@ -8,11 +8,12 @@
 94	0	workbench/server/hindsight/helper.test.ts
 919	0	workbench/server/hindsight/helper.ts
 64	1	workbench/server/index.ts
+948	864	workbench/server/routes/http-contract.json
 140	0	workbench/server/routes/memory-helper.ts
 215	0	workbench/src/components/MemoryHelperSettings.tsx
 2	0	workbench/src/components/settings/pages/DataPages.tsx
 
 # classification
-production files=10 added=1591 deleted=3 net=1588
+production files=11 added=2539 deleted=867 net=1672
 tests files=2 added=95 deleted=1 net=94
-total files=12 added=1686 deleted=4 net=1682
+total files=13 added=2634 deleted=868 net=1766

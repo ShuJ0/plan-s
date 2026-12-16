@@ -1,32 +1,34 @@
 
  RUN  v4.1.11 /Users/shu/.workbench/workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/t-236/workbench
 
- ✓ server/hindsight/helper.test.ts (4 tests) 18ms
- ✓ scripts/after-pack.test.mjs (11 tests) 242ms
- ✓ server/memory/runtime.test.ts (6 tests) 282ms
+ ✓ scripts/contract-golden.test.ts (5 tests) 1513ms
+     ✓ replays the HTTP route inventory, top 50 cases and coverage  1465ms
+ ✓ server/memory/runtime.test.ts (6 tests) 276ms
+ ✓ scripts/after-pack.test.mjs (11 tests) 244ms
 stdout | server/memory/policy-performance.test.ts > policy performance and purity > keeps the full turn policy computation pure, lightweight and network-free
-policy microbench: iterations=10000 elapsed_ms=9.58 us_per_iteration=0.96 network_calls=0
+policy microbench: iterations=10000 elapsed_ms=8.01 us_per_iteration=0.80 network_calls=0
 
 stdout | server/memory/policy-performance.test.ts > policy performance and purity > is imported only by the 2a wiring modules, and no deleted legacy memory module remains imported
 runtime import guard: files_scanned=1843 memory_adapter_importers=10
 
- ✓ server/memory/policy-performance.test.ts (4 tests) 128ms
+ ✓ server/memory/policy-performance.test.ts (4 tests) 124ms
  ✓ server/memory/migration/backup.test.ts (4 tests) 87ms
- ✓ server/memory/migration/migrate.test.ts (4 tests) 58ms
+ ✓ server/memory/migration/migrate.test.ts (4 tests) 61ms
  ✓ server/hindsight/llm-gateway.test.ts (7 tests) 43ms
  ✓ server/memory/migration/import.test.ts (4 tests) 32ms
- ✓ server/memory/forget.test.ts (3 tests) 29ms
- ✓ server/memory/negative.test.ts (3 tests) 23ms
- ✓ server/memory/tools.test.ts (7 tests) 29ms
- ✓ server/memory/expiry.test.ts (5 tests) 22ms
+ ✓ server/memory/forget.test.ts (3 tests) 25ms
+ ✓ server/memory/tools.test.ts (7 tests) 30ms
+ ✓ server/memory/negative.test.ts (3 tests) 21ms
+ ✓ server/memory/expiry.test.ts (5 tests) 23ms
+ ✓ server/hindsight/helper.test.ts (4 tests) 17ms
  ✓ server/memory/http-client.test.ts (4 tests) 17ms
- ✓ server/memory/chat.test.ts (4 tests) 16ms
- ✓ server/memory/policy.test.ts (11 tests) 4ms
+ ✓ server/memory/chat.test.ts (4 tests) 18ms
+ ✓ server/memory/policy.test.ts (11 tests) 5ms
  ✓ server/memory-freeze-restart.test.ts (5 tests) 2ms
 
- Test Files  16 passed (16)
-      Tests  86 passed (86)
-   Start at  20:35:13
-   Duration  4.29s (transform 806ms, setup 1.48s, import 853ms, tests 1.03s, environment 0ms)
+ Test Files  17 passed (17)
+      Tests  91 passed (91)
+   Start at  20:52:30
+   Duration  5.94s (transform 877ms, setup 1.52s, import 919ms, tests 2.54s, environment 1ms)
 
 EXIT=0
