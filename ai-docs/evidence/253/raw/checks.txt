@@ -16,7 +16,7 @@ ok    directive-registry     current=0     baseline=0/0          2.25ms  42 dire
 10 checks, 0 failing, 1292.4ms
 --- static guards ---
 
- RUN  v4.1.11 /Users/shu/.workbench/workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/t-253/workbench
+ RUN  v4.1.11 workbench
 
  ✓ src/locales/vocabulary.test.ts (5 tests) 2191ms
      ✓ hard-coded strings in src, server, electron and shared use the same words  2079ms
