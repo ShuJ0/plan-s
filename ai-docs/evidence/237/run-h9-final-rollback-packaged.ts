@@ -32,6 +32,7 @@ const pre2cEntry = arg("pre2c-server-entry", "") ? resolve(arg("pre2c-server-ent
 const pre2cRuntime = arg("pre2c-runtime-bin", "") ? resolve(arg("pre2c-runtime-bin")) : newRuntime;
 const RTO_BUDGET_MS = 15 * 60 * 1000;
 const OLD_COMMIT = "2b6ce9846f96fa561b7018c6bc9e84f28e0f78e6";
+const MAIN_COMMIT = arg("main-commit", "053cc01823d3ee9fe24b488d780642cd1b2919fe");
 const MARK = "（H9打包回退探针）";
 type Json = Record<string, unknown>;
 const sha = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
@@ -52,7 +53,7 @@ const root = mkdtempSync(join(tmpdir(), "omb-237-rb-pkg-"));
 const bin = process.env.HINDSIGHT_API_BIN ?? "hindsight-api";
 const hfHome = process.env.HINDSIGHT_HF_HOME ?? join(root, "hf"); mkdirSync(hfHome, { recursive: true });
 const pg0Bin = process.env.PG0_BIN ?? "pg0";
-const report: Json = { version: 1, ticket: 237, ranAt: new Date().toISOString(), mock: false, packagedApps: { newEntry, newRuntime, oldEntry, oldRuntime, pre2cEntry: pre2cEntry || null, oldTag: "memory-v0-file-engine", oldCommit: OLD_COMMIT }, rtoBudgetMs: RTO_BUDGET_MS, checks: {} as Record<string, boolean>, scenarios: {} as Json };
+const report: Json = { version: 1, ticket: 237, ranAt: new Date().toISOString(), mock: false, productCodeCommit: MAIN_COMMIT, rtoBoundary: { oldTagArtifact: "old tag memory-v0-file-engine prebuilt packaged Workbench.app used as-is; RTO excludes time to rebuild the old tag from source", pre2cArtifact: "pre-2c package referenced when supplied; otherwise pre-2c source runtime path is recorded in scenarios.rollback2c.mode" }, packagedApps: { newEntry, newRuntime, oldEntry, oldRuntime, pre2cEntry: pre2cEntry || null, oldTag: "memory-v0-file-engine", oldCommit: OLD_COMMIT }, rtoBudgetMs: RTO_BUDGET_MS, checks: {} as Record<string, boolean>, scenarios: {} as Json };
 const checks = report.checks as Record<string, boolean>;
 const scenarios = report.scenarios as Json;
 
@@ -290,14 +291,14 @@ try {
   } else {
     checks.rollback2cPass = countAfter2c === countBefore2c && overview2c.status === 200;
   }
-  checks.realScaleBackupUsed = report.backup.verifyOk === true && (report.backup.archiveBytes as number) > 10_000_000 && report.backup.files === 48;
+  checks.realScaleBackupUsed = report.backup.verifyOk === true && (report.backup.archiveBytes as number) > 10_000_000 && report.backup.files === 49;
   checks.allRollbackPass = Boolean(checks.rollback2aPass && checks.rollback2bPass && checks.rollback2cPass && checks.realScaleBackupUsed);
   report.status = checks.allRollbackPass ? "PASS" : "FAIL";
   report.observationPeriod = {
     name: "§4.3 first-launch 48h rollback observation window (planned, NOT completed)",
     monitorOwner: "天一（主验）与用户本人；每日核对健康/指标与回滚触发条件",
     rollbackTriggers: ["chat first-frame/client wall p95 degradation beyond H6 gate (>10% and >150ms vs baseline) for 3 consecutive 1h windows", "memory tool unavailable/error rate >1% or auto-recall p95 >500ms for 3 consecutive windows", "any secret leak or real memory corruption/data-loss incident", "real-data hard scenario failure in post-release smoke"],
-    backupRetention: "保留 H3 真实规模备份与 SHA-256 校验包至少 7 天（跨整个 48h 窗口不删除），窗口结束后再按清理规则归档",
+    backupRetention: "48h 观察期开始时另行从 live 生成一份新的预发布 H3 备份并保留至少 7 天（跨整个 48h 窗口不删除）；不是本轮已删除的测试副本/归档",
     signingScope: "H9 签字最多为预发布验收签认；48 小时观察期尚未走完，不得表述为已完成或直接对外发布",
   };
 } catch (error) {

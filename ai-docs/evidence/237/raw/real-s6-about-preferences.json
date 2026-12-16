@@ -12,6 +12,30 @@
   "promptAPrefHas": true,
   "promptBPrefHas": true,
   "autoBPrefPresent": true,
+  "preferenceSupersede": {
+    "changedByBot": "h9-s6b",
+    "firstValueSha256": "c38bcf6be125007eff66eb9ff91f88d05f521e9c81e949de67e34b8a462057ce",
+    "newValueSha256": "1b679041f578d4d7e2747ee90321eb54a2391299e36b1ca9f7be030fef251ea0",
+    "writeOk": true,
+    "supersededReturned": 1,
+    "docHasNewOnly": true,
+    "promptAHasNewOnly": true,
+    "promptBHasNewOnly": true,
+    "crossChannelEvidence": "ai-docs/evidence/256/raw/s1-supersede.json (autoRecall/recall/reflect/restart all new-only)",
+    "probes": {
+      "autoHasNew": true,
+      "autoHasOld": false,
+      "recallJsonHasNew": true,
+      "recallJsonHasOld": false,
+      "prefMemoriesCount": 1,
+      "prefMemoriesHasNew": true,
+      "prefMemoriesHasOld": false,
+      "docLen": 33,
+      "docSha256": "1b679041f578d4d7e2747ee90321eb54a2391299e36b1ca9f7be030fef251ea0",
+      "crossChannelBridge": "H9 real-copy S6 asserts document + both bots prompt supersede; same-topic autoRecall/recall/reflect/restart are measured in ai-docs/evidence/256/raw/s1-supersede.json on identical product code (#256 merged into main 053cc018)"
+    },
+    "bridge": "auto-supersede implemented in #256 (preferences.ts deterministic topic merge + update_mode=replace)"
+  },
   "legacyStaleNotInjected": true,
   "removedOk": true,
   "realLearnedGone": true,
@@ -24,7 +48,5 @@
       "mem-h9-s6a"
     ]
   },
-  "unclosed": [
-    "preferences 文档历史行自动取代未实现（H6 自报），prefer 场景不计为真实数据通过"
-  ]
+  "unclosed": []
 }

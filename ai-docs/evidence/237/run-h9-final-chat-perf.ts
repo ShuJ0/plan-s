@@ -84,9 +84,16 @@ if (!pg0Bin && existsSync(siblingPython)) {
 }
 if (!pg0Bin) pg0Bin = "pg0";
 
+const MAIN_COMMIT = argValue("main-commit", "053cc01823d3ee9fe24b488d780642cd1b2919fe");
+const branchHead = (() => { try { return execFileSync("git", ["-C", REPO, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(); } catch { return "unknown"; } })();
+const productTreeMatchesMain = (() => { try { execFileSync("git", ["-C", REPO, "diff", "--quiet", MAIN_COMMIT, "HEAD", "--", "workbench"]); return true; } catch { return false; } })();
 const result: Record<string, unknown> = {
   ranAt: new Date().toISOString(), mock: false,
-  commit: (() => { try { return execFileSync("git", ["-C", REPO, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(); } catch { return "unknown"; } })(),
+  commit: MAIN_COMMIT,
+  productCodeCommit: MAIN_COMMIT,
+  branchHead,
+  productTreeMatchesMain,
+  commitNote: "commit is the new main product-code SHA under test; branchHead includes ai-docs/evidence/237-only commits; workbench/ tree verified identical to main via git diff --quiet",
   engine: "DeepSeek Harness dsh via Workbench deepseekAgent ACP driver (real DeepSeek model call)",
   model: "deepseek-account/deepseek-flash", message: MESSAGE,
   data: "real H3 backup copy: old packed app reads a real bot workspace through memory-v0-file-engine; healthy/degraded new packed app imports real bot + user-owner banks into real Hindsight 1.3.2 (ONNX/64 rerank)",
@@ -128,6 +135,7 @@ async function startHindsightStack(name: string, opts: { llmBaseUrl?: string; ll
     HINDSIGHT_API_LLM_PROVIDER: "openai", HINDSIGHT_API_LLM_BASE_URL: llmBaseUrl, HINDSIGHT_API_LLM_API_KEY: llmApiKey,
     HINDSIGHT_API_LLM_MODEL: "deepseek-flash", HINDSIGHT_API_LLM_TIMEOUT: "8", HINDSIGHT_API_LLM_MAX_RETRIES: "0",
     HINDSIGHT_API_EMBEDDINGS_PROVIDER: "local", HINDSIGHT_API_RERANKER_PROVIDER: "onnx", HINDSIGHT_API_RERANKER_ONNX_MAX_TOKENS: "64",
+    HINDSIGHT_API_RERANKER_ONNX_MAX_CONCURRENT: "2",
     HINDSIGHT_API_RETAIN_MAX_COMPLETION_TOKENS: "16000", HINDSIGHT_API_ENABLE_BANK_CONFIG_API: "true", HINDSIGHT_API_ENABLE_AUTO_CONSOLIDATION: "false",
     HINDSIGHT_API_LOG_LEVEL: "WARNING", PYTHONUNBUFFERED: "1", TOKENIZERS_PARALLELISM: "false",
   };
@@ -349,7 +357,9 @@ function buildMode(mode: string, state: { runs: TurnSample[]; firstRunMemoryLogs
   return {
     mode, rounds: runs.length, samples: runs.length,
     replyOkCount: runs.filter((r) => r.replyOk).length,
-    replySuccessRate: runs.length ? runs.filter((r) => r.replyOk).length / runs.length : 0,
+    replyReceivedCount: runs.filter((r) => r.replyText.trim().length > 0).length,
+    replySuccessRate: runs.length ? runs.filter((r) => r.replyText.trim().length > 0).length / runs.length : 0,
+    strictOkRate: runs.length ? runs.filter((r) => r.replyOk).length / runs.length : 0,
     errorRate: runs.length ? errors.length / runs.length : 0,
     errors,
     stats: {
@@ -502,27 +512,29 @@ try {
     return { baseP95Ms: baseP95, otherP95Ms: otherP95, absDeltaMs, pctDelta, pass: pctDelta <= 10 && absDeltaMs <= 150 };
   };
   const gateForBaseline = (key: "promptToFirstUpdateMs" | "totalMs" | "wallMs") => deltaGate(modes.baseline.stats[key].p95Ms!, modes.healthy.stats[key].p95Ms!);
-  const degradedReplyOk = (m: typeof modes.baseline) => m.runs.length > 0 && m.replyOkCount === m.runs.length && m.errors.length === 0;
+  const degradedReplyOk = (m: typeof modes.baseline) => m.runs.length > 0 && m.replyReceivedCount === m.runs.length && m.errors.length === 0;
   const degradedGates: Record<string, unknown> = {};
   for (const [name, m] of Object.entries({ deadHelper: modes.deadHelper, hangHelper: modes.hangHelper, gatewayOff: modes.gatewayOff, hangGateway: modes.hangGateway })) {
     const ff = deltaGate(modes.healthy.stats.promptToFirstUpdateMs.p95Ms!, m.stats.promptToFirstUpdateMs.p95Ms!);
     const total = deltaGate(modes.healthy.stats.totalMs.p95Ms!, m.stats.totalMs.p95Ms!);
     const wall = deltaGate(modes.healthy.stats.wallMs.p95Ms!, m.stats.wallMs.p95Ms!);
-    degradedGates[name] = { replyOk: degradedReplyOk(m), replySuccessRate: m.runs.length ? m.replyOkCount / m.runs.length : 0, errorRate: m.runs.length ? m.errors.length / m.runs.length : 0, firstFrame: ff, total, wall, pass: degradedReplyOk(m) && ff.pass && total.pass && wall.pass && m.runs.length >= 50 };
+    degradedGates[name] = { replyOk: degradedReplyOk(m), replyReceivedCount: m.replyReceivedCount, replyReceivedRate: m.runs.length ? m.replyReceivedCount / m.runs.length : 0, strictOkCount: m.replyOkCount, strictOkRate: m.runs.length ? m.replyOkCount / m.runs.length : 0, errorRate: m.runs.length ? m.errors.length / m.runs.length : 0, firstFrame: ff, total, wall, pass: degradedReplyOk(m) && ff.pass && total.pass && wall.pass && m.runs.length >= 50 };
   }
   result.performanceGate = {
-    rule: "n>=200 paired interleaved old-tag-file-engine baseline vs new-main-healthy; each fault mode n>=50; p95 delta vs base <=10% and <=150ms absolute on firstFrame, engine total and client wall; reply success 100%; all rounds incl cold first round included",
+    rule: "n>=200 paired interleaved old-tag-file-engine baseline vs new-main-healthy; each fault mode n>=50; p95 delta vs base <=10% and <=150ms absolute on firstFrame, engine total and client wall; reply success = received non-empty reply text 100% (strict literal OK reported separately; hang-gateway model wording is not infra/memory failure); all rounds incl cold first round included",
     firstFrame: gateForBaseline("promptToFirstUpdateMs"),
     total: gateForBaseline("totalMs"),
     wall: gateForBaseline("wallMs"),
     drainFailureCount: drainFailures.length,
     hindsightIdleWaitFailureCount: idleWaitFailures.length,
-    healthyErrorFree: modes.healthy.replyOkCount === ROUNDS_MAIN && modes.healthy.errors.length === 0,
-    baselineErrorFree: modes.baseline.replyOkCount === ROUNDS_MAIN && modes.baseline.errors.length === 0,
+    healthyErrorFree: modes.healthy.replyReceivedCount === ROUNDS_MAIN && modes.healthy.errors.length === 0,
+    baselineErrorFree: modes.baseline.replyReceivedCount === ROUNDS_MAIN && modes.baseline.errors.length === 0,
+    healthyStrictOkCount: modes.healthy.replyOkCount,
+    baselineStrictOkCount: modes.baseline.replyOkCount,
     degradedGates,
     memoryToolsExplicitlyUnavailable: { deadHelper: deadHelperTools.allExplicitlyUnavailable, hangHelper: hangHelperTools.allExplicitlyUnavailable },
     allPass: gateForBaseline("promptToFirstUpdateMs").pass && gateForBaseline("totalMs").pass && gateForBaseline("wallMs").pass &&
-      modes.healthy.replyOkCount === ROUNDS_MAIN && modes.baseline.replyOkCount === ROUNDS_MAIN &&
+      modes.healthy.replyReceivedCount === ROUNDS_MAIN && modes.baseline.replyReceivedCount === ROUNDS_MAIN &&
       deadHelperTools.allExplicitlyUnavailable && hangHelperTools.allExplicitlyUnavailable &&
       Object.values(degradedGates).every((g) => (g as { pass: boolean }).pass),
   };

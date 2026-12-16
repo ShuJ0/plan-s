@@ -1,19 +1,19 @@
 {
   "version": 2,
   "ticket": 237,
-  "generatedAt": "2026-12-16T17:39:54.775Z",
+  "generatedAt": "2026-12-16T22:39:03.095Z",
   "mock": false,
   "dataSource": "live ~/.workbench read-only via H3 createBackup -> verifyBackup -> restoreBackup (fresh isolated copy)",
   "backupTool": "workbench/server/memory/migration/backup.ts createBackup/verifyBackup/restoreBackup",
-  "archiveFile": "memory-backup-20261216T173954Z.tar.zst",
-  "archiveBytes": 18830570,
-  "computedArchiveBytes": 18830570,
-  "archiveSha256": "0f4878cbc370156664b502fef992691d68f568b8372936e4aedb9a05d24b2edf",
-  "reportSha256": "0f4878cbc370156664b502fef992691d68f568b8372936e4aedb9a05d24b2edf",
-  "verifiedSha256": "0f4878cbc370156664b502fef992691d68f568b8372936e4aedb9a05d24b2edf",
-  "files": 48,
-  "filesCheckedByVerify": 48,
-  "filesRestored": 48,
+  "archiveFile": "memory-backup-20261216T223902Z.tar.zst",
+  "archiveBytes": 19990953,
+  "computedArchiveBytes": 19990953,
+  "archiveSha256": "be967729dd63f884a7c27c07eb06833f4711b5429faf6ef3c518a6932ec1fe49",
+  "reportSha256": "be967729dd63f884a7c27c07eb06833f4711b5429faf6ef3c518a6932ec1fe49",
+  "verifiedSha256": "be967729dd63f884a7c27c07eb06833f4711b5429faf6ef3c518a6932ec1fe49",
+  "files": 49,
+  "filesCheckedByVerify": 49,
+  "filesRestored": 49,
   "perCategoryCounts": {
     "config-profile": 1,
     "journals": 3,
@@ -21,7 +21,7 @@
     "messages-db": 3,
     "profile-learned": 1,
     "MEMORY.md": 3,
-    "logs": 14,
+    "logs": 15,
     "topics": 22
   },
   "layerCounts": {
@@ -34,7 +34,7 @@
       "messages-db": 3,
       "profile-learned": 1,
       "MEMORY.md": 3,
-      "logs": 14,
+      "logs": 15,
       "topics": 22
     },
     "topLevel": [
@@ -50,7 +50,7 @@
     "bots": 3,
     "layers": 3,
     "workspaceFiles": 3,
-    "memoryFiles": 36,
+    "memoryFiles": 37,
     "journalFiles": 3,
     "upkeepFiles": 1,
     "profileLearned": true,
@@ -59,43 +59,43 @@
     "messagesDb": true
   },
   "timings": {
-    "stageMs": 71,
-    "tarMs": 22,
-    "compressMs": 169,
-    "sha256Ms": 7,
-    "totalMs": 270,
-    "backupTotalMsInclIo": 274,
-    "verifyMs": 160,
-    "restoreMs": 188,
+    "stageMs": 79,
+    "tarMs": 24,
+    "compressMs": 176,
+    "sha256Ms": 8,
+    "totalMs": 287,
+    "backupTotalMsInclIo": 293,
+    "verifyMs": 170,
+    "restoreMs": 206,
     "restoreDetailMs": {
-      "verifyMs": 153,
-      "copyMs": 32,
-      "totalMs": 185
+      "verifyMs": 167,
+      "copyMs": 35,
+      "totalMs": 202
     }
   },
   "restore": {
     "ok": true,
-    "archiveSha256": "0f4878cbc370156664b502fef992691d68f568b8372936e4aedb9a05d24b2edf",
+    "archiveSha256": "be967729dd63f884a7c27c07eb06833f4711b5429faf6ef3c518a6932ec1fe49",
     "checksumMatches": true,
-    "restoredFiles": 48,
-    "restoredBytes": 105377994,
+    "restoredFiles": 49,
+    "restoredBytes": 111935494,
     "profileMerged": true,
     "timings": {
-      "verifyMs": 153,
-      "copyMs": 32,
-      "totalMs": 185
+      "verifyMs": 167,
+      "copyMs": 35,
+      "totalMs": 202
     }
   },
   "verifyTimings": {
-    "sha256Ms": 8,
-    "extractMs": 113,
-    "verifyFilesMs": 36,
-    "totalMs": 157
+    "sha256Ms": 7,
+    "extractMs": 120,
+    "verifyFilesMs": 38,
+    "totalMs": 166
   },
   "liveSource": {
-    "trackedFiles": 48,
-    "beforeTreeHash": "53a5cbd293f00f84db772156434f69f2f34473873d7adf03d5edc28db16854c9",
-    "afterTreeHash": "53a5cbd293f00f84db772156434f69f2f34473873d7adf03d5edc28db16854c9",
+    "trackedFiles": 49,
+    "beforeTreeHash": "786dc80d24a2d1e446bb776abae3aa55c998f27ccb0e11fc7ef991012cd858ed",
+    "afterTreeHash": "786dc80d24a2d1e446bb776abae3aa55c998f27ccb0e11fc7ef991012cd858ed",
     "beforeCategories": {
       "config-profile": 1,
       "journal": 3,
@@ -103,7 +103,7 @@
       "messages-db": 3,
       "profile-learned": 1,
       "workspace": 3,
-      "memory": 36
+      "memory": 37
     },
     "afterCategories": {
       "config-profile": 1,
@@ -112,7 +112,7 @@
       "messages-db": 3,
       "profile-learned": 1,
       "workspace": 3,
-      "memory": 36
+      "memory": 37
     },
     "changedFilesCount": 0,
     "changedSanitizedPaths": [],
@@ -120,10 +120,10 @@
     "measurementWindow": "hash(before) immediately before createBackup -> createBackup/verify/restore -> hash(after); live app was not stopped or written by H9",
     "caveat": "no tracked file changed during the backup window"
   },
-  "archiveRetainedLocally": "/tmp/omb-237-final-backup/memory-backup-20261216T173954Z.tar.zst",
+  "archiveRetainedLocally": "/tmp/omb-237-final-backup/memory-backup-20261216T223902Z.tar.zst",
   "copyPath": "/tmp/omb-237-final-copy",
   "archivePermissions": "600",
   "copyPermissions": "700",
-  "deletionDueAt": "2026-12-17T17:39:54.775Z",
+  "deletionDueAt": "2026-12-17T22:39:03.095Z",
   "note": "Raw archive/copy contain real memory text and are kept only in local /tmp (0700/0600), never committed; committed evidence has counts/hashes only."
 }

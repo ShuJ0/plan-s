@@ -1,56 +1,56 @@
 {
-  "requests": 83,
-  "responsesOk": 83,
+  "requests": 86,
+  "responsesOk": 86,
   "httpErrors": 0,
   "networkErrors": 0,
   "statuses": {
-    "200": 83
+    "200": 86
   },
-  "promptTokens": 376440,
-  "completionTokens": 20795,
-  "cachedTokens": 320256,
-  "totalTokens": 397235,
-  "reasoningTokens": 12548,
+  "promptTokens": 387814,
+  "completionTokens": 21346,
+  "cachedTokens": 330496,
+  "totalTokens": 409160,
+  "reasoningTokens": 12278,
   "models": {
     "deepseek-flash": {
-      "requests": 83,
-      "promptTokens": 376440,
-      "completionTokens": 20795,
-      "cachedTokens": 320256
+      "requests": 86,
+      "promptTokens": 387814,
+      "completionTokens": 21346,
+      "cachedTokens": 330496
     }
   },
-  "schemaRequests": 56,
-  "schemaParseSuccess": 53,
+  "schemaRequests": 58,
+  "schemaParseSuccess": 55,
   "schemaParseFailures": 3,
-  "schemaValidationSuccess": 53,
+  "schemaValidationSuccess": 55,
   "schemaValidationFailures": 0,
   "schemaFailureDetails": [
     {
       "finishReason": "stop",
-      "contentLength": 383,
+      "contentLength": 1499,
       "hadChoices": true,
       "contentLooksFenced": false
     },
     {
       "finishReason": "stop",
-      "contentLength": 359,
+      "contentLength": 877,
       "hadChoices": true,
       "contentLooksFenced": false
     },
     {
       "finishReason": "stop",
-      "contentLength": 181,
+      "contentLength": 368,
       "hadChoices": true,
       "contentLooksFenced": false
     }
   ],
-  "jsonObjectRequests": 26,
-  "jsonObjectParseSuccess": 26,
+  "jsonObjectRequests": 27,
+  "jsonObjectParseSuccess": 27,
   "streamingRequests": 0,
-  "repeatedBodyRequests": 0,
-  "retryLikeRequests": 0,
+  "repeatedBodyRequests": 1,
+  "retryLikeRequests": 1,
   "failures": [],
-  "lastBodyHash": "90b1cc63022eb1cdf13acf5d71c9d65f239f88c6eb98c7d84dda6f03f35c4ea8",
-  "lastBodyAt": 1797443656064,
+  "lastBodyHash": "c8eb552edcf36a08e78a81db5a1d1c8341ba9703703ec52fb3d1cc53a5c2b07a",
+  "lastBodyAt": 1797461806094,
   "note": "captured from real Hindsight -> DeepSeek responses during this e2e run; bodies never stored; schemaParseSuccess validates JSON.parse of response_format json_schema content"
 }

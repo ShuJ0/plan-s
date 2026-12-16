@@ -33,7 +33,8 @@ function freePort(): Promise<number> { return new Promise((res, rej) => { const 
 async function waitFor<T>(fn: () => Promise<T | null | undefined | false>, timeoutMs: number, label: string, intervalMs = 400): Promise<T> { const start = Date.now(); let last: unknown; while (Date.now() - start < timeoutMs) { try { const v = await fn(); if (v) return v as T; } catch (e) { last = e; } await new Promise((d) => setTimeout(d, intervalMs)); } throw new Error(`timeout waiting for ${label}${last ? `: ${last instanceof Error ? last.message : String(last)}` : ""}`); }
 
 const root = mkdtempSync(join(tmpdir(), "omb-237-ui-"));
-const report: Json = { version: 1, ticket: 237, ranAt: new Date().toISOString(), mock: false, headless: true, desktopVisibleWindowOperations: 0, appPath, checks: {} as Record<string, boolean>, details: {} as Json };
+const MAIN_COMMIT = arg("main-commit", "053cc01823d3ee9fe24b488d780642cd1b2919fe");
+const report: Json = { version: 1, ticket: 237, ranAt: new Date().toISOString(), mock: false, productCodeCommit: MAIN_COMMIT, headless: true, desktopVisibleWindowOperations: 0, appPath, checks: {} as Record<string, boolean>, details: {} as Json };
 const checks = report.checks as Record<string, boolean>;
 const details = report.details as Json;
 const children: Array<ReturnType<typeof spawn>> = [];
@@ -227,6 +228,67 @@ try {
     const shot = await page.capture();
     const shotPath = join(shotsDir, "final-ui-memory-healthy.png"); mkdirSync(shotsDir, { recursive: true }); writeFileSync(shotPath, shot, { mode: 0o644 });
     details.screenshotHealthy = { path: "ai-docs/evidence/237/raw/final-ui-memory-healthy.png", bytes: shot.length, sanitizedBeforeCapture: true };
+
+    // ---------- #253 real packaged helper process stop -> clear UI unavailable -> refresh back to ready ----------
+    const stopRes = await apiJson(srv.url, "POST", "/api/memory/helper/stop");
+    await waitFor(async () => { const r = await apiJson(srv.url, "GET", "/api/memory/helper"); return r.body.state === "stopped" ? r.body : null; }, 60_000, "packaged helper stopped", 500);
+    details.helperStop = { httpStatus: stopRes.status, state: (await apiJson(srv.url, "GET", "/api/memory/helper")).body.state };
+    await page.send("Page.navigate", { url: srv.url + "/" });
+    await page.until("document.body.innerText.length > 20", 30_000);
+    await page.evaluate(`(() => { const botName = ${JSON.stringify(bot.name)}; const targets = [...document.querySelectorAll('button, a, [role="button"]')]; const profile = targets.find((el) => { const a = el.getAttribute('aria-label') || ''; return (a.includes(botName) && /(资料|profile)/i.test(a)) || /^(打开|open).*(资料|profile)/i.test(a); }); profile?.click(); })()`);
+    await page.until(`document.querySelector('[data-bot-settings-section="memory"] button') !== null`, 20_000);
+    await page.until(`document.querySelector('[data-bot-settings-section="memory"] button')?.getAttribute('aria-expanded') === 'true' || document.querySelector('[data-memory-health]') !== null`, 15_000);
+    if (!(await page.evaluate(`document.querySelector('[data-bot-settings-section="memory"] button')?.getAttribute('aria-expanded') === 'true'`))) {
+      await page.evaluate(`document.querySelector('[data-bot-settings-section="memory"] button')?.click()`);
+    }
+    await page.until(`document.querySelector('[data-memory-health]')?.getAttribute('data-memory-health') === 'down'`, 30_000);
+    const stopState = await page.evaluate(`({ healthAttr: document.querySelector('[data-memory-health]')?.getAttribute('data-memory-health') || null, healthText: document.querySelector('[data-memory-health]')?.textContent || '', alertText: document.querySelector('[data-memory-unavailable]')?.textContent || '', hasRefresh: Boolean(document.querySelector('[data-memory-action="refresh-memory"]')), coreUnavailableText: document.querySelector('[data-memory-core-unavailable]')?.textContent || '' })`);
+    const stopOverview = await apiJson(srv.url, "GET", `/api/bots/${bot.id}/memory`);
+    details.helperUnavailableRealProcess = { ...stopState, overviewStatus: stopOverview.status, overviewHealth: stopOverview.body.health ?? null };
+    checks.helperUnavailableBadgeClear = stopState.healthAttr === "down" && /Hindsight (unavailable|记忆服务不可用)/i.test(stopState.healthText);
+    checks.helperUnavailableAlertClear = /Hindsight memory service is unavailable|Hindsight 记忆服务不可用/i.test(stopState.alertText) && !/^fetch failed$/i.test(stopState.alertText.trim());
+    checks.helperUnavailableOverview200 = stopOverview.status === 200 && (stopOverview.body.health as { ok?: boolean } | undefined)?.ok === false && /Hindsight memory is unavailable/i.test(String((stopOverview.body.health as { error?: string } | undefined)?.error ?? ""));
+    checks.helperUnavailableRefreshButton = stopState.hasRefresh === true;
+    await page.evaluate(`(() => {
+      const mask = (el, label) => { if (el) el.textContent = label; };
+      document.querySelectorAll('[data-memory-core-body]').forEach((el) => mask(el, '●●●● redacted core memory ●●●●'));
+      document.querySelectorAll('[data-memory-item] p').forEach((el) => mask(el, '●●●● redacted fact ●●●●'));
+      document.querySelectorAll('[data-memory-doc] button .truncate').forEach((el) => mask(el, 'doc-●●●● (redacted)'));
+      document.querySelectorAll('[data-memory-about] textarea').forEach((el) => { el.value = '●●●● redacted about me ●●●●'; });
+      document.querySelectorAll('[data-memory-status] span').forEach((el) => { if (/^(Bank:|银行：|银行:)/i.test(el.textContent || '')) el.textContent = 'Bank: mem-●●●● (redacted)'; });
+    })()`);
+    await new Promise((d) => setTimeout(d, 300));
+    const shotUnavailable = await page.capture(); const shotUnavailablePath = join(shotsDir, "final-ui-helper-unavailable.png"); writeFileSync(shotUnavailablePath, shotUnavailable, { mode: 0o644 });
+    details.screenshotHelperUnavailable = { path: "ai-docs/evidence/237/raw/final-ui-helper-unavailable.png", bytes: shotUnavailable.length, sanitizedBeforeCapture: true };
+    // Clicking refresh while helper still stopped must keep the explicit unavailable state (never stuck loading).
+    await page.evaluate(`document.querySelector('[data-memory-action="refresh-memory"]')?.click()`);
+    await new Promise((d) => setTimeout(d, 1200));
+    const stillDown = await page.evaluate(`({ attr: document.querySelector('[data-memory-health]')?.getAttribute('data-memory-health'), text: document.querySelector('[data-memory-health]')?.textContent || '' })`);
+    checks.refreshWhileDownStaysExplicit = stillDown.attr === "down" && /Hindsight (unavailable|记忆服务不可用)/i.test(stillDown.text);
+    // Start the real packaged helper process again, then click the UI refresh button back to ready.
+    const startRes = await apiJson(srv.url, "POST", "/api/memory/helper/start");
+    const helperBack = await waitFor(async () => { const r = await apiJson(srv.url, "GET", "/api/memory/helper"); const b = r.body as { state?: string; apiReady?: boolean }; return b.state === "ready" && b.apiReady ? b : null; }, 180_000, "packaged helper restarted", 800);
+    details.helperRestart = { httpStatus: startRes.status, state: helperBack.state, apiReady: helperBack.apiReady };
+    // Helper state broadcasts can close the settings dialog; reopen it like a user and verify the memory page recovers to ready.
+    const panelStillOpen = await page.evaluate(`Boolean(document.querySelector('[data-memory-health]'))`);
+    if (!panelStillOpen) {
+      await page.send("Page.navigate", { url: srv.url + "/" });
+      await page.until("document.body.innerText.length > 20", 30_000);
+      await page.evaluate(`(() => { const botName = ${JSON.stringify(bot.name)}; const targets = [...document.querySelectorAll('button, a, [role="button"]')]; const profile = targets.find((el) => { const a = el.getAttribute('aria-label') || ''; return (a.includes(botName) && /(资料|profile)/i.test(a)) || /^(打开|open).*(资料|profile)/i.test(a); }); profile?.click(); })()`);
+      await page.until(`document.querySelector('[data-bot-settings-section="memory"] button') !== null`, 20_000);
+      const expanded = await page.evaluate(`document.querySelector('[data-bot-settings-section="memory"] button')?.getAttribute('aria-expanded') === 'true'`);
+      if (!expanded) await page.evaluate(`document.querySelector('[data-bot-settings-section="memory"] button')?.click()`);
+      await page.until(`document.querySelector('[data-memory-health]') !== null`, 30_000);
+    }
+    const beforeRecoveryClick = await page.evaluate(`({ attr: document.querySelector('[data-memory-health]')?.getAttribute('data-memory-health') || null, hasRefresh: Boolean(document.querySelector('[data-memory-action="refresh-memory"]')) })`);
+    if (beforeRecoveryClick.hasRefresh) await page.evaluate(`document.querySelector('[data-memory-action="refresh-memory"]')?.click()`);
+    await page.until(`document.querySelector('[data-memory-health]')?.getAttribute('data-memory-health') === 'ok' && /Hindsight (ready|已就绪)/i.test(document.querySelector('[data-memory-health]')?.textContent || '')`, 60_000);
+    details.helperRecoveryClick = { panelStillOpen, reopened: !panelStillOpen, ...beforeRecoveryClick };
+    const recoveredState = await page.evaluate(`({ healthAttr: document.querySelector('[data-memory-health]')?.getAttribute('data-memory-health') || null, healthText: document.querySelector('[data-memory-health]')?.textContent || '', alertCount: document.querySelectorAll('[data-memory-unavailable]').length, coreBody: (document.querySelector('[data-memory-core-body]')?.textContent || '').length })`);
+    details.helperRecovered = recoveredState;
+    checks.helperRecoveredToReadyAfterRefresh = recoveredState.healthAttr === "ok" && recoveredState.alertCount === 0 && recoveredState.coreBody > 0;
+    const shotRecovered = await page.capture(); const shotRecoveredPath = join(shotsDir, "final-ui-helper-recovered.png"); writeFileSync(shotRecoveredPath, shotRecovered, { mode: 0o644 });
+    details.screenshotHelperRecovered = { path: "ai-docs/evidence/237/raw/final-ui-helper-recovered.png", bytes: shotRecovered.length, sanitizedBeforeCapture: true };
   } finally { page.close(); }
 
   // ---------- Helper unavailable prompt UI (packaged app pointed at dead endpoint) ----------
@@ -259,13 +321,11 @@ try {
       await new Promise((d) => setTimeout(d, 500));
       return await page2.evaluate(`document.querySelector('[data-bot-settings-section="memory"] button')?.getAttribute('aria-expanded') === 'true'`);
     }, 15_000, "dead memory section expanded", 300);
-    await page2.until(`[...document.querySelectorAll('[role=alert]')].some((e) => e.offsetParent !== null && (e.textContent || '').trim().length > 0) || document.querySelector('[data-memory-health]')?.getAttribute('data-memory-health') === 'down'`, 20_000);
-    const deadState = await page2.evaluate(`({ healthAttr: document.querySelector('[data-memory-health]')?.getAttribute('data-memory-health') || null, healthText: document.querySelector('[data-memory-health]')?.textContent || '', alerts: [...document.querySelectorAll('[role=alert]')].map((e) => (e.textContent||'').trim()).filter(Boolean), visibleAlerts: [...document.querySelectorAll('[role=alert]')].filter((e) => e.offsetParent !== null).map((e) => (e.textContent||'').trim()).filter(Boolean), expanded: document.querySelector('[data-bot-settings-section="memory"] button')?.getAttribute('aria-expanded') })`);
-    details.helperUnavailable = { ...deadState, apiOverview: await apiJson(deadSrv.url, "GET", `/api/bots/${deadBot.id}/memory`), finding: "helper unavailable shows a visible role=alert error but the health badge stays at loading (overview API returns 500 fetch failed) instead of a named Hindsight unavailable badge; recorded as UX finding, not hidden" };
-    checks.helperUnavailablePromptShown = deadState.alerts.length > 0 || /unavailable|不可用|down/i.test(deadState.healthText);
-    await page2.evaluate(`(() => { document.querySelectorAll('[data-memory-core-body], [data-memory-item] p, [data-memory-doc] .truncate').forEach((el) => { el.textContent = '●●●● redacted ●●●●'; }); })()`);
-    const shot2 = await page2.capture(); const shot2Path = join(shotsDir, "final-ui-helper-unavailable.png"); writeFileSync(shot2Path, shot2, { mode: 0o644 });
-    details.screenshotHelperUnavailable = { path: "ai-docs/evidence/237/raw/final-ui-helper-unavailable.png", bytes: shot2.length, sanitizedBeforeCapture: true };
+    await page2.until(`document.querySelector('[data-memory-health]')?.getAttribute('data-memory-health') === 'down'`, 25_000);
+    const deadState = await page2.evaluate(`({ healthAttr: document.querySelector('[data-memory-health]')?.getAttribute('data-memory-health') || null, healthText: document.querySelector('[data-memory-health]')?.textContent || '', alerts: [...document.querySelectorAll('[role=alert]')].map((e) => (e.textContent||'').trim()).filter(Boolean), alertText: document.querySelector('[data-memory-unavailable]')?.textContent || '', visibleAlerts: [...document.querySelectorAll('[role=alert]')].filter((e) => e.offsetParent !== null).map((e) => (e.textContent||'').trim()).filter(Boolean), expanded: document.querySelector('[data-bot-settings-section="memory"] button')?.getAttribute('aria-expanded') })`);
+    const deadOverview = await apiJson(deadSrv.url, "GET", `/api/bots/${deadBot.id}/memory`);
+    details.helperUnavailableDeadEndpoint = { ...deadState, overviewStatus: deadOverview.status, overviewHealth: deadOverview.body.health ?? null };
+    checks.helperUnavailableDeadEndpointClear = deadState.healthAttr === "down" && /Hindsight (unavailable|记忆服务不可用)/i.test(deadState.healthText) && /Hindsight memory service is unavailable|Hindsight 记忆服务不可用/i.test(deadState.alertText) && deadOverview.status === 200;
   } finally { page2.close(); }
   checks.headlessNoDesktopOps = true;
   checks.coreMemoryPageAllPass = Object.values(checks).every(Boolean);

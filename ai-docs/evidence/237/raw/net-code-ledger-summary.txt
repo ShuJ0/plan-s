@@ -248,5 +248,225 @@
       "del": 0,
       "net": 0
     }
+  },
+  "followups": [
+    {
+      "stage": "followup-250",
+      "issue": 250,
+      "prs": [
+        251
+      ],
+      "commits": [
+        "35fd0953"
+      ],
+      "note": "120ms turn memory budget + ONNX/64 rerank",
+      "categories": {
+        "evidence_docs": {
+          "files": 12,
+          "add": 6625,
+          "del": 0,
+          "net": 6625
+        },
+        "production": {
+          "files": 8,
+          "add": 90,
+          "del": 39,
+          "net": 51
+        },
+        "tests": {
+          "files": 2,
+          "add": 133,
+          "del": 0,
+          "net": 133
+        }
+      },
+      "productionNet": 51,
+      "testsNet": 133,
+      "allCodeNet": 184
+    },
+    {
+      "stage": "followup-253",
+      "issue": 253,
+      "prs": [
+        254
+      ],
+      "commits": [
+        "e196c431"
+      ],
+      "note": "clear Hindsight unavailable state + refresh",
+      "categories": {
+        "evidence_docs": {
+          "files": 5,
+          "add": 335,
+          "del": 0,
+          "net": 335
+        },
+        "production": {
+          "files": 4,
+          "add": 77,
+          "del": 22,
+          "net": 55
+        },
+        "tests": {
+          "files": 5,
+          "add": 324,
+          "del": 0,
+          "net": 324
+        },
+        "config_locale": {
+          "files": 2,
+          "add": 8,
+          "del": 0,
+          "net": 8
+        }
+      },
+      "productionNet": 55,
+      "testsNet": 324,
+      "allCodeNet": 379
+    },
+    {
+      "stage": "followup-252",
+      "issue": 252,
+      "prs": [
+        255
+      ],
+      "commits": [
+        "402099d8"
+      ],
+      "note": "recall injection budget/dedupe + ONNX rerank concurrency",
+      "categories": {
+        "evidence_docs": {
+          "files": 13,
+          "add": 7775,
+          "del": 0,
+          "net": 7775
+        },
+        "production": {
+          "files": 4,
+          "add": 117,
+          "del": 2,
+          "net": 115
+        },
+        "tests": {
+          "files": 1,
+          "add": 82,
+          "del": 0,
+          "net": 82
+        }
+      },
+      "productionNet": 115,
+      "testsNet": 82,
+      "allCodeNet": 197
+    },
+    {
+      "stage": "followup-256",
+      "issue": 256,
+      "prs": [
+        257
+      ],
+      "commits": [
+        "053cc018"
+      ],
+      "note": "same-topic preferences document supersede",
+      "categories": {
+        "evidence_docs": {
+          "files": 19,
+          "add": 2206,
+          "del": 0,
+          "net": 2206
+        },
+        "tests": {
+          "files": 3,
+          "add": 236,
+          "del": 0,
+          "net": 236
+        },
+        "production": {
+          "files": 2,
+          "add": 293,
+          "del": 3,
+          "net": 290
+        }
+      },
+      "productionNet": 290,
+      "testsNet": 236,
+      "allCodeNet": 526
+    }
+  ],
+  "followupGrandTotal": {
+    "production": {
+      "files": 18,
+      "add": 577,
+      "del": 66,
+      "net": 511
+    },
+    "tests": {
+      "files": 11,
+      "add": 775,
+      "del": 0,
+      "net": 775
+    },
+    "fixtures_goldens": {
+      "files": 0,
+      "add": 0,
+      "del": 0,
+      "net": 0
+    },
+    "evidence_docs": {
+      "files": 49,
+      "add": 16941,
+      "del": 0,
+      "net": 16941
+    },
+    "config_locale": {
+      "files": 2,
+      "add": 8,
+      "del": 0,
+      "net": 8
+    },
+    "other": {
+      "files": 0,
+      "add": 0,
+      "del": 0,
+      "net": 0
+    }
+  },
+  "h1h8PlusFollowups": {
+    "production": {
+      "files": 186,
+      "add": 11827,
+      "del": 7757,
+      "net": 4070
+    },
+    "tests": {
+      "files": 184,
+      "add": 5701,
+      "del": 11102,
+      "net": -5401
+    },
+    "fixtures_goldens": {
+      "files": 17,
+      "add": 3098,
+      "del": 3362,
+      "net": -264
+    },
+    "evidence_docs": {
+      "files": 291,
+      "add": 71100,
+      "del": 146,
+      "net": 70954
+    },
+    "config_locale": {
+      "files": 15,
+      "add": 65,
+      "del": 19,
+      "net": 46
+    },
+    "other": {
+      "files": 0,
+      "add": 0,
+      "del": 0,
+      "net": 0
+    }
   }
 }

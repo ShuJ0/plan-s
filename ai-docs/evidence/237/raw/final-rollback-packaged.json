@@ -1,11 +1,16 @@
 {
   "version": 1,
   "ticket": 237,
-  "ranAt": "2026-12-16T18:27:32.881Z",
+  "ranAt": "2026-12-16T22:49:27.771Z",
   "mock": false,
+  "productCodeCommit": "053cc01823d3ee9fe24b488d780642cd1b2919fe",
+  "rtoBoundary": {
+    "oldTagArtifact": "old tag memory-v0-file-engine prebuilt packaged Workbench.app used as-is; RTO excludes time to rebuild the old tag from source",
+    "pre2cArtifact": "pre-2c package referenced when supplied; otherwise pre-2c source runtime path is recorded in scenarios.rollback2c.mode"
+  },
   "packagedApps": {
-    "newEntry": "/Users/shu/.workbench/workspaces/[workspace-id]/t-237/workbench/release/mac-arm64/Workbench.app/Contents/Resources/server/index.js",
-    "newRuntime": "/Users/shu/.workbench/workspaces/[workspace-id]/t-237/workbench/release/mac-arm64/Workbench.app/Contents/MacOS/Workbench",
+    "newEntry": "[workspace]/t-237/workbench/release/mac-arm64/Workbench.app/Contents/Resources/server/index.js",
+    "newRuntime": "[workspace]/t-237/workbench/release/mac-arm64/Workbench.app/Contents/MacOS/Workbench",
     "oldEntry": "/tmp/omb-237-old-src/workbench/release/mac-arm64/Workbench.app/Contents/Resources/server/index.js",
     "oldRuntime": "/tmp/omb-237-old-src/workbench/release/mac-arm64/Workbench.app/Contents/MacOS/Workbench",
     "pre2cEntry": "/tmp/omb-237-pre2c-src/workbench/release/mac-arm64/Workbench.app/Contents/Resources/server/index.js",
@@ -23,35 +28,35 @@
   "scenarios": {
     "rollback2a": {
       "t0": "decision to rollback",
-      "totalMs": 2331,
+      "totalMs": 3775,
       "rtoBudgetMs": 900000,
       "segmentsMs": {
         "stopNewServerMs": 103,
-        "exportWindowWritesMs": 949,
-        "stopHindsightRemoveStoreMs": 465,
-        "restoreAndShaVerifyMs": 211,
-        "copyBotsMetadataMs": 3,
+        "exportWindowWritesMs": 928,
+        "stopHindsightRemoveStoreMs": 1700,
+        "restoreAndShaVerifyMs": 238,
+        "copyBotsMetadataMs": 5,
         "backfillMs": 0
       },
       "restore": {
         "ok": true,
-        "restoredFiles": 48,
-        "restoredBytes": 105377994,
-        "hashChecked": 47,
-        "expectedFiles": 48,
+        "restoredFiles": 49,
+        "restoredBytes": 111935494,
+        "hashChecked": 48,
+        "expectedFiles": 49,
         "profileMerged": true
       },
       "oldPackagedServer": {
         "healthStatus": 200,
         "botFound": true,
         "memoryQueryStatus": 200,
-        "memoryQueryBytes": 999
+        "memoryQueryBytes": 986
       },
       "export": {
         "botDocs": 13,
-        "botBytes": 132867,
+        "botBytes": 133073,
         "userDocs": 8,
-        "userBytes": 8361
+        "userBytes": 8380
       },
       "records": {
         "botFactsExpected": 2,
@@ -63,17 +68,17 @@
       }
     },
     "rollback2b": {
-      "totalMs": 2339,
+      "totalMs": 2648,
       "segmentsMs": {
         "stopNewServerMs": 102,
-        "exportBackfillMs": 952,
-        "restoreAndShaVerifyMs": 232,
-        "backfillMs": 0
+        "exportBackfillMs": 929,
+        "restoreAndShaVerifyMs": 230,
+        "backfillMs": 1
       },
       "oldPackagedServer": {
         "healthStatus": 200,
         "memoryQueryStatus": 200,
-        "memoryQueryBytes": 973
+        "memoryQueryBytes": 994
       },
       "records": {
         "botFactsExpected": 2,
@@ -87,10 +92,10 @@
     },
     "rollback2c": {
       "mode": "pre2c-packaged-app",
-      "totalMs": 605,
+      "totalMs": 602,
       "segmentsMs": {
-        "stopNewServerMs": 102,
-        "startPre2cPackagedMs": 480
+        "stopNewServerMs": 100,
+        "startPre2cPackagedMs": 478
       },
       "oldPackagedServer": {
         "healthStatus": 200,
@@ -98,16 +103,16 @@
         "memoryOverviewStatus": 200
       },
       "counts": {
-        "before": 176,
-        "after": 176
+        "before": 182,
+        "after": 182
       }
     }
   },
   "backup": {
-    "archivePath": "/tmp/omb-237-final-backup/memory-backup-20261216T173954Z.tar.zst",
-    "archiveBytes": 18830570,
-    "archiveSha256": "0f4878cbc370156664b502fef992691d68f568b8372936e4aedb9a05d24b2edf",
-    "files": 48,
+    "archivePath": "/tmp/omb-237-final-backup/memory-backup-20261216T223902Z.tar.zst",
+    "archiveBytes": 19990953,
+    "archiveSha256": "be967729dd63f884a7c27c07eb06833f4711b5429faf6ef3c518a6932ec1fe49",
+    "files": 49,
     "verifyOk": true
   },
   "status": "PASS",
@@ -120,7 +125,7 @@
       "any secret leak or real memory corruption/data-loss incident",
       "real-data hard scenario failure in post-release smoke"
     ],
-    "backupRetention": "保留 H3 真实规模备份与 SHA-256 校验包至少 7 天（跨整个 48h 窗口不删除），窗口结束后再按清理规则归档",
+    "backupRetention": "48h 观察期开始时另行从 live 生成一份新的预发布 H3 备份并保留至少 7 天（跨整个 48h 窗口不删除）；不是本轮已删除的测试副本/归档",
     "signingScope": "H9 签字最多为预发布验收签认；48 小时观察期尚未走完，不得表述为已完成或直接对外发布"
   }
 }

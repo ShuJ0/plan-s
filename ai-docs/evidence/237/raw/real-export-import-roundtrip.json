@@ -2,20 +2,20 @@
   {
     "source": "mem-bot-a",
     "target": "mem-bot-a-h9rt",
-    "archiveBytes": 129788,
-    "archiveSha256": "02d582afdc8df98a867f8de0fb29e8fbd70926c92d9099b5e009564ae2e9b564",
+    "archiveBytes": 132318,
+    "archiveSha256": "7e642b6926cee1b595662fc8ba455af574f55a3c143fb1dcc29cb814013ff1f8",
     "sourceDocuments": 11,
     "targetDocuments": 11,
-    "sourceRawFacts": 176,
-    "targetRawFacts": 176,
+    "sourceRawFacts": 182,
+    "targetRawFacts": 182,
     "sourceDerivedObservations": 0,
     "targetDerivedObservations": 0,
     "sourceTypeCounts": {
-      "experience": 167,
+      "experience": 173,
       "world": 9
     },
     "targetTypeCounts": {
-      "experience": 167,
+      "experience": 173,
       "world": 9
     },
     "mismatches": 0,
@@ -66,20 +66,20 @@
   {
     "source": "mem-bot-b",
     "target": "mem-bot-b-h9rt",
-    "archiveBytes": 32447,
-    "archiveSha256": "d2bd1473b009b2fcb57526be57d6981cf875eeb5760a81528d526c4f55964bd5",
+    "archiveBytes": 34082,
+    "archiveSha256": "ca60dd346db68e3b79c30c06e62ea1312bedf1e8d331f90493d12e44850f7c5a",
     "sourceDocuments": 7,
     "targetDocuments": 7,
-    "sourceRawFacts": 67,
-    "targetRawFacts": 67,
+    "sourceRawFacts": 71,
+    "targetRawFacts": 71,
     "sourceDerivedObservations": 0,
     "targetDerivedObservations": 0,
     "sourceTypeCounts": {
-      "experience": 65,
+      "experience": 69,
       "world": 2
     },
     "targetTypeCounts": {
-      "experience": 65,
+      "experience": 69,
       "world": 2
     },
     "mismatches": 0,
@@ -130,20 +130,20 @@
   {
     "source": "mem-bot-c",
     "target": "mem-bot-c-h9rt",
-    "archiveBytes": 124238,
-    "archiveSha256": "de7880b0c542459d0bf9d9f18f89c42542dff8a5412ed52946cbbb859b05bdae",
-    "sourceDocuments": 21,
-    "targetDocuments": 21,
-    "sourceRawFacts": 138,
-    "targetRawFacts": 138,
+    "archiveBytes": 125192,
+    "archiveSha256": "58dd40d65d7b88d5a97f20066fe3dc2857ce46089c9a5d297edf02ab05c56037",
+    "sourceDocuments": 22,
+    "targetDocuments": 22,
+    "sourceRawFacts": 139,
+    "targetRawFacts": 139,
     "sourceDerivedObservations": 0,
     "targetDerivedObservations": 0,
     "sourceTypeCounts": {
-      "experience": 119,
+      "experience": 120,
       "world": 19
     },
     "targetTypeCounts": {
-      "experience": 119,
+      "experience": 120,
       "world": 19
     },
     "mismatches": 0,
@@ -166,8 +166,8 @@
     ],
     "sampleDiffKeys": [],
     "documentFieldComparison": {
-      "sourceDocs": 21,
-      "targetDocs": 21,
+      "sourceDocs": 22,
+      "targetDocs": 22,
       "fieldMismatches": {
         "tags": 0,
         "created_at": 0,
@@ -194,8 +194,8 @@
   {
     "source": "user-owner",
     "target": "user-owner-h9rt",
-    "archiveBytes": 7361,
-    "archiveSha256": "c08bb648bad52a1ab4e6aec423f1212219f9b05e8f2c4cdb1f0a337fd7b26590",
+    "archiveBytes": 7365,
+    "archiveSha256": "9744bb8c4119b3d1980d07e0a21007495382a678a48c217c77bbbac5e864f8a8",
     "sourceDocuments": 6,
     "targetDocuments": 6,
     "sourceRawFacts": 6,

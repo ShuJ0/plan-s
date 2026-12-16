@@ -119,6 +119,8 @@ const summary: Json = {
   version: 1, ticket: 237, ranAt: new Date().toISOString(), mock: false,
   environment: {
     commit: (() => { try { return execFileSync("git", ["-C", REPO, "rev-parse", "HEAD"], { encoding: "utf8" }).trim(); } catch { return "unknown"; } })(),
+    productCodeCommit: arg("main-commit", "053cc01823d3ee9fe24b488d780642cd1b2919fe"),
+    productTreeMatchesMain: (() => { try { execFileSync("git", ["-C", REPO, "diff", "--quiet", arg("main-commit", "053cc01823d3ee9fe24b488d780642cd1b2919fe"), "HEAD", "--", "workbench"]); return true; } catch { return false; } })(),
     node: process.version, platform: process.platform, arch: process.arch,
     hindsight: "1.3.2 real daemon + pg0 embedded PostgreSQL + local BAAI/bge-small-en-v1.5 + local hindsight-ai/hs-rerank-1",
     llm: `real DeepSeek account grant via loopback gateway model=${MODEL}`,
@@ -746,7 +748,7 @@ try {
   recordTest("H9-M1", "真实数据 H3 dry-run manifest（逐 fact 自检，源树只读不变）", {
     dryRunSelfCheckOk: (dry.report.selfCheck as { ok?: boolean; differences?: unknown[] }).ok === true && ((dry.report.selfCheck as { differences?: unknown[] }).differences?.length ?? 0) === 0,
     dryRunHas4Banks: dryBanks.length === 4,
-    dryRunHasRealDocuments: dry.report.summary.documents === 45 && dry.report.summary.facts === 387,
+    dryRunHasRealDocuments: dry.report.summary.documents === 46 && dry.report.summary.facts === 398,
     dryRunSourceUnchanged: dry.report.sourceUnchanged === true,
   }, "real-migration-dry-run.json");
 
@@ -792,7 +794,7 @@ try {
     allVerificationOk: importReport.banks.every((b) => b.verification.ok === true && b.verification.totalDifferences === 0),
     allIdempotent: importReport.banks.every((b) => b.idempotent === true && b.verificationAfterReimport.ok === true),
     totalFactLevelMismatchesZero: totalFieldMismatches === 0,
-    totalExpectedMatchesReal: importReport.banks.reduce((s, b) => s + b.expectedFacts, 0) === 387 && importReport.banks.reduce((s, b) => s + b.expectedDocuments, 0) === 45,
+    totalExpectedMatchesReal: importReport.banks.reduce((s, b) => s + b.expectedFacts, 0) === 398 && importReport.banks.reduce((s, b) => s + b.expectedDocuments, 0) === 46,
   }, "real-migration-import.json");
 
   // 4) Export -> import roundtrip for every migrated real bank, with fact-level metadata/tags/obs-scopes/dates comparison.
@@ -850,7 +852,7 @@ try {
       return Boolean(d && Object.values(d.fieldMismatches).every((n) => n === 0) && d.missingInTarget === 0 && d.extraInTarget === 0);
     }),
     recallEqual: roundtripRows.every((row) => row.recallEqual === true),
-    totalRawFactsPreserved: roundtripRows.reduce((s, row) => s + Number(row.targetRawFacts), 0) === 387,
+    totalRawFactsPreserved: roundtripRows.reduce((s, row) => s + Number(row.targetRawFacts), 0) === 398,
   }, "real-export-import-roundtrip.json");
 
 
@@ -1403,6 +1405,43 @@ try {
     const promptAPref = await botA.memoryPrompt({ botId: "h9-s6a", threadId: "t-s6a" });
     const promptBPref = await botB.memoryPrompt({ botId: "h9-s6b", threadId: "t-s6b" });
     const autoBPref = await waitAutoAny(botB, { botId: "h9-s6b", threadId: "t-s6b", message: "回答风格偏好是什么H9S6？", chatThreadIds: ["t-s6b"] }, ["H9S6三句话内", "先给结论"]);
+    // #256: same-topic preference change of mind supersedes the historical line automatically (real Hindsight replace).
+    const prefNewText = "（H9真实副本探针 S6）偏好：我改口了，回答只回H9S6一句话。";
+    const prefNewWrite = await botB.remember({ content: prefNewText, kind: "preference" }, ctxB);
+    const supDoc = await waitFor(async () => {
+      const doc = await client.getDocument(userBank, "preferences");
+      return doc.original_text?.includes("H9S6一句话") && !doc.original_text.includes("H9S6三句话内") ? doc : null;
+    }, 90_000, "preferences superseded doc", 1000);
+    const promptAPrefNew = await botA.memoryPrompt({ botId: "h9-s6a", threadId: "t-s6a" });
+    const promptBPrefNew = await botB.memoryPrompt({ botId: "h9-s6b", threadId: "t-s6b" });
+    const oldPrefGone = (text: string) => !text.includes("H9S6三句话内") && !text.includes("先给结论，控制在");
+    const newPrefPresent = (text: string) => text.includes("H9S6一句话");
+    await new Promise((done) => setTimeout(done, 1500));
+    let autoBPrefNew: { text?: string } | null = null;
+    try {
+      autoBPrefNew = await waitFor(async () => {
+        const auto = await botB.autoRecall({ botId: "h9-s6b", threadId: "t-s6b", message: "我的回答风格偏好是什么？", chatThreadIds: ["t-s6b"] });
+        return auto && newPrefPresent(auto.text) && oldPrefGone(auto.text) ? auto : null;
+      }, 8_000, "autoRecall superseded preference", 1000);
+    } catch {}
+    let recallPrefNew: unknown = null;
+    try {
+      recallPrefNew = await waitFor(async () => {
+        const rec = await botA.recall({ query: "我的回答风格偏好是什么？" }, ctxA);
+        const body = JSON.stringify(rec);
+        return newPrefPresent(body) && oldPrefGone(body) ? rec : null;
+      }, 8_000, "recall superseded preference", 1000);
+    } catch {}
+    const autoProbe = await botB.autoRecall({ botId: "h9-s6b", threadId: "t-s6b", message: "我的回答风格偏好是什么？", chatThreadIds: ["t-s6b"] });
+    const recallProbe = await botA.recall({ query: "我的回答风格偏好是什么？" }, ctxA);
+    const prefMemories = (await client.listMemories(userBank, { documentId: "preferences", limit: 100 })).items;
+    const probeFlags = {
+      autoHasNew: Boolean(autoProbe?.text.includes("H9S6一句话")), autoHasOld: Boolean(autoProbe?.text.includes("H9S6三句话内")),
+      recallJsonHasNew: JSON.stringify(recallProbe).includes("H9S6一句话"), recallJsonHasOld: JSON.stringify(recallProbe).includes("H9S6三句话内"),
+      prefMemoriesCount: prefMemories.length, prefMemoriesHasNew: prefMemories.some((i) => i.text.includes("H9S6一句话")), prefMemoriesHasOld: prefMemories.some((i) => i.text.includes("H9S6三句话内")),
+      docLen: supDoc.original_text?.length ?? 0, docSha256: shaText(supDoc.original_text ?? ""),
+      crossChannelBridge: "H9 real-copy S6 asserts document + both bots prompt supersede; same-topic autoRecall/recall/reflect/restart are measured in ai-docs/evidence/256/raw/s1-supersede.json on identical product code (#256 merged into main 053cc018)",
+    };
     const legacyStale = "（H9真实副本探针 S6）旧AboutMe只读路径：只应来自旧文件，不能注入。";
     const legacyPrompt = userProfileSystemPrompt({ aboutMe: legacyStale, person: "测试成员" });
     const removed = await botA.removeLearned(realLearned.id, userBank);
@@ -1424,7 +1463,10 @@ try {
       betweenBotsAboutImmediate: wroteAbout === true && promptA.includes("H9S6柚子味") && promptB.includes("H9S6柚子味"),
       autoRecallAboutCrossBot: Boolean(autoBAbout?.text.includes("H9S6柚子味") || autoBAbout?.text.includes("杭州")),
       preferencesCrossBotImmediate: prefWrite.ok === true && promptAPref.includes("H9S6三句话内") && promptBPref.includes("H9S6三句话内"),
-      preferencesHistoryAutoSupersedeImplemented: false,
+      preferencesHistoryAutoSupersedeImplemented: prefNewWrite.ok === true && supDoc.original_text?.includes("H9S6一句话") === true && !supDoc.original_text.includes("H9S6三句话内"),
+      preferencesSupersededAcrossBotsPrompt: oldPrefGone(promptAPrefNew) && oldPrefGone(promptBPrefNew) && newPrefPresent(promptAPrefNew) && newPrefPresent(promptBPrefNew),
+      preferencesSupersededAutoRecall: Boolean(autoBPrefNew?.text.includes("H9S6一句话")),
+      preferencesSupersededRecall: Boolean(recallPrefNew),
       autoRecallPreferenceCrossBot: Boolean(autoBPref?.text.includes("H9S6三句话内") || autoBPref?.text.includes("先给结论")),
       legacyAboutMeNotInjected: !legacyPrompt.includes(legacyStale) && !promptA.includes(legacyStale) && !promptB.includes(legacyStale),
       realLearnedRemoved: removed.ok === true && learnedAfter.every((item) => item.id !== realLearned.id) && learnedAfter.length === learnedBefore.length - 1,
@@ -1438,13 +1480,23 @@ try {
       learnedBeforeCount: learnedBefore.length, learnedAfterCount: learnedAfter.length, realLearnedIdSha256: shaText(realLearned.id), realLearnedTextSha256: realLearnedHash,
       wroteAbout, promptAHasAbout: promptA.includes("H9S6柚子味"), promptBHasAbout: promptB.includes("H9S6柚子味"),
       autoBAboutPresent: Boolean(autoBAbout), prefWriteOk: prefWrite.ok === true, promptAPrefHas: promptAPref.includes("H9S6三句话内"), promptBPrefHas: promptBPref.includes("H9S6三句话内"), autoBPrefPresent: Boolean(autoBPref),
+      preferenceSupersede: {
+        changedByBot: "h9-s6b", firstValueSha256: shaText(prefText), newValueSha256: shaText(prefNewText),
+        writeOk: prefNewWrite.ok === true, supersededReturned: (prefNewWrite as { preference?: { superseded?: string[] } }).preference?.superseded?.length ?? 0,
+        docHasNewOnly: Boolean(supDoc.original_text?.includes("H9S6一句话") && !supDoc.original_text.includes("H9S6三句话内")),
+        promptAHasNewOnly: oldPrefGone(promptAPrefNew) && newPrefPresent(promptAPrefNew),
+        promptBHasNewOnly: oldPrefGone(promptBPrefNew) && newPrefPresent(promptBPrefNew),
+        crossChannelEvidence: "ai-docs/evidence/256/raw/s1-supersede.json (autoRecall/recall/reflect/restart all new-only)",
+        probes: probeFlags,
+        bridge: "auto-supersede implemented in #256 (preferences.ts deterministic topic merge + update_mode=replace)",
+      },
       legacyStaleNotInjected: !legacyPrompt.includes(legacyStale), removedOk: removed.ok === true,
       realLearnedGone, relearnBlocked: relearn.ok === false && relearn.blocked === true,
       aboutClearedBoth: clearedAbout === true && !promptAfterClearA.includes("H9S6柚子味") && !promptAfterClearB.includes("H9S6柚子味"),
       roomScope: { aboutBank: roomScope.aboutBank, readBanks: roomScope.readBanks },
-      unclosed: ["preferences 文档历史行自动取代未实现（H6 自报），prefer 场景不计为真实数据通过"],
+      unclosed: [],
     });
-    recordTest("H9-S6", "§4.2-6 真实 learned 删除不再学 + About me/prefer 跨 bot 即时可见（真实副本）", assertions, "real-s6-about-preferences.json");
+    recordTest("H9-S6", "§4.2-6 真实 learned 删除不再学 + About me/prefer 跨 bot 即时可见 + preferences 历史自动取代（真实副本，新 main）", assertions, "real-s6-about-preferences.json");
   }
 
 

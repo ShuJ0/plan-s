@@ -1,8 +1,8 @@
 # HELP python_gc_objects_collected_total Objects collected during gc
 # TYPE python_gc_objects_collected_total counter
-python_gc_objects_collected_total{generation="0"} 34625.0
-python_gc_objects_collected_total{generation="1"} 5684.0
-python_gc_objects_collected_total{generation="2"} 19284.0
+python_gc_objects_collected_total{generation="0"} 35105.0
+python_gc_objects_collected_total{generation="1"} 5443.0
+python_gc_objects_collected_total{generation="2"} 19045.0
 # HELP python_gc_objects_uncollectable_total Uncollectable objects found during GC
 # TYPE python_gc_objects_uncollectable_total counter
 python_gc_objects_uncollectable_total{generation="0"} 0.0
@@ -10,7 +10,7 @@ python_gc_objects_uncollectable_total{generation="1"} 0.0
 python_gc_objects_uncollectable_total{generation="2"} 0.0
 # HELP python_gc_collections_total Number of times this generation was collected
 # TYPE python_gc_collections_total counter
-python_gc_collections_total{generation="0"} 1598.0
+python_gc_collections_total{generation="0"} 1602.0
 python_gc_collections_total{generation="1"} 144.0
 python_gc_collections_total{generation="2"} 10.0
 # HELP python_info Python platform information
@@ -18,7 +18,7 @@ python_gc_collections_total{generation="2"} 10.0
 python_info{implementation="CPython",major="3",minor="12",patchlevel="16",version="3.12.16"} 1.0
 # HELP target_info Target metadata
 # TYPE target_info gauge
-target_info{service_instance_id="aa7661f5-db83-49bb-aae9-20dd1448edd8",service_name="hindsight-api",service_version="1.0.0",telemetry_sdk_language="python",telemetry_sdk_name="opentelemetry",telemetry_sdk_version="1.46.1"} 1.0
+target_info{service_instance_id="368a1ca9-22b9-429f-b631-fe87c1df8016",service_name="hindsight-api",service_version="1.0.0",telemetry_sdk_language="python",telemetry_sdk_name="opentelemetry",telemetry_sdk_version="1.46.1"} 1.0
 # HELP hindsight_llm_duration_seconds Duration of LLM API calls in seconds
 # TYPE hindsight_llm_duration_seconds histogram
 hindsight_llm_duration_seconds_bucket{le="0.1",model="deepseek-flash",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",provider="openai",scope="verification",success="true"} 0.0
@@ -35,7 +35,7 @@ hindsight_llm_duration_seconds_bucket{le="60.0",model="deepseek-flash",otel_scop
 hindsight_llm_duration_seconds_bucket{le="120.0",model="deepseek-flash",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",provider="openai",scope="verification",success="true"} 1.0
 hindsight_llm_duration_seconds_bucket{le="+Inf",model="deepseek-flash",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",provider="openai",scope="verification",success="true"} 1.0
 hindsight_llm_duration_seconds_count{model="deepseek-flash",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",provider="openai",scope="verification",success="true"} 1.0
-hindsight_llm_duration_seconds_sum{model="deepseek-flash",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",provider="openai",scope="verification",success="true"} 0.3730342499911785
+hindsight_llm_duration_seconds_sum{model="deepseek-flash",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",provider="openai",scope="verification",success="true"} 0.42801866703666747
 # HELP hindsight_llm_calls_total Total number of LLM API calls
 # TYPE hindsight_llm_calls_total counter
 hindsight_llm_calls_total{model="deepseek-flash",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",provider="openai",scope="verification",success="true"} 1.0
@@ -47,27 +47,27 @@ hindsight_llm_tokens_input_tokens_total{model="deepseek-flash",otel_scope_name="
 hindsight_llm_tokens_output_tokens_total{model="deepseek-flash",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",provider="openai",scope="verification",success="true",token_bucket="0-100"} 2.0
 # HELP hindsight_llm_tokens_thoughts_tokens_total Number of reasoning/thinking tokens emitted by the model (billed as output but not surfaced in candidates)
 # TYPE hindsight_llm_tokens_thoughts_tokens_total counter
-hindsight_llm_tokens_thoughts_tokens_total{model="deepseek-flash",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",provider="openai",scope="verification",success="true",token_bucket="0-100"} 6.0
+hindsight_llm_tokens_thoughts_tokens_total{model="deepseek-flash",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",provider="openai",scope="verification",success="true",token_bucket="0-100"} 31.0
 # HELP hindsight_db_pool_acquire_wait_seconds Time spent waiting to acquire a pooled database connection
 # TYPE hindsight_db_pool_acquire_wait_seconds histogram
 hindsight_db_pool_acquire_wait_seconds_bucket{le="0.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 0.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="5.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="10.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="25.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="50.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="75.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="100.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="250.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="500.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="750.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="1000.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="2500.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="5000.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="7500.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="10000.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_bucket{le="+Inf",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_count{otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 10.0
-hindsight_db_pool_acquire_wait_seconds_sum{otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 0.004572291858494282
+hindsight_db_pool_acquire_wait_seconds_bucket{le="5.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="10.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="25.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="50.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="75.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="100.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="250.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="500.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="750.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="1000.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="2500.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="5000.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="7500.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="10000.0",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_bucket{le="+Inf",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_count{otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 7.0
+hindsight_db_pool_acquire_wait_seconds_sum{otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 0.0019479154143482447
 # HELP hindsight_http_requests_in_progress_requests Number of HTTP requests in progress
 # TYPE hindsight_http_requests_in_progress_requests gauge
 hindsight_http_requests_in_progress_requests{endpoint="/health",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 0.0
@@ -89,7 +89,7 @@ hindsight_http_duration_seconds_bucket{endpoint="/health",le="10.0",method="GET"
 hindsight_http_duration_seconds_bucket{endpoint="/health",le="30.0",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 2.0
 hindsight_http_duration_seconds_bucket{endpoint="/health",le="+Inf",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 2.0
 hindsight_http_duration_seconds_count{endpoint="/health",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 2.0
-hindsight_http_duration_seconds_sum{endpoint="/health",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 0.004813000094145536
+hindsight_http_duration_seconds_sum{endpoint="/health",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 0.004554125014692545
 hindsight_http_duration_seconds_bucket{endpoint="/version",le="0.005",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 1.0
 hindsight_http_duration_seconds_bucket{endpoint="/version",le="0.01",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 1.0
 hindsight_http_duration_seconds_bucket{endpoint="/version",le="0.025",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 1.0
@@ -104,18 +104,18 @@ hindsight_http_duration_seconds_bucket{endpoint="/version",le="10.0",method="GET
 hindsight_http_duration_seconds_bucket{endpoint="/version",le="30.0",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 1.0
 hindsight_http_duration_seconds_bucket{endpoint="/version",le="+Inf",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 1.0
 hindsight_http_duration_seconds_count{endpoint="/version",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 1.0
-hindsight_http_duration_seconds_sum{endpoint="/version",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 0.0005577919073402882
+hindsight_http_duration_seconds_sum{endpoint="/version",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 0.0005217089783400297
 # HELP hindsight_http_requests_total Total number of HTTP requests
 # TYPE hindsight_http_requests_total counter
 hindsight_http_requests_total{endpoint="/health",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 2.0
 hindsight_http_requests_total{endpoint="/version",method="GET",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",status_class="2xx",status_code="200"} 1.0
 # HELP hindsight_process_cpu_seconds Process CPU time in seconds
 # TYPE hindsight_process_cpu_seconds gauge
-hindsight_process_cpu_seconds{otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",type="user"} 6.968182
-hindsight_process_cpu_seconds{otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",type="system"} 0.6691969999999999
+hindsight_process_cpu_seconds{otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",type="user"} 6.884953
+hindsight_process_cpu_seconds{otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",type="system"} 0.668092
 # HELP hindsight_process_memory_bytes Process memory usage in bytes
 # TYPE hindsight_process_memory_bytes gauge
-hindsight_process_memory_bytes{otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",type="rss_max"} 1.593933824e+09
+hindsight_process_memory_bytes{otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version="",type="rss_max"} 1.592246272e+09
 # HELP hindsight_process_open_fds Number of open file descriptors
 # TYPE hindsight_process_open_fds gauge
 hindsight_process_open_fds{limit="soft",otel_scope_name="hindsight_api.metrics",otel_scope_schema_url="",otel_scope_version=""} 1.048575e+06
@@ -158,7 +158,7 @@ http_server_request_duration_seconds_bucket{http_request_method="GET",http_respo
 http_server_request_duration_seconds_bucket{http_request_method="GET",http_response_status_code="200",http_route="/health",le="10.0",network_protocol_version="1.1",otel_scope_name="fastapi",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="0.168.1",url_scheme="http"} 2.0
 http_server_request_duration_seconds_bucket{http_request_method="GET",http_response_status_code="200",http_route="/health",le="+Inf",network_protocol_version="1.1",otel_scope_name="fastapi",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="0.168.1",url_scheme="http"} 2.0
 http_server_request_duration_seconds_count{http_request_method="GET",http_response_status_code="200",http_route="/health",network_protocol_version="1.1",otel_scope_name="fastapi",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="0.168.1",url_scheme="http"} 2.0
-http_server_request_duration_seconds_sum{http_request_method="GET",http_response_status_code="200",http_route="/health",network_protocol_version="1.1",otel_scope_name="fastapi",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="0.168.1",url_scheme="http"} 0.030646415892988443
+http_server_request_duration_seconds_sum{http_request_method="GET",http_response_status_code="200",http_route="/health",network_protocol_version="1.1",otel_scope_name="fastapi",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="0.168.1",url_scheme="http"} 0.03120504110120237
 http_server_request_duration_seconds_bucket{http_request_method="GET",http_response_status_code="200",http_route="/version",le="0.005",network_protocol_version="1.1",otel_scope_name="fastapi",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="0.168.1",url_scheme="http"} 1.0
 http_server_request_duration_seconds_bucket{http_request_method="GET",http_response_status_code="200",http_route="/version",le="0.01",network_protocol_version="1.1",otel_scope_name="fastapi",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="0.168.1",url_scheme="http"} 1.0
 http_server_request_duration_seconds_bucket{http_request_method="GET",http_response_status_code="200",http_route="/version",le="0.025",network_protocol_version="1.1",otel_scope_name="fastapi",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="0.168.1",url_scheme="http"} 1.0
@@ -175,4 +175,4 @@ http_server_request_duration_seconds_bucket{http_request_method="GET",http_respo
 http_server_request_duration_seconds_bucket{http_request_method="GET",http_response_status_code="200",http_route="/version",le="10.0",network_protocol_version="1.1",otel_scope_name="fastapi",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="0.168.1",url_scheme="http"} 1.0
 http_server_request_duration_seconds_bucket{http_request_method="GET",http_response_status_code="200",http_route="/version",le="+Inf",network_protocol_version="1.1",otel_scope_name="fastapi",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="0.168.1",url_scheme="http"} 1.0
 http_server_request_duration_seconds_count{http_request_method="GET",http_response_status_code="200",http_route="/version",network_protocol_version="1.1",otel_scope_name="fastapi",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="0.168.1",url_scheme="http"} 1.0
-http_server_request_duration_seconds_sum{http_request_method="GET",http_response_status_code="200",http_route="/version",network_protocol_version="1.1",otel_scope_name="fastapi",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="0.168.1",url_scheme="http"} 0.0005763748195022345
+http_server_request_duration_seconds_sum{http_request_method="GET",http_response_status_code="200",http_route="/version",network_protocol_version="1.1",otel_scope_name="fastapi",otel_scope_schema_url="https://opentelemetry.io/schemas/1.44.0",otel_scope_version="0.168.1",url_scheme="http"} 0.0005358331836760044

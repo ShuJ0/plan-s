@@ -1,4 +1,4 @@
 # lsof -nP -iTCP -sTCP:LISTEN (filtered to H9 ports/processes)
-node      74287  shu   12u  IPv4 0x31de01168392fcee      0t0  TCP 127.0.0.1:62403 (LISTEN)
-postgres  74303  shu    6u  IPv4 0xbd94e170785e12d7      0t0  TCP 127.0.0.1:62357 (LISTEN)
-python3.1 74320  shu   34u  IPv4 0x296c15ccd85f0197      0t0  TCP 127.0.0.1:62356 (LISTEN)
+node      79498  shu   12u  IPv4 0xdf508b0ec6c52397      0t0  TCP 127.0.0.1:62631 (LISTEN)
+postgres  79520  shu    6u  IPv4 0x4b47f714c3b6db52      0t0  TCP 127.0.0.1:62563 (LISTEN)
+python3.1 79537  shu   28u  IPv4 0x7c8808b551d89fd8      0t0  TCP 127.0.0.1:62562 (LISTEN)

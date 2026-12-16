@@ -27,7 +27,7 @@ durations.sort((a, b) => a - b);
 const pct = (p: number) => durations[Math.min(durations.length - 1, Math.ceil(p * durations.length) - 1)]!;
 const round = (n: number) => Math.round(n * 1000) / 1000;
 const result = {
-  baseline: "main@85fc47b1 old file engine buildRecall (before H5)",
+  baseline: "memory-v0-file-engine@2b6ce984 old file engine buildRecall (same code as pre-H5 85fc47b1)",
   calls, nonEmpty, querySha256: sha256(query), botIdSha256: sha256(botId),
   firstResponseSha256: sampleText ? sha256(sampleText) : null,
   p50Ms: round(pct(0.5)), p95Ms: round(pct(0.95)), p99Ms: round(pct(0.99)),

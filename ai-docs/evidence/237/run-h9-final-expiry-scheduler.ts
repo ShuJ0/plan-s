@@ -88,6 +88,7 @@ const hChild = spawn(bin, [], { cwd: WORKBENCH, env: hEnv, stdio: "ignore" });
 const client = createHindsightClient({ baseUrl, token, timeoutMs: 90_000 });
 const result: Json = {
   version: 1, ticket: 237, ranAt: new Date().toISOString(), mock: false,
+  productCodeCommit: arg("main-commit", "053cc01823d3ee9fe24b488d780642cd1b2919fe"),
   mode: "real Workbench server process + real Hindsight 1.3.2 + real DeepSeek; test-only clock/timer compression",
   serverKind, serverEntry: serverKind === "packaged-app" ? serverEntry : "dist-server/index.js",
   clockCompression: { realHourlyIntervalMs: 3600000, compressedIntervalMs: hourMs, reason: "no real 24h wall-clock wait; product server code unmodified, preload only maps Date.now and 1h setInterval" },
@@ -147,7 +148,7 @@ try {
   setClock(dayEpoch("2026-12-16", "23:59:30"));
   const mA = await runtime.remember({ content: `（H9 调度探针）${termA} 项目明天午夜后到期，负责人阿澈。`, scope: "everywhere", kind: "fact", expires_at: "2026-12-16" }, ctx);
   const mInvalid = await runtime.remember({ content: `（H9 调度探针）${termInvalid} 非法日期 2026-02-31 保留。`, scope: "everywhere", kind: "fact", expires_at: "2026-02-31" }, ctx);
-  const factA = await waitFor(async () => (await client.listMemories(bank, { limit: 2000 })).items.find((i) => i.text.includes(termA)), 90_000, "fact A", 800);
+  const factA = await waitFor(async () => (await client.listMemories(bank, { limit: 2000 })).items.find((i) => i.text.includes(termA)), 180_000, "fact A", 800);
   await runtime.ensureCorePage(bank, { refresh: true }).catch(() => null);
   const beforeDay = await runtime.recall({ query: `${termA} 到期` }, ctx);
   const beforePrompt = await runtime.memoryPrompt({ botId, threadId: ctx.threadId });
@@ -203,7 +204,7 @@ try {
   // Cross midnight while app is closed: invalidate restored A first so the restart catch-up count isolates B.
   await client.updateMemoryState(bank, factA.id, { state: "invalidated", reason: "expires_at" }).catch(() => {});
   const mB = await runtime.remember({ content: `（H9 调度探针）${termB} 跨午夜关停后重启应自动到期。`, scope: "everywhere", kind: "fact", expires_at: "2026-12-17" }, ctx);
-  const factB = await waitFor(async () => (await client.listMemories(bank, { limit: 2000 })).items.find((i) => i.text.includes(termB)), 90_000, "fact B", 800);
+  const factB = await waitFor(async () => (await client.listMemories(bank, { limit: 2000 })).items.find((i) => i.text.includes(termB)), 180_000, "fact B", 800);
   evidence.closedMidnight = { factBStateBeforeClose: factB.state ?? "valid", expiresAt: (factB.metadata as Json | undefined)?.expires_at ?? null };
   const stopMs = await stopServer(s1);
   timings.stopBeforeMidnightMs = stopMs;

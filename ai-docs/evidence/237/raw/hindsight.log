@@ -1,3 +1,5 @@
-OUT 2026-12-17 01:52:40,583 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - JSON parse error from LLM response (attempt 1/2): Extra data: line 3 column 1 (char 109)
+OUT 2026-12-17 06:54:53,324 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - JSON parse error from LLM response (attempt 1/2): Extra data: line 3 column 1 (char 114)
 OUT   Content preview: [redacted]
-OUT 2026-12-17 01:53:05,489 - WARNING - hindsight_api.engine.llm_wrapper - [reflect_tool_call] reply broke the response schema, asking once more: the reply names no function; reply as {"call": {"name": <function name>, "arguments": {...}}}
+OUT 2026-12-17 06:55:14,479 - WARNING - hindsight_api.engine.providers.openai_compatible_llm - JSON parse error from LLM response (attempt 1/2): Extra data: line 3 column 1 (char 201)
+OUT   Content preview: [redacted]
+OUT 2026-12-17 06:55:22,921 - WARNING - hindsight_api.engine.llm_wrapper - [reflect_tool_call] reply broke the response schema, asking once more: the reply names no function; reply as {"call": {"name": <function name>, "arguments": {...}}}

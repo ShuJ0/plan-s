@@ -34,12 +34,12 @@
   },
   "page": {
     "present": true,
-    "pageId": "kp-de23040f660d4b4984e595e45c58d391",
-    "beforeLen": 856
+    "pageId": "kp-cf15c29720ce48df9b08a6b5b8a29564",
+    "beforeLen": 888
   },
   "beforeRecall": {
     "ok": true,
-    "count": 21
+    "count": 20
   },
   "forget": {
     "ok": true,
@@ -62,7 +62,7 @@
     "recallJsonHasTerm": false,
     "autoHas": false,
     "promptHas": false,
-    "pageLen": 702
+    "pageLen": 852
   },
   "reRemember": {
     "ok": false,
@@ -84,7 +84,7 @@
     "logBodyHasTerm": false,
     "suppressedLedgerContainsTermByDesign": true,
     "suppressedLedgerExcludedFromLogBodyScan": true,
-    "observationsScanned": 19,
+    "observationsScanned": 26,
     "obsHasTerm": false,
     "corePageHasTerm": false,
     "botArchiveSourceHasTerm": false,
