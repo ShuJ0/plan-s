@@ -1,0 +1,50 @@
+[memory] remember: bank=user-p_SwyH7EsCy0JTQNfzIMIOVW document=preferences scope=user kind=preference topic=category:diet superseded=0
+[memory] op=remember decision=ok ms=1083
+[memory] op=inject decision=ok banks=1 about=1 sections=1
+[memory] op=inject decision=ok banks=1 about=1 sections=1
+[memory] op=auto_recall decision=ok ms=38 banks=2 notes=1 conversations=0 failures=0
+[memory] remember: bank=user-p_SwyH7EsCy0JTQNfzIMIOVW document=preferences scope=user kind=preference topic=category:diet superseded=1
+[memory] op=remember decision=ok ms=1271
+[memory] op=inject decision=ok banks=1 about=1 sections=1
+[memory] op=inject decision=ok banks=1 about=1 sections=1
+[memory] op=auto_recall decision=ok ms=56 banks=2 notes=1 conversations=0 failures=0
+[memory] op=auto_recall decision=ok ms=32 banks=2 notes=1 conversations=0 failures=0
+[memory] recall: banks=2 results=1
+[memory] op=recall decision=ok ms=26 results=1
+[memory] reflect: banks=2
+[memory] op=reflect decision=ok ms=3728
+[memory] op=inject decision=ok banks=1 about=1 sections=1
+[memory] op=auto_recall decision=ok ms=53 banks=2 notes=1 conversations=0 failures=0
+[memory] remember: bank=user-p_SwyH7EsCy0JTQNfzIMIOVW document=preferences scope=user kind=preference topic=category:reply_language superseded=0
+[memory] op=remember decision=ok ms=1780
+[memory] remember: bank=user-p_SwyH7EsCy0JTQNfzIMIOVW document=preferences scope=user kind=preference topic=category:reply_language superseded=1
+[memory] op=remember decision=ok ms=1937
+[memory] remember: bank=user-p_SwyH7EsCy0JTQNfzIMIOVW document=preferences scope=user kind=preference topic=category:reply_style superseded=0
+[memory] op=remember decision=ok ms=3246
+[memory] remember: bank=user-p_SwyH7EsCy0JTQNfzIMIOVW document=preferences scope=user kind=preference topic=category:reply_style superseded=1
+[memory] op=remember decision=ok ms=1509
+[memory] remember: bank=user-p_SwyH7EsCy0JTQNfzIMIOVW document=preferences scope=user kind=preference topic=category:reply_style superseded=1
+[memory] op=remember decision=ok ms=2291
+[memory] op=inject decision=ok banks=1 about=1 sections=1
+[memory] op=inject decision=ok banks=1 about=1 sections=1
+[memory] remember: bank=user-p_SwyH7EsCy0JTQNfzIMIOVW document=preferences scope=user kind=preference topic=category:reply_language idempotent=true
+[memory] op=remember decision=ok ms=2
+[memory] op=remember decision=error ms=0
+[memory] remember: bank=user-p_mDdYUsBDblvSDYRtvm9wwn document=preferences scope=user kind=preference topic=category:diet superseded=0
+[memory] op=remember decision=ok ms=1501
+[memory] forget: documents=1 invalidated=0 refreshed=1 verified=true
+[memory] op=forget decision=ok ms=66 verified=1
+[memory] op=remember decision=error ms=1 blocked=1
+[memory] op=inject decision=empty banks=1 about=1
+[memory] op=auto_recall decision=empty ms=32 banks=2 failures=0
+[memory] op=remember decision=error ms=0 blocked=1
+[memory] remember: bank=user-p_mDdYUsBDblvSDYRtvm9wwn document=preferences scope=user kind=preference topic=category:diet superseded=0
+[memory] op=remember decision=ok ms=943
+[memory] op=remember decision=skipped reason=disabled
+[memory] op=recall decision=skipped reason=disabled
+[memory] op=reflect decision=skipped reason=disabled
+[memory] op=forget decision=skipped reason=disabled
+[memory] op=session_search decision=skipped reason=disabled
+[memory] op=inject decision=skipped reason=disabled
+[memory] op=auto_recall decision=skipped reason=disabled
+[memory] op=chat_retain decision=skipped reason=disabled

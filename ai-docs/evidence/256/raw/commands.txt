@@ -1,0 +1,28 @@
+# #256 preferences history-line supersede evidence commands (final code on ticket/256-preferences-supersede)
+# All data synthetic and marked 合成测试 #256; isolated temp HOME/pg0/data dirs; no live ~/.workbench memory touched.
+
+# 0) Optional: rebuild the packaged-shaped Hindsight 1.3.2 helper from the local pinned cache
+cd workbench
+HINDSIGHT_HELPER_CACHE=<helper-cache> \
+  node scripts/prepare-hindsight.mjs
+
+# 1) Real Hindsight 1.3.2 + real DeepSeek account-grant gateway e2e (S1-S4)
+#    Script auto-adds pinned HF refs/main to the ignored dist-native bundle for offline transformers.
+node --experimental-strip-types ../ai-docs/evidence/256/run-256-e2e.ts --out ../ai-docs/evidence/256/raw
+# -> 4/4 groups PASS, 27/27 assertions true + 2/2 env checks true = 29/29 checks
+
+# 2) Focused automated test suite (unit + protocol/fallback + related regression)
+node_modules/.bin/vitest run server/memory server/message-db.test.ts server/message-search-unicode.test.ts \
+  server/message-search-worker.test.ts server/system-prompt.test.ts server/shared-user-profile.e2e.test.ts \
+  server/bot-api.e2e.test.ts server/routes/table.inventory.test.ts server/turn-prompt-budget.test.ts \
+  server/drivers/agents-catalog-wire.test.ts server/drivers/agents-bridge-wire.test.ts --reporter=verbose
+# -> 28 files passed / 1 skipped, 339 tests passed / 1 skipped (pre-existing skip: memory-health.ui.e2e)
+
+# 3) Typecheck, lint, ai-docs
+node_modules/.bin/tsc -p tsconfig.server.json --noEmit
+node_modules/.bin/tsc -b --pretty false
+node_modules/.bin/oxlint --deny-warnings .
+cd .. && node ai-docs/cli.ts check
+
+# 4) Code ledger (excluding evidence; see README.md)
+git diff --numstat e196c431..HEAD -- workbench/server

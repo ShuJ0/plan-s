@@ -1,0 +1,520 @@
+
+ RUN  v4.1.11 /Users/shu/.workbench/workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/t-256/workbench
+
+ ✓ server/bot-api.e2e.test.ts > answers the card's own curl with the bot's reply, and refuses a wrong key, an API that is off, and an eleventh call in a minute 3870ms
+ ✓ server/bot-api.e2e.test.ts > a bot at ask stops at the approval: nothing answers it, and the call says needs_approval 1448ms
+ ✓ server/bot-api.e2e.test.ts > a bot at full stops at the approval: nothing answers it, and the call says needs_approval 1438ms
+ ✓ server/bot-api.e2e.test.ts > a bot at auto stops at the approval: nothing answers it, and the call says needs_approval 1436ms
+ ✓ server/bot-api.e2e.test.ts > stays on Ask when the person sets the whole bot to Full access afterwards 1698ms
+ ✓ server/bot-api.e2e.test.ts > a saved command rule never answers for a call: the card waits for the person 1438ms
+ ✓ server/bot-api.e2e.test.ts > tells the model nothing about the person or their work, works in no folder of theirs, and stays out of their later turns 1655ms
+ ✓ server/bot-api.e2e.test.ts > a failed call reports to no Chief, whose turn has tools, while a person's own failed turn still does 3190ms
+ ✓ server/bot-api.e2e.test.ts > gives a caller fixed words and a person the Bot API's reason when the engine is too old to confine the call 1433ms
+ ✓ server/bot-api.e2e.test.ts > says it is still working when the reply takes longer than the caller will wait 2213ms
+ ✓ server/bot-api.e2e.test.ts > a Retry in the app on a caller's line runs it again as the call: the caller's line, framed and fenced, and the status reads the retried turn 1650ms
+ ✓ server/shared-user-profile.e2e.test.ts > persists shared user context and never injects legacy About-me text into preview, direct or group turns 1748ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list golden with the tool bridge on > has a bridged twin for every profile the unbridged goldens pin, of exactly that catalog 22ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list golden with the tool bridge on > round-trips through JSON.parse unchanged, so a parsed golden can stand for the bytes 2ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list golden with the tool bridge on > the fullest bridged profile is byte-identical to its golden 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list golden with the tool bridge on > every bridged profile matches its pinned tool names, byte count and sha256 2ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list golden with the tool bridge on > lists a subset of its twin's tools with their bytes unchanged, then find_tool and use_tool 16ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list golden with the tool bridge on > names every other tool of its twin, and no tool of any other profile, in find_tool's description 12ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list golden with the tool bridge on > keeps the same hot tools whatever the role and features, except the ones a profile does not have 4ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list golden with the tool bridge on > is what the catalog and the bridge compute in-process, so another front end lists the same tools 9ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list golden with the tool bridge on > uses no JSON-Schema keyword a provider conversion is known to drop or mangle 1ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list golden with the tool bridge on > serves the unbridged goldens unless the switch is exactly 1 241ms
+stdout | server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > prints each bridged profile beside its unbridged twin, and what the two bridge tools cost
+agents proxy tools/list with the tool bridge on, UTF-8 bytes of the serialized result
+
+  bridged  tools  unbridged  tools  saved  profile
+    17319     18      61992     60    72%  default
+    18074     19      63220     62    71%  voice
+    17359     18      64257     62    73%  shared
+    18114     19      65485     64    72%  shared+voice
+    20301     19      65541     62    69%  skills
+    21056     20      66769     64    68%  skills+voice
+    20341     19      67806     64    70%  skills+shared
+    21096     20      69034     66    69%  skills+shared+voice
+    17202     18      53458     53    68%  non-chief
+    17957     19      54686     55    67%  voice+non-chief
+    17242     18      55723     55    69%  shared+non-chief
+    17997     19      56951     57    68%  shared+voice+non-chief
+    19796     19      56619     55    65%  skills+non-chief
+    20551     20      57847     57    64%  skills+voice+non-chief
+    19836     19      58884     57    66%  skills+shared+non-chief
+    20591     20      60112     59    66%  skills+shared+voice+non-chief
+    21112     20      68790     66    69%  skills+shared+voice+cloud-home
+    20607     20      59868     59    66%  skills+shared+voice+non-chief+cloud-home
+    21157     20      72873     70    71%  skills+shared+voice+x
+    21157     20      72873     70    71%  skills+shared+voice+x+team
+    21185     20      75191     72    72%  skills+shared+voice+x+team+images
+    17319     18      61992     60    72%  default+legacy-switches
+    17371     18      62643     62    72%  default+mausbot
+    21148     20      69685     68    70%  skills+shared+voice+mausbot
+    16111     17      60784     59    73%  default+no-computer-pick
+    16009     17      56177     51    72%  default+room
+    15892     17      47643     44    67%  non-chief+room
+    17347     18      64310     62    73%  default+images
+    22448     21      77115     74    71%  skills+shared+voice+x+team+images+hosting
+    18582     19      63916     62    71%  default+hosting
+    22464     21      79040     75    72%  skills+shared+voice+x+team+images+hosting+video
+    17335     18      63917     61    73%  default+video
+    21194     20      74962     73    72%  skills+shared+voice+x+team+board
+    16046     17      58266     54    72%  default+room+board
+    15501     16      57363     56    73%  default+tools-off
+    19913     19      65153     62    69%  skills+teammates-off
+
+the two bridge tools (whole definition | input schema alone); find_tool's description grows with the names it lists:
+    1386    185  find_tool  (skills+shared+voice+x+team+images+hosting+video)
+     715    350  use_tool  (skills+shared+voice+x+team+images+hosting+video)
+    1075    185  find_tool  (non-chief)
+     715    350  use_tool  (non-chief)
+
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy with the tool bridge on, from the packaged bundle > serves the same bridged bytes and answers the bridge's own calls, with no source tree beside it 506ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > prints each bridged profile beside its unbridged twin, and what the two bridge tools cost 21ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > default stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > voice stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > shared stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > shared+voice stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+voice stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+shared stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+shared+voice stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > voice+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > shared+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > shared+voice+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+voice+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+shared+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+shared+voice+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+shared+voice+cloud-home stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+shared+voice+non-chief+cloud-home stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+shared+voice+x stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+shared+voice+x+team stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+shared+voice+x+team+images stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > default+legacy-switches stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > default+mausbot stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+shared+voice+mausbot stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > default+no-computer-pick stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > default+room stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > non-chief+room stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > default+images stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+shared+voice+x+team+images+hosting stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > default+hosting stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+shared+voice+x+team+images+hosting+video stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > default+video stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+shared+voice+x+team+board stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > default+room+board stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > default+tools-off stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > skills+teammates-off stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > round-trips through JSON.parse unchanged, so a parsed golden can stand for the bytes 6ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > the fullest profile is byte-identical to its golden 1ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > offers the three wait tools right after the trigger tools in every chat, with or without a wait, and none in a room 4ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > every profile matches its pinned tool names, byte count and sha256 7ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > every profile is a by-name subset of the full golden, tool bytes included 11ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > gives every turn the one teamwork surface, with start_thread on the bot itself 10ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > lists the same bytes for two bots of the same role 2ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > mounts message_person everywhere: every plan's bots can reach the person's Inbox 4ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > mounts ask_for_computer only on a person's own Cloud that is lent their computer, never a Team Cloud 3ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > mounts publish_app and check_app_hosting only where the plan's included app hosting reaches the server, and adds nothing else 7ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > mounts the three board tools where the harness says (every Team Cloud bot), in a chat and in a room, and adds nothing else 9ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > fits a Team Cloud's real fullest list, the board tools included, under Gemini's list budget with every name kept 100ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > mounts generate_image and edit_image only when an image provider is set up, and adds nothing else 3ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > mounts generate_video only when a video key is saved, and adds nothing else 4ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > leaves out only the tools of the groups a bot has off 3ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > ignores the switches that once picked a catalog profile 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > shows a Cloud home's bots no Local VM and no this computer, and every other server both 1ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > shows only a Chief of Staff the Chief-only tools, and for_bot_id on another bot's profile or model 5ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > keeps a Chief's tools where the server turned teammates' skills off, leaving out only skill_manage's teammates action 1ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > leaves out only what a room, and a chat that can never pick its computer, would be refused 13ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > shows the X and research tools only where research is on, and adds nothing else 4ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > is what the catalog module computes in-process, so another front end mounts the same tools 7ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > writes the trigger fields out once, for every action of the trigger tool 1ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list golden > uses no JSON-Schema keyword a provider conversion is known to drop or mangle 1ms
+stdout | server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > prints per-tool and total UTF-8 bytes
+agents proxy tools/list, UTF-8 bytes of the serialized result
+
+total per profile:
+   61992  60 tools  default
+   63220  62 tools  voice
+   64257  62 tools  shared
+   65485  64 tools  shared+voice
+   65541  62 tools  skills
+   66769  64 tools  skills+voice
+   67806  64 tools  skills+shared
+   69034  66 tools  skills+shared+voice
+   53458  53 tools  non-chief
+   54686  55 tools  voice+non-chief
+   55723  55 tools  shared+non-chief
+   56951  57 tools  shared+voice+non-chief
+   56619  55 tools  skills+non-chief
+   57847  57 tools  skills+voice+non-chief
+   58884  57 tools  skills+shared+non-chief
+   60112  59 tools  skills+shared+voice+non-chief
+   68790  66 tools  skills+shared+voice+cloud-home
+   59868  59 tools  skills+shared+voice+non-chief+cloud-home
+   72873  70 tools  skills+shared+voice+x
+   72873  70 tools  skills+shared+voice+x+team
+   75191  72 tools  skills+shared+voice+x+team+images
+   61992  60 tools  default+legacy-switches
+   62643  62 tools  default+mausbot
+   69685  68 tools  skills+shared+voice+mausbot
+   60784  59 tools  default+no-computer-pick
+   56177  51 tools  default+room
+   47643  44 tools  non-chief+room
+   64310  62 tools  default+images
+   77115  74 tools  skills+shared+voice+x+team+images+hosting
+   63916  62 tools  default+hosting
+   79040  75 tools  skills+shared+voice+x+team+images+hosting+video
+   63917  61 tools  default+video
+   74962  73 tools  skills+shared+voice+x+team+board
+   58266  54 tools  default+room+board
+   57363  56 tools  default+tools-off
+   65153  62 tools  skills+teammates-off
+
+per tool (skills+shared+voice+x+team+images+hosting+video | skills+shared+voice+non-chief); every other profile is a by-name subset with identical tool bytes:
+    5607   5607  trigger
+    2968   2580  skill_manage
+    2455   2455  show_html
+    2400   2400  coordinate_bots
+    2274   2274  app_settings
+    2245      -  propose_team_setup
+    2103      -  x_search
+    2092   2092  show_widget
+    2044   2044  start_thread
+    1978   1978  mcp_server
+    1924      -  generate_video
+    1769   1769  shared_computer
+    1768      -  manage_room
+    1578   1152  propose_profile
+    1518   1518  trigger_info
+    1490   1490  request_credential
+    1448      -  generate_image
+    1389   1224  propose_model
+    1308      -  create_bot
+    1243      -  publish_app
+    1230   1230  post_to_room
+    1207   1207  select_computer
+    1177   1177  attach_file
+    1070   1070  assignment_status
+    1066   1066  publish_page
+    1061      -  retry_thread
+    1046   1046  wait_until
+     980    980  request_sign_in
+     948    948  propose_team_memory
+     939    939  workflow_edit
+     935    935  vm_exec
+     868      -  edit_image
+     862      -  propose_bot_deletion
+     853    853  burst
+     844    844  post_to_thread
+     824    824  tool_result_read
+     795    795  list_threads
+     791    791  fill_login
+     784    784  memory_remember
+     746      -  research_call
+     737    737  send_voice_note
+     723    723  share
+     712    712  close_thread
+     703    703  run_workflow
+     679      -  check_app_hosting
+     673    673  usage_limits
+     668      -  research_search
+     664    664  show_draft
+     622    622  decide
+     621    621  session_search
+     614    614  chat_folders
+     590    590  report_bug
+     579    579  skills_list
+     573    573  what_changed
+     565    565  extract
+     551    551  set_main_thread
+     541    541  list_rooms
+     505    505  rename_thread
+     505    505  list_models
+     497    497  delete_trigger
+     494    494  list_shared_computers
+     489    489  generate_speech
+     464    464  list_room_targets
+     459    459  check_back
+     458    458  message_person
+     445      -  list_team_setup
+     437    437  memory_recall
+     437    437  memory_forget
+     404    404  list_bots
+     401    401  memory_reflect
+     381    381  unpublish_page
+     339    339  list_waits
+     318      -  research_endpoint
+     247      -  list_team_library
+     232    232  cancel_wait
+
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list from the packaged bundle > serves the same bytes with no source tree beside it 340ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > prints per-tool and total UTF-8 bytes 5ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > default+mausbot adds at most 2% to the same Chief's list 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared+voice+mausbot adds at most 2% to the same Chief's list 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > default stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > voice stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > shared stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > shared+voice stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+voice stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared+voice stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > voice+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > shared+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > shared+voice+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+voice+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared+voice+non-chief stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared+voice+cloud-home stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared+voice+non-chief+cloud-home stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared+voice+x stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared+voice+x+team stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared+voice+x+team+images stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > default+legacy-switches stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > default+mausbot stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared+voice+mausbot stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > default+no-computer-pick stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > default+room stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > non-chief+room stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > default+images stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared+voice+x+team+images+hosting stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > default+hosting stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared+voice+x+team+images+hosting+video stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > default+video stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+shared+voice+x+team+board stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > default+room+board stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > default+tools-off stays within 2% of its budget baseline 0ms
+ ✓ server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > skills+teammates-off stays within 2% of its budget baseline 0ms
+ ✓ server/memory/turn-read-budget.test.ts > turn-scoped memory reads with a hanging helper > bounds a hanging helper by the turn budget, aborts the reads and records timeouts 143ms
+ ✓ server/memory/turn-read-budget.test.ts > turn-scoped memory reads with a hanging helper > reports a hanging helper's memory tools as explicitly unavailable after their own timeout 174ms
+ ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > auto-recall uses the exact filtered request shape, merges/dedupes banks and fences the result 12ms
+ ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > auto-recall returns null on a short message without any HTTP call and records the skip 0ms
+ ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > auto-recall fires banks in parallel and skips failed banks while recording errors 86ms
+ ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > auto-recall timeout is bounded, returns null and records timeout metrics 158ms
+ ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > dead helper degrades tools with an explicit unavailable error and chat retain without throwing 24ms
+ ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > lists and removes learned facts from the Hindsight user bank with suppression 9ms
+ ✓ server/memory/runtime.test.ts > memory runtime H6 auto-recall / degradation / learned > preferences supersede across bots and survive a runtime restart; disabled stays zero-call 11ms
+ ✓ server/memory/cleanup.test.ts > H7 legacy memory cleanup guards > deletes the legacy server modules and legacy UI files 1ms
+ ✓ server/memory/cleanup.test.ts > H7 legacy memory cleanup guards > has no imports of deleted memory modules or legacy model settings in production sources 125ms
+ ✓ server/memory/cleanup.test.ts > H7 legacy memory cleanup guards > runtime entry points do not read or write legacy memory files 4ms
+ ✓ server/memory/cleanup.test.ts > H7 legacy memory cleanup guards > keeps migration scripts out of the runtime import graph 106ms
+ ✓ server/message-db.test.ts > message-db > persists inserts, updates, and the active leaf across a reopen 4ms
+ ✓ server/message-db.test.ts > message-db > lists the live pages, newest first, up to the limit 2ms
+ ✓ server/message-db.test.ts > message-db > finds the first-reply rescue rows that never settled or ended 2ms
+ ✓ server/message-db.test.ts > message-db > imports a legacy JSON thread file exactly once 3ms
+ ✓ server/message-db.test.ts > message-db > imports a pre-branching flat array file 3ms
+ ✓ server/message-db.test.ts > message-db > migrates known legacy transcripts at Store startup so search sees unopened tasks 31ms
+ ✓ server/message-db.test.ts > message-db > opens the database again when its file was deleted under it, looking at most once a second 5ms
+ ✓ server/message-db.test.ts > message-db > stores transcripts with owner-only permissions 2ms
+ ✓ server/message-db.test.ts > message-db > deleteThread removes rows and state 2ms
+ ✓ server/message-db.test.ts > message-db > deleteThreads removes every listed thread's rows, state and followups in one transaction and leaves the rest 3ms
+ ✓ server/message-db.test.ts > message-db > deleteThreads rolls the whole batch back when any statement fails 3ms
+ ✓ server/message-db.test.ts > message-db > threadsReferencing answers a stored upload's name from the index: a patch-added name is found and a patch-removed one is not 3ms
+ ✓ server/message-db.test.ts > message-db > threadsReferencing stops finding a name once a thread that named it is deleted 2ms
+ ✓ server/message-db.test.ts > message-db > threadsReferencing rebuilds the attachment-name index when messages.db reopens, so it stays exact 3ms
+ ✓ server/message-db.test.ts > message-db > threadsReferencing reads the rows for a name no stored upload can have 2ms
+ ✓ server/message-db.test.ts > message-db > builds the attachment-name index once, not per query or per write 2ms
+ ✓ server/message-db.test.ts > message-db > readMessageText reads text rows by thread/id and hides chips and unknown ids 2ms
+ ✓ server/message-db.test.ts > message-db > latestSaidByBot: one line per thread, the bot's own words only, inside the window 3ms
+ ✓ server/message-db.test.ts > message-db > latestSaidByBot breaks a same-millisecond tie by the later write 2ms
+ ✓ server/message-db.test.ts > message-db > readMessageText names the bot behind a line another bot delivered with ask_bot 3ms
+ ✓ server/message-db.test.ts > message-db > search is case-insensitive, escapes LIKE wildcards, and snips long text 3ms
+ ✓ server/message-db.test.ts > message-db > search reports the match offset for highlighting, and finds activity chips by tool name 2ms
+ ✓ server/message-db.test.ts > message-db > readThreadTail reads only the newest rows at the SQL boundary, and still imports a legacy file in full 2ms
+ ✓ server/message-db.test.ts > message-db > lastRowAt reads the time on the row the Store holds last, without loading the conversation 23ms
+ ✓ server/message-db.test.ts > message-db > Store round-trips branching through the DB across a restart 25ms
+ ✓ server/message-db.test.ts > latestPersonLineAts > is each thread's newest line a person sent from an app, never a prompt, a bot's delivery, a relayed line or a reply 3ms
+ ✓ server/message-db.test.ts > thread time indexes > adds the bot text index on reopen and uses it only for recent replies 13ms
+ ✓ server/message-db.test.ts > start-up reads on their indexes > orders a thread by its newest person line or finished reply, at the turn's completion when it has one 2ms
+ ✓ server/message-db.test.ts > start-up reads on their indexes > finds the option cards naming a tool, oldest first, among every other kind of row 2ms
+ ✓ server/message-db.test.ts > start-up reads on their indexes > says which open card is an automation's copy of another one 2ms
+ ✓ server/message-db.test.ts > start-up reads on their indexes > finds the chats where a routine's question still waits, on its own index, beside open cards 2ms
+ ✓ server/message-db.test.ts > describeMissingFts5 > turns SQLite's bare module error into one that names the fix 0ms
+ ✓ server/message-db.test.ts > describeMissingFts5 > leaves every other error alone 0ms
+ ✓ server/message-db.test.ts > notification_log > reads rows back newest first, read defaulting to false 2ms
+ ✓ server/message-db.test.ts > notification_log > stamps a notification once and returns the stored entry 2ms
+ ✓ server/message-db.test.ts > notification_log > keeps the one person a notification is for, in a feed made before that was recorded too 2ms
+ ✓ server/message-db.test.ts > notification_log > forgets a thread's notifications when the thread is deleted 2ms
+ ✓ server/message-db.test.ts > notification_log > marking read never deletes a row: it flips only the named entries' flag 2ms
+ ✓ server/message-db.test.ts > notification_log > keeps only the newest 500 rows, FIFO 34ms
+ ✓ server/message-db.test.ts > SQLite cache and prepared statement reuse > applies the 16 MiB page cache PRAGMA and reuses cached statements until closed 2ms
+ ✓ server/message-db.test.ts > SQLite cache and prepared statement reuse > reads and writes through its cached statements again after the database is closed and reopened 3ms
+ ✓ server/message-db.test.ts > SQLite cache and prepared statement reuse > prepares afresh on the new database when db() opens again because its file went 3ms
+ ✓ server/message-search-unicode.test.ts > case-insensitive message search outside ASCII > finds ÉCOLE with école in text and tool names 36ms
+ ✓ server/message-search-unicode.test.ts > case-insensitive message search outside ASCII > finds МОСКВА with москва in text and tool names 33ms
+ ✓ server/message-search-unicode.test.ts > case-insensitive message search outside ASCII > finds ΑΘΉΝΑ with αθήνα in text and tool names 33ms
+ ✓ server/message-search-unicode.test.ts > case-insensitive message search outside ASCII > finds ÜBER with über in text and tool names 30ms
+ ✓ server/message-search-unicode.test.ts > case-insensitive message search outside ASCII > keeps highlights in original string coordinates when lowercasing expands a character 33ms
+ ✓ server/message-search-unicode.test.ts > case-insensitive message search outside ASCII > preserves literal wildcard matching and limits for non-ASCII text 32ms
+ ✓ server/message-search-worker.test.ts > preserves literal search, tool names, snippets, order, limits and thread scope 40ms
+ ✓ server/message-search-worker.test.ts > sees committed writes and deletions without restarting the worker 34ms
+ ✓ server/message-search-worker.test.ts > bounds outstanding scans and releases capacity after completion 34ms
+ ✓ server/message-search-worker.test.ts > interrupts pending scans before maintenance and reopens against the new data 36ms
+ ✓ server/message-search-worker.test.ts > opens read-only, fails safely, and never creates a missing database 32ms
+ ✓ server/message-search-worker.test.ts > bounds a stuck worker's lifetime and rejects all waiting requests 4ms
+stdout | server/memory/policy-performance.test.ts > policy performance and purity > keeps the full turn policy computation pure, lightweight and network-free
+policy microbench: iterations=10000 elapsed_ms=7.41 us_per_iteration=0.74 network_calls=0
+
+stdout | server/memory/policy-performance.test.ts > policy performance and purity > is imported only by the 2a wiring modules, and no deleted legacy memory module remains imported
+runtime import guard: files_scanned=1844 memory_adapter_importers=10
+
+ ✓ server/memory/policy-performance.test.ts > policy performance and purity > keeps the full turn policy computation pure, lightweight and network-free 8ms
+ ✓ server/memory/policy-performance.test.ts > policy performance and purity > imports no networking, filesystem or process modules in policy.ts 0ms
+ ✓ server/memory/policy-performance.test.ts > policy performance and purity > is imported only by the 2a wiring modules, and no deleted legacy memory module remains imported 67ms
+ ✓ server/memory/policy-performance.test.ts > policy performance and purity > keeps legacy model-facing FTS recall and legacy About-me prompt injection out of production 39ms
+ ✓ server/memory/migration/backup.test.ts > file-memory full backup and restore > creates a tar.zst backup with SHA-256 outside the data dir and verifies every member 22ms
+ ✓ server/memory/migration/backup.test.ts > file-memory full backup and restore > restores every backed-up file into a fresh data dir without data loss 23ms
+ ✓ server/memory/migration/backup.test.ts > file-memory full backup and restore > rejects checksum tampering, missing checksum and backups written inside the data folder 20ms
+ ✓ server/memory/migration/backup.test.ts > file-memory full backup and restore > preserves unrelated target config keys and removes stale messages WAL sidecars on restore 18ms
+ ✓ server/memory/migration/migrate.test.ts > file-memory migration plan and archive > maps every legacy layer into per-bank schema_version 1 archives and per-fact manifest expectations 11ms
+ ✓ server/memory/migration/migrate.test.ts > file-memory migration plan and archive > dry-run writes deterministic archive/manifest outside the data folder without modifying source files 33ms
+ ✓ server/memory/migration/migrate.test.ts > file-memory migration plan and archive > rejects document-level metadata, malformed facts, invalid scopes and inconsistent manifests 5ms
+ ✓ server/memory/migration/migrate.test.ts > file-memory migration plan and archive > reports per-fact differences when an expectation drifts from the packaged archive 5ms
+ ✓ server/memory/admin.test.ts > Hindsight memory admin operations > lists facts and documents with search and state filters, counts them, and reads the Core Page 15ms
+ ✓ server/memory/admin.test.ts > Hindsight memory admin operations > reports an unreachable Hindsight helper as a clear unavailable health state 2ms
+ ✓ server/memory/admin.test.ts > Hindsight memory admin operations > invalidates, restores, edits and deletes facts through Hindsight with derived refresh 12ms
+ ✓ server/memory/admin.test.ts > Hindsight memory admin operations > creates, edits and deletes documents without reviving legacy files 3ms
+ ✓ server/memory/admin.test.ts > Hindsight memory admin operations > creates and refreshes the Core Page, and exports/imports archives 4ms
+ ✓ server/memory/admin.test.ts > Hindsight memory admin operations > reads and writes About me through the user bank cache and clears it when empty 1ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > exposes only the five Hindsight tools and no legacy names or old_text parameter 2ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > remember writes bot, thread, log and user scopes with redaction and strict metadata 12ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > remember in a team room rejects a user bank; member private chat writes user-<person> 3ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > preference writes replace same-topic lines, keep other topics, and are idempotent 6ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > preference writes keep the suppressed/forget hard gate 8ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > recall and reflect enforce tag_groups, prefer_observations and query_timestamp on every bank 2ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > session_search recalls only allowed chat tags and reads long text from the messages store 2ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > dual-layer team reads query own layer and base bot bank with the same tag_groups and never a user bank in a room 2ms
+ ✓ server/memory/tools.test.ts > memory tool contracts > makes zero calls when memoryEnabled is false 0ms
+ ✓ server/memory/migration/import.test.ts > Hindsight transfer import and per-fact verification > imports each bank, verifies every fact field, and reports a second merge import as idempotent 11ms
+ ✓ server/memory/migration/import.test.ts > Hindsight transfer import and per-fact verification > finds tags, scope, metadata, date, text and fact_type drift for a single fact 6ms
+ ✓ server/memory/migration/import.test.ts > Hindsight transfer import and per-fact verification > polls operations to a terminal status and rejects failed operations 10ms
+ ✓ server/memory/migration/import.test.ts > Hindsight transfer import and per-fact verification > sends the transfer archive as multipart to mode=merge with document_conflict=skip 5ms
+ ✓ server/memory/forget.test.ts > memory_forget > deletes documents, invalidates facts, cleans observations and page, blocks relearning and never leaks the term 19ms
+ ✓ server/memory/forget.test.ts > memory_forget > filters suppressed terms out of recall, reflect and page outputs including observations 5ms
+ ✓ server/memory/forget.test.ts > memory_forget > filters suppressed terms from page and user-document reads 3ms
+ ✓ server/memory/expiry.test.ts > expires_at parsing and index > accepts real calendar dates and keeps invalid text with a warning 1ms
+ ✓ server/memory/expiry.test.ts > expires_at parsing and index > is visible on the expiry date and expired from the next day 0ms
+ ✓ server/memory/expiry.test.ts > expires_at parsing and index > keeps the raw value in metadata and indexes only the three allowed columns 0ms
+ ✓ server/memory/expiry.test.ts > expiry sweep and restore > remember keeps invalid dates with a warning and retains the fact 10ms
+ ✓ server/memory/expiry.test.ts > expiry sweep and restore > keeps the expiry day visible, invalidates next day with derived cleanup/page refresh, and restores 8ms
+ ✓ server/memory/negative.test.ts > negative guarantees > cross-bank and cross-tag leakage equals zero for recall, reflect and session_search 13ms
+ ✓ server/memory/negative.test.ts > negative guarantees > unauthorized tool calls and forbidden wire shapes equal zero 5ms
+ ✓ server/memory/negative.test.ts > negative guarantees > new adapter modules import no legacy memory path 1ms
+ ✓ server/memory/http-client.test.ts > HTTP-only client > sends baseUrl + bearer and never leaks or bypasses scopes 11ms
+ ✓ server/memory/http-client.test.ts > HTTP-only client > supports strict scoped logs and exposes no Python bridge 2ms
+ ✓ server/memory/http-client.test.ts > suppressed policy storage > persists only terms and keeps them out of missions and log text 2ms
+ ✓ server/memory/http-client.test.ts > server/memory source guard > contains no legacy memory tool names or sessions API usage 1ms
+ ✓ server/memory/chat.test.ts > chat documents > uses deterministic per-message ids and strict chat tags/metadata 2ms
+ ✓ server/memory/chat.test.ts > chat documents > retains one document per message with deterministic id and never a whole-thread document 8ms
+ ✓ server/memory/chat.test.ts > chat documents > skips redelivered messages, including after a ledger restart, without any retain call 3ms
+ ✓ server/memory/chat.test.ts > chat documents > redacts secrets, blocks suppressed content, and makes no calls when memory is off 1ms
+ ✓ server/turn-prompt-budget.test.ts > Workbench's prompt text per turn > stays within its pinned budget 7ms
+ ✓ server/system-prompt.test.ts > the stable half > leaves out a conversation's folder, so a new thread can read the bot's cached prompt 1ms
+ ✓ server/system-prompt.test.ts > resolveComputerPromptKind > resolves {"kind":"vm","vmPrivate":false} to vm-shared 0ms
+ ✓ server/system-prompt.test.ts > resolveComputerPromptKind > resolves {"kind":"vm","vmPrivate":true} to vm-private 0ms
+ ✓ server/system-prompt.test.ts > resolveComputerPromptKind > resolves {"kind":"box","vmPrivate":false} to box 0ms
+ ✓ server/system-prompt.test.ts > resolveComputerPromptKind > resolves {"kind":"vps","vmPrivate":false} to vps 0ms
+ ✓ server/system-prompt.test.ts > resolveComputerPromptKind > resolves {"kind":"local","vmPrivate":false} to local 0ms
+ ✓ server/system-prompt.test.ts > resolveComputerPromptKind > resolves {"kind":null,"vmPrivate":true} to null 0ms
+ ✓ server/system-prompt.test.ts > computerPrompt > gives every kind its own paragraph plus the sign-in policy, and silence to none 0ms
+ ✓ server/system-prompt.test.ts > buildSystemPrompt > omits an empty user profile and never injects legacy About-me text (it lives in the Hindsight user bank) 0ms
+ ✓ server/system-prompt.test.ts > buildSystemPrompt > names a team member's own conversation by their chosen name, as data, without any legacy About-me block 0ms
+ ✓ server/system-prompt.test.ts > buildSystemPrompt > reports the mid-conversation half apart from the stable one 0ms
+ ✓ server/system-prompt.test.ts > buildSystemPrompt > keeps the memory and computer-selection rules stable and their turn's facts volatile 0ms
+ ✓ server/system-prompt.test.ts > buildSystemPrompt > keeps a turn's switched-on instructions volatile, and setup and the webhook's untrusted-data rule stable 0ms
+ ✓ server/system-prompt.test.ts > buildSystemPrompt > keeps the phone part and where the person is volatile, so a turn from the phone keeps the cached prefix 0ms
+ ✓ server/system-prompt.test.ts > buildSystemPrompt > has an empty volatile half when nothing mid-conversation is present 0ms
+ ✓ server/system-prompt.test.ts > buildSystemPrompt > is the persona and how every bot replies when there is no soul and no parts 0ms
+ ✓ server/system-prompt.test.ts > buildSystemPrompt > concatenates parts in order and drops empty ones, so an empty soul changes nothing 0ms
+ ✓ server/system-prompt.test.ts > buildSystemPrompt > puts the soul block directly after the persona and measures it in bytes 0ms
+ ✓ server/system-prompt.test.ts > computerPrompt > distinguishes background window control from foreground desktop input 0ms
+ ✓ server/system-prompt.test.ts > computerPrompt > tells sandbox desktops, and never the user's own computer, to send keys in the foreground 0ms
+ ✓ server/system-prompt.test.ts > computerPrompt > is empty with no computer 0ms
+ ✓ server/system-prompt.test.ts > computerPrompt > shares the authorized sign-in policy across every computer and browser surface 0ms
+ ✓ server/system-prompt.test.ts > computerPrompt > allows authorized login without granting secret discovery or removing human handoff 0ms
+ ✓ server/system-prompt.test.ts > computerPrompt > lets the bot type a code from the person's own inbox into the site it was sent for, and nowhere else 0ms
+ ✓ server/system-prompt.test.ts > computerPrompt > prefers connected apps for Google and Microsoft data without refusing an asked-for Google or Microsoft sign-in 0ms
+ ✓ server/system-prompt.test.ts > computerPrompt > prefers a saved login through fill_login, which submits the form, before asking the person 0ms
+ ✓ server/system-prompt.test.ts > computerPrompt > names a bot's saved logins by site and username only, a login kept to its host by that host, and nothing when it has none 0ms
+ ✓ server/system-prompt.test.ts > computerPrompt > names the Vault's secrets a bot may use, once each, so it asks for them by name 0ms
+ ✓ server/system-prompt.test.ts > shared sentences > each begins with one space so they concatenate onto the persona line 0ms
+ ✓ server/system-prompt.test.ts > shared sentences > customMcpPrompt names the mounted servers and is empty for none 0ms
+ ✓ server/system-prompt.test.ts > shared sentences > mentionPrompt names every tagged bot with its id, and is empty for none 0ms
+ ✓ server/system-prompt.test.ts > shared sentences > configuration prompts follow actual applied or pending results without elevating another bot 0ms
+ ✓ server/system-prompt.test.ts > composioSystemPrompt > keeps the generic all-tools sentence for legacy bots, with the app tools every engine offers by name 0ms
+ ✓ server/system-prompt.test.ts > composioSystemPrompt > names the app tools of only the apps a bot was granted 0ms
+ ✓ server/system-prompt.test.ts > composioSystemPrompt > offers only a connection card when no tools are granted 0ms
+ ✓ server/system-prompt.test.ts > composioSystemPrompt > names exactly the granted services for a partial grant 0ms
+ ✓ server/system-prompt.test.ts > composioSystemPrompt > starts with exactly one space like every shared sentence 0ms
+ ✓ server/system-prompt.test.ts > cloudHomePrompt > asks bots to reuse what a task already installed or cloned, and never to remove anything 0ms
+ ✓ server/system-prompt.test.ts > cloudHomePrompt > asks bots to push code work with a remote to a new branch, never forced, never the default branch, never secrets 0ms
+ ✓ server/system-prompt.test.ts > cloudHomePrompt > says the Cloud is off their network, whatever memory says, and sends ssh through the lent computer 0ms
+ ✓ server/system-prompt.test.ts > cloudHomePrompt > names every computer's status with the tools on, and says nothing about them without 0ms
+ ✓ server/system-prompt.test.ts > cloudHomePrompt > keeps which computers are online out of the cached half, so a computer going to sleep never rewrites the conversation's cache 0ms
+ ✓ server/system-prompt.test.ts > cloudHomePrompt > names the computer the person types on, so their "my computer" means that one 0ms
+ ✓ server/system-prompt.test.ts > cloudHomePrompt > says the bot runs in the cloud, offers what works there, and never asks for a place that cannot exist 0ms
+ ✓ server/system-prompt.test.ts > cloudHomePrompt > points to a lent computer only when the turn has the shared-computer tools 0ms
+ ✓ server/system-prompt.test.ts > cloudHomePrompt > says lent folders keep working from the Cloud's copy while the computer is away, and what to tell the person 0ms
+ ✓ server/system-prompt.test.ts > cloudHomePrompt > names the person's computer by its platform, never a Mac unless it is one, and the product by its name 0ms
+ ✓ server/system-prompt.test.ts > tells Cloud bots that their AIs run on the Cloud and are signed in from the app, never on another computer 0ms
+ ✓ server/system-prompt.test.ts > tells Cloud bots that a sign-in ending on an unreachable 127.0.0.1 page is finished by pasting its address on the AI's card 0ms
+ ✓ server/system-prompt.test.ts > longCommandsPrompt > names Bash's limit everywhere and vm_exec's own limit only with a Local VM 0ms
+ ✓ server/system-prompt.test.ts > longCommandsPrompt > keeps a long command in the foreground, and trusts only its own fresh exit code 0ms
+ ✓ server/system-prompt.test.ts > longCommandsPrompt > keeps the Local VM's own detached path, where the container outlives the call 0ms
+ ✓ server/system-prompt.test.ts > tells Cloud bots which folders the person shares, that the copies are read-only, and where their own work goes 0ms
+ ✓ server/system-prompt.test.ts > reply style > adds nothing for the default style, so existing prompts are unchanged 0ms
+ ✓ server/system-prompt.test.ts > reply style > puts the conversational guidance right after the soul, in the stable half 0ms
+ ✓ server/system-prompt.test.ts > how every bot replies > ends every prompt's stable half, conversational or not 0ms
+ ✓ server/system-prompt.test.ts > how every bot replies > asks for an opening line on longer work, the answer first, asking only for a decision that changes the result, plain words and money facts first 0ms
+ ✓ server/system-prompt.test.ts > how every bot replies > tells only a turn that has publish_page to publish what others will open, and to say the link is public 0ms
+ ✓ server/system-prompt.test.ts > how every bot replies > says the same about publishing everywhere: only what others will open, public to anyone with the link, never private details 0ms
+ ✓ server/system-prompt.test.ts > how every bot replies > asks one thing with tap-to-answer choices, keeps forms for real edits, and confirms a routine in plain words 0ms
+ ✓ server/system-prompt.test.ts > how every bot replies > at Full access still asks first when the person says to, all at once 0ms
+ ✓ server/system-prompt.test.ts > rules for every bot > come right after the bot's own instructions and say those, and the department's context, win 0ms
+ ✓ server/system-prompt.test.ts > rules for every bot > leave the prompt byte for byte when empty 0ms
+ ✓ server/system-prompt.test.ts > a heavy bot > counts only what the person's words fill, and needs enough memory for a tidy-up to help 0ms
+ ✓ server/system-prompt.test.ts > the Workbench app map > rides the default bot's own workbench section after the soul, in the stable half 0ms
+ ✓ server/memory/migration/legacy-backup.test.ts > H7 legacy memory backup move > moves legacy memory files into a read-only backup tree and leaves workspace files alone 4ms
+ ✓ server/routes/table.inventory.test.ts > the application's route table > holds only entries, apart from the whole-table handlers listed here 1ms
+ ✓ server/routes/table.inventory.test.ts > migrated route tables > leaves no application module returning a whole-table handler 2ms
+ ✓ server/routes/table.inventory.test.ts > migrated route tables > lists the same method and path rows, in the same order 1ms
+ ✓ server/routes/table.inventory.test.ts > migrated route tables > keeps a literal path ahead of any earlier pattern that would also match it 1ms
+ ✓ server/memory/preferences.test.ts > preferences document supersede semantics > adds the first preference as the active line 1ms
+ ✓ server/memory/preferences.test.ts > preferences document supersede semantics > replaces an older same-topic preference and removes it from the active text 1ms
+ ✓ server/memory/preferences.test.ts > preferences document supersede semantics > keeps unrelated topics side by side (diet vs reply language) 0ms
+ ✓ server/memory/preferences.test.ts > preferences document supersede semantics > is idempotent for the same normalized value 0ms
+ ✓ server/memory/preferences.test.ts > preferences document supersede semantics > A -> B -> C leaves only C current 0ms
+ ✓ server/memory/preferences.test.ts > preferences document supersede semantics > detects change-of-mind text that references the old preference 0ms
+ ✓ server/memory/preferences.test.ts > preferences document supersede semantics > handles reply-style preferences with a synthetic test marker 0ms
+ ✓ server/memory/preferences.test.ts > preferences document supersede semantics > handles explicit non-domain topics and English preferences 1ms
+ ✓ server/memory/preferences.test.ts > preferences document supersede semantics > falls back to overlap/frame when no category or label exists 1ms
+ ✓ server/memory/preferences.test.ts > preferences document supersede semantics > parses lines, drops blanks and dedupes exact duplicates 0ms
+ ✓ server/memory/preferences.test.ts > preferences document supersede semantics > derives stable topic keys for the documented domains 0ms
+ ✓ server/memory/policy.test.ts > bank mapping > only builds mem-<memoryId> and user-<personKey> banks 1ms
+ ✓ server/memory/policy.test.ts > bank mapping > mirrors layer/memoryIds/profileFor for personal, team, room, member and share conversations 1ms
+ ✓ server/memory/policy.test.ts > bank mapping > produces no banks at all when memory is disabled 0ms
+ ✓ server/memory/policy.test.ts > tag and observation-scope matrix > matches the five v4 data kinds exactly 0ms
+ ✓ server/memory/policy.test.ts > tag and observation-scope matrix > rejects untagged, shared and malformed scopes 0ms
+ ✓ server/memory/policy.test.ts > tag_groups > builds the v4 example tree for a turn reading bot, thread and two chat threads 0ms
+ ✓ server/memory/policy.test.ts > tag_groups > excludes logs by default and includes only requested log days 0ms
+ ✓ server/memory/policy.test.ts > tag_groups > never emits an unfiltered or permissive leaf 0ms
+ ✓ server/memory/policy.test.ts > allowed chat threads > keeps team/room/member visibility and drops outside-driven threads 0ms
+ ✓ server/memory/policy.test.ts > allowed chat threads > lets a member read their own threads and team, not another member's, and excludes confined 0ms
+ ✓ server/memory/policy.test.ts > allowed chat threads > always includes the current thread and never duplicates candidates 0ms
+ ✓ server/memory-freeze-restart.test.ts > the restart after a memory freeze > knows a freeze for want of memory that a turn ran through from the stall watch's records 1ms
+ ✓ server/memory-freeze-restart.test.ts > the restart after a memory freeze > does not take a busy main thread with memory to spare, a stall before the turn started, or one after this start 0ms
+ ✓ server/memory-freeze-restart.test.ts > the restart after a memory freeze > knows a turn browsed from its browser calls since it started, in any of the names they arrive in 0ms
+ ✓ server/memory-freeze-restart.test.ts > the restart after a memory freeze > ends a browsing turn that ran through the freeze with the line of a browser closed for memory 0ms
+ ✓ server/memory-freeze-restart.test.ts > the restart after a memory freeze > starts again a browsing turn that began after a freeze the server came back from, when an update restart cuts it 0ms
+ ↓ server/memory-health.ui.e2e.test.ts > shows a clear unavailable state while Hindsight is unreachable and returns to ready after refresh
+
+ Test Files  28 passed | 1 skipped (29)
+      Tests  339 passed | 1 skipped (340)
+   Start at  05:56:55
+   Duration  35.06s (transform 2.30s, setup 2.20s, import 3.01s, tests 28.27s, environment 1ms)
+

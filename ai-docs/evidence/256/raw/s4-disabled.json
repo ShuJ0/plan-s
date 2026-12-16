@@ -1,0 +1,70 @@
+{
+  "calls": 0,
+  "results": [
+    {
+      "ok": false,
+      "disabled": true,
+      "error": "memory is disabled"
+    },
+    {
+      "ok": false,
+      "error": "memory is disabled",
+      "results": [],
+      "count": 0,
+      "disabled": true
+    },
+    {
+      "ok": false,
+      "error": "memory is disabled",
+      "banks": [],
+      "disabled": true
+    },
+    {
+      "ok": false,
+      "error": "memory is disabled",
+      "deletedDocuments": [],
+      "invalidatedMemories": [],
+      "refreshedBanks": [],
+      "verified": false,
+      "disabled": true
+    },
+    {
+      "ok": false,
+      "error": "memory is disabled",
+      "hits": [],
+      "count": 0,
+      "disabled": true
+    }
+  ],
+  "prompt": "",
+  "auto": null,
+  "chat": {
+    "retained": 0,
+    "skipped": 0,
+    "blocked": [],
+    "disabled": true,
+    "documentIds": []
+  },
+  "documentStatus": 404,
+  "metrics": {
+    "httpCalls": 0,
+    "errors": 0,
+    "timeouts": 0,
+    "decisions": {
+      "remember:skipped": 1,
+      "recall:skipped": 1,
+      "reflect:skipped": 1,
+      "forget:skipped": 1,
+      "session_search:skipped": 1,
+      "inject:skipped": 1,
+      "auto_recall:skipped": 1,
+      "chat_retain:skipped": 1
+    }
+  },
+  "assertions": {
+    "zeroHttpCalls": true,
+    "everyEntryExplicitlyDisabled": true,
+    "nothingWrittenToPreferences": true,
+    "skippedMetricsRecorded": true
+  }
+}
