@@ -1,0 +1,68 @@
+{
+  "generatedAt": "2026-12-16T00:00:00.000Z",
+  "label": "synthetic-234-perf",
+  "dryRunTotalMs": 3,
+  "buildElapsedMs": 2,
+  "summary": {
+    "banks": 4,
+    "documents": 9,
+    "facts": 13,
+    "memoryMdLines": 8,
+    "topics": 1,
+    "logs": 1,
+    "threadNotes": 1,
+    "archiveDocs": 1,
+    "aboutMe": 2,
+    "learned": 1,
+    "removed": 1,
+    "forgotten": 1,
+    "excludedFiles": 5,
+    "skippedFiles": 1
+  },
+  "manifestSha256": "0f571cc41c5ac993c59bba2384a6d7ccafcdb1e5f97522b185b03beebd6a6b89",
+  "suppressedSha256": "4ecc9dc8b7ce1556f3b5ffaa86c4e9083dc5c446dd7cbea0e5f8fa4fe980c117",
+  "archives": [
+    {
+      "bank": "mem-scout",
+      "file": "archives/mem-scout.zip",
+      "sha256": "69724b4b2e597964784d5bed29706e3a803d67e86d9256ae81d532f3e5d2598f",
+      "bytes": 3284,
+      "documents": 5,
+      "facts": 9
+    },
+    {
+      "bank": "mem-scout--room-r1",
+      "file": "archives/mem-scout--room-r1.zip",
+      "sha256": "e7b5ee2f27bab519ec6d141282e6996914d65bfe88dcd9611f877a3b3e163a79",
+      "bytes": 769,
+      "documents": 1,
+      "facts": 1
+    },
+    {
+      "bank": "user-owner",
+      "file": "archives/user-owner.zip",
+      "sha256": "fc36b2035e959f994ab00e0e5a85f6fc864abc966a9eede6a7130c0f9ace5381",
+      "bytes": 1297,
+      "documents": 2,
+      "facts": 2
+    },
+    {
+      "bank": "user-p_aaaaaaaaaaaaaaaaaaaaaa",
+      "file": "archives/user-p_aaaaaaaaaaaaaaaaaaaaaa.zip",
+      "sha256": "c3321360c24c6c069803aa55a796ea945beca0600e518b5303749efa1f3a0514",
+      "bytes": 753,
+      "documents": 1,
+      "facts": 1
+    }
+  ],
+  "selfCheck": {
+    "ok": true,
+    "banks": 4,
+    "documents": 9,
+    "facts": 13,
+    "differences": []
+  },
+  "sourceUnchanged": true,
+  "sourceTreeHashBefore": "61eefd6f7d8a195340d9f967b44acfc0ef76d8a64fe08035a24c8e5285673972",
+  "sourceTreeHashAfter": "61eefd6f7d8a195340d9f967b44acfc0ef76d8a64fe08035a24c8e5285673972"
+}

@@ -1,0 +1,87 @@
+{
+  "deadUrl": "http://127.0.0.1:54982",
+  "threw": false,
+  "results": {
+    "remember": {
+      "ok": false,
+      "error": "Hindsight memory is unavailable: fetch failed"
+    },
+    "recall": {
+      "ok": false,
+      "error": "Hindsight memory is unavailable: fetch failed",
+      "results": [],
+      "count": 0
+    },
+    "reflect": {
+      "ok": false,
+      "error": "Hindsight memory is unavailable: fetch failed",
+      "banks": []
+    },
+    "forget": {
+      "ok": false,
+      "error": "Hindsight memory is unavailable: fetch failed",
+      "deletedDocuments": [],
+      "invalidatedMemories": [],
+      "refreshedBanks": [],
+      "verified": false
+    },
+    "sessionSearch": {
+      "ok": false,
+      "error": "Hindsight memory is unavailable: fetch failed",
+      "hits": [],
+      "count": 0
+    },
+    "autoRecall": null,
+    "inject": "",
+    "retainChat": {
+      "retained": 0,
+      "skipped": 0,
+      "blocked": [],
+      "documentIds": [],
+      "error": "Hindsight memory is unavailable: fetch failed"
+    }
+  },
+  "metrics": {
+    "httpCalls": 13,
+    "errors": 12,
+    "timeouts": 0,
+    "decisions": {
+      "remember:error": 1,
+      "recall:error": 1,
+      "reflect:error": 1,
+      "forget:error": 1,
+      "session_search:error": 1,
+      "auto_recall:error": 1,
+      "inject:empty": 1,
+      "chat_retain:error": 1
+    }
+  },
+  "deadLogs": [
+    "[memory] op=remember decision=error ms=0",
+    "[memory] op=recall decision=error ms=0 results=0",
+    "[memory] op=reflect decision=error ms=1",
+    "[memory] op=forget decision=error ms=0 verified=0",
+    "[memory] op=session_search decision=error ms=0 hits=0",
+    "[memory] op=auto_recall decision=bank_error bank=mem-h6-dead error=fetch failed",
+    "[memory] op=auto_recall decision=bank_error bank=user-p_RTgttnAoK9y2w7lv55Qbcn error=fetch failed",
+    "[memory] op=auto_recall decision=error ms=0 banks=2 failures=2",
+    "[memory] op=inject_page decision=error bank=mem-h6-dead error=fetch failed",
+    "[memory] op=inject_about decision=error bank=user-p_RTgttnAoK9y2w7lv55Qbcn error=fetch failed",
+    "[memory] op=inject_preferences decision=error bank=user-p_RTgttnAoK9y2w7lv55Qbcn error=fetch failed",
+    "[memory] op=inject decision=empty banks=1 about=1",
+    "[memory] op=chat_retain decision=error ms=0 error=fetch failed"
+  ],
+  "timeoutAuto": null,
+  "timeoutMs": 2504,
+  "timeoutInject": "",
+  "injectTimeoutMs": 2503,
+  "timeoutMetrics": {
+    "httpCalls": 5,
+    "errors": 6,
+    "timeouts": 3,
+    "decisions": {
+      "auto_recall:timeout": 1,
+      "inject:empty": 1
+    }
+  }
+}

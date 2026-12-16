@@ -99,6 +99,8 @@ export interface MemoryUnit {
   text: string;
   context?: string;
   type?: string;
+  /** Hindsight's /memories/list returns the type under fact_type; single GET uses type. */
+  fact_type?: string;
   state?: MemoryState;
   metadata?: Record<string, unknown>;
   tags?: string[];

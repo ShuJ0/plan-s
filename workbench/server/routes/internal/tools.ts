@@ -16,6 +16,7 @@ import { readableChatThreads } from "../../memory/policy.ts";
 import { parseSurface, surfaceLabel } from "../../surface.ts";
 import { TOOL_RESULT_MAX_CHARS } from "../../tool-results.ts";
 import { TURN_ENDED_REFUSAL } from "../../turn-dispatch-guard.ts";
+import { readMessageText } from "../../message-db.ts";
 
 export const toolsStage: InternalStage = async (request) => {
   const { req, res, url, path, method, json, readBody, readInternalBody, requireActiveInternalCapability, internalCapability, internalSender } = request;
@@ -123,10 +124,7 @@ export const toolsStage: InternalStage = async (request) => {
       mayReach: (other, thread) => outsideLineage.mayReach(other, thread),
     });
     const messages = {
-      readMessage: (threadId: string, messageId: string) => {
-        const line = store.messagesFor(threadId).find((message) => message.id === messageId);
-        return line ? { text: line.text ?? "", role: line.role, ...(typeof line.at === "number" ? { at: line.at } : {}) } : null;
-      },
+      readMessage: (threadId: string, messageId: string) => readMessageText(threadId, messageId),
     };
     const input = { botId: internalSender.id, threadId: current, memoryEnabled, chatThreadIds, messages };
     let result: unknown;

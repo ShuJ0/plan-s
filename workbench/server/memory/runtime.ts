@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { hasCjk } from "../cjk-search.ts";
-import { createHindsightClient, type HindsightClient, type HindsightFetch } from "./http-client.ts";
+import { HindsightHttpError, createHindsightClient, type HindsightClient, type HindsightFetch } from "./http-client.ts";
 import { retainChatTurn, createMemoryLedger, type ChatMessageInput, type ChatRetainResult, type MemoryLedger } from "./chat.ts";
 import { ExpiryIndex, createExpiryService, type ExpiryIndexEntry, type ExpirySweepResult } from "./expiry.ts";
 import { createTurnMemoryScope, memBank, memoryTagGroups, userBank, userTagGroups, type MemoryBankHost } from "./policy.ts";
@@ -12,7 +12,7 @@ import { readCorePage, readUserDocument } from "./read.ts";
 import { renderRecall, recallQuery, type RecallLine } from "./prompt.ts";
 import { createSuppressedFileStore, createSuppressedPolicy, type SuppressedPolicy } from "./suppressed.ts";
 import { createMemoryTools, type ForgetArgs, type ForgetResult, type MemoryToolContext, type MessageStore, type RecallArgs, type RecallResult, type ReflectResult, type RememberArgs, type RememberResult, type SessionSearchArgs, type SessionSearchResult } from "./tools.ts";
-import type { RecallRequest, RetainItem, TagGroup } from "./types.ts";
+import type { MemoryUnit, RecallRequest, RetainItem, TagGroup } from "./types.ts";
 
 export interface MemoryRuntimeBots {
   id: string;
@@ -121,6 +121,16 @@ function errorMessage(error: unknown): string {
   return (error instanceof Error ? error.message : String(error)).slice(0, 200);
 }
 
+function transportError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error ?? "");
+  return /fetch failed|ECONNREFUSED|ECONNRESET|ENOTFOUND|ETIMEDOUT|socket hang up|network/i.test(message);
+}
+
+function unavailableError<T extends { ok: boolean; disabled?: boolean; error?: string }>(result: T): T {
+  if (result.ok || result.disabled || !result.error || !transportError(result.error)) return result;
+  return { ...result, error: `Hindsight memory is unavailable: ${result.error}` };
+}
+
 export function createMemoryRuntime(options: MemoryRuntimeOptions) {
   const env = options.env ?? process.env;
   const log = options.log ?? ((line: string) => console.log(line));
@@ -131,6 +141,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
   const requestTimeoutMs = options.hindsight?.requestTimeoutMs ?? 30_000;
   const autoRecallTimeoutMs = options.hindsight?.autoRecallTimeoutMs ?? 2_500;
   const metrics: MemoryRuntimeMetrics = { httpCalls: 0, errors: 0, timeouts: 0, decisions: {} };
+  const corePageIds = new Map<string, string>();
   const memoryDir = join(options.dataDir, "hindsight");
   mkdirSync(memoryDir, { recursive: true, mode: 0o700 });
 
@@ -251,7 +262,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
       return { ok: false, disabled: true, error: "Hindsight memory is not configured" };
     }
     const started = Date.now();
-    const result = await active.remember(args, baseCtx(input, true));
+    const result = unavailableError(await active.remember(args, baseCtx(input, true)));
     note("remember", result.ok ? "ok" : "error", { ms: Date.now() - started, ...(result.blocked ? { blocked: 1 } : {}) });
     return result;
   }
@@ -261,7 +272,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     const active = getTools();
     if (!active) return unavailable("recall", emptyRecall, input);
     const started = Date.now();
-    const result = await active.recall(args, baseCtx(input, true));
+    const result = unavailableError(await active.recall(args, baseCtx(input, true)));
     note("recall", result.ok ? "ok" : "error", { ms: Date.now() - started, results: result.count });
     return result;
   }
@@ -271,7 +282,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     const active = getTools();
     if (!active) return unavailable("reflect", emptyReflect, input);
     const started = Date.now();
-    const result = await active.reflect(args, baseCtx(input, true));
+    const result = unavailableError(await active.reflect(args, baseCtx(input, true)));
     note("reflect", result.ok ? "ok" : "error", { ms: Date.now() - started });
     return result;
   }
@@ -281,7 +292,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     const active = getTools();
     if (!active) return unavailable("forget", emptyForget, input);
     const started = Date.now();
-    const result = await active.forget(args, baseCtx(input, true));
+    const result = unavailableError(await active.forget(args, baseCtx(input, true)));
     note("forget", result.ok ? "ok" : "error", { ms: Date.now() - started, verified: result.verified ? 1 : 0 });
     return result;
   }
@@ -296,12 +307,14 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
       // createMemoryTools captures deps.messages once; pass the per-call store through a thin proxy context.
       const perCall = createMemoryTools({ client: client!, suppressed, ledger, expiryIndex: persistentExpiryIndex as unknown as ExpiryIndex, messages: input.messages });
       const result = await perCall.sessionSearch(args, ctx);
-      note("session_search", result.ok ? "ok" : "error", { ms: Date.now() - started, hits: result.count });
-      return result;
+      const adjusted = unavailableError(result);
+      note("session_search", adjusted.ok ? "ok" : "error", { ms: Date.now() - started, hits: adjusted.count });
+      return adjusted;
     }
     const result = await active.sessionSearch(args, ctx);
-    note("session_search", result.ok ? "ok" : "error", { ms: Date.now() - started, hits: result.count });
-    return result;
+    const adjusted = unavailableError(result);
+    note("session_search", adjusted.ok ? "ok" : "error", { ms: Date.now() - started, hits: adjusted.count });
+    return adjusted;
   }
 
   function bankLabel(chatThreadIds: readonly string[], label?: (threadId: string) => string): (threadId: string) => string {
@@ -346,6 +359,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     }));
     const lines: RecallLine[] = [];
     const seen = new Set<string>();
+    const seenNotes = new Set<string>();
     let failures = 0;
     let timedOut = false;
     const formatChat = bankLabel(allowed, input.label);
@@ -364,6 +378,11 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
         seen.add(item.id);
         const documentId = item.document_id ?? "";
         const isChat = documentId.startsWith("chat:") || (item.tags ?? []).includes("scope:chat");
+        if (!isChat) {
+          const noteKey = item.text.trim().replace(/\s+/g, " ").toLowerCase();
+          if (seenNotes.has(noteKey)) continue;
+          seenNotes.add(noteKey);
+        }
         let threadId = input.threadId;
         if (isChat) {
           const fromMeta = item.metadata?.threadId;
@@ -412,14 +431,24 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     };
     const pageTasks = scope.readBanks.map(async (bank, index) => {
       try {
-        const tree = await activeClient.pageTree(bank);
-        const flatten = (nodes: typeof tree.roots): typeof tree.roots => nodes.flatMap((node) => [node, ...(node.children ? flatten(node.children) : [])]);
-        const pageNode = flatten(tree.roots).find((node) => node.kind === "page" && (node.name === "Core memory" || (node.name.toLowerCase() === "core memory" && (node.tags ?? []).includes("scope:bot"))));
-        if (!pageNode) return;
-        const page = await readCorePage(activeClient, suppressed, bank, pageNode.id);
-        const body = (page?.markdown ?? page?.body ?? "").trim();
+        let page = null;
+        const cachedId = corePageIds.get(bank);
+        if (cachedId) {
+          page = await readCorePage(activeClient, suppressed, bank, cachedId);
+          if (!page) corePageIds.delete(bank);
+        }
+        if (!page) {
+          const tree = await activeClient.pageTree(bank);
+          const flatten = (nodes: typeof tree.roots): typeof tree.roots => nodes.flatMap((node) => [node, ...(node.children ? flatten(node.children) : [])]);
+          const pageNode = flatten(tree.roots).find((node) => node.kind === "page" && (node.name === "Core memory" || (node.name.toLowerCase() === "core memory" && (node.tags ?? []).includes("scope:bot"))));
+          if (!pageNode) return;
+          corePageIds.set(bank, pageNode.id);
+          page = await readCorePage(activeClient, suppressed, bank, pageNode.id);
+        }
+        const body = (page?.body ?? page?.markdown ?? "").trim();
         if (body) sections[index] = `### Core memory — ${bank}\n${body}`;
       } catch (error) {
+        corePageIds.delete(bank);
         logReadError("inject_page", bank, error);
       }
     });
@@ -460,20 +489,26 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
       return { retained: 0, skipped: 0, blocked: [], disabled: true, documentIds: [] };
     }
     const started = Date.now();
-    const result = await retainChatTurn({
-      client,
-      bankFor: (botId, threadId) => botEnabled(botId, input.memoryEnabled) ? memBank(options.host.layer(botId, threadId)) : null,
-      suppressed,
-      ledger,
-      log: (line) => log(`[memory] chat_retain ${line}`),
-    }, {
-      botId: input.botId,
-      threadId: input.threadId,
-      ...(input.turnId ? { turnId: input.turnId } : {}),
-      messages: input.messages,
-    });
-    note("chat_retain", result.disabled ? "skipped" : "ok", { ms: Date.now() - started, retained: result.retained, skipped: result.skipped, blocked: result.blocked.length });
-    return result;
+    try {
+      const result = await retainChatTurn({
+        client,
+        bankFor: (botId, threadId) => botEnabled(botId, input.memoryEnabled) ? memBank(options.host.layer(botId, threadId)) : null,
+        suppressed,
+        ledger,
+        log: (line) => log(`[memory] chat_retain ${line}`),
+      }, {
+        botId: input.botId,
+        threadId: input.threadId,
+        ...(input.turnId ? { turnId: input.turnId } : {}),
+        messages: input.messages,
+      });
+      note("chat_retain", result.disabled ? "skipped" : "ok", { ms: Date.now() - started, retained: result.retained, skipped: result.skipped, blocked: result.blocked.length });
+      return result;
+    } catch (error) {
+      const kind = errorKind(error);
+      note("chat_retain", kind === "timeout" ? "timeout" : "error", { ms: Date.now() - started, error: errorMessage(error).slice(0, 120) });
+      return { retained: 0, skipped: 0, blocked: [], documentIds: [], error: transportError(error) ? `Hindsight memory is unavailable: ${errorMessage(error)}` : errorMessage(error) };
+    }
   }
 
   async function sweepExpiry(today?: string, banks?: readonly string[]): Promise<ExpirySweepResult | null> {
@@ -516,7 +551,6 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     const tree = await client.pageTree(bank);
     const flatten = (nodes: typeof tree.roots): typeof tree.roots => nodes.flatMap((node) => [node, ...(node.children ? flatten(node.children) : [])]);
     const existing = flatten(tree.roots).find((node) => node.kind === "page" && node.name === "Core memory");
-    if (existing) return { pageId: existing.id, created: false };
     const activeClient = client;
     const waitOp = async (operationId?: string | null): Promise<void> => {
       if (!operationId) return;
@@ -529,13 +563,22 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
       }
       throw new Error("Hindsight page operation timed out");
     };
+    if (existing) {
+      corePageIds.set(bank, existing.id);
+      if (opts.refresh && existing.mental_model_id) {
+        const refresh = await activeClient.refreshMentalModel(bank, existing.mental_model_id);
+        await waitOp(refresh.operation_id);
+      }
+      return { pageId: existing.id, created: false };
+    }
     const created = await activeClient.createPage(bank, {
       name: "Core memory",
-      source_query: "Summarize the durable facts, preferences and decisions that matter for future work. Keep it concise and cite no secrets.",
+      source_query: "Summarize the durable facts, preferences and decisions that matter for future work in at most 6 short bullet points (under 500 characters total). No preamble, no table, no secrets.",
       tags: ["scope:bot"],
       max_tokens: 2000,
     });
     await waitOp(created.operation_id);
+    corePageIds.set(bank, created.page_id);
     if (opts.refresh && created.mental_model_id) {
       const refresh = await activeClient.refreshMentalModel(bank, created.mental_model_id);
       await waitOp(refresh.operation_id);
@@ -546,7 +589,14 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
   async function writeUserDocument(bank: string, documentId: string, content: string): Promise<boolean> {
     if (!configured || !client) return false;
     const clean = suppressed.filterText(content.trim());
-    if (!clean) return false;
+    if (!clean) {
+      try {
+        await client.deleteDocument(bank, documentId);
+      } catch (error) {
+        if (!(error instanceof HindsightHttpError && error.status === 404)) throw error;
+      }
+      return true;
+    }
     const item: RetainItem = {
       content: clean,
       document_id: documentId,
@@ -558,6 +608,75 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     };
     await client.retain(bank, { items: [item] });
     return true;
+  }
+
+  async function readUserText(bank: string, documentId: string): Promise<string> {
+    if (!configured || !client) return "";
+    try {
+      const document = await readUserDocument(client, suppressed, bank, documentId);
+      return document?.original_text ?? "";
+    } catch {
+      return "";
+    }
+  }
+
+  interface LearnedFact { id: string; text: string; botName: string; at: number }
+  const isLearned = (item: MemoryUnit): boolean => {
+    const tags = item.tags ?? [];
+    return tags.includes("scope:user") && tags.includes("kind:learned");
+  };
+  const learnedIdOf = (item: MemoryUnit): string => {
+    const meta = item.metadata ?? {};
+    return typeof meta.learned_id === "string" && meta.learned_id.trim() ? meta.learned_id : item.document_id ?? item.id;
+  };
+  async function allBankMemories(bank: string): Promise<MemoryUnit[]> {
+    const items: MemoryUnit[] = [];
+    for (let offset = 0; ; offset += 200) {
+      const page = await client!.listMemories(bank, { limit: 200, offset });
+      items.push(...page.items);
+      if (page.items.length < 200 || (typeof page.total === "number" && items.length >= page.total)) return items;
+    }
+  }
+  async function listLearned(bank = userBank(null)): Promise<LearnedFact[]> {
+    if (!configured || !client) return [];
+    try {
+      const byId = new Map<string, LearnedFact>();
+      for (const item of await allBankMemories(bank)) {
+        if (!isLearned(item) || item.state === "invalidated") continue;
+        const meta = item.metadata ?? {}, id = learnedIdOf(item);
+        if (byId.has(id)) continue;
+        const at = Date.parse(typeof meta.learned_at === "string" ? meta.learned_at : item.mentioned_at ?? "");
+        byId.set(id, { id, text: suppressed.filterText(item.text ?? ""), botName: typeof meta.bot_name === "string" ? meta.bot_name : "", at: Number.isFinite(at) ? at : 0 });
+      }
+      return [...byId.values()].sort((a, b) => b.at - a.at);
+    } catch (error) {
+      note("learned_list", "error", { error: errorMessage(error).slice(0, 120) });
+      return [];
+    }
+  }
+  async function removeLearned(id: string, bank = userBank(null)): Promise<{ ok: boolean; error?: string; learned: LearnedFact[]; aboutMe: string }> {
+    if (!configured || !client) return { ok: false, error: "Hindsight memory is not configured", learned: [], aboutMe: "" };
+    try {
+      const matching = (await allBankMemories(bank)).filter((item) => isLearned(item) && (item.metadata?.learned_id === id || item.document_id === `learned:${id}` || item.document_id === id || item.id === id));
+      if (!matching.length) return { ok: false, error: "no such learned fact", learned: await listLearned(bank), aboutMe: await readUserText(bank, "about-me") };
+      const documents = [...new Set(matching.map((item) => item.document_id).filter((doc): doc is string => Boolean(doc)))];
+      for (const item of matching) if (item.text) suppressed.add(item.text);
+      for (const documentId of documents) {
+        try { await client.deleteDocument(bank, documentId); } catch (error) { if (!(error instanceof HindsightHttpError && error.status === 404)) throw error; }
+      }
+      const documentSet = new Set(documents), memoryIds: string[] = [];
+      for (const item of matching) {
+        if (item.document_id && documentSet.has(item.document_id)) continue;
+        try { await client.updateMemoryState(bank, item.id, { state: "invalidated", reason: "learned removed" }); } catch (error) { if (!(error instanceof HindsightHttpError && error.status === 404)) throw error; }
+        memoryIds.push(item.id);
+      }
+      await client.refreshDerived(bank, memoryIds);
+      const remaining = await listLearned(bank);
+      if (remaining.some((entry) => entry.id === id)) return { ok: false, error: "learned fact is still present", learned: remaining, aboutMe: await readUserText(bank, "about-me") };
+      return { ok: true, learned: remaining, aboutMe: await readUserText(bank, "about-me") };
+    } catch (error) {
+      return { ok: false, error: errorMessage(error), learned: [], aboutMe: "" };
+    }
   }
 
   function status(): MemoryRuntimeStatus {
@@ -589,6 +708,9 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     restoreExpired,
     ensureCorePage,
     writeUserDocument,
+    readUserText,
+    listLearned,
+    removeLearned,
     status,
   };
 }

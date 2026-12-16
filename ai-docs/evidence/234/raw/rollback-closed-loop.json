@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "ticket": 234,
+  "syntheticOnly": true,
+  "marker": "（合成测试 #234）",
+  "startedAt": "2026-12-15T23:31:58.684Z",
+  "commits": {
+    "h6Head": "cbe654a564033ff2811f70ac3533674d20e2753b"
+  },
+  "checks": {
+    "hindsightVersion132": true,
+    "preSwitchBackupVerified": true,
+    "fixtureImportedToHindsight": true,
+    "windowWritesLanded": true,
+    "exportIncludesWindowBotFacts": true,
+    "exportIncludesWindowUserFacts": true,
+    "exportArchivesSaved": true,
+    "hindsightStoppedAndRemoved": true,
+    "preSwitchBackupRestoredFilesMatch": true,
+    "oldCodeIsMemoryV0Tag": true,
+    "windowFactsAbsentBeforeBackfill": true,
+    "oldEnginePreBackfillReadsFixture": true,
+    "memoryMdAppendPreservesExisting": true,
+    "windowBotFactsAllReadByOldEngine": true,
+    "windowUserFactsAllReadByOldEngine": true,
+    "aboutMeMatchesHindsightExport": true,
+    "preExistingTopicsLogsThreadsMessagesPreserved": true,
+    "preExistingLearnedPreserved": true,
+    "zeroLossItemByItem": true,
+    "rtoWithin15Minutes": true
+  },
+  "details": {
+    "backup": {
+      "archiveFile": "memory-backup-20261216T020000Z.tar.zst",
+      "bytes": 2899,
+      "sha256": "f1d1e106aadd7fe5dce990fab38a993603aba975b7613dd0417e7dfe8fee52f0",
+      "files": 15
+    },
+    "window": {
+      "botInputs": [
+        "（合成测试 #234）窗口期新事实一：夜鹰计划周五评审，负责人阿澈。",
+        "（合成测试 #234）窗口期新事实二：夜鹰计划预算为三万元。"
+      ],
+      "windowBotDocuments": [
+        "bot:af32e61488099937",
+        "bot:2018bf97ef734a1d"
+      ],
+      "extractedBotFactTexts": [
+        "（合成测试 #234）窗口期新事实一：夜鹰计划的评审安排在周五，负责人是阿澈。 | When: 2026年12月18日（周五） | Involving: 阿澈（夜鹰计划负责人）",
+        "合成测试 #234 中确认：夜鹰计划的预算为三万元。 | 记录窗口期新事实二"
+      ],
+      "windowBotFacts": [
+        "（合成测试 #234）窗口期新事实一：夜鹰计划的评审安排在周五，负责人是阿澈。 | When: 2026年12月18日（周五） | Involving: 阿澈（夜鹰计划负责人）",
+        "合成测试 #234 中确认：夜鹰计划的预算为三万元。 | 记录窗口期新事实二"
+      ],
+      "updatedAbout": "（合成测试 #234）关于我：窗口期新增——我住在杭州，喜欢柚子茶。",
+      "userDocumentId": "user:fact:bc74dffac20b1e6d",
+      "windowUserFacts": [
+        "用户表示以后改喝青柠茶，偏好热饮（合成测试 #234）。 | Involving: 用户"
+      ]
+    },
+    "exports": [
+      {
+        "bank": "mem-scout",
+        "file": "mem-scout.zip",
+        "bytes": 10042,
+        "sha256": "517853d7ea06f3720528391647ccb2639efdf33fd6eb7caf5bc79b3e97d383ec",
+        "manifest": {
+          "schema_version": 1,
+          "source_bank_id": "mem-scout",
+          "exported_at": "2026-12-15T23:32:14.351284Z",
+          "document_count": 7,
+          "fact_count": 11,
+          "observation_count": 13,
+          "mental_model_count": 0,
+          "knowledge_page_count": 0,
+          "archive_type": "bank",
+          "directive_count": 0,
+          "webhook_count": 0,
+          "includes_history": false,
+          "scope": {
+            "data": true,
+            "bank_config": true,
+            "history": false
+          },
+          "attachment_count": 0,
+          "operation_count": 5,
+          "invalidated_memory_count": 0,
+          "bank_rows_json_encoding": "serialized"
+        },
+        "documentCount": 7
+      },
+      {
+        "bank": "user-owner",
+        "file": "user-owner.zip",
+        "bytes": 6029,
+        "sha256": "54f76327d848266b0bd7d82a30341897ac540ebb437555bf18ab6e13f98a80d1",
+        "manifest": {
+          "schema_version": 1,
+          "source_bank_id": "user-owner",
+          "exported_at": "2026-12-15T23:32:15.399468Z",
+          "document_count": 3,
+          "fact_count": 4,
+          "observation_count": 1,
+          "mental_model_count": 0,
+          "knowledge_page_count": 0,
+          "archive_type": "bank",
+          "directive_count": 0,
+          "webhook_count": 0,
+          "includes_history": false,
+          "scope": {
+            "data": true,
+            "bank_config": true,
+            "history": false
+          },
+          "attachment_count": 0,
+          "operation_count": 8,
+          "invalidated_memory_count": 0,
+          "bank_rows_json_encoding": "serialized"
+        },
+        "documentCount": 3
+      }
+    ],
+    "stop": {
+      "healthFailed": true,
+      "healthDetail": "fetch failed",
+      "stopMs": 4135
+    },
+    "restore": {
+      "restoreMs": 7,
+      "restoredFiles": [
+        {
+          "path": "config-profile.json",
+          "ok": true
+        },
+        {
+          "path": "memory-capture-pending.json",
+          "ok": true
+        },
+        {
+          "path": "memory-journal/scout.ndjson",
+          "ok": true
+        },
+        {
+          "path": "memory-upkeep.json",
+          "ok": true
+        },
+        {
+          "path": "messages.db",
+          "ok": true
+        },
+        {
+          "path": "people/p_aaaaaaaaaaaaaaaaaaaaaa/about.json",
+          "ok": true
+        },
+        {
+          "path": "profile-learned.json",
+          "ok": true
+        },
+        {
+          "path": "workspaces/scout--room-r1/MEMORY.md",
+          "ok": true
+        },
+        {
+          "path": "workspaces/scout/MEMORY.md",
+          "ok": true
+        },
+        {
+          "path": "workspaces/scout/memory/archive.md",
+          "ok": true
+        },
+        {
+          "path": "workspaces/scout/memory/log/2026-12-13.md",
+          "ok": true
+        },
+        {
+          "path": "workspaces/scout/memory/scratch.txt",
+          "ok": true
+        },
+        {
+          "path": "workspaces/scout/memory/threads/t-1.md",
+          "ok": true
+        },
+        {
+          "path": "workspaces/scout/memory/travel.md",
+          "ok": true
+        },
+        {
+          "path": "workspaces/seed-bot/MEMORY.md",
+          "ok": true
+        }
+      ],
+      "profileMerged": true,
+      "messagesDbRestored": true
+    },
+    "rollback": {
+      "oldRef": "memory-v0-file-engine",
+      "oldRefCommit": "2b6ce9846f96fa561b7018c6bc9e84f28e0f78e6",
+      "oldCodeSwitchMs": 604,
+      "beforeReadbackMs": 117,
+      "afterReadbackMs": 118,
+      "restoredMemoryTextPrefixPreserved": true,
+      "memoryMdAppendedLines": [
+        "- 2026-12-16 · from Hindsight rollback · （合成测试 #234）窗口期新事实一：夜鹰计划的评审安排在周五，负责人是阿澈。 | When: 2026年12月18日（周五） | Involving: 阿澈（夜鹰计划负责人）",
+        "- 2026-12-16 · from Hindsight rollback · 合成测试 #234 中确认：夜鹰计划的预算为三万元。 | 记录窗口期新事实二"
+      ],
+      "records": {
+        "botFactsExpected": [
+          "（合成测试 #234）窗口期新事实一：夜鹰计划的评审安排在周五，负责人是阿澈。 | When: 2026年12月18日（周五） | Involving: 阿澈（夜鹰计划负责人）",
+          "合成测试 #234 中确认：夜鹰计划的预算为三万元。 | 记录窗口期新事实二"
+        ],
+        "botFactsFoundInOldMemory": [
+          "（合成测试 #234）窗口期新事实一：夜鹰计划的评审安排在周五，负责人是阿澈。 | When: 2026年12月18日（周五） | Involving: 阿澈（夜鹰计划负责人）",
+          "合成测试 #234 中确认：夜鹰计划的预算为三万元。 | 记录窗口期新事实二"
+        ],
+        "botFactsMissing": [],
+        "userFactsExpected": [
+          "用户表示以后改喝青柠茶，偏好热饮（合成测试 #234）。 | Involving: 用户"
+        ],
+        "userFactsFoundInOldLearned": [
+          "用户表示以后改喝青柠茶，偏好热饮（合成测试 #234）。 | Involving: 用户"
+        ],
+        "userFactsMissing": [],
+        "aboutMeExpectedSha256": "313828ea05f783f7e6bab0bf544817ca0c8a083c6563818778395277c9195610",
+        "aboutMeActualSha256": "313828ea05f783f7e6bab0bf544817ca0c8a083c6563818778395277c9195610",
+        "aboutMeMatchesExport": true,
+        "appendedLearned": [
+          {
+            "id": "rollback-e12507003c01c0a0",
+            "text": "用户表示以后改喝青柠茶，偏好热饮（合成测试 #234）。 | Involving: 用户",
+            "line": "- 2026-12-16 · learned by Scout · 用户表示以后改喝青柠茶，偏好热饮（合成测试 #234）。 | Involving: 用户",
+            "botId": "scout",
+            "botName": "Scout",
+            "at": 1797415200000
+          }
+        ]
+      },
+      "oldEngineAfter": {
+        "memoryLines": 9,
+        "memoryTextSha256": "5fb8e64fbabaf06e78b50202f2faf54829b5e5dffcb27ceac0b11d0bde86957d",
+        "learnedCount": 2,
+        "messageRows": null
+      },
+      "preserved": {
+        "topics": true,
+        "logs": true,
+        "threads": true,
+        "messageRows": true,
+        "oldLearned": true
+      },
+      "restoreMs": 7,
+      "rtoMs": 4984,
+      "rtoBudgetMs": 900000
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "oldFtsCallers": [],
+  "modelFtsCallers": [],
+  "assertions": {
+    "oldModelFtsRecallRemoved": true,
+    "noLegacyModelFtsCallers": true,
+    "sessionSearchUsesHindsightAndMessageDb": true,
+    "sessionSearchNoOldFtsCall": true,
+    "promptHasNoLegacyAboutMeInjection": true,
+    "recallQueryCleaner": true,
+    "recallQueryRespectsCjkThreshold": true
+  }
+}

@@ -8,7 +8,7 @@ import type { Message } from "./store.ts";
 import type { UsageTrigger } from "./usage-ledger.ts";
 import { attachmentNameIndex, closeDatabase, db, DB_FILE, prepared, preparedOn, CARD_KINDS, FAILED_CALL, ORDERING_AT, ORDERING_ROW, ROUTINE_ASK, WORK_KINDS } from "./message-db-sql.ts";
 import { STORED_UPLOAD_NAME } from "./message-db-attachment-names.ts";
-import { cjkSearchText, cjkTokenParts, ftsPhrase, hasCjk, withoutSearchMarks } from "./cjk-search.ts";
+import { cjkSearchText } from "./cjk-search.ts";
 import { attentionSelect } from "./message-db-attention.ts";
 import { MessageSearchWorker } from "./message-search-worker.ts"; import { messageWritten } from "./message-writes.ts";
 import { searchMessagesInDatabase, type SearchHit } from "./message-search-query.ts";
@@ -556,77 +556,9 @@ export function searchMessagesAsync(query: string, limit = 40, threadId?: string
   return searchWorker.search(query, limit, threadId);
 }
 
-export interface RecallHit {
-  threadId: string;
-  messageId: string;
-  at: number;
-  role: string;
-  kind?: "digest";
-  snippet: string;
-  from?: string;
-  peer?: string;
-}
-
 function peerAuthor(peerName: string | null, text: string): string | null {
   return peerName ?? peerProvenanceAuthor(text);
 }
-
-const PEER_NOTE_HEAD_CHARS = 160;
-
-const STOP_WORDS = new Set(
-  "a an and are as at be by did do for from had has have how i in is it its of on or that the this to was we were what when where which who why with you your".split(" "),
-);
-
-/** Quote every token so FTS5 searches `AND`, `NOT`, `*`, `:` literally instead of parsing them. */
-function ftsQuery(query: string, mode: SearchMode = "all"): string | null {
-  const tokens = query
-    .split(/\s+/)
-    .map((token) => token.replace(/"/g, "").trim())
-    .filter(Boolean);
-  if (!tokens.length) return null;
-  const content = tokens.filter((token) => !STOP_WORDS.has(token.toLowerCase()));
-  if (mode === "any") {
-    const terms = recallTerms(query).map(recallMatchTerm).filter(Boolean);
-    return terms.length ? terms.join(" OR ") : null;
-  }
-  return (content.length ? content : tokens).map(ftsPhrase).join(" ");
-}
-
-/** FTS5's unicode61 tokenizer cannot tell "-10" from "10" or "c++" from "c", even quoted, so punctuation terms are skipped. */
-export function recallMatchTerm(term: string): string | null {
-  if (!/^[\p{L}\p{N}]+$/u.test(term)) return null;
-  if (hasCjk(term)) return ftsPhrase(term);
-  if (!/^\p{L}{4,}$/u.test(term)) return `"${term}"`;
-  const stem = term.length > 4 && term.endsWith("s") && !term.endsWith("ss") ? term.slice(0, -1) : term;
-  return `"${stem}"*`;
-}
-
-export type SearchMode = "all" | "any";
-
-const RECALL_FILLER = new Set(
-  "about again also any anything can could does don't know me my please remember remind should tell there they us would hi hello hey thanks thank ok okay yes yeah no i'm im i've i'll i'd you're quick just".split(" "),
-);
-
-const trimToken = (raw: string) => raw.replace(/"/g, "").replace(/^[\s.,;:!?()[\]{}'`“”‘’]+|[\s.,;:!?()[\]{}'`“”‘’]+$/g, "").toLowerCase();
-
-/** Words first, then the CJK bigrams, each list capped on its own so a long Chinese message cannot crowd out the words. */
-export function recallTerms(query: string): string[] {
-  const out: string[] = [];
-  const bigrams: string[] = [];
-  for (const raw of query.split(/[\s、。！？；：，（）【】《》〈〉「」『』]+|(?<=\p{L})[/,;:.—–-]+(?=\p{L})/u)) {
-    const parts = hasCjk(raw) ? cjkTokenParts(raw.toLowerCase()) : { other: [raw], bigrams: [] };
-    for (const pair of parts.bigrams) if (!bigrams.includes(pair)) bigrams.push(pair);
-    for (const token of parts.other.map(trimToken)) {
-      if (token.length < 2 && !/\d/.test(token)) continue;
-      if (!/[\p{L}\p{N}]/u.test(token)) continue;
-      if (STOP_WORDS.has(token) || RECALL_FILLER.has(token)) continue;
-      if (!out.includes(token)) out.push(token);
-    }
-  }
-  return [...out.slice(0, 16), ...bigrams.slice(0, 24)];
-}
-
-const SNIPPET_TOKENS = 48;
 
 export function readMessageText(
   threadId: string,
@@ -651,102 +583,6 @@ export function readMessageText(
     ...(row.from_name ? { from: row.from_name } : {}),
     ...(peer ? { peer } : {}),
   };
-}
-
-export interface RecallRange {
-  since?: number;
-  until?: number;
-}
-
-function rangeClause(range: RecallRange | undefined, column: string): { sql: string; params: number[] } {
-  const parts: string[] = [];
-  const params: number[] = [];
-  if (range?.since !== undefined) {
-    parts.push(`${column} >= ?`);
-    params.push(range.since);
-  }
-  if (range?.until !== undefined) {
-    parts.push(`${column} <= ?`);
-    params.push(range.until);
-  }
-  return { sql: parts.map((part) => ` AND ${part}`).join(""), params };
-}
-
-export function recallMessages(query: string, threadIds: readonly string[], limit = 12, range?: RecallRange, mode: SearchMode = "all"): RecallHit[] {
-  const match = ftsQuery(query, mode);
-  if (!match || !threadIds.length) return [];
-  const placeholders = threadIds.map(() => "?").join(", ");
-  const window = rangeClause(range, "m.at");
-  const rows = db()
-    .prepare(
-      "SELECT m.thread_id, m.id, m.at, m.role, m.kind, json_extract(m.json, '$.from.name') AS from_name, " +
-        `json_extract(m.json, '$.peerAsk.name') AS peer_name, substr(m.text, 1, ${PEER_NOTE_HEAD_CHARS}) AS head, ` +
-        `snippet(messages_fts, 0, '[', ']', '…', ${SNIPPET_TOKENS}) AS snippet ` +
-        "FROM messages_fts JOIN messages m ON m.rowid = messages_fts.rowid " +
-        `WHERE messages_fts MATCH ? AND m.kind IN ('text', 'digest') AND m.thread_id IN (${placeholders})${window.sql} ` +
-        "ORDER BY (m.kind = 'digest'), bm25(messages_fts), m.at DESC LIMIT ?",
-    )
-    .all(match, ...threadIds, ...window.params, limit) as Array<{
-    thread_id: string;
-    id: string;
-    at: number;
-    role: string;
-    kind: string;
-    from_name: string | null;
-    peer_name: string | null;
-    head: string;
-    snippet: string;
-  }>;
-  return rows.map((row) => {
-    const peer = peerAuthor(row.peer_name, row.head);
-    return {
-      threadId: row.thread_id,
-      messageId: row.id,
-      at: row.at,
-      role: row.role,
-      ...(row.kind === "digest" ? { kind: "digest" as const } : {}),
-      snippet: withoutSearchMarks(row.snippet).replace(/\s+/g, " ").trim(),
-      ...(row.from_name ? { from: row.from_name } : {}),
-      ...(peer ? { peer } : {}),
-    };
-  });
-}
-
-const RECENT_HEAD_CHARS = 240;
-
-export function recentMessages(threadIds: readonly string[], range: RecallRange, limit = 12): RecallHit[] {
-  if (!threadIds.length) return [];
-  const placeholders = threadIds.map(() => "?").join(", ");
-  const window = rangeClause(range, "m.at");
-  const rows = db()
-    .prepare(
-      "SELECT m.thread_id, m.id, m.at, m.role, json_extract(m.json, '$.from.name') AS from_name, " +
-        `json_extract(m.json, '$.peerAsk.name') AS peer_name, substr(m.text, 1, ${Math.max(PEER_NOTE_HEAD_CHARS, RECENT_HEAD_CHARS)}) AS head ` +
-        `FROM messages m WHERE m.kind = 'text' AND m.text IS NOT NULL AND m.thread_id IN (${placeholders})${window.sql} ` +
-        "ORDER BY m.at DESC LIMIT ?",
-    )
-    .all(...threadIds, ...window.params, limit) as Array<{
-    thread_id: string;
-    id: string;
-    at: number;
-    role: string;
-    from_name: string | null;
-    peer_name: string | null;
-    head: string;
-  }>;
-  return rows.map((row) => {
-    const peer = peerAuthor(row.peer_name, row.head);
-    const folded = row.head.replace(/\s+/g, " ").trim();
-    return {
-      threadId: row.thread_id,
-      messageId: row.id,
-      at: row.at,
-      role: row.role,
-      snippet: folded.length > RECENT_HEAD_CHARS ? `${folded.slice(0, RECENT_HEAD_CHARS)}…` : folded,
-      ...(row.from_name ? { from: row.from_name } : {}),
-      ...(peer ? { peer } : {}),
-    };
-  });
 }
 
 export interface ThreadLatest {

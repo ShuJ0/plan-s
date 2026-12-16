@@ -9,6 +9,8 @@ export interface BotMemoryRouteDeps {
   memoryRuntime: MemoryRuntime;
   /** Team Cloud only: the signed-in person's own layer id for `/memory/mine`. */
   ownLayer?(auth: RequestAuth, botId: string): string | null;
+  /** The user bank that holds this request's About me / learned facts (personal: user-owner; Team: the member's own). */
+  learnedBank?(auth: RequestAuth): string;
 }
 
 const FROZEN = "Legacy memory files are frozen read-only; long-term memory is managed by Hindsight through the memory tools.";
@@ -104,9 +106,22 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteEntry[] {
     {
       method: "GET",
       path: "/api/profile/learned",
-      handler: async ({ res, json }) => json(res, 200, { learned: [] }),
+      handler: async ({ res, json, auth }) => {
+        const bank = deps.learnedBank?.(auth) ?? "user-owner";
+        return json(res, 200, { learned: await deps.memoryRuntime.listLearned(bank) });
+      },
     },
-    { method: "POST", path: /^\/api\/profile\/learned\/([\w-]+)\/remove$/, handler: frozen },
+    {
+      method: "POST",
+      path: /^\/api\/profile\/learned\/([\w-]+)\/remove$/,
+      handler: async ({ res, json, auth }, match) => {
+        const bank = deps.learnedBank?.(auth) ?? "user-owner";
+        const id = decodeURIComponent(match![1]!);
+        const result = await deps.memoryRuntime.removeLearned(id, bank);
+        if (!result.ok) return json(res, 404, { error: result.error ?? "no such learned fact", aboutMe: result.aboutMe, learned: result.learned });
+        return json(res, 200, { aboutMe: result.aboutMe, learned: result.learned });
+      },
+    },
     {
       method: "GET",
       path: /^\/api\/bots\/([\w-]+)\/memory\/upkeep$/,

@@ -1,0 +1,36 @@
+# H6 #234 v2 evidence commands (final code HEAD cbe654a564033ff2811f70ac3533674d20e2753b)
+# Initial implementation 8b5b5ab + comment fix d7fd7f4 + perf 8eb2959/29704e6/c97c211/9cb038f + learned compaction cbe654a.
+# All data synthetic and marked 合成测试 #234; no live ~/.workbench or real user memory touched.
+
+# 1) Real Hindsight 1.3.2 + real DeepSeek gateway e2e (scenarios 1-6 + isolation/team/dual-layer/disabled/degradation + 200-call auto-recall perf)
+cd workbench
+HINDSIGHT_API_BIN=<H4>/.venv-hindsight/bin/hindsight-api HINDSIGHT_HF_HOME=<H4>/.hf-cache \
+  node --experimental-strip-types ../ai-docs/evidence/234/run-h6-e2e.ts --out ../ai-docs/evidence/234/raw
+# -> 11/11 scenario groups PASS, 107 test assertions + 2 env checks = 109/109 checks true (raw/summary.json, tests.json, tests.txt)
+
+# 2) 200-round paired/interleaved real DeepSeek chat perf (baseline vs healthy; 3 dead-helper turns on commit 9cb038f, hot path unchanged by cbe654a learned-helper compaction)
+HINDSIGHT_API_BIN=<H4>/.venv-hindsight/bin/hindsight-api HINDSIGHT_HF_HOME=<H4>/.hf-cache \
+  node --experimental-strip-types ai-docs/evidence/234/run-h6-chat-perf.ts ai-docs/evidence/234/raw/chat-perf.json --rounds 200 --dead-rounds 3
+
+# 3) Closed-loop rollback drill (real Hindsight export -> stop/remove Hindsight -> restore backup -> old memory-v0-file-engine code -> window-fact backfill -> old-engine per-fact readback)
+HINDSIGHT_API_BIN=<H4>/.venv-hindsight/bin/hindsight-api HINDSIGHT_HF_HOME=<H4>/.hf-cache \
+  node --experimental-strip-types ai-docs/evidence/234/run-rollback-drill.ts ai-docs/evidence/234/raw
+# -> 20/20 checks true; 2 bot facts + 1 user fact + aboutMe zero loss; RTO 4984ms
+
+# 4) Same-fixture old file-engine auto-recall baseline (pre-H5 main@85fc47b1):
+OMB_DATA_DIR=/tmp/omb-234-fixture node --experimental-strip-types ai-docs/evidence/233/perf-baseline.ts \
+  /tmp/omb-234-base/workbench ai-docs/evidence/234/raw/perf-before-autorecall.json 200
+
+# 5) Focused unit/e2e + typecheck + lint + ai-docs check (final code cbe654a):
+cd workbench
+node_modules/.bin/vitest run server/memory server/message-db.test.ts server/message-search-unicode.test.ts \
+  server/message-search-worker.test.ts server/system-prompt.test.ts server/shared-user-profile.e2e.test.ts \
+  server/bot-api.e2e.test.ts server/routes/table.inventory.test.ts --reporter=verbose
+node_modules/.bin/tsc -p tsconfig.server.json --noEmit && node_modules/.bin/tsc -b --pretty false
+node_modules/.bin/oxlint --deny-warnings .
+cd .. && node ai-docs/cli.ts check
+# -> 20 files / 199 tests passed (30.16s); all exit 0 (raw/unit-tests.txt, typecheck-server.txt, typecheck-build.txt, lint.txt, ai-docs-check.txt)
+
+# 6) Net code ledger:
+git diff --numstat c352d416..HEAD -- workbench/server
+# -> raw/numstat.txt; production 13 files +212/-228 net -16; tests 6 files +255/-131 net +124; evidence scripts separate.

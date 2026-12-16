@@ -1,0 +1,18 @@
+{
+  "learned": [
+    {
+      "id": "learn-1",
+      "text": "（合成测试 #231）学到的偏好",
+      "line": "- 2026-12-02 · learned by Scout · （合成测试 #231）学到的偏好",
+      "botId": "scout",
+      "botName": "Scout",
+      "at": 1765500000000
+    }
+  ],
+  "removed": [
+    "（合成测试 #231）已移除项"
+  ],
+  "forgotten": [
+    "合成遗忘词"
+  ]
+}

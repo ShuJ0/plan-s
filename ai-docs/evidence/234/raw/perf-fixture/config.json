@@ -1,0 +1,9 @@
+{
+  "profile": {
+    "name": "合成用户",
+    "aboutMe": "- 2026-12-01 · （合成测试 #231）关于我第一行\n- 2026-12-02 · learned by 合成机器人 · （合成测试 #231）学习行"
+  },
+  "openaiCompat": {
+    "key": "SHOULD_NOT_BE_IN_BACKUP_231"
+  }
+}
