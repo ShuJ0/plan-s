@@ -22,7 +22,7 @@ PASS helper_autostart_ready :: {"state":"ready","mode":"local"}
 PASS helper_kind_bundle
 PASS helper_hindsight_1_3_2
 PASS helper_gateway_ready :: ok
-PASS helper_baseurl_loopback :: http://127.0.0.1:54031
+PASS helper_baseurl_loopback :: http://127.0.0.1:55394
 PASS helper_data_dir_under_workbench :: /Users/lume/.workbench/hindsight
 PASS config_only_baseurl_token_mode :: ["baseUrl","mode","token"]
 PASS config_no_deepseek_grant
@@ -40,54 +40,54 @@ PASS helper_json_has_no_secrets
 PASS no_hindsight_llm_key_config
 PASS default_bot_present :: {"instanceId":"deepseek","model":"deepseek-official/deepseek-flash"}
 PASS deepseek_engine_available :: {"app":"openmausbot","engines":2}
-TURN 1549ms "请只回复 OK" -> "OK"
+TURN 1807ms "请只回复 OK" -> "OK"
 PASS chat_healthy_replies :: OK
-TURN 3583ms "请调用 memory_remember 工具记住这个偏好：我" -> "已记住"
+TURN 3079ms "请调用 memory_remember 工具记住这个偏好：我" -> "已记住"
 PASS memory_write_remember_ok :: 已记住
 PASS hindsight_user_bank_has_preference :: {"status":200,"has":true}
-TURN 1802ms "我最喜欢喝什么茶？请先用 memory_recall 工具回" -> "乌龙茶"
+TURN 1292ms "我最喜欢喝什么茶？请先用 memory_recall 工具回" -> "乌龙茶"
 PASS memory_recall_via_chat :: 乌龙茶
-TURN 3840ms "我改主意了：现在我最喜欢喝的茶是红茶（合成测试 #236），" -> "已记住"
+TURN 3341ms "我改主意了：现在我最喜欢喝的茶是红茶（合成测试 #236），" -> "已记住"
 PASS memory_change_mind_remembered :: 已记住
-TURN 2066ms "我现在最喜欢喝什么茶？请先用 memory_recall 工" -> "红茶"
+TURN 2071ms "我现在最喜欢喝什么茶？请先用 memory_recall 工" -> "红茶"
 PASS memory_change_mind_new_value_wins :: 红茶
 PASS hindsight_preference_updated_to_red_tea :: {"hasRed":true}
-TURN 1796ms "请用 memory_forget 工具忘掉：乌龙茶（合成测试" -> "已忘记"
+TURN 2303ms "请用 memory_forget 工具忘掉：乌龙茶（合成测试" -> "已忘记"
 PASS memory_forget_tool_ok :: 已忘记
-TURN 2334ms "我现在最喜欢喝什么茶？请先用 memory_recall 工" -> "红茶"
+TURN 1811ms "我现在最喜欢喝什么茶？请先用 memory_recall 工" -> "红茶"
 PASS memory_forget_old_preference_gone :: 红茶
 PASS about_me_config_patch_ok :: 200
-TURN 1569ms "关于我的 About me 写了什么？请先回忆，再只根据记忆" -> "你的 About me 写着：你是合成测试用户阿澈，晚上不看工作消息（合成测试 #236）。"
-PASS about_me_reflected_in_chat :: 你的 About me 写着：你是合成测试用户阿澈，晚上不看工作消息（合成测试 #236）。
+TURN 2315ms "关于我的 About me 写了什么？请先回忆，再只根据记忆" -> "“关于我”里写的是：我是合成测试用户阿澈，晚上不看工作消息（合成测试 #236）。"
+PASS about_me_reflected_in_chat :: “关于我”里写的是：我是合成测试用户阿澈，晚上不看工作消息（合成测试 #236）。
 PASS hindsight_user_bank_has_about_me :: {"hasAbout":true}
-TURN 774ms "请只回复 OK" -> "OK"
+TURN 773ms "请只回复 OK" -> "OK"
 PASS chat_alive_when_helper_killed :: OK
-TURN 1271ms "请调用 memory_recall 工具回忆我最喜欢喝什么茶" -> "Error: Hindsight memory is unavailable: fetch failed"
+TURN 2543ms "请调用 memory_recall 工具回忆我最喜欢喝什么茶" -> "Error: Hindsight memory is unavailable: fetch failed"
 PASS memory_tool_reports_unavailable_when_helper_down :: {"reply":"Error: Hindsight memory is unavailable: fetch failed","logMatch":true}
 PASS helper_auto_restarted_after_crash :: {"restartCount":1,"crashCount":1}
-TURN 2317ms "请先用 memory_recall 工具回忆我最喜欢喝什么茶" -> "红茶"
+TURN 1817ms "请先用 memory_recall 工具回忆我最喜欢喝什么茶" -> "红茶"
 PASS memory_recall_works_after_auto_restart :: 红茶
-PASS helper_manual_stop_ok :: {"state":"stopped","ms":2104}
-TURN 775ms "请只回复 OK" -> "OK"
+PASS helper_manual_stop_ok :: {"state":"stopped","ms":3506}
+TURN 1299ms "请只回复 OK" -> "OK"
 PASS chat_alive_when_helper_stopped :: OK
-TURN 1287ms "请调用 memory_recall 工具回忆我最喜欢喝什么茶" -> "Error: Hindsight memory is unavailable: fetch failed"
+TURN 1553ms "请调用 memory_recall 工具回忆我最喜欢喝什么茶" -> "Error: Hindsight memory is unavailable: fetch failed"
 PASS memory_tool_reports_unavailable_when_stopped :: {"reply":"Error: Hindsight memory is unavailable: fetch failed"}
-PASS helper_manual_start_ok :: {"state":"ready","ms":7675}
+PASS helper_manual_start_ok :: {"state":"ready","ms":7735}
 PASS health_200_after_manual_start :: 200
 PASS helper_ready_with_gateway_down_flag :: gateway disabled by OMB_HINDSIGHT_GATEWAY_OFF=1
-TURN 2058ms "请只回复 OK" -> "OK"
+TURN 2051ms "请只回复 OK" -> "OK"
 PASS chat_alive_when_gateway_down :: OK
-TURN 3084ms "请调用 memory_remember 工具记住：我最喜欢的" -> "Error: Hindsight POST /v1/default/banks/user-owner/memories failed with HTTP 500: Fact extraction failed: 1/1 chunks fai"
+TURN 3336ms "请调用 memory_remember 工具记住：我最喜欢的" -> "Error: Hindsight POST /v1/default/banks/user-owner/memories failed with HTTP 500: Fact extraction failed: 1/1 chunks fai"
 PASS memory_tool_reports_error_when_gateway_down :: Error: Hindsight POST /v1/default/banks/user-owner/memories failed with HTTP 500: Fact extraction failed: 1/1 chunks failed. First failures:
 PASS helper_recovers_after_gateway_down_restart
-PASS export_archive_created :: {"bytes":8842434,"ms":9345}
+PASS export_archive_created :: {"bytes":8760390,"ms":10361}
 PASS export_contains_helper_and_pg_data :: {"lines":1526}
 PASS export_has_no_token_leak
 PASS backup_restore_preserves_memory :: {"status":200,"hasAbout":true}
 PASS reset_requires_confirm :: 400
-PASS reset_ok_and_helper_restarted :: {"state":"ready","ms":9613}
+PASS reset_ok_and_helper_restarted :: {"state":"ready","ms":9080}
 PASS reset_deletes_old_memories :: {"status":404}
-TURN 4383ms "请调用 memory_remember 工具记住：升级测试偏" -> "已记住"
+TURN 3852ms "请调用 memory_remember 工具记住：升级测试偏" -> "已记住"
 PASS upgrade_precondition_write_ok
 PASS upgrade_version_change_detected_and_data_kept :: 1.0.0 -> 1.0.1
 PASS upgrade_preserves_memory :: {"status":200}

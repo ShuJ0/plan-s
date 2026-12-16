@@ -1,117 +1,117 @@
-2026-12-16T12:15:11.389Z local Hindsight data deleted
-2026-12-16T12:15:11.451Z models staged from bundle in 62ms
-2026-12-16T12:15:11.451Z starting helper version=1.0.0 hindsight=1.3.2 kind=bundle
-2026-12-16T12:15:11.452Z LLM gateway listening port=54636
-2026-12-16T12:15:12.181Z pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:54637/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
-2026-12-16T12:15:12.181Z pg0 started port=54637
-2026-12-16T12:15:12.182Z started hindsight-api pid=29603 port=54642
-2026-12-16T12:15:12.182Z waiting for health (port=54642)
-2026-12-16T12:15:12.488Z OUT   ▄▄       ▄▄
-2026-12-16T12:15:12.488Z OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
-2026-12-16T12:15:12.488Z OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
-2026-12-16T12:15:12.488Z OUT    ▄▄▄ ▄ ▄▄▄
-2026-12-16T12:15:12.488Z OUT  ▄▀ ▀▀▄▄▄▀  ▀▄ 
-2026-12-16T12:15:12.489Z OUT   Hindsight: Agent Memory That Learns
-2026-12-16T12:15:14.388Z OUT uvloop available, will use for event loop
-2026-12-16T12:15:14.388Z OUT Starting Hindsight API...
-2026-12-16T12:15:14.388Z OUT   Version: v1.3.2
-2026-12-16T12:15:14.388Z OUT   URL: http://127.0.0.1:54642
-2026-12-16T12:15:14.388Z OUT   Database: postgresql://***:***@127.0.0.1:54637/hindsight
-2026-12-16T12:15:14.389Z OUT   LLM: openai / deepseek-flash
-2026-12-16T12:15:14.389Z OUT   Embeddings: local
-2026-12-16T12:15:14.389Z OUT   Reranker: local
-2026-12-16T12:15:14.389Z OUT   Extensions: pgvector (vector) / native (text)
-2026-12-16T12:15:14.389Z OUT   MCP: enabled at /mcp
-2026-12-16T12:15:16.379Z [hindsight-gateway] POST /v1/chat/completions 200 1823ms mode=deepseek-grant model=deepseek-flash
-2026-12-16T12:15:18.230Z ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
-2026-12-16T12:15:18.230Z ERR   return torch._C._mps_is_available()
-2026-12-16T12:15:18.745Z ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-2026-12-16T12:15:18.745Z OUT 2026-12-16 20:15:18,745 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-2026-12-16T12:15:18.788Z ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
-2026-12-16T12:15:18.797Z ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 22850.05it/s]
-2026-12-16T12:15:18.825Z ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-2026-12-16T12:15:18.825Z OUT 2026-12-16 20:15:18,825 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-2026-12-16T12:15:18.839Z ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
-2026-12-16T12:15:18.858Z ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 2835.66it/s]
-2026-12-16T12:15:20.247Z healthy in 8857ms (health latency=40ms)
-2026-12-16T12:15:23.855Z [hindsight-gateway] POST /v1/chat/completions 200 815ms mode=deepseek-grant model=deepseek-flash format=json_object
-2026-12-16T12:15:25.058Z [hindsight-gateway] POST /v1/chat/completions 200 933ms mode=deepseek-grant model=deepseek-flash format=json_object
-2026-12-16T12:15:25.234Z [hindsight-gateway] POST /v1/chat/completions 200 713ms mode=deepseek-grant model=deepseek-flash format=json_object
-2026-12-16T12:15:25.801Z [hindsight-gateway] POST /v1/chat/completions 200 1279ms mode=deepseek-grant model=deepseek-flash format=json_object
-2026-12-16T12:15:27.116Z [hindsight-gateway] POST /v1/chat/completions 200 938ms mode=deepseek-grant model=deepseek-flash format=json_object
-2026-12-16T12:15:27.637Z OUT Received signal 15, shutting down...
-2026-12-16T12:15:27.734Z hindsight exited code=0 signal=none
-2026-12-16T12:15:27.734Z hindsight stopped
-2026-12-16T12:15:27.847Z helper stopped
-2026-12-16T12:15:28.279Z helper version changed 1.0.0 -> 1.0.1; data dir kept under /Users/lume/.workbench/hindsight
-2026-12-16T12:15:28.360Z LLM gateway listening port=54740
-2026-12-16T12:15:28.545Z pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:54741/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
-2026-12-16T12:15:28.545Z pg0 started port=54741
-2026-12-16T12:15:28.546Z started hindsight-api pid=29981 port=54757
-2026-12-16T12:15:28.546Z waiting for health (port=54757)
-2026-12-16T12:15:28.926Z OUT   ▄▄       ▄▄
-2026-12-16T12:15:28.926Z OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
-2026-12-16T12:15:28.926Z OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
-2026-12-16T12:15:28.926Z OUT    ▄▄▄ ▄ ▄▄▄
-2026-12-16T12:15:28.926Z OUT  ▄▀ ▀▀▄▄▄▀  ▀▄ 
-2026-12-16T12:15:28.927Z OUT   Hindsight: Agent Memory That Learns
-2026-12-16T12:15:31.080Z OUT uvloop available, will use for event loop
-2026-12-16T12:15:31.080Z OUT Starting Hindsight API...
-2026-12-16T12:15:31.081Z OUT   Version: v1.3.2
-2026-12-16T12:15:31.081Z OUT   URL: http://127.0.0.1:54757
-2026-12-16T12:15:31.081Z OUT   Database: postgresql://***:***@127.0.0.1:54741/hindsight
-2026-12-16T12:15:31.081Z OUT   LLM: openai / deepseek-flash
-2026-12-16T12:15:31.081Z OUT   Embeddings: local
-2026-12-16T12:15:31.082Z OUT   Reranker: local
-2026-12-16T12:15:31.082Z OUT   Extensions: pgvector (vector) / native (text)
-2026-12-16T12:15:31.082Z OUT   MCP: enabled at /mcp
-2026-12-16T12:15:31.776Z [hindsight-gateway] POST /v1/chat/completions 200 519ms mode=deepseek-grant model=deepseek-flash
-2026-12-16T12:15:35.072Z ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
-2026-12-16T12:15:35.072Z ERR   return torch._C._mps_is_available()
-2026-12-16T12:15:35.604Z ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-2026-12-16T12:15:35.604Z OUT 2026-12-16 20:15:35,604 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-2026-12-16T12:15:35.649Z ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
-2026-12-16T12:15:35.658Z ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 21513.13it/s]
-2026-12-16T12:15:35.687Z ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-2026-12-16T12:15:35.687Z OUT 2026-12-16 20:15:35,687 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-2026-12-16T12:15:35.714Z ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
-2026-12-16T12:15:35.720Z ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 7308.09it/s]
-2026-12-16T12:15:36.617Z healthy in 8337ms (health latency=24ms)
-2026-12-16T12:15:37.608Z OUT Received signal 15, shutting down...
-2026-12-16T12:15:37.716Z hindsight exited code=0 signal=none
-2026-12-16T12:15:37.717Z hindsight stopped
-2026-12-16T12:15:37.831Z helper stopped
-2026-12-16T12:15:38.166Z helper version changed 1.0.1 -> 1.0.0; data dir kept under /Users/lume/.workbench/hindsight
-2026-12-16T12:15:38.229Z LLM gateway listening port=54833
-2026-12-16T12:15:38.403Z pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:54834/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
-2026-12-16T12:15:38.403Z pg0 started port=54834
-2026-12-16T12:15:38.404Z started hindsight-api pid=30330 port=54848
-2026-12-16T12:15:38.404Z waiting for health (port=54848)
-2026-12-16T12:15:38.710Z OUT   ▄▄       ▄▄
-2026-12-16T12:15:38.710Z OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
-2026-12-16T12:15:38.711Z OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
-2026-12-16T12:15:38.711Z OUT    ▄▄▄ ▄ ▄▄▄
-2026-12-16T12:15:38.711Z OUT  ▄▀ ▀▀▄▄▄▀  ▀▄ 
-2026-12-16T12:15:38.711Z OUT   Hindsight: Agent Memory That Learns
-2026-12-16T12:15:40.809Z OUT uvloop available, will use for event loop
-2026-12-16T12:15:40.809Z OUT Starting Hindsight API...
-2026-12-16T12:15:40.809Z OUT   Version: v1.3.2
-2026-12-16T12:15:40.809Z OUT   URL: http://127.0.0.1:54848
-2026-12-16T12:15:40.809Z OUT   Database: postgresql://***:***@127.0.0.1:54834/hindsight
-2026-12-16T12:15:40.810Z OUT   LLM: openai / deepseek-flash
-2026-12-16T12:15:40.810Z OUT   Embeddings: local
-2026-12-16T12:15:40.810Z OUT   Reranker: local
-2026-12-16T12:15:40.810Z OUT   Extensions: pgvector (vector) / native (text)
-2026-12-16T12:15:40.810Z OUT   MCP: enabled at /mcp
-2026-12-16T12:15:41.829Z [hindsight-gateway] POST /v1/chat/completions 200 789ms mode=deepseek-grant model=deepseek-flash
-2026-12-16T12:15:45.157Z ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
-2026-12-16T12:15:45.157Z ERR   return torch._C._mps_is_available()
-2026-12-16T12:15:45.737Z ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-2026-12-16T12:15:45.737Z OUT 2026-12-16 20:15:45,736 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
-2026-12-16T12:15:45.787Z ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
-2026-12-16T12:15:45.800Z ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 15696.30it/s]
-2026-12-16T12:15:45.835Z ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-2026-12-16T12:15:45.835Z OUT 2026-12-16 20:15:45,835 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
-2026-12-16T12:15:45.853Z ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
-2026-12-16T12:15:45.870Z ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3086.78it/s]
-2026-12-16T12:15:46.981Z healthy in 8815ms (health latency=32ms)
+2026-12-16T12:58:10.504Z local Hindsight data deleted
+2026-12-16T12:58:10.564Z models staged from bundle in 60ms
+2026-12-16T12:58:10.564Z starting helper version=1.0.0 hindsight=1.3.2 kind=bundle
+2026-12-16T12:58:10.565Z LLM gateway listening port=56006
+2026-12-16T12:58:11.294Z pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:56007/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
+2026-12-16T12:58:11.294Z pg0 started port=56007
+2026-12-16T12:58:11.294Z started hindsight-api pid=33485 port=56012
+2026-12-16T12:58:11.294Z waiting for health (port=56012)
+2026-12-16T12:58:11.596Z OUT   ▄▄       ▄▄
+2026-12-16T12:58:11.596Z OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
+2026-12-16T12:58:11.596Z OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
+2026-12-16T12:58:11.596Z OUT    ▄▄▄ ▄ ▄▄▄
+2026-12-16T12:58:11.597Z OUT  ▄▀ ▀▀▄▄▄▀  ▀▄ 
+2026-12-16T12:58:11.597Z OUT   Hindsight: Agent Memory That Learns
+2026-12-16T12:58:13.475Z OUT uvloop available, will use for event loop
+2026-12-16T12:58:13.475Z OUT Starting Hindsight API...
+2026-12-16T12:58:13.476Z OUT   Version: v1.3.2
+2026-12-16T12:58:13.476Z OUT   URL: http://127.0.0.1:56012
+2026-12-16T12:58:13.476Z OUT   Database: postgresql://***:***@127.0.0.1:56007/hindsight
+2026-12-16T12:58:13.476Z OUT   LLM: openai / deepseek-flash
+2026-12-16T12:58:13.476Z OUT   Embeddings: local
+2026-12-16T12:58:13.477Z OUT   Reranker: local
+2026-12-16T12:58:13.477Z OUT   Extensions: pgvector (vector) / native (text)
+2026-12-16T12:58:13.477Z OUT   MCP: enabled at /mcp
+2026-12-16T12:58:14.459Z [hindsight-gateway] POST /v1/chat/completions 200 804ms mode=deepseek-grant model=deepseek-flash
+2026-12-16T12:58:17.313Z ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
+2026-12-16T12:58:17.313Z ERR   return torch._C._mps_is_available()
+2026-12-16T12:58:17.825Z ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+2026-12-16T12:58:17.825Z OUT 2026-12-16 20:58:17,825 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+2026-12-16T12:58:17.868Z ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+2026-12-16T12:58:17.879Z ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 18819.56it/s]
+2026-12-16T12:58:17.906Z ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+2026-12-16T12:58:17.906Z OUT 2026-12-16 20:58:17,905 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+2026-12-16T12:58:17.929Z ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
+2026-12-16T12:58:17.937Z ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3390.50it/s]
+2026-12-16T12:58:18.854Z healthy in 8350ms (health latency=9ms)
+2026-12-16T12:58:22.009Z [hindsight-gateway] POST /v1/chat/completions 200 713ms mode=deepseek-grant model=deepseek-flash format=json_object
+2026-12-16T12:58:23.129Z [hindsight-gateway] POST /v1/chat/completions 200 510ms mode=deepseek-grant model=deepseek-flash format=json_object
+2026-12-16T12:58:23.185Z [hindsight-gateway] POST /v1/chat/completions 200 711ms mode=deepseek-grant model=deepseek-flash format=json_object
+2026-12-16T12:58:23.631Z [hindsight-gateway] POST /v1/chat/completions 200 1014ms mode=deepseek-grant model=deepseek-flash format=json_object
+2026-12-16T12:58:24.459Z [hindsight-gateway] POST /v1/chat/completions 200 681ms mode=deepseek-grant model=deepseek-flash format=json_object
+2026-12-16T12:58:24.984Z OUT Received signal 15, shutting down...
+2026-12-16T12:58:25.101Z hindsight exited code=0 signal=none
+2026-12-16T12:58:25.101Z hindsight stopped
+2026-12-16T12:58:25.218Z helper stopped
+2026-12-16T12:58:25.585Z helper version changed 1.0.0 -> 1.0.1; data dir kept under /Users/lume/.workbench/hindsight
+2026-12-16T12:58:25.646Z LLM gateway listening port=56108
+2026-12-16T12:58:25.812Z pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:56110/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
+2026-12-16T12:58:25.812Z pg0 started port=56110
+2026-12-16T12:58:25.813Z started hindsight-api pid=33848 port=56124
+2026-12-16T12:58:25.813Z waiting for health (port=56124)
+2026-12-16T12:58:26.116Z OUT   ▄▄       ▄▄
+2026-12-16T12:58:26.116Z OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
+2026-12-16T12:58:26.116Z OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
+2026-12-16T12:58:26.117Z OUT    ▄▄▄ ▄ ▄▄▄
+2026-12-16T12:58:26.117Z OUT  ▄▀ ▀▀▄▄▄▀  ▀▄ 
+2026-12-16T12:58:26.117Z OUT   Hindsight: Agent Memory That Learns
+2026-12-16T12:58:28.001Z OUT uvloop available, will use for event loop
+2026-12-16T12:58:28.001Z OUT Starting Hindsight API...
+2026-12-16T12:58:28.002Z OUT   Version: v1.3.2
+2026-12-16T12:58:28.002Z OUT   URL: http://127.0.0.1:56124
+2026-12-16T12:58:28.003Z OUT   Database: postgresql://***:***@127.0.0.1:56110/hindsight
+2026-12-16T12:58:28.003Z OUT   LLM: openai / deepseek-flash
+2026-12-16T12:58:28.003Z OUT   Embeddings: local
+2026-12-16T12:58:28.003Z OUT   Reranker: local
+2026-12-16T12:58:28.003Z OUT   Extensions: pgvector (vector) / native (text)
+2026-12-16T12:58:28.004Z OUT   MCP: enabled at /mcp
+2026-12-16T12:58:28.759Z [hindsight-gateway] POST /v1/chat/completions 200 589ms mode=deepseek-grant model=deepseek-flash
+2026-12-16T12:58:31.790Z ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
+2026-12-16T12:58:31.790Z ERR   return torch._C._mps_is_available()
+2026-12-16T12:58:32.299Z ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+2026-12-16T12:58:32.299Z OUT 2026-12-16 20:58:32,299 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+2026-12-16T12:58:32.343Z ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+2026-12-16T12:58:32.353Z ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 19673.47it/s]
+2026-12-16T12:58:32.379Z ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+2026-12-16T12:58:32.379Z OUT 2026-12-16 20:58:32,379 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+2026-12-16T12:58:32.403Z ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
+2026-12-16T12:58:32.410Z ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3397.06it/s]
+2026-12-16T12:58:33.362Z healthy in 7777ms (health latency=19ms)
+2026-12-16T12:58:34.038Z OUT Received signal 15, shutting down...
+2026-12-16T12:58:34.146Z hindsight exited code=0 signal=none
+2026-12-16T12:58:34.146Z hindsight stopped
+2026-12-16T12:58:34.249Z helper stopped
+2026-12-16T12:58:34.583Z helper version changed 1.0.1 -> 1.0.0; data dir kept under /Users/lume/.workbench/hindsight
+2026-12-16T12:58:34.642Z LLM gateway listening port=56202
+2026-12-16T12:58:34.813Z pg0:  | Connection URI: postgresql://hindsight:hindsight@127.0.0.1:56204/hindsight |  | Use 'pg0 stop --name workbench' to stop the server.
+2026-12-16T12:58:34.813Z pg0 started port=56204
+2026-12-16T12:58:34.814Z started hindsight-api pid=34186 port=56218
+2026-12-16T12:58:34.814Z waiting for health (port=56218)
+2026-12-16T12:58:35.117Z OUT   ▄▄       ▄▄
+2026-12-16T12:58:35.118Z OUT  ▄ ▀▄ ▄▄▄ ▄▀ ▄
+2026-12-16T12:58:35.118Z OUT ▀▀▄▄▄▄▀▀▀▄▄▄▄▀▀
+2026-12-16T12:58:35.118Z OUT    ▄▄▄ ▄ ▄▄▄
+2026-12-16T12:58:35.118Z OUT  ▄▀ ▀▀▄▄▄▀  ▀▄ 
+2026-12-16T12:58:35.119Z OUT   Hindsight: Agent Memory That Learns
+2026-12-16T12:58:36.998Z OUT uvloop available, will use for event loop
+2026-12-16T12:58:36.999Z OUT Starting Hindsight API...
+2026-12-16T12:58:36.999Z OUT   Version: v1.3.2
+2026-12-16T12:58:36.999Z OUT   URL: http://127.0.0.1:56218
+2026-12-16T12:58:37.000Z OUT   Database: postgresql://***:***@127.0.0.1:56204/hindsight
+2026-12-16T12:58:37.000Z OUT   LLM: openai / deepseek-flash
+2026-12-16T12:58:37.000Z OUT   Embeddings: local
+2026-12-16T12:58:37.000Z OUT   Reranker: local
+2026-12-16T12:58:37.000Z OUT   Extensions: pgvector (vector) / native (text)
+2026-12-16T12:58:37.000Z OUT   MCP: enabled at /mcp
+2026-12-16T12:58:37.571Z [hindsight-gateway] POST /v1/chat/completions 200 397ms mode=deepseek-grant model=deepseek-flash
+2026-12-16T12:58:40.991Z ERR /Users/lume/Desktop/Workbench.app/Contents/Resources/hindsight-helper/site/torch/backends/mps/__init__.py:31: UserWarning: Skipping device Apple Paravirtual device that does not support Metal 2.0 (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/mps/MPSDevice.mm:28.)
+2026-12-16T12:58:40.991Z ERR   return torch._C._mps_is_available()
+2026-12-16T12:58:41.505Z ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+2026-12-16T12:58:41.505Z OUT 2026-12-16 20:58:41,505 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/BAAI/bge-small-en-v1.5: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'BAAI/bge-small-en-v1.5'.
+2026-12-16T12:58:41.549Z ERR Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]
+2026-12-16T12:58:41.558Z ERR Loading weights: 100%|██████████| 199/199 [00:00<00:00, 22244.72it/s]
+2026-12-16T12:58:41.586Z ERR Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+2026-12-16T12:58:41.586Z OUT 2026-12-16 20:58:41,586 - WARNING - huggingface_hub.hf_api - Could not reach the Hub (Cannot reach https://huggingface.co/api/models/hindsight-ai/hs-rerank-1: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable.). Using cached commit hash for 'hindsight-ai/hs-rerank-1'.
+2026-12-16T12:58:41.600Z ERR Loading weights:   0%|          | 0/54 [00:00<?, ?it/s]
+2026-12-16T12:58:41.616Z ERR Loading weights: 100%|██████████| 54/54 [00:00<00:00, 3345.93it/s]
+2026-12-16T12:58:42.374Z healthy in 7790ms (health latency=11ms)

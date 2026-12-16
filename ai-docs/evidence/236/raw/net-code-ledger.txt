@@ -1,4 +1,4 @@
-# git diff --numstat a1e222c..HEAD -- workbench/server workbench/scripts workbench/src workbench/package.json workbench/electron-builder.yml
+# git diff --numstat origin/main..HEAD -- workbench/server workbench/scripts workbench/src workbench/package.json workbench/electron-builder.yml
 4	0	workbench/electron-builder.yml
 3	2	workbench/package.json
 48	0	workbench/scripts/after-pack.mjs

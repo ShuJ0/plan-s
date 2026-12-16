@@ -102,7 +102,7 @@
     "helper_kind_bundle": null,
     "helper_hindsight_1_3_2": null,
     "helper_gateway_ready": "ok",
-    "helper_baseurl_loopback": "http://127.0.0.1:54031",
+    "helper_baseurl_loopback": "http://127.0.0.1:55394",
     "helper_data_dir_under_workbench": "/Users/lume/.workbench/hindsight",
     "config_only_baseurl_token_mode": [
       "baseUrl",
@@ -153,7 +153,7 @@
     "memory_forget_tool_ok": "已忘记",
     "memory_forget_old_preference_gone": "红茶",
     "about_me_config_patch_ok": 200,
-    "about_me_reflected_in_chat": "你的 About me 写着：你是合成测试用户阿澈，晚上不看工作消息（合成测试 #236）。",
+    "about_me_reflected_in_chat": "“关于我”里写的是：我是合成测试用户阿澈，晚上不看工作消息（合成测试 #236）。",
     "hindsight_user_bank_has_about_me": {
       "hasAbout": true
     },
@@ -169,7 +169,7 @@
     "memory_recall_works_after_auto_restart": "红茶",
     "helper_manual_stop_ok": {
       "state": "stopped",
-      "ms": 2104
+      "ms": 3506
     },
     "chat_alive_when_helper_stopped": "OK",
     "memory_tool_reports_unavailable_when_stopped": {
@@ -177,7 +177,7 @@
     },
     "helper_manual_start_ok": {
       "state": "ready",
-      "ms": 7675
+      "ms": 7735
     },
     "health_200_after_manual_start": 200,
     "helper_ready_with_gateway_down_flag": "gateway disabled by OMB_HINDSIGHT_GATEWAY_OFF=1",
@@ -185,8 +185,8 @@
     "memory_tool_reports_error_when_gateway_down": "Error: Hindsight POST /v1/default/banks/user-owner/memories failed with HTTP 500: Fact extraction failed: 1/1 chunks failed. First failures:",
     "helper_recovers_after_gateway_down_restart": null,
     "export_archive_created": {
-      "bytes": 8842434,
-      "ms": 9345
+      "bytes": 8760390,
+      "ms": 10361
     },
     "export_contains_helper_and_pg_data": {
       "lines": 1526
@@ -199,7 +199,7 @@
     "reset_requires_confirm": 400,
     "reset_ok_and_helper_restarted": {
       "state": "ready",
-      "ms": 9613
+      "ms": 9080
     },
     "reset_deletes_old_memories": {
       "status": 404

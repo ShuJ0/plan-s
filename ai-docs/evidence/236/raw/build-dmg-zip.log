@@ -16,5 +16,5 @@
   • building block map  blockMapFile=release/Workbench-0.1.196-arm64.dmg.blockmap
   • building block map  blockMapFile=release/Workbench-0.1.196-arm64.zip.blockmap
 EXIT=0
--rw-r--r--@ 1 shu  staff  1111732925 Dec 16 20:17 release/Workbench-0.1.196-arm64.dmg
--rw-r--r--@ 1 shu  staff  1143288021 Dec 16 20:17 release/Workbench-0.1.196-arm64.zip
+-rw-r--r--@ 1 shu  staff  1111703889 Dec 16 21:00 release/Workbench-0.1.196-arm64.dmg
+-rw-r--r--@ 1 shu  staff  1143287036 Dec 16 21:00 release/Workbench-0.1.196-arm64.zip

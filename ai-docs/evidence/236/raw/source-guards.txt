@@ -1,21 +1,17 @@
 
  RUN  v4.1.11 /Users/shu/.workbench/workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/t-236/workbench
 
- ✓ src/locales/vocabulary.test.ts (5 tests) 3268ms
-     ✓ hard-coded strings in src, server, electron and shared use the same words  3099ms
- ✓ scripts/testing/ci-retry-list.test.ts (12 tests) 2219ms
-     ✓ retries a listed test in CI, records it, and leaves other tests alone  304ms
-     ✓ gives an unlisted test the config's one retry in CI, records it, and stops retrying a file once a test fails every attempt  300ms
-     ✓ reads its own list in a happy-dom test file, where the global URL is the DOM's  679ms
-     ✓ runs every test without retries when the list cannot be read  328ms
-     ✓ never retries outside CI  303ms
- ✓ src/locales/server-lines.test.ts (8 tests) 874ms
-     ✓ every server line has German words, and the server uses each one  783ms
- ✓ scripts/testing/comment-history.test.ts (1 test) 1016ms
-     ✓ name no pull request or issue of this repo  1015ms
- ✓ scripts/testing/duration-sequencer.test.ts (16 tests) 598ms
- ✓ scripts/testing/file-size-ratchet.test.ts (1 test) 206ms
- ✓ scripts/testing/lazy-server-modules.test.ts (1 test) 154ms
+ ✓ src/locales/vocabulary.test.ts (5 tests) 3289ms
+     ✓ hard-coded strings in src, server, electron and shared use the same words  3143ms
+ ✓ scripts/testing/ci-retry-list.test.ts (12 tests) 1941ms
+     ✓ reads its own list in a happy-dom test file, where the global URL is the DOM's  477ms
+ ✓ src/locales/server-lines.test.ts (8 tests) 867ms
+     ✓ every server line has German words, and the server uses each one  800ms
+ ✓ scripts/testing/duration-sequencer.test.ts (16 tests) 576ms
+ ✓ scripts/testing/comment-history.test.ts (1 test) 832ms
+     ✓ name no pull request or issue of this repo  831ms
+ ✓ scripts/testing/file-size-ratchet.test.ts (1 test) 175ms
+ ✓ scripts/testing/lazy-server-modules.test.ts (1 test) 133ms
 stdout | scripts/testing/store-read-ratchet.test.ts > whole-store reads > no file calls useStore() more often than written here
 Fewer useStore() calls than written in scripts/testing/store-read-ratchet.test.ts; lower these numbers (or run node scripts/tighten-ratchets.mjs):
 src/components/ArchivedBotsPanel.tsx: 1 → 0
@@ -60,32 +56,32 @@ src/components/published-apps/AppPreviewPanel.tsx: 1 → 0
 src/components/published-apps/PublishedAppsPage.tsx: 1 → 0
 src/components/usage/TraceWaterfall.tsx: 2 → 0
 
- ✓ scripts/testing/store-read-ratchet.test.ts (1 test) 120ms
- ✓ src/locales/sent-keys.test.ts (2 tests) 114ms
- ✓ src/locales/data-keys.test.ts (1 test) 100ms
- ✓ scripts/testing/window-ogb-ratchet.test.ts (1 test) 112ms
- ✓ scripts/testing/config-api-ratchet.test.ts (1 test) 122ms
- ✓ src/locales/settings-words.test.ts (19 tests) 83ms
- ✓ src/locales/trial-days.test.ts (3 tests) 60ms
- ✓ scripts/testing/host-e2e.test.ts (5 tests) 156ms
- ✓ src/locales/native-keys.test.ts (4 tests) 62ms
- ✓ src/locales/credential-store-words.test.ts (1 test) 57ms
- ✓ src/locales/normal-mode-vocabulary.test.ts (4 tests) 23ms
- ✓ src/locales/everyday-words.test.ts (6 tests | 3 todo) 22ms
- ✓ src/locales/words.test.ts (3 tests) 15ms
- ✓ src/lib/copy-text.guard.test.ts (2 tests) 9ms
+ ✓ scripts/testing/store-read-ratchet.test.ts (1 test) 109ms
+ ✓ src/locales/sent-keys.test.ts (2 tests) 105ms
+ ✓ scripts/testing/config-api-ratchet.test.ts (1 test) 95ms
+ ✓ src/locales/data-keys.test.ts (1 test) 98ms
+ ✓ scripts/testing/window-ogb-ratchet.test.ts (1 test) 95ms
+ ✓ src/locales/settings-words.test.ts (19 tests) 74ms
+ ✓ scripts/testing/host-e2e.test.ts (5 tests) 54ms
+ ✓ src/locales/trial-days.test.ts (3 tests) 55ms
+ ✓ src/locales/native-keys.test.ts (4 tests) 56ms
+ ✓ src/locales/credential-store-words.test.ts (1 test) 51ms
+ ✓ src/locales/normal-mode-vocabulary.test.ts (4 tests) 20ms
+ ✓ src/locales/everyday-words.test.ts (6 tests | 3 todo) 20ms
+ ✓ src/locales/words.test.ts (3 tests) 14ms
+ ✓ src/lib/copy-text.guard.test.ts (2 tests) 8ms
  ✓ src/locales/departments.test.ts (2 tests) 7ms
  ✓ src/locales/welcome-words.test.ts (1 test) 4ms
- ✓ src/locales/command-words.test.ts (2 tests) 4ms
- ✓ scripts/testing/tighten-ratchets.test.ts (3 tests) 3ms
+ ✓ src/locales/command-words.test.ts (2 tests) 3ms
  ✓ scripts/testing/index-route-ratchet.test.ts (1 test) 3ms
  ✓ src/components/Select.guard.test.ts (2 tests) 2ms
- ✓ src/locales/screen-words.test.ts (1 test) 1ms
- ✓ src/locales/vm-confirm.test.ts (1 test) 2ms
+ ✓ scripts/testing/tighten-ratchets.test.ts (3 tests) 3ms
+ ✓ src/locales/vm-confirm.test.ts (1 test) 4ms
+ ✓ src/locales/screen-words.test.ts (1 test) 2ms
 
  Test Files  29 passed (29)
       Tests  107 passed | 3 todo (110)
-   Start at  20:16:16
-   Duration  17.90s (transform 723ms, setup 3.46s, import 2.78s, tests 9.42s, environment 1ms)
+   Start at  20:59:23
+   Duration  16.31s (transform 480ms, setup 2.99s, import 2.57s, tests 8.69s, environment 1ms)
 
 EXIT=0

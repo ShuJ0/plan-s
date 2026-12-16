@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T12:35:21.680Z",
+  "generatedAt": "2026-12-16T12:59:42.028Z",
   "results": [
     {
       "id": "upstream-allowlist",
@@ -13,7 +13,7 @@
         "brand: 33 files / 75 lines (ADR expects 33/75)",
         "domains: 37 files"
       ],
-      "ms": 871.62
+      "ms": 956.83
     },
     {
       "id": "adr-structure",
@@ -26,7 +26,7 @@
       "notes": [
         "6 ADRs, 6 distinct numbers"
       ],
-      "ms": 1.14
+      "ms": 1.23
     },
     {
       "id": "triage-labels",
@@ -39,7 +39,7 @@
       "notes": [
         "0 label strings in use"
       ],
-      "ms": 3.68
+      "ms": 4.75
     },
     {
       "id": "site-record-schema",
@@ -52,7 +52,7 @@
       "notes": [
         "2/2 example records valid"
       ],
-      "ms": 0.24
+      "ms": 0.26
     },
     {
       "id": "comment-policy",
@@ -1197,7 +1197,7 @@
         },
         {
           "file": "workbench/server/host/conversation-folder-cleanup.ts",
-          "line": 526,
+          "line": 514,
           "rule": "comment/history",
           "message": "Records history instead of state: \"* that is no longer the folder it was when listed (a link swapped in) is left fo\""
         },
@@ -1401,19 +1401,19 @@
         },
         {
           "file": "workbench/server/index.ts",
-          "line": 4537,
+          "line": 4538,
           "rule": "comment/history",
           "message": "Records history instead of state: \"A revoked owner device no longer vouches for its lines (cloudOwnerPerson).\""
         },
         {
           "file": "workbench/server/index.ts",
-          "line": 6394,
+          "line": 6395,
           "rule": "comment/history",
           "message": "Records history instead of state: \"steer() awaits the adapter: re-check ownership before appending, or a late ackno\""
         },
         {
           "file": "workbench/server/index.ts",
-          "line": 8798,
+          "line": 8799,
           "rule": "comment/suppression",
           "message": "Suppresses lint: \"oxlint-disable-next-line unicorn/no-useless-spread\""
         },
@@ -2049,13 +2049,13 @@
         },
         {
           "file": "workbench/shared/wire.ts",
-          "line": 785,
+          "line": 781,
           "rule": "comment/history",
           "message": "Records history instead of state: \"* card; it no longer offers Done or Cancel.\""
         },
         {
           "file": "workbench/shared/wire.ts",
-          "line": 854,
+          "line": 850,
           "rule": "comment/history",
           "message": "Records history instead of state: \"The room's members that live in another of the person's places: who each is, whe\""
         },
@@ -2204,17 +2204,17 @@
           "message": "Records history instead of state: \"no \"ready\" card for a file that no longer exists\""
         }
       ],
-      "scanned": 7133,
+      "scanned": 7128,
       "notes": [
-        "46554 comments scanned in 7133 files"
+        "46543 comments scanned in 7128 files"
       ],
-      "ms": 523.97
+      "ms": 617.52
     },
     {
       "id": "design-tokens",
       "title": "DESIGN.md colour, type, radius and weight rules as a lint",
       "ok": true,
-      "current": 409,
+      "current": 408,
       "baseline": 411,
       "findings": [
         {
@@ -4060,12 +4060,6 @@
           "message": "In-between radius: \"min-w-0 flex-1 rounded-[8px]\""
         },
         {
-          "file": "workbench/src/components/bot-panel/MemoryText.tsx",
-          "line": 92,
-          "rule": "design/arbitrary-radius",
-          "message": "In-between radius: \"chat-text block w-full resize-none overflow-hidden rounded-[\""
-        },
-        {
           "file": "workbench/src/components/bot-panel/PanelHero.tsx",
           "line": 84,
           "rule": "design/arbitrary-radius",
@@ -4672,9 +4666,9 @@
           "message": "16/18px body text is off the scale: \"max-w-[420px] text-[16px]\""
         }
       ],
-      "scanned": 695,
+      "scanned": 693,
       "notes": [],
-      "ms": 43.06
+      "ms": 47.76
     },
     {
       "id": "skill-contract",
@@ -4687,7 +4681,7 @@
       "notes": [
         "10 skills"
       ],
-      "ms": 0.78
+      "ms": 0.76
     },
     {
       "id": "docs-rot",
@@ -4700,7 +4694,7 @@
       "notes": [
         "37 documents"
       ],
-      "ms": 7.59
+      "ms": 19.62
     },
     {
       "id": "issue-target",
@@ -4713,7 +4707,7 @@
       "notes": [
         "https://github.com/ShuJ0/plan-s.git"
       ],
-      "ms": 8.83
+      "ms": 11.84
     },
     {
       "id": "directive-registry",
@@ -4726,7 +4720,7 @@
       "notes": [
         "42 directives registered"
       ],
-      "ms": 2.52
+      "ms": 2.5
     }
   ]
 }
