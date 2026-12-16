@@ -218,4 +218,59 @@ describe("memory runtime H6 auto-recall / degradation / learned", () => {
     expect(blocked.ok).toBe(false);
     expect(blocked.blocked).toBe(true);
   });
+
+  it("preferences supersede across bots and survive a runtime restart; disabled stays zero-call", async () => {
+    const host: MemoryBankHost = {
+      team: null,
+      layer: (botId) => botId,
+      memoryIds: (botId) => [botId],
+      ownerOf: () => null,
+    };
+    const options = (fetch?: MemoryRuntimeOptions["fetch"]) => ({
+      dataDir,
+      host,
+      bots: () => [{ id: "bot-a", memoryEnabled: true }, { id: "bot-b", memoryEnabled: true }],
+      hindsight: { baseUrl: fake.baseUrl, token: fake.token, autoRecallTimeoutMs: 1_500, requestTimeoutMs: 1_500 },
+      now: () => new Date("2026-12-16T10:00:00.000Z"),
+      log: () => {},
+      ...(fetch ? { fetch } : {}),
+    });
+    const runtime = createMemoryRuntime(options());
+    const wroteA = await runtime.remember({ content: "饮食偏好：不吃香菜。", kind: "preference" }, { botId: "bot-a", threadId: "t-a" });
+    expect(wroteA.ok).toBe(true);
+    const wroteB = await runtime.remember({ content: "饮食偏好：现在吃香菜。", kind: "preference" }, { botId: "bot-b", threadId: "t-b" });
+    expect(wroteB.ok).toBe(true);
+    expect(wroteB.preference?.superseded).toEqual(["饮食偏好：不吃香菜。"]);
+    await runtime.remember({ content: "回复语言：中文。", kind: "preference" }, { botId: "bot-a", threadId: "t-a" });
+    await runtime.remember({ content: "回复语言：英文。", kind: "preference" }, { botId: "bot-b", threadId: "t-b" });
+
+    const promptA = await runtime.memoryPrompt({ botId: "bot-a", threadId: "t-a" });
+    expect(promptA).toContain("饮食偏好：现在吃香菜。");
+    expect(promptA).toContain("回复语言：英文。");
+    expect(promptA).not.toContain("不吃香菜");
+    expect(promptA).not.toContain("回复语言：中文。");
+    const autoB = await runtime.autoRecall({ botId: "bot-b", threadId: "t-b", message: "饮食 偏好 回复语言 香菜 英文", chatThreadIds: ["t-b"] });
+    expect(autoB?.text).toContain("现在吃香菜");
+    expect(autoB?.text).toContain("英文");
+    expect(autoB?.text).not.toContain("不吃香菜");
+    expect(autoB?.text).not.toContain("中文");
+
+    const restarted = createMemoryRuntime(options());
+    const promptRestarted = await restarted.memoryPrompt({ botId: "bot-b", threadId: "t-b" });
+    expect(promptRestarted).toContain("饮食偏好：现在吃香菜。");
+    expect(promptRestarted).toContain("回复语言：英文。");
+    expect(promptRestarted).not.toContain("不吃香菜");
+    expect(promptRestarted).not.toContain("回复语言：中文。");
+
+    let disabledCalls = 0;
+    const disabledRuntime = createMemoryRuntime(options(async (input, init) => {
+      disabledCalls += 1;
+      return fetch(input, init);
+    }));
+    const disabled = await disabledRuntime.remember({ content: "饮食偏好：不吃香菜。", kind: "preference" }, { botId: "bot-a", threadId: "t-a", memoryEnabled: false });
+    expect(disabled).toMatchObject({ ok: false, disabled: true });
+    expect(await disabledRuntime.memoryPrompt({ botId: "bot-a", threadId: "t-a", memoryEnabled: false })).toBe("");
+    expect(await disabledRuntime.autoRecall({ botId: "bot-a", threadId: "t-a", message: "饮食偏好是什么？", chatThreadIds: ["t-a"], memoryEnabled: false })).toBeNull();
+    expect(disabledCalls).toBe(0);
+  });
 });

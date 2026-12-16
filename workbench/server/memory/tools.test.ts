@@ -143,6 +143,82 @@ describe("memory tool contracts", () => {
     expect(saved.tags).toEqual(["scope:user"]);
   });
 
+  it("preference writes replace same-topic lines, keep other topics, and are idempotent", async () => {
+    const f = fake;
+    const suppressed = createSuppressedPolicy();
+    const tools = createMemoryTools({ client: createClient(f), suppressed });
+    const c = ctx("scout-pref", "t1");
+    const user = "user-owner";
+    const docText = () => f.documents(user).find((doc) => doc.id === "preferences")?.original_text ?? "";
+
+    const first = await tools.remember({ content: "饮食偏好：不吃香菜。", kind: "preference" }, c);
+    expect(first.ok).toBe(true);
+    expect(first.preference).toMatchObject({ topic: "category:diet", active: ["饮食偏好：不吃香菜。"], superseded: [], idempotent: false });
+    expect(docText()).toBe("饮食偏好：不吃香菜。");
+    const firstReq = f.requestsMatching("POST", "/banks/user-owner/memories").at(-1)!;
+    expect((firstReq.body as { items: Array<Record<string, unknown>> }).items[0]).toMatchObject({
+      document_id: "preferences",
+      update_mode: "replace",
+      tags: ["scope:user"],
+      observation_scopes: [["scope:user"]],
+    });
+
+    const second = await tools.remember({ content: "饮食偏好：现在吃香菜。", kind: "preference" }, c);
+    expect(second.ok).toBe(true);
+    expect(second.preference).toMatchObject({ topic: "category:diet", active: ["饮食偏好：现在吃香菜。"], superseded: ["饮食偏好：不吃香菜。"] });
+    expect(docText()).toBe("饮食偏好：现在吃香菜。");
+
+    const otherTopic = await tools.remember({ content: "回复语言：中文。", kind: "preference" }, c);
+    expect(otherTopic.ok).toBe(true);
+    expect(otherTopic.preference).toMatchObject({ topic: "category:reply_language", superseded: [] });
+    expect(docText()).toBe("饮食偏好：现在吃香菜。\n回复语言：中文。");
+
+    const changeLanguage = await tools.remember({ content: "回复语言：英文。", kind: "preference" }, c);
+    expect(changeLanguage.preference).toMatchObject({ topic: "category:reply_language", superseded: ["回复语言：中文。"] });
+    expect(docText()).toBe("饮食偏好：现在吃香菜。\n回复语言：英文。");
+
+    f.resetRequests();
+    const repeated = await tools.remember({ content: " 回复语言：英文。 ", kind: "preference" }, c);
+    expect(repeated.ok).toBe(true);
+    expect(repeated.preference).toMatchObject({ topic: "category:reply_language", superseded: [], idempotent: true });
+    expect(f.requests.filter((request) => request.method === "POST")).toEqual([]);
+    expect(docText()).toBe("饮食偏好：现在吃香菜。\n回复语言：英文。");
+
+    const a = await tools.remember({ content: "回复风格：回答先给结论，控制在三句话内。", kind: "preference" }, c);
+    const b = await tools.remember({ content: "回复风格：回答详细展开，至少五段。", kind: "preference" }, c);
+    const cc = await tools.remember({ content: "回复风格：只回答要点清单。", kind: "preference" }, c);
+    expect(a.preference?.topic).toBe("category:reply_style");
+    expect(b.preference?.superseded).toEqual(["回复风格：回答先给结论，控制在三句话内。"]);
+    expect(cc.preference?.superseded).toEqual(["回复风格：回答详细展开，至少五段。"]);
+    expect(docText()).toBe("饮食偏好：现在吃香菜。\n回复语言：英文。\n回复风格：只回答要点清单。");
+    expect(docText()).not.toContain("三句话内");
+    expect(docText()).not.toContain("详细展开");
+  });
+
+  it("preference writes keep the suppressed/forget hard gate", async () => {
+    const f = fake;
+    const suppressed = createSuppressedPolicy();
+    const tools = createMemoryTools({ client: createClient(f), suppressed });
+    const c = ctx("scout-pref-gate", "t1");
+    suppressed.add("香菜");
+    f.resetRequests();
+    const blocked = await tools.remember({ content: "饮食偏好：不吃香菜。", kind: "preference" }, c);
+    expect(blocked.ok).toBe(false);
+    expect(blocked.blocked).toBe(true);
+    expect(f.requests.length).toBe(0);
+
+    const safe = await tools.remember({ content: "饮食偏好：不喜欢咖啡。", kind: "preference" }, c);
+    expect(safe.ok).toBe(true);
+    expect(f.documents("user-owner").find((doc) => doc.id === "preferences")?.original_text).toBe("饮食偏好：不喜欢咖啡。");
+    const forgotten = await tools.forget({ about: "咖啡" }, c);
+    expect(forgotten.ok).toBe(true);
+    expect(forgotten.verified).toBe(true);
+    expect(f.documents("user-owner").some((doc) => doc.id === "preferences")).toBe(false);
+    const relearn = await tools.remember({ content: "饮食偏好：不喜欢咖啡。", kind: "preference" }, c);
+    expect(relearn.ok).toBe(false);
+    expect(relearn.blocked).toBe(true);
+  });
+
   it("recall and reflect enforce tag_groups, prefer_observations and query_timestamp on every bank", async () => {
     const f = fake;
     const bank = "mem-scout-recall";

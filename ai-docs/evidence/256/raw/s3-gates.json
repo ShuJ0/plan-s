@@ -1,0 +1,67 @@
+{
+  "empty": {
+    "ok": false,
+    "error": "content is required"
+  },
+  "secretWrite": {
+    "ok": true,
+    "documentId": "preferences",
+    "preference": {
+      "topic": "category:diet",
+      "active": [
+        "（合成测试 #256）饮食偏好：我的测试令牌 «redacted 30 chars»，喜欢青柠。"
+      ],
+      "superseded": [],
+      "idempotent": false
+    }
+  },
+  "secretDocumentRedacted": "（合成测试 #256）饮食偏好：我的测试令牌 «redacted 30 chars»，喜欢青柠。",
+  "tokenLeaked": false,
+  "forgot": {
+    "ok": true,
+    "deletedDocuments": [
+      {
+        "bank": "user-p_mDdYUsBDblvSDYRtvm9wwn",
+        "documentId": "preferences"
+      }
+    ],
+    "invalidatedMemories": [],
+    "refreshedBanks": [
+      "user-p_mDdYUsBDblvSDYRtvm9wwn"
+    ],
+    "verified": true
+  },
+  "docAfterForgetStatus": 404,
+  "blocked": {
+    "ok": false,
+    "blocked": true,
+    "error": "content is blocked by the forget policy"
+  },
+  "blockedRestart": {
+    "ok": false,
+    "blocked": true,
+    "error": "content is blocked by the forget policy"
+  },
+  "promptAfterForget": "",
+  "autoAfterForget": null,
+  "longWrite": {
+    "ok": true,
+    "preference": {
+      "topic": "category:diet",
+      "active": [
+        "（合成测试 #256）饮食偏好：我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，我会长期保持清淡饮食并少喝含糖饮料，"
+      ],
+      "superseded": [],
+      "idempotent": false
+    }
+  },
+  "assertions": {
+    "emptyRejected": true,
+    "secretRedacted": true,
+    "forgetDeletedDocAndVerified": true,
+    "suppressedBlocksRelearn": true,
+    "suppressedNoPromptOrRecall": true,
+    "suppressedPersistsAfterRestart": true,
+    "longPreferenceAcceptedNoNewCap": true
+  }
+}

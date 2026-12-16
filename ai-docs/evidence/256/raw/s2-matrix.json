@@ -1,0 +1,300 @@
+{
+  "lang1": "（合成测试 #256）回复语言：中文。",
+  "lang2": "（合成测试 #256）回复语言：英文。",
+  "style1": "（合成测试 #256）回复风格：回答先给结论，控制在三句话内。",
+  "style2": "（合成测试 #256）回复风格：回答详细展开，至少五段。",
+  "style3": "（合成测试 #256）回复风格：只列要点清单。",
+  "writes": {
+    "rLang1": {
+      "ok": true,
+      "bank": "user-p_SwyH7EsCy0JTQNfzIMIOVW",
+      "documentId": "preferences",
+      "tags": [
+        "scope:user"
+      ],
+      "observationScopes": [
+        [
+          "scope:user"
+        ]
+      ],
+      "metadata": {
+        "botId": "256-a",
+        "threadId": "t-256-a",
+        "kind": "preference",
+        "source": "memory_remember",
+        "scope": "user"
+      },
+      "preference": {
+        "topic": "category:reply_language",
+        "active": [
+          "（合成测试 #256）饮食偏好：我改口了，现在最喜欢喝红茶。",
+          "（合成测试 #256）回复语言：中文。"
+        ],
+        "superseded": [],
+        "idempotent": false
+      },
+      "response": {
+        "success": true,
+        "bank_id": "user-p_SwyH7EsCy0JTQNfzIMIOVW",
+        "items_count": 1,
+        "async": false,
+        "operation_id": null,
+        "operation_ids": null,
+        "usage": {
+          "input_tokens": 3671,
+          "output_tokens": 196,
+          "total_tokens": 3867,
+          "cached_tokens": 3456,
+          "thoughts_tokens": 104
+        }
+      }
+    },
+    "rLang2": {
+      "ok": true,
+      "bank": "user-p_SwyH7EsCy0JTQNfzIMIOVW",
+      "documentId": "preferences",
+      "tags": [
+        "scope:user"
+      ],
+      "observationScopes": [
+        [
+          "scope:user"
+        ]
+      ],
+      "metadata": {
+        "botId": "256-b",
+        "threadId": "t-256-b",
+        "kind": "preference",
+        "source": "memory_remember",
+        "scope": "user"
+      },
+      "preference": {
+        "topic": "category:reply_language",
+        "active": [
+          "（合成测试 #256）饮食偏好：我改口了，现在最喜欢喝红茶。",
+          "（合成测试 #256）回复语言：英文。"
+        ],
+        "superseded": [
+          "（合成测试 #256）回复语言：中文。"
+        ],
+        "idempotent": false
+      },
+      "response": {
+        "success": true,
+        "bank_id": "user-p_SwyH7EsCy0JTQNfzIMIOVW",
+        "items_count": 1,
+        "async": false,
+        "operation_id": null,
+        "operation_ids": null,
+        "usage": {
+          "input_tokens": 3671,
+          "output_tokens": 173,
+          "total_tokens": 3844,
+          "cached_tokens": 3456,
+          "thoughts_tokens": 106
+        }
+      }
+    },
+    "rStyle1": {
+      "ok": true,
+      "bank": "user-p_SwyH7EsCy0JTQNfzIMIOVW",
+      "documentId": "preferences",
+      "tags": [
+        "scope:user"
+      ],
+      "observationScopes": [
+        [
+          "scope:user"
+        ]
+      ],
+      "metadata": {
+        "botId": "256-a",
+        "threadId": "t-256-a",
+        "kind": "preference",
+        "source": "memory_remember",
+        "scope": "user"
+      },
+      "preference": {
+        "topic": "category:reply_style",
+        "active": [
+          "（合成测试 #256）饮食偏好：我改口了，现在最喜欢喝红茶。",
+          "（合成测试 #256）回复语言：英文。",
+          "（合成测试 #256）回复风格：回答先给结论，控制在三句话内。"
+        ],
+        "superseded": [],
+        "idempotent": false
+      },
+      "response": {
+        "success": true,
+        "bank_id": "user-p_SwyH7EsCy0JTQNfzIMIOVW",
+        "items_count": 1,
+        "async": false,
+        "operation_id": null,
+        "operation_ids": null,
+        "usage": {
+          "input_tokens": 3690,
+          "output_tokens": 305,
+          "total_tokens": 3995,
+          "cached_tokens": 3456,
+          "thoughts_tokens": 165
+        }
+      }
+    },
+    "rStyle2": {
+      "ok": true,
+      "bank": "user-p_SwyH7EsCy0JTQNfzIMIOVW",
+      "documentId": "preferences",
+      "tags": [
+        "scope:user"
+      ],
+      "observationScopes": [
+        [
+          "scope:user"
+        ]
+      ],
+      "metadata": {
+        "botId": "256-b",
+        "threadId": "t-256-b",
+        "kind": "preference",
+        "source": "memory_remember",
+        "scope": "user"
+      },
+      "preference": {
+        "topic": "category:reply_style",
+        "active": [
+          "（合成测试 #256）饮食偏好：我改口了，现在最喜欢喝红茶。",
+          "（合成测试 #256）回复语言：英文。",
+          "（合成测试 #256）回复风格：回答详细展开，至少五段。"
+        ],
+        "superseded": [
+          "（合成测试 #256）回复风格：回答先给结论，控制在三句话内。"
+        ],
+        "idempotent": false
+      },
+      "response": {
+        "success": true,
+        "bank_id": "user-p_SwyH7EsCy0JTQNfzIMIOVW",
+        "items_count": 1,
+        "async": false,
+        "operation_id": null,
+        "operation_ids": null,
+        "usage": {
+          "input_tokens": 3688,
+          "output_tokens": 292,
+          "total_tokens": 3980,
+          "cached_tokens": 3456,
+          "thoughts_tokens": 140
+        }
+      }
+    },
+    "rStyle3": {
+      "ok": true,
+      "bank": "user-p_SwyH7EsCy0JTQNfzIMIOVW",
+      "documentId": "preferences",
+      "tags": [
+        "scope:user"
+      ],
+      "observationScopes": [
+        [
+          "scope:user"
+        ]
+      ],
+      "metadata": {
+        "botId": "256-a",
+        "threadId": "t-256-a",
+        "kind": "preference",
+        "source": "memory_remember",
+        "scope": "user"
+      },
+      "preference": {
+        "topic": "category:reply_style",
+        "active": [
+          "（合成测试 #256）饮食偏好：我改口了，现在最喜欢喝红茶。",
+          "（合成测试 #256）回复语言：英文。",
+          "（合成测试 #256）回复风格：只列要点清单。"
+        ],
+        "superseded": [
+          "（合成测试 #256）回复风格：回答详细展开，至少五段。"
+        ],
+        "idempotent": false
+      },
+      "response": {
+        "success": true,
+        "bank_id": "user-p_SwyH7EsCy0JTQNfzIMIOVW",
+        "items_count": 1,
+        "async": false,
+        "operation_id": null,
+        "operation_ids": null,
+        "usage": {
+          "input_tokens": 3685,
+          "output_tokens": 263,
+          "total_tokens": 3948,
+          "cached_tokens": 3456,
+          "thoughts_tokens": 97
+        }
+      }
+    },
+    "repeat": {
+      "ok": true,
+      "bank": "user-p_SwyH7EsCy0JTQNfzIMIOVW",
+      "documentId": "preferences",
+      "tags": [
+        "scope:user"
+      ],
+      "observationScopes": [
+        [
+          "scope:user"
+        ]
+      ],
+      "metadata": {
+        "botId": "256-a",
+        "threadId": "t-256-a",
+        "kind": "preference",
+        "source": "memory_remember",
+        "scope": "user"
+      },
+      "preference": {
+        "topic": "category:reply_language",
+        "active": [
+          "（合成测试 #256）饮食偏好：我改口了，现在最喜欢喝红茶。",
+          "（合成测试 #256）回复语言：英文。",
+          "（合成测试 #256）回复风格：只列要点清单。"
+        ],
+        "superseded": [],
+        "idempotent": true
+      }
+    }
+  },
+  "docAfterLanguageChange": "（合成测试 #256）饮食偏好：我改口了，现在最喜欢喝红茶。\n（合成测试 #256）回复语言：英文。",
+  "docFinal": "（合成测试 #256）饮食偏好：我改口了，现在最喜欢喝红茶。\n（合成测试 #256）回复语言：英文。\n（合成测试 #256）回复风格：只列要点清单。",
+  "promptFinalA": "\n\nMemory (Hindsight):\n### Preferences\n（合成测试 #256）饮食偏好：我改口了，现在最喜欢喝红茶。\n（合成测试 #256）回复语言：英文。\n（合成测试 #256）回复风格：只列要点清单。",
+  "promptFinalB": "\n\nMemory (Hindsight):\n### Preferences\n（合成测试 #256）饮食偏好：我改口了，现在最喜欢喝红茶。\n（合成测试 #256）回复语言：英文。\n（合成测试 #256）回复风格：只列要点清单。",
+  "repeat": {
+    "result": {
+      "topic": "category:reply_language",
+      "active": [
+        "（合成测试 #256）饮食偏好：我改口了，现在最喜欢喝红茶。",
+        "（合成测试 #256）回复语言：英文。",
+        "（合成测试 #256）回复风格：只列要点清单。"
+      ],
+      "superseded": [],
+      "idempotent": true
+    },
+    "auditedRequests": [
+      {
+        "method": "GET",
+        "path": "/v1/default/banks/user-p_SwyH7EsCy0JTQNfzIMIOVW/documents/preferences"
+      }
+    ],
+    "writePosts": 0
+  },
+  "assertions": {
+    "differentTopicCoexists": true,
+    "sameTopicSupersededAcrossBots": true,
+    "changeOfMindABCCorrect": true,
+    "finalDocOnlyCurrentLines": true,
+    "bothBotsPromptCurrentOnly": true,
+    "idempotentRepeatNoWrite": true,
+    "idempotentDocUnchanged": true
+  }
+}

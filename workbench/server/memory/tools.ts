@@ -3,6 +3,8 @@ import { createHash } from "node:crypto";
 import { redactSecretsInText } from "../redact.ts";
 import { parseSince, parseUntil } from "../recent-work.ts";
 import { parseExpiresAt, expiryMetadata, type ExpiryIndex } from "./expiry.ts";
+import { mergePreferences } from "./preferences.ts";
+import { readUserDocument } from "./read.ts";
 import {
   assertScopeIntegrity,
   botMemoryScope,
@@ -110,6 +112,12 @@ export interface RememberResult {
   metadata?: Record<string, string>;
   expiresAt?: { raw: string; valid: boolean; date?: string; warning?: string };
   warning?: string;
+  preference?: {
+    topic: string;
+    active: string[];
+    superseded: string[];
+    idempotent: boolean;
+  };
   response?: RetainResponse;
 }
 
@@ -312,6 +320,7 @@ export function createMemoryTools(deps: MemoryToolDeps) {
       let documentId: string;
       let updateMode: "replace" | "append" | undefined;
       let metadataScope: string;
+      let preferenceMerge: ReturnType<typeof mergePreferences> | undefined;
       if (kind === "log") {
         bank = scope.writeBank;
         itemScope = logScope(ctx.today);
@@ -323,7 +332,30 @@ export function createMemoryTools(deps: MemoryToolDeps) {
         bank = scope.aboutBank;
         itemScope = userScope();
         documentId = "preferences";
-        updateMode = "append";
+        const existing = await readUserDocument(client, suppressed, bank, documentId);
+        preferenceMerge = mergePreferences(existing?.original_text ?? "", clean);
+        if (preferenceMerge.idempotent && !preferenceMerge.changed) {
+          assertScopeIntegrity(itemScope);
+          metadata.scope = metadataScope = "user";
+          deps.log?.(suppressed.scrubLog(
+            `remember: bank=${bank} document=${documentId} scope=user kind=preference topic=${preferenceMerge.topic} idempotent=true`,
+          ));
+          return {
+            ok: true,
+            bank,
+            documentId,
+            tags: [...itemScope.tags],
+            observationScopes: itemScope.observationScopes.map((entry) => [...entry]),
+            metadata: { ...metadata },
+            preference: {
+              topic: preferenceMerge.topic,
+              active: [...preferenceMerge.active],
+              superseded: [],
+              idempotent: true,
+            },
+          };
+        }
+        updateMode = "replace";
         metadataScope = "user";
       } else if (requestedScope === "user") {
         if (!scope.aboutBank) throw new Error("this conversation has no user memory bank");
@@ -345,7 +377,7 @@ export function createMemoryTools(deps: MemoryToolDeps) {
       assertScopeIntegrity(itemScope);
       metadata.scope = metadataScope;
       const item: RetainItem = {
-        content: clean,
+        content: preferenceMerge ? preferenceMerge.text : clean,
         document_id: documentId,
         tags: itemScope.tags,
         observation_scopes: itemScope.observationScopes,
@@ -355,7 +387,10 @@ export function createMemoryTools(deps: MemoryToolDeps) {
       };
       const response = await client.retain(bank, { items: [item] });
       if (expiry?.valid && deps.expiryIndex) deps.expiryIndex.record({ bank, document_id: documentId, expires_at: expiry.date! });
-      deps.log?.(suppressed.scrubLog(`remember: bank=${bank} document=${documentId} scope=${metadataScope} kind=${kind}`));
+      deps.log?.(suppressed.scrubLog(
+        `remember: bank=${bank} document=${documentId} scope=${metadataScope} kind=${kind}`
+        + (preferenceMerge ? ` topic=${preferenceMerge.topic} superseded=${preferenceMerge.superseded.length}` : ""),
+      ));
       return {
         ok: true,
         bank,
@@ -365,6 +400,14 @@ export function createMemoryTools(deps: MemoryToolDeps) {
         metadata: { ...metadata },
         ...(expiry ? { expiresAt: { raw: expiry.raw, valid: expiry.valid, ...(expiry.date ? { date: expiry.date } : {}), ...(expiry.warning ? { warning: expiry.warning } : {}) } } : {}),
         ...(expiry?.warning ? { warning: expiry.warning } : {}),
+        ...(preferenceMerge ? {
+          preference: {
+            topic: preferenceMerge.topic,
+            active: [...preferenceMerge.active],
+            superseded: [...preferenceMerge.superseded],
+            idempotent: false,
+          },
+        } : {}),
         response,
       };
     } catch (error) {
