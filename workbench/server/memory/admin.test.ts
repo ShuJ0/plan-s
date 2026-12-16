@@ -50,6 +50,13 @@ describe("Hindsight memory admin operations", () => {
     expect(await admin().health()).toEqual({ ok: true, status: "ok" });
   });
 
+  it("reports an unreachable Hindsight helper as a clear unavailable health state", async () => {
+    await fake.stop();
+    const health = await admin().health();
+    expect(health.ok).toBe(false);
+    expect(health.error).toContain("Hindsight memory is unavailable");
+  });
+
   it("invalidates, restores, edits and deletes facts through Hindsight with derived refresh", async () => {
     const bank = "mem-scout";
     fake.seedMemory(bank, { id: "m1", text: "Synthetic 阿澈 likes lime tea", tags: ["scope:bot"], document_id: "notes" });

@@ -1,0 +1,50 @@
+
+ RUN  v4.1.11 workbench
+
+ ✓ src/components/bot-settings/MemorySection.dom.test.ts (7 tests) 356ms
+ ✓ server/memory/admin.test.ts (6 tests) 38ms
+ ✓ server/routes/bot-memory.test.ts (6 tests) 37ms
+ ✓ scripts/control-omb.test.ts (13 tests) 7ms
+
+ Test Files  4 passed (4)
+      Tests  32 passed (32)
+   Start at  03:41:50
+   Duration  2.28s (transform 1.03s, setup 713ms, import 823ms, tests 439ms, environment 64ms)
+
+
+--- server/memory + routes/memory-helper + hindsight helper ---
+
+ RUN  v4.1.11 workbench
+
+ ✓ server/memory/turn-read-budget.test.ts (2 tests) 315ms
+ ✓ server/memory/runtime.test.ts (6 tests) 284ms
+ ✓ server/memory/cleanup.test.ts (4 tests) 241ms
+stdout | server/memory/policy-performance.test.ts > policy performance and purity > keeps the full turn policy computation pure, lightweight and network-free
+policy microbench: iterations=10000 elapsed_ms=8.36 us_per_iteration=0.84 network_calls=0
+
+stdout | server/memory/policy-performance.test.ts > policy performance and purity > is imported only by the 2a wiring modules, and no deleted legacy memory module remains imported
+runtime import guard: files_scanned=1844 memory_adapter_importers=10
+
+ ✓ server/memory/policy-performance.test.ts (4 tests) 119ms
+ ✓ server/memory/migration/backup.test.ts (4 tests) 83ms
+ ✓ server/memory/migration/migrate.test.ts (4 tests) 58ms
+ ✓ server/memory/admin.test.ts (6 tests) 38ms
+ ✓ server/routes/bot-memory.test.ts (6 tests) 37ms
+ ✓ server/memory/migration/import.test.ts (4 tests) 33ms
+ ✓ server/memory/forget.test.ts (3 tests) 26ms
+ ✓ server/memory/tools.test.ts (7 tests) 24ms
+ ✓ server/memory/expiry.test.ts (5 tests) 24ms
+ ✓ server/memory/negative.test.ts (3 tests) 20ms
+ ✓ server/hindsight/helper.test.ts (4 tests) 16ms
+ ✓ server/memory/http-client.test.ts (4 tests) 16ms
+ ✓ server/memory/chat.test.ts (4 tests) 16ms
+ ✓ server/memory/migration/legacy-backup.test.ts (1 test) 5ms
+ ✓ server/memory/policy.test.ts (11 tests) 4ms
+ ✓ server/memory-freeze-restart.test.ts (5 tests) 2ms
+ ↓ server/memory-health.ui.e2e.test.ts (1 test | 1 skipped)
+
+ Test Files  19 passed | 1 skipped (20)
+      Tests  87 passed | 1 skipped (88)
+   Start at  03:41:53
+   Duration  5.02s (transform 881ms, setup 1.61s, import 937ms, tests 1.36s, environment 1ms)
+

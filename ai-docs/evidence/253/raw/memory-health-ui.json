@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "ticket": 253,
+  "ranAt": "2026-12-16T19:41:07.407Z",
+  "headless": true,
+  "desktopVisibleWindowOperations": 0,
+  "scenario": "real built server + real built UI + headless Chromium + loopback Hindsight-compatible fixture behind a controllable proxy",
+  "checks": {
+    "helperUnavailableShown": true,
+    "noInfiniteChecking": true,
+    "noRawFetchFailedOnly": true,
+    "recoveryReadyAfterRefresh": true
+  },
+  "details": {
+    "botId": "synthetic-bot",
+    "down": {
+      "healthAttr": "down",
+      "healthText": "Hindsight unavailable",
+      "alertText": "Hindsight memory service is unavailableCheck that the local Hindsight helper is running, then refresh status.",
+      "coreUnavailableText": "Hindsight memory service is unavailable",
+      "showsChecking": false,
+      "showsRawFetchFailed": false,
+      "screenshot": "helper-unavailable.png",
+      "overview": {
+        "status": 200,
+        "body": {
+          "botId": "synthetic-bot",
+          "bank": "mem-synthetic-bot",
+          "backend": "hindsight",
+          "memoryEnabled": true,
+          "configured": true,
+          "status": {
+            "configured": true,
+            "baseUrl": "http://127.0.0.1:61517",
+            "metrics": {
+              "httpCalls": 8,
+              "errors": 4,
+              "timeouts": 0,
+              "decisions": {
+                "inject:empty": 1,
+                "learned_list:error": 1
+              }
+            },
+            "suppressedTerms": 0,
+            "expiryEntries": 0,
+            "chatLedgerEntries": 0
+          },
+          "health": {
+            "ok": false,
+            "error": "Hindsight memory is unavailable: fetch failed"
+          },
+          "counts": {
+            "memories": 0,
+            "invalidated": 0,
+            "documents": 0
+          },
+          "corePage": null
+        }
+      }
+    },
+    "up": {
+      "healthAttr": "ok",
+      "healthText": "Hindsight ready",
+      "coreBody": "●●●● synthetic redacted ●●●●",
+      "factText": "worldActiveyesterdayscope:bot●●●● synthetic redacted ●●●●Invalidate",
+      "screenshot": "helper-recovered.png",
+      "overview": {
+        "status": 200,
+        "body": {
+          "botId": "synthetic-bot",
+          "bank": "mem-synthetic-bot",
+          "backend": "hindsight",
+          "memoryEnabled": true,
+          "configured": true,
+          "status": {
+            "configured": true,
+            "baseUrl": "http://127.0.0.1:61517",
+            "metrics": {
+              "httpCalls": 24,
+              "errors": 4,
+              "timeouts": 0,
+              "decisions": {
+                "inject:empty": 1,
+                "learned_list:error": 1
+              }
+            },
+            "suppressedTerms": 0,
+            "expiryEntries": 0,
+            "chatLedgerEntries": 0
+          },
+          "health": {
+            "ok": true,
+            "status": "ok"
+          },
+          "counts": {
+            "memories": 1,
+            "invalidated": 0,
+            "documents": 1
+          },
+          "corePage": {
+            "id": "page-1",
+            "name": "Core memory",
+            "body": "- Synthetic lime tea"
+          }
+        }
+      }
+    }
+  }
+}
