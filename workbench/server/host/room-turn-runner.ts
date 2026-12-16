@@ -73,6 +73,7 @@ import type { RemoteComputerProvider } from "./remote-computer.ts";
 import type { RoomRoundLine } from "./room-jobs.ts";
 import type { RoomSpeaker } from "./room-speaker.ts";
 import { mountTurnPlace, planTurnPlace, releaseTurnPlace, ROOM_MEMBER_TURN, type PlacedTurn } from "./turn-place.ts";
+import { createTurnMemoryWait } from "./turn-memory-wait.ts";
 import type { TurnRunnerDeps } from "./turn-runner.ts";
 
 export type GroupTurnOperation = {
@@ -674,8 +675,9 @@ async function runClaimedGroupMemberTurn(
   // The start-up probe of this engine is part of setup, and the bridge decision needs the engine's version.
   const engineRead = registry.engineRead(instance.instanceId); if (engineRead) await engineRead; await lendingMemory?.prime(bot.id);
   applyAgentsBridge(threadId, integrations, cfg, bot, turnEngine(instance, providerConfigs(), registry.lastSnapshot(instance.instanceId), cwd));
-  const roomMemoryPromptTask = deps.memoryPromptFor(bot.id, threadId, { memoryEnabled: bot.memoryEnabled !== false });
-  const roomRecallTask = cardContinuation ? Promise.resolve("") : autoRecallPrompt(bot, threadId, resolvedLatestImages.text, { conversations: false, userName }).catch(() => "");
+  const roomMemoryWait = createTurnMemoryWait();
+  const roomMemoryPromptTask = deps.memoryPromptFor(bot.id, threadId, { memoryEnabled: bot.memoryEnabled !== false, signal: roomMemoryWait.signal });
+  const roomRecallTask = cardContinuation ? Promise.resolve("") : autoRecallPrompt(bot, threadId, resolvedLatestImages.text, { conversations: false, userName, signal: roomMemoryWait.signal }).catch(() => "");
   const roomSystem = buildSystemPrompt(system, store.bot(bot.id)?.soul ?? bot.soul ?? "", [
     { id: "user-profile", label: "About the user", text: userProfileSystemPrompt(teamHost.profileFor(threadId, cfg.profile)) }, { id: "people", label: "People", text: teamMessages.prompt(bot.id, threadId, Boolean(integrations.agents)) },
     { id: "files", label: "File locations", text: workspace ? workspaceLocationsPrompt(bot.id, cwd, readyBot.cwd, { attachFile: Boolean(integrations.agents) && !CLOUD_HOME && !HOSTED_WORKSPACE }) : "" },
@@ -693,7 +695,7 @@ async function runClaimedGroupMemberTurn(
     { id: "recent", label: "Recent work", text: recentWorkPrompt(recentLines) },
     { id: "section-context", label: "Section context", text: sectionContextSystemPrompt(bot.section) },
     { id: "team-memory", label: "Team memory", text: "" },
-    { id: "memory-rules", label: "How memory works", text: memoryRulesPrompt(bot.id, roomMemoryOpts) }, { id: "memory", label: "Memory", text: await roomMemoryPromptTask },
+    { id: "memory-rules", label: "How memory works", text: memoryRulesPrompt(bot.id, roomMemoryOpts) }, { id: "memory", label: "Memory", text: await roomMemoryWait.within(roomMemoryPromptTask, "") },
     { id: "skills", label: "Skills index", text: workspace ? skillsHost.skillsIndex(bot, threadId, instance, cwd ?? null)
       : skillsHost.vmProjectIndex(readyBot, threadId, instance, !CLOUD_HOME && !roomGuestConfined && !roomLinkLimited && integrations.agents?.env?.OMB_LOCAL_VM === "1" ? roomPlace?.vmTarget?.workspaceDir : undefined, readyGroup.cwd ?? null) },
     { id: "skill-instructions", label: "Skill instructions", text: renderSkillInstructions(selectedSkills, { includeRoot: Boolean(workspace) }) },
@@ -750,7 +752,7 @@ async function runClaimedGroupMemberTurn(
       : store.groupTaskByThread(liveGroup.id, threadId)?.turnTimeoutMinutes,
   );
   // A private chat reaches a room only through the explicit, disclosed session_search, never automatically.
-  const roomRecalled = await roomRecallTask;
+  const roomRecalled = await roomMemoryWait.within(roomRecallTask, "");
   const outcome = await new Promise<GroupMemberTurnOutcome>((resolve) => {
     let done = false;
     let unsub = () => {};

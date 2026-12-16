@@ -75,6 +75,7 @@ export interface AutoRecallInput {
   label?: (threadId: string) => string;
   memoryEnabled?: boolean;
   now?: Date;
+  signal?: AbortSignal;
 }
 
 export interface AutoRecallResult {
@@ -124,7 +125,7 @@ function errorMessage(error: unknown): string {
 
 function transportError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error ?? "");
-  return /fetch failed|ECONNREFUSED|ECONNRESET|ENOTFOUND|ETIMEDOUT|socket hang up|network/i.test(message);
+  return /fetch failed|ECONNREFUSED|ECONNRESET|ENOTFOUND|ETIMEDOUT|socket hang up|network|aborted|timeout/i.test(message);
 }
 
 function unavailableError<T extends { ok: boolean; disabled?: boolean; error?: string }>(result: T): T {
@@ -354,7 +355,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
           tag_groups: call.groups,
           types: ["world", "experience", "observation"],
         };
-        return { call, response: await autoClient!.recall(call.bank, request), error: null as unknown };
+        return { call, response: await autoClient!.recall(call.bank, request, input.signal ? { signal: input.signal } : undefined), error: null as unknown };
       } catch (error) {
         return { call, response: null, error };
       }
@@ -414,7 +415,7 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     return rendered;
   }
 
-  async function memoryPrompt(input: { botId: string; threadId: string; memoryEnabled?: boolean; now?: Date }): Promise<string> {
+  async function memoryPrompt(input: { botId: string; threadId: string; memoryEnabled?: boolean; now?: Date; signal?: AbortSignal }): Promise<string> {
     if (!botEnabled(input.botId, input.memoryEnabled)) {
       note("inject", "skipped", { reason: "disabled" });
       return "";
@@ -427,25 +428,28 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     const sections: string[] = Array.from({ length: scope.readBanks.length + 2 }, () => "");
     // Bounded reads: the injection client uses the short auto-recall timeout, and every source is read in parallel.
     const activeClient = autoClient ?? client;
+    const requestOptions = input.signal ? { signal: input.signal } : undefined;
     const logReadError = (op: string, bank: string, error: unknown) => {
       metrics.errors += 1;
-      log(`[memory] op=${op} decision=error bank=${bank} error=${errorMessage(error).slice(0, 120)}`);
+      const kind = errorKind(error);
+      if (kind === "timeout") metrics.timeouts += 1;
+      log(`[memory] op=${op} decision=${kind} bank=${bank} error=${errorMessage(error).slice(0, 120)}`);
     };
     const pageTasks = scope.readBanks.map(async (bank, index) => {
       try {
         let page = null;
         const cachedId = corePageIds.get(bank);
         if (cachedId) {
-          page = await readCorePage(activeClient, suppressed, bank, cachedId);
+          page = await readCorePage(activeClient, suppressed, bank, cachedId, requestOptions);
           if (!page) corePageIds.delete(bank);
         }
         if (!page) {
-          const tree = await activeClient.pageTree(bank);
+          const tree = await activeClient.pageTree(bank, requestOptions);
           const flatten = (nodes: typeof tree.roots): typeof tree.roots => nodes.flatMap((node) => [node, ...(node.children ? flatten(node.children) : [])]);
           const pageNode = flatten(tree.roots).find((node) => node.kind === "page" && (node.name === "Core memory" || (node.name.toLowerCase() === "core memory" && (node.tags ?? []).includes("scope:bot"))));
           if (!pageNode) return;
           corePageIds.set(bank, pageNode.id);
-          page = await readCorePage(activeClient, suppressed, bank, pageNode.id);
+          page = await readCorePage(activeClient, suppressed, bank, pageNode.id, requestOptions);
         }
         const body = (page?.body ?? page?.markdown ?? "").trim();
         if (body) sections[index] = `### Core memory — ${bank}\n${body}`;
@@ -458,13 +462,13 @@ export function createMemoryRuntime(options: MemoryRuntimeOptions) {
     const userTasks = scope.aboutBank ? [
       (async () => {
         try {
-          const about = await readUserDocument(activeClient, suppressed, scope.aboutBank!, "about-me");
+          const about = await readUserDocument(activeClient, suppressed, scope.aboutBank!, "about-me", requestOptions);
           if (about?.original_text?.trim()) sections[aboutIndex] = `### About the person\n${about.original_text.trim()}`;
         } catch (error) { logReadError("inject_about", scope.aboutBank!, error); }
       })(),
       (async () => {
         try {
-          const prefs = await readUserDocument(activeClient, suppressed, scope.aboutBank!, "preferences");
+          const prefs = await readUserDocument(activeClient, suppressed, scope.aboutBank!, "preferences", requestOptions);
           if (prefs?.original_text?.trim()) sections[aboutIndex + 1] = `### Preferences\n${prefs.original_text.trim()}`;
         } catch (error) { logReadError("inject_preferences", scope.aboutBank!, error); }
       })(),

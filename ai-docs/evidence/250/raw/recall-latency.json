@@ -1,0 +1,99 @@
+{
+  "note": "Real data copy recall probe; durations in ms; no memory text stored.",
+  "configs": {
+    "before_local_default": {
+      "env": {
+        "HINDSIGHT_API_RERANKER_PROVIDER": "local",
+        "HINDSIGHT_API_RERANKER_ONNX_MAX_TOKENS": null,
+        "HINDSIGHT_API_RERANKER_LOCAL_BUCKET_BATCHING": null,
+        "HINDSIGHT_API_RERANKER_LOCAL_BATCH_SIZE": null
+      },
+      "calls": 10,
+      "failed": 0,
+      "autoRecallMs": {
+        "samples": 10,
+        "nulls": 0,
+        "p50Ms": 203,
+        "p95Ms": 207,
+        "p99Ms": 207,
+        "maxMs": 207,
+        "meanMs": 203.5
+      },
+      "memoryPromptMs": {
+        "samples": 5,
+        "nulls": 0,
+        "p50Ms": 2,
+        "p95Ms": 3,
+        "p99Ms": 3,
+        "maxMs": 3,
+        "meanMs": 1.8
+      },
+      "imported": {
+        "botId": "h9-chat-bot",
+        "imported": [
+          {
+            "bank": "mem-h9-chat-bot",
+            "from": "real bot bank",
+            "docs": 11,
+            "facts": 175,
+            "status": "completed"
+          },
+          {
+            "bank": "user-owner",
+            "from": "real user-owner bank",
+            "docs": 6,
+            "facts": 6,
+            "status": "completed"
+          }
+        ]
+      }
+    },
+    "after_onnx_64": {
+      "env": {
+        "HINDSIGHT_API_RERANKER_PROVIDER": "onnx",
+        "HINDSIGHT_API_RERANKER_ONNX_MAX_TOKENS": "64",
+        "HINDSIGHT_API_RERANKER_LOCAL_BUCKET_BATCHING": null,
+        "HINDSIGHT_API_RERANKER_LOCAL_BATCH_SIZE": null
+      },
+      "calls": 10,
+      "failed": 0,
+      "autoRecallMs": {
+        "samples": 10,
+        "nulls": 0,
+        "p50Ms": 53,
+        "p95Ms": 53,
+        "p99Ms": 53,
+        "maxMs": 53,
+        "meanMs": 52.8
+      },
+      "memoryPromptMs": {
+        "samples": 5,
+        "nulls": 0,
+        "p50Ms": 2,
+        "p95Ms": 6,
+        "p99Ms": 6,
+        "maxMs": 6,
+        "meanMs": 2.6
+      },
+      "imported": {
+        "botId": "h9-chat-bot",
+        "imported": [
+          {
+            "bank": "mem-h9-chat-bot",
+            "from": "real bot bank",
+            "docs": 11,
+            "facts": 175,
+            "status": "completed"
+          },
+          {
+            "bank": "user-owner",
+            "from": "real user-owner bank",
+            "docs": 6,
+            "facts": 6,
+            "status": "completed"
+          }
+        ]
+      }
+    }
+  }
+}

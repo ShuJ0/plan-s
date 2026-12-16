@@ -121,6 +121,7 @@ import { AUTOMATION_REPLY_PROMPT, BOT_API_OWNER_PROMPT, BOT_API_PROMPT, CREDENTI
 import { TAGGED_ANSWER_PROMPT } from "../tagged-answer.ts";
 import type { TeamComputerRecord } from "../team-computers.ts";
 import { autoPinAllowed, computerKindOf, DIRECT_TURN, mountTurnPlace, planTurnPlace, releaseTurnPlace, VPS_REJECTION_LABEL, type ComputerMounts, type PlacedTurn, type TurnPlacePlan } from "./turn-place.ts";
+import { createTurnMemoryWait } from "./turn-memory-wait.ts";
 import { personAsks as personAskAt } from "../thread-presence.ts";
 import { toolsOffPart } from "../tool-groups.ts";
 import { approvalSettlingRefusal, capabilityTurnRefusal, cloudComputerChangingOutcome, hostedModelRefusal, managedPolicyTurnRefusal, missingProviderOutcome, pausedTurnRefusal, providerAccountChangingRefusal, providerTransitionOutcome, roomTurnRefusal, threadBusyRefusal, threadLimitRefusal, turnRefusalError } from "../turn-admission.ts";
@@ -208,8 +209,9 @@ export interface TurnRunnerDeps {
  autoRecallPrompt: (bot: BotRecord, threadId: string, message: string, opts: {
     conversations: boolean;
     userName: PersonName;
+    signal?: AbortSignal;
 }) => Promise<string>;
- memoryPromptFor: (botId: string, threadId: string, opts?: { memoryEnabled?: boolean }) => Promise<string>; autoVmClaims: AutoVmClaimTable;
+ memoryPromptFor: (botId: string, threadId: string, opts?: { memoryEnabled?: boolean; signal?: AbortSignal }) => Promise<string>; autoVmClaims: AutoVmClaimTable;
  availableSkills: () => import("../skill-library.ts").BundledSkill[]; beginInternalCapabilityGeneration: (threadId: string, generation?: `${string}-${string}-${string}-${string}-${string}`) => string;
  bindInternalCapabilityToProviderTurn: (threadId: string, generation: string, turnId?: string) => void;
  botApiThread: (id: string) => boolean; botAtThreadCapacity: (botId: string, personThreadId?: string, startedByABot?: boolean) => boolean; botHolds: import("../host/bot-holds.ts").BotHolds;
@@ -443,11 +445,12 @@ async function beginTurn(
   // Start filtered memory reads (and direct-turn auto-recall) before engine/tool/computer setup so their HTTP time
   // overlaps that setup instead of sitting on the first-frame critical path. Coordinated and card returns keep their
   // original timing because their conversation target is settled later.
-  const memoryPromptTask = memoryPromptFor(bot.id, threadId, { memoryEnabled: bot.memoryEnabled !== false });
+  const memoryWait = createTurnMemoryWait();
+  const memoryPromptTask = memoryPromptFor(bot.id, threadId, { memoryEnabled: bot.memoryEnabled !== false, signal: memoryWait.signal });
   void memoryPromptTask.catch(() => {});
   const earlyRecallConversations = commsDepth === 0 && opts?.coordination === undefined && !opts?.automationSource && !opts?.unattended && !botApiThread(threadId);
   const earlyRecallTask = opts?.coordination === undefined && !opts?.cardContinuation
-    ? autoRecallPrompt(bot, threadId, resolvedImages.text, { conversations: earlyRecallConversations, userName: userNameFor(threadId) }).catch(() => "")
+    ? autoRecallPrompt(bot, threadId, resolvedImages.text, { conversations: earlyRecallConversations, userName: userNameFor(threadId), signal: memoryWait.signal }).catch(() => "")
     : null;
   if (answer.quiet) quietTurnThreads.add(threadId);
   else quietTurnThreads.delete(threadId);
@@ -969,6 +972,7 @@ async function beginTurn(
       const autoRecallTask = earlyRecallTask ?? autoRecallPrompt(bot, threadId, resolvedImages.text, {
         conversations: recallConversations,
         userName: userNameFor(threadId),
+        signal: memoryWait.signal,
       }).catch(() => "");
       setup.lap("sync"); const prompt = buildSystemPrompt(persona, liveBot?.soul ?? bot.soul ?? "", [
         { id: "user-profile", label: "About the user", text: userProfileSystemPrompt(teamHost.profileFor(threadId, cfg.profile)) }, { id: "people", label: "People", text: teamMessages.prompt(bot.id, threadId, Boolean(integrations.agents)) }, { id: "long-waits", label: "Waiting on the person", text: teammatePrompts.personBehind(bot.id, threadId) ? teamMessages.longWaits(threadId) : "" },
@@ -1008,7 +1012,7 @@ async function beginTurn(
         // Volatile, so a teammate starting or finishing never changes the stable half.
         teamAvailabilityPart(coordinationPrompt ? sectionPeers : []),
         { id: "recent", label: "Recent work", text: recentWorkPrompt(recentWork(recentWorkSources(bot), bot, { userName: CLOUD_TEAM ? teamHost.personName(teamConversationPerson(threadId)) ?? "the team" : cfg.profile?.name?.trim() || "User", currentThreadId: threadId, ...recentWorkFilter(threadId) })) },
-        { id: "memory-rules", label: "How memory works", text: memoryRulesPrompt(bot.id, memoryOpts) }, { id: "memory", label: "Memory", text: await memoryPromptTask },
+        { id: "memory-rules", label: "How memory works", text: memoryRulesPrompt(bot.id, memoryOpts) }, { id: "memory", label: "Memory", text: await memoryWait.within(memoryPromptTask, "") },
         // liveBot predates awaited setup work; an assignment PUT in that window must still reach this prompt.
         { id: "skills", label: "Skills index", text: privateWorkspace ? skillsHost.skillsIndex(store.bot(bot.id) ?? bot, threadId, instance, cwd ?? null)
           : skillsHost.vmProjectIndex(store.bot(bot.id) ?? bot, threadId, instance, !CLOUD_HOME && !guestConfined && !linkLimited && !confined && computerKind === "vm" && integrations.agents?.env?.OMB_LOCAL_VM === "1" ? localVmTargetForStatus(bot.id, threadId).workspaceDir : undefined) },
@@ -1021,7 +1025,7 @@ async function beginTurn(
       turnPromptBytes.set(threadId, { stable: Buffer.byteLength(prompt.stable), volatile: Buffer.byteLength(prompt.volatile) });
       // Recall rides in front of this turn's message, never the system prompt, whose volatile half is re-sent whole on any change.
       // It runs in parallel with prompt assembly and the filtered Memory reads above.
-      const recalled = await autoRecallTask;
+      const recalled = await memoryWait.within(autoRecallTask, "");
       if (!directTurnClaimIsCurrent(bot.id, dispatchClaimId, threadId)) {
         throw new DirectTurnSetupCancelled("turn stopped before dispatch");
       }

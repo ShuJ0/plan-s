@@ -1,0 +1,2798 @@
+{
+  "ranAt": "2026-12-16T17:02:23.130Z",
+  "mock": false,
+  "commit": "642716999a98808bf3d58696986842c127c3dae1",
+  "engine": "DeepSeek Harness dsh via Workbench deepseekAgent ACP driver (real DeepSeek model call)",
+  "model": "deepseek-account/deepseek-flash",
+  "message": "请只回复 OK 两个字",
+  "data": "real-data copy imported into healthy Hindsight bank (mem-<chat-bot-id>) + user-owner",
+  "method": "same machine/model/message; baseline/healthy paired interleaved order alternates; auto-consolidation disabled on all stacks; drain async chat retain + wait Hindsight pending_operations=0 after healthy turns (pending_consolidation backlog ignored because auto-consolidation is off); all rounds incl first cold round included; dead/hanging helper and dead/hanging gateway measured as separate modes",
+  "rounds": {
+    "baseline": 100,
+    "healthy": 100,
+    "deadHelper": 20,
+    "hangHelper": 20,
+    "deadGateway": 20,
+    "hangGateway": 20
+  },
+  "modes": [
+    {
+      "mode": "baseline",
+      "rounds": 100,
+      "samples": 100,
+      "replyOkCount": 100,
+      "errors": [],
+      "stats": {
+        "promptToFirstUpdateMs": {
+          "samples": 100,
+          "nulls": 0,
+          "p50Ms": 723,
+          "p95Ms": 1411,
+          "p99Ms": 1755,
+          "maxMs": 1783,
+          "meanMs": 780.27
+        },
+        "totalMs": {
+          "samples": 100,
+          "nulls": 0,
+          "p50Ms": 862,
+          "p95Ms": 1539,
+          "p99Ms": 1879,
+          "maxMs": 1904,
+          "meanMs": 909.09
+        },
+        "wallMs": {
+          "samples": 100,
+          "nulls": 0,
+          "p50Ms": 959,
+          "p95Ms": 1614,
+          "p99Ms": 1935,
+          "maxMs": 2021,
+          "meanMs": 982.09
+        }
+      },
+      "firstRun": {
+        "run": 1,
+        "wallMs": 1616,
+        "promptToFirstUpdateMs": 642,
+        "totalMs": 1459,
+        "replyText": "OK",
+        "replyOk": true
+      },
+      "firstRunMemoryLogs": [
+        "[memory] op=inject decision=skipped reason=unconfigured",
+        "[memory] op=auto_recall decision=skipped reason=unconfigured",
+        "[memory] op=chat_retain decision=skipped reason=unconfigured"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "wallMs": 1616,
+          "promptToFirstUpdateMs": 642,
+          "totalMs": 1459,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 2,
+          "wallMs": 867,
+          "promptToFirstUpdateMs": 628,
+          "totalMs": 748,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 3,
+          "wallMs": 959,
+          "promptToFirstUpdateMs": 769,
+          "totalMs": 897,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 4,
+          "wallMs": 745,
+          "promptToFirstUpdateMs": 545,
+          "totalMs": 664,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 5,
+          "wallMs": 1592,
+          "promptToFirstUpdateMs": 1362,
+          "totalMs": 1487,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 6,
+          "wallMs": 852,
+          "promptToFirstUpdateMs": 686,
+          "totalMs": 807,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 7,
+          "wallMs": 1068,
+          "promptToFirstUpdateMs": 844,
+          "totalMs": 973,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 8,
+          "wallMs": 1055,
+          "promptToFirstUpdateMs": 846,
+          "totalMs": 963,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 9,
+          "wallMs": 1171,
+          "promptToFirstUpdateMs": 1008,
+          "totalMs": 1139,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 10,
+          "wallMs": 957,
+          "promptToFirstUpdateMs": 802,
+          "totalMs": 916,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 11,
+          "wallMs": 959,
+          "promptToFirstUpdateMs": 753,
+          "totalMs": 879,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 12,
+          "wallMs": 638,
+          "promptToFirstUpdateMs": 426,
+          "totalMs": 544,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 13,
+          "wallMs": 644,
+          "promptToFirstUpdateMs": 500,
+          "totalMs": 617,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 14,
+          "wallMs": 955,
+          "promptToFirstUpdateMs": 816,
+          "totalMs": 930,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 15,
+          "wallMs": 1058,
+          "promptToFirstUpdateMs": 874,
+          "totalMs": 1003,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 16,
+          "wallMs": 1160,
+          "promptToFirstUpdateMs": 984,
+          "totalMs": 1094,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 17,
+          "wallMs": 751,
+          "promptToFirstUpdateMs": 575,
+          "totalMs": 703,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 18,
+          "wallMs": 639,
+          "promptToFirstUpdateMs": 475,
+          "totalMs": 588,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 19,
+          "wallMs": 858,
+          "promptToFirstUpdateMs": 645,
+          "totalMs": 774,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 20,
+          "wallMs": 1058,
+          "promptToFirstUpdateMs": 881,
+          "totalMs": 996,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 21,
+          "wallMs": 750,
+          "promptToFirstUpdateMs": 535,
+          "totalMs": 668,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 22,
+          "wallMs": 1062,
+          "promptToFirstUpdateMs": 852,
+          "totalMs": 967,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 23,
+          "wallMs": 751,
+          "promptToFirstUpdateMs": 594,
+          "totalMs": 722,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 24,
+          "wallMs": 1282,
+          "promptToFirstUpdateMs": 1049,
+          "totalMs": 1163,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 25,
+          "wallMs": 962,
+          "promptToFirstUpdateMs": 778,
+          "totalMs": 905,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 26,
+          "wallMs": 643,
+          "promptToFirstUpdateMs": 433,
+          "totalMs": 552,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 27,
+          "wallMs": 963,
+          "promptToFirstUpdateMs": 794,
+          "totalMs": 920,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 28,
+          "wallMs": 2021,
+          "promptToFirstUpdateMs": 1783,
+          "totalMs": 1904,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 29,
+          "wallMs": 1378,
+          "promptToFirstUpdateMs": 1161,
+          "totalMs": 1292,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 30,
+          "wallMs": 745,
+          "promptToFirstUpdateMs": 580,
+          "totalMs": 696,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 31,
+          "wallMs": 1069,
+          "promptToFirstUpdateMs": 916,
+          "totalMs": 1042,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 32,
+          "wallMs": 1062,
+          "promptToFirstUpdateMs": 856,
+          "totalMs": 976,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 33,
+          "wallMs": 542,
+          "promptToFirstUpdateMs": 356,
+          "totalMs": 485,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 34,
+          "wallMs": 1067,
+          "promptToFirstUpdateMs": 923,
+          "totalMs": 1043,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 35,
+          "wallMs": 855,
+          "promptToFirstUpdateMs": 662,
+          "totalMs": 788,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 36,
+          "wallMs": 1175,
+          "promptToFirstUpdateMs": 934,
+          "totalMs": 1059,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 37,
+          "wallMs": 1279,
+          "promptToFirstUpdateMs": 1077,
+          "totalMs": 1204,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 38,
+          "wallMs": 535,
+          "promptToFirstUpdateMs": 365,
+          "totalMs": 475,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 39,
+          "wallMs": 863,
+          "promptToFirstUpdateMs": 613,
+          "totalMs": 742,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 40,
+          "wallMs": 643,
+          "promptToFirstUpdateMs": 484,
+          "totalMs": 599,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 41,
+          "wallMs": 753,
+          "promptToFirstUpdateMs": 529,
+          "totalMs": 659,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 42,
+          "wallMs": 848,
+          "promptToFirstUpdateMs": 653,
+          "totalMs": 765,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 43,
+          "wallMs": 1176,
+          "promptToFirstUpdateMs": 930,
+          "totalMs": 1056,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 44,
+          "wallMs": 748,
+          "promptToFirstUpdateMs": 566,
+          "totalMs": 683,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 45,
+          "wallMs": 648,
+          "promptToFirstUpdateMs": 464,
+          "totalMs": 593,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 46,
+          "wallMs": 1171,
+          "promptToFirstUpdateMs": 1020,
+          "totalMs": 1138,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 47,
+          "wallMs": 1387,
+          "promptToFirstUpdateMs": 1168,
+          "totalMs": 1287,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 48,
+          "wallMs": 651,
+          "promptToFirstUpdateMs": 504,
+          "totalMs": 623,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 49,
+          "wallMs": 749,
+          "promptToFirstUpdateMs": 595,
+          "totalMs": 720,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 50,
+          "wallMs": 648,
+          "promptToFirstUpdateMs": 467,
+          "totalMs": 585,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 51,
+          "wallMs": 968,
+          "promptToFirstUpdateMs": 767,
+          "totalMs": 896,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 52,
+          "wallMs": 961,
+          "promptToFirstUpdateMs": 781,
+          "totalMs": 898,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 53,
+          "wallMs": 1181,
+          "promptToFirstUpdateMs": 985,
+          "totalMs": 1114,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 54,
+          "wallMs": 772,
+          "promptToFirstUpdateMs": 531,
+          "totalMs": 650,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 55,
+          "wallMs": 1396,
+          "promptToFirstUpdateMs": 1208,
+          "totalMs": 1330,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 56,
+          "wallMs": 982,
+          "promptToFirstUpdateMs": 737,
+          "totalMs": 862,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 57,
+          "wallMs": 966,
+          "promptToFirstUpdateMs": 722,
+          "totalMs": 847,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 58,
+          "wallMs": 863,
+          "promptToFirstUpdateMs": 665,
+          "totalMs": 779,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 59,
+          "wallMs": 1397,
+          "promptToFirstUpdateMs": 1171,
+          "totalMs": 1293,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 60,
+          "wallMs": 1073,
+          "promptToFirstUpdateMs": 853,
+          "totalMs": 975,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 61,
+          "wallMs": 861,
+          "promptToFirstUpdateMs": 690,
+          "totalMs": 818,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 62,
+          "wallMs": 765,
+          "promptToFirstUpdateMs": 521,
+          "totalMs": 643,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 63,
+          "wallMs": 649,
+          "promptToFirstUpdateMs": 484,
+          "totalMs": 609,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 64,
+          "wallMs": 755,
+          "promptToFirstUpdateMs": 555,
+          "totalMs": 671,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 65,
+          "wallMs": 862,
+          "promptToFirstUpdateMs": 700,
+          "totalMs": 825,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 66,
+          "wallMs": 1614,
+          "promptToFirstUpdateMs": 1428,
+          "totalMs": 1549,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 67,
+          "wallMs": 655,
+          "promptToFirstUpdateMs": 403,
+          "totalMs": 531,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 68,
+          "wallMs": 753,
+          "promptToFirstUpdateMs": 585,
+          "totalMs": 697,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 69,
+          "wallMs": 861,
+          "promptToFirstUpdateMs": 653,
+          "totalMs": 762,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 70,
+          "wallMs": 757,
+          "promptToFirstUpdateMs": 543,
+          "totalMs": 657,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 71,
+          "wallMs": 1510,
+          "promptToFirstUpdateMs": 1289,
+          "totalMs": 1420,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 72,
+          "wallMs": 1074,
+          "promptToFirstUpdateMs": 892,
+          "totalMs": 1016,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 73,
+          "wallMs": 970,
+          "promptToFirstUpdateMs": 789,
+          "totalMs": 910,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 74,
+          "wallMs": 972,
+          "promptToFirstUpdateMs": 823,
+          "totalMs": 943,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 75,
+          "wallMs": 648,
+          "promptToFirstUpdateMs": 483,
+          "totalMs": 611,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 76,
+          "wallMs": 647,
+          "promptToFirstUpdateMs": 502,
+          "totalMs": 612,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 77,
+          "wallMs": 1832,
+          "promptToFirstUpdateMs": 1605,
+          "totalMs": 1726,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 78,
+          "wallMs": 1609,
+          "promptToFirstUpdateMs": 1429,
+          "totalMs": 1547,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 79,
+          "wallMs": 1935,
+          "promptToFirstUpdateMs": 1755,
+          "totalMs": 1879,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 80,
+          "wallMs": 863,
+          "promptToFirstUpdateMs": 650,
+          "totalMs": 771,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 81,
+          "wallMs": 974,
+          "promptToFirstUpdateMs": 723,
+          "totalMs": 851,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 82,
+          "wallMs": 761,
+          "promptToFirstUpdateMs": 614,
+          "totalMs": 731,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 83,
+          "wallMs": 971,
+          "promptToFirstUpdateMs": 815,
+          "totalMs": 940,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 84,
+          "wallMs": 1189,
+          "promptToFirstUpdateMs": 942,
+          "totalMs": 1068,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 85,
+          "wallMs": 971,
+          "promptToFirstUpdateMs": 806,
+          "totalMs": 928,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 86,
+          "wallMs": 651,
+          "promptToFirstUpdateMs": 506,
+          "totalMs": 620,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 87,
+          "wallMs": 1207,
+          "promptToFirstUpdateMs": 958,
+          "totalMs": 1087,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 88,
+          "wallMs": 1070,
+          "promptToFirstUpdateMs": 830,
+          "totalMs": 947,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 89,
+          "wallMs": 975,
+          "promptToFirstUpdateMs": 780,
+          "totalMs": 904,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 90,
+          "wallMs": 1075,
+          "promptToFirstUpdateMs": 892,
+          "totalMs": 1017,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 91,
+          "wallMs": 977,
+          "promptToFirstUpdateMs": 789,
+          "totalMs": 916,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 92,
+          "wallMs": 857,
+          "promptToFirstUpdateMs": 693,
+          "totalMs": 813,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 93,
+          "wallMs": 1614,
+          "promptToFirstUpdateMs": 1411,
+          "totalMs": 1539,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 94,
+          "wallMs": 754,
+          "promptToFirstUpdateMs": 594,
+          "totalMs": 714,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 95,
+          "wallMs": 774,
+          "promptToFirstUpdateMs": 521,
+          "totalMs": 652,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 96,
+          "wallMs": 757,
+          "promptToFirstUpdateMs": 556,
+          "totalMs": 672,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 97,
+          "wallMs": 655,
+          "promptToFirstUpdateMs": 489,
+          "totalMs": 609,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 98,
+          "wallMs": 858,
+          "promptToFirstUpdateMs": 642,
+          "totalMs": 762,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 99,
+          "wallMs": 1081,
+          "promptToFirstUpdateMs": 851,
+          "totalMs": 976,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 100,
+          "wallMs": 859,
+          "promptToFirstUpdateMs": 714,
+          "totalMs": 830,
+          "replyText": "OK",
+          "replyOk": true
+        }
+      ],
+      "memoryLogs": {
+        "lines": 300,
+        "errors": 0,
+        "timeouts": 0,
+        "disabled": 0
+      }
+    },
+    {
+      "mode": "healthy",
+      "rounds": 100,
+      "samples": 100,
+      "replyOkCount": 100,
+      "errors": [],
+      "stats": {
+        "promptToFirstUpdateMs": {
+          "samples": 100,
+          "nulls": 0,
+          "p50Ms": 713,
+          "p95Ms": 1491,
+          "p99Ms": 1709,
+          "maxMs": 1787,
+          "meanMs": 812.77
+        },
+        "totalMs": {
+          "samples": 100,
+          "nulls": 0,
+          "p50Ms": 812,
+          "p95Ms": 1590,
+          "p99Ms": 1807,
+          "maxMs": 1886,
+          "meanMs": 919.53
+        },
+        "wallMs": {
+          "samples": 100,
+          "nulls": 0,
+          "p50Ms": 964,
+          "p95Ms": 1710,
+          "p99Ms": 1926,
+          "maxMs": 2018,
+          "meanMs": 1068.29
+        }
+      },
+      "firstRun": {
+        "run": 1,
+        "wallMs": 1710,
+        "promptToFirstUpdateMs": 654,
+        "totalMs": 1477,
+        "replyText": "OK",
+        "replyOk": true
+      },
+      "firstRunMemoryLogs": [
+        "[memory] op=inject decision=empty banks=1 about=1",
+        "[memory] op=auto_recall decision=ok ms=110 banks=2 notes=12 conversations=0 failures=0"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "wallMs": 1710,
+          "promptToFirstUpdateMs": 654,
+          "totalMs": 1477,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 2,
+          "wallMs": 740,
+          "promptToFirstUpdateMs": 541,
+          "totalMs": 643,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 3,
+          "wallMs": 1295,
+          "promptToFirstUpdateMs": 988,
+          "totalMs": 1093,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 4,
+          "wallMs": 1157,
+          "promptToFirstUpdateMs": 902,
+          "totalMs": 1000,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 5,
+          "wallMs": 739,
+          "promptToFirstUpdateMs": 490,
+          "totalMs": 594,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 6,
+          "wallMs": 753,
+          "promptToFirstUpdateMs": 466,
+          "totalMs": 567,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 7,
+          "wallMs": 753,
+          "promptToFirstUpdateMs": 541,
+          "totalMs": 640,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 8,
+          "wallMs": 1170,
+          "promptToFirstUpdateMs": 880,
+          "totalMs": 984,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 9,
+          "wallMs": 742,
+          "promptToFirstUpdateMs": 502,
+          "totalMs": 602,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 10,
+          "wallMs": 1713,
+          "promptToFirstUpdateMs": 1514,
+          "totalMs": 1615,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 11,
+          "wallMs": 753,
+          "promptToFirstUpdateMs": 453,
+          "totalMs": 552,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 12,
+          "wallMs": 1162,
+          "promptToFirstUpdateMs": 968,
+          "totalMs": 1070,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 13,
+          "wallMs": 1163,
+          "promptToFirstUpdateMs": 931,
+          "totalMs": 1029,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 14,
+          "wallMs": 747,
+          "promptToFirstUpdateMs": 512,
+          "totalMs": 610,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 15,
+          "wallMs": 956,
+          "promptToFirstUpdateMs": 674,
+          "totalMs": 776,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 16,
+          "wallMs": 1166,
+          "promptToFirstUpdateMs": 896,
+          "totalMs": 996,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 17,
+          "wallMs": 740,
+          "promptToFirstUpdateMs": 497,
+          "totalMs": 597,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 18,
+          "wallMs": 867,
+          "promptToFirstUpdateMs": 583,
+          "totalMs": 683,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 19,
+          "wallMs": 853,
+          "promptToFirstUpdateMs": 638,
+          "totalMs": 737,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 20,
+          "wallMs": 638,
+          "promptToFirstUpdateMs": 370,
+          "totalMs": 473,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 21,
+          "wallMs": 640,
+          "promptToFirstUpdateMs": 416,
+          "totalMs": 513,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 22,
+          "wallMs": 1051,
+          "promptToFirstUpdateMs": 830,
+          "totalMs": 927,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 23,
+          "wallMs": 638,
+          "promptToFirstUpdateMs": 385,
+          "totalMs": 484,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 24,
+          "wallMs": 845,
+          "promptToFirstUpdateMs": 590,
+          "totalMs": 686,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 25,
+          "wallMs": 742,
+          "promptToFirstUpdateMs": 516,
+          "totalMs": 614,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 26,
+          "wallMs": 848,
+          "promptToFirstUpdateMs": 601,
+          "totalMs": 699,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 27,
+          "wallMs": 1165,
+          "promptToFirstUpdateMs": 893,
+          "totalMs": 993,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 28,
+          "wallMs": 1161,
+          "promptToFirstUpdateMs": 898,
+          "totalMs": 998,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 29,
+          "wallMs": 850,
+          "promptToFirstUpdateMs": 642,
+          "totalMs": 738,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 30,
+          "wallMs": 1485,
+          "promptToFirstUpdateMs": 1196,
+          "totalMs": 1293,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 31,
+          "wallMs": 1164,
+          "promptToFirstUpdateMs": 938,
+          "totalMs": 1034,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 32,
+          "wallMs": 1489,
+          "promptToFirstUpdateMs": 1202,
+          "totalMs": 1304,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 33,
+          "wallMs": 955,
+          "promptToFirstUpdateMs": 717,
+          "totalMs": 812,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 34,
+          "wallMs": 640,
+          "promptToFirstUpdateMs": 407,
+          "totalMs": 502,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 35,
+          "wallMs": 1277,
+          "promptToFirstUpdateMs": 972,
+          "totalMs": 1077,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 36,
+          "wallMs": 1062,
+          "promptToFirstUpdateMs": 802,
+          "totalMs": 899,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 37,
+          "wallMs": 862,
+          "promptToFirstUpdateMs": 560,
+          "totalMs": 660,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 38,
+          "wallMs": 739,
+          "promptToFirstUpdateMs": 501,
+          "totalMs": 600,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 39,
+          "wallMs": 1591,
+          "promptToFirstUpdateMs": 1334,
+          "totalMs": 1434,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 40,
+          "wallMs": 852,
+          "promptToFirstUpdateMs": 598,
+          "totalMs": 693,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 41,
+          "wallMs": 957,
+          "promptToFirstUpdateMs": 750,
+          "totalMs": 846,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 42,
+          "wallMs": 1172,
+          "promptToFirstUpdateMs": 881,
+          "totalMs": 985,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 43,
+          "wallMs": 851,
+          "promptToFirstUpdateMs": 604,
+          "totalMs": 704,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 44,
+          "wallMs": 846,
+          "promptToFirstUpdateMs": 647,
+          "totalMs": 748,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 45,
+          "wallMs": 853,
+          "promptToFirstUpdateMs": 640,
+          "totalMs": 739,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 46,
+          "wallMs": 957,
+          "promptToFirstUpdateMs": 697,
+          "totalMs": 793,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 47,
+          "wallMs": 1380,
+          "promptToFirstUpdateMs": 1149,
+          "totalMs": 1248,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 48,
+          "wallMs": 851,
+          "promptToFirstUpdateMs": 636,
+          "totalMs": 734,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 49,
+          "wallMs": 1059,
+          "promptToFirstUpdateMs": 813,
+          "totalMs": 909,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 50,
+          "wallMs": 745,
+          "promptToFirstUpdateMs": 477,
+          "totalMs": 575,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 51,
+          "wallMs": 1072,
+          "promptToFirstUpdateMs": 765,
+          "totalMs": 868,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 52,
+          "wallMs": 1378,
+          "promptToFirstUpdateMs": 1117,
+          "totalMs": 1217,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 53,
+          "wallMs": 751,
+          "promptToFirstUpdateMs": 497,
+          "totalMs": 591,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 54,
+          "wallMs": 1074,
+          "promptToFirstUpdateMs": 792,
+          "totalMs": 889,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 55,
+          "wallMs": 859,
+          "promptToFirstUpdateMs": 555,
+          "totalMs": 658,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 56,
+          "wallMs": 2018,
+          "promptToFirstUpdateMs": 1787,
+          "totalMs": 1886,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 57,
+          "wallMs": 963,
+          "promptToFirstUpdateMs": 708,
+          "totalMs": 811,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 58,
+          "wallMs": 1277,
+          "promptToFirstUpdateMs": 1059,
+          "totalMs": 1154,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 59,
+          "wallMs": 962,
+          "promptToFirstUpdateMs": 693,
+          "totalMs": 787,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 60,
+          "wallMs": 745,
+          "promptToFirstUpdateMs": 541,
+          "totalMs": 640,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 61,
+          "wallMs": 962,
+          "promptToFirstUpdateMs": 694,
+          "totalMs": 790,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 62,
+          "wallMs": 1394,
+          "promptToFirstUpdateMs": 1192,
+          "totalMs": 1296,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 63,
+          "wallMs": 984,
+          "promptToFirstUpdateMs": 687,
+          "totalMs": 789,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 64,
+          "wallMs": 1824,
+          "promptToFirstUpdateMs": 1629,
+          "totalMs": 1730,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 65,
+          "wallMs": 1490,
+          "promptToFirstUpdateMs": 1268,
+          "totalMs": 1370,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 66,
+          "wallMs": 963,
+          "promptToFirstUpdateMs": 719,
+          "totalMs": 820,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 67,
+          "wallMs": 970,
+          "promptToFirstUpdateMs": 761,
+          "totalMs": 860,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 68,
+          "wallMs": 853,
+          "promptToFirstUpdateMs": 640,
+          "totalMs": 740,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 69,
+          "wallMs": 965,
+          "promptToFirstUpdateMs": 665,
+          "totalMs": 769,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 70,
+          "wallMs": 862,
+          "promptToFirstUpdateMs": 575,
+          "totalMs": 673,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 71,
+          "wallMs": 966,
+          "promptToFirstUpdateMs": 661,
+          "totalMs": 766,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 72,
+          "wallMs": 1493,
+          "promptToFirstUpdateMs": 1238,
+          "totalMs": 1340,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 73,
+          "wallMs": 750,
+          "promptToFirstUpdateMs": 554,
+          "totalMs": 652,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 74,
+          "wallMs": 962,
+          "promptToFirstUpdateMs": 712,
+          "totalMs": 812,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 75,
+          "wallMs": 1618,
+          "promptToFirstUpdateMs": 1422,
+          "totalMs": 1525,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 76,
+          "wallMs": 749,
+          "promptToFirstUpdateMs": 552,
+          "totalMs": 651,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 77,
+          "wallMs": 855,
+          "promptToFirstUpdateMs": 590,
+          "totalMs": 693,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 78,
+          "wallMs": 959,
+          "promptToFirstUpdateMs": 726,
+          "totalMs": 828,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 79,
+          "wallMs": 1385,
+          "promptToFirstUpdateMs": 1145,
+          "totalMs": 1242,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 80,
+          "wallMs": 973,
+          "promptToFirstUpdateMs": 684,
+          "totalMs": 787,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 81,
+          "wallMs": 1183,
+          "promptToFirstUpdateMs": 922,
+          "totalMs": 1024,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 82,
+          "wallMs": 1176,
+          "promptToFirstUpdateMs": 914,
+          "totalMs": 1012,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 83,
+          "wallMs": 1926,
+          "promptToFirstUpdateMs": 1686,
+          "totalMs": 1783,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 84,
+          "wallMs": 961,
+          "promptToFirstUpdateMs": 713,
+          "totalMs": 812,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 85,
+          "wallMs": 1620,
+          "promptToFirstUpdateMs": 1321,
+          "totalMs": 1426,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 86,
+          "wallMs": 959,
+          "promptToFirstUpdateMs": 698,
+          "totalMs": 797,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 87,
+          "wallMs": 855,
+          "promptToFirstUpdateMs": 605,
+          "totalMs": 705,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 88,
+          "wallMs": 1292,
+          "promptToFirstUpdateMs": 991,
+          "totalMs": 1101,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 89,
+          "wallMs": 1708,
+          "promptToFirstUpdateMs": 1491,
+          "totalMs": 1590,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 90,
+          "wallMs": 1174,
+          "promptToFirstUpdateMs": 916,
+          "totalMs": 1012,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 91,
+          "wallMs": 968,
+          "promptToFirstUpdateMs": 719,
+          "totalMs": 816,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 92,
+          "wallMs": 1072,
+          "promptToFirstUpdateMs": 870,
+          "totalMs": 969,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 93,
+          "wallMs": 1915,
+          "promptToFirstUpdateMs": 1709,
+          "totalMs": 1807,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 94,
+          "wallMs": 964,
+          "promptToFirstUpdateMs": 713,
+          "totalMs": 809,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 95,
+          "wallMs": 1512,
+          "promptToFirstUpdateMs": 1304,
+          "totalMs": 1401,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 96,
+          "wallMs": 964,
+          "promptToFirstUpdateMs": 715,
+          "totalMs": 812,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 97,
+          "wallMs": 1177,
+          "promptToFirstUpdateMs": 944,
+          "totalMs": 1040,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 98,
+          "wallMs": 1172,
+          "promptToFirstUpdateMs": 961,
+          "totalMs": 1061,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 99,
+          "wallMs": 860,
+          "promptToFirstUpdateMs": 641,
+          "totalMs": 741,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 100,
+          "wallMs": 751,
+          "promptToFirstUpdateMs": 524,
+          "totalMs": 622,
+          "replyText": "OK",
+          "replyOk": true
+        }
+      ],
+      "memoryLogs": {
+        "lines": 400,
+        "errors": 0,
+        "timeouts": 0,
+        "disabled": 0
+      }
+    },
+    {
+      "mode": "dead-helper",
+      "rounds": 20,
+      "samples": 20,
+      "replyOkCount": 20,
+      "errors": [],
+      "stats": {
+        "promptToFirstUpdateMs": {
+          "samples": 20,
+          "nulls": 0,
+          "p50Ms": 516,
+          "p95Ms": 1159,
+          "p99Ms": 1254,
+          "maxMs": 1254,
+          "meanMs": 622.95
+        },
+        "totalMs": {
+          "samples": 20,
+          "nulls": 0,
+          "p50Ms": 644,
+          "p95Ms": 1378,
+          "p99Ms": 2114,
+          "maxMs": 2114,
+          "meanMs": 793
+        },
+        "wallMs": {
+          "samples": 20,
+          "nulls": 0,
+          "p50Ms": 743,
+          "p95Ms": 1469,
+          "p99Ms": 2229,
+          "maxMs": 2229,
+          "meanMs": 866.1
+        }
+      },
+      "firstRun": {
+        "run": 1,
+        "wallMs": 2229,
+        "promptToFirstUpdateMs": 1075,
+        "totalMs": 2114,
+        "replyText": "OK",
+        "replyOk": true
+      },
+      "firstRunMemoryLogs": [
+        "[memory] op=inject_page decision=error bank=mem-b8f4ec4d-b982-4864-bdaa-57c3d29880c5 error=fetch failed",
+        "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
+        "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
+        "[memory] op=inject decision=empty banks=1 about=1",
+        "[memory] op=auto_recall decision=bank_error bank=mem-b8f4ec4d-b982-4864-bdaa-57c3d29880c5 error=fetch failed",
+        "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed",
+        "[memory] op=auto_recall decision=error ms=47 banks=2 failures=2",
+        "[memory] op=chat_retain decision=error ms=21 error=fetch failed"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "wallMs": 2229,
+          "promptToFirstUpdateMs": 1075,
+          "totalMs": 2114,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 2,
+          "wallMs": 956,
+          "promptToFirstUpdateMs": 720,
+          "totalMs": 836,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 3,
+          "wallMs": 745,
+          "promptToFirstUpdateMs": 560,
+          "totalMs": 690,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 4,
+          "wallMs": 536,
+          "promptToFirstUpdateMs": 330,
+          "totalMs": 452,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 5,
+          "wallMs": 946,
+          "promptToFirstUpdateMs": 780,
+          "totalMs": 904,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 6,
+          "wallMs": 1469,
+          "promptToFirstUpdateMs": 1254,
+          "totalMs": 1378,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 7,
+          "wallMs": 754,
+          "promptToFirstUpdateMs": 596,
+          "totalMs": 718,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 8,
+          "wallMs": 1371,
+          "promptToFirstUpdateMs": 1159,
+          "totalMs": 1279,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 9,
+          "wallMs": 536,
+          "promptToFirstUpdateMs": 349,
+          "totalMs": 473,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 10,
+          "wallMs": 841,
+          "promptToFirstUpdateMs": 613,
+          "totalMs": 726,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 11,
+          "wallMs": 638,
+          "promptToFirstUpdateMs": 478,
+          "totalMs": 596,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 12,
+          "wallMs": 743,
+          "promptToFirstUpdateMs": 550,
+          "totalMs": 677,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 13,
+          "wallMs": 745,
+          "promptToFirstUpdateMs": 516,
+          "totalMs": 644,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 14,
+          "wallMs": 649,
+          "promptToFirstUpdateMs": 485,
+          "totalMs": 614,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 15,
+          "wallMs": 639,
+          "promptToFirstUpdateMs": 457,
+          "totalMs": 583,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 16,
+          "wallMs": 638,
+          "promptToFirstUpdateMs": 446,
+          "totalMs": 573,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 17,
+          "wallMs": 546,
+          "promptToFirstUpdateMs": 375,
+          "totalMs": 511,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 18,
+          "wallMs": 534,
+          "promptToFirstUpdateMs": 319,
+          "totalMs": 440,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 19,
+          "wallMs": 1274,
+          "promptToFirstUpdateMs": 1021,
+          "totalMs": 1152,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 20,
+          "wallMs": 533,
+          "promptToFirstUpdateMs": 376,
+          "totalMs": 500,
+          "replyText": "OK",
+          "replyOk": true
+        }
+      ],
+      "memoryLogs": {
+        "lines": 160,
+        "errors": 100,
+        "timeouts": 0,
+        "disabled": 0
+      }
+    },
+    {
+      "mode": "hang-helper",
+      "rounds": 20,
+      "samples": 20,
+      "replyOkCount": 20,
+      "errors": [],
+      "stats": {
+        "promptToFirstUpdateMs": {
+          "samples": 20,
+          "nulls": 0,
+          "p50Ms": 531,
+          "p95Ms": 1295,
+          "p99Ms": 1971,
+          "maxMs": 1971,
+          "meanMs": 713.7
+        },
+        "totalMs": {
+          "samples": 20,
+          "nulls": 0,
+          "p50Ms": 671,
+          "p95Ms": 1760,
+          "p99Ms": 2104,
+          "maxMs": 2104,
+          "meanMs": 885.35
+        },
+        "wallMs": {
+          "samples": 20,
+          "nulls": 0,
+          "p50Ms": 855,
+          "p95Ms": 2025,
+          "p99Ms": 2322,
+          "maxMs": 2322,
+          "meanMs": 1094.3
+        }
+      },
+      "firstRun": {
+        "run": 1,
+        "wallMs": 2025,
+        "promptToFirstUpdateMs": 905,
+        "totalMs": 1760,
+        "replyText": "OK",
+        "replyOk": true
+      },
+      "firstRunMemoryLogs": [
+        "[memory] op=inject_page decision=timeout bank=mem-c730f48e-99a8-4dc1-89af-edb11011ab81 error=turn memory wait exceeded",
+        "[memory] op=inject_about decision=timeout bank=user-owner error=turn memory wait exceeded",
+        "[memory] op=inject_preferences decision=timeout bank=user-owner error=turn memory wait exceeded",
+        "[memory] op=auto_recall decision=bank_timeout bank=mem-c730f48e-99a8-4dc1-89af-edb11011ab81 error=turn memory wait exceeded",
+        "[memory] op=auto_recall decision=bank_timeout bank=user-owner error=turn memory wait exceeded",
+        "[memory] op=auto_recall decision=timeout ms=169 banks=2 failures=2",
+        "[memory] op=inject decision=empty banks=1 about=1"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "wallMs": 2025,
+          "promptToFirstUpdateMs": 905,
+          "totalMs": 1760,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 2,
+          "wallMs": 1682,
+          "promptToFirstUpdateMs": 1295,
+          "totalMs": 1431,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 3,
+          "wallMs": 741,
+          "promptToFirstUpdateMs": 426,
+          "totalMs": 560,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 4,
+          "wallMs": 638,
+          "promptToFirstUpdateMs": 343,
+          "totalMs": 475,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 5,
+          "wallMs": 855,
+          "promptToFirstUpdateMs": 474,
+          "totalMs": 609,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 6,
+          "wallMs": 2322,
+          "promptToFirstUpdateMs": 1971,
+          "totalMs": 2104,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 7,
+          "wallMs": 746,
+          "promptToFirstUpdateMs": 389,
+          "totalMs": 525,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 8,
+          "wallMs": 748,
+          "promptToFirstUpdateMs": 432,
+          "totalMs": 562,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 9,
+          "wallMs": 854,
+          "promptToFirstUpdateMs": 488,
+          "totalMs": 621,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 10,
+          "wallMs": 1374,
+          "promptToFirstUpdateMs": 978,
+          "totalMs": 1126,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 11,
+          "wallMs": 1480,
+          "promptToFirstUpdateMs": 1122,
+          "totalMs": 1254,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 12,
+          "wallMs": 1067,
+          "promptToFirstUpdateMs": 684,
+          "totalMs": 823,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 13,
+          "wallMs": 642,
+          "promptToFirstUpdateMs": 318,
+          "totalMs": 453,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 14,
+          "wallMs": 852,
+          "promptToFirstUpdateMs": 506,
+          "totalMs": 640,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 15,
+          "wallMs": 640,
+          "promptToFirstUpdateMs": 325,
+          "totalMs": 462,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 16,
+          "wallMs": 853,
+          "promptToFirstUpdateMs": 531,
+          "totalMs": 671,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 17,
+          "wallMs": 1171,
+          "promptToFirstUpdateMs": 812,
+          "totalMs": 949,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 18,
+          "wallMs": 860,
+          "promptToFirstUpdateMs": 561,
+          "totalMs": 702,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 19,
+          "wallMs": 1166,
+          "promptToFirstUpdateMs": 829,
+          "totalMs": 964,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 20,
+          "wallMs": 1170,
+          "promptToFirstUpdateMs": 885,
+          "totalMs": 1016,
+          "replyText": "OK",
+          "replyOk": true
+        }
+      ],
+      "memoryLogs": {
+        "lines": 140,
+        "errors": 0,
+        "timeouts": 80,
+        "disabled": 0
+      }
+    },
+    {
+      "mode": "dead-gateway",
+      "rounds": 20,
+      "samples": 20,
+      "replyOkCount": 20,
+      "errors": [],
+      "stats": {
+        "promptToFirstUpdateMs": {
+          "samples": 20,
+          "nulls": 0,
+          "p50Ms": 613,
+          "p95Ms": 1178,
+          "p99Ms": 1332,
+          "maxMs": 1332,
+          "meanMs": 682.45
+        },
+        "totalMs": {
+          "samples": 20,
+          "nulls": 0,
+          "p50Ms": 715,
+          "p95Ms": 1434,
+          "p99Ms": 1523,
+          "maxMs": 1523,
+          "meanMs": 823.45
+        },
+        "wallMs": {
+          "samples": 20,
+          "nulls": 0,
+          "p50Ms": 843,
+          "p95Ms": 1580,
+          "p99Ms": 1763,
+          "maxMs": 1763,
+          "meanMs": 983.65
+        }
+      },
+      "firstRun": {
+        "run": 1,
+        "wallMs": 1763,
+        "promptToFirstUpdateMs": 654,
+        "totalMs": 1523,
+        "replyText": "OK",
+        "replyOk": true
+      },
+      "firstRunMemoryLogs": [
+        "[memory] op=inject decision=empty banks=1 about=1",
+        "[memory] op=auto_recall decision=ok ms=162 banks=2 notes=12 conversations=0 failures=0"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "wallMs": 1763,
+          "promptToFirstUpdateMs": 654,
+          "totalMs": 1523,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 2,
+          "wallMs": 734,
+          "promptToFirstUpdateMs": 446,
+          "totalMs": 551,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 3,
+          "wallMs": 532,
+          "promptToFirstUpdateMs": 298,
+          "totalMs": 396,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 4,
+          "wallMs": 530,
+          "promptToFirstUpdateMs": 272,
+          "totalMs": 374,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 5,
+          "wallMs": 1580,
+          "promptToFirstUpdateMs": 1332,
+          "totalMs": 1434,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 6,
+          "wallMs": 631,
+          "promptToFirstUpdateMs": 408,
+          "totalMs": 509,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 7,
+          "wallMs": 843,
+          "promptToFirstUpdateMs": 613,
+          "totalMs": 715,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 8,
+          "wallMs": 633,
+          "promptToFirstUpdateMs": 388,
+          "totalMs": 492,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 9,
+          "wallMs": 637,
+          "promptToFirstUpdateMs": 378,
+          "totalMs": 475,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 10,
+          "wallMs": 1074,
+          "promptToFirstUpdateMs": 778,
+          "totalMs": 883,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 11,
+          "wallMs": 1068,
+          "promptToFirstUpdateMs": 755,
+          "totalMs": 868,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 12,
+          "wallMs": 1263,
+          "promptToFirstUpdateMs": 1043,
+          "totalMs": 1142,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 13,
+          "wallMs": 738,
+          "promptToFirstUpdateMs": 513,
+          "totalMs": 612,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 14,
+          "wallMs": 540,
+          "promptToFirstUpdateMs": 344,
+          "totalMs": 442,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 15,
+          "wallMs": 1056,
+          "promptToFirstUpdateMs": 761,
+          "totalMs": 865,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 16,
+          "wallMs": 1060,
+          "promptToFirstUpdateMs": 819,
+          "totalMs": 921,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 17,
+          "wallMs": 1370,
+          "promptToFirstUpdateMs": 1107,
+          "totalMs": 1210,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 18,
+          "wallMs": 1480,
+          "promptToFirstUpdateMs": 1178,
+          "totalMs": 1284,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 19,
+          "wallMs": 1378,
+          "promptToFirstUpdateMs": 1098,
+          "totalMs": 1202,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 20,
+          "wallMs": 763,
+          "promptToFirstUpdateMs": 464,
+          "totalMs": 571,
+          "replyText": "OK",
+          "replyOk": true
+        }
+      ],
+      "memoryLogs": {
+        "lines": 62,
+        "errors": 20,
+        "timeouts": 1,
+        "disabled": 0
+      }
+    },
+    {
+      "mode": "hang-gateway",
+      "rounds": 20,
+      "samples": 20,
+      "replyOkCount": 20,
+      "errors": [],
+      "stats": {
+        "promptToFirstUpdateMs": {
+          "samples": 20,
+          "nulls": 0,
+          "p50Ms": 652,
+          "p95Ms": 932,
+          "p99Ms": 1008,
+          "maxMs": 1008,
+          "meanMs": 668.25
+        },
+        "totalMs": {
+          "samples": 20,
+          "nulls": 0,
+          "p50Ms": 750,
+          "p95Ms": 1110,
+          "p99Ms": 1582,
+          "maxMs": 1582,
+          "meanMs": 811.15
+        },
+        "wallMs": {
+          "samples": 20,
+          "nulls": 0,
+          "p50Ms": 857,
+          "p95Ms": 1269,
+          "p99Ms": 1839,
+          "maxMs": 1839,
+          "meanMs": 959.75
+        }
+      },
+      "firstRun": {
+        "run": 1,
+        "wallMs": 1839,
+        "promptToFirstUpdateMs": 655,
+        "totalMs": 1582,
+        "replyText": "OK",
+        "replyOk": true
+      },
+      "firstRunMemoryLogs": [
+        "[memory] op=inject decision=empty banks=1 about=1",
+        "[memory] op=auto_recall decision=ok ms=137 banks=2 notes=12 conversations=0 failures=0"
+      ],
+      "runs": [
+        {
+          "run": 1,
+          "wallMs": 1839,
+          "promptToFirstUpdateMs": 655,
+          "totalMs": 1582,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 2,
+          "wallMs": 840,
+          "promptToFirstUpdateMs": 615,
+          "totalMs": 717,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 3,
+          "wallMs": 843,
+          "promptToFirstUpdateMs": 615,
+          "totalMs": 718,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 4,
+          "wallMs": 949,
+          "promptToFirstUpdateMs": 732,
+          "totalMs": 831,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 5,
+          "wallMs": 840,
+          "promptToFirstUpdateMs": 611,
+          "totalMs": 712,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 6,
+          "wallMs": 843,
+          "promptToFirstUpdateMs": 636,
+          "totalMs": 738,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 7,
+          "wallMs": 634,
+          "promptToFirstUpdateMs": 408,
+          "totalMs": 509,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 8,
+          "wallMs": 637,
+          "promptToFirstUpdateMs": 369,
+          "totalMs": 471,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 9,
+          "wallMs": 753,
+          "promptToFirstUpdateMs": 453,
+          "totalMs": 551,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 10,
+          "wallMs": 954,
+          "promptToFirstUpdateMs": 699,
+          "totalMs": 799,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 11,
+          "wallMs": 948,
+          "promptToFirstUpdateMs": 692,
+          "totalMs": 793,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 12,
+          "wallMs": 960,
+          "promptToFirstUpdateMs": 669,
+          "totalMs": 772,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 13,
+          "wallMs": 849,
+          "promptToFirstUpdateMs": 606,
+          "totalMs": 718,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 14,
+          "wallMs": 1157,
+          "promptToFirstUpdateMs": 932,
+          "totalMs": 1038,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 15,
+          "wallMs": 1165,
+          "promptToFirstUpdateMs": 876,
+          "totalMs": 977,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 16,
+          "wallMs": 954,
+          "promptToFirstUpdateMs": 717,
+          "totalMs": 817,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 17,
+          "wallMs": 1164,
+          "promptToFirstUpdateMs": 904,
+          "totalMs": 1004,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 18,
+          "wallMs": 857,
+          "promptToFirstUpdateMs": 652,
+          "totalMs": 750,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 19,
+          "wallMs": 740,
+          "promptToFirstUpdateMs": 516,
+          "totalMs": 616,
+          "replyText": "OK",
+          "replyOk": true
+        },
+        {
+          "run": 20,
+          "wallMs": 1269,
+          "promptToFirstUpdateMs": 1008,
+          "totalMs": 1110,
+          "replyText": "OK",
+          "replyOk": true
+        }
+      ],
+      "memoryLogs": {
+        "lines": 52,
+        "errors": 0,
+        "timeouts": 12,
+        "disabled": 0
+      }
+    }
+  ],
+  "error": null,
+  "corePage": {
+    "pageId": "kp-60d25a61c17c446ab6afbdc1cdd2f2d9",
+    "ms": 1067
+  },
+  "realImport": {
+    "botId": "601b3715-4095-4b81-80db-d6516d1d251e",
+    "imported": [
+      {
+        "bank": "mem-601b3715-4095-4b81-80db-d6516d1d251e",
+        "from": "real bot bank",
+        "docs": 11,
+        "facts": 175,
+        "status": "completed"
+      },
+      {
+        "bank": "user-owner",
+        "from": "real user-owner bank",
+        "docs": 6,
+        "facts": 6,
+        "status": "completed"
+      }
+    ],
+    "initialIdleOk": true
+  },
+  "imports": {
+    "healthy": {
+      "botId": "601b3715-4095-4b81-80db-d6516d1d251e",
+      "imported": [
+        {
+          "bank": "mem-601b3715-4095-4b81-80db-d6516d1d251e",
+          "from": "real bot bank",
+          "docs": 11,
+          "facts": 175,
+          "status": "completed"
+        },
+        {
+          "bank": "user-owner",
+          "from": "real user-owner bank",
+          "docs": 6,
+          "facts": 6,
+          "status": "completed"
+        }
+      ]
+    },
+    "deadGateway": {
+      "botId": "9838479d-dbd2-4594-a644-fceaefb846f3",
+      "imported": [
+        {
+          "bank": "mem-9838479d-dbd2-4594-a644-fceaefb846f3",
+          "from": "real bot bank",
+          "docs": 11,
+          "facts": 175,
+          "status": "completed"
+        },
+        {
+          "bank": "user-owner",
+          "from": "real user-owner bank",
+          "docs": 6,
+          "facts": 6,
+          "status": "completed"
+        }
+      ]
+    },
+    "hangGateway": {
+      "botId": "71b57b23-25c2-4a1f-96ff-e8d6045613c7",
+      "imported": [
+        {
+          "bank": "mem-71b57b23-25c2-4a1f-96ff-e8d6045613c7",
+          "from": "real bot bank",
+          "docs": 11,
+          "facts": 175,
+          "status": "completed"
+        },
+        {
+          "bank": "user-owner",
+          "from": "real user-owner bank",
+          "docs": 6,
+          "facts": 6,
+          "status": "completed"
+        }
+      ]
+    }
+  },
+  "memoryTools": {
+    "deadHelper": {
+      "timeoutMs": 500,
+      "results": {
+        "remember": {
+          "ok": false,
+          "ms": 4,
+          "error": "Hindsight memory is unavailable: fetch failed"
+        },
+        "recall": {
+          "ok": false,
+          "ms": 1,
+          "error": "Hindsight memory is unavailable: fetch failed"
+        },
+        "reflect": {
+          "ok": false,
+          "ms": 1,
+          "error": "Hindsight memory is unavailable: fetch failed"
+        },
+        "forget": {
+          "ok": false,
+          "ms": 2,
+          "error": "Hindsight memory is unavailable: fetch failed"
+        },
+        "session_search": {
+          "ok": false,
+          "ms": 0,
+          "error": "Hindsight memory is unavailable: fetch failed"
+        }
+      },
+      "allExplicitlyUnavailable": true
+    },
+    "hangHelper": {
+      "timeoutMs": 500,
+      "results": {
+        "remember": {
+          "ok": false,
+          "ms": 503,
+          "error": "Hindsight memory is unavailable: This operation was aborted"
+        },
+        "recall": {
+          "ok": false,
+          "ms": 502,
+          "error": "Hindsight memory is unavailable: This operation was aborted"
+        },
+        "reflect": {
+          "ok": false,
+          "ms": 503,
+          "error": "Hindsight memory is unavailable: This operation was aborted"
+        },
+        "forget": {
+          "ok": false,
+          "ms": 503,
+          "error": "Hindsight memory is unavailable: This operation was aborted"
+        },
+        "session_search": {
+          "ok": false,
+          "ms": 503,
+          "error": "Hindsight memory is unavailable: This operation was aborted"
+        }
+      },
+      "allExplicitlyUnavailable": true
+    }
+  },
+  "performanceGate": {
+    "rule": "paired interleaved baseline/healthy turns, same machine/model/message; p95 degradation <=10% and <=150ms absolute; all rounds incl cold first round included",
+    "firstFrame": {
+      "metric": "promptToFirstUpdateMs",
+      "baselineP95Ms": 1411,
+      "healthyP95Ms": 1491,
+      "absDeltaMs": 80,
+      "pctDelta": 5.67,
+      "pass": true
+    },
+    "total": {
+      "metric": "totalMs",
+      "baselineP95Ms": 1539,
+      "healthyP95Ms": 1590,
+      "absDeltaMs": 51,
+      "pctDelta": 3.31,
+      "pass": true
+    },
+    "wall": {
+      "metric": "wallMs",
+      "baselineP95Ms": 1614,
+      "healthyP95Ms": 1710,
+      "absDeltaMs": 96,
+      "pctDelta": 5.95,
+      "pass": true
+    },
+    "drainFailureCount": 0,
+    "hindsightIdleWaitFailureCount": 0,
+    "healthyErrorFree": true,
+    "baselineErrorFree": true,
+    "deadHelperReplyOk": true,
+    "hangHelperReplyOk": true,
+    "deadGatewayReplyOk": true,
+    "hangGatewayReplyOk": true,
+    "firstFrameAffectedByDegradation": {
+      "deadHelperP95Ms": 1159,
+      "hangHelperP95Ms": 1295,
+      "deadGatewayP95Ms": 1178,
+      "hangGatewayP95Ms": 932,
+      "note": "hanging helper is expected to add the runtime 2.5s auto-recall/memoryPrompt timeout bound to the turn start; measured value reported as-is"
+    }
+  }
+}

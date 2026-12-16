@@ -96,10 +96,14 @@ export interface RefreshDerivedResult {
   refreshedPages: string[];
 }
 
+export interface HindsightRequestOptions {
+  signal?: AbortSignal;
+}
+
 export interface HindsightClient {
   readonly baseUrl: string;
   retain(bank: string, request: RetainRequest): Promise<RetainResponse>;
-  recall(bank: string, request: RecallRequest): Promise<RecallResponse>;
+  recall(bank: string, request: RecallRequest, options?: HindsightRequestOptions): Promise<RecallResponse>;
   reflect(bank: string, request: ReflectRequest): Promise<ReflectResponse>;
   listMemories(bank: string, query?: ListMemoriesQuery): Promise<ListMemoriesResponse>;
   getMemory(bank: string, memoryId: string): Promise<MemoryUnit>;
@@ -107,10 +111,10 @@ export interface HindsightClient {
   clearMemoryObservations(bank: string, memoryId: string): Promise<ClearObservationsResponse>;
   consolidate(bank: string): Promise<ConsolidationResponse>;
   listDocuments(bank: string, query?: ListDocumentsQuery): Promise<ListDocumentsResponse>;
-  getDocument(bank: string, documentId: string): Promise<DocumentResponse>;
+  getDocument(bank: string, documentId: string, options?: HindsightRequestOptions): Promise<DocumentResponse>;
   deleteDocument(bank: string, documentId: string): Promise<{ deleted?: boolean }>;
-  getPage(bank: string, pageId: string): Promise<PageResponse>;
-  pageTree(bank: string): Promise<PageTreeResponse>;
+  getPage(bank: string, pageId: string, options?: HindsightRequestOptions): Promise<PageResponse>;
+  pageTree(bank: string, options?: HindsightRequestOptions): Promise<PageTreeResponse>;
   refreshMentalModel(bank: string, mentalModelId: string): Promise<RefreshResponse>;
   createPage(bank: string, request: CreatePageRequest): Promise<CreatePageResponse>;
   refreshDerived(bank: string, memoryIds: readonly string[]): Promise<RefreshDerivedResult>;
@@ -143,11 +147,12 @@ export function createHindsightClient(options: HindsightClientOptions): Hindsigh
   const fetchImpl: HindsightFetch = options.fetch ?? ((input, init) => fetch(input, init));
   const timeoutMs = options.timeoutMs ?? 15_000;
 
-  async function request<T>(method: string, path: string, input: { query?: Record<string, QueryValue>; body?: unknown } = {}): Promise<T> {
+  async function request<T>(method: string, path: string, input: { query?: Record<string, QueryValue>; body?: unknown } = {}, options?: HindsightRequestOptions): Promise<T> {
     const url = `${baseUrl}${path}${buildQuery(input.query)}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     timer.unref?.();
+    const signal = options?.signal ? AbortSignal.any([controller.signal, options.signal]) : controller.signal;
     let response: Response;
     try {
       response = await fetchImpl(url, {
@@ -158,7 +163,7 @@ export function createHindsightClient(options: HindsightClientOptions): Hindsigh
           ...(input.body !== undefined ? { "Content-Type": "application/json" } : {}),
         },
         ...(input.body !== undefined ? { body: JSON.stringify(input.body) } : {}),
-        signal: controller.signal,
+        signal,
       });
     } finally {
       clearTimeout(timer);
@@ -195,7 +200,7 @@ export function createHindsightClient(options: HindsightClientOptions): Hindsigh
       validateRetainRequest(requestBody);
       return request<RetainResponse>("POST", `${bankPath(bank)}/memories`, { body: requestBody });
     },
-    async recall(bank, requestBody) {
+    async recall(bank, requestBody, options) {
       if (!requestBody || typeof requestBody.query !== "string" || !requestBody.query.trim()) throw new HindsightRequestError("recall query must be non-empty");
       try {
         assertFilteredRecallRequest(requestBody);
@@ -203,7 +208,7 @@ export function createHindsightClient(options: HindsightClientOptions): Hindsigh
         throw new HindsightRequestError(error instanceof Error ? error.message : "recall requires tag_groups");
       }
       if (Object.prototype.hasOwnProperty.call(requestBody, "tags")) throw new HindsightRequestError("recall must use tag_groups, not tags");
-      return request<RecallResponse>("POST", `${bankPath(bank)}/memories/recall`, { body: requestBody });
+      return request<RecallResponse>("POST", `${bankPath(bank)}/memories/recall`, { body: requestBody }, options);
     },
     async reflect(bank, requestBody) {
       if (!requestBody || typeof requestBody.query !== "string" || !requestBody.query.trim()) throw new HindsightRequestError("reflect query must be non-empty");
@@ -256,17 +261,17 @@ export function createHindsightClient(options: HindsightClientOptions): Hindsigh
         },
       });
     },
-    async getDocument(bank, documentId) {
-      return request<DocumentResponse>("GET", `${bankPath(bank)}/documents/${one(documentId, "documentId")}`);
+    async getDocument(bank, documentId, options) {
+      return request<DocumentResponse>("GET", `${bankPath(bank)}/documents/${one(documentId, "documentId")}`, {}, options);
     },
     async deleteDocument(bank, documentId) {
       return request<{ deleted?: boolean }>("DELETE", `${bankPath(bank)}/documents/${one(documentId, "documentId")}`);
     },
-    async getPage(bank, pageId) {
-      return request<PageResponse>("GET", `${bankPath(bank)}/pages/${one(pageId, "pageId")}`);
+    async getPage(bank, pageId, options) {
+      return request<PageResponse>("GET", `${bankPath(bank)}/pages/${one(pageId, "pageId")}`, {}, options);
     },
-    async pageTree(bank) {
-      return request<PageTreeResponse>("GET", `${bankPath(bank)}/pages/tree`);
+    async pageTree(bank, options) {
+      return request<PageTreeResponse>("GET", `${bankPath(bank)}/pages/tree`, {}, options);
     },
     async refreshMentalModel(bank, mentalModelId) {
       return request<RefreshResponse>("POST", `${bankPath(bank)}/mental-models/${one(mentalModelId, "mentalModelId")}/refresh`, { body: { mode: "full" } });
