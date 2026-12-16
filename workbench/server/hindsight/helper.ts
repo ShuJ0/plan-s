@@ -12,7 +12,6 @@ import { createServer, request as httpRequest, type IncomingMessage, type Server
 import { createServer as createNetServer } from "node:net";
 import { appendFileSync, chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 
 import { startHindsightLlmGateway, type GatewayUpstream, type RunningGateway } from "./llm-gateway.ts";
 
@@ -127,10 +126,6 @@ function defaultResourcesPath(env: Env): string | undefined {
   return typeof candidate === "string" && candidate ? candidate : undefined;
 }
 
-function moduleDir(): string {
-  return dirname(fileURLToPath(import.meta.url));
-}
-
 function findPythonIn(root: string): string | undefined {
   const pythonRoot = join(root, "python");
   if (!existsSync(pythonRoot)) return undefined;
@@ -208,13 +203,6 @@ export function resolveHindsightHelperLayout(env: Env = process.env, resourcesPa
   const candidates: string[] = [];
   const res = resourcesPath ?? defaultResourcesPath(env);
   if (res) candidates.push(join(res, "hindsight-helper"));
-  const here = moduleDir();
-  const platformArch = `${process.platform}-${process.arch}`;
-  candidates.push(
-    resolve(here, "..", "..", "dist-native", "hindsight", platformArch),
-    resolve(here, "..", "dist-native", "hindsight", platformArch),
-    resolve(process.cwd(), "dist-native", "hindsight", platformArch),
-  );
   for (const root of candidates) {
     const found = bundleAt(root);
     if (found) return found;

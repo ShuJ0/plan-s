@@ -479,7 +479,7 @@ import { createHostedSlackRoutes } from "./routes/hosted-slack.ts";
 import { createBotPresetRoutes } from "./routes/bot-presets.ts"; import { createWorkspaceBannerRoutes, workspaceBannerStore, workspaceBannerSummary } from "./routes/workspace-banner.ts";
 import { createBotMemoryRoutes } from "./routes/bot-memory.ts"; import { createBotLibraryRoutes } from "./routes/bot-library.ts";
 import { createMemoryHelperRoutes } from "./routes/memory-helper.ts";
-import { createHindsightHelper, type HindsightHelper } from "./hindsight/helper.ts";
+import { createHindsightHelper, resolveHindsightHelperLayout, type HindsightHelper } from "./hindsight/helper.ts";
 import { resolveGatewayUpstream } from "./hindsight/llm-gateway.ts";
 import { createMethodRoutes } from "./routes/methods.ts"; import { createMethodDraft, confirmMethodDraft, cancelMethodDraft, createMethodShelf } from "./methods.ts";
 import { createCalendarCallRoutes } from "./routes/calendar-calls.ts";
@@ -2623,7 +2623,10 @@ function resolveHindsightModel(): string {
   if (cfg.openaiCompat?.url && cfg.openaiCompat.model?.trim()) return cfg.openaiCompat.model.trim();
   return "deepseek-flash";
 }
-const hindsightHelper: HindsightHelper | null = memoryHelperMode() === "local" && !externalHindsightUrl
+const hindsightHelperLayout = memoryHelperMode() === "local" && !externalHindsightUrl
+  ? resolveHindsightHelperLayout(process.env, process.env.OMB_RESOURCES_PATH || (process as unknown as { resourcesPath?: string }).resourcesPath)
+  : null;
+const hindsightHelper: HindsightHelper | null = hindsightHelperLayout
   ? createHindsightHelper({
       dataDir: DATA_DIR,
       env: process.env,
