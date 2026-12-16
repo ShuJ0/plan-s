@@ -1,0 +1,31 @@
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+      ,-[server/index.ts:2637:45]
+ 2636 |         if (savedHindsight?.mode === endpoint.mode && savedHindsight.baseUrl === endpoint.baseUrl && savedHindsight.token === endpoint.token) return;
+ 2637 |         saveConfig({ memory: { hindsight: { ...(savedHindsight ?? {}), ...endpoint } } });
+      :                                             ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2638 |         Object.assign(cfg, loadConfig());
+      `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+      ,-[server/index.ts:2644:7]
+ 2643 | const runtimeHindsight = externalHindsightUrl
+ 2644 |   ? { ...(savedHindsight ?? {}), baseUrl: externalHindsightUrl, token: externalHindsightToken }
+      :       ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2645 |   : hindsightHelper
+      `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+  ! unicorn(no-useless-fallback-in-spread): Empty fallbacks in spreads are unnecessary
+      ,-[server/index.ts:2646:9]
+ 2645 |   : hindsightHelper
+ 2646 |     ? { ...(savedHindsight ?? {}), mode: "local" as const, baseUrl: hindsightHelper.baseUrl, token: hindsightHelper.token }
+      :         ^^^^^^^^^^^^^^^^^^^^^^^^^
+ 2647 |     : savedHindsight;
+      `----
+  help: Spreading falsy values in object literals won't add any unexpected properties, so it's unnecessary to add an empty object as fallback.
+
+Found 3 warnings and 0 errors.
+Finished in 32ms on 9 files with 98 rules using 12 threads.
+EXIT=1

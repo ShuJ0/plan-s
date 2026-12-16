@@ -1,0 +1,32 @@
+
+ RUN  v4.1.11 /Users/shu/.workbench/workspaces/74543e6c-16b8-47a5-817a-44c5df31c538/t-236/workbench
+
+ ✓ server/memory/migration/migrate.test.ts (4 tests) 74ms
+ ✓ scripts/after-pack.test.mjs (11 tests) 447ms
+ ✓ server/memory/runtime.test.ts (6 tests) 268ms
+ ✓ server/hindsight/llm-gateway.test.ts (7 tests) 52ms
+ ✓ server/memory/tools.test.ts (7 tests) 37ms
+ ✓ server/memory/migration/import.test.ts (4 tests) 40ms
+ ✓ server/memory/policy.test.ts (11 tests) 5ms
+ ✓ server/memory/expiry.test.ts (5 tests) 31ms
+ ✓ server/memory/forget.test.ts (3 tests) 34ms
+ ✓ server/memory/negative.test.ts (3 tests) 26ms
+ ✓ server/memory/migration/backup.test.ts (4 tests) 100ms
+ ✓ server/memory/chat.test.ts (4 tests) 22ms
+ ✓ server/memory/http-client.test.ts (4 tests) 21ms
+stdout | server/memory/policy-performance.test.ts > policy performance and purity > keeps the full turn policy computation pure, lightweight and network-free
+policy microbench: iterations=10000 elapsed_ms=10.51 us_per_iteration=1.05 network_calls=0
+
+stdout | server/memory/policy-performance.test.ts > policy performance and purity > is imported only by the 2a wiring modules, and no deleted legacy memory module remains imported
+runtime import guard: files_scanned=1843 memory_adapter_importers=10
+
+ ✓ server/memory/policy-performance.test.ts (4 tests) 152ms
+ ✓ server/memory-freeze-restart.test.ts (5 tests) 2ms
+ ✓ server/hindsight/helper.test.ts (4 tests) 22ms
+
+ Test Files  16 passed (16)
+      Tests  86 passed (86)
+   Start at  19:34:28
+   Duration  5.66s (transform 1.04s, setup 1.88s, import 1.29s, tests 1.33s, environment 1ms)
+
+EXIT=0

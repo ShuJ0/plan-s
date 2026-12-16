@@ -1,0 +1,520 @@
+{
+  "ranAt": "2026-12-16T11:36:22.921Z",
+  "mark": "合成测试 #236",
+  "environment": {
+    "host": "botmac Lume VM",
+    "macOS": "27.2.1",
+    "arch": "arm64",
+    "node": "v26.15.0",
+    "appPath": "/Users/lume/Desktop/Workbench.app",
+    "dataDir": "/Users/lume/.workbench",
+    "cleanStateBeforeInstall": {
+      "uvPresent": "",
+      "systemPythonImportHindsight": false,
+      "workbenchDataExists": false,
+      "hindsightDataExists": false
+    },
+    "helperManifest": {
+      "schemaVersion": 1,
+      "helperVersion": "1.0.0",
+      "hindsightVersion": "1.3.2",
+      "pythonVersion": "3.12.16",
+      "uvVersion": "0.13.15",
+      "pg0Version": "0.18.1",
+      "arch": "darwin-arm64",
+      "models": [
+        "BAAI/bge-small-en-v1.5",
+        "hindsight-ai/hs-rerank-1"
+      ],
+      "builtAt": "2026-12-16T11:19:43.926Z"
+    },
+    "appInstalledBytes": 2936233984,
+    "helperInstalledBytes": 2115907584,
+    "codesign": ""
+  },
+  "mock": false,
+  "checks": {
+    "clean_uv_absent": true,
+    "clean_python_hindsight_absent": true,
+    "clean_workbench_data_absent": true,
+    "app_bundle_exists": true,
+    "helper_manifest_pinned": true,
+    "helper_outside_asar": true,
+    "app_arm64_binary": true,
+    "app_signing_identifier_recorded": true,
+    "helper_autostart_ready": true,
+    "helper_kind_bundle": true,
+    "helper_hindsight_1_3_2": true,
+    "helper_gateway_ready": true,
+    "helper_baseurl_loopback": true,
+    "helper_data_dir_under_workbench": true,
+    "config_only_baseurl_token_mode": true,
+    "config_no_deepseek_grant": true,
+    "data_files_present": true,
+    "proxy_requires_bearer_401": true,
+    "proxy_rejects_wrong_bearer_401": true,
+    "proxy_accepts_configured_token_200": true,
+    "helper_version_api_1_3_2": true,
+    "listeners_loopback_only": true,
+    "diagnostics_logs_endpoint": true,
+    "ui_served_200": true,
+    "ui_bundle_has_onboarding_component": true,
+    "no_token_leak_in_logs_status_config_artifacts": true,
+    "helper_json_has_no_secrets": true,
+    "no_hindsight_llm_key_config": true,
+    "default_bot_present": true,
+    "deepseek_engine_available": true,
+    "chat_healthy_replies": true,
+    "memory_write_remember_ok": true,
+    "hindsight_user_bank_has_preference": true,
+    "memory_recall_via_chat": true,
+    "memory_change_mind_remembered": true,
+    "memory_change_mind_new_value_wins": true,
+    "hindsight_preference_updated_to_red_tea": true,
+    "memory_forget_tool_ok": true,
+    "memory_forget_old_preference_gone": true,
+    "about_me_config_patch_ok": true,
+    "about_me_reflected_in_chat": true,
+    "hindsight_user_bank_has_about_me": true,
+    "chat_alive_when_helper_killed": true,
+    "memory_tool_reports_unavailable_when_helper_down": true,
+    "helper_auto_restarted_after_crash": true,
+    "memory_recall_works_after_auto_restart": true,
+    "helper_manual_stop_ok": true,
+    "chat_alive_when_helper_stopped": true,
+    "memory_tool_reports_unavailable_when_stopped": true,
+    "helper_manual_start_ok": true,
+    "health_200_after_manual_start": true,
+    "helper_ready_with_gateway_down_flag": true,
+    "chat_alive_when_gateway_down": true,
+    "memory_tool_reports_error_when_gateway_down": true,
+    "helper_recovers_after_gateway_down_restart": true,
+    "export_archive_created": true,
+    "export_contains_helper_and_pg_data": true,
+    "export_has_no_token_leak": true,
+    "backup_restore_preserves_memory": true,
+    "reset_requires_confirm": true,
+    "reset_ok_and_helper_restarted": true,
+    "reset_deletes_old_memories": true,
+    "upgrade_precondition_write_ok": true,
+    "upgrade_version_change_detected_and_data_kept": true,
+    "upgrade_preserves_memory": true,
+    "rollback_version_change_detected_and_data_kept": true,
+    "rollback_preserves_memory": true,
+    "uninstall_no_leftover_processes": true,
+    "uninstall_no_leftover_listeners": true,
+    "uninstall_data_survives_app_delete_until_user_deletes": true,
+    "uninstall_app_removed": true,
+    "uninstall_data_deleted": true
+  },
+  "checksMeta": {
+    "clean_uv_absent": "",
+    "clean_python_hindsight_absent": null,
+    "clean_workbench_data_absent": null,
+    "app_bundle_exists": null,
+    "helper_manifest_pinned": {
+      "schemaVersion": 1,
+      "helperVersion": "1.0.0",
+      "hindsightVersion": "1.3.2",
+      "pythonVersion": "3.12.16",
+      "uvVersion": "0.13.15",
+      "pg0Version": "0.18.1",
+      "arch": "darwin-arm64",
+      "models": [
+        "BAAI/bge-small-en-v1.5",
+        "hindsight-ai/hs-rerank-1"
+      ],
+      "builtAt": "2026-12-16T11:19:43.926Z"
+    },
+    "helper_outside_asar": null,
+    "app_arm64_binary": "/Users/lume/Desktop/Workbench.app/Contents/MacOS/Workbench: Mach-O 64-bit executable arm64",
+    "app_signing_identifier_recorded": "signed",
+    "helper_autostart_ready": {
+      "state": "ready",
+      "mode": "local"
+    },
+    "helper_kind_bundle": null,
+    "helper_hindsight_1_3_2": null,
+    "helper_gateway_ready": "ok",
+    "helper_baseurl_loopback": "http://127.0.0.1:50841",
+    "helper_data_dir_under_workbench": "/Users/lume/.workbench/hindsight",
+    "config_only_baseurl_token_mode": [
+      "baseUrl",
+      "mode",
+      "token"
+    ],
+    "config_no_deepseek_grant": null,
+    "data_files_present": null,
+    "proxy_requires_bearer_401": 401,
+    "proxy_rejects_wrong_bearer_401": 401,
+    "proxy_accepts_configured_token_200": "healthy",
+    "helper_version_api_1_3_2": "1.3.2",
+    "listeners_loopback_only": {
+      "count": 6,
+      "nonLoopback": []
+    },
+    "diagnostics_logs_endpoint": {
+      "lines": 35
+    },
+    "ui_served_200": 200,
+    "ui_bundle_has_onboarding_component": null,
+    "no_token_leak_in_logs_status_config_artifacts": {
+      "leakHits": 0,
+      "responseLeak": false
+    },
+    "helper_json_has_no_secrets": null,
+    "no_hindsight_llm_key_config": null,
+    "default_bot_present": {
+      "instanceId": "deepseek",
+      "model": "deepseek-official/deepseek-flash"
+    },
+    "deepseek_engine_available": {
+      "app": "openmausbot",
+      "engines": 2
+    },
+    "chat_healthy_replies": "OK",
+    "memory_write_remember_ok": "已记住",
+    "hindsight_user_bank_has_preference": {
+      "status": 200,
+      "has": true
+    },
+    "memory_recall_via_chat": "乌龙茶",
+    "memory_change_mind_remembered": "已记住",
+    "memory_change_mind_new_value_wins": "现在你最喜欢喝的是红茶，已经不再喜欢乌龙茶了。",
+    "hindsight_preference_updated_to_red_tea": {
+      "hasRed": true
+    },
+    "memory_forget_tool_ok": "已忘记",
+    "memory_forget_old_preference_gone": "你现在最喜欢喝的是红茶。",
+    "about_me_config_patch_ok": 200,
+    "about_me_reflected_in_chat": "你的 About me 写的是：你是合成测试用户阿澈，晚上不看工作消息（合成测试 #236）。",
+    "hindsight_user_bank_has_about_me": {
+      "hasAbout": true
+    },
+    "chat_alive_when_helper_killed": "OK",
+    "memory_tool_reports_unavailable_when_helper_down": {
+      "reply": "Error: Hindsight memory is unavailable: fetch failed",
+      "logMatch": true
+    },
+    "helper_auto_restarted_after_crash": {
+      "restartCount": 1,
+      "crashCount": 1
+    },
+    "memory_recall_works_after_auto_restart": "你现在最喜欢喝的是红茶。",
+    "helper_manual_stop_ok": {
+      "state": "stopped",
+      "ms": 2826
+    },
+    "chat_alive_when_helper_stopped": "OK",
+    "memory_tool_reports_unavailable_when_stopped": {
+      "reply": "Error: Hindsight memory is unavailable: fetch failed"
+    },
+    "helper_manual_start_ok": {
+      "state": "ready",
+      "ms": 7831
+    },
+    "health_200_after_manual_start": 200,
+    "helper_ready_with_gateway_down_flag": "gateway disabled by OMB_HINDSIGHT_GATEWAY_OFF=1",
+    "chat_alive_when_gateway_down": "OK",
+    "memory_tool_reports_error_when_gateway_down": "Error: Hindsight POST /v1/default/banks/user-owner/memories failed with HTTP 500: Fact extraction failed: 1/1 chunks failed. First failures:",
+    "helper_recovers_after_gateway_down_restart": null,
+    "export_archive_created": {
+      "bytes": 8750929,
+      "ms": 8875
+    },
+    "export_contains_helper_and_pg_data": {
+      "lines": 1526
+    },
+    "export_has_no_token_leak": null,
+    "backup_restore_preserves_memory": {
+      "status": 200,
+      "hasAbout": true
+    },
+    "reset_requires_confirm": 400,
+    "reset_ok_and_helper_restarted": {
+      "state": "ready",
+      "ms": 9912
+    },
+    "reset_deletes_old_memories": {
+      "status": 404
+    },
+    "upgrade_precondition_write_ok": null,
+    "upgrade_version_change_detected_and_data_kept": "1.0.0 -> 1.0.1",
+    "upgrade_preserves_memory": {
+      "status": 200
+    },
+    "rollback_version_change_detected_and_data_kept": "1.0.1 -> 1.0.0",
+    "rollback_preserves_memory": {
+      "status": 200
+    },
+    "uninstall_no_leftover_processes": "",
+    "uninstall_no_leftover_listeners": [],
+    "uninstall_data_survives_app_delete_until_user_deletes": null,
+    "uninstall_app_removed": null,
+    "uninstall_data_deleted": null
+  },
+  "timings": {
+    "serverBootMs": 933,
+    "helperStartupMs": 11172,
+    "healthLatencyMs": 10,
+    "launchToHelperReadyMs": 12115,
+    "chatHealthyMs": 1800,
+    "chatRecallMs": 1538,
+    "chatChangeMindMs": 1564,
+    "chatForgetMs": 2838,
+    "chatDuringHelperCrashMs": 779,
+    "helperCrashRecoveryMs": 8921,
+    "helperStopMs": 2826,
+    "helperStartFromStoppedMs": 7831,
+    "helperExportMs": 8875,
+    "helperResetMs": 9912,
+    "uninstallStopMs": 794
+  },
+  "turns": [
+    {
+      "text": "请只回复 OK",
+      "reply": "OK",
+      "ms": 1800,
+      "perf": "[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 405 ms, session new 557 ms, config 0 calls 0 ms, prompt to first update 672 ms, total 1708 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject_page decision=error bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 error=Hindsight GET /v1/default/banks/mem-1c85ee80-ba82-45e5-ac32-4231da541135/pages/tree failed with HTTP 404: Bank 'mem-1c85",
+        "[memory] op=auto_recall decision=bank_error bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 error=Hindsight POST /v1/default/banks/mem-1c85ee80-ba82-45e5-ac32-4231da541135/memories/recall failed with HTTP 404: Bank 'me",
+        "[memory] op=auto_recall decision=bank_error bank=user-owner error=Hindsight POST /v1/default/banks/user-owner/memories/recall failed with HTTP 404: Bank 'user-owner' not found",
+        "[memory] op=auto_recall decision=error ms=29 banks=2 failures=2",
+        "[memory] op=inject decision=empty banks=1 about=1"
+      ]
+    },
+    {
+      "text": "请调用 memory_remember 工具记住这个偏好：我最喜欢喝的茶是乌龙茶（合成测试 #236）。只回复已记住。",
+      "reply": "已记住",
+      "ms": 2576,
+      "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 863 ms, total 2139 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject decision=empty banks=1 about=1",
+        "[memory] op=auto_recall decision=bank_error bank=user-owner error=Hindsight POST /v1/default/banks/user-owner/memories/recall failed with HTTP 404: Bank 'user-owner' not found",
+        "[memory] op=auto_recall decision=empty ms=323 banks=2 failures=1",
+        "[memory] chat_retain chat retain: bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 retained=2 skipped=0 blocked=0",
+        "[memory] op=chat_retain decision=ok ms=863 retained=2 skipped=0 blocked=0",
+        "[memory] remember: bank=user-owner document=preferences scope=user kind=preference",
+        "[memory] op=remember decision=ok ms=710"
+      ]
+    },
+    {
+      "text": "我最喜欢喝什么茶？请先用 memory_recall 工具回忆，然后只回答茶名。",
+      "reply": "乌龙茶",
+      "ms": 1538,
+      "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 638 ms, total 1293 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject decision=ok banks=1 about=1 sections=1",
+        "[memory] op=auto_recall decision=ok ms=45 banks=2 notes=1 conversations=1 failures=0",
+        "[memory] recall: banks=2 results=2",
+        "[memory] op=recall decision=ok ms=53 results=2"
+      ]
+    },
+    {
+      "text": "我改主意了：现在我最喜欢喝的茶是红茶（合成测试 #236），不喜欢乌龙茶了。请用 memory_remember 工具记住这个变化，只回复已记住。",
+      "reply": "已记住",
+      "ms": 3876,
+      "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1082 ms, total 3617 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject decision=ok banks=1 about=1 sections=1",
+        "[memory] op=auto_recall decision=ok ms=66 banks=2 notes=1 conversations=1 failures=0",
+        "[memory] chat_retain chat retain: bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 retained=2 skipped=0 blocked=0",
+        "[memory] op=chat_retain decision=ok ms=1417 retained=2 skipped=0 blocked=0",
+        "[memory] remember: bank=user-owner document=preferences scope=user kind=preference",
+        "[memory] op=remember decision=ok ms=2009"
+      ]
+    },
+    {
+      "text": "我现在最喜欢喝什么茶？请先用 memory_recall 工具回忆，然后回答。",
+      "reply": "现在你最喜欢喝的是红茶，已经不再喜欢乌龙茶了。",
+      "ms": 1564,
+      "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 662 ms, total 1375 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject decision=ok banks=1 about=1 sections=1",
+        "[memory] op=auto_recall decision=ok ms=70 banks=2 notes=1 conversations=2 failures=0",
+        "[memory] recall: banks=2 results=2",
+        "[memory] op=recall decision=ok ms=53 results=2"
+      ]
+    },
+    {
+      "text": "请用 memory_forget 工具忘掉：乌龙茶（合成测试 #236）。只回复已忘记。",
+      "reply": "已忘记",
+      "ms": 2838,
+      "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1240 ms, total 2621 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject decision=ok banks=1 about=1 sections=1",
+        "[memory] op=auto_recall decision=ok ms=44 banks=2 notes=1 conversations=1 failures=0",
+        "[memory] chat_retain chat retain: bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 retained=2 skipped=0 blocked=0",
+        "[memory] op=chat_retain decision=ok ms=1258 retained=2 skipped=0 blocked=0",
+        "[memory] forget: documents=2 invalidated=0 refreshed=2 verified=true",
+        "[memory] op=forget decision=ok ms=133 verified=1"
+      ]
+    },
+    {
+      "text": "我现在最喜欢喝什么茶？请先用 memory_recall 工具回忆，然后回答。",
+      "reply": "你现在最喜欢喝的是红茶。",
+      "ms": 3607,
+      "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1014 ms, total 3398 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject decision=empty banks=1 about=1",
+        "[memory] op=auto_recall decision=ok ms=36 banks=2 notes=0 conversations=1 failures=0",
+        "[memory] recall: banks=2 results=1",
+        "[memory] op=recall decision=ok ms=55 results=1"
+      ]
+    },
+    {
+      "text": "关于我的 About me 写了什么？请先回忆，再只根据记忆回答。",
+      "reply": "你的 About me 写的是：你是合成测试用户阿澈，晚上不看工作消息（合成测试 #236）。",
+      "ms": 2333,
+      "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1451 ms, total 2192 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject decision=ok banks=1 about=1 sections=1",
+        "[memory] op=auto_recall decision=ok ms=70 banks=2 notes=2 conversations=1 failures=0",
+        "[memory] recall: banks=2 results=4",
+        "[memory] op=recall decision=ok ms=59 results=4"
+      ]
+    },
+    {
+      "text": "请只回复 OK",
+      "reply": "OK",
+      "ms": 779,
+      "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 492 ms, total 565 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=auto_recall decision=bank_error bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 error=fetch failed",
+        "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed",
+        "[memory] op=auto_recall decision=error ms=17 banks=2 failures=2",
+        "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
+        "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
+        "[memory] op=inject_page decision=error bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 error=fetch failed",
+        "[memory] op=inject decision=empty banks=1 about=1",
+        "[memory] op=chat_retain decision=error ms=5 error=fetch failed"
+      ]
+    },
+    {
+      "text": "请调用 memory_recall 工具回忆我最喜欢喝什么茶，只回复工具结果或错误信息。",
+      "reply": "Error: Hindsight memory is unavailable: fetch failed",
+      "ms": 2287,
+      "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1169 ms, total 2254 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject_page decision=error bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 error=fetch failed",
+        "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
+        "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
+        "[memory] op=inject decision=empty banks=1 about=1",
+        "[memory] op=auto_recall decision=bank_error bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 error=fetch failed",
+        "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed",
+        "[memory] op=auto_recall decision=error ms=7 banks=2 failures=2",
+        "[memory] op=recall decision=error ms=1 results=0",
+        "[memory] op=chat_retain decision=error ms=5 error=fetch failed"
+      ]
+    },
+    {
+      "text": "请先用 memory_recall 工具回忆我最喜欢喝什么茶，然后回答。",
+      "reply": "你现在最喜欢喝的是红茶。",
+      "ms": 1803,
+      "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 798 ms, total 1594 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject decision=ok banks=1 about=1 sections=1",
+        "[memory] op=auto_recall decision=ok ms=91 banks=2 notes=3 conversations=1 failures=0",
+        "[memory] recall: banks=2 results=4",
+        "[memory] op=recall decision=ok ms=62 results=4"
+      ]
+    },
+    {
+      "text": "请只回复 OK",
+      "reply": "OK",
+      "ms": 1298,
+      "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1075 ms, total 1135 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject_page decision=error bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 error=fetch failed",
+        "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
+        "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
+        "[memory] op=inject decision=empty banks=1 about=1",
+        "[memory] op=auto_recall decision=bank_error bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 error=fetch failed",
+        "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed",
+        "[memory] op=auto_recall decision=error ms=9 banks=2 failures=2",
+        "[memory] op=chat_retain decision=error ms=9 error=fetch failed"
+      ]
+    },
+    {
+      "text": "请调用 memory_recall 工具回忆我最喜欢喝什么茶；如果工具报错，请原样回复错误信息。",
+      "reply": "Error: Hindsight memory is unavailable: fetch failed",
+      "ms": 1572,
+      "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 810 ms, total 1479 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject_page decision=error bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 error=fetch failed",
+        "[memory] op=inject_about decision=error bank=user-owner error=fetch failed",
+        "[memory] op=inject_preferences decision=error bank=user-owner error=fetch failed",
+        "[memory] op=inject decision=empty banks=1 about=1",
+        "[memory] op=auto_recall decision=bank_error bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 error=fetch failed",
+        "[memory] op=auto_recall decision=bank_error bank=user-owner error=fetch failed",
+        "[memory] op=auto_recall decision=error ms=14 banks=2 failures=2",
+        "[memory] op=recall decision=error ms=2 results=0",
+        "[memory] op=chat_retain decision=error ms=28 error=fetch failed"
+      ]
+    },
+    {
+      "text": "请只回复 OK",
+      "reply": "OK",
+      "ms": 2064,
+      "perf": "[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 566 ms, session resume 490 ms, config 0 calls 0 ms, prompt to first update 611 ms, total 1728 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject decision=ok banks=1 about=1 sections=1",
+        "[memory] op=auto_recall decision=ok ms=95 banks=2 notes=3 conversations=2 failures=0"
+      ]
+    },
+    {
+      "text": "请调用 memory_remember 工具记住：我最喜欢的水果是青柠（合成测试 #236）。如果工具报错，请原样回复错误信息。",
+      "reply": "Error: Hindsight POST /v1/default/banks/user-owner/memories failed with HTTP 500: Fact extraction failed: 1/1 chunks failed. First failures: chunk 0: APIConnectionError: Connection error.",
+      "ms": 3355,
+      "perf": "[perf] engine turn deepseekAgent: kept process, models waited 0 ms, session live, config 0 calls 0 ms, prompt to first update 1388 ms, total 3112 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject decision=ok banks=1 about=1 sections=1",
+        "[memory] op=auto_recall decision=ok ms=66 banks=2 notes=3 conversations=2 failures=0",
+        "[memory] op=chat_retain decision=error ms=1293 error=Hindsight POST /v1/default/banks/mem-1c85ee80-ba82-45e5-ac32-4231da541135/memories failed with HTTP 500: Fact extraction",
+        "[memory] op=remember decision=error ms=1054"
+      ]
+    },
+    {
+      "text": "请调用 memory_remember 工具记住：升级测试偏好是喜欢青柠茶（合成测试 #236）。只回复已记住。",
+      "reply": "已记住",
+      "ms": 3860,
+      "perf": "[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 565 ms, session resume 498 ms, config 0 calls 0 ms, prompt to first update 934 ms, total 3680 ms, ended end_turn",
+      "memoryLogs": [
+        "[memory] op=inject_page decision=error bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 error=Hindsight GET /v1/default/banks/mem-1c85ee80-ba82-45e5-ac32-4231da541135/pages/tree failed with HTTP 404: Bank 'mem-1c85",
+        "[memory] op=auto_recall decision=bank_error bank=mem-1c85ee80-ba82-45e5-ac32-4231da541135 error=Hindsight POST /v1/default/banks/mem-1c85ee80-ba82-45e5-ac32-4231da541135/memories/recall failed with HTTP 404: Bank 'me",
+        "[memory] op=auto_recall decision=bank_error bank=user-owner error=Hindsight POST /v1/default/banks/user-owner/memories/recall failed with HTTP 404: Bank 'user-owner' not found",
+        "[memory] op=auto_recall decision=error ms=35 banks=2 failures=2",
+        "[memory] op=inject decision=empty banks=1 about=1",
+        "[memory] remember: bank=user-owner document=preferences scope=user kind=preference",
+        "[memory] op=remember decision=ok ms=1205"
+      ]
+    }
+  ],
+  "notes": [],
+  "errors": [],
+  "loopback": {
+    "related": [
+      "Workbench 18713 lume   17u  IPv4 0xa56467f5e23aa663      0t0  TCP 127.0.0.1:50841 (LISTEN)",
+      "Workbench 18713 lume   21u  IPv4 0x5d6759503bfaf584      0t0  TCP 127.0.0.1:8799 (LISTEN)",
+      "Workbench 18713 lume   32u  IPv4 0x3156ae0ead190948      0t0  TCP 127.0.0.1:50842 (LISTEN)",
+      "Workbench 18713 lume   35u  IPv4 0x586de69ea016b034      0t0  TCP 127.0.0.1:8800 (LISTEN)",
+      "postgres  19102 lume    6u  IPv4 0x9421786eee32d57d      0t0  TCP 127.0.0.1:50843 (LISTEN)",
+      "python3.1 19121 lume   14u  IPv4 0xec604631bc9b62b6      0t0  TCP 127.0.0.1:50862 (LISTEN)"
+    ],
+    "addresses": [
+      "127.0.0.1:50841",
+      "127.0.0.1:8799",
+      "127.0.0.1:50842",
+      "127.0.0.1:8800",
+      "127.0.0.1:50843",
+      "127.0.0.1:50862"
+    ],
+    "nonLoopback": []
+  },
+  "export": {
+    "path": "/Users/lume/.workbench/hindsight/exports/hindsight-2026-12-16T11-37-57-283Z.tar.gz",
+    "bytes": 8750929,
+    "sha256": "1dbb02a6386933af31d254a3c57bb8438b661507bf7e88d9595a4b4509d0627f"
+  }
+}

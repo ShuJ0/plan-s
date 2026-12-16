@@ -1,0 +1,223 @@
+{
+  "checks": {
+    "clean_uv_absent": true,
+    "clean_python_hindsight_absent": true,
+    "clean_workbench_data_absent": true,
+    "app_bundle_exists": true,
+    "helper_manifest_pinned": true,
+    "helper_outside_asar": true,
+    "app_arm64_binary": true,
+    "app_signing_identifier_recorded": true,
+    "helper_autostart_ready": true,
+    "helper_kind_bundle": true,
+    "helper_hindsight_1_3_2": true,
+    "helper_gateway_ready": true,
+    "helper_baseurl_loopback": true,
+    "helper_data_dir_under_workbench": true,
+    "config_only_baseurl_token_mode": true,
+    "config_no_deepseek_grant": true,
+    "data_files_present": true,
+    "proxy_requires_bearer_401": true,
+    "proxy_rejects_wrong_bearer_401": true,
+    "proxy_accepts_configured_token_200": true,
+    "helper_version_api_1_3_2": true,
+    "listeners_loopback_only": true,
+    "diagnostics_logs_endpoint": true,
+    "ui_served_200": true,
+    "ui_bundle_has_onboarding_component": true,
+    "no_token_leak_in_logs_status_config_artifacts": true,
+    "helper_json_has_no_secrets": true,
+    "no_hindsight_llm_key_config": true,
+    "default_bot_present": true,
+    "deepseek_engine_available": true,
+    "chat_healthy_replies": true,
+    "memory_write_remember_ok": true,
+    "hindsight_user_bank_has_preference": true,
+    "memory_recall_via_chat": true,
+    "memory_change_mind_remembered": true,
+    "memory_change_mind_new_value_wins": true,
+    "hindsight_preference_updated_to_red_tea": true,
+    "memory_forget_tool_ok": true,
+    "memory_forget_old_preference_gone": true,
+    "about_me_config_patch_ok": true,
+    "about_me_reflected_in_chat": true,
+    "hindsight_user_bank_has_about_me": true,
+    "chat_alive_when_helper_killed": true,
+    "memory_tool_reports_unavailable_when_helper_down": true,
+    "helper_auto_restarted_after_crash": true,
+    "memory_recall_works_after_auto_restart": true,
+    "helper_manual_stop_ok": true,
+    "chat_alive_when_helper_stopped": true,
+    "memory_tool_reports_unavailable_when_stopped": true,
+    "helper_manual_start_ok": true,
+    "health_200_after_manual_start": true,
+    "helper_ready_with_gateway_down_flag": true,
+    "chat_alive_when_gateway_down": true,
+    "memory_tool_reports_error_when_gateway_down": true,
+    "helper_recovers_after_gateway_down_restart": true,
+    "export_archive_created": true,
+    "export_contains_helper_and_pg_data": true,
+    "export_has_no_token_leak": true,
+    "backup_restore_preserves_memory": true,
+    "reset_requires_confirm": true,
+    "reset_ok_and_helper_restarted": true,
+    "reset_deletes_old_memories": true,
+    "upgrade_precondition_write_ok": true,
+    "upgrade_version_change_detected_and_data_kept": true,
+    "upgrade_preserves_memory": true,
+    "rollback_version_change_detected_and_data_kept": true,
+    "rollback_preserves_memory": true,
+    "uninstall_no_leftover_processes": true,
+    "uninstall_no_leftover_listeners": true,
+    "uninstall_data_survives_app_delete_until_user_deletes": true,
+    "uninstall_app_removed": true,
+    "uninstall_data_deleted": true
+  },
+  "meta": {
+    "clean_uv_absent": "",
+    "clean_python_hindsight_absent": null,
+    "clean_workbench_data_absent": null,
+    "app_bundle_exists": null,
+    "helper_manifest_pinned": {
+      "schemaVersion": 1,
+      "helperVersion": "1.0.0",
+      "hindsightVersion": "1.3.2",
+      "pythonVersion": "3.12.16",
+      "uvVersion": "0.13.15",
+      "pg0Version": "0.18.1",
+      "arch": "darwin-arm64",
+      "models": [
+        "BAAI/bge-small-en-v1.5",
+        "hindsight-ai/hs-rerank-1"
+      ],
+      "builtAt": "2026-12-16T11:19:43.926Z"
+    },
+    "helper_outside_asar": null,
+    "app_arm64_binary": "/Users/lume/Desktop/Workbench.app/Contents/MacOS/Workbench: Mach-O 64-bit executable arm64",
+    "app_signing_identifier_recorded": "signed",
+    "helper_autostart_ready": {
+      "state": "ready",
+      "mode": "local"
+    },
+    "helper_kind_bundle": null,
+    "helper_hindsight_1_3_2": null,
+    "helper_gateway_ready": "ok",
+    "helper_baseurl_loopback": "http://127.0.0.1:50841",
+    "helper_data_dir_under_workbench": "/Users/lume/.workbench/hindsight",
+    "config_only_baseurl_token_mode": [
+      "baseUrl",
+      "mode",
+      "token"
+    ],
+    "config_no_deepseek_grant": null,
+    "data_files_present": null,
+    "proxy_requires_bearer_401": 401,
+    "proxy_rejects_wrong_bearer_401": 401,
+    "proxy_accepts_configured_token_200": "healthy",
+    "helper_version_api_1_3_2": "1.3.2",
+    "listeners_loopback_only": {
+      "count": 6,
+      "nonLoopback": []
+    },
+    "diagnostics_logs_endpoint": {
+      "lines": 35
+    },
+    "ui_served_200": 200,
+    "ui_bundle_has_onboarding_component": null,
+    "no_token_leak_in_logs_status_config_artifacts": {
+      "leakHits": 0,
+      "responseLeak": false
+    },
+    "helper_json_has_no_secrets": null,
+    "no_hindsight_llm_key_config": null,
+    "default_bot_present": {
+      "instanceId": "deepseek",
+      "model": "deepseek-official/deepseek-flash"
+    },
+    "deepseek_engine_available": {
+      "app": "openmausbot",
+      "engines": 2
+    },
+    "chat_healthy_replies": "OK",
+    "memory_write_remember_ok": "已记住",
+    "hindsight_user_bank_has_preference": {
+      "status": 200,
+      "has": true
+    },
+    "memory_recall_via_chat": "乌龙茶",
+    "memory_change_mind_remembered": "已记住",
+    "memory_change_mind_new_value_wins": "现在你最喜欢喝的是红茶，已经不再喜欢乌龙茶了。",
+    "hindsight_preference_updated_to_red_tea": {
+      "hasRed": true
+    },
+    "memory_forget_tool_ok": "已忘记",
+    "memory_forget_old_preference_gone": "你现在最喜欢喝的是红茶。",
+    "about_me_config_patch_ok": 200,
+    "about_me_reflected_in_chat": "你的 About me 写的是：你是合成测试用户阿澈，晚上不看工作消息（合成测试 #236）。",
+    "hindsight_user_bank_has_about_me": {
+      "hasAbout": true
+    },
+    "chat_alive_when_helper_killed": "OK",
+    "memory_tool_reports_unavailable_when_helper_down": {
+      "reply": "Error: Hindsight memory is unavailable: fetch failed",
+      "logMatch": true
+    },
+    "helper_auto_restarted_after_crash": {
+      "restartCount": 1,
+      "crashCount": 1
+    },
+    "memory_recall_works_after_auto_restart": "你现在最喜欢喝的是红茶。",
+    "helper_manual_stop_ok": {
+      "state": "stopped",
+      "ms": 2826
+    },
+    "chat_alive_when_helper_stopped": "OK",
+    "memory_tool_reports_unavailable_when_stopped": {
+      "reply": "Error: Hindsight memory is unavailable: fetch failed"
+    },
+    "helper_manual_start_ok": {
+      "state": "ready",
+      "ms": 7831
+    },
+    "health_200_after_manual_start": 200,
+    "helper_ready_with_gateway_down_flag": "gateway disabled by OMB_HINDSIGHT_GATEWAY_OFF=1",
+    "chat_alive_when_gateway_down": "OK",
+    "memory_tool_reports_error_when_gateway_down": "Error: Hindsight POST /v1/default/banks/user-owner/memories failed with HTTP 500: Fact extraction failed: 1/1 chunks failed. First failures:",
+    "helper_recovers_after_gateway_down_restart": null,
+    "export_archive_created": {
+      "bytes": 8750929,
+      "ms": 8875
+    },
+    "export_contains_helper_and_pg_data": {
+      "lines": 1526
+    },
+    "export_has_no_token_leak": null,
+    "backup_restore_preserves_memory": {
+      "status": 200,
+      "hasAbout": true
+    },
+    "reset_requires_confirm": 400,
+    "reset_ok_and_helper_restarted": {
+      "state": "ready",
+      "ms": 9912
+    },
+    "reset_deletes_old_memories": {
+      "status": 404
+    },
+    "upgrade_precondition_write_ok": null,
+    "upgrade_version_change_detected_and_data_kept": "1.0.0 -> 1.0.1",
+    "upgrade_preserves_memory": {
+      "status": 200
+    },
+    "rollback_version_change_detected_and_data_kept": "1.0.1 -> 1.0.0",
+    "rollback_preserves_memory": {
+      "status": 200
+    },
+    "uninstall_no_leftover_processes": "",
+    "uninstall_no_leftover_listeners": [],
+    "uninstall_data_survives_app_delete_until_user_deletes": null,
+    "uninstall_app_removed": null,
+    "uninstall_data_deleted": null
+  },
+  "failed": []
+}

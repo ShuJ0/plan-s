@@ -1,0 +1,60 @@
+{
+  "ranAt": "2026-12-16T11:39:06.063Z",
+  "mock": false,
+  "mode": "dev-fallback",
+  "startMs": 13725,
+  "status": {
+    "mode": "local",
+    "state": "ready",
+    "helperInstalled": true,
+    "helperKind": "dev",
+    "helperVersion": "dev",
+    "hindsightVersion": "1.3.2",
+    "dataDir": "/var/folders/jk/_s_vpjs129g19x_lz_55nrxr0000gn/T/h8-dev-fallback-TyrwIa/hindsight",
+    "logPath": "/var/folders/jk/_s_vpjs129g19x_lz_55nrxr0000gn/T/h8-dev-fallback-TyrwIa/hindsight/logs/helper.log",
+    "baseUrl": "http://127.0.0.1:63047",
+    "tokenConfigured": true,
+    "desiredRunning": true,
+    "apiReady": true,
+    "gatewayReady": true,
+    "pid": 98995,
+    "startupMs": 13724,
+    "lastHealthLatencyMs": 14,
+    "lastHealthAt": "2026-12-16T11:39:19.931Z",
+    "readyAt": "2026-12-16T11:39:19.931Z",
+    "restartCount": 0,
+    "crashCount": 0,
+    "autoRestart": true,
+    "privacy": "Memory stays on this computer under ~/.workbench/hindsight (the embedded PostgreSQL data, the local embedding/rerank models and helper logs). Nothing is sent to plan-s. Hindsight calls only the model you configured in Workbench, through a loopback-only gateway on this machine. Export archives the local data; Delete removes it from this computer."
+  },
+  "unauthorizedStatus": 401,
+  "healthStatus": 200,
+  "health": {
+    "status": "healthy",
+    "database": "connected",
+    "db_acquire_ms": 0.4,
+    "db_pool_waiting": 0,
+    "db_pool_in_use": 0,
+    "db_pool_max": 100,
+    "db_pool_idle": 5
+  },
+  "version": {
+    "api_version": "1.3.2",
+    "features": {
+      "observations": true,
+      "mcp": true,
+      "worker": true,
+      "bank_config_api": true,
+      "bank_llm_health": true,
+      "file_upload_api": true,
+      "document_export_api": true,
+      "document_import_api": true,
+      "knowledge_banks": true,
+      "audit_log": false,
+      "llm_trace": true,
+      "store_document_text": true
+    }
+  },
+  "passed": true,
+  "stopMs": 444
+}
