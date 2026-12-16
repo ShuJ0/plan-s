@@ -57,7 +57,9 @@ describe("H7 legacy memory backup move", () => {
     expect(existsSync(join(dataDir, "people/p_aaaaaaaaaaaaaaaaaaaaaa/profile.json"))).toBe(true);
     const backupFile = join(dataDir, "legacy-memory-backup/workspaces/scout/MEMORY.md");
     expect(readFileSync(backupFile, "utf8")).toBe("- legacy fact\n");
-    expect(statSync(backupFile).mode & 0o777).toBe(0o444);
-    expect(statSync(join(dataDir, "legacy-memory-backup")).mode & 0o777).toBe(0o555);
+    if (process.platform !== "win32") {
+      expect(statSync(backupFile).mode & 0o777).toBe(0o444);
+      expect(statSync(join(dataDir, "legacy-memory-backup")).mode & 0o777).toBe(0o555);
+    }
   });
 });

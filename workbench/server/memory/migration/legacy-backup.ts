@@ -1,7 +1,7 @@
 // One-shot H7 migration step (never imported at runtime): move frozen legacy memory files into a read-only
 // legacy-memory-backup/ folder outside every runtime read path.
 import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, renameSync, unlinkSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export interface LegacyBackupResult {
@@ -23,6 +23,10 @@ function isDir(path: string): boolean {
   try { return lstatSync(path).isDirectory(); } catch { return false; }
 }
 
+function portableRelative(dataDir: string, path: string): string {
+  return relative(dataDir, path).split(sep).join("/");
+}
+
 function legacySources(dataDir: string): string[] {
   const sources: string[] = [];
   const workspaces = join(dataDir, "workspaces");
@@ -30,13 +34,13 @@ function legacySources(dataDir: string): string[] {
     const workspace = join(workspaces, id);
     if (!isDir(workspace)) continue;
     const memoryMd = join(workspace, "MEMORY.md");
-    if (isFile(memoryMd)) sources.push(relative(dataDir, memoryMd));
+    if (isFile(memoryMd)) sources.push(portableRelative(dataDir, memoryMd));
     const memoryDir = join(workspace, "memory");
     if (isDir(memoryDir)) {
       const walk = (dir: string) => {
         for (const name of listDir(dir)) {
           const full = join(dir, name);
-          if (isFile(full)) sources.push(relative(dataDir, full));
+          if (isFile(full)) sources.push(portableRelative(dataDir, full));
           else if (isDir(full)) walk(full);
         }
       };
@@ -46,7 +50,7 @@ function legacySources(dataDir: string): string[] {
   if (isDir(join(dataDir, "memory-journal"))) {
     for (const name of listDir(join(dataDir, "memory-journal"))) {
       const full = join(dataDir, "memory-journal", name);
-      if (isFile(full)) sources.push(relative(dataDir, full));
+      if (isFile(full)) sources.push(portableRelative(dataDir, full));
     }
   }
   for (const name of ["memory-upkeep.json", "memory-capture-pending.json", "profile-learned.json"]) {
@@ -55,7 +59,7 @@ function legacySources(dataDir: string): string[] {
   const people = join(dataDir, "people");
   for (const person of listDir(people)) {
     const about = join(people, person, "about.json");
-    if (isFile(about)) sources.push(relative(dataDir, about));
+    if (isFile(about)) sources.push(portableRelative(dataDir, about));
   }
   return sources;
 }
